@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { accounts, workflow_events as recordedEvents, expert_documents, people, requirement_gates, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { accounts, workflow_events as recordedEvents, expert_documents, expert_file_reads, people, requirement_gates, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
@@ -65,6 +65,8 @@ export interface DocPage {
   file: boolean;
   /** A person asked only to confirm answers this one item for the whole range; every row is context. */
   confirm: DocItem | null;
+  /** D-399: the files kept with the confirm item; names are as the sender gave them. */
+  files: Array<{ id: string; name: string }>;
 }
 
 /** The documents sent to the person on the link's RFP, newest first. */
@@ -83,7 +85,7 @@ export function senderOf(db: Db, actor_id: string): { name: string; email: strin
   return p ?? { name: actorName(actor_id), email: null };
 }
 
-const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
+export const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
 
 /** D-271: a question is done when answered; a gate only when the expert said whether TSI meets it. */
 export const itemDone = (item: { kind: "gate" | "question"; answer: string | null; verdict: Verdict | null }) => (item.kind === "gate" ? !!item.verdict : !!item.answer?.trim());
@@ -161,6 +163,24 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     const files = fileOfRows(db, doc.rfp_id, all);
     rows = all.filter((r) => files.get(r.requirement_id) === doc.package_item_id || items.has(r.requirement_id));
   }
+  // D-399: a confirm-only send that froze its gate rows shows those rows and no others as gates, so the page
+  // says what the one answer counts on: a gate added under the heading later is left off (it stays open and
+  // is asked on its own), and a frozen row moved out of the range (D-383) still shows here.
+  if (confirm && doc.covered_requirement_ids && doc.mode !== "whole_file") {
+    const covered = new Set(doc.covered_requirement_ids);
+    const gated = new Set(
+      db
+        .select({ id: requirement_gates.requirement_id, d: requirement_gates.final_disposition })
+        .from(requirement_gates)
+        .where(eq(requirement_gates.rfp_id, doc.rfp_id))
+        .all()
+        .filter((g) => g.d !== "not_a_gate")
+        .map((g) => g.id),
+    );
+    const kept = new Set(rows.filter((r) => covered.has(r.requirement_id) || !gated.has(r.requirement_id)).map((r) => r.requirement_id));
+    for (const id of covered) kept.add(id);
+    rows = all.filter((r) => kept.has(r.requirement_id));
+  }
   // The outermost heading in the range folds its rows; rows before any heading sit in an untitled section.
   const top = Math.min(...rows.filter((r) => r.kind === "heading").map((r) => r.heading_level ?? 1), 9);
   const sections: DocSection[] = [];
@@ -204,7 +224,19 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     closed: !!doc.closed_at,
     file: !!doc.package_item_id,
     confirm,
+    files: confirm ? documentFiles(db, { rfp_id: doc.rfp_id, person_id: doc.person_id, sme_question_id: confirm.sme_question_id }).map((f) => ({ id: f.expert_file_read_id, name: f.file_name })) : [],
   };
+}
+
+/** D-399: the files kept with an "only confirm" send's one question, oldest first. */
+export function documentFiles(db: Db, scope: { rfp_id: string; person_id: string; sme_question_id: string }): Array<typeof expert_file_reads.$inferSelect> {
+  return db
+    .select()
+    .from(expert_file_reads)
+    .where(and(eq(expert_file_reads.rfp_id, scope.rfp_id), eq(expert_file_reads.sme_person_id, scope.person_id), eq(expert_file_reads.status, "kept")))
+    .all()
+    .filter((f) => f.uploaded_via === "expert_link" && !!f.sent_at && (f.results ?? []).some((r) => r.sme_question_id === scope.sme_question_id))
+    .sort((a, b) => a.uploaded_at.localeCompare(b.uploaded_at));
 }
 
 export type DocActResult = { ok: true; message: string } | { ok: false; message: string };

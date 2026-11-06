@@ -78,7 +78,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
   // D-337b2: only the questions a file was recorded with (a writer's file goes one question at a time),
   // and who put each file in: the expert on their link, or a writer with a file the expert emailed.
   const sentFiles = new Map<string, { typed: string | undefined; by: "expert" | "writer"; files: NonNullable<SmeRow["fromFile"]>["files"] }>();
-  for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at).sort((a, b) => a.sent_at!.localeCompare(b.sent_at!) || a.uploaded_at.localeCompare(b.uploaded_at))) {
+  for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at && !(f.status === "removed" && f.uploaded_via === "expert_link")).sort((a, b) => a.sent_at!.localeCompare(b.sent_at!) || a.uploaded_at.localeCompare(b.uploaded_at))) {
     const sent = new Set(sentWith(f));
     for (const r of (f.results ?? []).filter((x) => sent.has(x.sme_question_id))) {
       const had = sentFiles.get(r.sme_question_id) ?? { typed: undefined, by: f.uploaded_via === "writer" ? ("writer" as const) : ("expert" as const), files: [] };
@@ -92,9 +92,13 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       });
     }
   }
-  const fromFile = (id: string, answer: string | null): SmeRow["fromFile"] | undefined => {
+  const fromFile = (id: string, answer: string | null, in_document = false): SmeRow["fromFile"] | undefined => {
     const sent = sentFiles.get(id);
-    if (!sent || !answer) return undefined;
+    if (!sent) return undefined;
+    // D-399: a file kept beside a section's one answer saves on its own, so it shows before any answer does;
+    // their words are the answer as it stands. Only the expert takes one off (it is then left out above).
+    if (in_document) return { typed: answer ?? "", by: sent.by, files: sent.files };
+    if (!answer) return undefined;
     // A reply sent before D-337b1 kept no typed words: they are read back from the recorded reply.
     return { typed: sent.typed ?? splitFileReply(answer)?.typed ?? "", by: sent.by, files: sent.files };
   };
@@ -158,7 +162,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
         link: { on: !!q.sme_person_id && onLink.has(`${q.sme_question_id}:${q.sme_person_id}`), has: !!q.sme_person_id && hasLink.has(q.sme_person_id) },
         ...(marked.has(q.sme_question_id) ? { marked: true as const } : {}),
         answer: q.answer_text ? { text: q.answer_text, at: q.answered_at, by: answeredBy.get(q.sme_question_id) ?? null, note: replyNotes.get(q.sme_question_id) ?? null } : null,
-        ...(fromFile(q.sme_question_id, q.answer_text) ? { fromFile: fromFile(q.sme_question_id, q.answer_text) } : {}),
+        ...(fromFile(q.sme_question_id, q.answer_text, !!q.expert_document_id) ? { fromFile: fromFile(q.sme_question_id, q.answer_text, !!q.expert_document_id) } : {}),
         ...(q.sme_person_id && !q.answer_text && OPEN_FOR_FILES.has(q.status) && !q.expert_document_id ? withFiles(q.sme_question_id) : {}),
         ...withStatements(q),
       };
