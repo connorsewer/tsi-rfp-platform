@@ -695,6 +695,11 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   person_add: () => "/people",
   area_create: () => "/people",
   area_set_cover: () => "/people",
+  department_create: () => "/people",
+  department_rename: () => "/people",
+  department_archive: () => "/people",
+  department_member_add: () => "/people",
+  department_member_remove: () => "/people",
   area_remove: () => "/people",
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,

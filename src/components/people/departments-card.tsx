@@ -1,0 +1,354 @@
+"use client";
+
+import { MoreHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Card } from "@/components/tsi/card";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { FormField } from "@/components/tsi/form-field";
+import { SubmitButton } from "@/components/tsi/submit-button";
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
+/**
+ * D-408. People › Departments: the departments experts are asked in as a whole, and who is in each. Writers and super
+ * admins change members (Nikki's team are the go-between); only a super admin adds, renames or archives a department,
+ * so writers see neither "Add a department" nor the row's More. Each change is one act recorded under the person's name.
+ */
+
+type Act = (fd: FormData) => Promise<{ ok: boolean; message: string }>;
+
+export interface DepartmentRow {
+  department_id: string;
+  name: string;
+  /** What gates the department is suggested for, from the fixed category words; null for one a super admin added. */
+  suggested: string | null;
+  members: Array<{ person_id: string; name: string; title: string | null; only: string | null; only_for_lob: string | null; left: boolean }>;
+}
+
+export interface DepartmentActs {
+  create: Act;
+  rename: Act;
+  archive: Act;
+  add: Act;
+  remove: Act;
+}
+
+const form = (values: Record<string, string>) => {
+  const fd = new FormData();
+  for (const [k, v] of Object.entries(values)) fd.set(k, v);
+  return fd;
+};
+
+function useRun() {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [key, setKey] = useState("");
+  const run = (act: Act, fd: FormData, k: string, done?: (message: string) => void) => {
+    setKey(k);
+    start(async () => {
+      const r = await act(fd);
+      if (!r.ok) return void toast.error(r.message);
+      if (done) done(r.message);
+      else toast(r.message);
+      router.refresh();
+    });
+  };
+  return { pending, busy: (k: string) => pending && key === k, run };
+}
+
+export function DepartmentsCard({
+  rows,
+  people,
+  lines,
+  edit,
+  admin,
+  acts,
+}: {
+  rows: DepartmentRow[];
+  /** Everyone current on People, to add. */
+  people: Array<{ id: string; name: string }>;
+  /** Every line of business a membership can be limited to, with its words. */
+  lines: Array<{ value: string; label: string }>;
+  /** A writer or super admin: changes members. */
+  edit: boolean;
+  /** A super admin: adds, renames and archives departments. */
+  admin: boolean;
+  acts: DepartmentActs;
+}) {
+  const [editing, setEditing] = useState<string | null>(null);
+  const shown = rows.find((r) => r.department_id === editing) ?? null;
+  return (
+    <Card id="departments-h" title="Departments" meta={rows.length || undefined} actions={admin && <AddDepartment act={acts.create} />}>
+      <Table fixed inset="card" aria-labelledby="departments-h">
+        <TableHeader>
+          <TableRow>
+            <TableHead className="w-[34%] @max-xl:w-[42%]">Department</TableHead>
+            <TableHead>Members</TableHead>
+            {admin && (
+              <TableHead className="w-10">
+                <span className="sr-only">More</span>
+              </TableHead>
+            )}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((d) => (
+            <TableRow key={d.department_id}>
+              <TableCell className="max-w-0 align-top">
+                <span className="block truncate">{d.name}</span>
+                {d.suggested && <span className="block text-meta text-muted-foreground [overflow-wrap:anywhere]">Gates about {d.suggested}</span>}
+              </TableCell>
+              <TableCell className="max-w-0 py-1 align-top">
+                <MembersCell edit={edit} label={`Edit members of ${d.name}`} onEdit={() => setEditing(d.department_id)}>
+                  {d.members.length === 0 ? (
+                    <span className="text-tertiary">Nobody yet</span>
+                  ) : (
+                    d.members.map((m) => (
+                      <span key={m.person_id} className="whitespace-nowrap">
+                        {m.name}
+                        {m.only && <span className="text-muted-foreground"> · {m.only}</span>}
+                        {m.left && <span className="text-muted-foreground"> · left</span>}
+                      </span>
+                    ))
+                  )}
+                </MembersCell>
+              </TableCell>
+              {admin && (
+                <TableCell className="py-1 text-right align-top">
+                  <DepartmentMenu row={d} rename={acts.rename} archive={acts.archive} />
+                </TableCell>
+              )}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+      {shown && <MembersDialog row={shown} people={people} lines={lines} add={acts.add} remove={acts.remove} onClose={() => setEditing(null)} />}
+    </Card>
+  );
+}
+
+/** The members, wrapping in the cell; for a writer the whole cell opens the members window. */
+function MembersCell({ edit, label, onEdit, children }: { edit: boolean; label: string; onEdit: () => void; children: React.ReactNode }) {
+  const cls = "flex min-h-11 w-full flex-wrap items-center gap-x-3 gap-y-0.5 px-1 text-left";
+  if (!edit) return <div className={cls}>{children}</div>;
+  return (
+    <button type="button" onClick={onEdit} aria-label={label} className={`${cls} rounded-md hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring`}>
+      {children}
+      <span className="text-meta text-muted-foreground underline underline-offset-2">Edit members</span>
+    </button>
+  );
+}
+
+function MembersDialog({
+  row,
+  people,
+  lines,
+  add,
+  remove,
+  onClose,
+}: {
+  row: DepartmentRow;
+  people: Array<{ id: string; name: string }>;
+  lines: Array<{ value: string; label: string }>;
+  add: Act;
+  remove: Act;
+  onClose: () => void;
+}) {
+  const [person, setPerson] = useState("");
+  const [lob, setLob] = useState("");
+  const { busy, run } = useRun();
+  const inIt = new Set(row.members.map((m) => m.person_id));
+  const choices = people.filter((p) => !inIt.has(p.id)).map((p) => ({ value: p.id, label: p.name }));
+  const missing = !person ? "Choose a person." : !lob ? "Choose which line of business." : null;
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{row.name} members</DialogTitle>
+        </DialogHeader>
+        {row.members.length === 0 ? (
+          <p className="text-muted-foreground">Nobody yet.</p>
+        ) : (
+          <ul className="grid divide-y divide-divider">
+            {row.members.map((m) => (
+              <li key={m.person_id} className="flex min-w-0 items-center justify-between gap-2 py-1">
+                <span className="min-w-0 truncate">
+                  {m.name}
+                  {(m.only || m.title) && <span className="text-muted-foreground"> · {m.only ?? m.title}</span>}
+                  {m.left && <span className="text-muted-foreground"> · left</span>}
+                </span>
+                <Button
+                  variant="ghost"
+                  className="min-h-11 text-muted-foreground"
+                  pending={busy(`remove-${m.person_id}`)}
+                  onClick={() =>
+                    run(remove, form({ department_id: row.department_id, person_id: m.person_id }), `remove-${m.person_id}`, (message) =>
+                      toast(message, {
+                        description: "They are no longer asked with the department.",
+                        action: {
+                          label: "Undo",
+                          onClick: () => run(add, form({ department_id: row.department_id, person_id: m.person_id, lob: m.only_for_lob ?? "all" }), "undo"),
+                        },
+                      }),
+                    )
+                  }
+                >
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form
+          className="grid gap-3 border-t border-divider pt-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (missing) return void toast.error(missing);
+            run(add, form({ department_id: row.department_id, person_id: person, lob }), "add", (message) => {
+              toast(message);
+              setPerson("");
+              setLob("");
+            });
+          }}
+        >
+          <FormField label="Add a person">
+            <ChoiceSelect value={person} onValueChange={setPerson} options={choices} placeholder="Choose" aria-label="Person to add" />
+          </FormField>
+          <FormField label="Line of business">
+            <ChoiceSelect value={lob} onValueChange={setLob} options={[{ value: "all", label: "Every line of business" }, ...lines]} placeholder="Choose" aria-label="Line of business" />
+          </FormField>
+          <SubmitButton missing={missing} pending={busy("add")} keys={null}>
+            Add
+          </SubmitButton>
+        </form>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose}>
+            Done
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function AddDepartment({ act }: { act: Act }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const { busy, run } = useRun();
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        Add a department
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!name.trim()) return;
+              run(act, form({ name }), "create", (message) => {
+                toast(message);
+                setName("");
+                setOpen(false);
+              });
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Add a department</DialogTitle>
+            </DialogHeader>
+            <FormField label="Name">
+              <Input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
+            </FormField>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+                Cancel
+              </Button>
+              <SubmitButton missing={name.trim() ? null : "Type the name."} pending={busy("create")} keys={null}>
+                Add
+              </SubmitButton>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function DepartmentMenu({ row, rename, archive }: { row: DepartmentRow; rename: Act; archive: Act }) {
+  const [mode, setMode] = useState<"rename" | "archive" | null>(null);
+  const [to, setTo] = useState(row.name);
+  const { busy, run } = useRun();
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger aria-label={`More for ${row.name}`} className={buttonVariants({ variant: "ghost", size: "icon-sm", className: "text-muted-foreground" })}>
+          <MoreHorizontal aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-36">
+          <DropdownMenuItem
+            onClick={() => {
+              setTo(row.name);
+              setMode("rename");
+            }}
+          >
+            Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onClick={() => setMode("archive")}>
+            Archive
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog open={mode === "rename"} onOpenChange={(o) => !o && setMode(null)}>
+        <DialogContent>
+          <form
+            className="grid gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!to.trim()) return;
+              run(rename, form({ department_id: row.department_id, to }), "rename", (message) => {
+                toast(message);
+                setMode(null);
+              });
+            }}
+          >
+            <DialogHeader>
+              <DialogTitle>Rename {row.name}</DialogTitle>
+            </DialogHeader>
+            <FormField label="Name">
+              <Input value={to} onChange={(e) => setTo(e.target.value)} autoFocus />
+            </FormField>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setMode(null)}>
+                Cancel
+              </Button>
+              <SubmitButton missing={to.trim() ? null : "Type the new name."} pending={busy("rename")} keys={null}>
+                Save
+              </SubmitButton>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+      <AlertDialog open={mode === "archive"} onOpenChange={(o) => !o && setMode(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Archive {row.name}?</AlertDialogTitle>
+            <AlertDialogDescription>It leaves People and its members are removed from it, while the history keeps who was in it.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <Button variant="destructive" pending={busy("archive")} onClick={() => run(archive, form({ department_id: row.department_id }), "archive", (m) => (toast(m), setMode(null)))}>
+              Archive
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

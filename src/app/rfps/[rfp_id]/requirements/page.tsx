@@ -13,6 +13,7 @@ import { people } from "@/lib/domain/schema";
 import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
 import { writingTeam } from "@/lib/write/owners";
 import { gatesExportText, recordGatesCopy } from "./gates-export/actions";
+import { departmentWords } from "@/lib/people/departments";
 
 export const metadata = { title: "Requirements · Signet" };
 export const dynamic = "force-dynamic";
@@ -61,7 +62,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
       edit={!canWrite ? undefined : { add: addRequirementAction, save: editRequirementAction, remove: removeRequirementAction, restore: restoreRowAction, addArtifact: addArtifactAction, kinds: changeKindsAction, levels: setLevelsAction, join: joinWithNextAction, split: splitRowAction, unsplit: unsplitRowAction, joinRows: joinRowsAction, unjoinRows: unjoinRowsAction, moveRows: moveRowsAction, addPassage: addPassageRowAction, unmoveRows: unmoveRowsAction, reread: rereadAction, propose: proposeFactAction, owner: assignRowOwnersAction, markGate: markGateAction, unmarkGate: unmarkGateAction, gateCategory: gateCategoryAction, askExperts: askGateExpertsAction, place: setDestinationAction, confirmPlaces: confirmDestinationsAction, readPlaces: readPlacesAction, unreadPlaces: undoReadPlacesAction, unconfirmPlaces: undoConfirmPlacesAction, printHeading: setHeadingPrintAction, printQuestion: setQuestionPrintAction }}
       emailOn={canWrite && emailOn(getDb())}
-      gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy } : undefined}
+      gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy, words: departmentWords(getDb()) } : undefined}
       matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: printedMatrix(getDb(), rfp_id)?.rows.length === 0, canWrite }}
       experts={canWrite ? { targets: sendTargets(getDb(), rfp_id), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
