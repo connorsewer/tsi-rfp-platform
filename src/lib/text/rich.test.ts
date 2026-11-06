@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docToMd, hasFormatting, headingOf, leadOf, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd, tableMd } from "./rich";
+import { docToMd, hasFormatting, headingOf, headingProblem, leadOf, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd, tableMd, unreadableHeading, type PMNode } from "./rich";
 
 const roundTrip = (md: string) => docToMd(mdToDoc(md));
 
@@ -187,5 +187,57 @@ describe("a Lead in an answer (D-278)", () => {
     expect(mdToDoc(md).content?.[0].type).toBe("lead");
     expect(roundTrip(md)).toBe(md);
     expect(plainText(md)).toBe("TSI has served hospital systems for a decade.\n\nBody.");
+  });
+});
+
+describe("which '# ' lines are headings (D-425)", () => {
+  const heading = (line: string) => headingOf(line)?.text ?? null;
+  it("reads a title whose first word has a capital in it as a heading, even when it starts small", () => {
+    expect(heading("# myTSI — Client Reporting Portal")).toBe("myTSI — Client Reporting Portal");
+    expect(heading("# eCommerce")).toBe("eCommerce");
+    expect(heading("# iPhone")).toBe("iPhone");
+    expect(heading("# myTSI keeps 99.9% uptime")).toBe("myTSI keeps 99.9% uptime");
+  });
+  it("reads a title that starts with a figure as a heading", () => {
+    for (const t of ["24/7 Student Hotline", "24/7 Support", "3 Ways to Pay", "2026 Pricing", "2026 Implementation Plan", "3. Staffing Plan", "3.1 Staffing Plan"]) expect(heading(`# ${t}`)).toBe(t);
+  });
+  it("keeps '# ' as words where it means 'number', or where the line is a sentence", () => {
+    for (const l of ["# of FTEs: 40", "# e-mail", "# x86", "# 40", "# 1,200", "# 40 staff", "# 40 staff on the account", "# 3 of them", "# myTSI keeps 99.9% uptime. It also exports reports.", "# One two three four five six seven eight nine ten eleven twelve thirteen"]) expect(headingOf(l)).toBeNull();
+    // An abbreviation is not a sentence stop.
+    expect(heading("# U.S. Bank Partnership")).toBe("U.S. Bank Partnership");
+  });
+  it("says in one line what to change, naming the word", () => {
+    expect(unreadableHeading("overview")).toBe('A heading must start with a capital letter: change "overview" to "Overview".');
+    expect(unreadableHeading("**overview** of the plan")).toBe('A heading must start with a capital letter: change "overview" to "Overview".');
+    expect(unreadableHeading("40 staff")).toBe('A heading must start with a capital letter: change "staff" to "Staff".');
+    expect(unreadableHeading("40")).toBe('A heading needs words after "40".');
+    expect(unreadableHeading("myTSI keeps 99.9% uptime. It also exports reports.")).toMatch(/^A heading must be a short title/);
+    expect(unreadableHeading("myTSI — Client Reporting Portal")).toBeNull();
+  });
+  it("loads Nikki's answer with both headings, and Heading 1 on the first line saves as it was", () => {
+    const md = "# myTSI — Client Reporting Portal\n\nTSI will provide records.\n\n# Making Payments — Student Payment Website\n\nTSI provides access.";
+    const doc = mdToDoc(md);
+    expect(doc.content?.map((b) => b.type)).toEqual(["heading", "paragraph", "heading", "paragraph"]);
+    expect(doc.content?.[0].content?.[0].text).toBe("myTSI — Client Reporting Portal");
+    expect(roundTrip(md)).toBe(md);
+    expect(headingProblem(doc)).toBeNull();
+  });
+  it("finds a heading the editor would store as words, and only a heading", () => {
+    const h = (text: string, level = 1): PMNode => ({ type: "heading", attrs: { level }, content: [{ type: "text", text }] });
+    const p = (text: string): PMNode => ({ type: "paragraph", content: [{ type: "text", text }] });
+    expect(headingProblem({ type: "doc", content: [h("Overview"), p("# of FTEs: 40")] })).toBeNull();
+    expect(headingProblem({ type: "doc", content: [p("Words."), h("overview", 2)] })).toBe('A heading must start with a capital letter: change "overview" to "Overview".');
+    // An empty heading is stored as an empty line, so it is no problem.
+    expect(headingProblem({ type: "doc", content: [{ type: "heading", attrs: { level: 1 } }] })).toBeNull();
+  });
+  it("keeps every heading the editor writes, or names the problem (property)", () => {
+    const titles = ["Overview", "overview", "myTSI Portal", "eCommerce", "iPhone", "24/7 Support", "3 Ways to Pay", "2026 Pricing", "3. Staffing Plan", "3.1 Staffing Plan", "40", "40 staff", "3 of them", "e-mail", "x86", "U.S. Bank", "TSI keeps records. It also prints them.", "A B C D E F G H I J K L M", "**Bold** Title", "*overview*"];
+    for (const level of [1, 2, 3])
+      for (const t of titles) {
+        const doc: PMNode = { type: "doc", content: [{ type: "heading", attrs: { level }, content: [{ type: "text", text: t }] }, { type: "paragraph", content: [{ type: "text", text: "Body." }] }] };
+        const back = mdToDoc(docToMd(doc)).content?.[0];
+        expect(back?.type === "heading" || headingProblem(doc) !== null, `${level} ${t}`).toBe(true);
+        if (back?.type === "heading") expect(headingProblem(doc)).toBeNull();
+      }
   });
 });

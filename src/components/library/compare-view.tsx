@@ -10,6 +10,7 @@ import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { encode } from "@/components/tsi/governance-map";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { TextLink } from "@/components/tsi/text-link";
 import type { CompareSide, Comparison, PairAct } from "@/lib/library/compare";
 import { countGrouped } from "@/lib/format/count";
@@ -27,6 +28,7 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
   const [pending, start] = useTransition();
   const [merging, setMerging] = useState(false);
   const [merged, setMerged] = useState(c.a.raw);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
 
   // Which act is running, so its button alone shows the Spinner.
@@ -82,14 +84,24 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
             Starts from this entry&apos;s words. Saving writes version {c.a.version + 1} of this entry
             {["approved_trusted", "approved_with_conditions"].includes(c.a.trust_status) ? ", which goes back to review since the approval covered the old words," : ""} and marks the other as replaced by it.
           </p>
-          <RichTextEditor ariaLabelledBy="merge-h" autoFocus value={merged} onChange={setMerged} contentClassName="min-h-48" />
+          <RichTextEditor
+            ariaLabelledBy="merge-h"
+            autoFocus
+            value={merged}
+            onChange={(md, problem) => {
+              setMerged(md);
+              setHeadingProblem(problem);
+            }}
+            contentClassName="min-h-48"
+          />
           <div className="flex items-center gap-2">
             {/* Rule 9: live while empty; a press says what's missing. */}
             <Button
               size="sm"
               pending={pending}
               onClick={(e) => {
-                if (merged.trim()) return act("merge", { merged_text: merged, base_version: c.a.version });
+                // D-425: a heading that would come back as words is refused, with the words kept.
+                if (merged.trim() && !headingProblem) return act("merge", { merged_text: merged, base_version: c.a.version });
                 setTried(true);
                 const section = e.currentTarget.closest("section");
                 if (section) focusMissing(section);
@@ -104,13 +116,14 @@ export function CompareView({ c, resolve }: { c: Comparison; resolve: Resolve })
               onClick={() => {
                 setMerging(false);
                 setMerged(c.a.raw);
+                setHeadingProblem(null);
               }}
             >
               Cancel
             </Button>
-            {tried && !merged.trim() && (
+            {tried && (!merged.trim() || headingProblem) && (
               <FormError inline className="text-meta">
-                Write the merged answer first.
+                {merged.trim() ? FIX_MARKED_HEADING : "Write the merged answer first."}
               </FormError>
             )}
           </div>
