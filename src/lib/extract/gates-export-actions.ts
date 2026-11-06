@@ -45,7 +45,10 @@ function picked(db: Db, i: Input, actor_id: string) {
 function fileName(db: Db, rfp_id: string, c: ExportChoice): string {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const what = `${c.open ? "Open " : ""}${c.group ? `${GROUP_WORDS[c.group]} ` : ""}gates`;
-  return `${what.charAt(0).toUpperCase()}${what.slice(1)}${rfp ? `, ${rfpShortName(rfp)}` : ""}`;
+  // The RFP read in full, never cut (Design, 6 Nov): its title before " - ", or its short name when it has none.
+  const head = rfp?.rfp_name.split(/\s+[-–]\s+/)[0]?.trim();
+  const named = rfp ? (head && head !== rfp.rfp_name ? head : rfpShortName(rfp).replace(/…$/, "")) : null;
+  return `${what.charAt(0).toUpperCase()}${what.slice(1)}${named ? `, ${named}` : ""}`;
 }
 
 /** The page's link to the file, with the choice in its address: the route checks the person and records the download. */

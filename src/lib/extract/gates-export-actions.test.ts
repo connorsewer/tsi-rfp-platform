@@ -21,7 +21,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 function setup(): { db: Db; rfp_id: string } {
   const db = openDb(":memory:");
-  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "FAU College of Medicine", issuer_name: "FAU", lifecycle_state: "package_ready" }).returning().get();
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "FAU College of Medicine - Medical Billing, Coding and Accounts Receivable Management", issuer_name: "FAU", lifecycle_state: "package_ready" }).returning().get();
   ["Company shall keep records for three years.", "Company shall hold general liability insurance."].forEach((text, ordinal) => {
     const row = db
       .insert(requirements)
