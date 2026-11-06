@@ -347,6 +347,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-391 | 2026-11-05 | Join stops only for two known files; Requirements says the usual Type, Requirement level and Answer type on every row | here | Amends D-282, plan PR 7 |
 | D-392 | 2026-11-05 | A super admin's agent read of where people's hand work on Requirements goes, before AI takes more of it | here | Follows D-231, D-195, D-196 |
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
+| D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
 | D-399 | 2026-11-05 | An "only confirm" section takes files back, kept and never read; its one answer counts only on the gates it was sent with | here | Amends D-271 |
 | D-401 | 2026-11-05 | "Use this copy": a writer puts the file an expert sent back into the bid for the form they choose, as one act with Undo | here | Follows D-399, D-021, D-222 |
 
@@ -2565,6 +2566,19 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** Ask's expert-questions view lists the files that went with a recorded answer by name (the sender's words, as untrusted text) and whether Signet read them. The key appears only on a question with such files, so the stored replays do not move.
 - **Amends** D-271: an "only confirm" answer covers the gates its range held when it was sent, not every gate in the range. D-353 is unchanged: its added gate row is asked on its own row, and the matrix still reads the rows under it each time.
 - Migration 0080 (adds one nullable column). R-317. `src/lib/review/expert-document-files.ts` and its test, `src/lib/review/expert-document.ts`, `src/lib/review/expert-document-view.ts`, `src/lib/review/gate-verdicts.ts`, `src/lib/review/sme-view.ts`, `src/lib/extract/reread.ts`, `src/app/r/[token]/document-files.tsx`, `src/app/r/[token]/upload/route.ts`, `src/lib/ask/views/expert-questions.ts`.
+
+## D-395 · 2026-11-05 · Download gates: Excel, Word or text for one expert group, to send by email
+- **Words.** The button says Download gates, not Export (glossary: download, never export). The Activity line says "Downloaded 6 open Finance gates as Excel" or "Copied … as text".
+- **Why.** Nikki and Connor, 5 Nov. Experts stay on email for now. Sarah Sanchez Anderson sends each group its gates in the format experts already use. Nikki asked for Excel first, then Word or Excel. The groups are Finance, Compliance, HR, IT and Other.
+- **Where.** One button, Download gates, on Requirements › Gates (writers and super admins). The view's File filter carries in. The dialog chooses Group (with counts) and Format (Excel, Word or Text to copy). Open or Every gate shows only when some gates here are open and some decided; open is the default.
+- **Group.** Signet suggests it from each gate's category, the gate's first, then the row's (`expertGroup`, a fixed map in code). Nothing is stored. A person corrects a wrong group by correcting the gate's category (D-209). Insurance and bond stay Other until Nikki names their group.
+- **Columns.** Group, RFP reference, File and page, Section, the RFP's words exactly, Same words as, then empty columns for the expert: Can TSI meet this? (We meet this / We cannot meet this as written), What we cannot meet, Notes, Your name, Date. Signet row is last, so the sender can find each gate again. A second sheet says who made the file, when, and to send it back.
+- **Same words.** Only an exact match pairs, setting aside case, spaces and marks. Numbers always count. Near matches do not pair.
+- **Left out.** Expert links and any URL, Signet's reasons and confidence, decision notes, answers already recorded, suggested experts and ids. Buyer text that starts like a formula gets a leading quote.
+- **The record.** Each export is one `export.gates_exported` event: who, which gate ids, the group, the file filter and the format. The same file again within a minute records once. An export is not a send: it does not mark any gate as asked.
+- **Adversarial review (5 Nov).** Changed from the first draft: exact matches only for Same words as; the RFP's own reference instead of Signet's row number; "We cannot meet this as written" and a What we cannot meet column; gate ids in the record; the formula guard.
+- **Not in this step.** Open expert questions for the same group in the same file. A "Sent to Finance on <date>" record. Reading the reply. An Ask act (flagged for the coordinator).
+- New event type `export.gates_exported` in `WORKFLOW_EVENT_TYPES` (coordinator approval). No migration or schema change. `src/lib/extract/expert-groups.ts`, `src/lib/extract/gates-export.ts` and its test, `src/app/rfps/[rfp_id]/requirements/gates-export/`, `src/components/extract/gates-export.tsx`, `src/components/extract/requirements-view.tsx`, `src/lib/activity/events.ts`, `src/lib/tour/whats-new.ts`.
 
 ## D-401 · 2026-11-05 · "Use this copy": a writer puts the file an expert sent back into the bid for the form they choose, as one act with Undo
 - **Why.** Forms plan v2, step 2. With D-399 the expert sends the completed form back on their link, but it stayed on Review: the writer still had to download it, upload it on Exhibits, and mark the form provided on Requirements, three acts in three places, and the form row never said which file went in (`required_artifacts.exhibit_id` was never written). Connor gave his go on steps 2 to 4 (6 Nov).

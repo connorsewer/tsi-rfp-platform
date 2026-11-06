@@ -288,6 +288,10 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     suggestAction: ["writer"],
     withdrawAction: ["writer"],
   },
+  "app/rfps/[rfp_id]/requirements/gates-export/actions.ts": {
+    gatesExportText: ["writer"],
+    recordGatesCopy: ["writer"],
+  },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
     askGateExpertsAction: ["writer"],
     assignRowOwnersAction: ["writer"],
