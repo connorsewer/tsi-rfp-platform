@@ -146,6 +146,47 @@ export function tableMd(t: { header: boolean; rows: string[][] }): string {
 }
 
 /**
+ * D-407: an RFP row's words cut into the stored tables (D-278 lines, two rows or more) and the words
+ * between them. Only "| … |" lines count: the RFP's own words never read as the library's "a | b" rows.
+ */
+export function rfpBlocks(text: string): Array<{ type: "words"; text: string } | TableBlock> {
+  const lines = text.split("\n");
+  const out: Array<{ type: "words"; text: string } | TableBlock> = [];
+  let words: string[] = [];
+  const flush = () => {
+    if (words.join("").trim()) out.push({ type: "words", text: words.join("\n").trim() });
+    words = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const table = isRowLine(lines[i]) ? tableAt(lines, i) : null;
+    if (!table) {
+      words.push(lines[i]);
+      continue;
+    }
+    flush();
+    out.push(table.block);
+    i = table.end - 1;
+  }
+  flush();
+  return out;
+}
+
+/** D-407: whether an RFP row's words hold a stored table. */
+export const holdsTable = (text: string) => rfpBlocks(text).some((b) => b.type === "table");
+
+/**
+ * D-407: an RFP row's words where a table can't be drawn (a question printed above its answer, a
+ * spreadsheet cell, a match key): each table row a line of its filled cells, as the RFP's words read
+ * before tables were kept. Words with no table come back unchanged.
+ */
+export function rowsAsWords(text: string): string {
+  if (!holdsTable(text)) return text;
+  return rfpBlocks(text)
+    .flatMap((b) => (b.type === "words" ? [b.text] : b.rows.map((r) => r.filter(Boolean).join(" ").replace(/\n/g, " ")).filter(Boolean)))
+    .join("\n");
+}
+
+/**
  * D-278: the words with no table marks, for a reader that wants plain text: a stored row reads as
  * the library writes one ("a | b"), the header rule goes, a Lead loses its mark.
  */

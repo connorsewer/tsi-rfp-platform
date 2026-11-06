@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { docToMd, hasFormatting, headingOf, leadOf, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd, tableMd } from "./rich";
+import { docToMd, hasFormatting, headingOf, holdsTable, rfpBlocks, rowsAsWords, leadOf, mdToDoc, parseBlocks, parseInline, plainText, snippetText, spansToMd, tableMd } from "./rich";
 
 const roundTrip = (md: string) => docToMd(mdToDoc(md));
 
@@ -187,5 +187,21 @@ describe("a Lead in an answer (D-278)", () => {
     expect(mdToDoc(md).content?.[0].type).toBe("lead");
     expect(roundTrip(md)).toBe(md);
     expect(plainText(md)).toBe("TSI has served hospital systems for a decade.\n\nBody.");
+  });
+});
+
+describe("an RFP row's tables (D-407)", () => {
+  const text = "What percent?\n| New Accounts: |  |\n| Other: | 5 |\nThen sign.";
+  it("cuts words and tables apart, reading only stored rows as tables", () => {
+    expect(rfpBlocks(text)).toEqual([
+      { type: "words", text: "What percent?" },
+      { type: "table", header: false, rows: [["New Accounts:", ""], ["Other:", "5"]] },
+      { type: "words", text: "Then sign." },
+    ]);
+    expect(holdsTable("Rate | 10\nFee | 5")).toBe(false);
+  });
+  it("prints a table as its rows' words, and leaves other words alone", () => {
+    expect(rowsAsWords(text)).toBe("What percent?\nNew Accounts:\nOther: 5\nThen sign.");
+    expect(rowsAsWords("  Words\twith a tab ")).toBe("  Words\twith a tab ");
   });
 });

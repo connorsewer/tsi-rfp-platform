@@ -1,0 +1,80 @@
+import type { PassageSpan } from "@/lib/ingest/passages/types";
+import { tableMd } from "@/lib/text/rich";
+
+/**
+ * D-407. A requirement row's words from its passages. Most rows read as one run of words, the
+ * passages joined by a space, as they always have. A buyer's table inside a row is kept as D-278's
+ * table lines, so the row, the drafter and the answer see a table:
+ *
+ * - two or more table rows in a row of the list (a statistics table under its lead-in), cells as the file has them;
+ * - a fill-in table the file lost the lines of: a question, then two or more short labels that each
+ *   end in ":" and nothing else ("…for the services? New Accounts: Existing Accounts (to be
+ *   transferred): Garnishing: Other:"), one row per label with its value cell left empty.
+ *
+ * A workbook's rows stay words: a spreadsheet is a table already, and its answer goes in its cells.
+ * Word's second-level bullet, a lone "o" in Courier New, comes through a PDF as a letter; one at either
+ * end of the row is the list's mark, not the buyer's words, and goes.
+ */
+
+export type RowPassage = { text: string; body_start: number; shape?: string; anchor?: PassageSpan[] };
+
+const inSheet = (p: RowPassage) => (p.anchor ?? []).some((a) => "sheet" in a);
+const isTableRow = (p: RowPassage) => p.shape === "table_row" && !inSheet(p) && p.text.includes("\t");
+
+/** A lone "o" bullet at the start (before a capital) or the end of the words. */
+export function withoutStrayBullets(text: string): string {
+  return text.replace(/^o\s+(?=[A-Z(“"])/, "").replace(/(?<=\S)\s+o$/, "").trim();
+}
+
+/** A label a fill-in table prints in its first column: one to eight words, no sentence inside it. */
+const LABEL = /^[A-Z0-9(][^.?!;:\t]{0,79}$/;
+
+/**
+ * The fill-in table at the end of a run of words, if there is one: the words before it (ending in "?"
+ * or ".") and its labels, each keeping its ":". Null when the words don't end that way.
+ */
+export function fillInLabels(text: string): { lead: string; labels: string[] } | null {
+  const m = /^([\s\S]*[.?])\s+([^.?!;\t]+:)$/.exec(text.trim());
+  if (!m) return null;
+  const labels = m[2]
+    .split(/(?<=:)\s+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (labels.length < 2) return null;
+  if (!labels.every((l) => l.endsWith(":") && LABEL.test(l.slice(0, -1).trim()) && l.split(/\s+/).length <= 8)) return null;
+  return { lead: m[1].trim(), labels };
+}
+
+/** A run of words, with a fill-in table at its end set out as one. */
+function wordsWithFillIn(words: string): string {
+  const fill = fillInLabels(words);
+  return fill ? `${fill.lead}\n${tableMd({ header: false, rows: fill.labels.map((l) => [l, ""]) })}` : words;
+}
+
+/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on. */
+export function rowWords(ps: RowPassage[]): string {
+  const parts = ps.map((p, i) => ({ p, text: (i === 0 ? p.text.slice(p.body_start) : p.text).trim() })).filter((x) => x.text);
+  const out: string[] = [];
+  let words: string[] = [];
+  const flush = () => {
+    const w = withoutStrayBullets(words.join(" "));
+    if (w) out.push(w);
+    words = [];
+  };
+  for (let i = 0; i < parts.length; i++) {
+    let j = i;
+    while (j < parts.length && isTableRow(parts[j].p)) j++;
+    if (j - i >= 2) {
+      flush();
+      out.push(tableMd({ header: false, rows: parts.slice(i, j).map((x) => x.text.split("\t").map((c) => c.trim())) }));
+      i = j - 1;
+      continue;
+    }
+    if (parts[i].text === "o") continue;
+    words.push(parts[i].text);
+  }
+  flush();
+  // A run of words that is the row's last part may end in a fill-in table.
+  if (out.length && !out[out.length - 1].startsWith("|")) out[out.length - 1] = wordsWithFillIn(out[out.length - 1]);
+  return out.join("\n");
+}

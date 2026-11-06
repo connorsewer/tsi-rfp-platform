@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-06", place: "Requirements", text: "When the RFP has a table to fill in, such as a price table, the row keeps it as a table. Its first draft is that table with the labels filled in, and the price cells left empty for the person who owns pricing.", topic: "requirements", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "In the Gates view, More › Download gates makes an Excel file, a Word file or text to copy, for one expert group or all of them, to send to experts by email. Signet records who downloaded which gates.", topic: "gate-review", ...writers },
   { date: "2026-11-05", place: "Expert questions", text: "With Only confirm we can comply, the expert can add files to the answer. Signet does not read them, and the answer counts only on the gates the section had when you sent it.", topic: "confirm-section", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "When the list has rows from two or more files, each row says which file it came from. A row whose words a person changed says Words changed, and its detail shows who, when and the words before.", topic: "requirements", ...writers },

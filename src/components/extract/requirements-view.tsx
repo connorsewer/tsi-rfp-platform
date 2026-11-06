@@ -66,6 +66,8 @@ import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
+import { RfpWords } from "@/components/tsi/rich-text";
+import { rowsAsWords } from "@/lib/text/rich";
 
 const VIEWS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
@@ -920,8 +922,8 @@ export function RequirementsView({
                       <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
                         {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                             row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-                        <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={r.text}>
-                          {r.text}
+                        <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={rowsAsWords(r.text)}>
+                          {rowsAsWords(r.text)}
                         </span>
                         {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
                         {(fileShown.has(r.id) || r.words) && (
@@ -1097,7 +1099,12 @@ function Detail({
       <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           {/* D-350: joined rows keep the file's lines, bullets and numbers. */}
-          {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line" /> : <p className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line">{row.text}</p>}
+          {row.scan ? (
+            <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line" />
+          ) : (
+            // D-407: a buyer's table in the row reads as a table.
+            <RfpWords text={row.text} className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line" />
+          )}
           {row.scan && <ScanLegend text={row.text} scan={row.scan} />}
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
             <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
