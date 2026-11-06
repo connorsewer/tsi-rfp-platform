@@ -44,6 +44,8 @@ const JUDGE = opt("--judge", "gpt-6.1-terra")!;
 const SAMPLE = Number(opt("--sample", "15"));
 const ONLY = opt("--only");
 const DRY = args.includes("--dry");
+/** With --dry: also write every block (id, style, text, held) so people can label them blind. */
+const DUMP = args.includes("--dump-blocks");
 
 // ---------- 1. blocks ----------
 
@@ -505,6 +507,7 @@ async function main() {
     const sentLeaks = sent.flatMap((b) => leakHits(b.text).map((t) => ({ id: b.id, text: t })));
     if (DRY) {
       fs.writeFileSync(done, JSON.stringify({ file: f, blocks: blocks.length, text_boxes: boxes, hidden_runs: hidden, held, would_send_leak_hits: sentLeaks }, null, 1));
+      if (DUMP) fs.writeFileSync(path.join(OUT, `${f}.blocks.json`), JSON.stringify(blocks.map((b) => ({ id: b.id, style: b.style, text: b.text, held: b.held ?? null })), null, 1));
       console.log(`${f}: blocks ${blocks.length}, boxes ${boxes}, hidden ${hidden.length}, held ${held.length}, leak-check hits in what would be sent ${sentLeaks.length}`);
       continue;
     }
