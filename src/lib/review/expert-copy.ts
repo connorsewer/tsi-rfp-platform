@@ -183,7 +183,7 @@ export function copyCheck(db: Db, input: { rfp_id: string; expert_file_read_id: 
 export type CopyResult = { ok: true; message: string; exhibit_id: string; batch: string } | Refused;
 
 /** Puts the expert's file in the bid for the form the person chose: exhibit, the form's link to it, and provided, as one act. */
-export function useExpertCopy(
+export function putExpertCopy(
   db: Db,
   input: { rfp_id: string; expert_file_read_id: string; required_artifact_id: string; actor_id: string },
   opts: { now?: Date; dir?: string; root?: string } = {},

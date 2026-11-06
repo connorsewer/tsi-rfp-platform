@@ -599,7 +599,7 @@ export function destinationsReadPreview(db: Db, i: { rfp_id: string }): Preview 
  * D-401: an expert's file put in the bid for the form the person chose, on Ask's always-human card. The
  * file's name came from outside TSI, so the card marks it so.
  */
-export function useExpertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_id: string; required_artifact_id: string }): Preview {
+export function expertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_id: string; required_artifact_id: string }): Preview {
   const check = copyCheck(db, i);
   if (!check.ok) return nope(check.message);
   const { file, form } = check;

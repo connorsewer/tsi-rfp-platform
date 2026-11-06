@@ -11,7 +11,7 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
-import { undoExpertCopy, useExpertCopy } from "@/lib/review/expert-copy";
+import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
@@ -357,21 +357,22 @@ export const REQUIREMENT_ACTIONS = {
   use_expert_copy: defineAction({
     name: "use_expert_copy",
     title: "Put an expert's file in the bid for a form",
-    describe: "Adds the file an expert sent back to Exhibits as a copy, links it to the form the person chose, and marks that form provided. Only for a form the person named: if they did not name one, ask which form, and never choose it for them.",
+    describe: "Adds the file an expert sent back to Exhibits as a copy, links it to the form the person chose, and marks that form provided.",
     class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({
       rfp_id,
       expert_file_read_id: z.string().min(1).describe("The expert's file, by its id from Review › Expert questions (files sent with an answer)."),
-      required_artifact_id,
+      // S2-152: the person names the form; a file's name is never their word on which form it fills.
+      required_artifact_id: required_artifact_id.describe("The form the person named for this file, by its id from Requirements › Forms and exhibits. When they named none, ask which form first; never choose one for them."),
     }),
-    preview: (i, { db }) => P.useExpertCopyPreview(db, i),
+    preview: (i, { db }) => P.expertCopyPreview(db, i),
     // The press is the person's word that this is the form; there is nothing else for them to fill.
     person: [],
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/content/review`],
-    run: (i, { db, principal }) => useExpertCopy(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }) => putExpertCopy(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-401: "Use this copy" taken back from its own Undo: the form is not provided and the copy is off Exhibits. */

@@ -10,7 +10,7 @@ import { markArtifactProvided, clearArtifact } from "@/lib/library/artifacts";
 import { takeOffExhibit } from "@/lib/exhibits/work";
 import { sendDocument } from "./expert-document";
 import { addDocumentFile, removeDocumentFile } from "./expert-document-files";
-import { copyChoices, copyInBid, formCopies, undoExpertCopy, useExpertCopy } from "./expert-copy";
+import { copyChoices, copyInBid, formCopies, undoExpertCopy, putExpertCopy } from "./expert-copy";
 
 // D-401: "Use this copy" puts the expert's file in the bid for the form a person chose: exhibit, the form's link to it, and provided.
 
@@ -54,7 +54,7 @@ function seed() {
   const added = addDocumentFile(db, { token, expert_document_id: doc.expert_document_id, file_name: "signed form.pdf", buffer: PDF, now: NOW });
   if (!added.ok) throw new Error(added.message);
   const file = added.row;
-  const use = (required_artifact_id = d.required_artifact_id) => useExpertCopy(db, { rfp_id: rfp.rfp_id, expert_file_read_id: file.expert_file_read_id, required_artifact_id, actor_id: "nikki.parker" }, { now: NOW });
+  const use = (required_artifact_id = d.required_artifact_id) => putExpertCopy(db, { rfp_id: rfp.rfp_id, expert_file_read_id: file.expert_file_read_id, required_artifact_id, actor_id: "nikki.parker" }, { now: NOW });
   const formRow = (id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get()!;
   return { db, rfp, kelsey, d, e, file, token, doc, use, formRow };
 }
