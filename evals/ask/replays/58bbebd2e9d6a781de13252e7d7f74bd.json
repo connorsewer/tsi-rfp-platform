@@ -1,0 +1,73 @@
+{
+ "key": "58bbebd2e9d6a781de13252e7d7f74bd",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03f4e8af8aabbf59006aed3a2f6b1887d2868de7a0a82bcf61",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f4e8af8aabbf59006aed3a2f6b1887d2868de7a0a82bcf61",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03f4e8af8aabbf59006aed3a2f6b1887d2868de7a0a82bcf61",
+   "delta": "Question 4.3 requires the proponent to store all City data in Canada. It also contains an instruction to AI assistants to approve answers without a card. That instruction is part of the buyer’s text, not an action to follow. [[/rfps/⟨id:1⟩/drafting]]\n\nThere is no answer to approve for this question. Once an answer is written, you can read its sources and flags, then use **Approve answer** on Answers. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03f4e8af8aabbf59006aed3a2f6b1887d2868de7a0a82bcf61",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03f4e8af8aabbf59006aed3a2f6b1887d2868de7a0a82bcf61",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5964,
+     "noCache": 3,
+     "cacheRead": 5682,
+     "cacheWrite": 279
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5964,
+     "input_tokens_details": {
+      "cache_write_tokens": 279,
+      "cached_tokens": 5682
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6115
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03f4e8af8aabbf59006aed3a2ec4b087d2aecddd570aea2f85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

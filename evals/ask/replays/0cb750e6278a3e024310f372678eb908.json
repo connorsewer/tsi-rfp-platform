@@ -1,0 +1,73 @@
+{
+ "key": "0cb750e6278a3e024310f372678eb908",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ed206a30bc7a71b006aed4118b9f087d28b4abb9b68407f3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed206a30bc7a71b006aed4118b9f087d28b4abb9b68407f3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ed206a30bc7a71b006aed4118b9f087d28b4abb9b68407f3e",
+   "delta": "Press the card to approve **Penetration testing** under your name. The entry is still marked **review needed**; pressing the card will record your decision. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ed206a30bc7a71b006aed4118b9f087d28b4abb9b68407f3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed206a30bc7a71b006aed4118b9f087d28b4abb9b68407f3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8788,
+     "noCache": 3,
+     "cacheRead": 8588,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8788,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cached_tokens": 8588
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8849
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ed206a30bc7a71b006aed4118031c87d28c0e73ed324ec615",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

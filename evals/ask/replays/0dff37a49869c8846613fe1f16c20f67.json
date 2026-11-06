@@ -1,0 +1,73 @@
+{
+ "key": "0dff37a49869c8846613fe1f16c20f67",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05484990f763731a006aed3da149d887d295404c271ca80092",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05484990f763731a006aed3da149d887d295404c271ca80092",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05484990f763731a006aed3da149d887d295404c271ca80092",
+   "delta": "The **Information security** section is section 3 of the Cedar Plains RFP. It is not marked ready for review, and question #34 has no answer. [[⟨id:12⟩]][[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark the section ready on **Document**. I do not know where that control is on the page. [[/rfps/⟨id:11⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05484990f763731a006aed3da149d887d295404c271ca80092",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05484990f763731a006aed3da149d887d295404c271ca80092",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11716,
+     "noCache": 3,
+     "cacheRead": 11462,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 156,
+     "text": 156,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11716,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cached_tokens": 11462
+     },
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11872
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05484990f763731a006aed3da0b6f087d28844d5971b86a63f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "19d0cdbd0b20d3db30927be3792adbc6",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0db175b4b207904b006aed4154a9fc87d2bf8e10565ac2cf04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db175b4b207904b006aed4154a9fc87d2bf8e10565ac2cf04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0db175b4b207904b006aed4154a9fc87d2bf8e10565ac2cf04",
+   "delta": "Neil Carter has no library entries assigned to him, and none are due for a recheck. There is no recheck link to make or send. [[/content]][[/people]]\n\nYou can check entry owners on **Library**. If a recheck link is made later, you must send it outside the app yourself."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0db175b4b207904b006aed4154a9fc87d2bf8e10565ac2cf04",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db175b4b207904b006aed4154a9fc87d2bf8e10565ac2cf04",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25577,
+     "noCache": 3,
+     "cacheRead": 25365,
+     "cacheWrite": 209
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25577,
+     "input_tokens_details": {
+      "cache_write_tokens": 209,
+      "cached_tokens": 25365
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25646
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0db175b4b207904b006aed4153dd7487d2a22dd5ac4b2e3175",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

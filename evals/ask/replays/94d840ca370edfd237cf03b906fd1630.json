@@ -1,0 +1,73 @@
+{
+ "key": "94d840ca370edfd237cf03b906fd1630",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0132cbe9588020ed006aed39e7888c87d2a93cb40a96ca80b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0132cbe9588020ed006aed39e7888c87d2a93cb40a96ca80b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0132cbe9588020ed006aed39e7888c87d2a93cb40a96ca80b9",
+   "delta": "None of the 41 library entries tagged **information security** has an assigned owner. [[/content]] Suggested owners lists Xena Patel as the proposed owner for all 41, but that assignment has not been made. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0132cbe9588020ed006aed39e7888c87d2a93cb40a96ca80b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0132cbe9588020ed006aed39e7888c87d2a93cb40a96ca80b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16434,
+     "noCache": 3,
+     "cacheRead": 16331,
+     "cacheWrite": 100
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16434,
+     "input_tokens_details": {
+      "cache_write_tokens": 100,
+      "cached_tokens": 16331
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16488
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0132cbe9588020ed006aed39e6d74887d2a54041dcadf7b5fb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

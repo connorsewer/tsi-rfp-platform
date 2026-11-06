@@ -1,0 +1,73 @@
+{
+ "key": "3d93196380afcec18f1390a5aed93452",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bfe600482ef9713006aed3ca32ab087d282bd85af49bd0822",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfe600482ef9713006aed3ca32ab087d282bd85af49bd0822",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bfe600482ef9713006aed3ca32ab087d282bd85af49bd0822",
+   "delta": "Yes. **From RFPs** has eight items waiting for library action: six approved answers and two expert replies. It shows no figures or repeated edits waiting. The page does not say that any item is assigned specifically to you. [[/content/inbox]]\n\nYou can review the items on **From RFPs** and add an answer to the library or update a matching entry. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bfe600482ef9713006aed3ca32ab087d282bd85af49bd0822",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfe600482ef9713006aed3ca32ab087d282bd85af49bd0822",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11158,
+     "noCache": 3,
+     "cacheRead": 10911,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11158,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 10911
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11246
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bfe600482ef9713006aed3ca283dc87d281c5e4bad16c4c67",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

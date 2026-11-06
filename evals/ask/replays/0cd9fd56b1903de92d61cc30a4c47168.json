@@ -1,0 +1,73 @@
+{
+ "key": "0cd9fd56b1903de92d61cc30a4c47168",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_061ab39ad76e26aa006aed403363b087d29582ceea0c919dab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061ab39ad76e26aa006aed403363b087d29582ceea0c919dab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_061ab39ad76e26aa006aed403363b087d29582ceea0c919dab",
+   "delta": "Xena has no expert link and no questions waiting for her. [[/people]] When a question is waiting for her, you can make a new link on People."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_061ab39ad76e26aa006aed403363b087d29582ceea0c919dab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_061ab39ad76e26aa006aed403363b087d29582ceea0c919dab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16201,
+     "noCache": 3,
+     "cacheRead": 15998,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 38,
+     "text": 38,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16201,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 15998
+     },
+     "output_tokens": 38,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16239
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_061ab39ad76e26aa006aed40329c8087d2b4902216f9400fd9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

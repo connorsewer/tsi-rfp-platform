@@ -1,0 +1,73 @@
+{
+ "key": "459902f7faae744f3e6b3947121efab0",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05c3a3c8b2ae54ff006aed413ddd7c87d2a5d747bf5e077440",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c3a3c8b2ae54ff006aed413ddd7c87d2a5d747bf5e077440",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05c3a3c8b2ae54ff006aed413ddd7c87d2a5d747bf5e077440",
+   "delta": "Next, review and approve the remaining 16 answers on **To approve**. Then you can sign off Final QA in your own words. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05c3a3c8b2ae54ff006aed413ddd7c87d2a5d747bf5e077440",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05c3a3c8b2ae54ff006aed413ddd7c87d2a5d747bf5e077440",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10494,
+     "noCache": 3,
+     "cacheRead": 10197,
+     "cacheWrite": 294
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10494,
+     "input_tokens_details": {
+      "cache_write_tokens": 294,
+      "cached_tokens": 10197
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10564
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05c3a3c8b2ae54ff006aed413d37d487d291069f40875263ed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "140a75ec4eb2203051f00f95f6e6b573",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01aad6b8283112dd006aed4025dba087d2bf56656fcbdbeeee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01aad6b8283112dd006aed4025dba087d2bf56656fcbdbeeee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01aad6b8283112dd006aed4025dba087d2bf56656fcbdbeeee",
+   "delta": "There is no reminder to copy for Xena yet. Her open question is due Thursday, October 8, and reminders are available only when a question is late or due within a day. [[/rfps/⟨id:11⟩/review]]\n\nI could not verify a copy from yesterday. The app records your approval for dispatch today, but it did not send the question to Xena. [[/today?view=waiting]][[/rfps/⟨id:11⟩/review]]\n\nYou can check the question on **Expert questions**. [[/rfps/⟨id:11⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01aad6b8283112dd006aed4025dba087d2bf56656fcbdbeeee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01aad6b8283112dd006aed4025dba087d2bf56656fcbdbeeee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17422,
+     "noCache": 3,
+     "cacheRead": 17126,
+     "cacheWrite": 293
+    },
+    "outputTokens": {
+     "total": 191,
+     "text": 191,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17422,
+     "input_tokens_details": {
+      "cache_write_tokens": 293,
+      "cached_tokens": 17126
+     },
+     "output_tokens": 191,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17613
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01aad6b8283112dd006aed402509c887d2b1be904440b26f40",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

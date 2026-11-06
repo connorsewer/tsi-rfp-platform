@@ -11,6 +11,7 @@ import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
+import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
@@ -347,6 +348,45 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.clearPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => clearArtifact(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-401: the file an expert sent back, put in the bid for the form the person chose: a copy goes in Exhibits,
+   * the form points at it, and the form is marked provided. The person chooses the form, so it is a card (fork 2).
+   */
+  use_expert_copy: defineAction({
+    name: "use_expert_copy",
+    title: "Put an expert's file in the bid for a form",
+    describe: "Adds the file an expert sent back to Exhibits as a copy, links it to the form the person chose, and marks that form provided.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      expert_file_read_id: z.string().min(1).describe("The expert's file, by its id from Review › Expert questions (files sent with an answer)."),
+      // S2-152: the person names the form; a file's name is never their word on which form it fills.
+      required_artifact_id: required_artifact_id.describe("The form the person named for this file, by its id from Requirements › Forms and exhibits. When they named none, ask which form first; never choose one for them."),
+    }),
+    preview: (i, { db }) => P.expertCopyPreview(db, i),
+    // The press is the person's word that this is the form; there is nothing else for them to fill.
+    person: [],
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/content/review`],
+    run: (i, { db, principal }) => putExpertCopy(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-401: "Use this copy" taken back from its own Undo: the form is not provided and the copy is off Exhibits. */
+  use_expert_copy_undo: defineAction({
+    name: "use_expert_copy_undo",
+    title: "Undo putting an expert's file in the bid",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/content/review`],
+    run: (i, { db, principal }): Said => undoExpertCopy(db, principal, i),
   }),
 
   /** D-024: the people whose resumes or bios go in, one current file each. */

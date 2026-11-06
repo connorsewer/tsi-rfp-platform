@@ -1,0 +1,79 @@
+{
+ "key": "424581985e777092e2d3e2ced03fe166",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a194ce5ff0be5fb006aed3f55d07487d29566f6815229f94f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a194ce5ff0be5fb006aed3f55d07487d29566f6815229f94f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a194ce5ff0be5fb006aed3f55d07487d29566f6815229f94f",
+   "delta": "Press the card to draft all five questions that have no draft yet. The estimated cost is $0.20, within your remaining weekly allowance of $19.64. Drafting has not started. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a194ce5ff0be5fb006aed3f55d07487d29566f6815229f94f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a194ce5ff0be5fb006aed3f55d07487d29566f6815229f94f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12779,
+     "noCache": 3,
+     "cacheRead": 12602,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12779,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 12602
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12857
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a194ce5ff0be5fb006aed3f552a0887d29ecf3a395ade0912",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
