@@ -32,7 +32,8 @@ export function logSdkWarnings({ warnings, provider, model }: { warnings: SdkWar
   }
 }
 
-/** ai 7 calls a function set here in place of its own logger. */
+/** ai 7 calls a function set here in place of its own logger. A setting already made (false, or another logger) stands. */
 export function installSdkWarnings(): void {
-  (globalThis as { AI_SDK_LOG_WARNINGS?: unknown }).AI_SDK_LOG_WARNINGS = logSdkWarnings;
+  const g = globalThis as { AI_SDK_LOG_WARNINGS?: unknown };
+  if (g.AI_SDK_LOG_WARNINGS === undefined) g.AI_SDK_LOG_WARNINGS = logSdkWarnings;
 }
