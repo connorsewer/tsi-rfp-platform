@@ -56,12 +56,12 @@ function StartedCell({ progress }: { progress: { done: number; of: number; left:
 function DepartmentCell({ departments, listed }: { departments: string[] | null; listed: string | null }) {
   if (departments) {
     const text = departments.join(", ");
-    return <span className="block truncate text-muted-foreground" title={text}>{text}</span>;
+    return <span className="block text-muted-foreground [overflow-wrap:anywhere]">{text}</span>;
   }
   if (!listed) return <span className="block truncate text-tertiary">Not set</span>;
   return (
     <Tip plain text="From the expert list. Not a department on People.">
-      <span className="block truncate text-tertiary">{listed} · expert list</span>
+      <span className="block text-tertiary [overflow-wrap:anywhere]">{listed} · expert list</span>
     </Tip>
   );
 }
@@ -269,6 +269,7 @@ export default async function PeoplePage() {
 
       <DepartmentsCard
         rows={deptRows}
+        actorName={signed.name}
         people={picks}
         lines={LINE_OF_BUSINESS.map((l) => ({ value: l, label: label(l) }))}
         edit={canAway}
@@ -331,7 +332,7 @@ export default async function PeoplePage() {
                       )}
                     </span>
                   </Tip>
-                  {(deptsOf.get(p.person_id) ?? p.department) && <span className="block truncate pl-8 text-meta text-muted-foreground @3xl:hidden">{deptsOf.get(p.person_id)?.join(", ") ?? `${p.department} · expert list`}</span>}
+                  {(deptsOf.get(p.person_id) ?? p.department) && <span className="block pl-8 text-meta text-muted-foreground [overflow-wrap:anywhere] @3xl:hidden">{deptsOf.get(p.person_id)?.join(", ") ?? `${p.department} · expert list`}</span>}
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">
                   <DepartmentCell departments={deptsOf.get(p.person_id) ?? null} listed={p.department} />

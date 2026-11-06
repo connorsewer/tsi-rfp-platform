@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Card } from "@/components/tsi/card";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
+import { RecordsAs } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -69,8 +70,11 @@ export function DepartmentsCard({
   edit,
   admin,
   acts,
+  actorName,
 }: {
   rows: DepartmentRow[];
+  /** Who a member change records as. */
+  actorName: string;
   /** Everyone current on People, to add. */
   people: Array<{ id: string; name: string }>;
   /** Every line of business a membership can be limited to, with its words. */
@@ -128,7 +132,7 @@ export function DepartmentsCard({
           ))}
         </TableBody>
       </Table>
-      {shown && <MembersDialog row={shown} people={people} lines={lines} add={acts.add} remove={acts.remove} onClose={() => setEditing(null)} />}
+      {shown && <MembersDialog row={shown} actorName={actorName} people={people} lines={lines} add={acts.add} remove={acts.remove} onClose={() => setEditing(null)} />}
     </Card>
   );
 }
@@ -152,8 +156,10 @@ function MembersDialog({
   add,
   remove,
   onClose,
+  actorName,
 }: {
   row: DepartmentRow;
+  actorName: string;
   people: Array<{ id: string; name: string }>;
   lines: Array<{ value: string; label: string }>;
   add: Act;
@@ -206,7 +212,7 @@ function MembersDialog({
           </ul>
         )}
         <form
-          className="grid gap-3 border-t border-divider pt-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+          className="grid gap-3 border-t border-divider pt-3 sm:grid-cols-2 sm:items-end"
           onSubmit={(e) => {
             e.preventDefault();
             if (missing) return void toast.error(missing);
@@ -223,7 +229,8 @@ function MembersDialog({
           <FormField label="Line of business">
             <ChoiceSelect value={lob} onValueChange={setLob} options={[{ value: "all", label: "Every line of business" }, ...lines]} placeholder="Choose" aria-label="Line of business" />
           </FormField>
-          <SubmitButton missing={missing} pending={busy("add")} keys={null}>
+          <RecordsAs actorName={actorName} className="text-meta sm:col-span-2" />
+          <SubmitButton missing={missing} pending={busy("add")} keys={null} className="sm:col-span-2 sm:justify-self-start">
             Add
           </SubmitButton>
         </form>
@@ -341,7 +348,7 @@ function DepartmentMenu({ row, rename, archive }: { row: DepartmentRow; rename: 
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Archive {row.name}?</AlertDialogTitle>
-            <AlertDialogDescription>It leaves People and its members are removed from it, while the history keeps who was in it.</AlertDialogDescription>
+            <AlertDialogDescription>{row.name} and its members leave this list, while the history keeps who was in it.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Keep it</AlertDialogCancel>
