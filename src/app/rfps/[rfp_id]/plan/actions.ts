@@ -21,7 +21,7 @@ export const moveFormAction = serverAction("plan_move_form", (rfp_id: string, re
   kind: kind === "form" ? "form" : "document",
 }));
 
-/** D-250: an exhibit goes in the Word appendices or is a file we upload; an empty value hands it back to the suggestion. */
+/** D-250, D-419: an exhibit goes as a separate file or inside the Word file; an empty value hands it back to the suggestion. */
 export const exhibitPlaceAction = serverAction("exhibit_place_set", (rfp_id: string, required_artifact_id: string, goes_in: string) => ({
   rfp_id,
   required_artifact_id,

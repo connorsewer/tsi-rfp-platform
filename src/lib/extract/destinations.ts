@@ -207,7 +207,7 @@ export function setDestination(db: Db, principal: Principal, input: { rfp_id: st
   const r = rowOn(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That requirement is no longer on the list. Reload and try again." };
   if (!carries(r)) return { ok: false, message: "Only a heading or a question has a place its answer goes." };
-  if (takesFile(r)) return { ok: false, message: "It takes a file we upload. Change its answer type to send it somewhere else." };
+  if (takesFile(r)) return { ok: false, message: "It takes a separate file. Change its answer type to send it somewhere else." };
   const after = input.destination || null;
   if (after !== null && !isDestination(after)) return { ok: false, message: `Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
   if (after === r.destination) return { ok: false, message: after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes." };

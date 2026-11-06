@@ -2,8 +2,8 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
-import { exhibit_ties, required_artifacts, requirements, response_items, rfp_exhibits, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { EXHIBIT_PLACE_REVERSERS, exhibitPlaces, setExhibitPlace, uploadedExhibits } from "@/lib/exhibits/exhibit-place";
+import { required_artifacts, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { EXHIBIT_PLACE_REVERSERS, exhibitPlaces, setExhibitPlace } from "@/lib/exhibits/exhibit-place";
 import { confirmDestinations, destinations, leavesWord, setDestination, undoConfirm } from "@/lib/extract/destinations";
 import { exportPlaces } from "./places";
 import { proposalBody } from "./proposal/build";
@@ -53,32 +53,21 @@ describe("the Word documents leave out what a person sent elsewhere (D-250)", ()
   });
 });
 
-describe("exhibits we upload (D-250)", () => {
-  it("suggests an upload for an exhibit tied to a file upload or a portal question, and a person's place wins", () => {
-    const { db, rfp_id, upload, portal, exhibit } = setup();
+describe("exhibits go as separate files (D-250, D-419)", () => {
+  it("suggests a separate file for every exhibit, and a person's place wins", () => {
+    const { db, rfp_id, exhibit } = setup();
     const plain = exhibit("Org chart");
-    const tied = exhibit("Insurance certificate");
-    const viaPortal = exhibit("W-9");
-    const file = (name: string, requirement_id: string, artifact_id: string) => {
-      const e = db.insert(rfp_exhibits).values({ rfp_id, version_id: `v-${name}`, added_by: "t" }).returning().get();
-      db.insert(exhibit_ties).values({ exhibit_id: e.exhibit_id, requirement_id, rfp_id, tied_by: "t" }).run();
-      db.update(required_artifacts).set({ exhibit_id: e.exhibit_id }).where(eq(required_artifacts.required_artifact_id, artifact_id)).run();
-    };
-    file("coi", upload.requirement_id, tied.required_artifact_id);
-    file("w9", portal.requirement_id, viaPortal.required_artifact_id);
+    const coi = exhibit("Insurance certificate");
     const places = exhibitPlaces(db, rfp_id);
-    expect(places.get(plain.required_artifact_id)).toMatchObject({ value: "appendix", from: "suggested" });
-    expect(places.get(tied.required_artifact_id)).toMatchObject({ value: "upload", from: "suggested", reason: "It is tied to 5, which takes a file." });
-    expect(places.get(viaPortal.required_artifact_id)).toMatchObject({ value: "upload", reason: "It is tied to 3, which goes in the buyer's portal." });
-    expect([...uploadedExhibits(db, rfp_id)].sort()).toEqual([tied.required_artifact_id, viaPortal.required_artifact_id].sort());
+    expect(places.get(plain.required_artifact_id)).toMatchObject({ value: "upload", from: "suggested", reason: "Exhibits go to the buyer as separate files unless someone puts one inside the Word file." });
+    expect(places.get(coi.required_artifact_id)).toMatchObject({ value: "upload", from: "suggested" });
 
-    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: tied.required_artifact_id, goes_in: "appendix" })).toMatchObject({ ok: true, message: "Insurance certificate goes in as an appendix of our Word response." });
-    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: plain.required_artifact_id, goes_in: "upload" }).ok).toBe(true);
+    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: plain.required_artifact_id, goes_in: "appendix" })).toMatchObject({ ok: true, message: "Org chart goes inside the Word file, on its own appendix page." });
+    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: coi.required_artifact_id, goes_in: "upload" })).toMatchObject({ ok: true, message: "Insurance certificate goes to the buyer as a separate file." });
     const after = exhibitPlaces(db, rfp_id);
-    expect(after.get(tied.required_artifact_id)).toMatchObject({ value: "appendix", from: "own" });
-    expect(after.get(plain.required_artifact_id)).toMatchObject({ value: "upload", from: "own" });
-    expect(exportPlaces(db, rfp_id).uploads.map((u) => u.name).sort()).toEqual(["Org chart", "W-9"]);
-    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: plain.required_artifact_id, goes_in: "upload" }).ok).toBe(false);
+    expect(after.get(plain.required_artifact_id)).toMatchObject({ value: "appendix", from: "own" });
+    expect(after.get(coi.required_artifact_id)).toMatchObject({ value: "upload", from: "own" });
+    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: coi.required_artifact_id, goes_in: "upload" })).toMatchObject({ ok: false, message: "Nothing changed: Insurance certificate already goes as a separate file." });
   });
 
   it("refuses a form, and Ask's Undo puts the place back while nobody changed it since", () => {

@@ -488,7 +488,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         {l.title} <span className="font-normal text-muted-foreground tabular-nums">{l.count}</span>
                       </h3>
                       <p className="text-meta text-muted-foreground">
-                        {l.key === "form" ? "The RFP's own documents to complete as provided, usually signed, and return." : "Information TSI provides to meet a requirement, as a separate document or in the response."}
+                        {l.key === "form" ? "The RFP's own documents to complete as provided, usually signed, and return." : "Each goes to the buyer as a separate file unless it says otherwise."}
                       </p>
                     </div>
                     {l.groups.map((g) => (
@@ -589,29 +589,27 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
             {/* D-210: what the sort folded in as a repeat, so a wrong fold can be seen and separated. */}
             {a.merged.length > 0 && <span className="text-meta text-muted-foreground">Also asked as {a.merged.map((m) => `“${m.name}”`).join(", ")}</span>}
             <FormSource refs={a.citations} />
-            {/* D-250: an exhibit goes in the Word appendices unless it is a file we upload to the buyer apart. */}
-            {a.place && (a.place.from === "own" || a.place.value === "upload") && (
+            {/* D-419: an exhibit goes as a separate file unless a person put it inside the Word file; the card says the usual way once. */}
+            {a.place?.value === "appendix" && (
               <span className="text-meta text-pretty text-muted-foreground">
-                Goes in: {EXHIBIT_PLACE_WORDS[a.place.value]} · {a.place.from === "own" ? `set by ${a.place.by ?? "a person"}` : `suggested: ${a.place.reason.replace(/^./, (c) => c.toLowerCase())}`}
+                {EXHIBIT_PLACE_WORDS.appendix} · {a.place.from === "own" ? `set by ${a.place.by ?? "a person"}` : "suggested"}
               </span>
             )}
+            {a.place?.value === "upload" && a.file_name && <span className="text-meta text-pretty text-muted-foreground break-words">File: {a.file_name}</span>}
             {(edit || move) && (
               <span className={cn("flex flex-wrap items-center gap-1 pt-0.5", edit ? "-ml-1.5" : "-ml-2")}>
-                {edit && <FormEdit name={a.name} timing={a.timing} caseWords={a.case_words} merged={a.merged} save={editFormAction.bind(null, rfp_id, a.id)} separate={unmergeFormAction.bind(null, rfp_id)} />}
-                {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
-                {edit && a.place && (
-                  <FormMove
-                    label={
-                      // At phone width the short words keep all three actions on one row.
-                      a.place.value === "upload" ? (
-                        <><span className="sm:hidden">Appendix</span><span className="hidden sm:inline">Put in appendices</span></>
-                      ) : (
-                        <><span className="sm:hidden">Upload</span><span className="hidden sm:inline">Upload separately</span></>
-                      )
-                    }
-                    move={exhibitPlaceAction.bind(null, rfp_id, a.id, a.place.value === "upload" ? "appendix" : "upload")}
+                {edit && (
+                  <FormEdit
+                    name={a.name}
+                    timing={a.timing}
+                    caseWords={a.case_words}
+                    merged={a.merged}
+                    save={editFormAction.bind(null, rfp_id, a.id)}
+                    separate={unmergeFormAction.bind(null, rfp_id)}
+                    place={a.place ? { value: a.place.value, move: exhibitPlaceAction.bind(null, rfp_id, a.id, a.place.value === "upload" ? "appendix" : "upload") } : undefined}
                   />
                 )}
+                {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
               </span>
             )}
           </span>

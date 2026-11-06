@@ -22,7 +22,8 @@ const DUE_OPTIONS = [
 
 /**
  * D-210. Correct a required form: its name, when it is due and, for "Only if", the case. A form the
- * sort took for a repeat of this one is listed under it, each with "List separately".
+ * sort took for a repeat of this one is listed under it, each with "List separately". D-419: an exhibit
+ * says how it goes to the buyer, with the one press that changes it.
  */
 export function FormEdit({
   name,
@@ -31,6 +32,7 @@ export function FormEdit({
   merged,
   save,
   separate,
+  place,
 }: {
   name: string;
   timing: string | null;
@@ -38,6 +40,8 @@ export function FormEdit({
   merged: Array<{ id: string; name: string }>;
   save: (formData: FormData) => Promise<Said>;
   separate: (id: string) => Promise<Said>;
+  /** An exhibit's place: a separate file, or inside the Word file; `move` switches it. */
+  place?: { value: "upload" | "appendix"; move: () => Promise<Said> };
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -97,6 +101,14 @@ export function FormEdit({
               <FormField label="Only if" hint="Like “bidding an alternate brand”.">
                 <Input value={draft.condition} onChange={(e) => setDraft({ ...draft, condition: e.target.value })} autoComplete="off" />
               </FormField>
+            )}
+            {place && (
+              <div className="grid gap-1.5">
+                <p className="text-table">{place.value === "upload" ? "Goes to the buyer as a separate file." : "Goes inside the Word file, on its own appendix page."}</p>
+                <Button type="button" size="sm" variant="outline" className="w-fit" disabled={pending} onClick={() => run(place.move, true)}>
+                  {place.value === "upload" ? "Put inside the Word file" : "Make it a separate file"}
+                </Button>
+              </div>
             )}
             {merged.length > 0 && (
               <div className="grid gap-1.5">

@@ -9,7 +9,8 @@ import * as S from "@/lib/domain/schema";
 import { exportApprovedDocx } from "@/lib/export/docx";
 import { packageZip } from "@/lib/export/package-zip";
 import { packageChecksum, submissionChecklist } from "@/lib/export/submission";
-import { packageExhibits, packageName, packageWords, seeExhibits } from "./package";
+import { packageExhibits, packageName } from "./package";
+import { seeLabels } from "./separate-files";
 import { addExhibit, tieExhibit } from "./work";
 
 // D-238: the exhibits go out with the response. Exhibit files land in a folder this test owns.
@@ -66,10 +67,10 @@ describe("the exhibits that go out (D-238)", () => {
   });
 
   it("says which exhibits an answer refers to", () => {
-    expect(seeExhibits([])).toBeNull();
-    expect(seeExhibits([2])).toBe("See Exhibit 2.");
-    expect(seeExhibits([3, 2, 2])).toBe("See Exhibits 2 and 3.");
-    expect(seeExhibits([4, 1, 2])).toBe("See Exhibits 1, 2 and 4.");
+    expect(seeLabels([])).toBeNull();
+    expect(seeLabels(["Exhibit 2"])).toBe("See Exhibit 2.");
+    expect(seeLabels(["Appendix A", "Attachment C", "Appendix A"])).toBe("See Appendix A and Attachment C.");
+    expect(seeLabels(["Appendix A", "Appendix B", "Exhibit 4"])).toBe("See Appendix A, Appendix B and Exhibit 4.");
   });
 
   it("is only the tied exhibits, by number, with the questions each is for", () => {
@@ -78,18 +79,16 @@ describe("the exhibits that go out (D-238)", () => {
       [1, "Exhibit 1 - Security policy.pdf", "pdf", ["3.1", "3.2"]],
       [2, "Exhibit 2 - Org chart.png", "image", ["3.3"]],
     ]);
-    expect(packageWords(packageExhibits(s.db, s.rfp_id))).toBe(
-      "2 exhibits tied to questions. Each answer says \u201cSee Exhibit N.\u201d Pictures go in the Word document; other files go in the .zip, named like \u201cExhibit 1 - name.pdf\u201d.",
-    );
   });
 
-  it("puts “See Exhibit N.” after each tied answer and an Exhibits section in the Word document", async () => {
+  it("puts “See Appendix A.” after each tied answer and an Exhibits section in the Word document (D-238, D-419)", async () => {
     const s = setup();
     const xml = await documentXml(await exportApprovedDocx(s.db, s.rfp_id, "joanna.neal"));
-    expect(xml.match(/See Exhibit 1\./g)).toHaveLength(2);
+    // A separate file goes by the name the proposal and the .zip give it; a picture keeps its number.
+    expect(xml.match(/See Appendix A\./g)).toHaveLength(2);
     expect(xml).toContain("See Exhibit 2.");
-    expect(xml).toContain("Exhibit 1: Security policy.pdf");
-    expect(xml).toContain("In the .zip beside this document as “Exhibit 1 - Security policy.pdf”.");
+    expect(xml).toContain("Appendix A: Security policy");
+    expect(xml).toContain("Sent as a separate file: “Appendix A - Security policy.pdf”.");
     expect(xml).toContain("Exhibit 2: Org chart.png");
     expect(xml).toContain("Tied to 3.1, 3.2.");
     expect(xml).not.toContain("Brochure");
@@ -103,16 +102,16 @@ describe("the exhibits that go out (D-238)", () => {
     const s = setup();
     const zip = await JSZip.loadAsync(await packageZip(s.db, s.rfp_id, "joanna.neal"));
     const names = Object.keys(zip.files).sort();
-    expect(names).toEqual([expect.stringMatching(/-responses\.docx$/), "Exhibit 1 - Security policy.pdf"]);
-    expect(await zip.file("Exhibit 1 - Security policy.pdf")!.async("nodebuffer")).toEqual(PDF);
+    expect(names).toEqual([expect.stringMatching(/-responses\.docx$/), "Appendix A - Security policy.pdf"]);
+    expect(await zip.file("Appendix A - Security policy.pdf")!.async("nodebuffer")).toEqual(PDF);
 
     const before = packageChecksum(s.db, s.rfp_id);
-    expect(before.names).toEqual([expect.stringMatching(/-responses\.docx$/), "Exhibit 1 - Security policy.pdf"]);
+    expect(before.names).toEqual([expect.stringMatching(/-responses\.docx$/), "Appendix A - Security policy.pdf"]);
     // The Authorize card lists each with its export time; an exhibit has none, since no export makes it.
     expect(before.contents.map((c) => c.exported_at === null)).toEqual([false, true]);
     const item = submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "package_files")!;
     expect(item.ok).toBe(true);
-    expect(item.detail).toContain("Exhibit 1 - Security policy.pdf");
+    expect(item.detail).toContain("Appendix A - Security policy.pdf");
   });
 
   it("leaves out an exhibit whose file can't be read, so nothing is promised that isn't there", () => {
@@ -120,7 +119,7 @@ describe("the exhibits that go out (D-238)", () => {
     const policy = packageExhibits(s.db, s.rfp_id)[0];
     fs.writeFileSync(policy.stored_path, "cut short");
     expect(packageExhibits(s.db, s.rfp_id).map((e) => e.name)).toEqual(["Org chart.png"]);
-    expect(packageChecksum(s.db, s.rfp_id).names).not.toContain(policy.file_name);
+    expect(packageChecksum(s.db, s.rfp_id).names).not.toContain("Appendix A - Security policy.pdf");
   });
 
   it("doesn't count exhibits alone as the package exported", () => {

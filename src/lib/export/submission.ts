@@ -27,7 +27,8 @@ import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { lastEvent, recordEvent } from "./paths";
 import { placeholderField } from "./proposal/build";
-import { packageExhibits } from "@/lib/exhibits/package";
+import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
+import { versionBytes } from "@/lib/exhibits/store";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
@@ -210,6 +211,11 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
                 : "",
               missingArtifacts.length || outdatedArtifacts.length || staleTeam.length ? "" : dueNow.length ? `All ${dueNow.length} due with the bid are provided.` : "None are due with the bid.",
               laterNote,
+              // D-419: marked provided, going as a separate file, with no file the .zip can carry.
+              ...(() => {
+                const loose = appendixLines(db, rfp_id).filter((l) => l.required_artifact_id && l.place === "upload" && !l.file && artifacts.some((a) => a.required_artifact_id === l.required_artifact_id && a.provided));
+                return loose.length ? [`Not in the .zip yet: ${loose.map((l) => l.title).join(", ")}. Choose ${loose.length === 1 ? "its file" : "each one's file"} on Plan.`] : [];
+              })(),
             ]
               .filter(Boolean)
               .join(" "),
@@ -410,15 +416,15 @@ function packageExports(db: Db, rfp_id: string): Array<{ path: string; at: strin
 
 /**
  * D-238: everything an authorization covers, each with the name a person reads: the package files
- * above, then the exhibits tied to a requirement that go beside the Word document, as "Exhibit 2 - name.pdf".
- * A picture goes out inside the Word document, which the export makes again when the picture changes.
+ * above, then (D-419) every separate file, under the name the .zip gives it ("Appendix A - Work plan.pdf").
+ * A picture tied to a question goes out inside the Word document, which the export makes again when it changes.
  */
 export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string; exported_at: string | null }> {
   const files = packageExports(db, rfp_id).map((f) => ({ path: f.path, name: path.basename(f.path), exported_at: f.at }));
   // An exhibit goes out as it was attached; no export makes it, so it has no export time.
-  const exhibits = packageExhibits(db, rfp_id)
-    .filter((e) => e.kind !== "image")
-    .map((e) => ({ path: e.stored_path, name: e.file_name, exported_at: null }));
+  const exhibits = separateFiles(appendixLines(db, rfp_id))
+    .filter((l) => versionBytes(l.file) !== null)
+    .map((l) => ({ path: l.file.stored_path, name: l.file_name, exported_at: null }));
   return [...files, ...exhibits];
 }
 

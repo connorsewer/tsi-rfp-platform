@@ -5,6 +5,7 @@ import { citer, type CitationRef } from "./requirements-view";
 import { onlyWhen, type RequiredFormTiming } from "./listed-forms";
 import { staleForms } from "./required-forms";
 import { exhibitPlaces, type ExhibitPlaceView } from "@/lib/exhibits/exhibit-place";
+import { appendixLines } from "@/lib/exhibits/separate-files";
 
 /**
  * D-150. The Plan page's "Required forms", grouped by when each is due: with the bid, on award,
@@ -27,8 +28,10 @@ export interface FormLine {
   case_words: string | null;
   /** Rows the sort folded into this one as repeats, each one a person can separate. */
   merged: Array<{ id: string; name: string }>;
-  /** D-250: an exhibit's place, a Word appendix or a file we upload; null on a form or a row not sorted yet. */
+  /** D-250, D-419: an exhibit's place, a separate file or inside the Word file; null on a form or a row not sorted yet. */
   place: ExhibitPlaceView | null;
+  /** D-419: the name its file goes to the buyer under ("Appendix A - Work plan.pdf"), when it has one. */
+  file_name: string | null;
 }
 
 export type FormGroupKey = RequiredFormTiming | "unsorted";
@@ -76,7 +79,9 @@ export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
     (a) => a.merged_into!,
   );
   const cite = citer(db, rows.flatMap((a) => a.source_reference_ids));
-  const places = rows.some((a) => a.kind === "document") ? exhibitPlaces(db, rfp_id) : new Map<string, ExhibitPlaceView>();
+  const hasExhibits = rows.some((a) => a.kind === "document");
+  const places = hasExhibits ? exhibitPlaces(db, rfp_id) : new Map<string, ExhibitPlaceView>();
+  const fileNames = new Map(hasExhibits ? appendixLines(db, rfp_id).flatMap((l) => (l.required_artifact_id && l.file_name ? [[l.required_artifact_id, l.file_name] as const] : [])) : []);
   const line = (a: (typeof rows)[number]): FormLine => ({
     id: a.required_artifact_id,
     name: a.name,
@@ -87,6 +92,7 @@ export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
     case_words: a.condition,
     merged: (folded.get(a.required_artifact_id) ?? []).map((m) => ({ id: m.required_artifact_id, name: m.name })),
     place: a.timing !== null ? (places.get(a.required_artifact_id) ?? null) : null,
+    file_name: fileNames.get(a.required_artifact_id) ?? null,
   });
   const requirements = rows.filter((a) => a.kind === "requirement").map(line);
   const forms = rows.filter((a) => a.kind !== "requirement");

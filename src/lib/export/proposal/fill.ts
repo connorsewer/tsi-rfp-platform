@@ -92,6 +92,15 @@ export type BodyItem =
   /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
   | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
 
+/** D-419: one appendix as the proposal lists it. `separate`: the line under it for a separate file; null when it is inside the Word file. */
+export interface ProposalAppendix {
+  title: string;
+  separate: string | null;
+}
+
+/** "In this document, after this list": an appendix inside the Word file, on its own page. */
+export const INSIDE_LINE = "In this document, after this list.";
+
 export interface ProposalInput {
   template: TemplateId;
   cover: Cover;
@@ -99,8 +108,12 @@ export interface ProposalInput {
   lockupPng?: Buffer;
   fields: ProposalFields;
   body: BodyItem[];
-  /** Exhibit names, in order: Appendix A, B, … */
-  appendices: string[];
+  /**
+   * The appendices in order (D-419). A plain name is one inside the Word file, lettered A, B, … as before.
+   * An item carries its own title; a `separate` line says where its file went, and an item without one
+   * gets its own page after the list.
+   */
+  appendices: Array<string | ProposalAppendix>;
   /** D-233: the pictures the answers show, by exhibit id; each goes in where its line stands. */
   figures?: ReadonlyMap<string, FigureFile>;
   /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
@@ -796,9 +809,18 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const pageBreak = blocks.slice(appStart, appEnd).find((b) => b.xml.includes('w:type="page"'))?.xml ?? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
   if (input.appendices.length) {
     const made: Block[] = [];
-    input.appendices.forEach((name, i) => {
-      if (i > 0) made.push({ kind: "p", xml: pageBreak });
-      made.push({ kind: "p", xml: protoParagraph(protos.appendixHeading, [{ text: xmlChars(`Appendix ${letter(i)}: ${name}`) }]) });
+    const items = input.appendices.map((a, i) => (typeof a === "string" ? { title: `Appendix ${letter(i)}: ${a}`, separate: null } : a));
+    const inside = items.filter((a) => a.separate === null);
+    // D-419: a list of every appendix when any goes as a separate file; then each one inside the file on its own page.
+    if (inside.length < items.length) {
+      for (const a of items) {
+        made.push({ kind: "p", xml: protoParagraph(protos.appendixBody, [{ text: xmlChars(a.title), bold: true }]) });
+        made.push({ kind: "p", xml: protoParagraph(protos.appendixBody, [{ text: xmlChars(a.separate ?? INSIDE_LINE) }]) });
+      }
+    }
+    inside.forEach((a, i) => {
+      if (i > 0 || made.length) made.push({ kind: "p", xml: pageBreak });
+      made.push({ kind: "p", xml: protoParagraph(protos.appendixHeading, [{ text: xmlChars(a.title) }]) });
       made.push({ kind: "p", xml: protoParagraph(protos.appendixBody, [{ text: "[Appendix content or a pointer to an attached file.]" }]) });
     });
     blocks.splice(appStart + 1, appEnd - appStart - 1, ...made);
