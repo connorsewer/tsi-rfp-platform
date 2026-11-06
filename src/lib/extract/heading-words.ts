@@ -16,17 +16,27 @@ export function headingWords<H extends { requirement_text: string; source_label?
   return written ? words : `${printed} ${words}`;
 }
 
-/** D-416: the RFP's trailing colon, which a heading in TSI's proposals goes without ("Price:" prints "Price"). */
+/** D-416: a heading this long is a sentence the read ran on ("Proposals will be evaluated using the following criteria:"), and keeps its colon. */
+const SHORT_HEADING_WORDS = 8;
+
+/**
+ * D-416: the RFP's trailing colon, which a short heading in TSI's proposals goes without ("Price:"
+ * prints "Price"). A heading of more than eight words keeps it, since without it the sentence reads broken.
+ */
 export function withoutTrailingColon(words: string): string {
   const bare = words.replace(/\s*:+\s*$/, "");
-  return bare.trim() ? bare : words;
+  if (!bare.trim() || printable(bare).trim().split(/\s+/).length > SHORT_HEADING_WORDS) return words;
+  return bare;
 }
 
 /**
- * D-416. A heading as a file for the buyer prints it: `headingWords` without the RFP's trailing colon
- * (Nikki, 2026-11-06). Only the print paths use it. The RFP's words in Signet keep the colon, and so
- * does `headingWords`, which section gates (D-312) match their stored rows by.
+ * D-416. A heading as a file for the buyer prints it: `headingWords`, with a short heading's trailing
+ * colon left off (Nikki, 2026-11-06). Only the print paths use it. The RFP's words in Signet keep the
+ * colon, and so does `headingWords`, which section gates (D-312) match their stored rows by. The count is
+ * of the heading's own words, not its number.
  */
 export function printedHeading<H extends { requirement_text: string; source_label?: string | null }>(h: H, label: (h: H) => string | null = (r) => r.source_label ?? null): string {
-  return withoutTrailingColon(headingWords(h, label));
+  const words = headingWords(h, label);
+  const own = printable(h.requirement_text).trim();
+  return withoutTrailingColon(own) === own ? words : words.replace(/\s*:+\s*$/, "");
 }

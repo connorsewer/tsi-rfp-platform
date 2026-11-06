@@ -106,6 +106,9 @@ describe("headingPaths", () => {
     expect(printedHeading({ requirement_text: ":", source_label: null })).toBe(":");
     // The colon goes after the words are made printable, so a stray mark after it does not keep it.
     expect(printedHeading({ requirement_text: "Price: \uf0b7", source_label: null })).toBe("Price");
+    // A heading of more than eight words is a sentence the read ran on, and keeps its colon.
+    expect(printedHeading({ requirement_text: "Evaluation Criteria Proposals will be evaluated using the following criteria:", source_label: "6" })).toBe("6 Evaluation Criteria Proposals will be evaluated using the following criteria:");
+    expect(printedHeading({ requirement_text: "Required Forms and Certifications for the Responder:", source_label: "7" })).toBe("7 Required Forms and Certifications for the Responder");
     // Section gates (D-312) match their stored rows by headingWords, so it keeps the RFP's words.
     expect(headingWords({ requirement_text: "Price:", source_label: "3." })).toBe("3. Price:");
   });
