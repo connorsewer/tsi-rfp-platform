@@ -60,24 +60,27 @@ export default async function RfpChangesPage({ params }: PageProps<"/rfps/[rfp_i
           </p>
         )}
       </Card>
-      {extras && <AlsoInFile rfpId={rfp_id} extras={extras} />}
+      {extras && extras.loose.length > 0 && <AlsoInFile rfpId={rfp_id} extras={extras} />}
+      {extras && extras.letterComments.length > 0 && <LetterComments comments={extras.letterComments} />}
       <WordChanges rfpId={rfp_id} importId={import_id} pictures={pictures} rows={view.rows} decide={decideRfpChange.bind(null, rfp_id)} acceptApprove={acceptApproveRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} />
     </div>
   );
 }
 
 /** Writer view W3: the file's words outside the answer boxes, read from the file as uploaded. */
-async function alsoInFile(file_path: string, rfp_id: string): Promise<(Pick<WordExtras, "loose"> & { labels: Map<string, string> }) | null> {
+async function alsoInFile(file_path: string, rfp_id: string): Promise<(Pick<WordExtras, "loose"> & { labels: Map<string, string>; letterComments: WordExtras["comments"] }) | null> {
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const file = path.join(process.cwd(), file_path);
   if (!rfp || !fs.existsSync(file)) return null;
   const bytes = fs.readFileSync(file);
   const extras = await readWordExtras(bytes, await rfpKnownWords(db, rfp, bytes)).catch(() => null);
-  if (!extras?.loose.length) return null;
+  // D-414: comments on the cover and the letter land on no answer, so they are read here, from the file.
+  const letterComments = extras?.comments.filter((c) => c.letter) ?? [];
+  if (!extras || (!extras.loose.length && !letterComments.length)) return null;
   const ids = extras.loose.map((l) => l.after).filter((x): x is string => !!x);
   const rows = ids.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, ids)).all() : [];
-  return { loose: extras.loose, labels: new Map(rows.map((r) => [r.id, r.label ?? `#${r.ordinal + 1}`])) };
+  return { loose: extras.loose, labels: new Map(rows.map((r) => [r.id, r.label ?? `#${r.ordinal + 1}`])), letterComments };
 }
 
 /** Nothing a person wrote in Word is dropped: their loose paragraphs, by the answer they follow, to work in or leave. */
@@ -105,6 +108,27 @@ function AlsoInFile({ rfpId, extras }: { rfpId: string; extras: Pick<WordExtras,
           </li>
         ))}
       </ul>
+    </Card>
+  );
+}
+
+/** D-414. Word comments on the cover and the letter, as the file holds them: they are on no answer's thread. */
+function LetterComments({ comments }: { comments: WordExtras["comments"] }) {
+  return (
+    <Card id="letter-comments" title="Comments on the cover and letter" meta={comments.length} bodyClassName="flex flex-col gap-3 p-4">
+      <ul className="flex flex-col gap-3">
+        {comments.map((c, i) => (
+          <li key={`c${i}`} className="flex flex-col gap-1 border-l-2 border-border-strong pl-3 text-table">
+            <span className="text-meta text-tertiary">
+              {c.author}
+              {c.date ? ` · ${formatDateTime(c.date)}` : ""}
+              {c.words ? ` · on “${c.words.length > 80 ? `${c.words.slice(0, 80)}…` : c.words}”` : ""}
+            </span>
+            <span className="text-pretty">{c.text}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="text-meta text-pretty text-muted-foreground">They stay with this file and are not added to any answer.</p>
     </Card>
   );
 }

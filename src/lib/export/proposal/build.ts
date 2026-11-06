@@ -24,8 +24,9 @@ import { zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
-import { fillProposal, type BodyItem, type ProposalFields, type ProposalInput } from "./fill";
+import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
+import { startLetter } from "./letter";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
 
 /**
@@ -54,6 +55,7 @@ export const FIELD_KEYS = [
   "salutation",
   "outcome",
   "goal",
+  "letter_body",
   "contact_name",
   "contact_title",
   "contact_email",
@@ -103,7 +105,10 @@ export interface SavedChoices {
 }
 
 /** Field limits: long enough for a summary, short enough that a form can't fill the volume. */
-const FIELD_LIMIT = (k: FieldKey) => (k === "summary" ? 20_000 : 1_000);
+const FIELD_LIMIT = (k: FieldKey) => (k === "summary" ? 20_000 : k === "letter_body" ? LETTER_MAX : 1_000);
+
+/** D-414. The longest letter body: a page or two of a letter. The page says so before a save would cut it. */
+export const LETTER_MAX = 6_000;
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
@@ -260,8 +265,8 @@ export function buyerContact(db: Db, rfp_id: string): { name: string; title: str
   return { name: crm ?? "", title: "", address: read("buyer_address"), city: read("buyer_city") };
 }
 
-/** The fields as the app would fill them, for one template. */
-function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
+/** The fields as the app would fill them, for one template. D-414: `clauses`, what a person typed before the one letter body. */
+function defaultFields(db: Db, rfp: Rfp, template: TemplateId, clauses: { outcome?: string; goal?: string } = {}): ProposalFields {
   const contact = tsiContact(db, rfp);
   const buyer = buyerContact(db, rfp.rfp_id);
   const t = TEMPLATES[template];
@@ -279,6 +284,7 @@ function defaultFields(db: Db, rfp: Rfp, template: TemplateId): ProposalFields {
     salutation: buyer.name ? "" : NO_PERSON_SALUTATION,
     outcome: "",
     goal: "",
+    letter_body: startLetter({ template, title: proposalTitle(rfp.rfp_name, [rfp.issuer_name, rfp.client_short_name]), word: solicitationWord(rfp.rfx_type), client: rfp.issuer_name, outcome: clauses.outcome ?? "", goal: clauses.goal ?? "" }),
     contact_name: contact.name,
     contact_title: contact.title,
     contact_email: contact.email,
@@ -332,6 +338,9 @@ export function proposalSettings(db: Db, rfp_id: string): { settings: ProposalSe
     fields: defaultFields(db, rfp, template),
   };
   const fields = { ...defaults.fields, ...saved.fields };
+  // D-414: the body starts as the letter printed before, with the cover's title and the clauses a
+  // person typed; an emptied box prints that start again.
+  if (!saved.fields?.letter_body?.trim()) fields.letter_body = startLetter({ template, title: fields.rfp_title, word: solicitationWord(rfp.rfx_type), client: fields.client, outcome: fields.outcome, goal: fields.goal });
   // A signer from another brand's template doesn't sign this one.
   if (!signersFor(template).some((s) => s.name === fields.signer_name)) {
     fields.signer_name = defaults.fields.signer_name;
@@ -381,6 +390,10 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
     answers: defaultAnswers(rfp.lifecycle_state),
     fields: defaultFields(db, rfp, template),
   };
+  // D-414: the body a person sees on the page is its start from the details as saved, so an untouched box is not saved as theirs.
+  const before = savedChoices(db, input.rfp_id).fields ?? {};
+  const was = { ...base.fields, ...before };
+  if (!before.letter_body?.trim()) base.fields.letter_body = startLetter({ template, title: was.rfp_title, word: solicitationWord(rfp.rfx_type), client: was.client, outcome: was.outcome, goal: was.goal });
   const fields: Partial<Record<FieldKey, string>> = {};
   for (const k of FIELD_KEYS) {
     const v = choices.fields?.[k];
@@ -401,7 +414,7 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
 /** The fields whose words this save changes, against the save before it. */
 const fieldsChanged = (before: SavedChoices, kept: SavedChoices) => FIELD_KEYS.filter((k) => (kept.fields?.[k] ?? "").trim() !== (before.fields?.[k] ?? "").trim());
 
-function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoices, drafted?: SummaryDraft): { ok: boolean; message: string } {
+function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoices, drafted?: SummaryDraft, draftedLetter?: SummaryDraft): { ok: boolean; message: string } {
   const before = savedChoices(db, rfp_id);
   if (JSON.stringify(cleanChoices(kept)) === JSON.stringify(before)) return { ok: true, message: "Nothing changed." };
   const summaryChanged = JSON.stringify(kept.summary ?? null) !== JSON.stringify(before.summary ?? null);
@@ -409,11 +422,12 @@ function recordChoices(db: Db, rfp_id: string, actor_id: string, kept: SavedChoi
     rfp_id,
     event_type: "proposal.settings_saved",
     actor_id,
-    actor_type: drafted ? "system" : "user",
+    actor_type: drafted || draftedLetter ? "system" : "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
     // The choice is named apart from the summary field's own words, which a person typing them doesn't confirm it.
-    metadata: { choices: kept, changed: [...fieldsChanged(before, kept), ...(summaryChanged ? [SUMMARY_CHOICE] : [])], ...(drafted ? { drafted } : {}) },
+    // D-414: Signet's letter draft is marked apart from its summary draft, so neither reads as the other's writer.
+    metadata: { choices: kept, changed: [...fieldsChanged(before, kept), ...(summaryChanged ? [SUMMARY_CHOICE] : [])], ...(drafted ? { drafted } : {}), ...(draftedLetter ? { drafted_letter: draftedLetter } : {}) },
   });
   return { ok: true, message: "Saved." };
 }
@@ -476,6 +490,61 @@ export function summaryWriter(db: Db, rfp_id: string): { by: "signet"; at: strin
     return m.drafted ? { by: "signet", at: e.at, drafted: m.drafted } : { by: "person", actor_id: e.actor_id, at: e.at };
   }
   return null;
+}
+
+/** D-414. The fields whose words make the letter's body: the body, and the two clauses it replaced. */
+const LETTER_FIELDS: readonly string[] = ["letter_body", "outcome", "goal"];
+
+/** D-414. Signet's letter draft: saved as Signet's, for a person to read, never as anyone's typing. */
+export const LETTER_DRAFTER = "draft.proposalLetter";
+
+export function saveDraftedLetter(db: Db, input: { rfp_id: string; body: string; drafted: SummaryDraft }): { ok: boolean; message: string } {
+  const saved = savedChoices(db, input.rfp_id);
+  const fields = { ...saved.fields, letter_body: input.body.trim().slice(0, LETTER_MAX) };
+  return recordChoices(db, input.rfp_id, LETTER_DRAFTER, { ...saved, fields }, undefined, input.drafted);
+}
+
+/**
+ * D-414. Who last wrote the letter's body: Signet's draft, or a person (their save, an accepted Word
+ * change, Confirm words). A save of the old clauses counts, so a letter a person finished before
+ * the one body stays theirs. Null while nobody has.
+ */
+export function letterWriter(db: Db, rfp_id: string): { by: "signet"; at: string; drafted: SummaryDraft } | { by: "person"; actor_id: string; at: string } | null {
+  const rows = db
+    .select({ event_id: workflow_events.event_id, actor_id: workflow_events.actor_id, at: workflow_events.event_at, metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "proposal.settings_saved")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  for (const e of withoutReversed(rows).reverse()) {
+    const m = (e.metadata ?? {}) as { changed?: unknown; drafted_letter?: SummaryDraft };
+    if (!Array.isArray(m.changed) || !m.changed.some((k) => LETTER_FIELDS.includes(k))) continue;
+    return m.drafted_letter ? { by: "signet", at: e.at, drafted: m.drafted_letter } : { by: "person", actor_id: e.actor_id, at: e.at };
+  }
+  return null;
+}
+
+/** D-414. A person's words hold the letter: the newest to write it was a person, and what they left is not empty. Cleared, it is Signet's to draft. */
+export function letterHeld(db: Db, rfp_id: string): boolean {
+  if (letterWriter(db, rfp_id)?.by !== "person") return false;
+  const f = savedChoices(db, rfp_id).fields ?? {};
+  if (f.letter_body !== undefined) return !!f.letter_body.trim();
+  return !!(f.outcome?.trim() || f.goal?.trim());
+}
+
+/** D-414. A person read Signet's letter and keeps its words as they stand: from now on they are the person's. */
+export function confirmLetterWords(db: Db, input: { rfp_id: string; actor_id: string }): { ok: boolean; message: string } {
+  if (letterWriter(db, input.rfp_id)?.by !== "signet") return { ok: false, message: "The letter is not Signet's draft now, so there is nothing to confirm." };
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "proposal.settings_saved",
+    actor_id: input.actor_id,
+    actor_type: "user",
+    correlation_id: `proposal-${input.rfp_id}`,
+    related_object_type: "proposal",
+    metadata: { choices: savedChoices(db, input.rfp_id), changed: ["letter_body"], confirmed_words: true },
+  });
+  return { ok: true, message: "Confirmed. The letter's words are yours now." };
 }
 
 /**
@@ -660,8 +729,8 @@ export function placeholderField(placeholder: string): { field: FieldKey | null;
     [/^\[contact name\]$/, "buyer_name", "Buyer's contact name (letter)"],
     [/^\[organization name\]$/, "buyer_org", "Buyer's organization (letter)"],
     [/^\[mr\.\/ms\. last name\]$/, "salutation", "Dear … (letter)"],
-    [/^\[state the core outcome/, "outcome", "What the client is buying (letter)"],
-    [/^\[reference the client/, "goal", "The client's goal (letter)"],
+    [/^\[state the core outcome/, "letter_body", "Letter: what the client is buying"],
+    [/^\[reference the client/, "letter_body", "Letter: the client's goal"],
     [/^\[(authorized contact name|title)\]$/, "contact_name", "TSI contact (letter and closing page)"],
     [/^\[(email|phone|email \| phone)\]$/, "contact_email", "TSI contact email"],
     [/^\[one or two sentences/, "lead", "Lead sentence (executive summary)"],
@@ -775,6 +844,9 @@ export function acceptLineWords(
     return { ok: false, message: `${WORD_FIELD_LABEL[input.field]} changed since you opened this. Read it again before accepting.`, code: "moved_on" };
   if (normalizeText(printedNow(db, input.rfp_id, input.field)) === normalizeText(input.words)) return { ok: true, already: true };
   const saved = savedChoices(db, input.rfp_id);
+  // D-414: an older copy's clause, once the letter has its own body, no longer prints; a person puts it in the Letter box.
+  if ((input.field === "outcome" || input.field === "goal") && saved.fields?.letter_body?.trim())
+    return { ok: false, message: "The letter is one Letter box now, so this older clause would not print. Copy the words into the Letter box on Draft › Proposal, or reject this change." };
   const words = input.words.trim().slice(0, FIELD_LIMIT(input.field));
   const r = recordChoices(db, input.rfp_id, input.actor_id, { ...saved, fields: { ...saved.fields, [input.field]: words } });
   return r.ok ? { ok: true, already: false } : { ok: false, message: r.message };

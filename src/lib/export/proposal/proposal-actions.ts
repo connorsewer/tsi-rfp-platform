@@ -28,7 +28,7 @@ import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templa
  */
 
 /** The proposal's own sentences: a person types them on the page. */
-export const PROSE_FIELDS = ["lead", "summary", "closing_line", "closing_headline", "outcome", "goal"] as const satisfies readonly FieldKey[];
+export const PROSE_FIELDS = ["lead", "summary", "closing_line", "closing_headline", "letter_body", "outcome", "goal"] as const satisfies readonly FieldKey[];
 
 /** Each field as the page labels it, for the card. */
 const FIELD_WORDS: Record<FieldKey, string> = {
@@ -45,6 +45,7 @@ const FIELD_WORDS: Record<FieldKey, string> = {
   salutation: "the letter's greeting",
   outcome: "what the client is buying",
   goal: "the client's goal",
+  letter_body: "the letter",
   contact_name: "TSI's contact",
   contact_title: "TSI's contact's title",
   contact_email: "TSI's contact's email",

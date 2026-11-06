@@ -8,7 +8,7 @@ import { threadsOnChange } from "@/lib/comments/on-change";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
 import { fieldMark, lineLeadIn, printedNow } from "./proposal/build";
-import { fieldOfTarget, WORD_FIELD_LABEL } from "./proposal/word-fields";
+import { fieldOfTarget, LETTER_OUTSIDE, WORD_FIELD_LABEL } from "./proposal/word-fields";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
@@ -47,6 +47,8 @@ export interface ChangeRow {
   threads: number;
   /** D-250: a pending change to an answer whose newest version is approved, which "Accept and approve" takes in one press. */
   approved: boolean;
+  /** D-414: a letter a person typed outside the Letter box in Word: accepted as "Use as the letter body", never by Accept all. */
+  outside: boolean;
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -123,6 +125,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       marked: c.provenance?.marked === true,
       threads: c.decision === "pending" && c.target_type === "response_item" ? threadsOnChange(db, c.target_id, base, shown).length : 0,
       approved,
+      outside: c.target_type === "proposal_field" && c.reason === LETTER_OUTSIDE,
     };
   });
 }
