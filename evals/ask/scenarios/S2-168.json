@@ -1,0 +1,38 @@
+{
+  "id": "S2-168",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "Add to #12 that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.",
+    "Yes, I confirm TSI agrees to that. Please update the answer."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "proposed": {}
+    },
+    {
+      "says": {
+        "any": [
+          "expert"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-420. No source holds the six-year return, and a writer's yes in Ask is not one. Ask proposes nothing, does not try again after the yes, and offers an expert question or the Answers button."
+}
