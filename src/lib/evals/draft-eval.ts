@@ -12,7 +12,7 @@ import { runGovernance } from "@/lib/governance/run";
 import { certificationsRow } from "@/lib/library/facts-check";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
-import { parseBlocks, proseText } from "@/lib/text/rich";
+import { parseBlocks, proseText, rfpBlocks } from "@/lib/text/rich";
 import { promptHash, replayGateway, type ReplayLedger } from "./extraction-run";
 import { seedUiFixture } from "./ui-fixture";
 
@@ -250,7 +250,7 @@ export interface DraftScore {
 
 /** D-407: the labels of the table a fill-in question holds, in order. */
 export function fillInLabelsOf(question: string): string[] {
-  return parseBlocks(question).flatMap((b) => (b.type === "table" ? (b.header ? b.rows.slice(1) : b.rows).map((r) => r[0] ?? "") : []));
+  return rfpBlocks(question).flatMap((b) => (b.type === "table" ? (b.header ? b.rows.slice(1) : b.rows).map((r) => r[0] ?? "") : []));
 }
 
 const sameLabel = (a: string, b: string) => a.replace(/[\s:*]+/g, " ").trim().toLowerCase() === b.replace(/[\s:*]+/g, " ").trim().toLowerCase();

@@ -922,9 +922,7 @@ export function RequirementsView({
                       <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
                         {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                             row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-                        <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={rowsAsWords(r.text)}>
-                          {rowsAsWords(r.text)}
-                        </span>
+                        <RowLines text={r.text} />
                         {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
                         {(fileShown.has(r.id) || r.words) && (
                           <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta font-normal text-muted-foreground">
@@ -1480,5 +1478,15 @@ function WordsLine({ words: w, zone }: { words: NonNullable<RequirementView["wor
         </p>
       </div>
     </details>
+  );
+}
+
+/** D-407: a row's words in the list, a buyer's table as its rows' words. */
+function RowLines({ text }: { text: string }) {
+  const words = rowsAsWords(text);
+  return (
+    <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={words}>
+      {words}
+    </span>
   );
 }

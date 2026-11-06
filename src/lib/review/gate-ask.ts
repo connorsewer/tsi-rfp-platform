@@ -10,6 +10,7 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 import { dueRefusal } from "./due-choice";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * D-235. Open gates to an expert, from Triage (Nikki, 10-15 call). Each gate becomes an
@@ -143,7 +144,7 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
   try {
     db.transaction(() => {
       for (const { requirement: r, gate: g, person, label } of plan.items) {
-        const words = gateQuestion(label, r.requirement_text);
+        const words = gateQuestion(label, rowsAsWords(r.requirement_text));
         const domain = domainFor(db, person.person_id, lob, g.gate_category);
         const drafted = db
           .insert(sme_questions)

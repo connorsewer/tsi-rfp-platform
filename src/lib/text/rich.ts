@@ -180,7 +180,7 @@ export const holdsTable = (text: string) => rfpBlocks(text).some((b) => b.type =
  * before tables were kept. Words with no table come back unchanged.
  */
 export function rowsAsWords(text: string): string {
-  if (!holdsTable(text)) return text;
+  if (!text.includes("|") || !holdsTable(text)) return text;
   return rfpBlocks(text)
     .flatMap((b) => (b.type === "words" ? [b.text] : b.rows.map((r) => r.filter(Boolean).join(" ").replace(/\n/g, " ")).filter(Boolean)))
     .join("\n");

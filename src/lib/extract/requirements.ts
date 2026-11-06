@@ -16,7 +16,7 @@ import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { lessonsFor } from "./learned";
-import { rowWords, type RowPassage } from "./row-words";
+import { rowWords, withoutStrayBullets, type RowPassage } from "./row-words";
 import { rowsAsWords } from "@/lib/text/rich";
 import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
@@ -564,7 +564,8 @@ const LEADING_LABEL = /^\s*\(?(?:(?:[A-Za-z]|\d+)(?:\.\d+)+[.):]?|\d+[.)])\s+(?=
 /** The key two runs agree on: one window writes "1.01 Describe your company", another "Describe your company". */
 export function sameKey(text: string): string {
   // D-407: a kept table matches the same words read before tables were kept.
-  return normalize(rowsAsWords(text).replace(LEADING_LABEL, ""));
+  // Word's "o" bullets go too, so a row read with them matches the same row read without.
+  return normalize(withoutStrayBullets(rowsAsWords(text)).replace(LEADING_LABEL, ""));
 }
 
 /** The text without the row's own label in front: the Label column already shows it. */

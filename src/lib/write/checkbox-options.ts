@@ -47,6 +47,8 @@ function fits(option: string): boolean {
 }
 
 function read(words: string): Read | null {
+  // D-407: a buyer's table is read as its rows' words, so a box in a cell reads as one.
+  words = rowsAsWords(words);
   // A Wingdings box at the very end would be dropped as a stray mark, so it is drawn first.
   const text = printable(words.replace(/\uf0a8/g, "\u2610"));
   const boxes = [...text.matchAll(BOX)].map((m) => ({ at: m.index, end: m.index + m[0].length, box: m[0] }));

@@ -10,6 +10,7 @@ import { stripMarkers } from "@/lib/write/citations";
 import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { linesOf } from "./lines";
+import { rowsAsWords } from "@/lib/text/rich";
 
 const FILTERS: readonly string[] = SME_FILTERS.map((f) => f.key);
 
@@ -141,7 +142,7 @@ export const expertQuestionsView = defineView({
             answers: packet.items.map((e) => ({
               requirement_id: e.requirement.requirement_id,
               label: fix(e.requirement.source_label) ?? `Requirement ${e.requirement.ordinal + 1}`,
-              question: lines.line(e.requirement.requirement_id, e.requirement.requirement_text),
+              question: lines.line(e.requirement.requirement_id, rowsAsWords(e.requirement.requirement_text)),
               asked_to_confirm: e.requested_action,
               version: e.response_item.version,
               answer: stripMarkers(figuresAsWords(e.response_item.response_text, graphic)),

@@ -7,13 +7,15 @@ import { tableMd } from "@/lib/text/rich";
  * table lines, so the row, the drafter and the answer see a table:
  *
  * - two or more table rows in a row of the list (a statistics table under its lead-in), cells as the file has them;
- * - a fill-in table the file lost the lines of: a question, then two or more short labels that each
- *   end in ":" and nothing else ("…for the services? New Accounts: Existing Accounts (to be
- *   transferred): Garnishing: Other:"), one row per label with its value cell left empty.
+ * - a fill-in table the file lost the lines of: a question ending in "?", then two or more short labels
+ *   that each end in ":" and nothing else ("…for the services? New Accounts: Existing Accounts (to be
+ *   transferred): Garnishing: Other:"), one row per label with its value cell left empty. Words ending
+ *   in "." before the labels ("Address the following. Technical Approach: Staffing:") are a list of
+ *   topics to write about, not cells to fill, and stay words.
  *
  * A workbook's rows stay words: a spreadsheet is a table already, and its answer goes in its cells.
  * Word's second-level bullet, a lone "o" in Courier New, comes through a PDF as a letter; one at either
- * end of the row is the list's mark, not the buyer's words, and goes.
+ * end of the row (after a question or a label at the end) is the list's mark, not the buyer's words, and goes.
  */
 
 export type RowPassage = { text: string; body_start: number; shape?: string; anchor?: PassageSpan[] };
@@ -21,27 +23,29 @@ export type RowPassage = { text: string; body_start: number; shape?: string; anc
 const inSheet = (p: RowPassage) => (p.anchor ?? []).some((a) => "sheet" in a);
 const isTableRow = (p: RowPassage) => p.shape === "table_row" && !inSheet(p) && p.text.includes("\t");
 
-/** A lone "o" bullet at the start (before a capital) or the end of the words. */
+/** A lone "o" bullet at the start (before a capital) or the end (after ":", "?" or "."; "Exhibit o" stays). */
 export function withoutStrayBullets(text: string): string {
-  return text.replace(/^o\s+(?=[A-Z(“"])/, "").replace(/(?<=\S)\s+o$/, "").trim();
+  return text.replace(/^o\s+(?=[A-Z(“"])/, "").replace(/(?<=[:?.])\s+o$/, "").trim();
 }
 
 /** A label a fill-in table prints in its first column: one to eight words, no sentence inside it. */
 const LABEL = /^[A-Z0-9(][^.?!;:\t]{0,79}$/;
+/** A label that introduces what follows ("Reports include:", "as follows:") is the buyer's sentence, not a cell. */
+const LEADS_ON = /\b(?:include|includes|including|following|follows|below|for|of|to|as|are|is)$/i;
 
 /**
- * The fill-in table at the end of a run of words, if there is one: the words before it (ending in "?"
- * or ".") and its labels, each keeping its ":". Null when the words don't end that way.
+ * The fill-in table at the end of a run of words, if there is one: the question before it (ending in
+ * "?") and its labels, each keeping its ":". Null when the words don't end that way.
  */
 export function fillInLabels(text: string): { lead: string; labels: string[] } | null {
-  const m = /^([\s\S]*[.?])\s+([^.?!;\t]+:)$/.exec(text.trim());
+  const m = /^([\s\S]*\?)\s+([^.?!;\t]+:)$/.exec(text.trim());
   if (!m) return null;
   const labels = m[2]
     .split(/(?<=:)\s+/)
     .map((l) => l.trim())
     .filter(Boolean);
   if (labels.length < 2) return null;
-  if (!labels.every((l) => l.endsWith(":") && LABEL.test(l.slice(0, -1).trim()) && l.split(/\s+/).length <= 8)) return null;
+  if (!labels.every((l) => l.endsWith(":") && LABEL.test(l.slice(0, -1).trim()) && !LEADS_ON.test(l.slice(0, -1).trim()) && l.split(/\s+/).length <= 8)) return null;
   return { lead: m[1].trim(), labels };
 }
 

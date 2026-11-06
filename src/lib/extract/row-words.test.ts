@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { fillInLabels, rowWords, withoutStrayBullets } from "./row-words";
+import { sameKey } from "./requirements";
+import { checkboxOptions, questionWords } from "@/lib/write/checkbox-options";
 
 const p = (text: string, shape = "paragraph", body_start = 0) => ({ text, body_start, shape, anchor: [{ page: 1, runs: [[0, 0]] as [number, number][], box: [0, 0, 1, 1] as [number, number, number, number] }] });
 
@@ -34,12 +36,27 @@ describe("a row's words (D-407)", () => {
     expect(fillInLabels("Note: the City may extend the term.")).toBeNull();
     expect(fillInLabels("Describe your process. Timeline: within 30 days.")).toBeNull();
     expect(fillInLabels("Provide the following. Name:")).toBeNull();
-    expect(fillInLabels("Complete the form. Company name: Address: Phone:")).toEqual({ lead: "Complete the form.", labels: ["Company name:", "Address:", "Phone:"] });
+    expect(fillInLabels("Proposers shall address the following. Technical Approach: Management Plan: Staffing:")).toBeNull();
+    expect(fillInLabels("Questions must be submitted to the contact below. Contact: Email:")).toBeNull();
+    expect(fillInLabels("What will the monthly reports show? Reports include: Collections: Adjustments:")).toBeNull();
+    expect(fillInLabels("Who is your contact? Name: Email:")).toEqual({ lead: "Who is your contact?", labels: ["Name:", "Email:"] });
   });
 
   it("drops a lone o bullet only at either end", () => {
-    expect(withoutStrayBullets("o Describe the plan o")).toBe("Describe the plan");
+    expect(withoutStrayBullets("o Describe the plan. o")).toBe("Describe the plan.");
+    expect(withoutStrayBullets("as set forth in Exhibit o")).toBe("as set forth in Exhibit o");
     expect(withoutStrayBullets("Say yes or no")).toBe("Say yes or no");
     expect(withoutStrayBullets("o the rest")).toBe("o the rest");
+  });
+
+  it("matches a row read with its bullets and flat to the same row read as a table", () => {
+    const before = "o What percent will the Contractor charge for the services? New Accounts: Other: o";
+    expect(sameKey(rowWords([p(before)]))).toBe(sameKey(before));
+  });
+
+  it("reads a box in a table cell as a Checkbox option", () => {
+    const text = rowWords([p("Check the fee structure you propose."), p("Contingency fee\t☐", "table_row"), p("Flat fee per account\t☐", "table_row")]);
+    expect(checkboxOptions(text)).toEqual(["Contingency fee", "Flat fee per account"]);
+    expect(questionWords({ requirement_text: text, response_type: "checkbox", options_chosen: ["Flat fee per account"] })).toContain("Flat fee per account ☒");
   });
 });
