@@ -353,6 +353,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/submission/actions.ts": {
     confirmInstructionAction: ["writer"],
+    markReminderAction: ["writer"],
     readResponseAgain: ["writer"],
     submitAuthorization: ["writer"],
     submitMismatchResolution: ["writer"],

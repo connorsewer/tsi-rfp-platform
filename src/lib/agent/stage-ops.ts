@@ -310,6 +310,7 @@ export const STAGE_READ_OPS: Op[] = [
         blocking: i.blocking,
         detail: i.detail,
         not_checked_yet: i.unchecked ?? false,
+        advisory: i.advisory ?? false,
       })),
       open_in_app: rfpLink(rfp_id, "submission"),
     }),

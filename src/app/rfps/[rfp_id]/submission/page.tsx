@@ -4,6 +4,7 @@ import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { AuthorizationForm, NoArtifactsForm, ReceiptForm } from "@/components/submission/forms";
+import { ReminderMark } from "@/components/submission/reminder-mark";
 import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -15,12 +16,13 @@ import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
 import { submissionPage } from "@/lib/export/submission-page";
 import { blocksSubmission } from "@/lib/export/submission";
+import { REMINDERS } from "@/lib/export/reminders";
 import { cn } from "@/lib/utils";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
 import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
-import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
+import { confirmInstructionAction, markReminderAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
@@ -84,6 +86,9 @@ function Rest({ fold, line, children }: { fold: boolean; line: string; children:
   );
 }
 
+/** D-417: the reminders a person marks done on the row. */
+const REMINDER_KEYS: ReadonlySet<string> = new Set(REMINDERS);
+
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Checklist: readiness, then the human acts around
  * submission in order, with a rail that holds the verdict, what is on the record and the next act.
@@ -91,6 +96,7 @@ function Rest({ fold, line, children }: { fold: boolean; line: string; children:
  * to them. Stays at /submission until the Wave 2 route move.
  * This app never submits (rule 8).
  */
+
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
   await showViewerTimes();
   const signed = await signedIn();
@@ -204,7 +210,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                       ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
                       : item.key === "required_artifacts" && item.confirmed
                         ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
-                        : item.detail}
+                        : REMINDER_KEYS.has(item.key) && item.confirmed
+                          ? `Marked done by ${who(item.confirmed.by)}, ${formatDateTime(item.confirmed.at)}.`
+                          : item.detail}
             </span>
           )}
           {!record && item.key === "final_qa" && !item.ok && (
@@ -246,6 +254,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               <TextLink href={`/rfps/${rfp_id}/extraction`}>Confirm on Fields</TextLink>
             </span>
           )}
+          {canWrite && !record && REMINDER_KEYS.has(item.key) && <ReminderMark rfpId={rfp_id} reminder={item.key} done={item.ok} label={item.label} mark={markReminderAction} />}
           {canWrite && item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
           {showSubmitChecks && item.key === "submit_checks" && !item.ok && (
             <span className="mt-1 block">

@@ -603,6 +603,8 @@ export interface BuiltProposal {
   appendices: number;
   /** Taken before the proposal opened (D-225). */
   draft: boolean;
+  /** D-417: the cover the file has, so the checklist knows whether it shows the client's logo. */
+  cover: Cover;
 }
 
 /** The filled template for one RFP, as it stands. Before the proposal opens it is marked as a draft (D-225). */
@@ -627,6 +629,7 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
     answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
     appendices: input.appendices.length,
     draft,
+    cover: settings.cover,
   };
 }
 
@@ -641,7 +644,7 @@ export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string,
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key, ...(built.draft ? { draft: true } : {}) },
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, cover: built.cover, key, ...(built.draft ? { draft: true } : {}) },
   });
 }
 
