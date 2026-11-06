@@ -74,13 +74,18 @@ describe("a question sent to the buyer's form keeps its section in the Word file
     expect(exportPlaces(db, rfp_id).leftOut).toBe(1);
   });
 
-  it("follows a heading set to the buyer's form, and a question printed as its answer only", () => {
+  it("follows a heading set to the buyer's form, and a question printed as its answer only", async () => {
     const { db, rfp_id, h9, q9 } = seed();
     setDestination(db, NIKKI, { rfp_id, requirement_id: q9.requirement_id, destination: null });
     setDestination(db, NIKKI, { rfp_id, requirement_id: h9.requirement_id, destination: "buyer_form" });
     db.update(requirements).set({ question_print: false }).where(eq(requirements.requirement_id, q9.requirement_id)).run();
     const form = proposalBody(db, rfp_id, "latest").find((b) => b.kind === "form");
     expect(form).toMatchObject({ kind: "form", id: q9.requirement_id, answer_only: true, line: FORM_LINE });
+    // With the question left out, the label says which form the line is for, and Word upload still reads it as Signet's own.
+    const text = textOf(await xmlOf((await buildProposal(db, rfp_id)).buffer));
+    expect(text).toContain(`#134 · ${FORM_LINE}`);
+    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    expect(appWords(db, rfp)(`#134 · ${FORM_LINE}`)).toBe(true);
   });
 
   it("writes the pointer as body text with no answer box, and the file counts only the answers", async () => {

@@ -617,9 +617,11 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
       blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]) });
     } else if (item.kind === "form") {
-      // D-426: the pointer sits where the answer would, in the answer's body text; with the question left out (D-342) it stands alone.
+      // D-426: the pointer sits where the answer would, in the answer's body text. With the question left out (D-342)
+      // the label goes in front ("#134 · See the buyer's form."), so two such lines in one section still say which is which.
       if (!item.answer_only) blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]), item.id) });
-      const line = protoParagraph(protos.body, [{ text: xmlChars(item.line) }]);
+      const words = item.answer_only && item.label ? `${item.label} · ${item.line}` : item.line;
+      const line = protoParagraph(protos.body, [{ text: xmlChars(words) }]);
       blocks.push({ kind: "p", xml: item.answer_only ? mark(line, item.id) : line });
     } else if (item.answer_only) {
       // D-342: the answer alone, in the question's place; a matrix row that points here takes the answer's page.
