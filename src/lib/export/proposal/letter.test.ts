@@ -134,6 +134,21 @@ describe("switching template", () => {
     expect(letterHeld(db, rfp_id)).toBe(false);
     expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toMatch(/^On behalf of University Accounting Service, LLC \(UAS\)/);
   });
+
+  it("clears Signet's draft for the old template, so the new template's start prints and Signet drafts again", () => {
+    const { db, rfp_id } = seed();
+    saveDraftedLetter(db, { rfp_id, body: BODY, drafted: { for: "nikki.parker", answers: 3, ai_run_id: null } });
+    const now = proposalSettings(db, rfp_id).settings;
+    expect(saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { ...now, template: "uas" } })).toMatchObject({ ok: true });
+    expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toMatch(/^On behalf of University Accounting Service, LLC \(UAS\)/);
+    expect(letterHeld(db, rfp_id)).toBe(false);
+    // A person's own letter stays through a switch.
+    const mine = proposalSettings(db, rfp_id).settings;
+    saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { ...mine, fields: { ...mine.fields, letter_body: "Nikki's letter." } } });
+    const after = proposalSettings(db, rfp_id).settings;
+    saveProposalSettings(db, { rfp_id, actor_id: "nikki.parker", choices: { ...after, template: "tsi" } });
+    expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toBe("Nikki's letter.");
+  });
 });
 
 describe("the letter back from Word", () => {

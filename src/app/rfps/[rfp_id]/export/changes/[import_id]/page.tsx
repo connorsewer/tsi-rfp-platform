@@ -128,7 +128,6 @@ function LetterComments({ comments }: { comments: WordExtras["comments"] }) {
           </li>
         ))}
       </ul>
-      <p className="text-meta text-pretty text-muted-foreground">They stay with this file and are not added to any answer.</p>
     </Card>
   );
 }

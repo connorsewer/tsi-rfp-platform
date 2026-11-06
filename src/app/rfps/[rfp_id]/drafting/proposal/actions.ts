@@ -7,6 +7,7 @@ import { allowanceUsedUp } from "@/lib/ask/spend";
 import { ASK_PARTS, editAsks, markAsk, startAsksCheck, undoAsksEdit, type AskPart } from "@/lib/export/proposal/asks";
 import { confirmLetterWords, confirmSummaryWords } from "@/lib/export/proposal/build";
 import { writer } from "@/lib/shell/me";
+import { hiddenRfp } from "@/lib/shell/missing";
 import type { ChangedChoices } from "@/lib/export/proposal/changed";
 
 /** D-177. Keeps what a person changed on Draft › Proposal, and only that (D-265); the next download uses it. Defined once in `lib/export/proposal/proposal-actions.ts`. */
@@ -19,7 +20,9 @@ export const redraftSummaryAct = serverAction("proposal_summary_redraft", (rfp_i
 export async function confirmSummaryWordsAction(rfp_id: string): Promise<{ ok: boolean; message: string }> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
-  const r = confirmSummaryWords(getDb(), { rfp_id, actor_id: gate.me.actorId });
+  const db = getDb();
+  if (hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP cannot be found." };
+  const r = confirmSummaryWords(db, { rfp_id, actor_id: gate.me.actorId });
   if (r.ok) revalidatePath(`/rfps/${rfp_id}/drafting/proposal`);
   return r;
 }
@@ -31,7 +34,9 @@ export const redraftLetterAct = serverAction("proposal_letter_redraft", (rfp_id:
 export async function confirmLetterWordsAction(rfp_id: string): Promise<{ ok: boolean; message: string }> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
-  const r = confirmLetterWords(getDb(), { rfp_id, actor_id: gate.me.actorId });
+  const db = getDb();
+  if (hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP cannot be found." };
+  const r = confirmLetterWords(db, { rfp_id, actor_id: gate.me.actorId });
   if (r.ok) revalidatePath(`/rfps/${rfp_id}/drafting/proposal`);
   return r;
 }

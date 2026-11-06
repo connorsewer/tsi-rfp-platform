@@ -7,7 +7,7 @@ import { addedBlockedClaims, batch, type ProposedChange, type TextChange } from 
 import { threadsOnChange } from "@/lib/comments/on-change";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
-import { fieldMark, lineLeadIn, printedNow } from "./proposal/build";
+import { fieldMark, LETTER_MAX, lineLeadIn, printedNow } from "./proposal/build";
 import { fieldOfTarget, LETTER_OUTSIDE, WORD_FIELD_LABEL } from "./proposal/word-fields";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
@@ -49,6 +49,8 @@ export interface ChangeRow {
   approved: boolean;
   /** D-414: a letter a person typed outside the Letter box in Word: accepted as "Use as the letter body", never by Accept all. */
   outside: boolean;
+  /** D-414: a letter longer than the Letter box holds; accepting keeps only its first part, so the review says so. */
+  over: number | null;
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -126,6 +128,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       threads: c.decision === "pending" && c.target_type === "response_item" ? threadsOnChange(db, c.target_id, base, shown).length : 0,
       approved,
       outside: c.target_type === "proposal_field" && c.reason === LETTER_OUTSIDE,
+      over: c.target_type === "proposal_field" && fieldOfTarget(c.target_id)?.field === "letter_body" && c.proposed_text.trim().length > LETTER_MAX ? LETTER_MAX : null,
     };
   });
 }

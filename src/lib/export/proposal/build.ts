@@ -405,10 +405,16 @@ export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: 
   // The start of the template this save leaves is untouched too: switching template never saves the old one's words as a person's.
   const leaving = savedChoices(db, input.rfp_id).template ?? defaultTemplate(rfp);
   const untouchedStart = (v: string) => !before.letter_body?.trim() && v.trim() === startFor(leaving).trim();
+  // Signet's draft named the template this save leaves: on a switch it is cleared, so the new template's start prints and Signet drafts again.
+  const dropDraft = (v: string) => !!choices.template && choices.template !== leaving && !!before.letter_body?.trim() && v.trim() === before.letter_body.trim() && letterWriter(db, input.rfp_id)?.by === "signet";
   const fields: Partial<Record<FieldKey, string>> = {};
   for (const k of FIELD_KEYS) {
     const v = choices.fields?.[k];
     if (k === "letter_body" && v !== undefined && untouchedStart(v)) continue;
+    if (k === "letter_body" && v !== undefined && dropDraft(v)) {
+      fields.letter_body = "";
+      continue;
+    }
     if (v !== undefined && v.trim() !== base.fields[k].trim()) fields[k] = v.trim();
   }
   const kept: SavedChoices = {
