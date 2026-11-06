@@ -77,11 +77,12 @@ const smallWord = (word: string | undefined) => !!word && /\p{Ll}/u.test(word) &
 export const ABBREVIATIONS: ReadonlySet<string> = new Set(["inc", "llc", "co", "corp", "ltd", "st", "no", "mr", "ms", "mrs", "dr", "jr", "sr", "vs", "etc", "approx"]);
 /** A stop and the word before it, with two more words after: "uptime. It also". */
 const STOP = /([\p{L}\p{N}%)]+)([.!?])(?=\s+\S+\s+\S)/gu;
-/** A sentence ends inside the words: not after an abbreviation, a single letter ("U.S.") or a number marker. */
+/** A sentence ends inside the words: not after an abbreviation, a single letter ("U.S.") or a figure ("Phase 12."). */
 function sentenceStop(text: string): boolean {
   for (const m of text.matchAll(STOP)) {
     const word = m[1].toLowerCase();
-    if (m[2] === "." && (ABBREVIATIONS.has(word) || word.length === 1)) continue;
+    // "Phase 12. Planning" numbers a part; a stop after a figure is not a sentence's end.
+    if (m[2] === "." && (ABBREVIATIONS.has(word) || word.length === 1 || /^\d+$/.test(word))) continue;
     return true;
   }
   return false;
