@@ -94,6 +94,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const exported = packageFiles(db, rfp_id).length > 0;
   const files = packageContents(db, rfp_id).map((c) => c.name);
   const auth = latestAuthorization(db, rfp_id);
+  // D-419: an authorization covers one package. When its files change after, a named person authorizes it again.
+  const changed = auth !== undefined && auth.package_checksum !== packageChecksum(db, rfp_id).checksum;
   const receipt = latestReceipt(db, rfp_id);
   // A blank or an unfilled [ClientName] left in an answer. Advisory: a person reads it.
   const fix = labelFixer(db, rfp_id);
@@ -324,9 +326,13 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     {
       key: "authorization",
       label: "A person authorized the submission",
-      ok: auth !== undefined,
+      ok: auth !== undefined && !changed,
       blocking: false,
-      detail: auth ? `Authorized by ${auth.authorized_by} on ${auth.authorized_at}.` : "Nobody has authorized this submission yet.",
+      detail: !auth
+        ? "Nobody has authorized this submission yet."
+        : changed
+          ? `Package changed since authorized. ${auth.authorized_by} authorized it on ${auth.authorized_at}; a named person authorizes it again.`
+          : `Authorized by ${auth.authorized_by} on ${auth.authorized_at}.`,
     },
     {
       key: "receipt",

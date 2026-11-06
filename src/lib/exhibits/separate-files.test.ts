@@ -9,7 +9,7 @@ import * as S from "@/lib/domain/schema";
 import { packageZip } from "@/lib/export/package-zip";
 import { buildProposal } from "@/lib/export/proposal/build";
 import { recordEvent } from "@/lib/export/paths";
-import { packageChecksum } from "@/lib/export/submission";
+import { packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { chooseArtifactExhibit } from "@/lib/library/artifacts";
 import { setExhibitPlace } from "./exhibit-place";
 import { appendixLines, buyerLabel, separateFileName, separateFiles, whereItGoes } from "./separate-files";
@@ -144,6 +144,16 @@ describe("Choose its file (D-419)", () => {
     const zip = await JSZip.loadAsync(await packageZip(s.db, s.rfp_id, "neil.walsh"));
     expect(Object.keys(zip.files).filter((f) => !f.endsWith(".docx"))).toEqual(["Attachment C - Cost proposal form.pdf"]);
     expect(chooseArtifactExhibit(s.db, { rfp_id: s.rfp_id, required_artifact_id: cost.required_artifact_id, exhibit_id: file, actor_id: "neil.walsh" }).message).toMatch(/^Nothing changed/);
+  });
+
+  it("says the package changed since it was authorized once a file changes, so a named person authorizes it again", () => {
+    const s = setup();
+    const cost = s.item("Attachment C: Cost proposal form", 5);
+    s.db.insert(S.submission_authorizations).values({ rfp_id: s.rfp_id, package_version: "1", package_checksum: packageChecksum(s.db, s.rfp_id).checksum, submission_method: "portal", authorized_by: "Nikki" }).run();
+    const item = () => submissionChecklist(s.db, s.rfp_id).find((i) => i.key === "authorization")!;
+    expect(item().ok).toBe(true);
+    chooseArtifactExhibit(s.db, { rfp_id: s.rfp_id, required_artifact_id: cost.required_artifact_id, exhibit_id: s.exhibit("pricing.pdf"), actor_id: "neil.walsh" });
+    expect(item()).toMatchObject({ ok: false, detail: expect.stringMatching(/^Package changed since authorized\. Nikki authorized it on .+; a named person authorizes it again\.$/) });
   });
 
   it("refuses a file not on the RFP's Exhibits, a form, and an exhibit an expert's copy provides", () => {
