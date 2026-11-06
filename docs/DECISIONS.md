@@ -349,6 +349,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
 | D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
 | D-399 | 2026-11-05 | An "only confirm" section takes files back, kept and never read; its one answer counts only on the gates it was sent with | here | Amends D-271 |
+| D-418 | 2026-11-06 | The closing page's blue rule sits under the logo, in all five templates | here | |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2578,3 +2579,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Adversarial review (5 Nov).** Changed from the first draft: exact matches only for Same words as; the RFP's own reference instead of Signet's row number; "We cannot meet this as written" and a What we cannot meet column; gate ids in the record; the formula guard.
 - **Not in this step.** Open expert questions for the same group in the same file. A "Sent to Finance on <date>" record. Reading the reply. An Ask act (flagged for the coordinator).
 - New event type `export.gates_exported` in `WORKFLOW_EVENT_TYPES` (coordinator approval). No migration or schema change. `src/lib/extract/expert-groups.ts`, `src/lib/extract/gates-export.ts` and its test, `src/app/rfps/[rfp_id]/requirements/gates-export/`, `src/components/extract/gates-export.tsx`, `src/components/extract/requirements-view.tsx`, `src/lib/activity/events.ts`, `src/lib/tour/whats-new.ts`.
+
+## D-418 · 2026-11-06 · The closing page's blue rule sits under the logo, in all five templates
+- **Why.** Connor (team call, 6 Nov), on the Corvallis proposal's closing page: a blue line runs through the white TSI logo. Nikki checked: it is in the template on the shared drive too.
+- **Cause.** The closing page's full-page background picture (`header5.xml`) had a short blue rule drawn into it, 1.57 in from the top. The logo starts at the top margin (1.2 in) and is 0.8 to 0.9 in tall, so the rule crossed its middle. The same picture is in every template: the line crossed the logo in TSI, TSI Canada, UAS and VetVantage, and sat behind DebtNext's white logo card.
+- **Fix, in the template files.** The rule is painted out of each closing background (the area around it is one flat colour) and drawn as the top border of a small paragraph right after the closing logo: the same colour (#4396F6, DebtNext #5266EB), 3.5 pt, 2.54 in long, starting at the logo's left edge (0.09 in right of where the picture had it). The logo's space below moves into that paragraph, so the tagline stays where it was. The rule now follows the logo, whatever its height. `fill.ts` does not change; it fills the closing page by its words.
+- **Nikki's copies.** The fixed files replace the ones on the shared drive, so a proposal made outside Signet looks the same.
+- **Seen, not changed.** VetVantage's closing page shows the white TSI logo. On the dark full-bleed cover, a long title runs under the blue square.
+- `assets/proposal-templates/*.dotx`; test in `src/lib/export/proposal/proposal.test.ts`. No code, migration or Ask change.
