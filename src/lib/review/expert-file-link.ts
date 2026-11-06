@@ -36,7 +36,7 @@ export interface FileScope {
 type Refused = { ok: false; message: string };
 
 /** The RFP is sent, closed or past its deadline: nothing more is asked of the expert on it. */
-function moot(db: Db, rfp_id: string, now: Date): boolean {
+export function moot(db: Db, rfp_id: string, now: Date): boolean {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp || isDone(rfp.lifecycle_state)) return true;
   const at = readInstant(rfp.submission_deadline, rfp.submission_timezone);

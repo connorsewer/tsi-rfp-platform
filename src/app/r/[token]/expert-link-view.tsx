@@ -113,6 +113,7 @@ function DocumentView({ token, base, page, locked, preview = false }: { token: s
         due={page.due_at ? `by ${dueWords(page.due_at)}` : null}
         sections={page.sections}
         confirm={page.confirm}
+        files={page.files}
         answered={page.answered}
         total={page.total}
         file={page.file && !preview}

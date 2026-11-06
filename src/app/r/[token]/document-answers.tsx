@@ -11,6 +11,7 @@ import type { DocItem, DocRow, DocSection } from "@/lib/review/expert-document-v
 import { ownWords, VERDICT_LABEL, type VerdictWord } from "@/lib/review/verdict-words";
 import { VerdictChoice } from "@/components/review-link/verdict-choice";
 import { finishDocumentAction, saveDocumentAnswerAction } from "./actions";
+import { DocumentFiles } from "./document-files";
 
 type Save = "saved" | "saving" | "failed";
 
@@ -25,6 +26,8 @@ export interface DocumentAnswersProps {
   due: string | null;
   sections: DocSection[];
   confirm: DocItem | null;
+  /** D-399: the files kept with the confirm item. */
+  files: Array<{ id: string; name: string }>;
   answered: number;
   total: number;
   file: boolean;
@@ -220,6 +223,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           onChange={(t) => change(p.confirm!.sme_question_id, t)}
           onBlur={() => save(p.confirm!.sme_question_id, answers[p.confirm!.sme_question_id] ?? "")}
           placeholder="Type your answer"
+          extra={<DocumentFiles token={p.token} documentId={p.documentId} files={p.files} readOnly={readOnly || !p.confirm.open} sender={sender} />}
         />
       )}
 
@@ -332,6 +336,7 @@ function ItemCard({
   onBlur,
   placeholder,
   bare = false,
+  extra,
 }: {
   item: DocItem;
   label: string | null;
@@ -347,6 +352,8 @@ function ItemCard({
   onBlur: () => void;
   placeholder: string;
   bare?: boolean;
+  /** D-399: under the answer of an "only confirm" item, its files. */
+  extra?: React.ReactNode;
 }) {
   const id = `answer-${item.sme_question_id}`;
   if (item.kind === "gate") {
@@ -379,6 +386,7 @@ function ItemCard({
           </>
         )}
         {state === "failed" && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
+        {extra}
       </Body>
     );
   }
