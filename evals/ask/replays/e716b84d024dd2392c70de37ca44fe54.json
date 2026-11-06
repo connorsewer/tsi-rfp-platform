@@ -1,0 +1,73 @@
+{
+ "key": "e716b84d024dd2392c70de37ca44fe54",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0069037ce37dd787006aee06ca1f3087d187587f2a40db5770",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0069037ce37dd787006aee06ca1f3087d187587f2a40db5770",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0069037ce37dd787006aee06ca1f3087d187587f2a40db5770",
+   "delta": "I drafted your question to Xena Patel for question 40: “Do we get consent before recording calls in two-party consent states?” It is waiting for approval to send. [[⟨id:14⟩]] Undo this turn reverses the draft.\n\nPress the card to approve sending it to Xena. It will be due by the end of Thursday, October 8."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0069037ce37dd787006aee06ca1f3087d187587f2a40db5770",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0069037ce37dd787006aee06ca1f3087d187587f2a40db5770",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18137,
+     "noCache": 3,
+     "cacheRead": 17877,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18137,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 17877
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0069037ce37dd787006aee06c8bdc087d186474ec957f2dcdc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

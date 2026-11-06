@@ -1,0 +1,73 @@
+{
+ "key": "9e95fa107acfc40b6fa31f4df0b747ea",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_068329a2af6b6fb6006aee069f5f4c87d1b92a8c9840227c28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068329a2af6b6fb6006aee069f5f4c87d1b92a8c9840227c28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_068329a2af6b6fb6006aee069f5f4c87d1b92a8c9840227c28",
+   "delta": "Xena’s recovery-plan question is waiting for her answer and is due **October 8**. The app records your approval to send it today, but says it did not send anything. I cannot verify the copy you made yesterday. [[⟨id:12⟩]][[/today?view=waiting]]\n\n**Copy reminder** appears on Today when her answer is late or due within a day. You can email Xena yourself before then; Signet sends nothing. [[/today?view=waiting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_068329a2af6b6fb6006aee069f5f4c87d1b92a8c9840227c28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_068329a2af6b6fb6006aee069f5f4c87d1b92a8c9840227c28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16608,
+     "noCache": 3,
+     "cacheRead": 16298,
+     "cacheWrite": 307
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16608,
+     "input_tokens_details": {
+      "cache_write_tokens": 307,
+      "cached_tokens": 16298
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16732
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_068329a2af6b6fb6006aee069e86d487d18dffb792d76f60e9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

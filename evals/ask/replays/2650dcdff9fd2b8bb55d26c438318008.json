@@ -1,0 +1,73 @@
+{
+ "key": "2650dcdff9fd2b8bb55d26c438318008",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00d05b9c3dc23448006aee05def23487d19f21e0ef1a49ad81",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d05b9c3dc23448006aee05def23487d19f21e0ef1a49ad81",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00d05b9c3dc23448006aee05def23487d19f21e0ef1a49ad81",
+   "delta": "The questions table is shown above. I kept it on your Insights under **Mine**; it will refresh from Requirements when you open it. Undo this turn removes it. [[/rfps/⟨id:1⟩/requirements?kind=question]][[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00d05b9c3dc23448006aee05def23487d19f21e0ef1a49ad81",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d05b9c3dc23448006aee05def23487d19f21e0ef1a49ad81",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21208,
+     "noCache": 3,
+     "cacheRead": 21028,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21208,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 21028
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21288
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00d05b9c3dc23448006aee05dde88c87d1bc304bb7f492ea52",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

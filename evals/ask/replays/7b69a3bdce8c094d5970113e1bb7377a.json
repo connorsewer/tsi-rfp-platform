@@ -1,0 +1,73 @@
+{
+ "key": "7b69a3bdce8c094d5970113e1bb7377a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09d64af2fbded083006aee08621bf887d1aa8640bfedc80147",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d64af2fbded083006aee08621bf887d1aa8640bfedc80147",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09d64af2fbded083006aee08621bf887d1aa8640bfedc80147",
+   "delta": "The approval card is ready. If you press it, it will approve version 1 of answer #46 under your name. The answer has a red flag for a promise beyond its source and an amber flag for a figure not in the Facts registry. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09d64af2fbded083006aee08621bf887d1aa8640bfedc80147",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09d64af2fbded083006aee08621bf887d1aa8640bfedc80147",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15555,
+     "noCache": 3,
+     "cacheRead": 15323,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15555,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cached_tokens": 15323
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15643
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09d64af2fbded083006aee08608b6887d1b02dc5f6e29a7345",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

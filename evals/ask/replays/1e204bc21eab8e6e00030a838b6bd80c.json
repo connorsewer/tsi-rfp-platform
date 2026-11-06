@@ -1,0 +1,73 @@
+{
+ "key": "1e204bc21eab8e6e00030a838b6bd80c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0093977355410da1006aee0810587c87d18a7f83791ebb8c83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0093977355410da1006aee0810587c87d18a7f83791ebb8c83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0093977355410da1006aee0810587c87d18a7f83791ebb8c83",
+   "delta": "I added your note to Decision. The decision package will weigh it when it is written. Undo this turn reverses the change. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0093977355410da1006aee0810587c87d18a7f83791ebb8c83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0093977355410da1006aee0810587c87d18a7f83791ebb8c83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8179,
+     "noCache": 3,
+     "cacheRead": 7963,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8179,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 7963
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8243
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0093977355410da1006aee080fa48887d181c9208048e0b569",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

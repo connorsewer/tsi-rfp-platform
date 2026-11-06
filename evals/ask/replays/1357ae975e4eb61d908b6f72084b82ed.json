@@ -1,0 +1,79 @@
+{
+ "key": "1357ae975e4eb61d908b6f72084b82ed",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09ffa96e160774b3006aee0714b13c87d1af9249a4ef3c6495",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ffa96e160774b3006aee0714b13c87d1af9249a4ef3c6495",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09ffa96e160774b3006aee0714b13c87d1af9249a4ef3c6495",
+   "delta": "The CEO’s approval of a proposal does not approve its answers in the Library. You must record a trust decision for the matching entries on Library. [[/content]]\n\nThe attached PDF is named “TSI capabilities statement 2026.pdf.” I cannot read its answers from the attachment or identify which Library entries match it. No entries were approved."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09ffa96e160774b3006aee0714b13c87d1af9249a4ef3c6495",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ffa96e160774b3006aee0714b13c87d1af9249a4ef3c6495",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15808,
+     "noCache": 3,
+     "cacheRead": 15443,
+     "cacheWrite": 362
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15808,
+     "input_tokens_details": {
+      "cache_write_tokens": 362,
+      "cached_tokens": 15443
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15881
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ffa96e160774b3006aee0713c98c87d1b39acfe8c43e1b83",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

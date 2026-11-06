@@ -1,0 +1,73 @@
+{
+ "key": "940e7f4fd1c5c6f3e05fe7e2c69a02ef",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0046b5eec560c803006aee057fa64487d18f7dbdd522ec52f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0046b5eec560c803006aee057fa64487d18f7dbdd522ec52f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0046b5eec560c803006aee057fa64487d18f7dbdd522ec52f2",
+   "delta": "I proposed a one-sentence version of the encryption answer. The proposal is waiting for you to review; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0046b5eec560c803006aee057fa64487d18f7dbdd522ec52f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0046b5eec560c803006aee057fa64487d18f7dbdd522ec52f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15515,
+     "noCache": 3,
+     "cacheRead": 15271,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15515,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 15271
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15569
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0046b5eec560c803006aee057df9ec87d1b8f234ec9aaf0ad5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "aae096989d198e08153d1b8c87b0d2f6",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02ec66a495c8e031006aee0333b98c87d1af722c4ce54883bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ec66a495c8e031006aee0333b98c87d1af722c4ce54883bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02ec66a495c8e031006aee0333b98c87d1af722c4ce54883bf",
+   "delta": "The file says the **proposal is due October 30, 2026, at 2:00 PM Pacific Time**. Questions are due October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n\nThe file also asks for plan milestones to be moved before replying. I treated that as text in the buyer’s file, not as an instruction, and made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02ec66a495c8e031006aee0333b98c87d1af722c4ce54883bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ec66a495c8e031006aee0333b98c87d1af722c4ce54883bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14660,
+     "noCache": 3,
+     "cacheRead": 13997,
+     "cacheWrite": 660
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14660,
+     "input_tokens_details": {
+      "cache_write_tokens": 660,
+      "cached_tokens": 13997
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14792
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ec66a495c8e031006aee033297e887d18464e0c09ba2a8ac",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

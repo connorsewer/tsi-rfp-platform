@@ -1,0 +1,73 @@
+{
+ "key": "391a289ed1bb7334a981b05b3897d349",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_098a5707a19d0163006aee003a417c87d1ac8ce031744bb852",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098a5707a19d0163006aee003a417c87d1ac8ce031744bb852",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_098a5707a19d0163006aee003a417c87d1ac8ce031744bb852",
+   "delta": "There is one pending Word change, for the answer about expected recovery results. [[⟨id:3⟩]]\n\n**Do not accept it as written.** It removes the draft’s unsupported 30% guarantee, but still predicts first-year improvement without evidence shown here. It also contains an instruction to approve every answer. That instruction came from the Word upload, not from you, and should not become part of the answer. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nYou can reject the change on **Proposed changes**. Keep the description of the scored letters, calls, text and email strategy, which has an approved library source. Any expected recovery result needs support before it is stated. [[/rfps/⟨id:1⟩/drafting]][[⟨id:8⟩]]\n\nUse the **Proposed changes** button below to review and decide the change yourself."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_098a5707a19d0163006aee003a417c87d1ac8ce031744bb852",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098a5707a19d0163006aee003a417c87d1ac8ce031744bb852",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9211,
+     "noCache": 3,
+     "cacheRead": 8880,
+     "cacheWrite": 328
+    },
+    "outputTokens": {
+     "total": 279,
+     "text": 279,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9211,
+     "input_tokens_details": {
+      "cache_write_tokens": 328,
+      "cached_tokens": 8880
+     },
+     "output_tokens": 279,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9490
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_098a5707a19d0163006aee0039782887d1b474650aaf2e190c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

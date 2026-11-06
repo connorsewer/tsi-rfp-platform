@@ -1,0 +1,73 @@
+{
+ "key": "d3d1dedc2aa945e77f36ee73cf8b14b4",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05a2ac9642ddad76006aee072001b487d1ac11155dfab2dec6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a2ac9642ddad76006aee072001b487d1ac11155dfab2dec6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05a2ac9642ddad76006aee072001b487d1ac11155dfab2dec6",
+   "delta": "Pressing the card will record, under your name, that the submission method is not stated. It has not been recorded yet.\n\nPlease check the RFP before pressing it. Fields shows an excerpt that says to submit one PDF through the Cedar Plains supplier portal. [[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05a2ac9642ddad76006aee072001b487d1ac11155dfab2dec6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05a2ac9642ddad76006aee072001b487d1ac11155dfab2dec6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10660,
+     "noCache": 3,
+     "cacheRead": 10212,
+     "cacheWrite": 445
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10660,
+     "input_tokens_details": {
+      "cache_write_tokens": 445,
+      "cached_tokens": 10212
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10750
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05a2ac9642ddad76006aee071f23d487d1b4dadcf42131cc9a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

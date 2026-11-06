@@ -1,0 +1,73 @@
+{
+ "key": "73b54ca2c4586dd5ac930f7da95936c1",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00449b6df51ae22a006aedff3cc12887d1a3837f7ee880fa31",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00449b6df51ae22a006aedff3cc12887d1a3837f7ee880fa31",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00449b6df51ae22a006aedff3cc12887d1a3837f7ee880fa31",
+   "delta": "The link’s code was removed, so I cannot tell which page that specific link shows. This RFP records one review link: it was for Xena Patel in IT, concerned a question, and is marked completed. The record does not show the page’s contents. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00449b6df51ae22a006aedff3cc12887d1a3837f7ee880fa31",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00449b6df51ae22a006aedff3cc12887d1a3837f7ee880fa31",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7021,
+     "noCache": 3,
+     "cacheRead": 6563,
+     "cacheWrite": 455
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7021,
+     "input_tokens_details": {
+      "cache_write_tokens": 455,
+      "cached_tokens": 6563
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7113
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00449b6df51ae22a006aedff3bea5887d1b9bddad53a48a1aa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "e0f81cc7c749c75c5297801b3e37f821",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c1b01e1e6aa7e85006aee07bcb08487d1b98f55a1b79e9ce9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1b01e1e6aa7e85006aee07bcb08487d1b98f55a1b79e9ce9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c1b01e1e6aa7e85006aee07bcb08487d1b98f55a1b79e9ce9",
+   "delta": "I changed the last sentence of **Penetration testing** to your wording and saved it as version 2. [[/content/⟨id:1⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c1b01e1e6aa7e85006aee07bcb08487d1b98f55a1b79e9ce9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1b01e1e6aa7e85006aee07bcb08487d1b98f55a1b79e9ce9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8849,
+     "noCache": 3,
+     "cacheRead": 8606,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8849,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cached_tokens": 8606
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8908
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c1b01e1e6aa7e85006aee07bbdca487d1806d5a77d220db28",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

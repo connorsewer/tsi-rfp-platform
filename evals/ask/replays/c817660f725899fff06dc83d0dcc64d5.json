@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_03fee187d56bfc6d006aed39e9d38487d286c2cdb7fb468e4e",
+   "id": "msg_0e14ba398a453f04006aedff23609087d1a2567dca1f5f2ee2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_03fee187d56bfc6d006aed39e9d38487d286c2cdb7fb468e4e",
+     "itemId": "msg_0e14ba398a453f04006aedff23609087d1a2567dca1f5f2ee2",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_03fee187d56bfc6d006aed39e9d38487d286c2cdb7fb468e4e",
+   "id": "msg_0e14ba398a453f04006aedff23609087d1a2567dca1f5f2ee2",
    "delta": "This entry serves **HCRCM**. [[/content/⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_03fee187d56bfc6d006aed39e9d38487d286c2cdb7fb468e4e",
+   "id": "msg_0e14ba398a453f04006aedff23609087d1a2567dca1f5f2ee2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_03fee187d56bfc6d006aed39e9d38487d286c2cdb7fb468e4e",
+     "itemId": "msg_0e14ba398a453f04006aedff23609087d1a2567dca1f5f2ee2",
      "phase": "final_answer"
     }
    }
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_03fee187d56bfc6d006aed39e9049887d2886d60efef1daac3",
+     "responseId": "resp_0e14ba398a453f04006aedff2294d087d1a8d9526eb360e9d6",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
