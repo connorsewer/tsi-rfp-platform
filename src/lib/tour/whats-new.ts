@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-06", place: "Answers", text: "A new draft starts each part of a long answer with Heading 1, the TSI heading, not a bold sentence. Answers already written stay as they are.", topic: "draft", ...writers },
+  { date: "2026-11-06", place: "Answers", text: "A draft now starts each part of a long answer with a heading.", topic: "draft", ...writers },
   { date: "2026-11-06", place: "Draft › Proposal", text: "A field that is still to fill no longer has a red border. Red shows only when a save fails.", topic: "proposal", ...writers },
   { date: "2026-11-06", place: "Plan & assign", text: "The task table says the usual status once, such as \"5 tasks, none started\". A task with a different status stands out.", topic: "plan", ...writers },
   { date: "2026-11-06", place: "Decision", text: "Every time on Decision now says its time zone, such as \"Central time\".", topic: "pursue", ...writers },
