@@ -151,9 +151,9 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
     // D-401: the expert's file went in for it, as a copy on Exhibits. Remove clears the form; the exhibit stays there.
     line = (
       <>
-        <span className="break-words">
+        <span>
           {a.expert_copy.expert ? `Copy from ${a.expert_copy.expert}` : "Copy from an expert"}
-          {a.expert_copy.on_link ? ", sent on the expert link" : ""}: {a.expert_copy.file_name}
+          {a.expert_copy.on_link ? ", sent on the expert link" : ""}
         </span>
         <a href={`/rfps/${rfpId}/exhibits`} className={LINK_INLINE}>
           Open in Exhibits

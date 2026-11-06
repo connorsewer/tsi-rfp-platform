@@ -357,7 +357,7 @@ export const REQUIREMENT_ACTIONS = {
   use_expert_copy: defineAction({
     name: "use_expert_copy",
     title: "Put an expert's file in the bid for a form",
-    describe: "Adds the file an expert sent back to Exhibits as a copy, links it to the form the person chose, and marks that form provided.",
+    describe: "Adds the file an expert sent back to Exhibits as a copy, links it to the form the person chose, and marks that form provided. Only for a form the person named: if they did not name one, ask which form, and never choose it for them.",
     class: "confirm",
     who: "writer",
     undo: "none",

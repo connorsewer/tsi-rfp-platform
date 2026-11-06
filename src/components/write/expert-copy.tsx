@@ -116,7 +116,6 @@ export function ExpertCopy({ rfpId, fileId, fileName, copy }: { rfpId: string; f
           {error}
         </p>
       )}
-      {copy.choices.length > 0 && <RecordsAs actorName="you" className="text-meta" />}
       <div className="flex flex-wrap items-center gap-2">
         {copy.choices.length > 0 && (
           <Button type="button" size="sm" pending={pending} onClick={go}>
@@ -127,6 +126,7 @@ export function ExpertCopy({ rfpId, fileId, fileName, copy }: { rfpId: string; f
           Cancel
         </Button>
       </div>
+      {copy.choices.length > 0 && <RecordsAs actorName="you" className="text-meta" />}
     </div>
   );
 }
