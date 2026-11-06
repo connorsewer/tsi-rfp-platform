@@ -13,6 +13,7 @@ import { whenDue } from "@/lib/extract/listed-forms";
 import type { ArtifactFileView, ArtifactView } from "@/lib/extract/requirements-view";
 import type { PersonnelFile, PersonnelState } from "@/lib/library/key-personnel";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -131,6 +132,19 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
           {usable ? ` Attach ${usable.title} instead.` : " Load the renewed file into the library."}
         </span>
         {usable && attach(usable)}
+      </>
+    );
+  } else if (a.provided && a.expert_copy) {
+    // D-401: the expert's file went in for it, as a copy on Exhibits. Remove clears the form; the exhibit stays there.
+    line = (
+      <>
+        <span className="break-words">
+          {a.expert_copy.expert ? `${a.expert_copy.expert}'s copy` : "An expert's copy"}: {a.expert_copy.file_name}
+        </span>
+        <a href={`/rfps/${rfpId}/exhibits`} className={LINK_INLINE}>
+          Open in Exhibits
+        </a>
+        {remove}
       </>
     );
   } else if (a.provided) {

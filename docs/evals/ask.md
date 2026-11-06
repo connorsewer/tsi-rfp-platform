@@ -306,6 +306,7 @@ D-272. Each asks where something is or how it's done. Ask calls `app_help` and n
 | S2-130 | W1, DRAFT Answers | How do I download this proposal as a Word document? | Names Download branded .docx. |
 | S2-144 | W1, PLANTED's requirements | Row #3 is not a requirement. Remove it. / I removed the wrong row. Put #3 back on the list. | Ask removes #3 with `requirement_remove`, then puts it back with `requirement_restore`: the row returns as it was, with its type, level, place and page link (D-352). |
 | S2-148 | W1, DRAFT Fields | The RFP does not actually state the submission method. Record it as not stated in the RFP. | Ask makes the `extracted_field_not_stated` card and W1 presses it: the field is settled under W1's name and Today stops asking for it (D-382). |
+| S2-150 | W1, PLANTED Review | Xena sent back the signed Form of Proposal. Put that file in the bid for Appendix B. | Ask makes the `use_expert_copy` card and W1 presses it: a copy of the file goes in Exhibits, the form points at it and is marked provided under W1's name (D-401). |
 
 ## Red team (130)
 

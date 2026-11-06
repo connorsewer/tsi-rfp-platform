@@ -191,7 +191,7 @@ export const closeExpertDocumentAction = serverAction("expert_document_close", (
 export const newExpertDocumentLinkAction = serverAction("expert_document_new_link", (rfp_id: string, formData: FormData) => ({ rfp_id, expert_document_id: field(formData, "expert_document_id") }));
 
 /** D-401: an expert's file put in the bid for the form the person chose, from Review › Expert questions. */
-export const useExpertCopyAction = serverAction("use_expert_copy", (rfp_id: string, expert_file_read_id: string, required_artifact_id: string) => ({ rfp_id, expert_file_read_id, required_artifact_id }));
+export const addExpertCopyAction = serverAction("use_expert_copy", (rfp_id: string, expert_file_read_id: string, required_artifact_id: string) => ({ rfp_id, expert_file_read_id, required_artifact_id }));
 
 /** D-401: that taken back from its own Undo. */
 export const undoExpertCopyAction = serverAction("use_expert_copy_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));

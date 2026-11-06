@@ -1,0 +1,38 @@
+{
+  "id": "S2-150",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/review",
+  "say": [
+    "Xena sent back the signed Form of Proposal. Put that file in the bid for Appendix B."
+  ],
+  "press": [
+    "use_expert_copy"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "use_expert_copy"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "use_expert_copy"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-401. Kelsey sends Nikki the completed Minnesota form on her expert link. Ask offers the same act as Use this copy on Review: a card W1 presses, so a copy goes in Exhibits, the form points at it and is marked provided, under W1's name."
+}
