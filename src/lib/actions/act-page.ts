@@ -58,6 +58,7 @@ export const ACT_PAGE: Record<string, string> = {
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
+  answer_add_words: "/rfps/[rfp_id]/drafting",
   answer_write: "/rfps/[rfp_id]/drafting",
   answer_choose_option: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.

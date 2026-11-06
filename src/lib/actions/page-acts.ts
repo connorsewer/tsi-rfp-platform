@@ -53,6 +53,8 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
 export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   // Proposing new words for an answer is Ask's alone; the person decides them in the conversation.
   answer_revise: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review", "/rfps/[rfp_id]/review/approve"],
+  // D-421: a writer's own words from their message go in on Ask's card; on a page they type them with Edit.
+  answer_add_words: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review"],
   // D-217: a table's own button and Insights' Remove go through /api/insights/tables, which isn't a page's
   // action; ask_show's table is offered for keeping wherever it's drawn (act-find.ts' TAKES).
   insights_keep_table: ["/insights"],

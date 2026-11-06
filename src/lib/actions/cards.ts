@@ -24,7 +24,7 @@ import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
-import { MESSAGE, resolveSource, sameQuote, type SourceQuote } from "./wording";
+import { MESSAGE, resolveSource, sameQuote, theirWords, type SourceQuote } from "./wording";
 
 /**
  * A card is an act waiting for a person's press: a typed change, kept in
@@ -232,6 +232,9 @@ export async function mintCard<S extends z.ZodType>(
     const source = def.wording ? (opts.source ?? null) : null;
     const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id, principal.actor_id) : null;
     if (def.wording && !quotes?.length) return refusal("card_no_source", { own: !!def.ownSource });
+    // D-421: the words are the person's own, from their message, never a record Ask read or Ask's rewording of them.
+    if (def.messageOnly && (source !== MESSAGE || !quotes!.every((q) => def.wording!.every((f) => typeof input[f.name] !== "string" || theirWords(input[f.name] as string, q.words)))))
+      return refusal("card_not_their_words");
     const card: Sealed = {
       proposed_change_id: randomUUID(),
       action: def.name,
@@ -829,7 +832,9 @@ export interface CardView {
    * The fields whose words are the record, as Ask worded them, for the person to read beside `quotes` and
    * change before pressing; null when the card has none. A press sends a field the person changed.
    */
-  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string }> | null;
+  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string; theirs: boolean }> | null;
+  /** What the card says in place of a field it does not ask, such as the one place some words can go; empty when none. */
+  told: string[];
   /** The words the wording came from, read from the record when the card was made; null when it has none. */
   quotes: SourceQuote[] | null;
 }
@@ -872,7 +877,7 @@ function listOf(def: ActionDef, preview: unknown): CardView["items"] {
 /** An always-human card's wording as Ask gave it: each field's value on the card's input. */
 function wordingOf(def: ActionDef, input: Record<string, unknown> | null): NonNullable<CardView["wording"]> {
   // A field Ask left empty keeps what the record has (an entry's title), so the card doesn't draw it.
-  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string }] : []));
+  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string, theirs: !!def.messageOnly }] : []));
 }
 
 /** What a card says moved on when the words its wording came from changed since it was made. */
@@ -911,6 +916,14 @@ function personOf(def: ActionDef, offers: ActionPreview["offers"], from: string 
     const offer: PersonOffer | undefined = offers?.[f.name];
     const suggested = f.fromSource ? from : (offer?.suggested ?? null);
     return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested, agrees: offer?.agrees ?? [], when: f.when ?? null }];
+  });
+}
+
+/** What a card says in place of the fields its preview does not ask. */
+function toldOf(def: ActionDef, offers: ActionPreview["offers"]): string[] {
+  return (def.person ?? []).flatMap((f) => {
+    const offer = offers?.[f.name];
+    return offer?.asked === false && offer.told ? [offer.told] : [];
   });
 }
 
@@ -1045,6 +1058,7 @@ export async function cardViews(
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
       wording: def && confirmable(def) && def.wording ? wordingOf(def, row.action_input) : null,
       quotes: def && confirmable(def) && def.wording ? storedWording(row.preview).quotes : null,
+      told: def && confirmable(def) ? toldOf(def, drawn?.offers) : [],
     };
   }
   return out;

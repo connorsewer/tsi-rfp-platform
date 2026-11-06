@@ -438,7 +438,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
     const op = servedOps(db, key(db, ["read", "ask"])).find((o) => o.name === "ask_person");
     expect(Object.keys(op?.input ?? {})).toEqual(expect.arrayContaining(["kind", "act", "input"]));
     const named = definitions().filter(askable).map((d) => d.name);
-    for (const def of definitions()) expect(named.includes(def.name), def.name).toBe(def.class === "confirm" && def.who === "writer");
+    for (const def of definitions()) expect(named.includes(def.name), def.name).toBe(def.class === "confirm" && def.who === "writer" && !def.messageOnly);
     expect(named).toEqual(expect.arrayContaining(["answer_approve_clean", "go_no_go_unlink", "plan_confirm"]));
     expect(op?.description).toContain(named.join(", "));
   });

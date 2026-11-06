@@ -1,0 +1,143 @@
+import { and, eq, inArray } from "drizzle-orm";
+import type { ActionPreview, PersonOption } from "@/lib/actions/define";
+import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
+import { addedBlockedClaims, blockedClaimMessage, pendingTargets } from "@/lib/changes/proposed";
+import type { Db } from "@/lib/domain/db";
+import { currentResponse } from "@/lib/domain/latest-version";
+import { sme_questions } from "@/lib/domain/schema";
+import { isChecking } from "@/lib/draft/check-answer";
+import { answerVersion, named, versionOf } from "@/lib/draft/drafting-previews";
+import { clip } from "@/lib/text/clip";
+
+/**
+ * D-421. A writer's own words added to an answer from Ask's card. The drafter never writes a
+ * commitment no source holds (D-420), so when the writer gives the words themselves, Ask words them
+ * from the writer's message alone, and the writer presses. The words land as their own paragraph,
+ * at the end of the answer or of one section the writer picks, with nothing else changed. They have no
+ * source, so the checks mark them, and the version waits for an expert's review: a person stated
+ * them, nobody confirmed them.
+ */
+
+export interface AddWordsInput {
+  rfp_id: string;
+  requirement_id: string;
+  version: number;
+  words: string;
+  place?: string | null;
+}
+
+/** The end of the answer, the card's quiet suggestion. */
+export const AT_END = "end";
+const SECTION = "section:";
+
+const HEADING = /^#{1,6}\s+(.+?)\s*$/;
+/** A heading as the page shows it: no `#`, no bold marks. */
+const headingText = (line: string) => line.replace(HEADING, "$1").replace(/\*\*|__/g, "").trim();
+
+/** The answer's own headings, in order, by their line. */
+export function headingsOf(text: string): { line: number; text: string }[] {
+  return text
+    .split(/\r?\n/)
+    .map((l, line) => ({ line, l }))
+    .filter(({ l }) => HEADING.test(l))
+    .map(({ line, l }) => ({ line, text: headingText(l) }))
+    .filter((h) => h.text);
+}
+
+/** Where the words may go: the end of the answer, or the end of one section, by its heading. */
+export function placeOptions(text: string): PersonOption[] {
+  return [
+    { value: AT_END, label: "At the end of the answer" },
+    // The last section ends where the answer does, so it is not offered twice.
+    ...headingsOf(text)
+      .slice(0, -1)
+      .map((h, i) => ({ value: `${SECTION}${i}`, label: `At the end of “${clip(h.text, 80)}”` })),
+  ];
+}
+
+/** The answer's words with `words` as their own paragraph at `place`; everything else as it was. Null for a place the answer does not have. */
+export function withWords(text: string, words: string, place: string): string | null {
+  const nl = text.includes("\r\n") ? "\r\n" : "\n";
+  const paragraph = words.replace(/\s+/g, " ").trim();
+  const lines = text.split(/\r?\n/);
+  const atEnd = () => `${text.replace(/\s+$/, "")}${nl}${nl}${paragraph}`;
+  if (place === AT_END) return atEnd();
+  if (!place.startsWith(SECTION)) return null;
+  const headings = headingsOf(text);
+  const i = Number(place.slice(SECTION.length));
+  if (!Number.isInteger(i) || !headings[i]) return null;
+  const next = headings[i + 1];
+  if (!next) return atEnd();
+  // The section runs to the next heading; the words go after its last line that holds text.
+  let last = next.line - 1;
+  while (last > headings[i].line && !lines[last].trim()) last--;
+  return [...lines.slice(0, last + 1), "", paragraph, ...lines.slice(last + 1)].join(nl);
+}
+
+const OPEN_EXPERT = ["draft", "pending_dispatch_approval", "approved_for_dispatch", "awaiting_response", "overdue"] as const;
+
+const REVIEW = /^Expert review: confirm the words (.+?) added through Ask, which no source holds: “([\s\S]+)”$/;
+
+/** The review the version waits for, in the record's words. */
+export const reviewFor = (name: string, words: string) => `Expert review: confirm the words ${name} added through Ask, which no source holds: “${clip(words.replace(/\s+/g, " ").trim(), 200)}”`;
+
+/** The words people added through Ask that an answer's reviews still wait on, read back from `reviewFor`'s lines. */
+export function addedWordsOf(reviews: readonly string[]): Array<{ by: string; words: string; review: string }> {
+  return reviews.flatMap((review) => {
+    const m = REVIEW.exec(review);
+    // A clipped quote still marks the words it holds.
+    return m ? [{ by: m[1], words: m[2].replace(/…$/, "").trim(), review }] : [];
+  });
+}
+
+/** Why these words can't be added to this answer now, in the app's words, or the question and its newest answer. */
+function addable(db: Db, i: AddWordsInput) {
+  const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
+  if (typeof found === "string") return refuse("invalid_input", found);
+  const { q, a } = found;
+  const newest = currentResponse(db, q.requirement_id)!;
+  if (newest.response_item_id !== a.response_item_id) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} was saved since. Read it first.`);
+  if (a.status === "final") return refuse("invalid_input", `${named(q)} is final, so it stays as it is.`);
+  if (pendingTargets(db, [q.requirement_id]).size) return refuse("invalid_input", `A proposed change to ${named(q)} is already waiting. Decide that one first.`);
+  if (isChecking(db, a.response_item_id)) return refuse("invalid_input", `The checks are still reading ${named(q)}. Add the words once they finish.`);
+  const open = db
+    .select({ id: sme_questions.sme_question_id })
+    .from(sme_questions)
+    .where(and(eq(sme_questions.requirement_id, q.requirement_id), inArray(sme_questions.status, [...OPEN_EXPERT])))
+    .get();
+  // D-129: the expert's reply becomes a source the answer can cite, so it may say this better.
+  if (open) return refuse("invalid_input", `An expert question about ${named(q)} is still open. Wait for the reply, then revise the answer from it.`);
+  const words = i.words.replace(/\s+/g, " ").trim();
+  if (!words) return refuse("invalid_input", "Give the words to add.");
+  return { q, a, words };
+}
+
+export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | ActionRefusal {
+  const found = addable(db, i);
+  if ("ok" in found) return found;
+  const { q, a, words } = found;
+  const next = withWords(a.response_text, words, i.place ?? AT_END);
+  const places = placeOptions(a.response_text);
+  if (next === null) return refuse("invalid_input", `${named(q)} has no such section. Choose where the words go again.`);
+  // D-086: words through Ask never carry a claim TSI cannot make.
+  const blocked = addedBlockedClaims(a.response_text, next);
+  if (blocked.length) return refuse("blocked_claim", blockedClaimMessage(blocked));
+  return {
+    // The words stay out of the sentence: it is the app's, and a request in Today shows it.
+    says: `Add your words to ${named(q)}, as version ${a.version + 1}`,
+    shows: { question: named(q), version: a.version + 1, words },
+    versions: answerVersion(q, a),
+    // One place is no choice: the card says where they go. Several are asked, with none picked.
+    offers: { place: places.length > 1 ? { options: places, suggested: AT_END } : { asked: false, told: "They go at the end of the answer." } },
+  };
+}
+
+/** The new version's words and its review, checked again at the press. */
+export function addWordsPlan(db: Db, i: AddWordsInput, name: string): { response_item_id: string; response_text: string; review: string; label: string } | ActionRefusal {
+  const preview = addWordsPreview(db, i);
+  if ("code" in preview) return preview;
+  const found = addable(db, i);
+  if ("ok" in found) return found;
+  const next = withWords(found.a.response_text, found.words, i.place ?? AT_END)!;
+  return { response_item_id: found.a.response_item_id, response_text: next, review: reviewFor(name, found.words), label: named(found.q) };
+}

@@ -390,6 +390,7 @@ describe("cardViews", () => {
         items: null,
         wording: null,
         quotes: null,
+        told: [],
       },
     });
   });

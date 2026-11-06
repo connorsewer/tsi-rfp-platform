@@ -232,7 +232,7 @@ export function pageDecision(input: unknown): DecisionInput | null {
   };
 }
 
-const blockedClaimMessage = (claims: readonly string[]) =>
+export const blockedClaimMessage = (claims: readonly string[]) =>
   `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI cannot make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
 
 /** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */

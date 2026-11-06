@@ -279,7 +279,7 @@ describe("a link the press makes reaches the card's maker alone (contract 8, H4)
 });
 
 /** The acts whose words are the record, on the card with Ask's wording beside its source. */
-const WORDED = ["sme_answer_record", "buyer_answer_record", "addendum_answer_record", "extracted_field_confirm", "fact_change_value", "fact_adopt_proposal", "library_entry_edit_approve"];
+const WORDED = ["sme_answer_record", "buyer_answer_record", "addendum_answer_record", "extracted_field_confirm", "fact_change_value", "fact_adopt_proposal", "library_entry_edit_approve", "answer_add_words"];
 
 /** A field named like a reason, a choice or a note: only the person fills it on an always-human card (contract 1). */
 const REASON_LIKE = /^(rationale|note|notes|.+_note|reason|.+_reason|how|choice|decision|final_.+|tier|review_outcome|act|leave_out)$/;

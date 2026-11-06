@@ -99,6 +99,8 @@ export interface PersonOffer {
   readonly suggested?: string | null;
   /** False leaves the field off the card, so it is never sent. */
   readonly asked?: boolean;
+  /** For a field not asked, the one sentence the card says in its place: "They go at the end of the answer." */
+  readonly told?: string;
   /**
    * Picks the page counts as agreeing with the suggestion though they aren't it, such as a tier already assigned: a field
    * asked when the pick `differs` isn't asked for these.
@@ -235,6 +237,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * passage for a field, a proposal's sources), so Ask names no `source` for it (2c, review addition 1).
    */
   readonly ownSource?: true;
+  /**
+   * D-421: the wording's only source is the person's own message on the card's turn, never a record Ask read, and the
+   * words must be theirs as they wrote them, trimmed at most. Such an act is never filed for a person by an outside agent.
+   */
+  readonly messageOnly?: true;
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
@@ -284,6 +291,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   }
   if (def.person?.some((f) => f.fromSource) && !def.wording) throw new Error(`${def.name} suggests a field from its wording's source, so it names wording.`);
   if (def.ownSource && !def.wording) throw new Error(`${def.name} holds its wording's source, so it names wording.`);
+  if (def.messageOnly && (!def.wording || def.ownSource)) throw new Error(`${def.name} takes its wording from the person's message, so it names wording and holds no source of its own.`);
   if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} cannot draw a page's form: only a confirm act with person fields has an always-human card.`);
   return Object.freeze(def);
 }

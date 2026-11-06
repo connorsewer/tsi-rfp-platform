@@ -28,6 +28,20 @@ export interface SourceQuote {
 /** The person's own message on the card's turn: what they typed or pasted. */
 export const MESSAGE = "message";
 
+const tokens = (text: string) => text.toLowerCase().match(/[\p{L}\p{N}$%]+/gu) ?? [];
+
+/**
+ * D-421: whether `words` are the person's own, as their message holds them: trimmed, or a typo fixed, never reworded.
+ * Nine in ten of their words appear in the message, and they add no more than a few the message does not hold.
+ */
+export function theirWords(words: string, message: string): boolean {
+  const said = new Set(tokens(message));
+  const used = tokens(words);
+  if (!used.length) return false;
+  const missing = used.filter((w) => !said.has(w)).length;
+  return missing <= Math.max(1, Math.floor(used.length / 10));
+}
+
 const WORDS_CHARS = 600;
 const clipped = (text: string | null | undefined) => (text?.trim() ? clipAtWord(text.replace(/\s+/g, " ").trim(), WORDS_CHARS) : null);
 
