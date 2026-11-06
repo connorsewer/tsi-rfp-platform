@@ -41,6 +41,7 @@ const AI_TASK_IDS = [
   "AI-TASK-041", // proposal_asks_reader (D-269: what the RFP asks the proposal's letter and executive summary to say, split into short asks)
   "AI-TASK-042", // expert_file_reader (D-337: an expert's file read against their open questions, each answer with the file's own lines)
   "AI-TASK-043", // statement_splitter (D-338: short statements from a draft answer for an expert to check, each with the draft's words)
+  "AI-TASK-045", // unclear_spot_reader (D-397: the places in one RFP file worth a question to the buyer, by passage id)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 
