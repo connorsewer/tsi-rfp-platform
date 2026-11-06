@@ -8,7 +8,9 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { packageZip } from "@/lib/export/package-zip";
 import { buildProposal } from "@/lib/export/proposal/build";
+import { recordEvent } from "@/lib/export/paths";
 import { packageChecksum } from "@/lib/export/submission";
+import { chooseArtifactExhibit } from "@/lib/library/artifacts";
 import { setExhibitPlace } from "./exhibit-place";
 import { appendixLines, buyerLabel, separateFileName, separateFiles, whereItGoes } from "./separate-files";
 import { addExhibit } from "./work";
@@ -33,7 +35,7 @@ function setup(lifecycle_state: "drafting" | "planning" = "drafting") {
   const db = openDb(":memory:");
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Oakland RFP", issuer_name: "Oakland", lifecycle_state }).returning().get().rfp_id;
   exportsMade.push(path.join(process.cwd(), "data", "exports", rfp_id));
-  const file = db.insert(S.package_items).values({ rfp_id, source_type: "upload", original_filename: "Solicitation.pdf", normalized_display_name: "Solicitation.pdf", captured_by: "t", storage_reference: "none" }).returning().get();
+  const file = db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "Solicitation.pdf", normalized_display_name: "Solicitation.pdf", captured_by: "t", storage_reference: "none" }).returning().get();
   let n = 0;
   const q = (label: string, extra: Partial<typeof S.requirements.$inferInsert> = {}) =>
     db.insert(S.requirements).values({ rfp_id, ordinal: n++, requirement_text: `Question ${label}.`, normalized_requirement: label, category: "other", kind: "question", source_label: label, ...extra }).returning().get();
@@ -129,6 +131,32 @@ describe("the file each one sends (D-419)", () => {
     const zip = await JSZip.loadAsync(await packageZip(s.db, s.rfp_id, "neil.walsh"));
     expect(Object.keys(zip.files).filter((f) => !f.endsWith(".docx"))).toEqual(["Appendix A - Work plan.pdf"]);
     expect(packageChecksum(s.db, s.rfp_id).names.filter((f) => !f.endsWith(".docx"))).toEqual(["Appendix A - Work plan.pdf"]);
+  });
+});
+
+describe("Choose its file (D-419)", () => {
+  it("sends the file a person chose under the buyer's name, and says nothing changed when it already does", async () => {
+    const s = setup();
+    const cost = s.item("Attachment C: Cost proposal form", 5);
+    const file = s.exhibit("Our pricing v3.pdf");
+    const said = chooseArtifactExhibit(s.db, { rfp_id: s.rfp_id, required_artifact_id: cost.required_artifact_id, exhibit_id: file, actor_id: "neil.walsh" });
+    expect(said).toEqual({ ok: true, message: "Our pricing v3.pdf goes out for Attachment C: Cost proposal form." });
+    const zip = await JSZip.loadAsync(await packageZip(s.db, s.rfp_id, "neil.walsh"));
+    expect(Object.keys(zip.files).filter((f) => !f.endsWith(".docx"))).toEqual(["Attachment C - Cost proposal form.pdf"]);
+    expect(chooseArtifactExhibit(s.db, { rfp_id: s.rfp_id, required_artifact_id: cost.required_artifact_id, exhibit_id: file, actor_id: "neil.walsh" }).message).toMatch(/^Nothing changed/);
+  });
+
+  it("refuses a file not on the RFP's Exhibits, a form, and an exhibit an expert's copy provides", () => {
+    const s = setup();
+    const cost = s.item("Attachment C: Cost proposal form", 5);
+    const form = s.item("Bid bond", 6, { kind: "form" });
+    const file = s.exhibit("pricing.pdf");
+    const choose = (required_artifact_id: string, exhibit_id: string) => chooseArtifactExhibit(s.db, { rfp_id: s.rfp_id, required_artifact_id, exhibit_id, actor_id: "neil.walsh" });
+    expect(choose(cost.required_artifact_id, "not-an-exhibit")).toMatchObject({ ok: false, message: expect.stringContaining("not on this RFP's Exhibits") });
+    expect(choose(form.required_artifact_id, file)).toMatchObject({ ok: false, message: expect.stringContaining("is not an exhibit") });
+    s.choose(cost, file);
+    recordEvent(s.db, { rfp_id: s.rfp_id, event_type: "required_artifact.provided", actor_type: "user", actor_id: "neil.walsh", correlation_id: "c-copy", related_object_type: "required_artifact", related_object_id: cost.required_artifact_id, metadata: { source: "expert_file" } });
+    expect(choose(cost.required_artifact_id, s.exhibit("other.pdf"))).toMatchObject({ ok: false, message: expect.stringContaining("Press Remove copy on it first") });
   });
 });
 

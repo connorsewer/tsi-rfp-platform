@@ -32,6 +32,8 @@ export interface FormLine {
   place: ExhibitPlaceView | null;
   /** D-419: the name its file goes to the buyer under ("Appendix A - Work plan.pdf"), when it has one. */
   file_name: string | null;
+  /** D-419: the RFP exhibit chosen as its file, when one is. */
+  file_exhibit_id: string | null;
 }
 
 export type FormGroupKey = RequiredFormTiming | "unsorted";
@@ -81,7 +83,7 @@ export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
   const cite = citer(db, rows.flatMap((a) => a.source_reference_ids));
   const hasExhibits = rows.some((a) => a.kind === "document");
   const places = hasExhibits ? exhibitPlaces(db, rfp_id) : new Map<string, ExhibitPlaceView>();
-  const fileNames = new Map(hasExhibits ? appendixLines(db, rfp_id).flatMap((l) => (l.required_artifact_id && l.file_name ? [[l.required_artifact_id, l.file_name] as const] : [])) : []);
+  const fileOf = new Map(hasExhibits ? appendixLines(db, rfp_id).flatMap((l) => (l.required_artifact_id && l.file_name ? [[l.required_artifact_id, { name: l.file_name, exhibit_id: l.file?.exhibit_id ?? null }] as const] : [])) : []);
   const line = (a: (typeof rows)[number]): FormLine => ({
     id: a.required_artifact_id,
     name: a.name,
@@ -92,7 +94,8 @@ export function requiredFormsView(db: Db, rfp_id: string): RequiredFormsView {
     case_words: a.condition,
     merged: (folded.get(a.required_artifact_id) ?? []).map((m) => ({ id: m.required_artifact_id, name: m.name })),
     place: a.timing !== null ? (places.get(a.required_artifact_id) ?? null) : null,
-    file_name: fileNames.get(a.required_artifact_id) ?? null,
+    file_name: fileOf.get(a.required_artifact_id)?.name ?? null,
+    file_exhibit_id: fileOf.get(a.required_artifact_id)?.exhibit_id ?? null,
   });
   const requirements = rows.filter((a) => a.kind === "requirement").map(line);
   const forms = rows.filter((a) => a.kind !== "requirement");

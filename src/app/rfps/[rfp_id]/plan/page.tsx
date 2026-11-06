@@ -32,6 +32,8 @@ import { assignOwnerGroup, undoOwnerGroup } from "../drafting/owner-actions";
 import type { FormLine } from "@/lib/extract/required-forms-view";
 import { EXHIBIT_PLACE_WORDS } from "@/lib/exhibits/exhibit-place";
 import { FormEdit } from "@/components/decide/form-edit";
+import { ChooseFile } from "@/components/decide/choose-file";
+import { exhibitsOf } from "@/lib/exhibits/read";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
 import { Citation } from "@/components/rfp/citation";
@@ -46,6 +48,7 @@ import { cn } from "@/lib/utils";
 import {
   moveFormAction,
   editFormAction,
+  chooseFileAction,
   exhibitPlaceAction,
   unmergeFormAction,
   runPlanGeneration,
@@ -241,6 +244,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
   // Drawn only once extraction names a form; until then one sentence says where they go.
   const showForms = forms.count > 0 || forms.requirements.length > 0;
+  // D-419: the RFP's exhibit files a writer chooses from for a buyer's exhibit.
+  const exhibitFiles = canEdit && showForms ? exhibitsOf(db, rfp_id).map((e) => ({ id: e.exhibit_id, name: e.name })) : [];
 
   return (
     <PageFrame className="gap-card-gap">
@@ -501,6 +506,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                           move={canEdit ? { label: l.key === "form" ? "Move to exhibits" : "Move to forms", to: l.key === "form" ? "document" : "form" } : null}
                           edit={canEdit}
                           rfp_id={rfp_id}
+                          files={exhibitFiles}
                         />
                       </div>
                     ))}
@@ -514,7 +520,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       </h3>
                       {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms were not sorted" />}
                     </div>
-                    <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} />
+                    <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} files={exhibitFiles} />
                   </div>
                 )}
                 {forms.requirements.length > 0 && (
@@ -578,7 +584,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
 /** D-150: where a form is asked for, "From Solicitation.pdf · page 7", each opening in the evidence panel. */
 /** One group's rows: the name, the case when only if, where it was asked for, and whether it is in the package. */
-function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; edit: boolean; rfp_id: string }) {
+function FormList({ forms, move, edit, rfp_id, files }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; edit: boolean; rfp_id: string; files: Array<{ id: string; name: string }> }) {
   return (
     <ul className="flex flex-col text-table">
       {forms.map((a) => (
@@ -598,6 +604,10 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
             {a.place?.value === "upload" && a.file_name && <span className="text-meta text-pretty text-muted-foreground break-words">File: {a.file_name}</span>}
             {(edit || move) && (
               <span className={cn("flex flex-wrap items-center gap-1 pt-0.5", edit ? "-ml-1.5" : "-ml-2")}>
+                {/* D-419: a separate file with no file yet has one main act, "Choose its file". */}
+                {edit && a.place?.value === "upload" && (
+                  <ChooseFile exhibit={a.name} files={files} chosen={a.file_exhibit_id} hasFile={Boolean(a.file_name)} exhibitsHref={`/rfps/${rfp_id}/exhibits`} choose={chooseFileAction.bind(null, rfp_id, a.id)} />
+                )}
                 {edit && (
                   <FormEdit
                     name={a.name}
