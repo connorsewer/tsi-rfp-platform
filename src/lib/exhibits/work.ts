@@ -48,7 +48,7 @@ const liveTie = (db: Db, exhibit_id: string, requirement_id: string) =>
 export function addExhibit(
   db: Db,
   input: { rfp_id: string; actor_id: string; name: string; bytes: Buffer; how: ExhibitVersionRow["how"]; from_content_item_id?: string | null; requirement_id?: string | null },
-  opts: { now?: Date; dir?: string } = {},
+  opts: { now?: Date; dir?: string; correlation_id?: string } = {},
 ): ExhibitResult {
   if (!input.actor_id) return { ok: false, message: "Adding an exhibit needs a named person." };
   const req = input.requirement_id ? requirementOf(db, input.rfp_id, input.requirement_id) : undefined;
@@ -66,7 +66,7 @@ export function addExhibit(
     event_type: "exhibit.added",
     actor_type: "user",
     actor_id: input.actor_id,
-    correlation_id: randomUUID(),
+    correlation_id: opts.correlation_id ?? randomUUID(),
     new_state: "on_rfp",
     related_object_type: "exhibit",
     related_object_id: exhibit_id,

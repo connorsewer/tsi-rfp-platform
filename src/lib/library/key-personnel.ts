@@ -162,7 +162,7 @@ export function attachKeyPersonnel(
     return { ok: false, message: `${title} is not a current ${kind} of someone at TSI. Reload and pick again.` };
   }
   const files = ids.map((id) => allowed.get(id)!);
-  const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString() };
+  const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString(), exhibit_id: null };
   db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,

@@ -32,6 +32,7 @@ import { rowsFromFile } from "./sources";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
+import { copyCheck } from "@/lib/review/expert-copy";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -591,5 +592,21 @@ export function destinationsReadPreview(db: Db, i: { rfp_id: string }): Preview 
     says: `Read the RFP's ${count(said.length, "instruction")} for where its answers go`,
     shows: { instructions: said.length },
     versions: { [`requirements:${i.rfp_id}:instructions`]: digest(said.map((r) => `${r.id}:${r.text}`).sort()) },
+  };
+}
+
+/**
+ * D-401: an expert's file put in the bid for the form the person chose, on Ask's always-human card. The
+ * file's name came from outside TSI, so the card marks it so.
+ */
+export function useExpertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_id: string; required_artifact_id: string }): Preview {
+  const check = copyCheck(db, i);
+  if (!check.ok) return nope(check.message);
+  const { file, form } = check;
+  return {
+    says: `Put ${quoted(file.file_name)} in the bid as ${quoted(form.name)}: add it to Exhibits and mark the form provided`,
+    shows: { file: file.file_name, form: form.name },
+    versions: { ...formVersion(form), [`expert_file_reads:${file.expert_file_read_id}`]: digest(file.status, file.sent_at, file.checksum) },
+    from: "expert_reply",
   };
 }
