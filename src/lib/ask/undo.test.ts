@@ -675,6 +675,14 @@ describe("Undo this turn on Requirements", () => {
     // An event written before the key moved says how under `via`.
     expect(reverserOf({ ...e, metadata: { via: "key_personnel" } })).toBeDefined();
   });
+
+  it("never takes back an expert's copy put in for a form: the form or its exhibit (D-401)", () => {
+    const provided = { event_type: "required_artifact.provided", metadata: { source: "expert_file", via: "ask" } } as unknown as Parameters<typeof reverserOf>[0];
+    expect(reverserOf(provided)).toBeUndefined();
+    const added = { event_type: "exhibit.added", metadata: { how: "expert_file", via: "ask" } } as unknown as Parameters<typeof reverserOf>[0];
+    expect(reverserOf(added)).toBeUndefined();
+    expect(reverserOf({ ...added, metadata: { how: "upload", via: "ask" } })).toBeDefined();
+  });
 });
 
 describe("Undo this turn on Drafting", () => {

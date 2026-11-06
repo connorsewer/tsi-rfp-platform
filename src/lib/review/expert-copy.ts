@@ -147,10 +147,12 @@ export function copyInBid(db: Db, rfp_id: string, expert_file_read_id: string): 
 }
 
 export interface FormCopy {
-  /** The expert's name, or null when a writer recorded the file. */
+  /** The expert's name, or null when the file names no expert. */
   expert: string | null;
   file_name: string;
   exhibit_id: string;
+  /** Whether the expert sent it on their link, rather than a writer recording a file the expert emailed. */
+  on_link: boolean;
 }
 
 /** What each form row says about the expert's copy in for it, by required_artifact_id. */
@@ -160,7 +162,8 @@ export function formCopies(db: Db, rfp_id: string): Map<string, FormCopy> {
   for (const { form, event } of found) {
     const m = meta(event);
     const person = typeof m.expert === "string" ? db.select({ name: people.name }).from(people).where(eq(people.person_id, m.expert)).get() : undefined;
-    out.set(form.required_artifact_id, { expert: person?.name ?? null, file_name: typeof m.file === "string" ? m.file : "the expert's file", exhibit_id: form.exhibit_id! });
+    const via = typeof m.expert_file_read_id === "string" ? db.select({ via: expert_file_reads.uploaded_via }).from(expert_file_reads).where(eq(expert_file_reads.expert_file_read_id, m.expert_file_read_id)).get()?.via : undefined;
+    out.set(form.required_artifact_id, { expert: person?.name ?? null, file_name: typeof m.file === "string" ? m.file : "the expert's file", exhibit_id: form.exhibit_id!, on_link: via === "expert_link" });
   }
   return out;
 }
@@ -194,6 +197,8 @@ export function useExpertCopy(
   const now = opts.now ?? new Date();
   const batch = randomUUID();
   // The exhibit and the form's mark go in together or not at all.
+  // The exhibit's file is written to disk inside the transaction; a rollback leaves that file with no row. Files are never deleted
+  // (D-222), so it is unused bytes only, never a copy wrongly in the bid.
   class Refuse extends Error {}
   try {
     return db.transaction((tx) => {

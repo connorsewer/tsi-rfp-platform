@@ -66,7 +66,7 @@ const formOf = (db: Db, rfp_id: string, id: string) => {
 };
 
 const rowVersion = (r: Requirement) => ({ [`requirements:${r.requirement_id}`]: digest(r.requirement_text, r.source_label, r.mandatory_level, r.kind, r.heading_level, r.status, r.ordinal) });
-const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.provided, a.content_item_id, a.provided_by, a.provided_at, a.kind) });
+const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.provided, a.content_item_id, a.provided_by, a.provided_at, a.kind, ...(a.exhibit_id ? [a.exhibit_id] : [])) });
 
 /** The kind a row would be marked, as the page's menu says it: "Instruction", "Heading 2". */
 const kindWords = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : (KIND_WORDS[kind as RequirementKind] ?? kind));

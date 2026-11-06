@@ -48,6 +48,10 @@ export const providedState = (a: Omit<ProvidedState, "exhibit_id"> & { exhibit_i
   exhibit_id: a.exhibit_id ?? null,
 });
 
+/** D-401: a form provided by an expert's copy is changed only by Remove copy, so the copy never sits on Exhibits tied to no form. */
+export const holdsCopy = (a: { name: string; exhibit_id: string | null; provided: boolean }) =>
+  a.provided && a.exhibit_id ? `${a.name} is provided by an expert's copy. Press Remove copy on it first.` : null;
+
 function artifactFor(db: Db, rfp_id: string, required_artifact_id: string) {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, required_artifact_id)).get();
   return a && a.rfp_id === rfp_id ? a : null;
@@ -61,6 +65,8 @@ export function attachLibraryDocument(
   const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Attaching a file needs a named person." };
+  const held = holdsCopy(a);
+  if (held) return { ok: false, message: held };
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more." };
   const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
@@ -93,6 +99,8 @@ export function markArtifactProvided(
   const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
   if (!a) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Marking it provided needs a named person." };
+  const held = holdsCopy(a);
+  if (held) return { ok: false, message: held };
   const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString(), exhibit_id: null };
   db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {

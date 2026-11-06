@@ -37,7 +37,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
   const [running, setRunning] = useState<typeof attachArtifactFile | null>(null);
   const busy = (act: typeof attachArtifactFile) => pending && running === act;
 
-  const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>) => {
+  const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>, said?: string) => {
     if (pending) return;
     const fd = new FormData();
     fd.set("required_artifact_id", a.id);
@@ -48,7 +48,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
     start(async () => {
       const r = await act(rfpId, fd);
       if (!r.ok) return setError(r.message);
-      toast(r.message);
+      toast(said ?? r.message);
       setChoosing(false);
       router.refresh();
     });
@@ -62,6 +62,19 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
   const remove = (
     <Button size="xs" variant="ghost" disabled={pending && !busy(clearArtifactAction)} pending={busy(clearArtifactAction)} onClick={() => run(clearArtifactAction, {})}>
       Remove
+    </Button>
+  );
+
+  // D-401: Remove on an expert's copy says what it takes off: the form's mark and its link to the copy. The exhibit stays.
+  const removeCopy = (
+    <Button
+      size="xs"
+      variant="ghost"
+      disabled={pending && !busy(clearArtifactAction)}
+      pending={busy(clearArtifactAction)}
+      onClick={() => run(clearArtifactAction, {}, "Removed. The file is still in Exhibits.")}
+    >
+      Remove copy
     </Button>
   );
 
@@ -139,12 +152,13 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
     line = (
       <>
         <span className="break-words">
-          {a.expert_copy.expert ? `${a.expert_copy.expert}'s copy` : "An expert's copy"}: {a.expert_copy.file_name}
+          {a.expert_copy.expert ? `Copy from ${a.expert_copy.expert}` : "Copy from an expert"}
+          {a.expert_copy.on_link ? ", sent on the expert link" : ""}: {a.expert_copy.file_name}
         </span>
         <a href={`/rfps/${rfpId}/exhibits`} className={LINK_INLINE}>
           Open in Exhibits
         </a>
-        {remove}
+        {removeCopy}
       </>
     );
   } else if (a.provided) {

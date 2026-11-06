@@ -4,6 +4,7 @@ import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useUndo } from "@/components/shell/undo";
+import { RecordsAs } from "@/components/tsi/human-act";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,8 @@ type Said = { ok: boolean; message: string; batch?: string };
  */
 export function ExpertCopy({ rfpId, fileId, fileName, copy }: { rfpId: string; fileId: string; fileName: string; copy: Copy }) {
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState(copy.choices[0]?.id ?? "");
+  // DESIGN rule 8: the system's read is never preselected. The closest name is first in the list, marked, never the value.
+  const [form, setForm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -67,7 +69,7 @@ export function ExpertCopy({ rfpId, fileId, fileName, copy }: { rfpId: string; f
   }
 
   const go = () => {
-    if (!form) return setError("Choose the form this file fills.");
+    if (!form) return setError("Choose which form this is.");
     setError(null);
     start(async () => {
       const r: Said = await addExpertCopyAction(rfpId, fileId, form);
@@ -91,7 +93,8 @@ export function ExpertCopy({ rfpId, fileId, fileName, copy }: { rfpId: string; f
             id={`${id}-form`}
             value={form}
             onValueChange={setForm}
-            options={copy.choices.map((c) => ({ value: c.id, label: c.best ? `${c.name} (closest name)` : c.name }))}
+            options={copy.choices.map((c) => ({ value: c.id, label: c.name, ...(c.best ? { hint: "Closest match" } : {}) }))}
+            placeholder="Choose a form"
             aria-describedby={`${id}-what`}
             aria-invalid={!!error}
             className="max-w-full"
@@ -113,6 +116,7 @@ export function ExpertCopy({ rfpId, fileId, fileName, copy }: { rfpId: string; f
           {error}
         </p>
       )}
+      {copy.choices.length > 0 && <RecordsAs actorName="you" className="text-meta" />}
       <div className="flex flex-wrap items-center gap-2">
         {copy.choices.length > 0 && (
           <Button type="button" size="sm" pending={pending} onClick={go}>

@@ -89,7 +89,7 @@ describe("Use this copy (D-401)", () => {
     expect(events.map((x) => x.event_type).sort()).toEqual(["exhibit.added", "required_artifact.provided"]);
     expect(events.find((x) => x.event_type === "required_artifact.provided")?.metadata).toMatchObject({ source: "expert_file", expert_file_read_id: file.expert_file_read_id, exhibit_id: r.exhibit_id, expert: kelsey.person_id });
     expect(copyInBid(db, rfp.rfp_id, file.expert_file_read_id)).toMatchObject({ required_artifact_id: d.required_artifact_id, exhibit_id: r.exhibit_id, batch: r.batch });
-    expect(formCopies(db, rfp.rfp_id).get(d.required_artifact_id)).toEqual({ expert: "Kelsey Hart", file_name: "signed form.pdf", exhibit_id: r.exhibit_id });
+    expect(formCopies(db, rfp.rfp_id).get(d.required_artifact_id)).toEqual({ expert: "Kelsey Hart", file_name: "signed form.pdf", exhibit_id: r.exhibit_id, on_link: true });
   });
 
   it("keeps the expert's own file as sent: the exhibit is a copy", () => {
@@ -128,13 +128,29 @@ describe("taking it back (D-401)", () => {
     expect(use().ok).toBe(true);
   });
 
-  it("Undo refuses, and changes nothing, once the exhibit came off Exhibits since", () => {
+  it("Undo refuses, and changes nothing, once someone changed the form since", () => {
     const { db, rfp, d, use, formRow } = seed();
     const r = use();
     if (!r.ok) throw new Error(r.message);
-    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joanna.neal" }).ok).toBe(true);
-    const u = undoExpertCopy(db, nikki, { rfp_id: rfp.rfp_id, batch: r.batch });
-    expect(u.ok).toBe(false);
+    clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" });
+    markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" });
+    expect(undoExpertCopy(db, nikki, { rfp_id: rfp.rfp_id, batch: r.batch }).ok).toBe(false);
+    expect(formRow(d.required_artifact_id)).toMatchObject({ provided: true, provided_by: "joanna.neal" });
+    expect(db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, r.exhibit_id)).get()?.taken_off_at).toBeNull();
+  });
+
+  it("keeps the copy on Exhibits, and the form's other acts refuse, while the form is provided by it", () => {
+    const { db, rfp, d, use, formRow } = seed();
+    const r = use();
+    if (!r.ok) throw new Error(r.message);
+    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joanna.neal" })).toEqual({
+      ok: false,
+      message: "signed form.pdf is in the bid as “Attachment D: Workforce and Equal Pay Declaration”. Press Remove copy on that form in Requirements first.",
+    });
+    expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" })).toEqual({
+      ok: false,
+      message: "Attachment D: Workforce and Equal Pay Declaration is provided by an expert's copy. Press Remove copy on it first.",
+    });
     expect(formRow(d.required_artifact_id)).toMatchObject({ provided: true, exhibit_id: r.exhibit_id });
   });
 

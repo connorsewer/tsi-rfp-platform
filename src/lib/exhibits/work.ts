@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { and, eq, isNull, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, exhibit_ties, exhibit_versions, requirements, rfp_exhibits } from "@/lib/domain/schema";
+import { content_items, exhibit_ties, exhibit_versions, required_artifacts, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { DOCUMENT_ORIGIN, LIBRARY_FILE_DIR, type StoredFile } from "@/lib/retrieve/import/documents";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -177,6 +177,9 @@ export function takeOffExhibit(db: Db, input: { rfp_id: string; exhibit_id: stri
   if (!e) return { ok: false, message: GONE };
   const name = exhibitName(db, e);
   if (e.taken_off_at) return { ok: false, message: `Nothing changed: ${name} is already off this RFP.` };
+  // D-401: an expert's copy put in for a form stays while the form is provided by it; taking it off would leave the form provided by nothing.
+  const holds = db.select({ name: required_artifacts.name }).from(required_artifacts).where(and(eq(required_artifacts.exhibit_id, e.exhibit_id), eq(required_artifacts.provided, true))).get();
+  if (holds) return { ok: false, message: `${name} is in the bid as “${holds.name}”. Press Remove copy on that form in Requirements first.` };
   const answers = answersUsing(db, input.rfp_id, e.exhibit_id).map((a) => ({ requirement_id: a.requirement_id, after: a.after }));
   db.update(rfp_exhibits).set({ taken_off_by: input.actor_id, taken_off_at: now.toISOString() }).where(eq(rfp_exhibits.exhibit_id, e.exhibit_id)).run();
   recordEvent(db, {
