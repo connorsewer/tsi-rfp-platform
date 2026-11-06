@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry } from "@/lib/domain/schema";
+import { content_items, facts_registry, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
 import { countGrouped } from "@/lib/format/count";
 import { effectiveFacts, extractNumbers, normalizeUnit, type FactRow } from "@/lib/governance/numbers";
 import { editContentItem } from "@/lib/library/edit";
@@ -123,6 +123,26 @@ const PARTS: Array<{ name: string; pattern: RegExp }> = [
   { name: "TSI Healthcare", pattern: /\bTSI\s+Healthcare\b/i },
 ];
 
+/** Whether some words name a client. */
+export type ClientMatch = (text: string) => boolean;
+
+/**
+ * D-396. The buyers and clients Signet knows (each RFP's issuer and short name, each shipped bid's
+ * buyer): a figure in a sentence that names one is that client's, not all of TSI's.
+ * A short name ("FAU") matches in its own case; a longer one in any case. Null when there are none.
+ */
+export function knownClients(db: Db): ClientMatch | null {
+  const names = new Set<string>();
+  for (const r of db.select({ a: rfp_opportunities.issuer_name, b: rfp_opportunities.client_short_name }).from(rfp_opportunities).all()) for (const n of [r.a, r.b]) if (n) names.add(n.trim());
+  for (const r of db.selectDistinct({ a: shipped_answers.buyer }).from(shipped_answers).all()) if (r.a) names.add(r.a.trim());
+  const usable = [...names].filter((n) => n.length >= 3 && !/^(?:TSI|Transworld)\b/i.test(n)).sort((a, b) => b.length - a.length);
+  if (!usable.length) return null;
+  const pattern = (list: string[], flags: string) => (list.length ? new RegExp(`(?<!\\w)(?:${list.map(escape).join("|")})(?!\\w)`, flags) : null);
+  const long = pattern(usable.filter((n) => n.length >= 6), "i");
+  const short = pattern(usable.filter((n) => n.length < 6), "");
+  return (text) => !!long?.test(text) || !!short?.test(text);
+}
+
 /** Every sentence or line of `body` that states `mention` as a whole figure: the edit changes them all. */
 function sentencesOf(body: string, mention: string): string[] {
   return body.split(/\n+|(?<=[.!?])\s+/).filter((line) => tokenPattern(mention).test(line));
@@ -135,17 +155,20 @@ function sentencesOf(body: string, mention: string): string[] {
  * figure is in brackets with a spelled-out number ("two (16)", "16 (sixteen)"), which needs a person, not
  * the registry's value. Every sentence that states the figure must pass, because the edit changes them all.
  */
-export function statesSameThing(body: string, title: string, mention: string, fact: Pick<FactRow, "label" | "value_text">): boolean {
+export function statesSameThing(body: string, title: string, mention: string, fact: Pick<FactRow, "label" | "value_text">, clients: ClientMatch | null = null): boolean {
   const sentences = sentencesOf(body, mention);
   if (!sentences.length) return false;
   const factWords = `${fact.label} ${fact.value_text}`;
   for (const part of PARTS) if (part.pattern.test(title) && !part.pattern.test(factWords)) return false;
+  // D-396: a sentence about a named client states that client's figure ("For Denver Health we staff 3 sites").
+  const forClient = (text: string) => !!clients && clients(text) && !clients(factWords);
+  if (forClient(title)) return false;
   const spelled = "(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)";
   const figure = escape(mention);
   // "two (16)" and "16 (sixteen)": the words disagree with themselves or restate the figure, so a person reads it.
   const bracketed = new RegExp(`\\b${spelled}\\s*\\(\\s*${figure}\\s*\\)|(?<![\\w.,])${figure}\\s*\\(\\s*${spelled}\\b[^)]*\\)`, "i");
   // The edit replaces every place the answer states the figure, so every one of them must be about the same thing.
-  return sentences.every((sentence) => !bracketed.test(sentence) && PARTS.every((part) => !part.pattern.test(sentence) || part.pattern.test(factWords)));
+  return sentences.every((sentence) => !bracketed.test(sentence) && !forClient(sentence) && PARTS.every((part) => !part.pattern.test(sentence) || part.pattern.test(factWords)));
 }
 
 interface LinkRow {
@@ -175,13 +198,14 @@ export function factEdits(db: Db): FactEditGroup[] {
     .all(...UNUSABLE_TRUST) as LinkRow[];
 
   const decided = decidedIds(db);
+  const clients = knownClients(db);
   const groups = new Map<string, FactEditGroup & { counts: Map<string, number> }>();
   const seen = new Set<string>();
   for (const l of links) {
     const fact = current.get(l.fact_id);
     if (!fact) continue;
     const to = replacementFor(l.mention, fact.value_text);
-    if (!to || !statesSameThing(l.body, l.title, l.mention, fact)) continue;
+    if (!to || !statesSameThing(l.body, l.title, l.mention, fact, clients)) continue;
     const id = editId(l.content_item_id, fact.fact_id, l.mention, to);
     if (decided.has(id) || seen.has(id)) continue;
     const after = applyFactEdit(l.body, l.mention, to);
