@@ -12,7 +12,7 @@ import { acceptInvite, firstSuperAdmin, invite } from "@/lib/auth/accounts";
 import { openDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { seedUiFixture } from "@/lib/evals/ui-fixture";
-import { activeDepartments, addMember } from "@/lib/people/departments";
+import { activeDepartments, addMember, createDepartment } from "@/lib/people/departments";
 
 const target = process.env.DATABASE_PATH;
 const out = process.argv[2];
@@ -42,6 +42,8 @@ add("Compliance and legal", lisa);
 add("Compliance and legal", mike);
 add("HR", dana);
 add("HR", sandy);
+createDepartment(db, { name: "Procurement", actor_id: "nikki.parker" });
+add("Procurement", ernest);
 
 const admin = firstSuperAdmin(db, { name: "Nikki Parker", email: "nikki@tsi.example", password: "a long enough password 2026" });
 const sarah = person("Sarah Sanchez Anderson", "Proposal writer", "Proposals", "sarah@tsi.example");

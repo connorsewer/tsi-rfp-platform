@@ -101,16 +101,16 @@ export function DepartmentsCard({
           {rows.map((d) => (
             <TableRow key={d.department_id}>
               <TableCell className="max-w-0 align-top">
-                <span className="block truncate">{d.name}</span>
-                {d.suggested && <span className="block text-meta text-muted-foreground [overflow-wrap:anywhere]">Gates about {d.suggested}</span>}
+                <span className="block [overflow-wrap:anywhere]">{d.name}</span>
+                {d.suggested && <span className="block text-meta text-muted-foreground [overflow-wrap:anywhere] @max-xl:hidden">Gates about {d.suggested}</span>}
               </TableCell>
               <TableCell className="max-w-0 py-1 align-top">
-                <MembersCell edit={edit} label={`Edit members of ${d.name}`} onEdit={() => setEditing(d.department_id)}>
+                <MembersCell edit={edit} onEdit={() => setEditing(d.department_id)}>
                   {d.members.length === 0 ? (
                     <span className="text-tertiary">Nobody yet</span>
                   ) : (
                     d.members.map((m) => (
-                      <span key={m.person_id} className="whitespace-nowrap">
+                      <span key={m.person_id} className="min-w-0 [overflow-wrap:anywhere]">
                         {m.name}
                         {m.only && <span className="text-muted-foreground"> · {m.only}</span>}
                         {m.left && <span className="text-muted-foreground"> · left</span>}
@@ -134,11 +134,11 @@ export function DepartmentsCard({
 }
 
 /** The members, wrapping in the cell; for a writer the whole cell opens the members window. */
-function MembersCell({ edit, label, onEdit, children }: { edit: boolean; label: string; onEdit: () => void; children: React.ReactNode }) {
-  const cls = "flex min-h-11 w-full flex-wrap items-center gap-x-3 gap-y-0.5 px-1 text-left";
+function MembersCell({ edit, onEdit, children }: { edit: boolean; onEdit: () => void; children: React.ReactNode }) {
+  const cls = "flex min-h-11 w-full flex-wrap content-start items-baseline gap-x-3 gap-y-0.5 px-1 py-0.5 text-left";
   if (!edit) return <div className={cls}>{children}</div>;
   return (
-    <button type="button" onClick={onEdit} aria-label={label} className={`${cls} rounded-md hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring`}>
+    <button type="button" onClick={onEdit} className={`${cls} rounded-md hover:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-ring`}>
       {children}
       <span className="text-meta text-muted-foreground underline underline-offset-2">Edit members</span>
     </button>
@@ -178,7 +178,7 @@ function MembersDialog({
           <ul className="grid divide-y divide-divider">
             {row.members.map((m) => (
               <li key={m.person_id} className="flex min-w-0 items-center justify-between gap-2 py-1">
-                <span className="min-w-0 truncate">
+                <span className="min-w-0 [overflow-wrap:anywhere]">
                   {m.name}
                   {(m.only || m.title) && <span className="text-muted-foreground"> · {m.only ?? m.title}</span>}
                   {m.left && <span className="text-muted-foreground"> · left</span>}
@@ -300,9 +300,11 @@ function DepartmentMenu({ row, rename, archive }: { row: DepartmentRow; rename: 
           >
             Rename
           </DropdownMenuItem>
-          <DropdownMenuItem variant="destructive" onClick={() => setMode("archive")}>
-            Archive
-          </DropdownMenuItem>
+          {!row.suggested && (
+            <DropdownMenuItem variant="destructive" onClick={() => setMode("archive")}>
+              Archive
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <Dialog open={mode === "rename"} onOpenChange={(o) => !o && setMode(null)}>

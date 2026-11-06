@@ -128,7 +128,7 @@ export const DEPARTMENT_ACTIONS = {
       if (bad) return nope(bad);
       const lob = parseLob(i.lob);
       return {
-        says: `Add ${nameOf(db, i.person_id)} to ${departmentRow(db, i.department_id)!.name}${lob ? ` (${onlyFor(lob)})` : ""}`,
+        says: `Add ${nameOf(db, i.person_id)} to ${departmentRow(db, i.department_id)!.name} (${lob ? onlyFor(lob) : "every line of business"})`,
         versions: membersVersion(db, i.department_id),
       };
     },

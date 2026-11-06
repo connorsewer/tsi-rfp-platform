@@ -267,7 +267,7 @@ export function eraseBlockers(db: Db, person_id: string, now: Date = new Date())
   if (areas) out.push({ text: `${plural(areas, "subject area")} they cover. Mark them as left first.`, href: "/people" });
 
   const depts = membershipsOf(db, person_id);
-  if (depts) out.push({ text: `${plural(depts, "department")} they are in. Remove them from it first.`, href: "/people#departments-h" });
+  if (depts) out.push({ text: `${plural(depts, "department")} they are in. Remove them from ${depts === 1 ? "it" : "them"} first.`, href: "/people#departments-h" });
 
   const entries =
     db

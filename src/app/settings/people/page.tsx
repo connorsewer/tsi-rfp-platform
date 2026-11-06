@@ -123,7 +123,6 @@ export default async function PeoplePage() {
     suggested: d.key && (EXPERT_GROUPS as readonly string[]).includes(d.key) ? GROUP_TOPICS[d.key as ExpertGroup] : null,
     members: d.members.map((m) => ({ person_id: m.person_id, name: m.name, title: m.title, only_for_lob: m.only_for_lob, only: m.only_for_lob ? onlyFor(m.only_for_lob) : null, left: leftIds.has(m.person_id) })),
   }));
-  const deptAdmin = !signInOn() || signed.role === "super_admin";
 
   if (people.length === 0) {
     return (
@@ -273,7 +272,7 @@ export default async function PeoplePage() {
         people={picks}
         lines={LINE_OF_BUSINESS.map((l) => ({ value: l, label: label(l) }))}
         edit={canAway}
-        admin={deptAdmin}
+        admin={edits}
         acts={{ create: createDepartmentAction, rename: renameDepartmentAction, archive: archiveDepartmentAction, add: addDepartmentMember, remove: removeDepartmentMember }}
       />
 

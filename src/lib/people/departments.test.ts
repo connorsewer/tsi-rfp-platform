@@ -54,7 +54,7 @@ describe("departments (D-408)", () => {
     const finance = id("Finance");
     expect(await run("department_member_add", VIC, { department_id: finance, person_id: "p-sandy", lob: "all" }, db)).toMatchObject({ ok: false });
     expect(await run("department_member_add", SARAH, { department_id: finance, person_id: "p-sandy", lob: "" }, db)).toMatchObject({ ok: false, message: expect.stringContaining("Choose which line of business") });
-    expect(await run("department_member_add", SARAH, { department_id: finance, person_id: "p-sandy", lob: "all" }, db)).toMatchObject({ ok: true, message: "Sandy Ortiz is in Finance." });
+    expect(await run("department_member_add", SARAH, { department_id: finance, person_id: "p-sandy", lob: "all" }, db)).toMatchObject({ ok: true, message: "Sandy Ortiz is in Finance (every line of business)." });
     expect(await run("department_member_add", SARAH, { department_id: finance, person_id: "p-angela", lob: "TSI_CANADA" }, db)).toMatchObject({ ok: true, message: "Angela Ruiz is in Finance (Only TSI Canada)." });
     expect(await run("department_member_add", SARAH, { department_id: finance, person_id: "p-sandy", lob: "all" }, db)).toMatchObject({ ok: false, message: "Sandy Ortiz is already in Finance." });
     await run("department_member_add", SARAH, { department_id: id("HR"), person_id: "p-sandy", lob: "all" }, db);
@@ -94,19 +94,21 @@ describe("departments (D-408)", () => {
     // A rename keeps the key, so Download gates names the group the new way.
     expect(departmentWords(db).compliance).toBe("Legal and compliance");
 
-    const hr = id("HR");
-    await run("department_member_add", SARAH, { department_id: hr, person_id: "p-sandy", lob: "all" }, db);
-    expect(await run("department_archive", SARAH, { department_id: hr }, db)).toMatchObject({ ok: false });
-    expect(await run("department_archive", NIKKI, { department_id: hr }, db)).toMatchObject({ ok: true, message: "HR is archived." });
-    expect(activeDepartments(db).map((d) => d.name)).not.toContain("HR");
-    expect(db.select().from(S.department_members).where(eq(S.department_members.department_id, hr)).get()).toMatchObject({ removed_by: "nikki.parker" });
+    // A department gates go to stays; the one a super admin added can be archived.
+    expect(await run("department_archive", NIKKI, { department_id: id("HR") }, db)).toMatchObject({ ok: false, message: expect.stringContaining("Rename it instead") });
+    const proc = id("Procurement");
+    await run("department_member_add", SARAH, { department_id: proc, person_id: "p-sandy", lob: "all" }, db);
+    expect(await run("department_archive", SARAH, { department_id: proc }, db)).toMatchObject({ ok: false });
+    expect(await run("department_archive", NIKKI, { department_id: proc }, db)).toMatchObject({ ok: true, message: "Procurement is archived." });
+    expect(activeDepartments(db).map((d) => d.name)).not.toContain("Procurement");
+    expect(db.select().from(S.department_members).where(eq(S.department_members.department_id, proc)).get()).toMatchObject({ removed_by: "nikki.parker" });
   });
 
   it("puts Ask's member change on a card the person presses", async () => {
     const { db, id } = setup();
     const ask = { ...SARAH, via: "ask" as const };
     const card = await mintCard(db, def("department_member_add"), ask, { department_id: id("Finance"), person_id: "p-sandy", lob: "all" });
-    expect(card).toMatchObject({ ok: true, says: "Add Sandy Ortiz to Finance" });
+    expect(card).toMatchObject({ ok: true, says: "Add Sandy Ortiz to Finance (every line of business)" });
     expect(db.select().from(S.department_members).all()).toHaveLength(0);
     if (!card.ok) return;
     expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true });
