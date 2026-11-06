@@ -30,9 +30,15 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-05", place: "Draft › Proposal", text: "A field that is still to fill no longer has a red border. Red shows only when a save fails.", topic: "proposal", ...writers },
-  { date: "2026-11-05", place: "Plan & assign", text: "The task table says the usual status once, such as \"5 tasks, none started\". A task with a different status stands out.", topic: "plan", ...writers },
-  { date: "2026-11-05", place: "Decision", text: "Every time on Decision now says its time zone, such as \"Central time\".", topic: "pursue", ...writers },
+  { date: "2026-11-06", place: "Draft › Proposal", text: "A field that is still to fill no longer has a red border. Red shows only when a save fails.", topic: "proposal", ...writers },
+  { date: "2026-11-06", place: "Plan & assign", text: "The task table says the usual status once, such as \"5 tasks, none started\". A task with a different status stands out.", topic: "plan", ...writers },
+  { date: "2026-11-06", place: "Decision", text: "Every time on Decision now says its time zone, such as \"Central time\".", topic: "pursue", ...writers },
+  { date: "2026-11-05", place: "Requirements", text: "In the Gates view, More › Download gates makes an Excel file, a Word file or text to copy, for one expert group or all of them, to send to experts by email. Signet records who downloaded which gates.", topic: "gate-review", ...writers },
+  { date: "2026-11-05", place: "Expert questions", text: "With Only confirm we can comply, the expert can add files to the answer. Signet does not read them, and the answer counts only on the gates the section had when you sent it.", topic: "confirm-section", ...writers },
+  { date: "2026-11-05", place: "Requirements", text: "When the list has rows from two or more files, each row says which file it came from. A row whose words a person changed says Words changed, and its detail shows who, when and the words before.", topic: "requirements", ...writers },
+  { date: "2026-11-05", place: "Settings", text: "When you are the only super admin, Signet does not make a new sign-in link for you, because the link would remove your password. Make someone else a super admin first.", topic: "invite", ...admins },
+  { date: "2026-11-05", place: "Ask how", text: "Answers from Ask how in the command menu count toward your own AI allowance, like the rest of Ask.", topic: "help", ...anyone },
+  { date: "2026-11-05", place: "Requirements", text: "Type, Requirement level and Answer type: each of these columns now shows its usual value on every row, in grey. Join works again when one row has no page link.", topic: "put-back", ...writers },
   { date: "2026-11-05", place: "Files and checks", text: "Add files and the pencil on a file now ask one question: What is this file? Signet fills in a guess from the name when it is clear. Otherwise you choose.", topic: "package", ...writers },
   { date: "2026-11-05", place: "Library", text: "On Library › Facts, the list of figures the registry says differently no longer offers a company-wide figure for a TSI Canada answer or a bare number. Approve all shows only when every answer states the same figure.", topic: "facts", ...admins },
   { date: "2026-11-04", place: "Library", text: "On Library › Facts, Review the changes lists library answers whose wording does not match a confirmed fact. Select the answers to change, then Apply. Undo puts the old words back.", topic: "facts", ...admins },

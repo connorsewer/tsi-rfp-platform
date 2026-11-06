@@ -1,0 +1,73 @@
+{
+ "key": "03f7b1be04267e064184ecb0e8fb78bc",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00675f58982074ef006aecc3ead10087d1bea489562fa75516",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00675f58982074ef006aecc3ead10087d1bea489562fa75516",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00675f58982074ef006aecc3ead10087d1bea489562fa75516",
+   "delta": "The table shows all 13 listed requirements and instructions. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00675f58982074ef006aecc3ead10087d1bea489562fa75516",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00675f58982074ef006aecc3ead10087d1bea489562fa75516",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8350,
+     "noCache": 3,
+     "cacheRead": 8174,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8350,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cached_tokens": 8174
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8398
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00675f58982074ef006aecc3ea0c6887d1ab9d9b4c63749594",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

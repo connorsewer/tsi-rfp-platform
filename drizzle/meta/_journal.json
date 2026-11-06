@@ -540,6 +540,13 @@
       "when": 1793819793268,
       "tag": "0079_expert_page_copy",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1793915107168,
+      "tag": "0080_expert_document_covers",
+      "breakpoints": true
     }
   ]
 }

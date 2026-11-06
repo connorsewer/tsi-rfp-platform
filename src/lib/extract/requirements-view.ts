@@ -23,6 +23,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
+import { wordsChanged, type WordsChange } from "./words-changed";
 
 /**
  * WO-UI-23 Package › Requirements. One read for the table, the gate sheet and the artifacts,
@@ -148,6 +149,8 @@ export interface RequirementView {
    * the engine was under 70% sure of; `open` while no person has checked the words against the page.
    */
   scan: { source: "picture" | "layer"; confidence: number | null; doubtful: Array<{ word: string; conf: number }>; open: boolean } | null;
+  /** D-393: set when a person changed the row's words, with who, when and the file's words before; null otherwise. */
+  words: WordsChange | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -355,6 +358,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
+  // D-393: a row typed by hand has no file words, so a change to it is not marked.
+  const changedWords = wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
   const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
@@ -401,6 +406,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       passages: r.passage_ids ?? [],
       passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
+      words: changedWords.get(r.requirement_id) ?? null,
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;

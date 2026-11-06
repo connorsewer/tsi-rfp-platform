@@ -18,7 +18,7 @@ const CONTENT_PAGES = new Set(["changes", "export", "facts", "hits", "inbox", "o
 const HANDLERS = [
   /^\/content\/[^/]+\/(file|word|image\/[^/]+)$/,
   /^\/intake\/[^/]+\/file\/[^/]+$/,
-  /^\/rfps\/[^/]+\/(decision\/exceptions|decision\/summary\/file|drafting\/proposal\/file|export\/crm|export\/package|export\/portal|export\/questionnaire\/[^/]+|export\/word|export\/changes\/[^/]+\/picture\/[^/]+|submission\/matrix|requirements\/(file|passages)\/[^/]+|exhibits\/file\/[^/]+|expert-files\/[^/]+)$/,
+  /^\/rfps\/[^/]+\/(decision\/exceptions|decision\/summary\/file|drafting\/proposal\/file|export\/crm|export\/package|export\/portal|export\/questionnaire\/[^/]+|export\/word|export\/changes\/[^/]+\/picture\/[^/]+|submission\/matrix|requirements\/(file|passages)\/[^/]+|requirements\/gates-export|exhibits\/file\/[^/]+|expert-files\/[^/]+)$/,
 ];
 
 type Family = "rfp" | "intake" | "content";

@@ -298,6 +298,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
         skipped.push({ id, error: "The checks haven't read this version yet." });
         continue;
       }
+      // approveResponse refuses what Review's Approve refuses: a closed RFP, and a contradicted statement with no written reason.
       const r = approveResponse(db, { response_item_id: id, actor_id, note: `Approved from ${row.agent_name}'s request` });
       if (r.ok) approved++;
       else skipped.push({ id, error: r.error });
