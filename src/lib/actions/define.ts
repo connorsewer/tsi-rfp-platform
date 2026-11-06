@@ -133,6 +133,8 @@ export interface ActionPreview {
    * alone, as `says` is; never stored as a value and never read by the model.
    */
   offers?: Readonly<Record<string, PersonOffer>>;
+  /** Plain lines the card shows above "Records as": how the app reads what Ask was given (D-422, a heading too long to be one). Drawn from the context alone. */
+  told?: readonly string[];
   /** The props the page's own form takes (`ActionDef.form`), drawn as its page draws them, for the card to draw that form. */
   form?: Readonly<Record<string, unknown>>;
   /**
@@ -252,6 +254,8 @@ export interface WordingField<K extends string = string> {
   readonly label: string;
   /** One line, or a few lines of words (the default). */
   readonly kind?: "line" | "words";
+  /** D-422: its first line may be a short heading; the card says, as the person types, how it goes in (`headingSaid`). */
+  readonly heading?: true;
 }
 
 /** The pages' own forms an always-human card draws in place of the generic fields. */

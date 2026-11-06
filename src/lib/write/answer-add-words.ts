@@ -1,13 +1,17 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { ActionPreview, PersonOption } from "@/lib/actions/define";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
-import { addedBlockedClaims, blockedClaimMessage, pendingTargets } from "@/lib/changes/proposed";
+import { addedBlockedClaims, blockedClaimMessage, waitingOn } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { sme_questions } from "@/lib/domain/schema";
 import { isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, versionOf } from "@/lib/draft/drafting-previews";
 import { clip } from "@/lib/text/clip";
+import { headingOf } from "@/lib/text/rich";
+import { reviewFor, splitHeading, type Words } from "./added-words";
+
+export { addedWordsOf, headingSaid, HEADING_CHARS, reviewFor, splitHeading, type Words } from "./added-words";
 
 /**
  * D-421. A writer's own words added to an answer from Ask's card. The drafter never writes a
@@ -30,18 +34,26 @@ export interface AddWordsInput {
 export const AT_END = "end";
 const SECTION = "section:";
 
-const HEADING = /^#{1,6}\s+(.+?)\s*$/;
+
 /** A heading as the page shows it: no `#`, no bold marks. */
-const headingText = (line: string) => line.replace(HEADING, "$1").replace(/\*\*|__/g, "").trim();
+const headingText = (line: string) => (headingOf(line)?.text ?? "").replace(/\*\*|__/g, "").trim();
 
 /** The answer's own headings, in order, by their line. */
 export function headingsOf(text: string): { line: number; text: string }[] {
   return text
     .split(/\r?\n/)
     .map((l, line) => ({ line, l }))
-    .filter(({ l }) => HEADING.test(l))
+    // The page's own reading of a heading (rich.ts), so a line it shows as words is never a section.
+    .filter(({ l }) => headingOf(l))
     .map(({ line, l }) => ({ line, text: headingText(l) }))
     .filter((h) => h.text);
+}
+
+/** A heading at the level of the answer's first heading, or a top heading when it has none, with no bold marks. */
+export function headingLine(text: string, heading: string): string {
+  // Never bold: a heading's own style carries its weight (D-424, D-425).
+  const own = text.split(/\r?\n/).find((l) => headingOf(l) && headingText(l));
+  return `${own?.match(/^#{1,6}/)?.[0] ?? "#"} ${heading}`;
 }
 
 /** Where the words may go: the end of the answer, or the end of one section, by its heading. */
@@ -56,9 +68,10 @@ export function placeOptions(text: string): PersonOption[] {
 }
 
 /** The answer's words with `words` as their own paragraph at `place`; everything else as it was. Null for a place the answer does not have. */
-export function withWords(text: string, words: string, place: string): string | null {
+export function withWords(text: string, words: string | Words, place: string): string | null {
   const nl = text.includes("\r\n") ? "\r\n" : "\n";
-  const paragraph = words.replace(/\s+/g, " ").trim();
+  const w: Words = typeof words === "string" ? { heading: null, body: words.replace(/\s+/g, " ").trim(), why: null } : words;
+  const paragraph = w.heading ? `${headingLine(text, w.heading)}${nl}${nl}${w.body}` : w.body;
   const lines = text.split(/\r?\n/);
   const atEnd = () => `${text.replace(/\s+$/, "")}${nl}${nl}${paragraph}`;
   if (place === AT_END) return atEnd();
@@ -71,24 +84,10 @@ export function withWords(text: string, words: string, place: string): string | 
   // The section runs to the next heading; the words go after its last line that holds text.
   let last = next.line - 1;
   while (last > headings[i].line && !lines[last].trim()) last--;
-  return [...lines.slice(0, last + 1), "", paragraph, ...lines.slice(last + 1)].join(nl);
+  return [...lines.slice(0, last + 1), "", ...paragraph.split(nl), ...lines.slice(last + 1)].join(nl);
 }
 
 const OPEN_EXPERT = ["draft", "pending_dispatch_approval", "approved_for_dispatch", "awaiting_response", "overdue"] as const;
-
-const REVIEW = /^Expert review: confirm the words (.+?) added through Ask, which no source holds: “([\s\S]+)”$/;
-
-/** The review the version waits for, in the record's words. */
-export const reviewFor = (name: string, words: string) => `Expert review: confirm the words ${name} added through Ask, which no source holds: “${clip(words.replace(/\s+/g, " ").trim(), 200)}”`;
-
-/** The words people added through Ask that an answer's reviews still wait on, read back from `reviewFor`'s lines. */
-export function addedWordsOf(reviews: readonly string[]): Array<{ by: string; words: string; review: string }> {
-  return reviews.flatMap((review) => {
-    const m = REVIEW.exec(review);
-    // A clipped quote still marks the words it holds.
-    return m ? [{ by: m[1], words: m[2].replace(/…$/, "").trim(), review }] : [];
-  });
-}
 
 /** Why these words can't be added to this answer now, in the app's words, or the question and its newest answer. */
 function addable(db: Db, i: AddWordsInput) {
@@ -98,7 +97,7 @@ function addable(db: Db, i: AddWordsInput) {
   const newest = currentResponse(db, q.requirement_id)!;
   if (newest.response_item_id !== a.response_item_id) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} was saved since. Read it first.`);
   if (a.status === "final") return refuse("invalid_input", `${named(q)} is final, so it stays as it is.`);
-  if (pendingTargets(db, [q.requirement_id]).size) return refuse("invalid_input", `A proposed change to ${named(q)} is already waiting. Decide that one first.`);
+  if (waitingOn(db, q.requirement_id).fresh.length) return refuse("invalid_input", `A proposed change to ${named(q)} is already waiting. Decide that one first.`);
   if (isChecking(db, a.response_item_id)) return refuse("invalid_input", `The checks are still reading ${named(q)}. Add the words once they finish.`);
   const open = db
     .select({ id: sme_questions.sme_question_id })
@@ -107,8 +106,8 @@ function addable(db: Db, i: AddWordsInput) {
     .get();
   // D-129: the expert's reply becomes a source the answer can cite, so it may say this better.
   if (open) return refuse("invalid_input", `An expert question about ${named(q)} is still open. Wait for the reply, then revise the answer from it.`);
-  const words = i.words.replace(/\s+/g, " ").trim();
-  if (!words) return refuse("invalid_input", "Give the words to add.");
+  const words = splitHeading(i.words);
+  if (!words.body) return refuse("invalid_input", "Give the words to add.");
   return { q, a, words };
 }
 
@@ -125,7 +124,7 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
   return {
     // The words stay out of the sentence: it is the app's, and a request in Today shows it.
     says: `Add your words to ${named(q)}, as version ${a.version + 1}`,
-    shows: { question: named(q), version: a.version + 1, words },
+    shows: { question: named(q), version: a.version + 1, words: words.body, ...(words.heading ? { heading: words.heading } : {}) },
     versions: answerVersion(q, a),
     // One place is no choice: the card says where they go. Several are asked, with none picked.
     offers: { place: places.length > 1 ? { options: places, suggested: AT_END } : { asked: false, told: "They go at the end of the answer." } },
@@ -133,11 +132,11 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
 }
 
 /** The new version's words and its review, checked again at the press. */
-export function addWordsPlan(db: Db, i: AddWordsInput, name: string): { response_item_id: string; response_text: string; review: string; label: string } | ActionRefusal {
+export function addWordsPlan(db: Db, i: AddWordsInput, name: string): { response_item_id: string; response_text: string; review: string; label: string; heading: string | null } | ActionRefusal {
   const preview = addWordsPreview(db, i);
   if ("code" in preview) return preview;
   const found = addable(db, i);
   if ("ok" in found) return found;
   const next = withWords(found.a.response_text, found.words, i.place ?? AT_END)!;
-  return { response_item_id: found.a.response_item_id, response_text: next, review: reviewFor(name, found.words), label: named(found.q) };
+  return { response_item_id: found.a.response_item_id, response_text: next, review: reviewFor(name, found.words.body), label: named(found.q), heading: found.words.heading };
 }

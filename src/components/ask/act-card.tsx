@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { SignetMark } from "@/components/brand/signet-mark";
 import { keepAsk } from "./answer";
 import { CardForm } from "./card-forms";
+import { headingLines } from "@/lib/write/added-words";
 import { CardWording, wordingEdits } from "./card-wording";
 import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
@@ -225,11 +226,11 @@ export function ActCard({
                   {fieldsFor(card.person ?? [], values).map((f) => (
                     <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))} />
                   ))}
-                  {card.told.map((t) => (
-                    <p key={t} className="text-table text-pretty text-muted-foreground">
-                      {t}
-                    </p>
-                  ))}
+                  {(() => {
+                    // One paragraph, so short lines share a row where they fit (D-422).
+                    const told = [...card.told, ...headingLines(card.wording, worded)];
+                    return told.length ? <p className="text-table text-pretty text-muted-foreground">{told.join(" ")}</p> : null;
+                  })()}
                   <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
                 </>
               )}

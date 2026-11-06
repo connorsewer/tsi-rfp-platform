@@ -231,7 +231,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     }),
     // Where the words go is the person's pick; the words are theirs, from their message alone.
     person: [{ name: "place", label: "Where the words go", kind: "choice", required: true }],
-    wording: [{ name: "words", label: "Your words" }],
+    wording: [{ name: "words", label: "Your words", heading: true }],
     messageOnly: true,
     rfp: onRfp,
     refresh: rfpAndToday,
@@ -244,7 +244,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       const r = editResponse(db, { response_item_id: plan.response_item_id, response_text: plan.response_text, actor_id: principal.actor_id, review: plan.review });
       if (!r.ok) return { ok: false, message: r.error };
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
-      return { ok: true, message: `Added your words to ${plan.label} as version ${r.response_item.version}. It waits for an expert's review. Checking the new words now.` };
+      return { ok: true, message: `Added your words to ${plan.label} as version ${r.response_item.version}${plan.heading ? `, with the heading “${plan.heading}”` : ""}. It waits for an expert's review. Checking the new words now.` };
     },
   }),
 

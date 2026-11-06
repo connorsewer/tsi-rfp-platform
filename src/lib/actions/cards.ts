@@ -832,7 +832,7 @@ export interface CardView {
    * The fields whose words are the record, as Ask worded them, for the person to read beside `quotes` and
    * change before pressing; null when the card has none. A press sends a field the person changed.
    */
-  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string; theirs: boolean }> | null;
+  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string; theirs: boolean; heading?: true }> | null;
   /** What the card says in place of a field it does not ask, such as the one place some words can go; empty when none. */
   told: string[];
   /** The words the wording came from, read from the record when the card was made; null when it has none. */
@@ -877,7 +877,7 @@ function listOf(def: ActionDef, preview: unknown): CardView["items"] {
 /** An always-human card's wording as Ask gave it: each field's value on the card's input. */
 function wordingOf(def: ActionDef, input: Record<string, unknown> | null): NonNullable<CardView["wording"]> {
   // A field Ask left empty keeps what the record has (an entry's title), so the card doesn't draw it.
-  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string, theirs: !!def.messageOnly }] : []));
+  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string, theirs: !!def.messageOnly, ...(f.heading ? { heading: true as const } : {}) }] : []));
 }
 
 /** What a card says moved on when the words its wording came from changed since it was made. */
@@ -920,11 +920,15 @@ function personOf(def: ActionDef, offers: ActionPreview["offers"], from: string 
 }
 
 /** What a card says in place of the fields its preview does not ask. */
-function toldOf(def: ActionDef, offers: ActionPreview["offers"]): string[] {
-  return (def.person ?? []).flatMap((f) => {
-    const offer = offers?.[f.name];
-    return offer?.asked === false && offer.told ? [offer.told] : [];
-  });
+function toldOf(def: ActionDef, drawn: ActionPreview | null | undefined): string[] {
+  const offers = drawn?.offers;
+  return [
+    ...(def.person ?? []).flatMap((f) => {
+      const offer = offers?.[f.name];
+      return offer?.asked === false && offer.told ? [offer.told] : [];
+    }),
+    ...(drawn?.told ?? []),
+  ];
 }
 
 /**
@@ -1058,7 +1062,7 @@ export async function cardViews(
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
       wording: def && confirmable(def) && def.wording ? wordingOf(def, row.action_input) : null,
       quotes: def && confirmable(def) && def.wording ? storedWording(row.preview).quotes : null,
-      told: def && confirmable(def) ? toldOf(def, drawn?.offers) : [],
+      told: def && confirmable(def) ? toldOf(def, drawn) : [],
     };
   }
   return out;

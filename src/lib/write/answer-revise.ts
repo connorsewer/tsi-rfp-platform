@@ -7,7 +7,7 @@ import { SpendCeilingError } from "@/lib/ai-gateway/contracts";
 import { stripPlanted } from "@/lib/ai-gateway/trust-boundary";
 import { readFromOutside } from "@/lib/ask/store";
 import { readWords } from "@/lib/ask/untrusted";
-import { addedBlockedClaims, pendingTargets } from "@/lib/changes/proposed";
+import { addedBlockedClaims, decideProposed, waitingOn } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { ask_turns, proposed_changes, requirements } from "@/lib/domain/schema";
@@ -46,7 +46,8 @@ const LEFT = {
   final: "It is final, so it stays as it is.",
   waiting: "A proposed change to it is already waiting. Decide that one first.",
   empty: "It has no answer yet. Draft it first.",
-  unchanged: "The rewrite read the same as the answer, so nothing was proposed.",
+  // D-422 (Nikki, 11-06): the same words back most often means the sources hold nothing for what was asked.
+  unchanged: "The rewrite read the same as the answer, so nothing was proposed. Its sources may not say what you asked. Send an expert question, or give the exact words to add.",
   declined: "The drafter could not rewrite it from the answer's sources, so nothing was proposed.",
   // D-420: a person's word in Ask is not a source, so their confirming changes nothing here. An expert's reply is one (D-129).
   no_source: "Its sources do not say this, so nothing was proposed. A yes in Ask does not change that. Send an expert question: once they reply, the answer can cite them. Or type the words on Answers.",
@@ -89,7 +90,9 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
   const current = currentResponse(db, input.requirement_id);
   if (!current?.response_text.trim()) return left(LEFT.empty);
   if (current.status === "approved" || current.status === "final") return left(LEFT[current.status]);
-  if (pendingTargets(db, [input.requirement_id]).size) return left(LEFT.waiting);
+  // D-422: a rewrite still waiting from an older version can no longer be accepted, so a new one takes its place.
+  const waiting = waitingOn(db, input.requirement_id);
+  if (waiting.fresh.length) return left(LEFT.waiting);
 
   const asked = noteFor(db, principal, input.note);
   if (!asked) return refuse("invalid_input", "Say what to change in the answer.");
@@ -132,6 +135,8 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
     .orderBy(desc(proposed_changes.created_at))
     .get();
   if (!row) return left(LEFT.declined);
+  // Only once the new words wait does the moved-on one go, so a failed redraw leaves it to the person.
+  for (const { change, from } of waiting.moved) decideProposed(db, { change_id: change.proposed_change_id, decision: "rejected", actor_id: principal.actor_id, note: `Redone from version ${from}.`, rfp_id: input.rfp_id });
   if (principal.marked && row.provenance) db.update(proposed_changes).set({ provenance: { ...row.provenance, marked: true } }).where(eq(proposed_changes.proposed_change_id, row.proposed_change_id)).run();
   return { proposed: { change_id: row.proposed_change_id, label } };
 }

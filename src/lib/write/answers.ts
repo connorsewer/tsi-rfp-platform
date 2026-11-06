@@ -1,5 +1,5 @@
 import { tiedRequirementIds } from "@/lib/exhibits/read";
-import { addedWordsOf } from "./answer-add-words";
+import { addedWordsOf } from "./added-words";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import type { Db } from "@/lib/domain/db";

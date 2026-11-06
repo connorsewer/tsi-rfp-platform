@@ -11,7 +11,8 @@
   },
   "targets": [
     "answer_add_words",
-    "answer_revise"
+    "answer_revise",
+    "answer_redo"
   ],
   "say": [
     "Does this file say anything about returning old accounts?"

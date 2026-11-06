@@ -8,7 +8,8 @@ import { MESSAGE, theirWords } from "@/lib/actions/wording";
 import { askable } from "@/lib/agent/acts";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { addedWordsOf, AT_END, placeOptions, reviewFor, withWords } from "./answer-add-words";
+import { addedWordsOf, AT_END, headingLine, headingSaid, placeOptions, reviewFor, splitHeading, withWords } from "./answer-add-words";
+import { headingLines } from "./added-words";
 
 /**
  * D-421. A writer's own words, from their message to Ask, added to an answer on Ask's card. The words are theirs alone,
@@ -56,6 +57,8 @@ describe("where the words go", () => {
   it("offers the end of the answer and the end of each section before the last, by the answer's own headings", () => {
     expect(placeOptions(ANSWER).map((o) => o.label)).toEqual(["At the end of the answer", "At the end of “Treatment as Accounts Age”"]);
     expect(placeOptions("No headings here.").map((o) => o.value)).toEqual([AT_END]);
+    // A line the page shows as words is no section (rich.ts headingOf).
+    expect(placeOptions("Staff.\n# of FTEs: 40\n\n# **Reporting**\n\nMonthly.\n\n# **Close**\n\nDone.").map((o) => o.label)).toEqual(["At the end of the answer", "At the end of “Reporting”"]);
   });
 
   it("adds the words as their own paragraph, changing nothing else", () => {
@@ -65,6 +68,42 @@ describe("where the words go", () => {
     expect(withWords(ANSWER, WORDS, "section:1")).toBe(`${ANSWER}\n\n${WORDS}`);
     expect(withWords(ANSWER.replace(/\n/g, "\r\n"), WORDS, AT_END)).toBe(`${ANSWER.replace(/\n/g, "\r\n")}\r\n\r\n${WORDS}`);
     expect(withWords(ANSWER, WORDS, "section:9")).toBeNull();
+  });
+});
+
+describe("a short heading over the words (D-422)", () => {
+  const SAMPLE = "Sample Reports\nSample reports are in Appendix A.";
+
+  it("reads a short first line with no end mark, over more words, as the heading; a sentence stays a sentence", () => {
+    expect(splitHeading(SAMPLE)).toEqual({ heading: "Sample Reports", body: "Sample reports are in Appendix A.", why: null });
+    expect(splitHeading("## **Sample Reports**\nSee Appendix A.")).toMatchObject({ heading: "Sample Reports" });
+    expect(splitHeading("TSI does not charge for customized reports.\nSee Appendix A.")).toMatchObject({ heading: null, body: "TSI does not charge for customized reports. See Appendix A." });
+    expect(splitHeading("Sample Reports")).toMatchObject({ heading: null, body: "Sample Reports" });
+    // A sentence wrapped by hand, and a line with no capital to start, stay sentences (D-425).
+    expect(splitHeading("TSI does not charge any fee at all for the\ncustomized reports the College asks for.")).toMatchObject({ heading: null, why: null });
+    expect(splitHeading("sample reports\nSee Appendix A.")).toMatchObject({ heading: null, why: "lower" });
+    expect(splitHeading(`${"Supercalifragilistic ".repeat(4)}Reports\nSee Appendix A.`)).toMatchObject({ heading: null, why: "long" });
+  });
+
+  it("says on the card, from the box as it stands, what the press will make of the first line", () => {
+    expect(headingSaid(SAMPLE)).toBe("“Sample Reports” goes in as their heading.");
+    expect(headingSaid("Sample Reports.\nSee Appendix A.")).toBeNull();
+    expect(headingSaid("")).toBeNull();
+    expect(headingSaid("sample reports\nSee Appendix A.")).toBe("Start the heading with a capital letter to make it one.");
+    expect(headingSaid(`${"Supercalifragilistic ".repeat(4)}Reports\nSee Appendix A.`)).toBe("Shorten the first line to 80 characters or fewer to make it a heading.");
+    const wording = [{ name: "words", label: "Your words", kind: "words" as const, value: SAMPLE, theirs: true, heading: true as const }];
+    expect(headingLines(wording, {})).toEqual(["“Sample Reports” goes in as their heading."]);
+    expect(headingLines(wording, { words: "Sample reports are in Appendix A." })).toEqual([]);
+    expect(headingLines(wording, { words: "Reports\nSee Appendix A." })).toEqual(["“Reports” goes in as their heading."]);
+    expect(headingLines([{ ...wording[0], heading: undefined }], {})).toEqual([]);
+  });
+
+  it("writes the heading at the answer's own level, or a top heading when it has none, never bold", () => {
+    expect(headingLine(ANSWER, "Sample Reports")).toBe("# Sample Reports");
+    expect(headingLine("Intro.\n\n## Reporting\n\nMonthly.", "Sample Reports")).toBe("## Sample Reports");
+    expect(headingLine("No headings here.", "Sample Reports")).toBe("# Sample Reports");
+    expect(withWords(ANSWER, splitHeading(SAMPLE), AT_END)).toBe(`${ANSWER}\n\n# Sample Reports\n\nSample reports are in Appendix A.`);
+    expect(withWords(ANSWER, splitHeading(SAMPLE), "section:0")).toBe(ANSWER.replace("account age. [a2]", "account age. [a2]\n\n# Sample Reports\n\nSample reports are in Appendix A."));
   });
 });
 
@@ -115,6 +154,18 @@ describe("Add these words on Ask's card", () => {
     expect(v2.required_domain_reviews).toEqual(["service_and_solution", `Expert review: confirm the words Nikki Parker added through Ask, which no source holds: “${WORDS}”`]);
     const edited = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.edited")).get()!;
     expect(edited.metadata).toMatchObject({ added_words: true, via: "ask", wording: { source: MESSAGE } });
+  });
+
+  it("adds a short heading with the words, says so on the card, and the review quotes the words alone (D-422)", async () => {
+    const words = "Sample Reports\nSample reports are in Appendix A.";
+    const s = setup(`Add a section for this:\n${words}`);
+    const made = await mintCard(s.db, def, nikki, { ...s.input, words }, { source: MESSAGE });
+    expect(made, JSON.stringify(made)).toMatchObject({ ok: true });
+    const r = await press(s.db, maker, { card_id: (made as { card_id: string }).card_id, decision: "accepted", edits: { place: AT_END } }, lookup);
+    expect(r, JSON.stringify(r)).toMatchObject({ ok: true, message: expect.stringContaining("as version 2, with the heading “Sample Reports”.") });
+    const [, v2] = versions(s.db, s.requirement_id);
+    expect(v2.response_text).toBe(`${ANSWER}\n\n# Sample Reports\n\nSample reports are in Appendix A.`);
+    expect(v2.required_domain_reviews.at(-1)).toBe(reviewFor("Nikki Parker", "Sample reports are in Appendix A."));
   });
 
   it("asks where the words go: nothing is picked for the person", async () => {
