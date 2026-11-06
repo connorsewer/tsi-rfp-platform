@@ -10,7 +10,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, required_artifacts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
-import { headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
+import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, leavesWord } from "@/lib/extract/destinations";
 import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
@@ -525,7 +525,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
     }
     if (isHeading(q) || q.kind !== "question") continue;
     if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: printedHeading(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
     const found = latest.get(q.requirement_id);

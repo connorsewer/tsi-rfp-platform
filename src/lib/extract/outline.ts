@@ -217,4 +217,4 @@ export function positionFor<T extends { source_label: string | null; ordinal: nu
 }
 
 /** Kept here for the callers that read it from the outline; it lives apart so the page can name a heading the same way. */
-export { headingWords } from "./heading-words";
+export { headingWords, printedHeading, withoutTrailingColon } from "./heading-words";

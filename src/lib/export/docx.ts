@@ -9,7 +9,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { DARK, type BodyPart, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
-import { headingsToWrite, headingWords, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
+import { headingsToWrite, printedHeading, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -76,7 +76,8 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const seeOf = exhibitNumbersByRequirement(exhibits);
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
   const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}:${prints.get(h.requirement_id)?.value ?? ""}`);
-  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
+  // "headings:2": D-416 prints a heading without its trailing colon, so a file made before it is not reused.
+  const key = exportKey(["headings:2", rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -93,7 +94,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   for (const { requirement, answer } of rows) {
     const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
     const path = paths.get(requirement.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
+    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
     if (lead) children.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
     children.push(heading([fix(requirement.source_label), questionWords(requirement)].filter(Boolean).join(" · "), questionLevel(path, levels)));

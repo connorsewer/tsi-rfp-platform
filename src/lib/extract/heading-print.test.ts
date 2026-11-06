@@ -85,7 +85,7 @@ describe("D-261: how a heading prints", () => {
     expect(h).toMatchObject([
       { kind: "heading", level: 1, text: "2 Scope of Services" },
       { kind: "heading", level: 2, text: "Coding audits", inside: 1 },
-      { kind: "heading", level: 1, text: "6 Evaluation Criteria Proposals will be evaluated using the following criteria:" },
+      { kind: "heading", level: 1, text: "6 Evaluation Criteria Proposals will be evaluated using the following criteria" }, // D-416: printed without the trailing colon.
     ]);
   });
 

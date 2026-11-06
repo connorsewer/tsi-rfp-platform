@@ -15,3 +15,18 @@ export function headingWords<H extends { requirement_text: string; source_label?
   const written = words.startsWith(bare) && /^(?:\s|[.):]|$)/.test(words.slice(bare.length));
   return written ? words : `${printed} ${words}`;
 }
+
+/** D-416: the RFP's trailing colon, which a heading in TSI's proposals goes without ("Price:" prints "Price"). */
+export function withoutTrailingColon(words: string): string {
+  const bare = words.replace(/\s*:+\s*$/, "");
+  return bare.trim() ? bare : words;
+}
+
+/**
+ * D-416. A heading as a file for the buyer prints it: `headingWords` without the RFP's trailing colon
+ * (Nikki, 2026-11-06). Only the print paths use it. The RFP's words in Signet keep the colon, and so
+ * does `headingWords`, which section gates (D-312) match their stored rows by.
+ */
+export function printedHeading<H extends { requirement_text: string; source_label?: string | null }>(h: H, label: (h: H) => string | null = (r) => r.source_label ?? null): string {
+  return withoutTrailingColon(headingWords(h, label));
+}

@@ -349,6 +349,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
 | D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
 | D-399 | 2026-11-05 | An "only confirm" section takes files back, kept and never read; its one answer counts only on the gates it was sent with | here | Amends D-271 |
+| D-416 | 2026-11-06 | A heading prints without the RFP's trailing colon | here | |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2578,3 +2579,11 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Adversarial review (5 Nov).** Changed from the first draft: exact matches only for Same words as; the RFP's own reference instead of Signet's row number; "We cannot meet this as written" and a What we cannot meet column; gate ids in the record; the formula guard.
 - **Not in this step.** Open expert questions for the same group in the same file. A "Sent to Finance on <date>" record. Reading the reply. An Ask act (flagged for the coordinator).
 - New event type `export.gates_exported` in `WORKFLOW_EVENT_TYPES` (coordinator approval). No migration or schema change. `src/lib/extract/expert-groups.ts`, `src/lib/extract/gates-export.ts` and its test, `src/app/rfps/[rfp_id]/requirements/gates-export/`, `src/components/extract/gates-export.tsx`, `src/components/extract/requirements-view.tsx`, `src/lib/activity/events.ts`, `src/lib/tour/whats-new.ts`.
+
+## D-416 · 2026-11-06 · A heading prints without the RFP's trailing colon
+- **Why.** Nikki (team call, 6 Nov): the Corvallis response printed the RFP's heading "Price:" with its colon. A heading in TSI's proposals has none.
+- **What.** `printedHeading` (`src/lib/extract/heading-words.ts`) is `headingWords` without a trailing colon, and the three Word print paths use it: the working copy (`word.ts`), the approved response (`docx.ts`) and the branded proposal (`proposal/build.ts`). The compliance matrix's "Where answered" cell prints a heading the same way (`printedMatrix`). A colon inside the words stays, and a heading that is only a colon prints as it is.
+- **What stays.** The RFP's words in Signet keep the colon: Requirements, Draft, Ask and the gates download show them as the RFP wrote them. `headingWords` keeps them too, because a section gate (D-312, D-353) finds its stored row by those words.
+- **Copies downloaded before.** `appWords` knows a heading both ways, so an edited copy downloaded before this change and uploaded after reads the old "Price:" line as Signet's, not as a person's words. The approved response's reuse key has a version part, so a file made before is made again.
+- **Adversarial review (6 Nov).** Changed from the first plan: a print-only function instead of changing `headingWords` (which would have broken section gates and changed Ask's reads), and the matrix cell.
+- No migration, enum or Ask change.
