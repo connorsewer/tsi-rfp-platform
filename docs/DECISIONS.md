@@ -348,8 +348,10 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-392 | 2026-11-05 | A super admin's agent read of where people's hand work on Requirements goes, before AI takes more of it | here | Follows D-231, D-195, D-196 |
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
 | D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
+| D-396 | 2026-11-05 | A registry figure is not offered as an edit for a sentence that names a client Signet knows | here | Follows D-389 |
 | D-397 | 2026-11-05 | Questions for the buyer come from every file that is part of the RFP | here | Amends D-120 |
 | D-399 | 2026-11-05 | An "only confirm" section takes files back, kept and never read; its one answer counts only on the gates it was sent with | here | Amends D-271 |
+| D-394 | 2026-11-06 | Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter | here | Amends D-372; follows D-355, D-357, D-359 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2588,3 +2590,20 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Ask.** Parity holds with no change: Ask's `buyer_questions_suggest` starts the same job, and Ask's Q&A view already shows `label` as `about`. Its shape and the Ask manual do not change, so no replay moves.
 - **Not here.** A file added later does not start a new run on its own (unchanged since D-120): Suggest again reads it. Places are found file by file, so a conflict between two files is caught only when one file names the other.
 - AI-TASK-045 added to `contracts.ts` and `task-schemas.ts` (number from the coordinator). No migration, schema or enum change. `src/lib/rfp/file-spots.ts`, `src/lib/rfp/buyer-suggestions.ts`, `src/lib/ai-gateway/tasks/unclear-spot-reader.ts`, `src/lib/ai-gateway/tasks/buyer-question-proposer.ts`.
+
+## D-396 · 2026-11-05 · A registry figure is not offered as an edit for a sentence that names a client Signet knows
+- **Why.** Connor, 5 Nov, chose "Yes, small fix now": no change is offered when the sentence names TSI Canada, a client or another subject. D-389 covered TSI Canada and TSI Healthcare; a sentence like "For Denver Health we staff 3 sites" could still be offered the company-wide "20+ sites".
+- **Now** (`src/lib/facts/edits.ts`, `knownClients`). The clients Signet knows are each RFP's issuer and short name and each shipped bid's buyer. When the answer's title, or any sentence that states the figure, names one of them and the fact does not, no edit is offered; the red flag stays. A name under six letters ("FAU") matches only in its own case as a whole word; a longer one in any case.
+- **Not in this decision.** CRM accounts that never had an RFP or a shipped bid in Signet are not known yet; facts with a subject belong to the smart library plan (D-381).
+- **Rows on live.** Nothing is rewritten. Offers for such sentences stop showing after the deploy.
+- No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/lib/tour/whats-new.ts`.
+
+## D-394 · 2026-11-06 · Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter
+- **Why.** The 11-05 design check-in (W-36, X-30, E-35, X-31, X-32). Connor approved all four picks (5 Nov).
+- **Still to fill (W-36, amends D-372).** On Draft › Proposal ten empty fields drew the error-red border on first load. colour.md keeps red for a failed submit, with words and the icon. A field still to fill now looks like any other field, written in `docs/ui/patterns/states.md` ("Still to fill"): the plain surface and its solid border, the example one step lighter as before. No grey fill, which reads as a field that cannot be changed (Design, 5 Nov). Red is only for a save that fails, said with `FormError`. `data-missing` stays as the hook.
+- **Decision times (X-30).** `eventTime` (`src/lib/format/deadline.ts`) reads `momentWords`, so every time on Decision says its zone as a name ("Sep 21, 11:47 PM Central time"), the D-359 form. Decision was the one page left on `monthDayTime`. `dates.test.ts` holds it.
+- **Plan's task table (E-35, follows D-357).** When more than half the tasks are Not started, the card's count line says it ("5 tasks, all late, none started", "5 tasks · 3 not started"), and those rows read it in quiet grey; when more than half are Done, "3 of 5 done" says it and Done reads in quiet grey. The header's tip says "Usually Not started". A task that differs keeps its pill, so it stands out. The usual value stays on every row in grey, as an editable picker at its usual value does on Requirements (D-391), never a blank cell. The Status column is `w-40` at every width, so the word is whole at 400 px, and below 36rem a task's name wraps whole, with no two-line cut (`plan-rows.tsx`).
+- **Norm backstop.** `tests/e2e/norm.ts` reads an editable cell by what it holds: a picker by its button's words, a text box by its value, a native select by its chosen option (not every option's words).
+- **Charters (X-31, X-32).** Help (`/help`) has a charter and an app-map line under Journey A. The app map's Late mark row now says what D-355 says (RFPs and Insights read `isPersonsOwn` too; Intake's oldest row carries the mark), and the Your move chip sits in the header's second row (#851, D-354).
+- **Ask.** No change: Ask reads the plan's statuses and Decision's facts, not these words. No new act.
+- No migration, schema, enum or contract change.

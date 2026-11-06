@@ -31,6 +31,10 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-06", place: "Buyer Q&A", text: "Suggested questions now come from every file that is part of the RFP, such as addendum files and forms, not only from the Requirements list. A question about a file shows the file and page in front of it.", topic: "buyer-qa", ...writers },
+  { date: "2026-11-06", place: "Draft › Proposal", text: "A field that is still to fill no longer has a red border. Red shows only when a save fails.", topic: "proposal", ...writers },
+  { date: "2026-11-06", place: "Plan & assign", text: "The task table says the usual status once, such as \"5 tasks, none started\". A task with a different status stands out.", topic: "plan", ...writers },
+  { date: "2026-11-06", place: "Decision", text: "Every time on Decision now says its time zone, such as \"Central time\".", topic: "pursue", ...writers },
+  { date: "2026-11-05", place: "Library", text: "On Library › Facts, the list of figures the registry says differently no longer offers a company-wide figure for a sentence that names a client, such as a buyer TSI bid for.", topic: "facts", ...admins },
   { date: "2026-11-05", place: "Requirements", text: "In the Gates view, More › Download gates makes an Excel file, a Word file or text to copy, for one expert group or all of them, to send to experts by email. Signet records who downloaded which gates.", topic: "gate-review", ...writers },
   { date: "2026-11-05", place: "Expert questions", text: "With Only confirm we can comply, the expert can add files to the answer. Signet does not read them, and the answer counts only on the gates the section had when you sent it.", topic: "confirm-section", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "When the list has rows from two or more files, each row says which file it came from. A row whose words a person changed says Words changed, and its detail shows who, when and the words before.", topic: "requirements", ...writers },
