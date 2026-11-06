@@ -1,0 +1,115 @@
+import { listedGate } from "./gateable";
+import type { RequirementView } from "./requirements-view";
+
+/** D-395. The five groups experts are asked in (Nikki, 11-05), and the pure checks the gate export uses. Safe in the browser. */
+
+export const EXPERT_GROUPS = ["finance", "compliance", "hr", "it", "other"] as const;
+export type ExpertGroup = (typeof EXPERT_GROUPS)[number];
+export const GROUP_WORDS: Record<ExpertGroup, string> = { finance: "Finance", compliance: "Compliance", hr: "HR", it: "IT", other: "Other" };
+
+/**
+ * The group a gate goes to, suggested from its category (the gate's own first, then the row's). Gate categories
+ * are free text from the reader ("insurance_cgl_and_umbrella", "contractual term, renewal, and termination"), so
+ * this matches words, not values. Insurance stays Other until Nikki names its group.
+ */
+export function expertGroup(gateCategory: string | null | undefined, rowCategory?: string | null): ExpertGroup {
+  for (const c of [gateCategory, rowCategory]) {
+    const w = (c ?? "").toLowerCase();
+    if (!w || w === "other" || w === "general") continue;
+    if (/financ|pric|payment|invoice|\bfee/.test(w)) return "finance";
+    if (/staff|\bhr\b|human resource|personnel/.test(w)) return "hr";
+    if (/secur|privacy|data|cyber|\bit\b|technolog/.test(w)) return "it";
+    if (/complian|legal|licens|certif|contract|eligib|geograph|submission/.test(w)) return "compliance";
+    if (/insur|bond/.test(w)) return "other";
+  }
+  return "other";
+}
+
+const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * Two gates have the same words only when the words match exactly once case, spaces, quotes and other marks are
+ * set aside. Numbers always count, so "three years" and "five years" never pair. Near matches do not pair: a person
+ * reads those one at a time (adversarial review, 11-05).
+ */
+export function sameWords(a: string, b: string): boolean {
+  const wa = words(a);
+  return wa.length > 0 && wa === words(b);
+}
+
+export interface ExportGate {
+  id: string;
+  /** The RFP's own reference ("8.2", "B.4"); null when the RFP gave the row none. */
+  reference: string | null;
+  /** Signet's row ("Row 12"), so the person who sends the file can find each gate again. */
+  label: string;
+  group: ExpertGroup;
+  open: boolean;
+  section: string | null;
+  /** "Attachment B - Standard Terms and Conditions.pdf · page 2": the gate's first source, else the row's. */
+  source: string | null;
+  file: string | null;
+  text: string;
+  /** The other gates in this list with exactly the same words, by reference (else row). */
+  same: string[];
+}
+
+/** Every gate the Gates view lists, in the view's order, with what the export needs. */
+export function gatesOf(rows: readonly RequirementView[]): ExportGate[] {
+  const out: ExportGate[] = [];
+  let section: string | null = null;
+  for (const r of rows) {
+    if (r.kind === "heading") {
+      section = r.text.trim() || null;
+      continue;
+    }
+    if (!r.gate || !listedGate(r.gate.disposition)) continue;
+    out.push({
+      id: r.id,
+      reference: r.source_label ? r.label : null,
+      label: `Row ${r.label.replace(/^#/, "")}`,
+      group: expertGroup(r.gate.category, r.category),
+      open: r.gate.disposition === "unresolved",
+      section,
+      source: (r.gate.citations[0] ?? r.citations[0])?.label || null,
+      file: r.file,
+      text: r.text,
+      same: [],
+    });
+  }
+  const name = (g: ExportGate) => [g.reference ?? g.label, fileWords(g.source)].filter(Boolean).join(", ");
+  for (let i = 0; i < out.length; i++)
+    for (let j = i + 1; j < out.length; j++)
+      if (sameWords(out[i].text, out[j].text)) {
+        out[i].same.push(name(out[j]));
+        out[j].same.push(name(out[i]));
+      }
+  return out;
+}
+
+/** "Attachment B - Standard Terms.pdf · page 2" → "Attachment B - Standard Terms.pdf". */
+const fileWords = (source: string | null) => (source ? source.split(" · ")[0] : null);
+
+/** Buyer words are untrusted: a cell that starts = + - @ would run as a formula in Excel, so it gets a leading quote. */
+export const cellSafe = (text: string) => (/^[=+\-@\t\r]/.test(text) ? `'${text}` : text);
+
+export interface ExportChoice {
+  group: ExpertGroup | null;
+  /** Open gates only (the default) or every gate the Gates view lists. */
+  open: boolean;
+  /** The Gates view's File filter: a package item id, or null for every file. */
+  file: string | null;
+}
+
+export function pickGates(gates: ExportGate[], choice: ExportChoice): ExportGate[] {
+  return gates.filter((g) => (!choice.group || g.group === choice.group) && (!choice.open || g.open) && (!choice.file || g.file === choice.file));
+}
+
+/** The counts the dialog shows: per group, for the open-or-every choice and the file filter. */
+export function groupCounts(gates: ExportGate[], choice: Omit<ExportChoice, "group">): Record<ExpertGroup | "all", number> {
+  const base = pickGates(gates, { ...choice, group: null });
+  const counts = { all: base.length } as Record<ExpertGroup | "all", number>;
+  for (const g of EXPERT_GROUPS) counts[g] = base.filter((x) => x.group === g).length;
+  return counts;
+}
+
