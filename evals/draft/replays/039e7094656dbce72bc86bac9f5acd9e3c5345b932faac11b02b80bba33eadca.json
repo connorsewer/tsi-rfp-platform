@@ -1,0 +1,55 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "039e7094656dbce72bc86bac9f5acd9e3c5345b932faac11b02b80bba33eadca",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T21:00:59.900Z",
+  "cost_usd": 0.0140328,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada develops a collection work plan around each client’s requirements and portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI’s collection approach combines its practices with client requirements. [8ee19888-2b3e-4b2b-943e-f29acbd95d7f] For payment collection, TSI accepts payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada develops a collection work plan around each client’s requirements and portfolio.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI’s collection approach combines its practices with client requirements.",
+          "source_ids": [
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI accepts payments by mail, phone and online, including checks, money orders, credit and debit cards, wires, and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 0.3,
+        "freshness": 0.5,
+        "promise_risk": 0.15,
+        "overall": 0.42
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "TSI Canada collections operations"
+      ],
+      "open_questions": [
+        "Confirm how TSI Canada locates account holders and collects on SGI’s referred debt types.",
+        "Confirm how TSI will treat outstanding SGI accounts equally and implement any exceptions SGI specifies.",
+        "Provide relevant performance results and a supportable expected recovery rate for SGI’s debt types, including the measurement period and assumptions.",
+        "Obtain the complete requirement text after “Describe ho” to identify any further requested detail."
+      ]
+    },
+    "failure": null
+  }
+}

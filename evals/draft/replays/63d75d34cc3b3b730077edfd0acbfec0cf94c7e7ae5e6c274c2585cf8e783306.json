@@ -1,0 +1,49 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "63d75d34cc3b3b730077edfd0acbfec0cf94c7e7ae5e6c274c2585cf8e783306",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T21:01:07.673Z",
+  "cost_usd": 0.013857799999999998,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI’s work-at-home model enables associates to continue customer contact when emergencies affect physical call centres [feb55e0f-986f-4ab2-b50c-192a7f5d1058]. TSI Canada limits access to customer information during debt collection to associates who need it [bab5c30e-7767-41ed-9eea-0ed00a0f0b84].",
+      "claims": [
+        {
+          "claim_text": "TSI’s work-at-home model enables associates to continue customer contact when emergencies affect physical call centres.",
+          "source_ids": [
+            "feb55e0f-986f-4ab2-b50c-192a7f5d1058"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information during debt collection to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.12,
+        "freshness": 0.3,
+        "promise_risk": 0.1,
+        "overall": 0.24
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "TSI Canada customer-support operations: confirm channels, hours, response times, live-representative access and languages before this response is submitted."
+      ],
+      "open_questions": [
+        "Which support channels are available to customers contacted for debt recovery, including whether toll-free telephone, email or chat is offered?",
+        "What are the hours of availability for each channel?",
+        "What support response times can TSI commit to?",
+        "Can customers reach a live representative, and through which channels and during what hours?",
+        "Which languages are available for customer support?"
+      ]
+    },
+    "failure": null
+  }
+}

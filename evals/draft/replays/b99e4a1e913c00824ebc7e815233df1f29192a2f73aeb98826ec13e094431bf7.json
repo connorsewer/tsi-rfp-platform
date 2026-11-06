@@ -1,0 +1,23 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "b99e4a1e913c00824ebc7e815233df1f29192a2f73aeb98826ec13e094431bf7",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T21:01:16.450Z",
+  "cost_usd": 0.007197799999999999,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish that TSI reports eligible debt to credit reporting agencies or describe its reporting process, agencies, update frequency, or delisting process. Answering the requirement would require inventing TSI facts.",
+      "missing_inputs": [
+        "Confirmed TSI capability to report eligible debt",
+        "Agencies to which TSI reports",
+        "Standard reporting process and update frequency",
+        "Delisting process"
+      ],
+      "required_human_action": "Obtain a current, approved description of TSI’s credit reporting practices for this bid."
+    }
+  }
+}

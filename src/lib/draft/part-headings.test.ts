@@ -32,7 +32,7 @@ describe("D-424 bold titles become headings", () => {
   });
 
   it("changes nothing when any title would not read back as a heading, so the answer is never half and half", () => {
-    const text = "**e-Billing support.** TSI bills online.\n\n**Reporting.** TSI reports monthly.";
+    const text = "**billing support.** TSI bills online.\n\n**Reporting.** TSI reports monthly.";
     expect(boldTitlesToHeadings(text)).toEqual({ text, made: 0 });
   });
 

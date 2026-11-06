@@ -1,0 +1,47 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "f54f7321fb659ff7ab0dfae7a2eeb038366b5b6739805585b771dcd70f5f9aad",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T21:01:45.910Z",
+  "cost_usd": 0.0186378,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI reports PCI Merchant Level 1 and Service Level 1 compliance. [a34f2156-24b3-4006-885a-b6cbd0347b64] TSI also identifies an SSAE 18 Type 2 SOC 2 / ISAE 3000 report by independent QSA A-Lign and a certification from Coalfire Systems. [a34f2156-24b3-4006-885a-b6cbd0347b64]",
+      "claims": [
+        {
+          "claim_text": "TSI reports PCI Merchant Level 1 and Service Level 1 compliance.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI identifies an SSAE 18 Type 2 SOC 2 / ISAE 3000 report by independent QSA A-Lign and a certification from Coalfire Systems.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.55,
+        "requirement_coverage": 0.3,
+        "freshness": 0.1,
+        "promise_risk": 0.25,
+        "overall": 0.3
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security review to verify current certifications and distinguish certifications from PCI compliance and SOC 2 reporting."
+      ],
+      "open_questions": [
+        "Which information security certifications does TSI currently hold, and what is the certifying body for each?",
+        "What certification does Coalfire Systems provide to TSI, and is it current?",
+        "Is the A-Lign report current, and should it be presented as an attestation rather than a certification?"
+      ]
+    },
+    "failure": null
+  }
+}

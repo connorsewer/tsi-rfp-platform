@@ -1,0 +1,20 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "f572ca98eb046cd65153974ba20e37e99d3fce2372218ce09e8dee19a9643faa",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T21:00:52.436Z",
+  "cost_usd": 0.0071153,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish that TSI hosts its data in Canada, so the requirement cannot be answered without inventing a TSI fact.",
+      "missing_inputs": [
+        "Evidence confirming where TSI hosts the data for the proposed service."
+      ],
+      "required_human_action": "Confirm the hosting location and provide a citable source before drafting the response."
+    }
+  }
+}
