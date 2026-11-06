@@ -348,6 +348,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-392 | 2026-11-05 | A super admin's agent read of where people's hand work on Requirements goes, before AI takes more of it | here | Follows D-231, D-195, D-196 |
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
 | D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
+| D-396 | 2026-11-05 | A registry figure is not offered as an edit for a sentence that names a client Signet knows | here | Follows D-389 |
 | D-399 | 2026-11-05 | An "only confirm" section takes files back, kept and never read; its one answer counts only on the gates it was sent with | here | Amends D-271 |
 | D-394 | 2026-11-06 | Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter | here | Amends D-372; follows D-355, D-357, D-359 |
 
@@ -2579,6 +2580,13 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Adversarial review (5 Nov).** Changed from the first draft: exact matches only for Same words as; the RFP's own reference instead of Signet's row number; "We cannot meet this as written" and a What we cannot meet column; gate ids in the record; the formula guard.
 - **Not in this step.** Open expert questions for the same group in the same file. A "Sent to Finance on <date>" record. Reading the reply. An Ask act (flagged for the coordinator).
 - New event type `export.gates_exported` in `WORKFLOW_EVENT_TYPES` (coordinator approval). No migration or schema change. `src/lib/extract/expert-groups.ts`, `src/lib/extract/gates-export.ts` and its test, `src/app/rfps/[rfp_id]/requirements/gates-export/`, `src/components/extract/gates-export.tsx`, `src/components/extract/requirements-view.tsx`, `src/lib/activity/events.ts`, `src/lib/tour/whats-new.ts`.
+
+## D-396 · 2026-11-05 · A registry figure is not offered as an edit for a sentence that names a client Signet knows
+- **Why.** Connor, 5 Nov, chose "Yes, small fix now": no change is offered when the sentence names TSI Canada, a client or another subject. D-389 covered TSI Canada and TSI Healthcare; a sentence like "For Denver Health we staff 3 sites" could still be offered the company-wide "20+ sites".
+- **Now** (`src/lib/facts/edits.ts`, `knownClients`). The clients Signet knows are each RFP's issuer and short name and each shipped bid's buyer. When the answer's title, or any sentence that states the figure, names one of them and the fact does not, no edit is offered; the red flag stays. A name under six letters ("FAU") matches only in its own case as a whole word; a longer one in any case.
+- **Not in this decision.** CRM accounts that never had an RFP or a shipped bid in Signet are not known yet; facts with a subject belong to the smart library plan (D-381).
+- **Rows on live.** Nothing is rewritten. Offers for such sentences stop showing after the deploy.
+- No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/lib/tour/whats-new.ts`.
 
 ## D-394 · 2026-11-06 · Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter
 - **Why.** The 11-05 design check-in (W-36, X-30, E-35, X-31, X-32). Connor approved all four picks (5 Nov).

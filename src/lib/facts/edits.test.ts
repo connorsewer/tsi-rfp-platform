@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { content_items, fact_links, facts_registry } from "@/lib/domain/schema";
+import { content_items, fact_links, facts_registry, rfp_opportunities } from "@/lib/domain/schema";
 import { contentHash } from "@/lib/retrieve/import";
-import { applyFactEdit, decideFactEdits, factEditParts, factEdits, factEditSummary, replacementFor, statesSameThing } from "./edits";
+import { applyFactEdit, decideFactEdits, factEditParts, factEdits, factEditSummary, knownClients, replacementFor, statesSameThing } from "./edits";
 
 function seed() {
   const db = openDb(":memory:");
@@ -83,5 +83,20 @@ describe("a fact change proposes the edits (D-123)", () => {
     expect(statesSameThing("TSI operates 16 sites in the US. All 16 sites are staffed.", "Locations", "16 sites", sites)).toBe(true);
     expect(statesSameThing("TSI works from 3 sites across the country.", "Locations", "3 sites", sites)).toBe(true);
     expect(statesSameThing("TSI Canada works from 3 sites.", "Locations", "3 sites", { label: "TSI Canada sites", value_text: "3 sites" })).toBe(true);
+  });
+
+  it("offers no edit for a figure in a sentence that names a client Signet knows (D-396)", () => {
+    const sites = { label: "Operational scale — sites", value_text: "20+ sites" };
+    const db = openDb(":memory:");
+    expect(knownClients(db)).toBeNull();
+    db.insert(rfp_opportunities).values({ rfp_name: "Denver Health ARM", issuer_name: "Denver Health and Hospital Authority", client_short_name: "DHHA" }).run();
+    db.insert(rfp_opportunities).values({ rfp_name: "FAU", issuer_name: "Florida Atlantic University", client_short_name: "FAU" }).run();
+    const clients = knownClients(db)!;
+    expect(statesSameThing("For Denver Health and Hospital Authority we staff 3 sites.", "Locations", "3 sites", sites, clients)).toBe(false);
+    expect(statesSameThing("FAU is served from 3 sites.", "Locations", "3 sites", sites, clients)).toBe(false);
+    expect(statesSameThing("We work from 3 sites.", "Florida Atlantic University: locations", "3 sites", sites, clients)).toBe(false);
+    // A short name matches only in its own case and as a whole word.
+    expect(statesSameThing("Our fau-lt free team works from 3 sites.", "Locations", "3 sites", sites, clients)).toBe(true);
+    expect(statesSameThing("TSI works from 3 sites across the country.", "Locations", "3 sites", sites, clients)).toBe(true);
   });
 });
