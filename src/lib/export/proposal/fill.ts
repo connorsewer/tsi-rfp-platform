@@ -89,6 +89,8 @@ export type BodyItem =
   | { kind: "lead_in"; label: string | null; text: string }
   /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints. */
   | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
+  /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
+  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; answer_only?: boolean; id?: string }
   /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
   | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
 
@@ -597,7 +599,7 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
   const blocks: Block[] = [];
   // D-298: the questions and headings a matrix row points at, when they're in this file, carry a bookmark for its page number.
   const wanted = new Set(body.flatMap((i) => (i.kind === "matrix" ? i.rows.flatMap((r) => r.where.map((w) => w.target_id)) : [])));
-  const anchored = new Set(body.flatMap((i) => ((i.kind === "heading" || i.kind === "question") && i.id && wanted.has(i.id) ? [i.id] : [])));
+  const anchored = new Set(body.flatMap((i) => ((i.kind === "heading" || i.kind === "question" || i.kind === "form") && i.id && wanted.has(i.id) ? [i.id] : [])));
   const mark = (xml: string, id?: string) => (id && anchored.has(id) ? bookmarked(xml, anchorName(id)) : xml);
   for (const item of body) {
     if (item.kind === "matrix") {
@@ -614,6 +616,11 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
       blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]) });
+    } else if (item.kind === "form") {
+      // D-426: the pointer sits where the answer would, in the answer's body text; with the question left out (D-342) it stands alone.
+      if (!item.answer_only) blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]), item.id) });
+      const line = protoParagraph(protos.body, [{ text: xmlChars(item.line) }]);
+      blocks.push({ kind: "p", xml: item.answer_only ? mark(line, item.id) : line });
     } else if (item.answer_only) {
       // D-342: the answer alone, in the question's place; a matrix row that points here takes the answer's page.
       const sdt = answerControl(item.answer, client, protos, figures);
