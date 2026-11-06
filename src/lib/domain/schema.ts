@@ -1465,6 +1465,12 @@ export const expert_documents = sqliteTable(
      * Several people can hold the same file or section, one row each.
      */
     ask_kind: text({ enum: ["answer_and_confirm", "confirm_only"] }).notNull().default("answer_and_confirm"),
+    /**
+     * D-399: for confirm_only, the gate rows the range held when it was sent. The person's one answer counts on
+     * these only, so a gate added under the heading later is never passed under their name. Null on a send made
+     * before this, which counts on the range as it is read now.
+     */
+    covered_requirement_ids: json<string[]>(),
     created_by: text().notNull(),
     created_at: now().notNull(),
     /** When the expert said they were done, and anything they added for the sender; answers can still change after. */

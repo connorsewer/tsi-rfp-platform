@@ -1143,8 +1143,8 @@ export function SmeQuestions({
                 {open.status !== "pending_dispatch_approval" &&
                   open.status !== "withdrawn" && (
                     <WorkbenchSection id="sme-answer-h" title="Their answer">
-                      {open.answer && open.fromFile ? (
-                        <FileReply rfpId={rfpId} row={open} names={names} at={open.answer.at ? formatDateTime(open.answer.at, zone) : null} />
+                      {open.fromFile ? (
+                        <FileReply rfpId={rfpId} row={open} names={names} at={open.answer?.at ? formatDateTime(open.answer.at, zone) : null} />
                       ) : open.answer ? (
                         <>
                           {open.statements?.items.length ? (
