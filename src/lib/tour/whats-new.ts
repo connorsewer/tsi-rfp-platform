@@ -30,6 +30,8 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-06", place: "Draft › Proposal", text: "The letter is one Letter box with real paragraphs, and Signet drafts it from the answers. Edited in Word? Upload the copy is in the side panel.", topic: "proposal", ...writers },
+  { date: "2026-11-06", place: "Changes from Word", text: "Words typed outside the Letter box come back as one letter to choose. Comments on the cover and letter have a card of their own and never land on an answer.", topic: "word-changes", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "In the Gates view, More › Download gates makes an Excel file, a Word file or text to copy, for one expert group or all of them, to send to experts by email. Signet records who downloaded which gates.", topic: "gate-review", ...writers },
   { date: "2026-11-05", place: "Expert questions", text: "With Only confirm we can comply, the expert can add files to the answer. Signet does not read them, and the answer counts only on the gates the section had when you sent it.", topic: "confirm-section", ...writers },
   { date: "2026-11-05", place: "Requirements", text: "When the list has rows from two or more files, each row says which file it came from. A row whose words a person changed says Words changed, and its detail shows who, when and the words before.", topic: "requirements", ...writers },

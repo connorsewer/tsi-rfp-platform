@@ -453,6 +453,13 @@ const ProposalSummarySchema = z.object({
 });
 export const ProposalSummaryOutput = taskOutput(ProposalSummarySchema);
 
+// AI-TASK-046 proposal_letter_writer (D-414)
+const ProposalLetterSchema = z.object({
+  /** The letter's body, between the greeting and the template's own closing words, in paragraphs separated by a blank line. */
+  body: z.string().max(6_000),
+});
+export const ProposalLetterOutput = taskOutput(ProposalLetterSchema);
+
 // AI-TASK-043 statement_splitter (D-338)
 const StatementSplitSchema = z.object({
   statements: z
@@ -644,4 +651,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-041": ProposalAsksOutput,
   "AI-TASK-042": ExpertFileReadOutput,
   "AI-TASK-043": StatementSplitOutput,
+  "AI-TASK-046": ProposalLetterOutput,
 } as const;

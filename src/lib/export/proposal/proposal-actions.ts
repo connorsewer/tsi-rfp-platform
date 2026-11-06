@@ -9,6 +9,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { allowanceUsedUp } from "@/lib/ask/spend";
+import { letterDraftPlan, startLetterDraft } from "@/lib/draft/proposal-letter";
 import { startSummaryDraft, summaryDraftPlan } from "@/lib/draft/proposal-summary";
 import { ANSWER_SOURCES, FIELD_KEYS, SUMMARY_MAX_PAGES, proposalClosed, proposalOpen, proposalSettings, saveProposalSettings, saveSummaryChoice, summaryOf, summaryRead, type FieldKey, type ProposalSettings, type SavedChoices, type SummaryChoice } from "./build";
 import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templates";
@@ -24,7 +25,8 @@ import { COVERS, LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES } from "./templa
  * and their goal) go to the buyer with no source or check behind them, so only a person types them:
  * the page's button saves them as it always has, and anyone else is refused (`buttonOnly`). D-265:
  * Signet may draft the lead and summary from the bid's answers (`proposal_summary_redraft`), saved
- * as Signet's draft for a person to read, never as anyone's typing.
+ * as Signet's draft for a person to read, never as anyone's typing. D-414: the same for the letter's
+ * body (`proposal_letter_redraft`).
  */
 
 /** The proposal's own sentences: a person types them on the page. */
@@ -151,6 +153,16 @@ function redraftPreview(db: Db, i: { rfp_id: string }): ActionPreview | ActionRe
   };
 }
 
+function letterRedraftPreview(db: Db, i: { rfp_id: string }): ActionPreview | ActionRefusal {
+  const plan = letterDraftPlan(db, i.rfp_id);
+  if (plan.why) return refuse("invalid_input", plan.why);
+  return {
+    says: `Draft the proposal's letter from this RFP's ${plan.answers} answers, charged to you. It replaces Signet's draft`,
+    shows: { answers: plan.answers },
+    versions: { [`proposal-letter:${i.rfp_id}`]: digest(plan.answers, proposalSettings(db, i.rfp_id).settings.fields.letter_body) },
+  };
+}
+
 export const PROPOSAL_ACTIONS = {
   proposal_save_choices: defineAction({
     name: "proposal_save_choices",
@@ -190,6 +202,24 @@ export const PROPOSAL_ACTIONS = {
     run: async (i, { db, principal, gateway }): Promise<{ ok: boolean; message: string }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       return startSummaryDraft(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, actor_id: principal.actor_id });
+    },
+  }),
+
+  /** D-414. The letter's body, written again from the answers while it is still Signet's draft. */
+  proposal_letter_redraft: defineAction({
+    name: "proposal_letter_redraft",
+    title: "Redraft the letter",
+    describe: "Drafts the branded proposal's letter body from the RFP's answers in a background run charged to the person; a person reads it on Draft › Proposal.",
+    class: "show",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id.") }),
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}/drafting/proposal`],
+    preview: (i, { db }) => letterRedraftPreview(db, i),
+    run: async (i, { db, principal, gateway }): Promise<{ ok: boolean; message: string }> => {
+      if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
+      return startLetterDraft(db, await gatewayOf(gateway), { rfp_id: i.rfp_id, actor_id: principal.actor_id });
     },
   }),
 };

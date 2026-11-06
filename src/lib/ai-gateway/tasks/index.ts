@@ -23,6 +23,7 @@ import { requirementClassifierTask } from "./requirement-classifier";
 import { questionCheckerTask } from "./question-checker";
 import { pictureReaderTask } from "./picture-reader";
 import { proposalSummaryWriterTask } from "./proposal-summary-writer";
+import { proposalLetterWriterTask } from "./proposal-letter-writer";
 import { proposalAsksReaderTask } from "./proposal-asks-reader";
 import { expertFileReaderTask } from "./expert-file-reader";
 import { statementSplitterTask } from "./statement-splitter";
@@ -53,6 +54,7 @@ export {
   destinationReaderTask,
   draftingConsistencyEditorTask,
   proposalSummaryWriterTask,
+  proposalLetterWriterTask,
   proposalAsksReaderTask,
 };
 
@@ -105,4 +107,5 @@ export const TASKS = {
   "AI-TASK-041": proposalAsksReaderTask,
   "AI-TASK-042": expertFileReaderTask,
   "AI-TASK-043": statementSplitterTask,
+  "AI-TASK-046": proposalLetterWriterTask,
 } as const;

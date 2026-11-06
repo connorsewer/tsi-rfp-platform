@@ -200,6 +200,13 @@ export function summaryQuestion(db: Db, rfp_id: string): { requirement_id: strin
   return q ? { requirement_id: q.requirement_id, label: fix(q.source_label), page_limit: q.page_limit } : null;
 }
 
+/** D-414. The RFP's own cover letter question, when it asks for one: D-127 drafts that letter as its answer, so Signet does not write the proposal's letter too. */
+export function letterQuestion(db: Db, rfp_id: string): { requirement_id: string; label: string | null } | null {
+  const fix = labelFixer(db, rfp_id);
+  const q = inDocumentOrder(db, rfp_id).find((r) => r.kind === "question" && summaryKind(r) === "cover_letter");
+  return q ? { requirement_id: q.requirement_id, label: fix(q.source_label) } : null;
+}
+
 const NUMBER_WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
 const PAGES = /\b(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten)\b(?:\s*\(\d{1,2}\))?[\s-]*(?:single-sided\s+|typed\s+)?pages?\b/i;
 

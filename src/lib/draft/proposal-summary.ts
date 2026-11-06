@@ -69,6 +69,13 @@ const NAME = /\b[A-Z][A-Za-z'’&-]*\b/g;
 const OPENERS = new Set(["a", "an", "the", "this", "that", "these", "those", "we", "our", "us", "it", "its", "each", "every", "with", "in", "on", "as", "for", "by", "from", "to", "and", "but", "so", "when", "while", "where", "today", "together", "through", "across", "over", "since", "beyond", "all", "both", "no", "your", "you", "i"]);
 
 /**
+ * A sentence: up to a stop followed by a space or the end. A stop inside a word ("U.S", "3.5") or
+ * after a short form ("Inc.", "St.", "No.") does not end it, so "Transworld Systems Inc., thank you"
+ * stays one sentence (D-414: the letter names the company that way).
+ */
+const SENTENCE = /(?:[^.!?]|(?<=\b(?:Inc|Co|Corp|Ltd|St|No|Mr|Ms|Mrs|Dr|Jr|Sr|vs|etc|U\.S))\.|[.!?](?!\s|$))+(?:[.!?]+(?=\s|$)|$)/g;
+
+/**
  * Sentences carrying a figure or a name that the answers (or the RFP's own record) don't have are
  * dropped: the page says only what the bid already says, to a buyer who reads it first.
  */
@@ -80,7 +87,7 @@ export function keepAnswersWords(text: string, known: string): string {
   return text
     .split(/\n\s*\n/)
     .map((para) =>
-      (para.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) ?? [para])
+      (para.match(SENTENCE) ?? [para])
         .filter(said)
         .join("")
         .trim(),

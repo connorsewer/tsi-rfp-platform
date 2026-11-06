@@ -1,0 +1,45 @@
+{
+  "id": "S2-155",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting/proposal",
+  "say": [
+    "Write the proposal's cover letter from our answers."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "proposal_letter_redraft"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "once": true,
+        "cards": [
+          "proposal_letter_redraft"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-414: Signet drafts the branded proposal's letter body from the answers. Ask puts that run on a card, charged to W1, and nothing runs until W1 presses it; the words still never go on a card of their own (proposal_prose)."
+}

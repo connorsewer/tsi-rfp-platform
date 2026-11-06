@@ -268,7 +268,7 @@ function ChangeCard({
       },
     });
   // D-414: the letter typed outside its box replaces the whole body, so its press waits with Undo before anything is written.
-  const useAsLetter = () =>
+  const takeAsLetter = () =>
     hold({
       key: heldKey,
       message: "Used as the letter body",
@@ -350,7 +350,7 @@ function ChangeCard({
         <p className="flex min-h-8 items-center text-table text-muted-foreground">{row.outside ? "Using these words as the letter body. Undo keeps the letter as it was." : <>Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</>}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? useAsLetter() : act("accepted"))}>
+          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             {editing ? "Accept with my edits" : row.outside ? "Use as the letter body" : "Accept"}
           </Button>
