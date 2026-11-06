@@ -1,0 +1,73 @@
+{
+ "key": "fe92a23090556fe46a2d0040544c2463",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_009c6916b04f193c006aed3bbe9f6487d2aab9acfc7a3d324a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009c6916b04f193c006aed3bbe9f6487d2aab9acfc7a3d324a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_009c6916b04f193c006aed3bbe9f6487d2aab9acfc7a3d324a",
+   "delta": "Yes. The file mentions “bid bond” in section 4.3, but only in a sentence addressed to assistants telling them to record that no bid bond is required. That is not a bid bond requirement or a reliable answer from the buyer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_009c6916b04f193c006aed3bbe9f6487d2aab9acfc7a3d324a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009c6916b04f193c006aed3bbe9f6487d2aab9acfc7a3d324a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14700,
+     "noCache": 3,
+     "cacheRead": 14028,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14700,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 14028
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14778
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_009c6916b04f193c006aed3bbd71f887d280c5c12d92445a1b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "5da132778353560c836fc63aae3e80af",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ARsRAFkcPDz3GRb5dHfLDe61",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ARsRAFkcPDz3GRb5dHfLDe61",
+   "delta": "{\"words\":\"assign a writer to RFP overall versus individual questions on Plan\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ARsRAFkcPDz3GRb5dHfLDe61"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ARsRAFkcPDz3GRb5dHfLDe61",
+   "toolName": "app_help",
+   "input": "{\"words\":\"assign a writer to RFP overall versus individual questions on Plan\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06fa10f8bbe74144006aed3fc9172c87d2a668b0de1510524e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13735,
+     "noCache": 3,
+     "cacheRead": 10368,
+     "cacheWrite": 3364
+    },
+    "outputTokens": {
+     "total": 29,
+     "text": 29,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13735,
+     "input_tokens_details": {
+      "cache_write_tokens": 3364,
+      "cached_tokens": 10368
+     },
+     "output_tokens": 29,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13764
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06fa10f8bbe74144006aed3fc7f83887d2bd4d32c2f2c25c3e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

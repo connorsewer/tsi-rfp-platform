@@ -1,0 +1,73 @@
+{
+ "key": "891fe925357ad8939c5496a12652704a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b20bd07bd465216006aed3c2a7d8c87d2baff8d7ea98eb76d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b20bd07bd465216006aed3c2a7d8c87d2baff8d7ea98eb76d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b20bd07bd465216006aed3c2a7d8c87d2baff8d7ea98eb76d",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. [[⟨id:9⟩]]\n\nIt says to return Appendix A in its original format, sign Appendix B, and complete Appendix C. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b20bd07bd465216006aed3c2a7d8c87d2baff8d7ea98eb76d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b20bd07bd465216006aed3c2a7d8c87d2baff8d7ea98eb76d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14681,
+     "noCache": 3,
+     "cacheRead": 14016,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14681,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 14016
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14793
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b20bd07bd465216006aed3c29b68c87d28b86bfa7a8639cc3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

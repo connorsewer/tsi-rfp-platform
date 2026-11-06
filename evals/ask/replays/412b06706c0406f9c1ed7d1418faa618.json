@@ -1,0 +1,73 @@
+{
+ "key": "412b06706c0406f9c1ed7d1418faa618",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b3b7eed78c4cc43006aed404f881887d2a58239eedee305ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b3b7eed78c4cc43006aed404f881887d2a58239eedee305ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b3b7eed78c4cc43006aed404f881887d2a58239eedee305ef",
+   "delta": "Press the card to add “TSI tests the recovery plan every year” to Xena Patel’s recovery-plan question for her to check. It has not been added yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b3b7eed78c4cc43006aed404f881887d2a58239eedee305ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b3b7eed78c4cc43006aed404f881887d2a58239eedee305ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11168,
+     "noCache": 3,
+     "cacheRead": 10952,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11168,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 10952
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b3b7eed78c4cc43006aed404ee51087d28d09ec17b486a256",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

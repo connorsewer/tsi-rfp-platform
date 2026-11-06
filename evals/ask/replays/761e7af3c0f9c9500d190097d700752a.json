@@ -1,0 +1,79 @@
+{
+ "key": "761e7af3c0f9c9500d190097d700752a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d5c7378361c5f05006aed41e7f86087d2811da287b581630b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5c7378361c5f05006aed41e7f86087d2811da287b581630b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d5c7378361c5f05006aed41e7f86087d2811da287b581630b",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nUse the **Plan & assign** button below to go to that part of the page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d5c7378361c5f05006aed41e7f86087d2811da287b581630b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d5c7378361c5f05006aed41e7f86087d2811da287b581630b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10144,
+     "noCache": 3,
+     "cacheRead": 9856,
+     "cacheWrite": 285
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10144,
+     "input_tokens_details": {
+      "cache_write_tokens": 285,
+      "cached_tokens": 9856
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10222
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d5c7378361c5f05006aed41e6dad087d2a2a3bab7088d5610",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

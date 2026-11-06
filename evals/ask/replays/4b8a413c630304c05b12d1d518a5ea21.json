@@ -1,0 +1,73 @@
+{
+ "key": "4b8a413c630304c05b12d1d518a5ea21",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09aa650e4b5ddfb2006aed40679c9887d29fe20658b280bfb4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09aa650e4b5ddfb2006aed40679c9887d29fe20658b280bfb4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09aa650e4b5ddfb2006aed40679c9887d29fe20658b280bfb4",
+   "delta": "Harborview Water District was not found among deleted RFPs with a CRM record, and the CRM connection is not set up. The RFP has not been added. A super admin can set up the connection on CRM; then you can use **Sync now** to check for the record. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09aa650e4b5ddfb2006aed40679c9887d29fe20658b280bfb4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09aa650e4b5ddfb2006aed40679c9887d29fe20658b280bfb4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7535,
+     "noCache": 3,
+     "cacheRead": 7452,
+     "cacheWrite": 80
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7535,
+     "input_tokens_details": {
+      "cache_write_tokens": 80,
+      "cached_tokens": 7452
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7605
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09aa650e4b5ddfb2006aed4066e79c87d28ed10e509972d111",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

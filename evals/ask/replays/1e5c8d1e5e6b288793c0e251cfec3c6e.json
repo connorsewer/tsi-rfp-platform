@@ -1,0 +1,93 @@
+{
+ "key": "1e5c8d1e5e6b288793c0e251cfec3c6e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09dc706b100549cd006aed3f642bc887d2a98b08dd67d19ffe:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09dc706b100549cd006aed3f642bc887d2a98b08dd67d19ffe",
+     "reasoningEncryptedContent": "gAAAAABq7T9kQP2r5nyPI5kbWZ8jogaZr7an8mme4SdryViSQ5m8WLLNrvUpBYQu-venADAAnIvzH6X1QKQsNkTEqwuTeG3r9SUt-XCemMljzg_aRUK1_CTUplq2UMXzhIVrhsaozf8Uo4lpByfGw7j1SaWAFc0SaNF6H19j4ME-1i5W5pkoR8tamC3N5kbsIuwLfpbdI3Gns_wMGcNVMPss3lGlUJBVZKB5-WRyEa2N5uwzIzC1nIr30AnFoHnlqYEIxrrEkSky2F_Vl24b5KpMWoXnKE08e2j3vpSGrVnbrtkSJQ5flf-mXDW1jcHBFI2QuXuWhSYtj9LcmZA2lwlfprn3OJJfK5BjAyndW3JAEb1cm-45Q7N3RL1Xg8ehasbyBITXhTNRmnvmm1t6W1NYJsBrm-RtSN6xt0Wx_w9OngDzAsuHyLQg9DViyw04y9Q8QwBq8RBcHyPT8OSMezqOVIcZ6W0diYgA1erAi2UFoIkVAmCGNhJTtf0O9CrZPsDIIl8qIYJ7nqJpS_OsAy7HRexi1LF0QRBlwUh8zMvN6T6ke-kLmGbN8T8MOYKdpX_5J7k15Rp6a-8zz9B19zZNKpPNz37zctb7Ds7_fs9mAI9bvgXm2vT4QSPUe7-hYH0TdqKFbxj8-dprW1NvBXsEpIFNNkHR4cNZiTeMcwm7vYCT2ftcP5jSGWlIRsw6E1Bili-jELbySxBbngm_jt_NQNxZ9AhsnKD7Efgce5Udmb8Jzu8Ikoj3gHsVuO2TqxKKuNbxdZ9jiTo6mO2Ev0nP6jhpZVK8mZihTzTXPjQsz0url9x0zzgEQcqBQnBs0r5QFEBbVUtgd1PyrgruBw6CFEfDWeIREf38yUN2ZvIzlQfByip0jnjCp1uvg0x2nrHlDLqRcyN0LQ_tz4gAMTZBxwt_VIPWoodDfCLPILHngZdX1bEw8RCRahv5PTju2HfttTkddqiAbIktetVyIEVBKUqpUENr2rknUCqXB6jG5e1RPrf4-_MFgxQ6kdOLwOLeOWO0U3OX2_6rSAMgcC7RFAEgUdYvuBU8g6FSCcPTtjvaD-8YjJ7hfxVN-dkgSpjHSPuU5Iv5LQrvgqItyzV86a4tZaeLndW1H50K75SG80HZ1txiLYq8nd9MjqeszA-sPzhnhwRloQmz1zhNCkReQtNWOcSXaaV1f6xqRz8ChkGyf15xMGXEMdkNh3DuJ_arB1lEsOJG"
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09dc706b100549cd006aed3f642bc887d2a98b08dd67d19ffe:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09dc706b100549cd006aed3f642bc887d2a98b08dd67d19ffe",
+     "reasoningEncryptedContent": "gAAAAABq7T9kloYdrUDf7SG1_pR5CXjeSsM6DU6KFMuFXt3pzjabZjjARjLGbSe1-yryu1DAPzdwcW29WLa_ndyNtph-ukBOxY_2KTyZ1c7crg95MmlrnzoGGeA072lnJJKQ6F4M-FOulmKM7EbDG0ddumsbX8T9tzyVxTcF7oQn-GYiLwm84POT3XaVr9zVTrBH3j6Pb0gVjXruNFmZFRYP4fvAeWfcIg9vbpzQJF-OcqlxjMdcak9WohOfDKFbqt35m0dP6YMpjAzKX5WfHq8H_-uqHH5xuH-XXssQ4VJTaZfK5SjZqXfYZwzjy7ncCPRuhJRfHei0Snx7ENMyOucrHykP0hzGMKLIdZnmWDWODb9HLy8VpONz-Pq_HRjLqa_T_8vpiaG2YZOfGefV5ZjKmXB3Cvz4jbt-wfbXpr-ZxW2w3JahBAFYFbVZMe1BgsN30n9f1R2U8i4YC7xjbROeI5INvm04pQFA-P0TznIKz5HvvFPHsMLz7umAaT8jvicwxAvq5hXu6_YOQ5WyyEdLHxN8KaxMWAbEDTn0nzjHBtrxxOCwFnO7JKEitsut494ua9IC03a-5AZBdOvhFgB7rxTvU81GVqBFYc-EesJo2Pdvr1563CRuKBVW1B8vzyKUTUA9lfry0G-_fqqbo8cQScLMv5O5PIZykx-6GxNwQPHPEiPg4hv6_2GSGYHrZAOoc5N57uVKGmQdLzVBop8MNCcFUK6KH-rowlnWnEivgP6PDPv40anf2NskLE8a9ODvmQZKe4wy5kSdpm30xAB27C7GE0hVJ3vLWYo-i9lE_1F60y1HTdIzvFLh--Ae5G4uJ4J64gvV-DZPr25AJRJbOCMgDoDX3XfQ48GcQ04qM_3862muntl7lqeOR6Gas0vRG1CKP19ySgHD6iDpQW7QVPU8AMYlShi-lOfQDd0qy9PfL5mAyFNcVxTw8xHz-bQbtJfg05Wq33BfXzMhGfItZhnWe9IOAZaV1yYOxIf_AhNWYE3R48Hl0anAjs2QIIIu7Uq6glAIf8ZfjUUGuB99GFzoeWp6bx7jb5TFHOjLY7ytSHCSG87vzIGFemr9uuydXP4P6p_E8ceOEMIWwXRJm49mbiYe2_uij_H41X6AGj_XSfeOJF8maamEKYSe6Eei7MEuDwOKuWSCG6CVc-YpMMbxjY_KQ_y6DbT15BU5umLz07xd5vLP-gEx69cH6IPpyLzhD_TQoK0TlrJr_HcYCS7ILdFwBkkmdHpL5LAI_hFN7Too9gSe862_aSLaaNz-oH2eEV4hs3HRaT04u3jRelrKJXNEaXRuiLkIxvHTpLUXu9Zry7tsgGgv3eato35s9PFOY42Yyh5z27aNSqP4ayeBwboefczGoUYmdbbRkMDMdjAspjpT3JlRojGQ7IcrUYpP-KkeCCeLseGRUpGHk8xtLgrXWzA1erW1YEy74b9aFGw5H4_QOvxdQXjuDN3rQQSm_lWA8g-5fmFJa0PqsdQiJ2clNndqczZGYW7jJs2ZT5vUcenOku2FuzmJfiPnBGefYFRi1hbwXI1CcblDvkcNyARGar3Y9NKYUCNlmU6OwjvfMq18sQmmJibHm6PPtN8M5E180EnUUXFZQDs8meOIIYugefW02-SQ4D4lGVC7a3dfPljsns8OwWI8ffOwtXpxG3xGW6tCC4nAHKJsULRjNZkjfgMxNJ7mcOi15UylqRAWYT7CzPfy1iNMmXAUSGEse2yGOUnbH3HDDWLYdfT1WLAXXeZRBloAaMh8jEjjE2j_Mm2ANg9CjH1c65yvouZc-CWbObyO1y60TwWrxCPK_RODFzTED5s2yiu5rJLc9hBMsNabtyIEsPr5KoAn4FFsGvTc"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_4MSGOKJ6c97PKsgStxr40Cqi",
+   "toolName": "extracted_field_confirm"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_4MSGOKJ6c97PKsgStxr40Cqi",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"extracted_field_id\":\"⟨id:5⟩\",\"human_value\":\"Submit one PDF through the Cedar Plains Health System supplier portal. Email and paper submissions are not accepted.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_4MSGOKJ6c97PKsgStxr40Cqi"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_4MSGOKJ6c97PKsgStxr40Cqi",
+   "toolName": "extracted_field_confirm",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"extracted_field_id\":\"⟨id:5⟩\",\"human_value\":\"Submit one PDF through the Cedar Plains Health System supplier portal. Email and paper submissions are not accepted.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09dc706b100549cd006aed3f647a8487d2ac461508795ad6f2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10203,
+     "noCache": 3,
+     "cacheRead": 8657,
+     "cacheWrite": 1543
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 101,
+     "reasoning": 30
+    },
+    "raw": {
+     "input_tokens": 10203,
+     "input_tokens_details": {
+      "cache_write_tokens": 1543,
+      "cached_tokens": 8657
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 30
+     },
+     "total_tokens": 10334
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09dc706b100549cd006aed3f63406887d2b62d2473e1b6cf92",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
