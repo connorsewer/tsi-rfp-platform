@@ -51,9 +51,21 @@ describe("D-429 order fix", () => {
       [0, "2", "Two."],
       [1, "3", "Three."],
     ]);
-    applyOrderFix(db, planOrderFix(db), SCRIPT);
+    const plan = planOrderFix(db);
+    applyOrderFix(db, plan, SCRIPT);
     expect(order(db, rfp_id)).toEqual(["1", "2", "3"]);
     expect(unique(db, rfp_id)).toBe(true);
+  });
+
+  it("counts a row with no number that shares a place today (\"#1a\") as renamed", () => {
+    const { db } = setup("Shared names", "drafting", [
+      [0, null, "First, no number."],
+      [0, null, "Second, no number."],
+      [1, "Q1", "One."],
+    ]);
+    const [p] = planOrderFix(db).rfps;
+    expect(p.renamed.length).toBeGreaterThan(0);
+    expect(p.renamed.every(([was, now]) => was !== now)).toBe(true);
   });
 
   it("puts the numbers back with --undo, only for rows nobody renumbered since", () => {
@@ -123,21 +135,21 @@ describe("D-429 order fix", () => {
     const connor = lines.slice(0, op).join("\n");
     expect(connor).toBe(
       [
-        "- Corvallis Collections: 3 rows move. Before: Q1, Q10, a row with no number, Q2. After: Q1, Q2, Q10, a row with no number. The Word response order changes: yes. The list after part 2 changes: yes. Today: a row with no number, Q1, Q2, Q10. After part 2: Q1, Q2, Q10, a row with no number. 1 row with no number gets a new name, for example #3 becomes #6. Writers are working on this RFP now.",
+        "- Corvallis Collections: The Word response order changes: yes. 3 rows move. Before: Q1, Q10, a row with no number, Q2. After: Q1, Q2, Q10, a row with no number. The list changes once it reads the saved order: yes. Today: a row with no number, Q1, Q2, Q10. Then: Q1, Q2, Q10, a row with no number. 1 row with no number gets a new name, for example #3 becomes #6. Writers are working on this RFP now.",
         "",
         "Left alone:",
         "- Oakland CC: a person moved rows here, so the list will show the order that person set.",
         "",
         "For Nikki:",
-        "Nikki, Signet will put the rows of Corvallis Collections in the order the Requirements list shows, so a row you split or added no longer jumps to another place. The Word response order for Corvallis Collections changes. Nothing you typed changes. If anything looks wrong, tell Connor and we put it back.",
+        "Nikki, Signet will put the rows of Corvallis Collections in the order the Requirements list shows, so the Requirements list, Draft and the Word response read rows in one order. The Word response order for Corvallis Collections changes. A row with no number gets a new name, for example #3 becomes #6. Nothing you typed changes. If anything looks wrong, tell Connor and we put it back.",
         "",
       ].join("\n"),
     );
     // No ids, commands or code words before the operator part.
     expect(connor).not.toContain(rfp_id);
-    expect(connor).not.toMatch(/--|ordinal/);
+    expect(connor).not.toMatch(/--|ordinal|part 2/);
     // "#N" shows only where a renamed row is named.
-    expect(connor.replace("#3 becomes #6", "")).not.toMatch(/#\d/);
+    expect(connor.replaceAll("#3 becomes #6", "")).not.toMatch(/#\d/);
     expect(lines.slice(op).join("\n")).toContain(`--undo ${rfp_id}`);
   });
 });

@@ -22,12 +22,12 @@ const LEFT_ALONE: Record<Exclude<SkipReason, "headings" | "practice">, string> =
   "a person split, joined or added rows here": "a person split, joined or added rows here, so it keeps the order it has.",
 };
 
-/** Whether the Requirements list reads differently once part 2 makes it read the stored order, with one example. */
+/** When the Requirements list reads differently once part 2 makes it read the stored order: that, with one example. Nothing when it does not. */
 function listLine(p: Parameters<typeof example>[0], changes: boolean): string {
-  if (!changes) return "The list after part 2 changes: no.";
+  if (!changes) return "";
   const ex = example(p, "listAfterPart2");
   const show = (s: string) => s.split(", ").map(said).join(", ");
-  return `The list after part 2 changes: yes. Today: ${ex ? show(ex.before) : ""}. After part 2: ${ex ? show(ex.after) : ""}.`;
+  return `The list changes once it reads the saved order: yes.${ex ? ` Today: ${show(ex.before)}. Then: ${show(ex.after)}.` : ""}`;
 }
 
 /**
@@ -43,9 +43,9 @@ export function orderFixReport(plan: OrderFixPlan): string[] {
     const show = (s: string) => s.split(", ").map(said).join(", ");
     out.push(
       [
-        `- ${p.rfp_name}: ${count(p.moved, "row moves", "rows move")}.`,
+        `- ${p.rfp_name}: The Word response order changes: ${c.word ? "yes" : "no"}.`,
+        `${count(p.moved, "row moves", "rows move")}.`,
         ex ? `Before: ${show(ex.before)}. After: ${show(ex.after)}.` : "",
-        `The Word response order changes: ${c.word ? "yes" : "no"}.`,
         c.contract ? "The contract exceptions table changes: yes." : "",
         listLine(p, c.listAfterPart2),
         p.renamed.length ? `${count(p.renamed.length, "row with no number gets", "rows with no number get")} a new name, for example ${p.renamed[0][0]} becomes ${p.renamed[0][1]}.` : "",
@@ -64,12 +64,14 @@ export function orderFixReport(plan: OrderFixPlan): string[] {
   }
   if (plan.rfps.length) {
     const word = plan.rfps.filter((p) => changedOutputs(p).word).map((p) => p.rfp_name);
+    const renamed = plan.rfps.find((p) => p.renamed.length)?.renamed[0];
     out.push(
       "",
       "For Nikki:",
       [
-        `Nikki, Signet will put the rows of ${names(plan.rfps.map((p) => p.rfp_name))} in the order the Requirements list shows, so a row you split or added no longer jumps to another place.`,
+        `Nikki, Signet will put the rows of ${names(plan.rfps.map((p) => p.rfp_name))} in the order the Requirements list shows, so the Requirements list, Draft and the Word response read rows in one order.`,
         word.length ? `The Word response order for ${names(word)} changes.` : "",
+        renamed ? `A row with no number gets a new name, for example ${renamed[0]} becomes ${renamed[1]}.` : "",
         "Nothing you typed changes. If anything looks wrong, tell Connor and we put it back.",
       ]
         .filter(Boolean)
@@ -81,6 +83,7 @@ export function orderFixReport(plan: OrderFixPlan): string[] {
     OPERATOR,
     `- "Writers are working on this RFP now." matches names with: ${IN_USE.map((r) => r.source).join(", ")}.`,
     "- An RFP is skipped for a move, split, join or added row even when that act was undone later.",
+    '- "The list changes once it reads the saved order" means after D-429 part 2, when the list stops sorting by label.',
     "- Working out the new order takes a short write lock per RFP; nothing is kept.",
   );
   for (const s of plan.skipped.filter((x) => x.reason === "in review")) out.push(`- To include ${s.rfp_name} on Connor's yes: --apply --include ${s.rfp_id}`);
