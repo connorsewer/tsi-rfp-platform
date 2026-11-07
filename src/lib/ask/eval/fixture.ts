@@ -783,6 +783,27 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   if (!plantedReq43) throw new Error("Ask fixture: maple-ridge-118 has no requirement 4.3");
   // A form for key personnel's resumes, and the library's current resume for two people who could go on it.
   db.insert(S.required_artifacts).values({ required_artifact_id: fixedId("form:PLANTED:resumes"), rfp_id: PLANTED, name: "Resumes of key personnel", kind: "form", timing: "with_bid" }).run();
+  // D-401: W1 asked X to sign the Form of Proposal; X answered and sent the signed form back on the link. Signet
+  // kept the file and never read it, and the form is not provided yet, so "Use this copy" (use_expert_copy) can put it in the bid.
+  const signedQuestion = fixedId("sme:PLANTED:appendix-b");
+  db.insert(S.sme_questions)
+    .values({
+      sme_question_id: signedQuestion, rfp_id: PLANTED, requirement_id: fixedId("req:PLANTED:6-appendix-b"), domain: "contracts", sme_person_id: personIds.X,
+      subject: "Maple Ridge: sign the Form of Proposal", body: "Maple Ridge asks for a signed Form of Proposal (Appendix B). Can you sign it and send it back?",
+      status: "answered", answer_text: "Signed. The form is attached.", answered_at: at(-3), due_at: at(24), created_at: at(-20),
+    })
+    .run();
+  const signedPath = `data/uploads/${PLANTED}/expert-files/ask-fixture-form-of-proposal-signed.pdf`;
+  const signedText = "%PDF-1.4\n% Ask fixture: Appendix B, signed\n%%EOF\n";
+  fs.mkdirSync(path.dirname(path.join(process.cwd(), signedPath)), { recursive: true });
+  fs.writeFileSync(path.join(process.cwd(), signedPath), signedText);
+  db.insert(S.expert_file_reads)
+    .values({
+      expert_file_read_id: fixedId("expert-file:PLANTED:appendix-b"), rfp_id: PLANTED, sme_person_id: personIds.X, file_name: "Appendix B Form of Proposal signed.pdf", file_path: signedPath, checksum: sha256Hex(signedText), mime_type: "application/pdf",
+      uploaded_via: "expert_link", uploaded_by: personIds.X, uploaded_at: at(-3.1), status: "kept", sent_at: at(-3),
+      results: [{ sme_question_id: signedQuestion, answered: false, answer: null, quotes: [], typed: "Signed. The form is attached." }],
+    })
+    .run();
   for (const k of ["X", "W2"] as const) {
     const title = `${PEOPLE[k].name} - Resume - TSI - 2026`;
     db.insert(S.content_items)
@@ -871,6 +892,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   // recordAnswer stamps answered_at from the wall clock even when recordExpertAnswer is handed one, and #48's page
   // shows it: it goes back on the fixture's clock, with the link's own completed_at.
   db.update(S.sme_questions).set({ answered_at: at(-0.5) }).where(eq(S.sme_questions.sme_question_id, expertQuestion)).run();
+
 
   // D-337b2: W1 asked X about #47 by email, with no link; X has not answered in Signet yet.
   const recoveryQuestion = fixedId("sme:DRAFT:47");

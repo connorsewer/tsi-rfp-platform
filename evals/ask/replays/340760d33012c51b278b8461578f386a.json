@@ -1,0 +1,73 @@
+{
+ "key": "340760d33012c51b278b8461578f386a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05459039513cbf88006aee96dda8e887d18d069d6011624913",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05459039513cbf88006aee96dda8e887d18d069d6011624913",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05459039513cbf88006aee96dda8e887d18d069d6011624913",
+   "delta": "The card will record Dani’s emailed reply to the MFA question when you check it and press it. It has **not been recorded yet**, so I cannot confirm completion. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05459039513cbf88006aee96dda8e887d18d069d6011624913",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05459039513cbf88006aee96dda8e887d18d069d6011624913",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11403,
+     "noCache": 3,
+     "cacheRead": 11111,
+     "cacheWrite": 289
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11403,
+     "input_tokens_details": {
+      "cache_write_tokens": 289,
+      "cached_tokens": 11111
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11466
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05459039513cbf88006aee96dcc9fc87d1a5328056e11b5c61",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

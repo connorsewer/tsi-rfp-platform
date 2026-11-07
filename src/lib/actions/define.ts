@@ -181,6 +181,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   readonly lasting?: string;
   /**
+   * D-398: a press that records nothing itself for this input (the file it hands over records when it downloads), so the
+   * decided card's line names no one as having recorded it.
+   */
+  readonly pressRecordsNothing?: (input: Record<string, unknown>) => boolean;
+  /**
    * Input only a person at the act's own button sends: a check on the parsed input that
    * refuses every other caller, Ask, an outside agent and a background run alike. It runs in
    * `checkAction`, so a card is never made for that input and no press or run gets past it.

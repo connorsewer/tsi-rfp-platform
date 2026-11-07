@@ -135,7 +135,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
 }
 
 /** One event per export: who, what and when. The words name the group and format, so Activity reads it plainly. */
-export function recordGatesExport(db: Db, rfp_id: string, actor_id: string, choice: ExportChoice, format: ExportFormat, ids: string[]) {
+export function recordGatesExport(db: Db, rfp_id: string, actor_id: string, choice: ExportChoice, format: ExportFormat, ids: string[], via: "page" | "ask" = "page") {
   const count = ids.length;
   // The same file again within a minute (a second click, a refresh) records once.
   const key = exportKey([format, choice.group ?? "all", choice.open ? "open" : "every", choice.file ?? "", actor_id, ...ids]);
@@ -147,7 +147,8 @@ export function recordGatesExport(db: Db, rfp_id: string, actor_id: string, choi
     actor_id,
     actor_type: "user",
     correlation_id: `gates-export-${rfp_id}`,
-    reason: format === "text" ? `Copied ${what(choice, count)} as text` : `Downloaded ${what(choice, count)} as ${FORMAT_WORDS[format]}`,
+    // Ask hands the words over for the person to copy; only the page's own press copies them (D-398).
+    reason: format === "text" ? (via === "ask" ? `Made ${what(choice, count)} as text to copy` : `Copied ${what(choice, count)} as text`) : `Downloaded ${what(choice, count)} as ${FORMAT_WORDS[format]}`,
     related_object_type: "rfp",
     related_object_id: rfp_id,
     metadata: { group: choice.group, open_only: choice.open, file: choice.file, format, gates: count, gate_ids: ids, key },

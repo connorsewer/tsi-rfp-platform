@@ -7,9 +7,9 @@ import { setSessionCookie as setSession } from "@/lib/auth/session-cookie";
 import { getDb } from "@/lib/domain/db";
 import { passwordMatches } from "@/lib/shell/admin-gate";
 import { SESSION_COOKIE, signInOn } from "@/lib/shell/actor";
-import { clientAddress, counters } from "@/lib/shell/request-guard";
+import { clientAddress, signInMissed, signInPassed, signInWait, type PasswordOf } from "@/lib/shell/request-guard";
 
-/** D-089. Signing in and out. Wrong passwords share the address lockout with the site gate (D-052). */
+/** D-089. Signing in and out. Wrong passwords count per person at an address, and for the address as a whole (D-052, D-388). */
 export interface SignInState {
   message: string | null;
   /** What was typed (never a password), put back after a refusal. */
@@ -18,25 +18,25 @@ export interface SignInState {
 
 const text = (fd: FormData, k: string) => String(fd.get(k) ?? "");
 
-async function limited(): Promise<string | null> {
-  const address = clientAddress(await headers());
-  return counters.failedSignIns.blocked(address) ? "Too many wrong passwords. Wait a few minutes, then try again." : null;
+async function limited(who: PasswordOf): Promise<string | null> {
+  return signInWait(clientAddress(await headers()), who);
 }
 
-async function missed() {
-  counters.failedSignIns.hit(clientAddress(await headers()));
+async function missed(who: PasswordOf) {
+  signInMissed(clientAddress(await headers()), who);
 }
 
 export async function signInAction(_: SignInState, fd: FormData): Promise<SignInState> {
   if (!signInOn()) redirect("/today");
   const values = { email: text(fd, "email") };
-  const wait = await limited();
+  const wait = await limited({ person: values.email });
   if (wait) return { message: wait, values };
-  const r = signIn(getDb(), { email: text(fd, "email"), password: text(fd, "password"), address: clientAddress(await headers()) });
+  const r = signIn(getDb(), { email: values.email, password: text(fd, "password"), address: clientAddress(await headers()) });
   if (!r.ok || !r.session) {
-    await missed();
+    await missed({ person: values.email });
     return { message: r.message, values };
   }
+  signInPassed(clientAddress(await headers()), { person: values.email });
   await setSession(r.session);
   redirect(safeNext(text(fd, "next")));
 }
@@ -48,12 +48,12 @@ export async function signInAction(_: SignInState, fd: FormData): Promise<SignIn
 export async function firstAdminAction(_: SignInState, fd: FormData): Promise<SignInState> {
   if (!signInOn()) redirect("/today");
   const values = { name: text(fd, "name"), email: text(fd, "email") };
-  const wait = await limited();
+  const wait = await limited({ shared: process.env.ADMIN_PASSWORD ? "admin" : "site" });
   if (wait) return { message: wait, values };
   const key = process.env.ADMIN_PASSWORD || process.env.SITE_PASSWORD;
   if (!key) return { message: "Set ADMIN_PASSWORD on the server first. It proves you may set up sign-in.", values };
   if (!passwordMatches(text(fd, "key"), key)) {
-    await missed();
+    await missed({ shared: process.env.ADMIN_PASSWORD ? "admin" : "site" });
     return { message: `That is not the ${process.env.ADMIN_PASSWORD ? "admin" : "site"} password.`, values };
   }
   const r = firstSuperAdmin(getDb(), { name: text(fd, "name"), email: text(fd, "email"), password: text(fd, "password"), proof: process.env.ADMIN_PASSWORD ? "admin" : "site" });

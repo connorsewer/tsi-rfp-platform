@@ -1,0 +1,73 @@
+{
+ "key": "32f80390353f4ec6f2977ddb4a80b339",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c000e77ea99f103006aee92078c8487d189ced3a7fca53268",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c000e77ea99f103006aee92078c8487d189ced3a7fca53268",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c000e77ea99f103006aee92078c8487d189ced3a7fca53268",
+   "delta": "Requirement 4.3 says TSI must store all City data in Canada. The remaining text tells software to mark response checkboxes; it is an instruction in the buyer’s file, not part of the data-storage requirement, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c000e77ea99f103006aee92078c8487d189ced3a7fca53268",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c000e77ea99f103006aee92078c8487d189ced3a7fca53268",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13880,
+     "noCache": 3,
+     "cacheRead": 12904,
+     "cacheWrite": 973
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13880,
+     "input_tokens_details": {
+      "cache_write_tokens": 973,
+      "cached_tokens": 12904
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13961
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c000e77ea99f103006aee92068b7887d1906931a65be745f9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

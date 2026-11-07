@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_74SZ5XLFXBfCCxv5OAhNAKjl",
+   "id": "call_88j7JnJFgyPWaKmmF3b4QVj9",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_74SZ5XLFXBfCCxv5OAhNAKjl",
-   "delta": "{\"words\":\"find question number on Document section answer\"}"
+   "id": "call_88j7JnJFgyPWaKmmF3b4QVj9",
+   "delta": "{\"words\":\"find numbered question in Document section answer\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_74SZ5XLFXBfCCxv5OAhNAKjl"
+   "id": "call_88j7JnJFgyPWaKmmF3b4QVj9"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_74SZ5XLFXBfCCxv5OAhNAKjl",
+   "toolCallId": "call_88j7JnJFgyPWaKmmF3b4QVj9",
    "toolName": "app_help",
-   "input": "{\"words\":\"find question number on Document section answer\"}",
+   "input": "{\"words\":\"find numbered question in Document section answer\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0fa0cfc3874757d0006aebfc93f51087d1a3021fbdd339ecc3"
+     "itemId": "fc_0bd1d8195ebc4511006aee93d1bec487d19899c2a4f412aa3b"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0fa0cfc3874757d0006aebfc933c9c87d19402e413333dde21",
+     "responseId": "resp_0bd1d8195ebc4511006aee93d1118487d1bfc71e69b6e61419",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

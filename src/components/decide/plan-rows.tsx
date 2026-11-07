@@ -159,7 +159,7 @@ export function TaskRow({
         </TableCell>
       ) : (
         <TableCell className="font-medium">
-          <div className="break-words @max-xl:line-clamp-2 @xl:truncate" title={task.title}>
+          <div className="break-words @xl:truncate" title={task.title}>
             {task.title}
           </div>
           {/* Below 36rem the Due column drops; its date and overdue word come under the name, so a phone still says when. */}
