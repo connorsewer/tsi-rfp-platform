@@ -1,0 +1,245 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { Fragment, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Textarea } from "@/components/ui/textarea";
+import { MoreMenu } from "@/components/tsi/more-menu";
+import { LINK_ALONE } from "@/components/tsi/text-link";
+import { useActs } from "@/components/write/answer-acts";
+import type { GuessView } from "@/lib/write/best-guess-view";
+import { cn } from "@/lib/utils";
+
+type Said = { ok: boolean; message?: string; error?: string };
+type Proposed = { proposed: { change_id: string; label: string } } | { left: { label: string; why: string } } | { ok: false; message?: string; error?: string };
+type Decide = (rfp_id: string, sent: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Said>;
+type Write = (rfp_id: string, requirement_id: string) => Promise<Proposed>;
+
+const BLANK = /(\[To confirm:[^\]\n]*\])/i;
+const isBlank = (s: string) => /^\[To confirm:/i.test(s);
+const questionOf = (s: string) => s.replace(/^\[To confirm:\s*/i, "").replace(/\]$/, "").trim();
+const count = (n: number) => (n === 1 ? "1 blank" : `${n} blanks`);
+
+function said(r: Proposed): { ok: boolean; message: string } {
+  if ("proposed" in r) return { ok: true, message: "The best guess is ready. Read it below and keep it, or remove it." };
+  if ("left" in r) return { ok: false, message: r.left.why };
+  return { ok: false, message: r.message ?? r.error ?? "Nothing was written." };
+}
+
+/**
+ * D-423. "Write a best guess": one press, its cost beside it. The guess comes back as a proposed
+ * change below the answer; nothing reaches the answer until a person keeps it.
+ */
+export function WriteBestGuess({ rfpId, requirementId, cost, write, label = "Write a best guess" }: { rfpId: string; requirementId: string; cost: string | null; write: Write; label?: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+      <Button
+        size="sm"
+        variant="secondary"
+        pending={pending}
+        onClick={() =>
+          start(async () => {
+            const r = said(await write(rfpId, requirementId));
+            if (r.ok) {
+              toast(r.message);
+              router.refresh();
+            } else toast.error(r.message);
+          })
+        }
+      >
+        {label}
+      </Button>
+      {cost && <span className="text-meta text-muted-foreground">{cost}</span>}
+    </span>
+  );
+}
+
+/** What the library does not cover, said on every draft (free), with the act that fills it. */
+export function LibraryGap({ parts, children }: { parts: string[]; children?: React.ReactNode }) {
+  if (!parts.length) return null;
+  return (
+    <section aria-label="What the library does not cover" className="flex flex-col gap-2 rounded-sm bg-surface-subtle px-4 py-3 text-table text-pretty">
+      <p className="text-muted-foreground">The library does not cover {parts.length === 1 ? "this part" : "these parts"}:</p>
+      <ul className="flex list-disc flex-col gap-1 pl-5">
+        {parts.map((p, i) => (
+          <li key={i}>{p}</li>
+        ))}
+      </ul>
+      {children && <div className="flex flex-wrap items-center gap-x-3 gap-y-1">{children}</div>}
+    </section>
+  );
+}
+
+/** One blank, as a chip: its question, and a likely value only where an approved TSI-wide entry states one. */
+function Blank({ text, likely, use }: { text: string; likely: GuessView["blanks"][number]["likely"]; use: ((value: string) => void) | null }) {
+  const [open, setOpen] = useState(false);
+  const q = questionOf(text);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={
+          <button
+            type="button"
+            className="rounded-[2px] bg-gov-unverified-bg px-1 text-foreground shadow-[inset_0_-1.5px_0_var(--gov-unverified)] focus-visible:focus-ring pointer-coarse:min-h-11"
+            onClick={(e) => e.stopPropagation()}
+          />
+        }
+      >
+        {q}
+      </PopoverTrigger>
+      <PopoverContent align="start" className="flex w-80 flex-col gap-2 text-table text-pretty">
+        <p>{q}</p>
+        {likely ? (
+          <>
+            <p>
+              <span className="text-muted-foreground">Likely: </span>
+              {likely.value}
+            </p>
+            <p className="text-meta text-muted-foreground">
+              From the library entry &ldquo;{likely.from}&rdquo;{likely.dated ? `, last reviewed ${likely.dated}` : ""}. Check it holds for this answer.
+            </p>
+            {use && (
+              <div className="flex justify-end">
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    use(likely.value);
+                    setOpen(false);
+                  }}
+                >
+                  Use this
+                </Button>
+              </div>
+            )}
+          </>
+        ) : (
+          <p className="text-meta text-muted-foreground">No library entry states this. An expert fills it.</p>
+        )}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** The guess's words: a "# " line is a part's heading (D-424), blanks are chips. */
+function GuessWords({ words, blanks, use }: { words: string; blanks: GuessView["blanks"]; use: ((blank: string, value: string) => void) | null }) {
+  const likely = new Map(blanks.map((b) => [b.question, b.likely] as const));
+  return (
+    <div className="flex flex-col gap-2 text-body text-pretty">
+      {words.split(/\n{2,}/).map((para, i) =>
+        para.startsWith("# ") ? (
+          <p key={i} className="font-semibold">
+            {para.slice(2).trim()}
+          </p>
+        ) : (
+          <p key={i}>
+            {para.split(BLANK).map((piece, k) =>
+              isBlank(piece) ? <Blank key={k} text={piece} likely={likely.get(questionOf(piece)) ?? null} use={use ? (v) => use(piece, v) : null} /> : <Fragment key={k}>{piece}</Fragment>,
+            )}
+          </p>
+        ),
+      )}
+    </div>
+  );
+}
+
+/**
+ * D-423. A best guess waiting for a person, below the answer. One primary act, Keep, records the
+ * words as this person's edit; Ask an expert sends every blank as one question; Remove is in More.
+ * A click on the words edits them before keeping. Keep, Use this and Remove are a person's acts,
+ * never Ask's (D-269).
+ */
+export function BestGuessBlock({
+  rfpId,
+  requirementId,
+  guess,
+  me,
+  cost,
+  canWrite,
+  decide,
+  write,
+}: {
+  rfpId: string;
+  requirementId: string;
+  guess: GuessView;
+  me: string;
+  cost: string | null;
+  canWrite: boolean;
+  decide: Decide;
+  write: Write;
+}) {
+  const router = useRouter();
+  const { ask } = useActs();
+  const [words, setWords] = useState(guess.words);
+  const [editing, setEditing] = useState(false);
+  const [pending, start] = useTransition();
+  const left = words.match(new RegExp(BLANK.source, "gi")) ?? [];
+
+  if (guess.stale) {
+    return (
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-table text-muted-foreground">
+        The answer changed since the best guess was written, so it was set aside.
+        {canWrite && <WriteBestGuess rfpId={rfpId} requirementId={requirementId} cost={cost} write={write} label="Write it again" />}
+      </p>
+    );
+  }
+
+  const run = (decision: "accepted" | "rejected") =>
+    start(async () => {
+      const base = guess.base_text;
+      const edited = words.trim() !== guess.words.trim() ? (base.trim() ? `${base.trimEnd()}\n\n${words.trim()}` : words.trim()) : undefined;
+      const r = await decide(rfpId, { change_id: guess.change_id, decision, edited_text: decision === "accepted" && edited ? edited : undefined, seen_version: guess.base_version || undefined });
+      const message = r.message ?? r.error ?? "";
+      if (r.ok) {
+        toast(decision === "accepted" ? `Kept as your edit. ${left.length ? `Fill ${left.length === 1 ? "its blank" : `its ${left.length} blanks`} before the bid goes out.` : ""}`.trim() : "The best guess was removed.");
+        router.refresh();
+      } else toast.error(message || "Nothing changed.");
+    });
+
+  return (
+    <section aria-label="Best guess" className="flex flex-col gap-3 rounded-sm border border-dashed border-gov-unverified px-5 py-4">
+      <p className="text-meta text-muted-foreground">Best guess · not from the library · {count(left.length)}</p>
+      {editing ? (
+        <Textarea aria-label="The best guess's words" value={words} onChange={(e) => setWords(e.target.value)} autoFocus className="min-h-40" />
+      ) : (
+        <div
+          role={canWrite ? "button" : undefined}
+          tabIndex={canWrite ? 0 : undefined}
+          aria-label={canWrite ? "Edit the best guess" : undefined}
+          className={cn(canWrite && "cursor-text rounded-xs focus-visible:focus-ring")}
+          onClick={() => canWrite && setEditing(true)}
+          onKeyDown={(e) => canWrite && e.key === "Enter" && e.target === e.currentTarget && setEditing(true)}
+        >
+          <GuessWords words={words} blanks={guess.blanks} use={canWrite ? (blank, value) => setWords((w) => w.replace(blank, value)) : null} />
+        </div>
+      )}
+      {canWrite && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <Button size="sm" pending={pending} onClick={() => run("accepted")}>
+            Keep
+          </Button>
+          <span className="text-meta text-muted-foreground">Records as {me}</span>
+          <span className="flex-1" />
+          {left.length > 0 && (
+            <button type="button" className={LINK_ALONE} onClick={() => ask({ question: left.map(questionOf).join(" ") })}>
+              Ask an expert
+            </button>
+          )}
+          {editing && (
+            <Button size="sm" variant="ghost" onClick={() => (setWords(guess.words), setEditing(false))}>
+              Undo edits
+            </Button>
+          )}
+          <MoreMenu>
+            <DropdownMenuItem onClick={() => run("rejected")}>Remove the best guess</DropdownMenuItem>
+          </MoreMenu>
+        </div>
+      )}
+    </section>
+  );
+}

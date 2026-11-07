@@ -84,3 +84,6 @@ export const placeFactAction = serverAction("fact_place_change", (rfp_id: string
 
 /** D-333. Which boxes of a Checkbox question TSI marks, as the whole set; its Undo sends the set from before. */
 export const markOptionsAction = serverAction("answer_choose_option", (rfp_id: string, requirement_id: string, options: string[]) => ({ rfp_id, requirement_id, options }));
+
+/** D-423: a best guess for the parts of one question the library does not cover, as a proposed change a person keeps. */
+export const writeBestGuessAction = serverAction("answer_best_guess", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));

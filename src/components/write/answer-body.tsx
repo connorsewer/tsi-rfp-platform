@@ -53,6 +53,7 @@ const MARK_CLASS: Record<MarkTone, string> = {
   blocked: "bg-gov-contradicts-bg shadow-[inset_0_-2px_0_var(--gov-blocked)]",
   unbacked: "underline decoration-gov-unverified decoration-dashed decoration-1 underline-offset-4",
   comment: "underline decoration-tertiary decoration-dotted decoration-[1.5px] underline-offset-4",
+  blank: "rounded-[2px] bg-gov-unverified-bg px-0.5 shadow-[inset_0_-1.5px_0_var(--gov-unverified)]",
 };
 
 /** The body's check marks for the editor, so the words keep them while they are edited. */
