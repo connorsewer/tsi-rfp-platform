@@ -57,6 +57,12 @@ export async function open(page: Page, url: string) {
 export async function settle(page: Page) {
   for (let tries = 0; ; tries++) {
     try {
+      // Hydrated first: the server draws the wide layout (usePhone reads false there), and a phone read before React takes
+      // the page over sees the wide controls, so a check of sizes passes or fails with the runner's speed.
+      await page.waitForFunction(() => {
+        const main = document.querySelector("#main");
+        return !!main && Object.keys(main).some((k) => k.startsWith("__reactFiber$"));
+      });
       await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured]), [data-slot="fit"]:not([data-measured])'));
       await page.evaluate(async () => {
         await Promise.all(Array.from(document.fonts).map((face) => face.load().catch(() => null)));

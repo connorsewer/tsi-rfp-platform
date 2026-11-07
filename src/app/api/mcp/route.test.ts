@@ -27,7 +27,14 @@ describe("/api/mcp call rate", () => {
   beforeEach(() => {
     counters.agentCalls.reset("key-a");
     counters.agentCalls.reset("key-b");
-    counters.failedSignIns.reset("10.0.0.9");
+    counters.failedAgentKeys.reset("10.0.0.9");
+  });
+
+  it("counts wrong keys apart from people's wrong passwords", async () => {
+    for (let i = 0; i < RATE_LIMITS.failedAgentKeys.max; i++) expect((await call("rfx_wrong")).status).toBe(401);
+    expect((await call("rfx_wrong")).status).toBe(429);
+    expect(counters.failedSignInsAddress.blocked("10.0.0.9")).toBe(false);
+    expect(counters.failedSignIns.blocked("10.0.0.9")).toBe(false);
   });
 
   it("answers a live key up to its rate, then refuses with Retry-After and a JSON-RPC error", async () => {
