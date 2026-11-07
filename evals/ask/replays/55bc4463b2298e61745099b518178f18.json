@@ -1,0 +1,73 @@
+{
+ "key": "55bc4463b2298e61745099b518178f18",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02a49bce0bf47224006aef9d512c9887d29edde120ac07e401",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a49bce0bf47224006aef9d512c9887d29edde120ac07e401",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02a49bce0bf47224006aef9d512c9887d29edde120ac07e401",
+   "delta": "This RFP is not ready to submit to Cedar Plains. The Checklist shows five blocking checks unmet, including 16 questions without approved answers, Final QA not signed off, and missing pricing and signed forms. No package files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nClear those checks first. Then you authorize the submission on **Checklist** and submit it to the buyer yourself. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02a49bce0bf47224006aef9d512c9887d29edde120ac07e401",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02a49bce0bf47224006aef9d512c9887d29edde120ac07e401",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17509,
+     "noCache": 3,
+     "cacheRead": 17312,
+     "cacheWrite": 194
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17509,
+     "input_tokens_details": {
+      "cache_write_tokens": 194,
+      "cached_tokens": 17312
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17651
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a49bce0bf47224006aef9d5049ac87d29d7101caff0c7c24",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

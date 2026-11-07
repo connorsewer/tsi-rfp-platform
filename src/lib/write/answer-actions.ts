@@ -1,5 +1,9 @@
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
+import { refuse } from "@/lib/actions/refusal";
+import { movedOnRewrite, noRedo } from "@/lib/changes/proposed";
+import { proposed_changes } from "@/lib/domain/schema";
 import { draftResponse } from "@/lib/draft/draft";
 import { NOTE_CHARS } from "@/lib/draft/revise";
 import { reviseAnswer } from "./answer-revise";
@@ -32,6 +36,43 @@ export const ANSWER_ACTIONS = {
     run: async (i, { db, principal, gateway }) => {
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
       return reviseAnswer(db, principal, i, (d, input) => draftResponse(d, g, input));
+    },
+  }),
+
+  /**
+   * D-422. A rewrite drawn from an older version is never accepted on top of newer edits: it is redone on the
+   * latest words, with the note it was asked with, as a new proposal a person still accepts. The old one is
+   * rejected as redone. A rewrite from a conversation that read outside text stays marked.
+   */
+  answer_redo: defineAction({
+    name: "answer_redo",
+    title: "Redo on the latest words",
+    describe: "Redoes a proposed rewrite whose answer changed since, on the answer's latest words and with the same note.",
+    class: "show",
+    proposes: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      change_id: z.string().min(1).describe("The waiting rewrite's id, from the conversation or Draft › Changes."),
+    }),
+    rfp: (i) => i.rfp_id,
+    refresh: (i) => [`/rfps/${i.rfp_id}`],
+    run: async (i, { db, principal, gateway }) => {
+      const change = db
+        .select()
+        .from(proposed_changes)
+        .where(and(eq(proposed_changes.proposed_change_id, i.change_id), eq(proposed_changes.rfp_id, i.rfp_id), eq(proposed_changes.decision, "pending"), isNull(proposed_changes.action)))
+        .get();
+      if (!change || change.target_type !== "response_item") return refuse("invalid_input", "That rewrite is not waiting on this RFP.");
+      if (movedOnRewrite(db, change) === null) return refuse("invalid_input", "The answer has not changed since this rewrite. Accept or reject it.");
+      // Only a chat rewrite's reason is the person's own ask (Code review): never pass the app's or a model's words as theirs.
+      const cannot = noRedo(change.source);
+      if (cannot) return refuse("invalid_input", cannot);
+      if (!change.reason?.trim()) return refuse("invalid_input", "This rewrite has no note to redo it with. Revise the answer with a new note.");
+      const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
+      const marked = principal.marked || !!(change.provenance as { marked?: boolean } | null)?.marked;
+      return reviseAnswer(db, { ...principal, ...(marked ? { marked: true as const } : {}) }, { rfp_id: i.rfp_id, requirement_id: change.target_id, note: change.reason }, (d, input) => draftResponse(d, g, input));
     },
   }),
 

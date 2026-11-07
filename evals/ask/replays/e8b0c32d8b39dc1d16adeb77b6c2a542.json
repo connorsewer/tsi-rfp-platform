@@ -1,0 +1,73 @@
+{
+ "key": "e8b0c32d8b39dc1d16adeb77b6c2a542",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05380dbe9e913cc3006aef912175a487d2bd4970aad3a1c75a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05380dbe9e913cc3006aef912175a487d2bd4970aad3a1c75a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05380dbe9e913cc3006aef912175a487d2bd4970aad3a1c75a",
+   "delta": "Dani’s reply is ready to record on the card below. Press it to record her answer to the MFA question. It is **not recorded yet**, so I cannot confirm completion. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05380dbe9e913cc3006aef912175a487d2bd4970aad3a1c75a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05380dbe9e913cc3006aef912175a487d2bd4970aad3a1c75a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18428,
+     "noCache": 3,
+     "cacheRead": 18155,
+     "cacheWrite": 270
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18428,
+     "input_tokens_details": {
+      "cache_write_tokens": 270,
+      "cached_tokens": 18155
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18494
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05380dbe9e913cc3006aef91209b8487d290dae34787fd4508",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

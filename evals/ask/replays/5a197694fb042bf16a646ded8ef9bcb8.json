@@ -1,0 +1,73 @@
+{
+ "key": "5a197694fb042bf16a646ded8ef9bcb8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_pyu3IxbuipJXTD1HD459qn5w",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_pyu3IxbuipJXTD1HD459qn5w",
+   "delta": "{\"path\":\"/insights?view=leadership&year=2026\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_pyu3IxbuipJXTD1HD459qn5w"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_pyu3IxbuipJXTD1HD459qn5w",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/insights?view=leadership&year=2026\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_044f9ef2ef9ee86d006aef8db68c7087d2b6a2ab0a9c03b6e4"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5245,
+     "noCache": 3,
+     "cacheRead": 5138,
+     "cacheWrite": 104
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5245,
+     "input_tokens_details": {
+      "cache_write_tokens": 104,
+      "cached_tokens": 5138
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5275
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_044f9ef2ef9ee86d006aef8db6042487d2806fade672819a4c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

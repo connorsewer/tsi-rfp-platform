@@ -1,0 +1,73 @@
+{
+ "key": "dc03b13ffa9ed4384a1da5f23fe2c6ea",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_044f9ef2ef9ee86d006aef8dc0e91487d2ab8ba79ec567a7c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044f9ef2ef9ee86d006aef8dc0e91487d2ab8ba79ec567a7c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_044f9ef2ef9ee86d006aef8dc0e91487d2ab8ba79ec567a7c2",
+   "delta": "**2026 win rate by line of business:** Healthcare RCM is **0%**, with no wins and one loss. The loss was Lakeview Medical Center’s self-pay collections RFP, recorded on September 18. [[/rfps/⟨id:8⟩/overview]][[/rfps/⟨id:8⟩/submission/debrief]]\n\nI found no other line of business with a recorded 2026 win or loss, so there is no win rate to calculate for them. The other recorded loss is dated 2023 and is excluded. [[/insights]][[/rfps/⟨id:9⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_044f9ef2ef9ee86d006aef8dc0e91487d2ab8ba79ec567a7c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044f9ef2ef9ee86d006aef8dc0e91487d2ab8ba79ec567a7c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11042,
+     "noCache": 3,
+     "cacheRead": 10004,
+     "cacheWrite": 1035
+    },
+    "outputTokens": {
+     "total": 187,
+     "text": 187,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11042,
+     "input_tokens_details": {
+      "cache_write_tokens": 1035,
+      "cached_tokens": 10004
+     },
+     "output_tokens": 187,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11229
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_044f9ef2ef9ee86d006aef8dc0572c87d2a952af421aebdfd5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -69,6 +69,9 @@ export const applyDraftingNotesAction = serverAction("drafting_notes_apply", (rf
  */
 export const decideRfpChange = serverAction("change_decide", (rfp_id: string, sent: DecisionInput) => ({ rfp_id, change_id: sent?.change_id, decision: sent?.decision, edited_text: sent?.edited_text, seen_version: sent?.seen_version, resolve: sent?.resolve === true || undefined }));
 
+/** D-422: redo a rewrite whose answer changed since, on the latest words, as a new proposal the person still decides. */
+export const redoRfpChange = serverAction("answer_redo", (rfp_id: string, change_id: string) => ({ rfp_id, change_id }));
+
 /** D-250: "Accept and approve", one press for a change to an approved answer, from the changes page. */
 export const acceptApproveRfpChange = serverAction("change_accept_approve", (rfp_id: string, sent: { change_id?: unknown; seen_version?: unknown }) => ({
   rfp_id,

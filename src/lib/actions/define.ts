@@ -99,6 +99,8 @@ export interface PersonOffer {
   readonly suggested?: string | null;
   /** False leaves the field off the card, so it is never sent. */
   readonly asked?: boolean;
+  /** For a field not asked, the one sentence the card says in its place: "They go at the end of the answer." */
+  readonly told?: string;
   /**
    * Picks the page counts as agreeing with the suggestion though they aren't it, such as a tier already assigned: a field
    * asked when the pick `differs` isn't asked for these.
@@ -111,7 +113,10 @@ export interface PersonOffer {
  * the one review, or what it left alone and why, in the app's words. `label` names the answer as
  * the page does ("3.2").
  */
-export type ProposeResult = { proposed: { change_id: string; label: string } } | { left: { label: string; why: string } };
+export type ProposeResult =
+  /** `unsaid`: what the drafter flagged its new words do not settle (its open questions on this run), so Ask never says the ask went in. */
+  | { proposed: { change_id: string; label: string; unsaid?: string[] } }
+  | { left: { label: string; why: string } };
 
 /**
  * What an act's card shows before anyone presses it, and what it read to
@@ -131,6 +136,8 @@ export interface ActionPreview {
    * alone, as `says` is; never stored as a value and never read by the model.
    */
   offers?: Readonly<Record<string, PersonOffer>>;
+  /** Plain lines the card shows above "Records as": how the app reads what Ask was given (D-422, a heading too long to be one). Drawn from the context alone. */
+  told?: readonly string[];
   /** The props the page's own form takes (`ActionDef.form`), drawn as its page draws them, for the card to draw that form. */
   form?: Readonly<Record<string, unknown>>;
   /**
@@ -235,6 +242,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * passage for a field, a proposal's sources), so Ask names no `source` for it (2c, review addition 1).
    */
   readonly ownSource?: true;
+  /**
+   * D-421: the wording's only source is the person's own message on the card's turn, never a record Ask read, and the
+   * words must be theirs as they wrote them, trimmed at most. Such an act is never filed for a person by an outside agent.
+   */
+  readonly messageOnly?: true;
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
@@ -245,6 +257,8 @@ export interface WordingField<K extends string = string> {
   readonly label: string;
   /** One line, or a few lines of words (the default). */
   readonly kind?: "line" | "words";
+  /** D-422: its first line may be a short heading; the card says, as the person types, how it goes in (`headingSaid`). */
+  readonly heading?: true;
 }
 
 /** The pages' own forms an always-human card draws in place of the generic fields. */
@@ -284,6 +298,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   }
   if (def.person?.some((f) => f.fromSource) && !def.wording) throw new Error(`${def.name} suggests a field from its wording's source, so it names wording.`);
   if (def.ownSource && !def.wording) throw new Error(`${def.name} holds its wording's source, so it names wording.`);
+  if (def.messageOnly && (!def.wording || def.ownSource)) throw new Error(`${def.name} takes its wording from the person's message, so it names wording and holds no source of its own.`);
   if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} cannot draw a page's form: only a confirm act with person fields has an always-human card.`);
   return Object.freeze(def);
 }

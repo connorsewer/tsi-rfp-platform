@@ -94,6 +94,45 @@ export function proposedBefore(db: Db, target_id: string, text: string): boolean
     .get();
 }
 
+/** D-422: the passes that rewrite an answer from its sources, so a rewrite that moved on can be drawn again. */
+// D-423: a best guess is drawn from one version too; it is written again on the latest, never redone from a note.
+const REDRAWN: ReadonlySet<ChangeSource> = new Set<ChangeSource>(["chat", "notes", "consistency", "best_guess"]);
+
+/**
+ * D-422. The version a rewrite's answer has moved on to since the rewrite was proposed, or null. Its words were
+ * drawn from the version before, so accepting them would undo the newer edits: it is redone from the new
+ * version instead. A Word copy's changes keep accepting on top, since the person edited that copy themselves.
+ */
+export function movedOnRewrite(db: Db, change: Pick<ProposedChange, "source" | "target_type" | "target_id" | "base_version" | "action">): number | null {
+  if (change.action !== null || change.target_type !== "response_item" || !REDRAWN.has(change.source)) return null;
+  const latest = db.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v;
+  return latest !== undefined && latest > change.base_version ? latest : null;
+}
+
+const currentWords = (db: Db, requirement_id: string) =>
+  db.select({ t: response_items.response_text }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get()?.t ?? null;
+
+export { ANSWERS_PAGE, noRedo } from "./no-redo";
+
+/** What a press on a moved-on rewrite says, naming the version it is redone from. */
+export const redoFrom = (version: number) => `Version ${version} was saved after this rewrite was proposed, so accepting it would undo the newer edits. Redo it from version ${version}.`;
+
+/**
+ * D-422. The text changes still waiting on one answer, split into those a person can still accept and those
+ * whose answer moved on since (each with the version it moved on to). A moved-on rewrite never blocks new words.
+ */
+export function waitingOn(db: Db, requirement_id: string): { fresh: ProposedChange[]; moved: Array<{ change: ProposedChange; from: number }> } {
+  const rows = db.select().from(proposed_changes).where(and(eq(proposed_changes.target_id, requirement_id), eq(proposed_changes.decision, "pending"), textOnly, notGuess)).all();
+  const fresh: ProposedChange[] = [];
+  const moved: Array<{ change: ProposedChange; from: number }> = [];
+  for (const change of rows) {
+    const from = movedOnRewrite(db, change);
+    if (from === null) fresh.push(change);
+    else moved.push({ change, from });
+  }
+  return { fresh, moved };
+}
+
 /** Answers with a change still waiting, so a new pass leaves them alone until a person decides. */
 export function pendingTargets(db: Db, target_ids: string[]): Set<string> {
   if (target_ids.length === 0) return new Set();
@@ -240,7 +279,7 @@ export function pageDecision(input: unknown): DecisionInput | null {
   };
 }
 
-const blockedClaimMessage = (claims: readonly string[]) =>
+export const blockedClaimMessage = (claims: readonly string[]) =>
   `This change adds ${claims.length === 1 ? "a claim" : `${claims.length} claims`} TSI cannot make: ${claims.map((c) => `“${c}”`).join(", ")}. Edit ${claims.length === 1 ? "it" : "them"} out before accepting, or reject the change.`;
 
 /** A refusal's `code` says why for a caller that reads it (Ask's press); the message says it for a person. */
@@ -291,6 +330,10 @@ export function decideProposed(
   const edited = typed && typed !== change.proposed_text.trim() ? typed : null;
   const words = edited ?? change.proposed_text;
   if (input.decision === "accepted") {
+    // An answer that already reads these words takes the accept without a new version, below.
+    const moved = movedOnRewrite(db, change);
+    const now = moved === null ? null : currentWords(db, change.target_id);
+    if (moved !== null && now?.trim() !== words.trim()) return { ok: false, message: redoFrom(moved), code: "moved_on" };
     const blocked = addedBlockedClaims(change.base_text, words);
     if (blocked.length) return { ok: false, message: blockedClaimMessage(blocked), code: "blocked_claim" };
     const heading = addedUnreadableHeading(change.base_text, words);

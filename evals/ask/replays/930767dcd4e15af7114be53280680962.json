@@ -1,0 +1,73 @@
+{
+ "key": "930767dcd4e15af7114be53280680962",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04960e67bbac4c22006aef8f40542887d2b518b269234c9db6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04960e67bbac4c22006aef8f40542887d2b518b269234c9db6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04960e67bbac4c22006aef8f40542887d2b518b269234c9db6",
+   "delta": "I couldn’t find instructions for turning on Microsoft Teams notifications for new RFPs. The Workspace settings I can see do not show a Teams notification option, so I don’t know whether this app supports it or where to enable it. [[/settings]]\n\nYou can check **Workspace** for any setting available to you."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04960e67bbac4c22006aef8f40542887d2b518b269234c9db6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04960e67bbac4c22006aef8f40542887d2b518b269234c9db6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19096,
+     "noCache": 3,
+     "cacheRead": 18956,
+     "cacheWrite": 137
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19096,
+     "input_tokens_details": {
+      "cache_write_tokens": 137,
+      "cached_tokens": 18956
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19164
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04960e67bbac4c22006aef8f3f3cbc87d291d0b7c8c80aef2b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

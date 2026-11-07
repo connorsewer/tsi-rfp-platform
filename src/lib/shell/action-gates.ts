@@ -164,6 +164,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     checkConsistencyAction: ["writer"],
     copySameAnswerAction: ["writer"],
     decideRfpChange: ["writer"],
+    redoRfpChange: ["writer"],
     acceptApproveRfpChange: ["writer"],
     placeChangeAction: ["writer"],
     placeFactAction: ["writer"],

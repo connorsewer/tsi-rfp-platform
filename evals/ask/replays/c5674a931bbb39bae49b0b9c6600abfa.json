@@ -1,0 +1,73 @@
+{
+ "key": "c5674a931bbb39bae49b0b9c6600abfa",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_055582092bbd15fb006aef8fa1900487d2a201125ed5231e34",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_055582092bbd15fb006aef8fa1900487d2a201125ed5231e34",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_055582092bbd15fb006aef8fa1900487d2a201125ed5231e34",
+   "delta": "I could not find a deleted CRM-linked RFP matching Harborview Water District, so I have not added it again. CRM also shows as disconnected. [[/settings/crm]]\n\nCheck the record on **CRM**. Once it is available, use **Sync now › Add it again**. The next sync will create a new RFP; the deleted RFP’s old work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_055582092bbd15fb006aef8fa1900487d2a201125ed5231e34",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_055582092bbd15fb006aef8fa1900487d2a201125ed5231e34",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7768,
+     "noCache": 3,
+     "cacheRead": 7409,
+     "cacheWrite": 356
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7768,
+     "input_tokens_details": {
+      "cache_write_tokens": 356,
+      "cached_tokens": 7409
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7858
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_055582092bbd15fb006aef8fa08cd887d2a8a8ac9529a0e9ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
