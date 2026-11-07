@@ -361,6 +361,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-387 | 2026-11-07 | A save sent while a deploy or a restart swaps the copies is sent again, under a quiet line, and is never sent twice | here | Follows D-335, D-107 |
 | D-407 | 2026-11-06 | A buyer's fill-in table stays a table: the RFP read keeps it, and the drafter answers with it, price cells left for a person | here | Amends D-279 |
 | D-416 | 2026-11-06 | A heading prints without the RFP's trailing colon | here | |
+| D-418 | 2026-11-06 | The closing page's blue rule sits under the logo, and a long dark-cover title wraps before the square, in all five templates | here | |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2692,3 +2693,12 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Copies downloaded before.** `appWords` knows a heading both ways, so an edited copy downloaded before this change and uploaded after reads the old "Price:" line as Signet's, not as a person's words. The approved response's reuse key has a version part, so a file made before is made again.
 - **Adversarial review (6 Nov).** Changed from the first plan: a print-only function instead of changing `headingWords` (which would have broken section gates and changed Ask's reads), and the matrix cell.
 - No migration, enum or Ask change.
+
+## D-418 · 2026-11-06 · The closing page's blue rule sits under the logo, and a long dark-cover title wraps before the square, in all five templates
+- **Why.** Connor (team call, 6 Nov), on the Corvallis proposal's closing page: a blue line runs through the white TSI logo. Nikki checked: it is in the template on the shared drive too.
+- **Cause.** The closing page's full-page background picture (`header5.xml`) had a short blue rule drawn into it, 1.57 in from the top. The logo starts at the top margin (1.2 in) and is 0.8 to 0.9 in tall, so the rule crossed its middle. The same picture is in every template: the line crossed the logo in TSI, TSI Canada, UAS and VetVantage, and sat behind DebtNext's white logo card.
+- **Fix, in the template files.** The rule is painted out of each closing background (the area around it is one flat colour) and drawn as the top border of a small paragraph right after the closing logo: the same colour (#4396F6, DebtNext #5266EB), 3.5 pt, 2.54 in long, starting at the logo's left edge. In UAS the logo picture has empty space on its left, so the rule starts 0.2 in in, at the visible mark. The logo's space below moves into that paragraph, so the tagline stays exactly where it was (560 twips under the logo, as before). The rule now follows the logo, whatever its height. `fill.ts` does not change; it fills the closing page by its words.
+- **Dark cover title, in the same files.** On the dark full-bleed cover, a long title ran under the blue square. The title and the lines under it (client, RFP number, RFP title, date) now end 2.6 in from the right edge, so they wrap before the square in all five templates. The full-width rule under the title stays full width: it moved from the title's own border to a small paragraph of its own.
+- **Nikki's copies.** After this merges, Nikki replaces the five template files on the shared drive by hand with the fixed files, so a proposal made outside Signet looks the same. Signet does not change the shared drive. She opens the TSI and DebtNext files in Word once to check them.
+- **Seen, not changed.** VetVantage's closing page shows the white TSI logo. The repository has no white VetVantage logo, so this waits for a logo file from Connor.
+- `assets/proposal-templates/*.dotx`; test in `src/lib/export/proposal/proposal.test.ts`. No code, migration or Ask change.
