@@ -95,7 +95,7 @@ export function DepartmentsCard({
             <TableHead className="w-[34%] @max-xl:w-[42%]">Department</TableHead>
             <TableHead>Members</TableHead>
             {admin && (
-              <TableHead className="w-10">
+              <TableHead className="w-14">
                 <span className="sr-only">More</span>
               </TableHead>
             )}
