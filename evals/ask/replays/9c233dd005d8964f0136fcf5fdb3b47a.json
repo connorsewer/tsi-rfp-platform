@@ -1,0 +1,73 @@
+{
+ "key": "9c233dd005d8964f0136fcf5fdb3b47a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_010cb3e71c758b58006aef5ea9ca9887d19737f1118a778dd0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010cb3e71c758b58006aef5ea9ca9887d19737f1118a778dd0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_010cb3e71c758b58006aef5ea9ca9887d19737f1118a778dd0",
+   "delta": "The **Branded proposal in Word** download is ready below. It contains the Cedar Plains proposal as it stands, filled from the RFP and Draft › Proposal. [[/rfps/⟨id:1⟩/drafting]]\n\nTo download it from the app, go to **Export** and select **Download branded .docx**. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_010cb3e71c758b58006aef5ea9ca9887d19737f1118a778dd0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010cb3e71c758b58006aef5ea9ca9887d19737f1118a778dd0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17092,
+     "noCache": 3,
+     "cacheRead": 16960,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17092,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cached_tokens": 16960
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17218
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_010cb3e71c758b58006aef5ea8e40c87d18892b498aee8ffa4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

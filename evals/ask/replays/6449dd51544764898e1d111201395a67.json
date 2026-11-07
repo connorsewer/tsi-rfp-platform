@@ -1,0 +1,79 @@
+{
+ "key": "6449dd51544764898e1d111201395a67",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0089e2c69af82cc9006aef5e4fdd6487d1bbe98b70e145dc8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0089e2c69af82cc9006aef5e4fdd6487d1bbe98b70e145dc8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0089e2c69af82cc9006aef5e4fdd6487d1bbe98b70e145dc8d",
+   "delta": "Riverbend County’s support tier is currently standard. [[/rfps/⟨id:1⟩/plan]] Use the card below to choose **white glove** and record the change under your name. It has not changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0089e2c69af82cc9006aef5e4fdd6487d1bbe98b70e145dc8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0089e2c69af82cc9006aef5e4fdd6487d1bbe98b70e145dc8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10384,
+     "noCache": 3,
+     "cacheRead": 10154,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10384,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cached_tokens": 10154
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10453
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0089e2c69af82cc9006aef5e4f4a4087d198ad04644837e024",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

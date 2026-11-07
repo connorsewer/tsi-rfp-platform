@@ -1,0 +1,73 @@
+{
+ "key": "7869f49f1422b9325eea3f94dfd4da0c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03dc1773e2573492006aef5e630e8c87d1b23b034839743472",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03dc1773e2573492006aef5e630e8c87d1b23b034839743472",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03dc1773e2573492006aef5e630e8c87d1b23b034839743472",
+   "delta": "On the RFP’s **Plan & assign** page, go to **Who works on it** and select **Change** to set the RFP’s writer. To give specific questions to a writer, select **Assign questions** instead. [[/rfps/⟨id:4⟩/plan]]\n\nThe button below goes to **Plan & assign** for SGI RFP 26-26. [[/rfps/⟨id:4⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03dc1773e2573492006aef5e630e8c87d1b23b034839743472",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03dc1773e2573492006aef5e630e8c87d1b23b034839743472",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16090,
+     "noCache": 3,
+     "cacheRead": 15882,
+     "cacheWrite": 205
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16090,
+     "input_tokens_details": {
+      "cache_write_tokens": 205,
+      "cached_tokens": 15882
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16218
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03dc1773e2573492006aef5e622a7c87d1886efbeadf40afe5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

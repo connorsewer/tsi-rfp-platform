@@ -1,0 +1,73 @@
+{
+ "key": "6f5e337fa396714720f0c19ce6bdf53f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_038e7bf89ea2489c006aef5eff524487d1af75ab550a002663",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038e7bf89ea2489c006aef5eff524487d1af75ab550a002663",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_038e7bf89ea2489c006aef5eff524487d1af75ab550a002663",
+   "delta": "I could not find a deleted CRM-linked RFP named Harborview Water District, so I did not add it again. The CRM page currently shows **not connected**. [[/settings/crm]]\n\nOn **CRM**, check the record name and connection. The app’s steps are **Sync now**, then **Add it again** beside the deleted record. The following sync adds a new RFP; the old work does not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_038e7bf89ea2489c006aef5eff524487d1af75ab550a002663",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_038e7bf89ea2489c006aef5eff524487d1af75ab550a002663",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7554,
+     "noCache": 3,
+     "cacheRead": 7283,
+     "cacheWrite": 268
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7554,
+     "input_tokens_details": {
+      "cache_write_tokens": 268,
+      "cached_tokens": 7283
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7651
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_038e7bf89ea2489c006aef5efe809887d1a53100d8a4708761",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

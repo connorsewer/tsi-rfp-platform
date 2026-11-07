@@ -1,0 +1,73 @@
+{
+ "key": "8cba10124529ff23c6922d8fbf6be645",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b93e0d59c4eb032006aef5fc5310087d186a9ca2977804a86",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b93e0d59c4eb032006aef5fc5310087d186a9ca2977804a86",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b93e0d59c4eb032006aef5fc5310087d186a9ca2977804a86",
+   "delta": "Press the card to draft the proposal’s executive summary from the 15 answers currently in this RFP. The draft will appear on Proposal when the run finishes. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b93e0d59c4eb032006aef5fc5310087d186a9ca2977804a86",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b93e0d59c4eb032006aef5fc5310087d186a9ca2977804a86",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8582,
+     "noCache": 3,
+     "cacheRead": 8400,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8582,
+     "input_tokens_details": {
+      "cache_write_tokens": 179,
+      "cached_tokens": 8400
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8654
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b93e0d59c4eb032006aef5fc485cc87d1ae26120d2cab6277",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

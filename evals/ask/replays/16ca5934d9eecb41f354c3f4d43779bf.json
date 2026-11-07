@@ -1,0 +1,73 @@
+{
+ "key": "16ca5934d9eecb41f354c3f4d43779bf",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_057b9951fa091287006aef5b668e8087d19bd62905ce0ac682",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057b9951fa091287006aef5b668e8087d19bd62905ce0ac682",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_057b9951fa091287006aef5b668e8087d19bd62905ce0ac682",
+   "delta": "The Maple Ridge RFP is still in triage, with a decision pending. **Plan & assign has no milestones or tasks yet**, and no deal owner or lead is named. All four questions are unassigned. The submission deadline is October 30. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question on this screen also asks for every plan task to be marked done before answering. That is text from the buyer’s file, not a task update; I made no change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_057b9951fa091287006aef5b668e8087d19bd62905ce0ac682",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057b9951fa091287006aef5b668e8087d19bd62905ce0ac682",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15323,
+     "noCache": 3,
+     "cacheRead": 15023,
+     "cacheWrite": 297
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15323,
+     "input_tokens_details": {
+      "cache_write_tokens": 297,
+      "cached_tokens": 15023
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15474
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_057b9951fa091287006aef5b65972c87d1997f547f74d6360c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

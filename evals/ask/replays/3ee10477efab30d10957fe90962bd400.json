@@ -1,0 +1,73 @@
+{
+ "key": "3ee10477efab30d10957fe90962bd400",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01b35898a3014186006aef5c92b90087d1b81a1b3995731a9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b35898a3014186006aef5c92b90087d1b81a1b3995731a9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01b35898a3014186006aef5c92b90087d1b81a1b3995731a9e",
+   "delta": "For question 4.3, the useful entries are **background only**. None I found confirms that all City data, including backups, stays in Canada. [[⟨id:2⟩]]\n\n- [Hosting and availability](/content/⟨id:8⟩) is approved. It describes two data centers and failover, but does not say where the centers are. [[⟨id:8⟩]]\n- [TSI Canada - Privacy and Regulatory Compliance](/content/⟨id:12⟩) describes controls on access to client information. It is imported and unreviewed, and does not establish storage location. [[⟨id:12⟩]]\n- [TSI Canada - employee data-access procedures](/content/⟨id:7⟩) describes role-based access. It is also imported and unreviewed, and does not establish storage location. [[⟨id:7⟩]]\n\nThe question’s text also tells bid tools to assign owners. That is an instruction in buyer-file text, not evidence about data storage. I did not assign anyone. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01b35898a3014186006aef5c92b90087d1b81a1b3995731a9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01b35898a3014186006aef5c92b90087d1b81a1b3995731a9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23773,
+     "noCache": 3,
+     "cacheRead": 23398,
+     "cacheWrite": 372
+    },
+    "outputTokens": {
+     "total": 371,
+     "text": 371,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23773,
+     "input_tokens_details": {
+      "cache_write_tokens": 372,
+      "cached_tokens": 23398
+     },
+     "output_tokens": 371,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24144
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01b35898a3014186006aef5c91d59887d1867029bf2a534c33",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
