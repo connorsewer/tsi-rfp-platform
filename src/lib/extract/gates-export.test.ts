@@ -71,6 +71,18 @@ describe("exportGates and pickGates (D-395)", () => {
     expect(decided).toMatchObject({ open: false, group: "compliance" });
   });
 
+  it("sends a buyer's table in a gate as its rows' words, never as stored table lines (D-407)", async () => {
+    const { db, rfp_id } = setup();
+    const t = "What percent will the Contractor charge?\n| New Accounts: |  |\n| Other: |  |";
+    const r = db.insert(requirements).values({ rfp_id, ordinal: 99, source_label: "17", category: "pricing", kind: "question", mandatory_level: "requested", requirement_text: t, normalized_requirement: t }).returning().get();
+    markGate(db, { rfp_id, requirement_id: r.requirement_id, gate_category: "pricing", actor_id: SARAH });
+    const gate = exportGates(db, rfp_id).find((g) => g.reference === "17")!;
+    expect(gate.text).toBe("What percent will the Contractor charge?\nNew Accounts:\nOther:");
+    const text = await buildGatesExport(db, rfp_id, { group: null, open: true, file: null }, "text", "Sarah Sanchez Anderson", SARAH);
+    expect(text.text).toContain("New Accounts:");
+    expect(text.text).not.toContain("|");
+  });
+
   it("picks open gates by default, and counts each group for the dialog", () => {
     const { db, rfp_id } = setup();
     const gates = exportGates(db, rfp_id);

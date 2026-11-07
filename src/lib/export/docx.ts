@@ -9,17 +9,18 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { DARK, type BodyPart, GREY, brandedDocx, figureParagraph, heading, para, sectionHeading, taggedBody, text } from "./word";
-import { headingsToWrite, headingWords, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
+import { headingsToWrite, printedHeading, inDocumentOrder, levelOf, printedOutline, questionLevel } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
-import { destinations, leavesWord } from "@/lib/extract/destinations";
+import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite, LEAD_IN } from "@/lib/write/lead-in";
 import { untouchedAi } from "@/lib/draft/authorship";
 import { policy } from "@/config/policy";
 import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
-import { exhibitNumbersByRequirement, packageExhibits, seeExhibits } from "@/lib/exhibits/package";
+import { packageExhibits } from "@/lib/exhibits/package";
+import { appendixLines, seeLabels, separateFiles } from "@/lib/exhibits/separate-files";
 
 /**
  * WO-export item 1. A TSI-branded Word document of the approved answers, in
@@ -44,9 +45,12 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   // D-250: a question a person sent somewhere other than Word goes out there, so it isn't here, approved or open.
   const places = destinations(db, rfp_id);
   const elsewhere = (id: string) => leavesWord(places.get(id));
+  // D-426: one sent to the buyer's form keeps its place under its heading, with a pointer and no answer.
+  const toForm = (id: string) => pointsToForm(places.get(id));
   const rows = ordered
     .filter((requirement) => approved.has(requirement.requirement_id) && !elsewhere(requirement.requirement_id))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
+  const forms = ordered.filter((r) => r.kind === "question" && toForm(r.requirement_id));
 
   const answeredIds = new Set(rows.map((r) => r.requirement.requirement_id));
   const open = db
@@ -73,10 +77,16 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   const figures = figureFiles(db, rfp_id, [...new Set(rows.flatMap((r) => figureIds(r.answer.response_text)))]);
   // D-238: the exhibits that go out with it. Each tied answer says which; a picture goes in under Exhibits.
   const exhibits = packageExhibits(db, rfp_id);
-  const seeOf = exhibitNumbersByRequirement(exhibits);
+  // D-419: a file that goes separately is called by the name the proposal and the .zip use; a picture keeps its number.
+  const lines = appendixLines(db, rfp_id);
+  const lineOf = new Map(separateFiles(lines).flatMap((l) => (l.file.exhibit_id ? [[l.file.exhibit_id, l] as const] : [])));
+  const nameOf = (e: (typeof exhibits)[number]) => lineOf.get(e.exhibit_id)?.label ?? `Exhibit ${e.number}`;
+  const seeOf = new Map<string, string[]>();
+  for (const e of exhibits) for (const r of e.requirement_ids) seeOf.set(r, [...(seeOf.get(r) ?? []), nameOf(e)]);
   const exhibitPictures = figureFiles(db, rfp_id, exhibits.filter((e) => e.kind === "image").map((e) => e.exhibit_id));
   const headingKey = ordered.filter((r) => r.kind === "heading" || r.kind === LEAD_IN).map((h) => `${h.requirement_id}:${h.kind}:${h.heading_level}:${h.source_label ?? ""}:${h.requirement_text}:${prints.get(h.requirement_id)?.value ?? ""}`);
-  const key = exportKey([rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`)]);
+  // "headings:2": D-416 prints a heading without its trailing colon, so a file made before it is not reused.
+  const key = exportKey(["headings:2", rfp.rfp_name, rfp.issuer_name ?? "", ...headingKey, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}`), "boxes", ...[...rows.map((r) => r.requirement), ...open].filter((r) => r.response_type === "checkbox").map((r) => `${r.requirement_id}:${questionWords(r)}`), "open", ...open.map((r) => r.requirement_id), "forms", ...forms.map((r) => `${r.requirement_id}:${questionWords(r)}`), "sources", ...[...sources.values()].map((c) => `${c.content_item_id}:${c.title}:${c.trust_status}`), "ai", aiLine, ...rows.filter((r) => untouched.has(r.answer.response_item_id)).map((r) => r.answer.response_item_id), "figures", ...[...figures.values()].map((f) => `${f.exhibit_id}:${f.sha256}`), "exhibits", ...exhibits.map((e) => `${e.number}:${e.exhibit_id}:${e.sha256}:${e.name}:${e.requirement_ids.join(",")}`), "separate", ...separateFiles(lines).map((l) => `${l.file.exhibit_id ?? ""}:${l.title}:${l.file_name}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.docx_created", key);
     if (last) return last.file;
@@ -90,17 +100,25 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
   // D-221: a row marked Lead-in goes in word for word, once, above the first approved answer it introduces.
   const leads = leadIns(ordered, fix);
   const leadsWritten = new Set<string>();
-  for (const { requirement, answer } of rows) {
+  // D-426: the approved answers and the questions sent to the buyer's form, in the RFP's order.
+  const answerOf = new Map(rows.map((r) => [r.requirement.requirement_id, r.answer] as const));
+  const formIds = new Set(forms.map((r) => r.requirement_id));
+  for (const requirement of ordered.filter((r) => answerOf.has(r.requirement_id) || formIds.has(r.requirement_id))) {
     const label = fix(requirement.source_label) ?? `#${requirement.ordinal + 1}`;
     const path = paths.get(requirement.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
+    for (const h of headingsToWrite(path, written)) children.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, requirement.requirement_id, leadsWritten);
     if (lead) children.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
     children.push(heading([fix(requirement.source_label), questionWords(requirement)].filter(Boolean).join(" · "), questionLevel(path, levels)));
+    const answer = answerOf.get(requirement.requirement_id);
+    if (!answer) {
+      children.push(para(FORM_LINE, { after: 120 }));
+      continue;
+    }
     children.push(...taggedBody({ target_type: "response_item", target_id: requirement.requirement_id, version: answer.version, mode: "s" }, `Answer ${label}`, answer.response_text, [], figures).paragraphs);
 
     // D-238: the export alone says it; the answer's own words don't change.
-    const see = seeExhibits(seeOf.get(requirement.requirement_id) ?? []);
+    const see = seeLabels(seeOf.get(requirement.requirement_id) ?? []);
     if (see) children.push(para(see, { after: 80 }));
 
     const cited = answer.source_content_item_ids
@@ -130,10 +148,11 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       new Paragraph({ heading: HeadingLevel.HEADING_1, spacing: { before: 480, after: 120 }, children: [text("Exhibits", { size: 30, bold: true, color: DARK })] }),
     );
     for (const e of exhibits) {
-      children.push(heading(`Exhibit ${e.number}: ${e.name}`, 2));
+      const line = lineOf.get(e.exhibit_id);
+      children.push(heading(line ? line.title : `Exhibit ${e.number}: ${e.name}`, 2));
       const picture = exhibitPictures.get(e.exhibit_id);
-      if (picture) children.push(figureParagraph(picture));
-      else children.push(para(`In the .zip beside this document as “${e.file_name}”.`, { size: 19, color: GREY, after: 60 }));
+      if (picture && !line) children.push(figureParagraph(picture));
+      else children.push(para(`Sent as a separate file: “${line?.file_name ?? e.file_name}”.`, { size: 19, color: GREY, after: 60 }));
       children.push(para(`Tied to ${e.for.join(", ")}.`, { size: 17, color: GREY, italics: true, after: 120 }));
     }
   }

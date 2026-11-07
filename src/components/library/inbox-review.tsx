@@ -15,6 +15,7 @@ import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { flagSentence } from "./before-approve";
 import { Button } from "@/components/ui/button";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import type { InboxCandidate } from "@/lib/library/inbox";
@@ -48,6 +49,7 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(c.question);
   const [text, setText] = useState(c.text);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   // Once editing, the words are checked again when they're added; before that, the flags hold.
   const held = c.flags.length > 0 && !editing;
   // A held answer sits in a bounded block under its blockers; it opens in place.
@@ -69,6 +71,8 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
   // Which act is running, so its button alone shows the Spinner.
   const on = (key: string) => pending && busy === key;
   const act = (as: "new" | "update" | "dismiss", note?: string) => {
+    // D-425: edited words keep every heading, or nothing is added; the line under the heading says what to change.
+    if (editing && as !== "dismiss" && headingProblem) return void toast.error(FIX_MARKED_HEADING);
     setBusy(note ? `${as}:${note}` : as);
     start(async () => {
       const edited = editing ? { text, title: as === "new" ? title : undefined } : {};
@@ -171,7 +175,15 @@ function Candidate({ c, decide, onDone, batched }: { c: InboxCandidate; decide: 
               className="h-control rounded-sm border border-border-strong bg-surface px-2 text-table focus-visible:focus-ring"
             />
           )}
-          <RichTextEditor ariaLabel="Answer" value={text} onChange={setText} contentClassName="min-h-40" />
+          <RichTextEditor
+            ariaLabel="Answer"
+            value={text}
+            onChange={(md, problem) => {
+              setText(md);
+              setHeadingProblem(problem);
+            }}
+            contentClassName="min-h-40"
+          />
         </div>
       ) : c.parts ? (
         <Diff parts={c.parts} />

@@ -3,8 +3,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { and, eq, isNull, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, exhibit_ties, exhibit_versions, requirements, rfp_exhibits } from "@/lib/domain/schema";
+import { content_items, exhibit_ties, exhibit_versions, required_artifacts, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
+import { providedByCopy } from "@/lib/library/artifacts";
 import { DOCUMENT_ORIGIN, LIBRARY_FILE_DIR, type StoredFile } from "@/lib/retrieve/import/documents";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { answersUsing, answersWords, placesTakenOut, putFigure, takeOutOfAnswers } from "./figure-work";
@@ -48,7 +49,7 @@ const liveTie = (db: Db, exhibit_id: string, requirement_id: string) =>
 export function addExhibit(
   db: Db,
   input: { rfp_id: string; actor_id: string; name: string; bytes: Buffer; how: ExhibitVersionRow["how"]; from_content_item_id?: string | null; requirement_id?: string | null },
-  opts: { now?: Date; dir?: string } = {},
+  opts: { now?: Date; dir?: string; correlation_id?: string } = {},
 ): ExhibitResult {
   if (!input.actor_id) return { ok: false, message: "Adding an exhibit needs a named person." };
   const req = input.requirement_id ? requirementOf(db, input.rfp_id, input.requirement_id) : undefined;
@@ -66,7 +67,7 @@ export function addExhibit(
     event_type: "exhibit.added",
     actor_type: "user",
     actor_id: input.actor_id,
-    correlation_id: randomUUID(),
+    correlation_id: opts.correlation_id ?? randomUUID(),
     new_state: "on_rfp",
     related_object_type: "exhibit",
     related_object_id: exhibit_id,
@@ -177,6 +178,9 @@ export function takeOffExhibit(db: Db, input: { rfp_id: string; exhibit_id: stri
   if (!e) return { ok: false, message: GONE };
   const name = exhibitName(db, e);
   if (e.taken_off_at) return { ok: false, message: `Nothing changed: ${name} is already off this RFP.` };
+  // D-401: an expert's copy put in for a form stays while the form is provided by it; taking it off would leave the form provided by nothing.
+  const holds = db.select().from(required_artifacts).where(and(eq(required_artifacts.exhibit_id, e.exhibit_id), eq(required_artifacts.provided, true))).all().find((a) => providedByCopy(db, a));
+  if (holds) return { ok: false, message: `${name} is in the bid as “${holds.name}”. Press Remove copy on that form in Requirements first.` };
   const answers = answersUsing(db, input.rfp_id, e.exhibit_id).map((a) => ({ requirement_id: a.requirement_id, after: a.after }));
   db.update(rfp_exhibits).set({ taken_off_by: input.actor_id, taken_off_at: now.toISOString() }).where(eq(rfp_exhibits.exhibit_id, e.exhibit_id)).run();
   recordEvent(db, {

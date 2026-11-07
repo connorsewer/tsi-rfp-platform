@@ -51,6 +51,13 @@ export async function register() {
   // The nightly retention purge, queued after 4 a.m. on the team's clock. Imported here,
   // inside the Node-only branch, so the edge build never traces better-sqlite3.
   scheduleRetention(await import("@/lib/retention/purge"), getDb);
+  // D-386: a program the app starts that the image lacks fails only when someone uses that feature, so say it at start.
+  setTimeout(() => {
+    void import("@/lib/shell/outside-programs").then(({ missingPrograms }) => {
+      const missing = missingPrograms();
+      if (missing.length) log.error("programs", "programs the app starts are missing from this machine", { missing });
+    });
+  }, 5_000).unref();
 }
 
 /**

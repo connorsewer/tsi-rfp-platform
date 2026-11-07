@@ -7,7 +7,7 @@ import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
-import { plainText } from "@/lib/text/rich";
+import { plainText, rowsAsWords } from "@/lib/text/rich";
 import { recordEvent } from "./paths";
 import { textForMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -76,7 +76,7 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
   const cover = sectionCover(db, rfp_id, (x) => fix(x.source_label));
   const rows: MatrixRow[] = reqs.map((r) => {
     const ref = fix(r.source_label) ?? `#${r.ordinal + 1}`;
-    const base = { id: r.requirement_id, ref, requirement: r.requirement_text, limit: limitOf(r) };
+    const base = { id: r.requirement_id, ref, requirement: rowsAsWords(r.requirement_text), limit: limitOf(r) };
     if (r.kind === "question") {
       const a = latest.get(r.requirement_id);
       const where = r.answer_slot ? `${r.answer_slot.sheet}, cell ${r.answer_slot.cell}` : `Answer ${ref}`;

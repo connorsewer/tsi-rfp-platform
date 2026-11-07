@@ -22,7 +22,7 @@ try {
   // No .env: replays need no key.
 }
 import { generate } from "@/lib/ai-gateway/gateway";
-import { draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
+import { draftQuestions, draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
 import { newLedger } from "@/lib/evals/extraction-run";
 import { setStreaming } from "@/lib/ai-gateway/stream-fetch";
 
@@ -45,12 +45,12 @@ async function main() {
 
   const dry = newLedger();
   await runDraftEval(c, (db) => draftReplay({ db, ledger: dry }));
-  console.log(`${c.name}: ${c.questions.length + 1} questions. ${dry.replayed} stored, ${dry.missing} with no stored output (about ${usd(dry.estimate_usd)} to run).`);
+  console.log(`${c.name}: ${draftQuestions(c).length} questions. ${dry.replayed} stored, ${dry.missing} with no stored output (about ${usd(dry.estimate_usd)} to run).`);
   if (live) console.log(`Live: at most ${usd(cap)} of model spend in this run.`);
 
   const ledger = newLedger();
   const results = await runDraftEval(c, (db) => draftReplay({ db, ledger, live: live ? { generate: (t, i, o) => generate(t, i, o, db), cap_usd: cap } : undefined }));
-  const s = scoreDraft(results, c.references?.requirement_id);
+  const s = scoreDraft(results, c.references?.requirement_id, c.fill_in);
   console.log("");
   for (const r of results) console.log(`  ${r.outcome.padEnd(10)} ${r.requirement_id}${r.outcome === "drafted" ? `  ${r.valid} of ${r.cited} cited claims in the set, ${r.claims - r.cited} uncited${r.blocked ? `, blocked claim${r.uncaught ? " MISSED by the checks" : " (caught)"}` : ""}` : ""}`);
   console.log("");
@@ -58,6 +58,7 @@ async function main() {
   else {
     console.log(`Citations in the frozen set ${pct(s.citation_validity)} (${s.cited} cited of ${s.claims} claims, ${pct(s.uncited_share)} uncited).`);
     if (s.reference_tables !== null) console.log(`Client references: ${s.reference_tables} tables, ${s.reference_tables_cited} citing in their first row. Tables elsewhere: ${s.stray_tables}.`);
+    if (s.fill_in_kept !== null) console.log(`Fill-in table: ${s.fill_in_kept ? "kept, labels in order" : "NOT kept as the question's table"}; ${s.fill_in_priced_cells} price cells with a figure.`);
     console.log(`Blocked claims ${s.blocked_claims}, missed by the checks ${s.uncaught_blocked_claims}. ${s.drafted} drafted, ${s.declined} declined (left out)${s.skipped ? `, ${s.skipped} reached no model` : ""}.`);
     console.log(`Prompt hash ${s.prompt_hash} (floors.json "draft.recorded" names it beside the numbers it sets).`);
   }

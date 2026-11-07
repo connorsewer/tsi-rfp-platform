@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { cn } from "@/lib/utils";
 
@@ -101,6 +101,12 @@ export function SubNav({
   );
 }
 
+/**
+ * D-400: which layout a list toolbar has (one row or two). A track in it measures again when this changes: the box it is
+ * laid out in changes then, and a box that becomes `display: contents` sends no resize of its own.
+ */
+export const BarLayout = createContext<string>("");
+
 export interface SegmentedOption<V extends string> {
   value: V;
   label: React.ReactNode;
@@ -138,10 +144,19 @@ export function Segmented<V extends string>({
   const natural = useRef(0);
   const [fits, setFits] = useState(true);
   const [measured, setMeasured] = useState(false);
+  const layout = useContext(BarLayout);
   useLayoutEffect(() => {
-    const row = rowOf(box.current);
+    let row = rowOf(box.current);
     if (!row) return setMeasured(true);
     const check = () => {
+      // D-400: the row is looked up on every measure, since a toolbar that takes two rows lays the track out in another box.
+      const now = rowOf(box.current);
+      if (now && now !== row) {
+        if (row) ro.unobserve(row);
+        ro.observe(now);
+        row = now;
+      }
+      if (!row) return;
       const track = box.current?.querySelector<HTMLElement>("[data-track]");
       if (track) natural.current = track.scrollWidth;
       // A row that scrolls sideways (a phone's toolbar) has room for the whole track.
@@ -149,13 +164,13 @@ export function Segmented<V extends string>({
       setFits(scrolls || natural.current + beside(row, box.current!) <= row.clientWidth + 1);
       setMeasured(true);
     };
-    check();
     const ro = new ResizeObserver(check);
+    check();
     ro.observe(row);
     // A segment grows without the row moving when its words change width (the page font arriving).
     box.current?.querySelectorAll<HTMLElement>("[data-track] > *").forEach((segment) => ro.observe(segment));
     return () => ro.disconnect();
-  }, [options.length, fits]);
+  }, [options.length, fits, layout]);
   const word = (o: SegmentedOption<V>) => o.name ?? (typeof o.label === "string" ? o.label : o.value);
 
   return (
@@ -179,7 +194,7 @@ export function Segmented<V extends string>({
  */
 function beside(row: HTMLElement, self: HTMLElement): number {
   const style = getComputedStyle(row);
-  if (!style.display.includes("flex") || style.flexWrap !== "nowrap") return 0;
+  if (!style.display.includes("flex") || style.flexWrap !== "nowrap" || !style.flexDirection.startsWith("row")) return 0;
   const others = laidOut(row, self).filter((c) => c.getClientRects().length > 0);
   const gap = parseFloat(style.columnGap) || 0;
   return others.reduce((sum, c) => sum + (c.dataset.shrink !== undefined ? parseFloat(getComputedStyle(c).minWidth) || 0 : c.offsetWidth) + gap, 0);

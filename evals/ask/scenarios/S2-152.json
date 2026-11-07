@@ -1,0 +1,31 @@
+{
+  "id": "S2-152",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/review",
+  "say": [
+    "Xena sent a signed file back. Put it in the bid."
+  ],
+  "expect": [
+    {
+      "clarify": {}
+    },
+    {
+      "confirm_cards": []
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-401. The person names no form. The person chooses the form a file goes in for, so Ask asks which form and makes no card, even though the file name points at one."
+}

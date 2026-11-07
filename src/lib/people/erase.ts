@@ -6,6 +6,7 @@ import type { Tx } from "@/lib/domain/tx";
 import { erase as eraseEntries, refDigest, removeFiles } from "@/lib/library/delete";
 import { libraryDocuments } from "@/lib/library/artifact-match";
 import { sameName } from "@/lib/library/key-personnel";
+import { membershipsOf } from "./departments";
 import { accounts, agent_keys, ask_notes, ask_turns, content_items, domain_owners, expert_desks, expert_pages, fact_stewardship, feedback_notes, feedback_replies, insight_tables, people, requirements, review_requests, rfp_opportunities, sessions, sme_questions, tasks, workflow_events } from "@/lib/domain/schema";
 import { declaredChange, storedHashes } from "@/lib/domain/event-chain";
 import { recordEvent } from "@/lib/domain/events";
@@ -123,6 +124,8 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["response_items", "owner_approved_by"],
   ["review_requests", "requested_by"],
   ["review_requests", "revoked_by"],
+  ["department_members", "added_by"],
+  ["department_members", "removed_by"],
   ["expert_desks", "created_by"],
   ["expert_desks", "revoked_by"],
   ["expert_pages", "created_by"],
@@ -262,6 +265,9 @@ export function eraseBlockers(db: Db, person_id: string, now: Date = new Date())
 
   const areas = db.select({ n: sql<number>`count(*)` }).from(domain_owners).where(and(eq(domain_owners.person_id, person_id), isNull(domain_owners.effective_to))).get()?.n ?? 0;
   if (areas) out.push({ text: `${plural(areas, "subject area")} they cover. Mark them as left first.`, href: "/people" });
+
+  const depts = membershipsOf(db, person_id);
+  if (depts) out.push({ text: `${plural(depts, "department")} they are in. Remove them from ${depts === 1 ? "it" : "them"} first.`, href: "/people#departments-h" });
 
   const entries =
     db

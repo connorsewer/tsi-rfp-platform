@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
+import { settle } from "./every-page";
 
 /**
  * UI review PR 10: phone layouts. At 400 px each page reads as phone rows and keeps one left edge: Policy and Facts as
@@ -94,6 +95,8 @@ test("from 1280 down to 800 the RFP header stays two rows and Export has one hom
   const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 1280, height: 700 }, reducedMotion: "reduce" });
   const page = await context.newPage();
   await page.goto(`/rfps/${SGI}/requirements`, { waitUntil: "load" });
+  // A press on More before the page hydrates opens nothing, so wait for it first.
+  await settle(page);
   const header = page.locator('[data-tour="rfp-header"]');
   const title = header.locator("[data-rfp-title]");
   const deadline = header.locator("[data-deadline]");
@@ -111,6 +114,8 @@ test("from 1280 down to 800 the RFP header stays two rows and Export has one hom
     const homes = async () => {
       const inline = await header.locator("[data-export]").isVisible();
       await more.click();
+      // Read the menu once it is open: an Escape sent before it opens is lost and leaves the menu open.
+      await expect(menu).toBeVisible();
       const folded = await menu.getByText("Export", { exact: true }).isVisible();
       await page.keyboard.press("Escape");
       await expect(menu).toBeHidden();

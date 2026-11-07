@@ -1,6 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { serverAction } from "@/lib/actions/server";
+import { getDb } from "@/lib/domain/db";
+import { markReminder } from "@/lib/export/reminders";
+import { writer } from "@/lib/shell/me";
+import { hiddenRfp } from "@/lib/shell/missing";
 
 /**
  * Submit's acts, defined once in `lib/export/submission-actions.ts`. Final
@@ -70,3 +75,17 @@ export const confirmInstructionAction = serverAction("instruction_confirm", (rfp
 
 /** S-01. A person says the solicitation asks for no separate artifacts, and what they checked. */
 export const submitNoArtifacts = serverAction("submission_no_artifacts", (rfp_id: string, formData: FormData) => ({ rfp_id, note: text(formData, "note") }));
+
+/**
+ * D-417. A person marks a checklist reminder (the client's logo, the signed letter) done, or not done.
+ * A person's word on what they did outside Signet, so Ask has no way to it.
+ */
+export async function markReminderAction(rfp_id: string, reminder: string, done: boolean): Promise<SubmissionActionResult> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const db = getDb();
+  if (hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP cannot be found." };
+  const r = markReminder(db, { rfp_id, reminder, done: done === true, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(`/rfps/${rfp_id}/submission`);
+  return r;
+}

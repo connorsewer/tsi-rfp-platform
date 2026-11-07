@@ -21,7 +21,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { StatePill } from "@/components/tsi/state-pill";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
-import { canRemoveTask } from "@/lib/decide/task-status";
+import { canRemoveTask, PLAN_STATUS_WORDS as WORDS } from "@/lib/decide/task-status";
 import { getDb } from "@/lib/domain/db";
 import { writingTeam } from "@/lib/write/owners";
 import { answeredCount, kickoffPrefill } from "@/lib/decide/kickoff";
@@ -32,6 +32,8 @@ import { assignOwnerGroup, undoOwnerGroup } from "../drafting/owner-actions";
 import type { FormLine } from "@/lib/extract/required-forms-view";
 import { EXHIBIT_PLACE_WORDS } from "@/lib/exhibits/exhibit-place";
 import { FormEdit } from "@/components/decide/form-edit";
+import { ChooseFile } from "@/components/decide/choose-file";
+import { exhibitsOf } from "@/lib/exhibits/read";
 import { FormMove } from "@/components/decide/form-move";
 import type { CitationRef } from "@/lib/extract/requirements-view";
 import { Citation } from "@/components/rfp/citation";
@@ -46,6 +48,7 @@ import { cn } from "@/lib/utils";
 import {
   moveFormAction,
   editFormAction,
+  chooseFileAction,
   exhibitPlaceAction,
   unmergeFormAction,
   runPlanGeneration,
@@ -76,8 +79,8 @@ export const dynamic = "force-dynamic";
  * the due date into the row's edit form.
  */
 const DROP: Record<string, TableHide> = { Type: "5xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl" };
-/** Fixed widths, so the owner and status pickers truncate inside their columns and the task name keeps the rest. */
-const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-32 @3xl:w-36" };
+/** Fixed widths, so the owner picker truncates inside its column and the task name keeps the rest. Status is wide enough for its longest word at 400 px (D-394, E-35). */
+const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-40" };
 
 /**
  * docs/ui/pages/decide.md Plan (WO-UI-24). Sections follow `Project Plan for Kick-off
@@ -163,14 +166,23 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const openMilestone = (m: (typeof milestones)[number]) => m.status === "not_started" || m.status === "in_progress" || m.status === "at_risk";
   const milestoneLate = new Map(milestones.filter(openMilestone).flatMap((m) => { const d = plannedLateDays(m.planned_at, now); return d === null ? [] : [[m.milestone_id, lateWords(d)] as const]; }));
   const allMilestonesLate = milestoneLate.size > 1 && milestoneLate.size === milestones.filter(openMilestone).length;
+  // D-394 (E-35): the Status column says its usual state once. Where most tasks are Not started (or Done), the count line
+  // names it ("none started", "3 not started", "2 of 5 done") and those rows read it in quiet grey (as D-391); the tasks
+  // that differ keep their pill.
+  // The usual state is the one more than half the tasks share (the Table's `columnNorm` rule; that helper is client-side).
+  const notStarted = tasks.filter((t) => t.status === "not_started").length;
+  const quietStatus = tasks.length < 2 ? undefined : notStarted * 2 > tasks.length ? "not_started" : tasksDone * 2 > tasks.length ? "complete" : undefined;
+  const tasksCount = allTasksLate ? (tasksDone ? `${tasksDone} of ${tasks.length} done · ${taskLate.size} late` : taskLate.size === tasks.length ? `${tasks.length} tasks, all late` : `${tasks.length} tasks · ${taskLate.size} late`) : tasksDone ? `${tasksDone} of ${tasks.length} done` : `${tasks.length} tasks`;
+  const tasksMeta =
+    quietStatus !== "not_started" ? (tasksCount === `${tasks.length} tasks` ? tasks.length : tasksCount) : notStarted === tasks.length ? `${tasksCount}, none started` : `${tasksCount} · ${notStarted} not started`;
   // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
-    <Card id="tasks-h" title="Proposal gaps and assignments" meta={allTasksLate ? (tasksDone ? `${tasksDone} of ${tasks.length} done · ${taskLate.size} late` : taskLate.size === tasks.length ? `${tasks.length} tasks, all late` : `${tasks.length} tasks · ${taskLate.size} late`) : tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
+    <Card id="tasks-h" title="Proposal gaps and assignments" meta={tasksMeta}>
       <Table fixed inset="card" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>
             {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
-              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]} className={WIDTH[h]}>
+              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]} className={WIDTH[h]} norm={h === "Status" && quietStatus ? WORDS[quietStatus] : undefined}>
                 {h}
               </TableHead>
             ))}
@@ -220,7 +232,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                       </TableCell>
                       <TableCell className="py-0 whitespace-nowrap">
-                        <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
+                        <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} usual={quietStatus} setStatus={submitTaskStatus.bind(null, rfp_id)} />
                       </TableCell>
                     </>
                   ),
@@ -241,6 +253,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
   // Drawn only once extraction names a form; until then one sentence says where they go.
   const showForms = forms.count > 0 || forms.requirements.length > 0;
+  // D-419: the RFP's exhibit files a writer chooses from for a buyer's exhibit.
+  const exhibitFiles = canEdit && showForms ? exhibitsOf(db, rfp_id).map((e) => ({ id: e.exhibit_id, name: e.name })) : [];
 
   return (
     <PageFrame className="gap-card-gap">
@@ -488,7 +502,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         {l.title} <span className="font-normal text-muted-foreground tabular-nums">{l.count}</span>
                       </h3>
                       <p className="text-meta text-muted-foreground">
-                        {l.key === "form" ? "The RFP's own documents to complete as provided, usually signed, and return." : "Information TSI provides to meet a requirement, as a separate document or in the response."}
+                        {l.key === "form" ? "The RFP's own documents to complete as provided, usually signed, and return." : "Each goes to the buyer as a separate file unless it says otherwise."}
                       </p>
                     </div>
                     {l.groups.map((g) => (
@@ -501,6 +515,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                           move={canEdit ? { label: l.key === "form" ? "Move to exhibits" : "Move to forms", to: l.key === "form" ? "document" : "form" } : null}
                           edit={canEdit}
                           rfp_id={rfp_id}
+                          files={exhibitFiles}
                         />
                       </div>
                     ))}
@@ -514,7 +529,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       </h3>
                       {canEdit && <ActionButton rfpId={rfp_id} run={sortFormsAction} label="Sort these forms" busyLabel="Reading where each form is asked for" failure="The forms were not sorted" />}
                     </div>
-                    <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} />
+                    <FormList forms={forms.unsortedForms} move={null} edit={canEdit} rfp_id={rfp_id} files={exhibitFiles} />
                   </div>
                 )}
                 {forms.requirements.length > 0 && (
@@ -578,7 +593,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
 
 /** D-150: where a form is asked for, "From Solicitation.pdf · page 7", each opening in the evidence panel. */
 /** One group's rows: the name, the case when only if, where it was asked for, and whether it is in the package. */
-function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; edit: boolean; rfp_id: string }) {
+function FormList({ forms, move, edit, rfp_id, files }: { forms: FormLine[]; move: { label: string; to: "form" | "document" } | null; edit: boolean; rfp_id: string; files: Array<{ id: string; name: string }> }) {
   return (
     <ul className="flex flex-col text-table">
       {forms.map((a) => (
@@ -589,29 +604,31 @@ function FormList({ forms, move, edit, rfp_id }: { forms: FormLine[]; move: { la
             {/* D-210: what the sort folded in as a repeat, so a wrong fold can be seen and separated. */}
             {a.merged.length > 0 && <span className="text-meta text-muted-foreground">Also asked as {a.merged.map((m) => `“${m.name}”`).join(", ")}</span>}
             <FormSource refs={a.citations} />
-            {/* D-250: an exhibit goes in the Word appendices unless it is a file we upload to the buyer apart. */}
-            {a.place && (a.place.from === "own" || a.place.value === "upload") && (
+            {/* D-419: an exhibit goes as a separate file unless a person put it inside the Word file; the card says the usual way once. */}
+            {a.place?.value === "appendix" && (
               <span className="text-meta text-pretty text-muted-foreground">
-                Goes in: {EXHIBIT_PLACE_WORDS[a.place.value]} · {a.place.from === "own" ? `set by ${a.place.by ?? "a person"}` : `suggested: ${a.place.reason.replace(/^./, (c) => c.toLowerCase())}`}
+                {EXHIBIT_PLACE_WORDS.appendix} · {a.place.from === "own" ? `set by ${a.place.by ?? "a person"}` : "suggested"}
               </span>
             )}
+            {a.place?.value === "upload" && a.file_name && <span className="text-meta text-pretty text-muted-foreground break-words">File: {a.file_name}</span>}
             {(edit || move) && (
               <span className={cn("flex flex-wrap items-center gap-1 pt-0.5", edit ? "-ml-1.5" : "-ml-2")}>
-                {edit && <FormEdit name={a.name} timing={a.timing} caseWords={a.case_words} merged={a.merged} save={editFormAction.bind(null, rfp_id, a.id)} separate={unmergeFormAction.bind(null, rfp_id)} />}
-                {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
-                {edit && a.place && (
-                  <FormMove
-                    label={
-                      // At phone width the short words keep all three actions on one row.
-                      a.place.value === "upload" ? (
-                        <><span className="sm:hidden">Appendix</span><span className="hidden sm:inline">Put in appendices</span></>
-                      ) : (
-                        <><span className="sm:hidden">Upload</span><span className="hidden sm:inline">Upload separately</span></>
-                      )
-                    }
-                    move={exhibitPlaceAction.bind(null, rfp_id, a.id, a.place.value === "upload" ? "appendix" : "upload")}
+                {/* D-419: a separate file with no file yet has one main act, "Choose its file". */}
+                {edit && a.place?.value === "upload" && (
+                  <ChooseFile exhibit={a.name} files={files} chosen={a.file_exhibit_id} hasFile={Boolean(a.file_name)} exhibitsHref={`/rfps/${rfp_id}/exhibits`} choose={chooseFileAction.bind(null, rfp_id, a.id)} />
+                )}
+                {edit && (
+                  <FormEdit
+                    name={a.name}
+                    timing={a.timing}
+                    caseWords={a.case_words}
+                    merged={a.merged}
+                    save={editFormAction.bind(null, rfp_id, a.id)}
+                    separate={unmergeFormAction.bind(null, rfp_id)}
+                    place={a.place ? { value: a.place.value, move: exhibitPlaceAction.bind(null, rfp_id, a.id, a.place.value === "upload" ? "appendix" : "upload") } : undefined}
                   />
                 )}
+                {move && <FormMove label={move.label} move={moveFormAction.bind(null, rfp_id, a.id, move.to)} />}
               </span>
             )}
           </span>

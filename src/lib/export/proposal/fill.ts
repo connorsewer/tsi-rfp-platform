@@ -24,6 +24,7 @@ import {
 } from "./ooxml";
 import type { PrintedMatrixRow } from "../matrix";
 import { asClause } from "./clause";
+import { continuesLetter, opensLetter } from "./letter";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
 
@@ -67,6 +68,11 @@ export interface ProposalFields {
   outcome: string;
   /** Finishes "[Client] is working to …". */
   goal: string;
+  /**
+   * D-414. The letter's body, in paragraphs: it takes the place of the template's two opening
+   * paragraphs, and with it `outcome` and `goal`. Blank keeps those paragraphs and their clauses.
+   */
+  letter_body: string;
   contact_name: string;
   contact_title: string;
   contact_email: string;
@@ -89,8 +95,19 @@ export type BodyItem =
   | { kind: "lead_in"; label: string | null; text: string }
   /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints. */
   | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
+  /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
+  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; answer_only?: boolean; id?: string }
   /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
   | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
+
+/** D-419: one appendix as the proposal lists it. `separate`: the line under it for a separate file; null when it is inside the Word file. */
+export interface ProposalAppendix {
+  title: string;
+  separate: string | null;
+}
+
+/** "In this document, after this list": an appendix inside the Word file, on its own page. */
+export const INSIDE_LINE = "In this document, after this list.";
 
 export interface ProposalInput {
   template: TemplateId;
@@ -99,8 +116,12 @@ export interface ProposalInput {
   lockupPng?: Buffer;
   fields: ProposalFields;
   body: BodyItem[];
-  /** Exhibit names, in order: Appendix A, B, … */
-  appendices: string[];
+  /**
+   * The appendices in order (D-419). A plain name is one inside the Word file, lettered A, B, … as before.
+   * An item carries its own title; a `separate` line says where its file went, and an item without one
+   * gets its own page after the list.
+   */
+  appendices: Array<string | ProposalAppendix>;
   /** D-233: the pictures the answers show, by exhibit id; each goes in where its line stands. */
   figures?: ReadonlyMap<string, FigureFile>;
   /** D-225. A file taken before the proposal opens: this note leads the response, and every running header reads DRAFT. */
@@ -279,6 +300,14 @@ function summaryControl(rfp_id: string, summary: string, guidance: string, proto
     return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>` };
   }
   return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${answerParagraphs(summary, protos).join("")}</w:sdtContent></w:sdt>` };
+}
+
+/** D-414. The letter's body in its tagged control, one TSI Body Text paragraph per paragraph. */
+function letterControl(rfp_id: string | undefined, body: string, protos: Protos): Block[] {
+  const paras = answerParagraphs(body, protos);
+  if (!rfp_id) return paras.map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml }));
+  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.letter_body)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "letter_body", hash: wordsHash(body) }))}"/><w:id w:val="${fieldControlId++}"/><w:lock w:val="sdtLocked"/>`;
+  return [{ kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>` }];
 }
 
 /** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
@@ -597,7 +626,7 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
   const blocks: Block[] = [];
   // D-298: the questions and headings a matrix row points at, when they're in this file, carry a bookmark for its page number.
   const wanted = new Set(body.flatMap((i) => (i.kind === "matrix" ? i.rows.flatMap((r) => r.where.map((w) => w.target_id)) : [])));
-  const anchored = new Set(body.flatMap((i) => ((i.kind === "heading" || i.kind === "question") && i.id && wanted.has(i.id) ? [i.id] : [])));
+  const anchored = new Set(body.flatMap((i) => ((i.kind === "heading" || i.kind === "question" || i.kind === "form") && i.id && wanted.has(i.id) ? [i.id] : [])));
   const mark = (xml: string, id?: string) => (id && anchored.has(id) ? bookmarked(xml, anchorName(id)) : xml);
   for (const item of body) {
     if (item.kind === "matrix") {
@@ -614,6 +643,13 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
     } else if (item.kind === "lead_in") {
       // D-221: the RFP's words above the questions they introduce, as the questions are written, with no answer.
       blocks.push({ kind: "p", xml: protoParagraph(protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]) });
+    } else if (item.kind === "form") {
+      // D-426: the pointer sits where the answer would, in the answer's body text. With the question left out (D-342)
+      // the label goes in front ("#134 · See the buyer's form."), so two such lines in one section still say which is which.
+      if (!item.answer_only) blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]), item.id) });
+      const words = item.answer_only && item.label ? `${item.label} · ${item.line}` : item.line;
+      const line = protoParagraph(protos.body, [{ text: xmlChars(words) }]);
+      blocks.push({ kind: "p", xml: item.answer_only ? mark(line, item.id) : line });
     } else if (item.answer_only) {
       // D-342: the answer alone, in the question's place; a matrix row that points here takes the answer's page.
       const sdt = answerControl(item.answer, client, protos, figures);
@@ -781,6 +817,15 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     }
   }
 
+  // D-414: the letter's body in place of the template's two opening paragraphs.
+  const body = f.letter_body?.trim() ? (short ? f.letter_body.replace(CLIENT_TOKEN, short) : f.letter_body).trim() : "";
+  if (body) {
+    const opens = blocks.findIndex((b) => b.kind === "p" && opensLetter(textOf(b.xml).trim()));
+    if (opens < 0) throw new Error("This template has no letter paragraph that opens \"On behalf of\", so the letter cannot be filled.");
+    const goes = opens + 1 < blocks.length && blocks[opens + 1].kind === "p" && continuesLetter(textOf(blocks[opens + 1].xml)) ? 2 : 1;
+    blocks.splice(opens, goes, ...letterControl(input.rfp_id, body, protos));
+  }
+
   const response = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading");
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section is not where it is expected.");
@@ -796,9 +841,18 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const pageBreak = blocks.slice(appStart, appEnd).find((b) => b.xml.includes('w:type="page"'))?.xml ?? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
   if (input.appendices.length) {
     const made: Block[] = [];
-    input.appendices.forEach((name, i) => {
-      if (i > 0) made.push({ kind: "p", xml: pageBreak });
-      made.push({ kind: "p", xml: protoParagraph(protos.appendixHeading, [{ text: xmlChars(`Appendix ${letter(i)}: ${name}`) }]) });
+    const items = input.appendices.map((a, i) => (typeof a === "string" ? { title: `Appendix ${letter(i)}: ${a}`, separate: null } : a));
+    const inside = items.filter((a) => a.separate === null);
+    // D-419: a list of every appendix when any goes as a separate file; then each one inside the file on its own page.
+    if (inside.length < items.length) {
+      for (const a of items) {
+        made.push({ kind: "p", xml: protoParagraph(protos.appendixBody, [{ text: xmlChars(a.title), bold: true }]) });
+        made.push({ kind: "p", xml: protoParagraph(protos.appendixBody, [{ text: xmlChars(a.separate ?? INSIDE_LINE) }]) });
+      }
+    }
+    inside.forEach((a, i) => {
+      if (i > 0 || made.length) made.push({ kind: "p", xml: pageBreak });
+      made.push({ kind: "p", xml: protoParagraph(protos.appendixHeading, [{ text: xmlChars(a.title) }]) });
       made.push({ kind: "p", xml: protoParagraph(protos.appendixBody, [{ text: "[Appendix content or a pointer to an attached file.]" }]) });
     });
     blocks.splice(appStart + 1, appEnd - appStart - 1, ...made);
@@ -814,7 +868,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   let signerAt = -1;
   // The company's full name the first time the letter writes it, its short name after: "Transworld Systems Inc. (TSI)".
   const intro = tpl.introduces;
-  let introduced = !intro;
+  // D-414: a body that names the company has introduced it; the template's next mention stays plain.
+  let introduced = !intro || (!!body && body.includes(intro.name));
   const tagging: Tagging | undefined = input.rfp_id ? { rfp_id: input.rfp_id, used: new Set(), slots: [] } : undefined;
   for (const b of blocks) {
     if (b.kind !== "p") {

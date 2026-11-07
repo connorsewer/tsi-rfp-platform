@@ -519,6 +519,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       final_qa_sign_off: { ...any, note: "Read every answer against the RFP." },
       instruction_confirm: { ...any, requirement_id: "q-1", how: "Cover letter, page 2" },
       submission_no_artifacts: { ...any, note: "Section 5 lists no forms." },
+      use_expert_copy: { ...any, expert_file_read_id: "file-1", required_artifact_id: "form-1" },
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },

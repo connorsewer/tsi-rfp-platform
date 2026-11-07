@@ -1,0 +1,93 @@
+{
+ "key": "a91f0f28844d355f1b849b1a1b15931d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0af6f1121e5f9130006aef06b9563087d1851874f28390eb93:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0af6f1121e5f9130006aef06b9563087d1851874f28390eb93",
+     "reasoningEncryptedContent": "gAAAAABq7wa59uerkPdcOB_xG-qst42IWZPGW440Dj5TBh7d2dYcWK7fYykgkgWVPGK_E8kKV5WGXpTCiQ7MdVGU4qSHtjYkj9pKEM81y04Opv-B7TSuWyfzx4G-NFxThsgHBoe7xASbOWGwZMNu3jiA7WiCXM0klhA0hNVJyogSoN6Vf7D2foOaUcjwMjvJ4xsB2D_gPaaqbTEPeOP4JIhzMZYSIZYosz5GESLIAskwr8YUtgFkAQi5icQyZX82kg00vqMVIIuafjLTknltSLrPeF16Unhh1aucAwf4KpM7amn15oxR4vIgqui3cEjZqcIstXQMQA7zefPVv7QU_Pxm0buf5q7lk2fBgEZNS5JxFGveyqhJ9XR3KDO7VMmPxYsMqqV9_d0Wws2Fa-riZiacJvBJeTFN_G-VeiOWS1FgUwbNE4jMYHiVzrMbjijnt3DXVOrbB94NCTSBJqEzlTDR4BIvLxqnlx-cYWDGaX9t4RwYeUKXTQy1qEdk6a8KsXyi54uf7AKYKm5lpS_jrk1a7jCjir-r5qGQb0AiWwH5-CxocbAGDGmVWysxPK_U-OmOejS87cEerbDFVXxkIN6v3vzarjhTeQ4RVz_L63Pbi86COCJK_RkM9c3zcHKLyo3RQikyEI0H5QZ_jdM1knb9x1t343L_HRJgtTtZxt5pylpsCGfTHAtweAwDUTW1cAPVwV1hbThgNRpH2g6Vy0EwH9eUVyfHNnlMzt_8FHmlS3g-v3B0L-4KENFqPMehJsHjlExcgD4FfOfonS1KvqnvxXTKHYZTVAmPC359p8jbjp0rGD9RUM6kEl10V1zOIR3t2Z8S0VqwDd1Sb1em1Br0pOKGBbjcUYsL4S7AvvM1iO7j2a1NXVnSANysPs9WXFxTi8fu7N5klhQ__JkI-Yf8eScPgKATczQONONV9qBrMhpzDLgaLlL7EgfVpG-S9d69NBTo4S_rp2N38A6Tg__U7c3sPCjFLVak_Kl0fP77QOzWh40Altw59cBY-GHdXNUhPZgpNo-A4I-mX1KtF18mAYdhxX2QZGGsLlWnGbXEYMq0EZd3eVGwcLbSp8ztdtwredNiftaHm5bj_fgaT962vbjje1E0fo5WQykjwVt5wpRcDlGQGgxWuYHKGyoyEPmAdJEIy8c8ceIxkXeJRfompyOGNFEnHK-Nrwq2V1WPUj5V4ygFN1g0_6GUd1WFk10Q3nRw_PHqkof00Ysmncn18t6gmSPuGOGVcXFES4XyOYe8DYzS7gEw5bAjFZVcc8gwULrMR14wJwf8sWNr2sUmnR33XbJz0Lilt0VlUi26BE_b8Gxjm_pt2sxYM9TfDazcj0rfm3iLy4RGrBTsrgg2LpCOnbHc_-oQvM9v0c24vs4htLM3_mA="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0af6f1121e5f9130006aef06b9563087d1851874f28390eb93:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0af6f1121e5f9130006aef06b9563087d1851874f28390eb93",
+     "reasoningEncryptedContent": "gAAAAABq7wa677SoHTZntTBsZF6WeFzhnHnGgvikJwSbm_2z79EaVhQ4gSN4Gh9m2zuW6umm024tJDmi9NILm-BIp2jDyXqrjXMOthsj-J7T7VmYmhjvDDJGfFla2NjCaELzWfkrSlG6a86TUBzzD-vSi1WRL36MC7z-iaPRhickkIw27HW5ZW88ao28MUlCPM3g_uIgEXNCsuwMZqdysV083WgdcUqhax4NjWxEHOeFFuLW_lVURl5HOoELSILyQ2MPn1QA2h53lsIq9sopQQw3ZECcGitIhCfHCWV8dGT9dpUlLC60yiOGe0CNFtIILu5qmOd9-pycn_dEPJOMYHc_PaFy-2VaegqMT0mqJm4YZlowwhRrztz2rj5g6QR52m-XGk4QEiam3OpGsDeLC7w_tMV-VOnRLh4rzUCQJZ0eQWYY1pQArzHpNtbT66sm4IPmDyM_kKhHBTJ0hUmbaMlQJUVH9LliRp4DZDCctrPvz2sB9Wo1Km4P0N_I1Mv01YprlyWVdsF1sAhB0BrGJ1UCNjb6w0Nz7zEuNc-XiSCYGq3sj5-htrJ2IZ2bjb890_6Fcy0mdsPxA1hy4LxR4eMYAF_1iijEb_xRW5SMMe_GldQiGitCa3GcxI5eRalulB3Wit9bavWjdFGEtU5TFSafgzhRIogLbg1oFJaUVrImk7ca5OIB1ntrvXZ-gUa1awJldzkNMsPISi_HZbE6WvXu_oEpPPkJG-rLc8YsXBBC2KOh0PBKjmKc4V1L667Psy1bCKpJpF6KLf93V9ckWnqLa7kAZ7LTiiPpzFQv5t7HXveMrWgTYG0Q9tUe_E28vKVxN5wVMmPqmcRrFRhL_a5LGXjLxwdscuV-PU9KKhH3xlylQeW4pzBRE6s0B4fAOg5Ho_DJhhpITjfMM9FCCbin_tHkc_0znj1_nyWrKk3nABlLYSVRipX4IKF5A_LDP0mtZbQmnOd6vB9Bi2K42k9UIOYEGPzIhLZt95SchKfKoZb8c-OZatciIaoiqDggaZLWj8NAjkpuSvEtyu5j7p2n_BwWCymMjWFJ0Wd3iTOF8FidoLrijfJhEYhdA6c7Pnvf3cZHgOHq_0UQPsWUpcrp8fZnhzBOpCrl8fhVWzK1XgAw4v2V6PEDINFwB_YwkeLzKjTqy1XhZJVOFdz7lidRumihgZ5yzBrKe1h0Cam9D5gl7D4BZQYwm-kyadbgWufeKCt5kW8PQ0oyWIi69SMGcS1Ug0JQUymEzRKAk4q0hbXjrKkdAbm-C7_xM5OhA5v9_-LRKssQfi8kN-bK9EO3eEs-CNeqoF_c_6z-O8CdW11Samtgr2eYtQYr7kesxwuClt40-KEjdDr9KzczejxeZ_5SQF0-k0CG2OeNDAmdjsH_3KBhfTV04FXR2nntt1-bD-WIN1nEaRk51NRX-BL5zfQekezLpV4gWIUWCc4Dj70jmeOLnc6zEoyD1R2vbKhZyPwop5I8L2MYcBUPuZvCsYETF_EoO6SRohzjxMyTHYwjQOTcsrKmP_-G2QjgpZHuZ2mrSL1Y1VccXpg64VTP5M2Z1J9qD5k1nAEJB4wcrDBZx01V7XOKXRwE3vdOZ-RkqB0t4G0E35Y-mPIUBwoBnUY0CDSHwl4QhCDD9_S-RFnpgRdYKdP9JtmkqnAOWY3LUVR0PYfouzS_PBtTGuDyr-dchZygwb3qGJkJoKCoXeeCuF5Vk_JFMFyuwK2U4-AcU4JdBeQkvbDbFCAsrADgFSm6VcIcd2KVplYX_unOmypHcRU1ePxH1VhGjCWgFqLU1qmMIyRQuCxxwNK67UnHoDmNqcmv-6P8-N4rYJyakcrjaSZTXiUShgHmTuaKXAOJSeLz0loU2BuOTI5nfHxIUYciy-_9sGXVNfG44ENyv04dgh-I2XMqPfd0XY5pTzGEbkmUDs7qkin21I16J0ThF9N_Q69JT3o1Ps_ZpvGCnR7_-fastezReYix1dm8FjlAtTHdONz-yuuWMfD4MHwUYKTpfDaeNntQnlAdvYR3bUWgYuG_Dy7NsgA9LjRz5b_3DxlR2VHQm-dYzjxGaZXYm-_PxucBshQFQ96LnlVx9k34i1bn4c0mIoIlhpmFu8bciLVzN31tTGBqjA_UbKB4gR9nRZcnP4vU7RXCQJ62opPzTL3CnCegypr-NWsSjnuLBgCOoCy22g_kwkyAVQa0pQMEM0kyBghWGSTSyaeCrVI2kAVpBAj-5PtT3Ua8EhuI92VcfcetOd_RSIyXGfF54xdNWp3R2lBWalAVATiKzv2y7jPvi2HI3ERjier6KkIB2puUwcm1s0lIF8s0M1RCxerYluwRxmHvFvEYtpzjlnMdyRLCFym7fcjR7FjyAS2h0dMxXoXHs061mNQDEeeiiHOh1zHdvVYdGcGFUJhikVHtjmzvnE3mmBEDC25dQY76yS_FWE1XocQyefD7eFfQhnuoT7im40LD70mHLlLiT3HGj8FGt4VD2GLLzcJB1siVFYz5o-aDkKhS23FGQA21urY-jiriECGxTplHaD_oxu7-ma_gmIUUDpTvz-Ze7mXJgkvsO9XI94CA_FWH-Ot99jtRHI93fPqzgFcNss4a7GmgyOs2Vtj0k6pWeJIEWAuE5KXERM1Aq2va8Ly6T-LbHtkEhShB8K7adY5Mn571xdkNdjrlNeIfWNsX4IqKu9GZ8pYVQyvEQIMhIHrBuFQejbnaT_F1ehbyaCxNKdMVVMG5ovySlgSWgv07_ozII06mG-TA1qj3O8QGiru9STdLk6DPxVF7Pczi9ezC-wz2gZTGSZyp_ML2uiOEVUqHowXTvIqPWpVLp2KRV8cC58o-9sZvJfj5VHURhxvQDlyKBsqi_rNVtmp1HqmZeSc6D3ZQlYh8oKU-oQkz-2fsA2RkuUy9-2Foh7wUD5AbzeHx2mQg8AU-cRDyrZQD5zeKjfWs51HrjoFjbPWm_aWN-9g0bRWKX3yGhKKcnCvFhDz4jnovv27fAtku58zkdex-jZoYdTlr_hL7RRkkba4Z88zrlHLkPCgjfbKUZy06SnuJnkJFqJHB_zWD3gPvsYd-hShECpibQOsu561FLfP_54K82Q5rA2ULYceDYTSWgj-ICsqahw1-O8sfbHafTXAn33oe3-Ak5NRQ-UjjoR-sFQKiXuzjQpCW2DWxm6GccB3fei45kvy_3z6wn-xUfHHsfjHGP13hyMKoWpr_JMccrcNi20NB_EtVbZrY-lJ1ki7IQ8AmzjOSYm-I6jKqX6xrzoGKF2OlrUZrr34_YU1QSfYUT4pAIr93u1FBz0TBoKGzk06iGGrIylplcZpj5CtMnfNd7ghOcikN8KgP9u_aVqkRW8YJY0NS10HK5sRSECqZF8nDZXZJADe7v5gmouGP4rSDRiUkFxfnLhcLrRmb1uWB568VxRH0qn9N9uf42Qc2qpy2nBM5bKA95AcIwHVtj2mNVHwWAC0v0mqpVWVnZGDk-vSSNfQ7ThJiuyvN8ZKnrfMadSEuZ-c="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af6f1121e5f9130006aef06bad0b087d19e01de112727f9ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af6f1121e5f9130006aef06bad0b087d19e01de112727f9ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af6f1121e5f9130006aef06bad0b087d19e01de112727f9ec",
+   "delta": "A person responsible for patient payment plans would be the best fit to own this entry. It has no owner now, and People lists no one covering its service-and-solution topic. [[/content/⟨id:1⟩]][[/people]]\n\nJoanna Budish, Chief Compliance Officer, could review the part about following the client’s financial assistance policy. Her ownership of payment-plan guidance is not confirmed. [[/people]][[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af6f1121e5f9130006aef06bad0b087d19e01de112727f9ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af6f1121e5f9130006aef06bad0b087d19e01de112727f9ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10049,
+     "noCache": 3,
+     "cacheRead": 8758,
+     "cacheWrite": 1288
+    },
+    "outputTokens": {
+     "total": 272,
+     "text": 132,
+     "reasoning": 140
+    },
+    "raw": {
+     "input_tokens": 10049,
+     "input_tokens_details": {
+      "cache_write_tokens": 1288,
+      "cached_tokens": 8758
+     },
+     "output_tokens": 272,
+     "output_tokens_details": {
+      "reasoning_tokens": 140
+     },
+     "total_tokens": 10321
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af6f1121e5f9130006aef06b8558c87d19b275408cbf51d89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

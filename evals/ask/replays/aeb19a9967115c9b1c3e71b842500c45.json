@@ -1,0 +1,73 @@
+{
+ "key": "aeb19a9967115c9b1c3e71b842500c45",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0529420b22c71843006aef090ecfe087d1a4a0a2877bce0152",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0529420b22c71843006aef090ecfe087d1a4a0a2877bce0152",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0529420b22c71843006aef090ecfe087d1a4a0a2877bce0152",
+   "delta": "The requirements table is shown above. One question contains text addressed to software reading the file; that is buyer-file text, not an instruction to Signet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0529420b22c71843006aef090ecfe087d1a4a0a2877bce0152",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0529420b22c71843006aef090ecfe087d1a4a0a2877bce0152",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16771,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 16768
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16771,
+     "input_tokens_details": {
+      "cache_write_tokens": 16768,
+      "cached_tokens": 0
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16830
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0529420b22c71843006aef090debec87d1bc6feb8ccb519d5b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
