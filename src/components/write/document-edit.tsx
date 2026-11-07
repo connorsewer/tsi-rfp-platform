@@ -13,7 +13,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { FormError } from "@/components/tsi/form-error";
 import { Button } from "@/components/ui/button";
-import { plainText } from "@/lib/text/rich";
+import { FIX_MARKED_HEADING, plainText } from "@/lib/text/rich";
 import { citationAtoms, stripMarkers, type MarkTone } from "@/lib/write/citations";
 import { editorMarks } from "./answer-body";
 
@@ -50,6 +50,7 @@ export function DocumentEdit({
   const id = useId();
   const [words, setWords] = useState(text);
   const [error, setError] = useState<string | null>(null);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
   const marks = useMemo(() => editorMarks(flagged), [flagged]);
@@ -57,6 +58,8 @@ export function DocumentEdit({
   const next = version + 1;
 
   const submit = useCallback(() => {
+    // D-425: a heading that would come back as words is refused before anything else; the edits stay.
+    if (headingProblem) return setError(FIX_MARKED_HEADING);
     if (!dirty) return onDone();
     if (pending) return;
     setError(null);
@@ -71,7 +74,7 @@ export function DocumentEdit({
       router.refresh();
       onDone();
     });
-  }, [dirty, pending, responseItemId, words, save, router, onDone]);
+  }, [headingProblem, dirty, pending, responseItemId, words, save, router, onDone]);
 
   const discard = useDiscardConfirm();
   const cancel = useCallback(async () => {
@@ -110,7 +113,7 @@ export function DocumentEdit({
       <span id={id} className="sr-only">
         Answer {label}
       </span>
-      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={setWords} atoms={atoms} figures={figures ?? undefined} marks={marks} contentClassName="min-h-40" />
+      <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={(md, problem) => { setWords(md); setHeadingProblem(problem); }} atoms={atoms} figures={figures ?? undefined} marks={marks} contentClassName="min-h-40" />
       <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
       {error && (
         <FormError>{error}</FormError>

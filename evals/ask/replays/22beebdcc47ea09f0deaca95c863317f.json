@@ -1,0 +1,79 @@
+{
+ "key": "22beebdcc47ea09f0deaca95c863317f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08329a498488bfb0006aee9552060087d1864de3e70570a77e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08329a498488bfb0006aee9552060087d1864de3e70570a77e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08329a498488bfb0006aee9552060087d1864de3e70570a77e",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions. Then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08329a498488bfb0006aee9552060087d1864de3e70570a77e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08329a498488bfb0006aee9552060087d1864de3e70570a77e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10337,
+     "noCache": 3,
+     "cacheRead": 10054,
+     "cacheWrite": 280
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10337,
+     "input_tokens_details": {
+      "cache_write_tokens": 280,
+      "cached_tokens": 10054
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10411
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08329a498488bfb0006aee95513cd887d18152113d9a109256",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

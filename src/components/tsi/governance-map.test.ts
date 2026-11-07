@@ -147,6 +147,7 @@ const VERDICT_RENDERERS: Record<string, string> = {
   "components/tsi/governance-chip.tsx": "the chip itself",
   "components/tsi/verdict-rollup.tsx": "verdict counts",
   "components/tsi/form-error.tsx": "the one non-verdict use: errors, with the icon",
+  "components/tsi/rich-text-editor.tsx": "a heading that would come back as words (D-425): an error line under it, drawn as FormError draws one",
   "lib/tsi/governance-map.ts": "verdict to family",
   "components/extract/requirements-view.tsx": "gate classifications and conflicting extractions",
   "components/extract/file-lists.tsx": "a confirmed requirements list, and kinds the two reads differ on (D-196)",

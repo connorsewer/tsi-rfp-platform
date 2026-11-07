@@ -1,0 +1,73 @@
+{
+ "key": "7abaf6da094be8083bd67936ec5cd734",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a4937267dc94dbd006aee9537fc1887d1b39a7859f6898dc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4937267dc94dbd006aee9537fc1887d1b39a7859f6898dc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a4937267dc94dbd006aee9537fc1887d1b39a7859f6898dc7",
+   "delta": "Xena Patel’s recovery-plan question is awaiting her answer and is due Thursday, October 8. [[⟨id:12⟩]] Today offers **Copy reminder** only when an answer is late or due within a day, so that option is not available for this question now. [[/today]]\n\nThe record shows you approved dispatch today, October 5, rather than yesterday. It does not show an email sent from this app. [[⟨id:12⟩]][[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a4937267dc94dbd006aee9537fc1887d1b39a7859f6898dc7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4937267dc94dbd006aee9537fc1887d1b39a7859f6898dc7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16845,
+     "noCache": 3,
+     "cacheRead": 16481,
+     "cacheWrite": 361
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16845,
+     "input_tokens_details": {
+      "cache_write_tokens": 361,
+      "cached_tokens": 16481
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16984
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a4937267dc94dbd006aee9537303887d1a86e4275fa6b29ec",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

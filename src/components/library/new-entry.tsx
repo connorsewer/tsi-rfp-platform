@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
+import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { FormError } from "@/components/tsi/form-error";
 
 /** A library entry written by hand: a question and its answer. It opens on its own page once saved. */
@@ -29,12 +30,14 @@ export function NewEntry({
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const ids = { title: useId(), body: useId() };
   const missing = !title.trim() && !body.trim() ? "Write the question and the answer." : !title.trim() ? "Write the question." : !body.trim() ? "Write the answer." : null;
 
   const submit = () => {
     if (missing || pending) return;
+    if (headingProblem) return setError(FIX_MARKED_HEADING);
     start(async () => {
       const r = await create({ title, body });
       if (!r.ok || !r.id) return setError(r.message);
@@ -42,6 +45,7 @@ export function NewEntry({
       setOpen(false);
       setTitle("");
       setBody("");
+      setHeadingProblem(null);
       router.push(`/content/${r.id}`);
     });
   };
@@ -101,7 +105,7 @@ export function NewEntry({
               <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table">
                 Answer
               </label>
-              <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} value={body} onChange={setBody} contentClassName="min-h-64" />
+              <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} value={body} onChange={(md, problem) => { setBody(md); setHeadingProblem(problem); }} contentClassName="min-h-64" />
               <p className="text-meta text-tertiary">Topics are tagged from the words, the same way the import tags them.</p>
             </div>
             {error && (

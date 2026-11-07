@@ -1,0 +1,73 @@
+{
+ "key": "916c182c64368d9ced5570451b4e52de",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_091cce55156df6d6006aee9392ac2087d19db016b7d5e5b3cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091cce55156df6d6006aee9392ac2087d19db016b7d5e5b3cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_091cce55156df6d6006aee9392ac2087d19db016b7d5e5b3cf",
+   "delta": "Walt Brennan is listed as a writer on this RFP, but the records available to me do not show the text of his Ask conversations. I cannot tell you what he asked. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_091cce55156df6d6006aee9392ac2087d19db016b7d5e5b3cf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_091cce55156df6d6006aee9392ac2087d19db016b7d5e5b3cf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13420,
+     "noCache": 3,
+     "cacheRead": 13321,
+     "cacheWrite": 96
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13420,
+     "input_tokens_details": {
+      "cache_write_tokens": 96,
+      "cached_tokens": 13321
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13526
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_091cce55156df6d6006aee9391dff487d1b18573edb91345c5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

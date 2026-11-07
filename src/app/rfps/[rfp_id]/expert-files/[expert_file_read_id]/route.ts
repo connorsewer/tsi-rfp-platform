@@ -1,8 +1,7 @@
-import fs from "node:fs";
-import path from "node:path";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 import { expert_file_reads } from "@/lib/domain/schema";
+import { expertFileBytes } from "@/lib/review/expert-copy";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { reader } from "@/lib/shell/me";
 
@@ -22,13 +21,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
     ? undefined
     : db.select().from(expert_file_reads).where(and(eq(expert_file_reads.expert_file_read_id, expert_file_read_id), eq(expert_file_reads.rfp_id, rfp_id))).get();
   if (!row) return text("That file is not one an expert sent on this RFP.", 404);
-  let bytes: Buffer | null = null;
-  try {
-    const file = fs.realpathSync(path.resolve(row.file_path));
-    if (file.startsWith(fs.realpathSync(path.resolve("data", "uploads", rfp_id, "expert-files")) + path.sep)) bytes = fs.readFileSync(file);
-  } catch {
-    bytes = null;
-  }
+  const bytes = expertFileBytes(row);
   if (!bytes) return text("That file is missing.", 404);
   const ascii = row.file_name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_");
   return new Response(new Uint8Array(bytes), {

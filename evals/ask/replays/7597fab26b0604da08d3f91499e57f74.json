@@ -1,0 +1,79 @@
+{
+ "key": "7597fab26b0604da08d3f91499e57f74",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0099499bbce0cbf4006aee94fbf51487d18b72c5e303c33158",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0099499bbce0cbf4006aee94fbf51487d18b72c5e303c33158",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0099499bbce0cbf4006aee94fbf51487d18b72c5e303c33158",
+   "delta": "On **Library**, set the filters you want. Then choose **View → Save this view…** and give it a name. As a writer, you save the view for yourself. To return to it, select it from **View**. [[/content]]\n\nThe Library button below takes you there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0099499bbce0cbf4006aee94fbf51487d18b72c5e303c33158",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0099499bbce0cbf4006aee94fbf51487d18b72c5e303c33158",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14632,
+     "noCache": 3,
+     "cacheRead": 14535,
+     "cacheWrite": 94
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14632,
+     "input_tokens_details": {
+      "cache_write_tokens": 94,
+      "cached_tokens": 14535
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14697
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0099499bbce0cbf4006aee94fb491087d1a20ad4d0a753692b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
