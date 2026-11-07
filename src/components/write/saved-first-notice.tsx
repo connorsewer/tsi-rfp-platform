@@ -47,7 +47,8 @@ export function SavedFirstNotice({ first, opened, writing = false }: { first: Sa
       >
         {open ? "Hide" : "Show"} what changed in version {first.version}
       </button>
-      <div id={id} hidden={!open} className="mt-1">
+      {/* A long answer scrolls inside the box, so the editor stays near (D-430). */}
+      <div id={id} hidden={!open} tabIndex={0} role="region" aria-label={`What changed in version ${first.version}`} className="mt-1 max-h-60 overflow-y-auto rounded-xs outline-none focus-visible:focus-ring">
         <Diff parts={parts} underlineAdded />
       </div>
     </div>
