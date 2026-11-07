@@ -9,6 +9,7 @@ import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
 import { fieldMark, lineLeadIn, printedNow } from "./proposal/build";
 import { fieldOfTarget, WORD_FIELD_LABEL } from "./proposal/word-fields";
+import { rowsAsWords } from "@/lib/text/rich";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
@@ -70,7 +71,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
     if (c.target_type === "response_item") {
       const r = reqs.get(c.target_id);
       label = r?.source_label ?? "Answer";
-      question = r?.requirement_text ?? "";
+      question = rowsAsWords(r?.requirement_text ?? "");
       href = r ? `/rfps/${r.rfp_id}/drafting?requirement=${r.requirement_id}` : "#";
       if (c.decision === "pending") {
         const now = db.select().from(response_items).where(eq(response_items.requirement_id, c.target_id)).all().sort((a, b) => b.version - a.version)[0];
