@@ -1,4 +1,5 @@
 import { tiedRequirementIds } from "@/lib/exhibits/read";
+import { destinations, pointsToForm } from "@/lib/extract/destinations";
 import { count } from "@/lib/format/count";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -29,7 +30,9 @@ export function questionApproval(db: Db, rfp_id: string): { questions: number; u
     .all();
   const approved = latestResponses(db, rfp_id, { approvedOnly: true });
   const filled = tiedRequirementIds(db, rfp_id);
-  return { questions: questions.length, unapproved: questions.filter((q) => !approved.has(q.id) && !(q.type === "file_upload" && filled.has(q.id))).length };
+  // D-426: one a person sent to the buyer's form prints a pointer, not an answer; with its form tied as an exhibit it is done, as a File upload is.
+  const places = destinations(db, rfp_id);
+  return { questions: questions.length, unapproved: questions.filter((q) => !approved.has(q.id) && !((q.type === "file_upload" || pointsToForm(places.get(q.id))) && filled.has(q.id))).length };
 }
 
 /**

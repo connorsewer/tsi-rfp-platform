@@ -11,6 +11,7 @@ import { buyer_questions, extracted_fields, jobs, requirement_gates, requirement
 import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { count } from "@/lib/format/count";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { numberSpots, readFileSpots, spotSegments, type FileSpotsOfFile, type FileSpotsRead } from "./file-spots";
 import { askBuyer } from "./buyer-questions";
 
 /**
@@ -20,7 +21,10 @@ import { askBuyer } from "./buyer-questions";
  * The RFP › Q&A as suggestions: a person adds one (it becomes a draft to send, D-102), edits
  * it first, or drops it. A suggestion is never sent and never becomes a draft on its own.
  * The run is a `buyer_question.suggested` event; keeping and dropping are events too, so the
- * list is read from the record and needs no table of its own.
+ * list is read from the record and needs no table of its own. D-397: the places a fast read found in
+ * every file that is part of the RFP feed it too (`file-spots.ts`), so an addendum, a form or the
+ * RFP's text outside the rows can raise a question; the event keeps them, so a second run reads
+ * only new or changed files.
  */
 
 export const SUGGEST_KIND = "buyer_suggestions";
@@ -29,8 +33,11 @@ export interface BuyerSuggestion {
   key: string;
   question: string;
   requirement_id: string | null;
+  /** The requirement's label, or for a question about a place in a file, the file and page ("Addendum 2, page 3"). */
   label: string | null;
   why: string;
+  /** D-397: the file a question about a place in it comes from. Absent on a question about a requirement or the whole RFP. */
+  package_item_id?: string;
 }
 
 const MAX_REQUIREMENTS = 250;
@@ -107,7 +114,6 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     .limit(MAX_REQUIREMENTS)
     .all()
     .map((r) => ({ ...r, label: fix(r.source_label) ?? `#${r.ordinal + 1}` }));
-  if (!reqs.length) return [];
   const byId = new Map(reqs.map((r) => [r.requirement_id, r]));
   const open_fields = db
     .select()
@@ -128,6 +134,16 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     .where(and(eq(buyer_questions.rfp_id, rfp_id), ne(buyer_questions.status, "withdrawn")))
     .all()
     .map((q) => q.t);
+  const previous = ((lastSuggested(db, rfp_id)?.metadata as { files?: FileSpotsOfFile[] } | undefined)?.files ?? []) as FileSpotsOfFile[];
+  // The rows this read gets are left out of the file read; a lead-in, boilerplate or a row past the cap is read there.
+  const inRows = new Set(reqs.flatMap((r) => r.passage_ids));
+  const read = await readFileSpots(db, gateway, rfp_id, correlation_id, inRows, previous);
+  const { spots, dropped } = numberSpots(read.files);
+  if (!reqs.length && !spots.length && !open_fields.length && !open_gates.length) {
+    // Files were read and nothing is unclear: the reads are kept, so asking again does not pay for them twice.
+    if (read.files.length) record(db, rfp_id, correlation_id, [], "Nothing to ask", null, read);
+    return [];
+  }
 
   const run = await gateway.generate(
     buyerQuestionProposerTask,
@@ -138,15 +154,30 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
       open_gates,
       already_asked,
       requirements: reqs.map((r) => ({ source_object_type: "requirement", source_object_id: r.label, text: r.requirement_text.slice(0, MAX_REQUIREMENT_CHARS) })),
+      file_spots: spotSegments(spots),
     },
     { rfp_id, correlation_id },
   );
   if (run.output.status !== "ok" || !run.output.result) throw new Error(run.output.failure?.summary ?? "The suggestions could not be made safely.");
   const byLabel = new Map(reqs.map((r) => [r.label.toLowerCase(), r]));
+  const bySpot = new Map(spots.map((s) => [s.id.toLowerCase(), s]));
   const suggestions: BuyerSuggestion[] = run.output.result.suggestions.map((s) => {
-    const r = s.about ? byLabel.get(s.about.trim().toLowerCase()) : undefined;
+    const about = s.about?.trim().toLowerCase() ?? "";
+    // A requirement's label wins over a spot id: a row may be labeled "F1" by the buyer.
+    const r = about ? byLabel.get(about) : undefined;
+    const spot = !r && about ? bySpot.get(about) : undefined;
+    // The file shows in the label and stays in the question too: the question goes to the buyer without the label.
+    if (spot) return { key: randomUUID(), question: s.question.trim(), requirement_id: null, label: spot.label, why: s.why.trim(), package_item_id: spot.package_item_id };
     return { key: randomUUID(), question: r ? withoutLead(s.question) : s.question.trim(), requirement_id: r?.requirement_id ?? null, label: r?.label ?? null, why: s.why.trim() };
   });
+  const fromFiles = suggestions.filter((s) => s.package_item_id).length;
+  const said = suggestions.length ? `${count(suggestions.length, "question")} suggested${fromFiles ? `, ${fromFiles} from places in the files` : ""}` : "Nothing to ask";
+  const extra = [dropped ? `${count(dropped, "place")} in the files not read, past the limit` : "", read.left_out.length ? `Too long to read whole: ${read.left_out.join(", ")}` : ""].filter(Boolean);
+  record(db, rfp_id, correlation_id, suggestions, extra.length ? `${said}. ${extra.join(". ")}` : said, run.ai_run_id, read);
+  return suggestions;
+}
+
+function record(db: Db, rfp_id: string, correlation_id: string, suggestions: BuyerSuggestion[], reason: string, ai_run_id: string | null, read: FileSpotsRead) {
   emit(db, {
     rfp_id,
     correlation_id,
@@ -155,10 +186,9 @@ export async function suggestBuyerQuestions(db: Db, gateway: Pick<AiGateway, "ge
     actor_id: "system",
     related_object_type: "rfp_opportunity",
     related_object_id: rfp_id,
-    reason: suggestions.length ? `${count(suggestions.length, "question")} suggested` : "Nothing to ask",
-    metadata: { suggestions, ai_run_id: run.ai_run_id },
+    reason,
+    metadata: { suggestions, ai_run_id, files: read.files, file_ai_run_ids: read.ai_run_ids, left_out: read.left_out },
   });
-  return suggestions;
 }
 
 /** "Regarding requirement 1.03, could SGI…" → "Could SGI…": the label already leads the question (and the copied list). */

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import type { DecideActionResult } from "@/app/rfps/[rfp_id]/decision/actions";
 import { ActFooter, FIELD_LABEL, HELP, submitOnModEnter, useActSubmit } from "@/components/tsi/human-act";
 import { RichBlocks } from "@/components/tsi/rich-text";
+import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { KickoffQuestionsEditor, type QuestionsActResult } from "./kickoff-questions-editor";
@@ -54,6 +55,8 @@ export function KickoffAnswers({
   const [mode, setMode] = useState<"read" | "answers" | "questions">("read");
   const [answers, setAnswers] = useState<string[]>(start);
   const [error, setError] = useState<string | null>(null);
+  // D-425: which answers hold a heading that would come back as words.
+  const [headingProblems, setHeadingProblems] = useState<ReadonlySet<number>>(new Set());
   const ids = useId();
   const { pending, run } = useActSubmit(rfpId, submit, () => setMode("read"));
   const missing = answers.some((a) => a.trim()) ? null : "Answer at least one question.";
@@ -133,6 +136,7 @@ export function KickoffAnswers({
       onSubmit={(e) => {
         e.preventDefault();
         if (missing || pending) return;
+        if (headingProblems.size) return setError(FIX_MARKED_HEADING);
         const fd = new FormData();
         questions.forEach((q, i) => fd.set(`answer:${q.id}`, answers[i] ?? ""));
         fd.set("asked", JSON.stringify(questions.map((q) => ({ id: q.id, text: q.text }))));
@@ -151,7 +155,15 @@ export function KickoffAnswers({
               ariaDescribedBy={suggested ? `${ids}-${i}-help` : undefined}
               autoFocus={i === 0}
               value={answers[i]}
-              onChange={(md) => setAnswers((prev) => prev.map((a, j) => (j === i ? md : a)))}
+              onChange={(md, problem) => {
+                setAnswers((prev) => prev.map((a, j) => (j === i ? md : a)));
+                setHeadingProblems((prev) => {
+                  const next = new Set(prev);
+                  if (problem) next.add(i);
+                  else next.delete(i);
+                  return next;
+                });
+              }}
               className="text-table @xl:text-table"
               contentClassName="min-h-10"
             />
