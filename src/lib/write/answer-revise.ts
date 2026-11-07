@@ -11,7 +11,7 @@ import { addedBlockedClaims, decideProposed, waitingOn } from "@/lib/changes/pro
 import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { ask_turns, proposed_changes, requirements } from "@/lib/domain/schema";
-import { draftingRefusal, type DraftInput, type DraftResult } from "@/lib/draft/draft";
+import { draftingRefusal, openQuestionsFor, type DraftInput, type DraftResult } from "@/lib/draft/draft";
 import { NOTE_CHARS, personNote, revisionNotes, type RevisionNote } from "@/lib/draft/revise";
 import { clip } from "@/lib/text/clip";
 
@@ -138,5 +138,7 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
   // Only once the new words wait does the moved-on one go, so a failed redraw leaves it to the person.
   for (const { change, from } of waiting.moved) decideProposed(db, { change_id: change.proposed_change_id, decision: "rejected", actor_id: principal.actor_id, note: `Redone from version ${from}.`, rfp_id: input.rfp_id });
   if (principal.marked && row.provenance) db.update(proposed_changes).set({ provenance: { ...row.provenance, marked: true } }).where(eq(proposed_changes.proposed_change_id, row.proposed_change_id)).run();
-  return { proposed: { change_id: row.proposed_change_id, label } };
+  // The drafter flags what its words leave open (D-424 drafts reword freely), so Ask says the ask may not be in them.
+  const unsaid = openQuestionsFor(db, drafted.ai_run_id);
+  return { proposed: { change_id: row.proposed_change_id, label, ...(unsaid.length ? { unsaid } : {}) } };
 }

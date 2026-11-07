@@ -10,6 +10,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { addedWordsOf, AT_END, headingLine, headingSaid, placeOptions, reviewFor, splitHeading, withWords } from "./answer-add-words";
 import { headingLines } from "./added-words";
+import { waitingOn } from "@/lib/changes/proposed";
 
 /**
  * D-421. A writer's own words, from their message to Ask, added to an answer on Ask's card. The words are theirs alone,
@@ -189,7 +190,17 @@ describe("Add these words on Ask's card", () => {
     expect(versions(s.db, s.requirement_id)[1].response_text).toBe(`TSI begins work within 24 hours. [a1]\n\n${WORDS}`);
   });
 
-  it("leaves a final answer, one with a change waiting, and one with an expert question open", async () => {
+  it("adds the words while a rewrite waits, which then shows as from the older version, to redo or reject (Nikki, #110)", async () => {
+    const s = setup();
+    s.db.insert(S.proposed_changes).values({ source: "chat", batch_id: "turn-0", rfp_id: s.rfp_id, target_type: "response_item", target_id: s.requirement_id, base_version: 1, base_text: ANSWER, current_version: 1, proposed_text: "Reworded.", reason: "Say we do not charge for reports.", decision: "pending", created_by: "nikki.parker" }).run();
+    expect(waitingOn(s.db, s.requirement_id)).toMatchObject({ fresh: [expect.anything()], moved: [] });
+    const made = await mintCard(s.db, def, nikki, s.input, { source: MESSAGE });
+    expect(made).toMatchObject({ ok: true });
+    expect(await press(s.db, maker, { card_id: (made as { card_id: string }).card_id, decision: "accepted", edits: { place: AT_END } }, lookup)).toMatchObject({ ok: true });
+    expect(waitingOn(s.db, s.requirement_id)).toMatchObject({ fresh: [], moved: [{ from: 2 }] });
+  });
+
+  it("leaves a final answer and one with an expert question open", async () => {
     const final = setup();
     final.db.update(S.response_items).set({ status: "final" }).run();
     expect(await mintCard(final.db, def, nikki, final.input, { source: MESSAGE })).toMatchObject({ ok: false, message: "3.1 is final, so it stays as it is." });

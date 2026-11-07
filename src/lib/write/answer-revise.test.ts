@@ -7,7 +7,7 @@ import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type 
 import { propose } from "@/lib/changes/proposed";
 import { chargeOf, chargeTo, currentCharge } from "@/lib/domain/charge";
 import { openDb } from "@/lib/domain/db";
-import { content_items, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { ai_runs, content_items, proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { draftResponse } from "@/lib/draft/draft";
 import { reindexAll } from "@/lib/retrieve/fts";
 import { editResponse } from "@/lib/review/states";
@@ -105,6 +105,18 @@ describe("proposing new words for an answer", () => {
     const empty = db.insert(requirements).values({ rfp_id, requirement_text: "Describe your backups.", normalized_requirement: "x", category: "security", source_label: "3.3" }).returning().get();
     expect(await reviseAnswer(db, neil, { rfp_id, requirement_id: empty.requirement_id, note: "Shorter." }, drafter.draft)).toEqual({ left: { label: "3.3", why: "It has no answer yet. Draft it first." } });
     expect(drafter.calls.length).toBe(before);
+  });
+
+  it("says what the drafter left open, so Ask never says the ask went in (Nikki, #110)", async () => {
+    const { db, rfp_id, requirement_id, drafter } = await seed(["Reworded words."]);
+    const open = db
+      .insert(ai_runs)
+      .values({ rfp_id, correlation_id: "open", task_id: "AI-TASK-009", task_version: "1", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok", output: { result: { result: { open_questions: ["Does TSI charge for customized reports?"] } } } } as never)
+      .returning()
+      .get();
+    const draft: typeof drafter.draft = async (d, input) => ({ ...(await drafter.draft(d, input)), ai_run_id: open.ai_run_id });
+    const r = await chargeTo(chargeOf(neil), () => reviseAnswer(db, neil, { rfp_id, requirement_id, note: "Say we do not charge for reports." }, draft));
+    expect(r).toMatchObject({ proposed: { label: "3.2", unsaid: ["Does TSI charge for customized reports?"] } });
   });
 
   it("says when the rewrite reads the same, and proposes nothing", async () => {

@@ -113,7 +113,10 @@ export interface PersonOffer {
  * the one review, or what it left alone and why, in the app's words. `label` names the answer as
  * the page does ("3.2").
  */
-export type ProposeResult = { proposed: { change_id: string; label: string } } | { left: { label: string; why: string } };
+export type ProposeResult =
+  /** `unsaid`: what the drafter flagged its new words do not settle (its open questions on this run), so Ask never says the ask went in. */
+  | { proposed: { change_id: string; label: string; unsaid?: string[] } }
+  | { left: { label: string; why: string } };
 
 /**
  * What an act's card shows before anyone presses it, and what it read to

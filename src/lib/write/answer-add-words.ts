@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { ActionPreview, PersonOption } from "@/lib/actions/define";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
-import { addedBlockedClaims, blockedClaimMessage, waitingOn } from "@/lib/changes/proposed";
+import { addedBlockedClaims, blockedClaimMessage } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { sme_questions } from "@/lib/domain/schema";
@@ -97,7 +97,7 @@ function addable(db: Db, i: AddWordsInput) {
   const newest = currentResponse(db, q.requirement_id)!;
   if (newest.response_item_id !== a.response_item_id) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} was saved since. Read it first.`);
   if (a.status === "final") return refuse("invalid_input", `${named(q)} is final, so it stays as it is.`);
-  if (waitingOn(db, q.requirement_id).fresh.length) return refuse("invalid_input", `A proposed change to ${named(q)} is already waiting. Decide that one first.`);
+  // A rewrite still waiting does not block a person's own words (Nikki, #110): once these are in, it shows as from an older version, to redo or reject (D-422).
   if (isChecking(db, a.response_item_id)) return refuse("invalid_input", `The checks are still reading ${named(q)}. Add the words once they finish.`);
   const open = db
     .select({ id: sme_questions.sme_question_id })
