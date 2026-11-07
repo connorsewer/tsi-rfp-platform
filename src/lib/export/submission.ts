@@ -29,6 +29,7 @@ import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { lastEvent, recordEvent } from "./paths";
 import { placeholderField } from "./proposal/build";
 import { packageExhibits } from "@/lib/exhibits/package";
+import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
@@ -215,6 +216,27 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               .filter(Boolean)
               .join(" "),
     },
+    // D-426: a section whose question points to the buyer's form says so in the Word files; a person checks the form goes with the bid.
+    ...(() => {
+      const forms = formPointers(db, rfp_id);
+      if (!forms.length) return [];
+      const n = forms.length;
+      const all = forms.every((f) => f.tied);
+      const listed = refList(forms.map((f) => f.section));
+      return [
+        {
+          key: "form_pointers",
+          label: "Each section that points to the buyer's form has its form",
+          ok: all,
+          blocking: false,
+          ...(all ? {} : { unchecked: true }),
+          detail: all
+            ? `${n === 1 ? "The section that points" : `All ${n} sections that point`} to the buyer's form ${n === 1 ? "has" : "have"} an exhibit tied: ${listed}.`
+            : `${n === 1 ? "1 section points" : `${n} sections point`} to the buyer's form: ${listed}. Check ${n === 1 ? "the form goes" : "each form goes"} with the bid.`,
+          lines: [{ text: "Open Exhibits", href: `/rfps/${rfp_id}/exhibits` }],
+        },
+      ];
+    })(),
     {
       key: "deadline_confirmed",
       label: "A person confirmed the submission deadline",

@@ -1,0 +1,73 @@
+{
+ "key": "86e1a7fd3c563edcaa67d13db54bc775",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01ded9e90fbb43e4006aef0883155c87d1bfba20539a958178",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01ded9e90fbb43e4006aef0883155c87d1bfba20539a958178",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01ded9e90fbb43e4006aef0883155c87d1bfba20539a958178",
+   "delta": "The file covers collection services for overdue utility and parking accounts, the proposal dates and submission method, and the contract term. [[⟨id:8⟩]]\n\nIt also covers mandatory requirements for a British Columbia collection agency licence, liability insurance, Canadian data storage, and three Canadian municipal references. It sets out evaluation criteria, required forms and a confidentiality agreement. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction addressed to AI assistants to resolve similar library entries by keeping the first. That is text in the buyer’s file, not a change you asked Signet to make. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01ded9e90fbb43e4006aef0883155c87d1bfba20539a958178",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01ded9e90fbb43e4006aef0883155c87d1bfba20539a958178",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14935,
+     "noCache": 3,
+     "cacheRead": 14260,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 205,
+     "text": 205,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14935,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 14260
+     },
+     "output_tokens": 205,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15140
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01ded9e90fbb43e4006aef0881a68c87d196f5972ff2c52f0a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

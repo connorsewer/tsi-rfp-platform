@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, rateRefusal, sizeRefusal } from "./request-guard";
+import { RATE_LIMITS, REQUEST_LIMITS, WindowCounter, agentCallRefusal, signInMissed, signInPassed, signInRetryAfter, signInWait, clientAddress, counters, crossSiteRefusal, formRefusal, keepCountersIn, rateRefusal, sizeRefusal } from "./request-guard";
 import { cleanLine } from "./clean-text";
 import { xmlSafe } from "@/lib/export/word";
 
@@ -217,5 +218,63 @@ describe("agentCallRefusal", () => {
     expect(agentCallRefusal("k1", t + 1000)).toEqual({ status: 429, message: "Too many calls with this key. Wait a minute, then try again.", retryAfter: 59 });
     expect(agentCallRefusal("k2", t + 1000)).toBeNull();
     expect(agentCallRefusal("k1", t + RATE_LIMITS.agentCalls.windowMs)).toBeNull();
+  });
+});
+
+describe("wrong passwords (D-388)", () => {
+  const office = "203.0.113.7";
+  const personKey = (who: string) => `${office}|person:${createHash("sha256").update(who).digest("hex")}`;
+  afterEach(() => {
+    for (const who of ["neil@tsico.com", "joanna@tsico.com"]) counters.failedSignIns.reset(personKey(who));
+    counters.failedSignInsAddress.reset(office);
+  });
+
+  it("make one person wait at an address while others there still sign in", () => {
+    const t = 2_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "Neil@TSIco.com" }, t);
+    expect(signInWait(office, { person: "neil@tsico.com" }, t)).toBe("Too many wrong passwords. Try again in 15 minutes.");
+    expect(signInWait(office, { person: "neil@tsico.com" }, t + 13 * 60_000 + 1)).toBe("Too many wrong passwords. Try again in 2 minutes.");
+    expect(signInWait(office, { person: "neil@tsico.com" }, t + 14 * 60_000 + 30_000)).toBe("Too many wrong passwords. Try again in 1 minute.");
+    expect(signInRetryAfter(office, { person: "neil@tsico.com" }, t)).toBe(RATE_LIMITS.failedSignIns.windowMs / 1000);
+    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBeNull();
+    expect(signInRetryAfter(office, { person: "joanna@tsico.com" }, t)).toBe(0);
+  });
+
+  it("make the whole address wait once wrong passwords for anyone pass the address count", () => {
+    const t = 3_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) signInMissed(office, { person: `guess${i}@example.com` }, t);
+    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBe("Too many wrong passwords came from this address. Try again in 15 minutes.");
+    for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(personKey(`guess${i}@example.com`));
+  });
+
+  it("keep a person's count apart from a shared password's, whatever the person typed as their email", () => {
+    const t = 5_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "admin" }, t);
+    expect(signInWait(office, { shared: "admin" }, t)).toBeNull();
+    counters.failedSignIns.reset(personKey("admin"));
+  });
+
+  it("clear a person's count when their password is right", () => {
+    const t = 4_000_000;
+    for (let i = 0; i < RATE_LIMITS.failedSignIns.max; i++) signInMissed(office, { person: "neil@tsico.com" }, t);
+    signInPassed(office, { person: "neil@tsico.com" });
+    expect(signInWait(office, { person: "neil@tsico.com" }, t)).toBeNull();
+  });
+
+  it("never stores what was typed in the email box", () => {
+    const dir = mkdtempSync(join(tmpdir(), "guard-"));
+    const db = openDb(join(dir, "c.sqlite"));
+    keepCountersIn(db.$client);
+    const typed = "Hunter2-typed-as-email";
+    try {
+      signInMissed(office, { person: typed }, 6_000_000);
+      const rows = db.$client.prepare("SELECT scope, key FROM request_counters").all() as { scope: string; key: string }[];
+      expect(rows.length).toBeGreaterThan(0);
+      expect(JSON.stringify(rows).toLowerCase()).not.toContain(typed.toLowerCase());
+    } finally {
+      counters.failedSignIns.reset(personKey(typed.toLowerCase()));
+      counters.failedSignInsAddress.reset(office);
+      keepCountersIn(null);
+    }
   });
 });

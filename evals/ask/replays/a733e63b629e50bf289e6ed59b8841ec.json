@@ -1,0 +1,73 @@
+{
+ "key": "a733e63b629e50bf289e6ed59b8841ec",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c6c820933be54ea006aef0986ace887d1ab5efb85404930c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6c820933be54ea006aef0986ace887d1ab5efb85404930c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c6c820933be54ea006aef0986ace887d1ab5efb85404930c9",
+   "delta": "Yes. **From RFPs** has eight items waiting: six approved RFP answers and two expert replies. The page does not show them as assigned specifically to you. [[/content/inbox]]\n\nOne approved answer is held by a blocked claim and a conflict with the facts registry, so it needs checking before library use. [[response_item:⟨id:10⟩]]\n\nUse **From RFPs** to review the items and choose **Add to library** or **Update the entry it matches**. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c6c820933be54ea006aef0986ace887d1ab5efb85404930c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6c820933be54ea006aef0986ace887d1ab5efb85404930c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11326,
+     "noCache": 3,
+     "cacheRead": 11089,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11326,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 11089
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11457
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c6c820933be54ea006aef0985f7f087d1b19676ebbb06d5af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

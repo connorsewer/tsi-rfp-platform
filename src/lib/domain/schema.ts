@@ -128,6 +128,40 @@ export const domain_owners = sqliteTable("domain_owners", {
   effective_to: text(),
 });
 
+/**
+ * D-408. The departments experts are asked in as a whole (Finance, HR, Compliance and legal, IT, Other). `key` is
+ * stable for the five seeded rows, so the gate-category suggestion keeps finding them after a rename; a department a
+ * super admin adds has none. Archived departments stay for the record.
+ */
+export const departments = sqliteTable(
+  "departments",
+  {
+    department_id: uuid().primaryKey(),
+    key: text(),
+    name: text().notNull(),
+    sort: integer().notNull().default(0),
+    archived_at: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("departments_key").on(t.key)],
+);
+
+/** D-408. Who is in a department. A person can be in several; `only_for_lob` limits them to one line of business. Removal ends the row, never deletes it. */
+export const department_members = sqliteTable(
+  "department_members",
+  {
+    department_member_id: uuid().primaryKey(),
+    department_id: text().notNull().references(() => departments.department_id),
+    person_id: text().notNull().references(() => people.person_id),
+    only_for_lob: text({ enum: E.LINE_OF_BUSINESS }),
+    added_by: text().notNull(),
+    added_at: now().notNull(),
+    removed_at: text(),
+    removed_by: text(),
+  },
+  (t) => [index("department_members_department").on(t.department_id), index("department_members_person").on(t.person_id)],
+);
+
 export const intake_events = sqliteTable("intake_events", {
   intake_event_id: uuid().primaryKey(),
   received_datetime: now().notNull(),
@@ -2214,8 +2248,8 @@ export const exhibit_versions = sqliteTable(
     size_bytes: integer().notNull(),
     sha256: text().notNull(),
     stored_path: text().notNull(),
-    /** How it came: chosen on the page, copied from the library, or from a file attached in Ask. */
-    how: text({ enum: ["upload", "library", "ask_file", "word_import"] }).notNull(),
+    /** How it came: chosen on the page, copied from the library, from a file attached in Ask, from a Word copy, or (D-401) an expert's file put in for a form. */
+    how: text({ enum: ["upload", "library", "ask_file", "word_import", "expert_file"] }).notNull(),
     added_by: text().notNull(),
     added_at: now().notNull(),
   },
