@@ -337,7 +337,7 @@ describe("a questionnaire whose file is gone (D-431)", () => {
     const stored = new Map(exportPage(db, rfp.rfp_id)!.questionnaires.map((q) => [q.package_item_id, q.stored]));
     expect(stored).toEqual(new Map([[kept.package_item_id, true], [gone.package_item_id, false]]));
     const view = exportView.read({ db, params: { rfp_id: rfp.rfp_id } } as never) as { questionnaires: { id: string; stored: boolean; fix?: string }[] };
-    expect(view.questionnaires.find((q) => q.id === gone.package_item_id)).toMatchObject({ stored: false, fix: "Signet no longer has this workbook, so it cannot fill it. Tell Connor." });
+    expect(view.questionnaires.find((q) => q.id === gone.package_item_id)).toMatchObject({ stored: false, fix: "Signet no longer has this workbook, so it cannot fill it. Ask a super admin." });
     expect(view.questionnaires.find((q) => q.id === kept.package_item_id)).toMatchObject({ stored: true });
     expect(view.questionnaires.find((q) => q.id === kept.package_item_id)).not.toHaveProperty("fix");
   });

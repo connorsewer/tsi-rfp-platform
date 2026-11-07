@@ -7,6 +7,7 @@ import { exportDir } from "@/lib/export/paths";
 import { fillQuestionnaire } from "@/lib/export/xlsx-fill";
 import { sourceStored, type ExportNotice } from "@/lib/export/source-stored";
 import { package_items } from "@/lib/domain/schema";
+import { errorText, log } from "@/lib/log/logger";
 import { writer } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
@@ -24,14 +25,18 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
   const db = getDb();
   // D-431: a filled copy kept from before could still be served after the buyer's file went, so the source is checked first.
   const item = db.select({ rfp_id: package_items.rfp_id, ref: package_items.storage_reference }).from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
-  if (!item || item.rfp_id !== rfp_id) return new Response("That workbook is not one of this RFP's files.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  if (!sourceStored(item.ref)) return back(rfp_id, "workbook_missing");
+  if (!item || item.rfp_id !== rfp_id) return back(rfp_id, "workbook_not_filled");
+  if (!sourceStored(item.ref)) {
+    log.warn("export", "questionnaire source missing", { rfp_id, package_item_id });
+    return back(rfp_id, "workbook_missing");
+  }
   try {
     const result = await fillQuestionnaire(db, rfp_id, package_item_id, gate.me.actorId, { reuse: true });
     const file = path.resolve(result.path);
     if (!file.startsWith(exportDir(rfp_id) + path.sep)) return back(rfp_id, "workbook_not_filled");
     return fileResponse(fs.readFileSync(file), path.basename(file), XLSX_TYPE);
   } catch (err) {
+    log.error("export", "questionnaire fill failed", { rfp_id, package_item_id, error: errorText(err) });
     // D-431: a press never saves a note as a file. It comes back to Export, which says what happened.
     return back(rfp_id, (err as NodeJS.ErrnoException).code === "ENOENT" ? "workbook_missing" : "workbook_not_filled");
   }

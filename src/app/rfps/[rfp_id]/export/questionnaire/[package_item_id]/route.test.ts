@@ -62,9 +62,9 @@ describe("the filled questionnaire download", () => {
     const rfp_id = rfp();
     signIn("writer");
     const r = await workbook(rfp_id);
-    // An id that is not one of the RFP's files is a plain 404; the gate let the writer through to it.
-    expect(r.status).toBe(404);
-    expect(await r.text()).not.toBe(WORKBOOK_IS_WRITERS);
+    // An id that is not one of the RFP's files goes back to Export; the gate let the writer through to it.
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe(`/rfps/${rfp_id}/export?notice=workbook_not_filled#s-docx`);
   });
 
   it("sends a press back to Export when the buyer's file is gone, so no note is saved as a file (D-431)", async () => {
@@ -87,5 +87,16 @@ describe("the filled questionnaire download", () => {
     const r = await GET(new Request(`http://localhost/rfps/${rfp_id}/export/questionnaire/${item.package_item_id}`), { params: Promise.resolve({ rfp_id, package_item_id: item.package_item_id }) } as never);
     expect(r.status).toBe(303);
     expect(r.headers.get("Location")).toBe(`/rfps/${rfp_id}/export?notice=workbook_not_filled#s-docx`);
+  });
+
+  it("sends another RFP's workbook back to Export, never filling it here (D-431)", async () => {
+    const db = getDb();
+    const theirs = rfp();
+    const item = db.insert(S.package_items).values({ rfp_id: theirs, source_type: "portal_download", original_filename: "Theirs.xlsx", normalized_display_name: "Theirs", document_type: "questionnaire", captured_by: "tester", storage_reference: __filename }).returning().get();
+    const ours = rfp();
+    signIn("writer");
+    const r = await GET(new Request(`http://localhost/rfps/${ours}/export/questionnaire/${item.package_item_id}`), { params: Promise.resolve({ rfp_id: ours, package_item_id: item.package_item_id }) } as never);
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe(`/rfps/${ours}/export?notice=workbook_not_filled#s-docx`);
   });
 });

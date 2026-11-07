@@ -30,7 +30,7 @@ export function exportPage(db: Db, rfp_id: string) {
     .where(and(eq(package_items.rfp_id, rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
     .all()
     .filter((q) => q.version_status !== "superseded")
-    // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row offers to add it again.
+    // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row says it cannot be filled and offers no download.
     .map((q) => ({ ...q, stored: sourceStored(q.storage_reference) }));
 
   // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
