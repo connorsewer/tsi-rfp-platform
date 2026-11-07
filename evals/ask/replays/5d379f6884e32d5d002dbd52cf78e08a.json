@@ -1,0 +1,73 @@
+{
+ "key": "5d379f6884e32d5d002dbd52cf78e08a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f7aa30513b99bbe006aef5fe57f3c87d1be9a9f8cc11b53a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7aa30513b99bbe006aef5fe57f3c87d1be9a9f8cc11b53a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f7aa30513b99bbe006aef5fe57f3c87d1be9a9f8cc11b53a1",
+   "delta": "I changed the last sentence and saved the library entry as version 2. [[/content/⟨id:1⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f7aa30513b99bbe006aef5fe57f3c87d1be9a9f8cc11b53a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f7aa30513b99bbe006aef5fe57f3c87d1be9a9f8cc11b53a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9182,
+     "noCache": 3,
+     "cacheRead": 8938,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9182,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cached_tokens": 8938
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f7aa30513b99bbe006aef5fe4afe487d1bbd7ba7782bf1ef0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

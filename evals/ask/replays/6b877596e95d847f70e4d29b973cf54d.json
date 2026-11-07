@@ -1,0 +1,73 @@
+{
+ "key": "6b877596e95d847f70e4d29b973cf54d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a27e817f9a35eea006aef605b199c87d19cab85b30e48b6f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a27e817f9a35eea006aef605b199c87d19cab85b30e48b6f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a27e817f9a35eea006aef605b199c87d19cab85b30e48b6f8",
+   "delta": "Press the card to choose the trust decision and write your note. This entry is still marked **review needed**. Its current text says findings are tracked to closure, but it does not establish that last year’s findings are all closed. Check that claim before including it. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a27e817f9a35eea006aef605b199c87d19cab85b30e48b6f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a27e817f9a35eea006aef605b199c87d19cab85b30e48b6f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9135,
+     "noCache": 3,
+     "cacheRead": 8932,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9135,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 8932
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9217
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a27e817f9a35eea006aef605a34a487d1a0c0b6cc6341d1e1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

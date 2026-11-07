@@ -1,0 +1,73 @@
+{
+ "key": "f85dbb10a137c3df704b0665af8b7f70",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_056e10a0611daff2006aef5f3495ec87d1a21d23e462d5b136",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_056e10a0611daff2006aef5f3495ec87d1a21d23e462d5b136",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_056e10a0611daff2006aef5f3495ec87d1a21d23e462d5b136",
+   "delta": "The card will record **Submission method** as “not stated” under your name if you press it. It has not been recorded yet. [[⟨id:5⟩]]\n\nBefore pressing it, please check the RFP: Fields currently quotes an instruction to submit one PDF through the buyer’s supplier portal. That conflicts with “not stated.” [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_056e10a0611daff2006aef5f3495ec87d1a21d23e462d5b136",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_056e10a0611daff2006aef5f3495ec87d1a21d23e462d5b136",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11009,
+     "noCache": 3,
+     "cacheRead": 10615,
+     "cacheWrite": 391
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11009,
+     "input_tokens_details": {
+      "cache_write_tokens": 391,
+      "cached_tokens": 10615
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11122
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_056e10a0611daff2006aef5f33bc1087d18016a0eba3a114a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

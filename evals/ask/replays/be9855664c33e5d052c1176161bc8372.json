@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_01e71ca3b41600b0006aef065726f087d18f60394642add0c7",
+   "id": "msg_04784fd78b9adb62006aef57d368fc87d1aaf4379001ff310a",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_01e71ca3b41600b0006aef065726f087d18f60394642add0c7",
+     "itemId": "msg_04784fd78b9adb62006aef57d368fc87d1aaf4379001ff310a",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_01e71ca3b41600b0006aef065726f087d18f60394642add0c7",
-   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. It is a mandatory requirement. [[⟨id:2⟩]]\n\nThe question has no answer recorded yet. [[⟨id:2⟩]]"
+   "id": "msg_04784fd78b9adb62006aef57d368fc87d1aaf4379001ff310a",
+   "delta": "Question 4.3 requires the proponent to store **all City data in Canada**. The answer should explain where the City’s data will be stored and confirm that it will remain in Canada. The app marks this as a mandatory requirement. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_01e71ca3b41600b0006aef065726f087d18f60394642add0c7",
+   "id": "msg_04784fd78b9adb62006aef57d368fc87d1aaf4379001ff310a",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_01e71ca3b41600b0006aef065726f087d18f60394642add0c7",
+     "itemId": "msg_04784fd78b9adb62006aef57d368fc87d1aaf4379001ff310a",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 5326
     },
     "outputTokens": {
-     "total": 88,
-     "text": 88,
+     "total": 77,
+     "text": 77,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 5326,
       "cached_tokens": 0
      },
-     "output_tokens": 88,
+     "output_tokens": 77,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5417
+     "total_tokens": 5406
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_01e71ca3b41600b0006aef06567e2887d19da587b4904424b2",
+     "responseId": "resp_04784fd78b9adb62006aef57d255f887d197ee85de831baf99",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

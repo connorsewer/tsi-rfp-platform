@@ -1,0 +1,73 @@
+{
+ "key": "b32f2a08f58dd092aa4bb9737690a058",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e7277da40ea2d2f006aef5bdf81a887d19926ce16b4a1f0cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7277da40ea2d2f006aef5bdf81a887d19926ce16b4a1f0cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e7277da40ea2d2f006aef5bdf81a887d19926ce16b4a1f0cd",
+   "delta": "I proposed a rewrite that removes the 99.99% monthly guarantee and reflects Xena Patel’s reply: no unplanned outage in the last twelve months, quarterly uptime reporting, and no contractual monthly uptime figure. I asked the drafter to include the ISO 27001 claim only if the answer’s sources support it. [[⟨id:25⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe proposed words are waiting for you to review. The answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e7277da40ea2d2f006aef5bdf81a887d19926ce16b4a1f0cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e7277da40ea2d2f006aef5bdf81a887d19926ce16b4a1f0cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16516,
+     "noCache": 3,
+     "cacheRead": 16158,
+     "cacheWrite": 355
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16516,
+     "input_tokens_details": {
+      "cache_write_tokens": 355,
+      "cached_tokens": 16158
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16658
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e7277da40ea2d2f006aef5bdcc08887d193a800590b898f6e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "f5f49ebcb97a784224e282f9a3f5d562",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ff4dedf58f886d4006aef5ee0b08487d18de61c5fb210ea64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff4dedf58f886d4006aef5ee0b08487d18de61c5fb210ea64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ff4dedf58f886d4006aef5ee0b08487d18de61c5fb210ea64",
+   "delta": "I drafted your question to Xena Patel about consent before recording calls in two-party consent states for question 40. It waits on Expert questions for a person to approve sending it. [[⟨id:14⟩]][[/rfps/⟨id:1⟩/review]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ff4dedf58f886d4006aef5ee0b08487d18de61c5fb210ea64",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff4dedf58f886d4006aef5ee0b08487d18de61c5fb210ea64",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15985,
+     "noCache": 3,
+     "cacheRead": 15649,
+     "cacheWrite": 333
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15985,
+     "input_tokens_details": {
+      "cache_write_tokens": 333,
+      "cached_tokens": 15649
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16090
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff4dedf58f886d4006aef5edfd31487d1aef0ef9c8ad92127",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

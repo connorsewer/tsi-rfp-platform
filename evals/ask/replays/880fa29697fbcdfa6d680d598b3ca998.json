@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0cbbdb226aad24a0006aef06609af487d1aef77e9170395c2b",
+   "id": "msg_0a6d385b88e1057f006aef57daffbc87d1b24a1b0d56d0b3f3",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0cbbdb226aad24a0006aef06609af487d1aef77e9170395c2b",
+     "itemId": "msg_0a6d385b88e1057f006aef57daffbc87d1b24a1b0d56d0b3f3",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0cbbdb226aad24a0006aef06609af487d1aef77e9170395c2b",
-   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is **imported and unreviewed**, with no owner, supporting evidence, or recorded use. Treat it as a description of the entry, not an approved answer. [[⟨id:1⟩]]"
+   "id": "msg_0a6d385b88e1057f006aef57daffbc87d1b24a1b0d56d0b3f3",
+   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is **imported and not yet reviewed**. No owner or supporting evidence is listed, and the entry shows no past use. [[⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0cbbdb226aad24a0006aef06609af487d1aef77e9170395c2b",
+   "id": "msg_0a6d385b88e1057f006aef57daffbc87d1b24a1b0d56d0b3f3",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0cbbdb226aad24a0006aef06609af487d1aef77e9170395c2b",
+     "itemId": "msg_0a6d385b88e1057f006aef57daffbc87d1b24a1b0d56d0b3f3",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 363
     },
     "outputTokens": {
-     "total": 113,
-     "text": 113,
+     "total": 105,
+     "text": 105,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 363,
       "cached_tokens": 4366
      },
-     "output_tokens": 113,
+     "output_tokens": 105,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4845
+     "total_tokens": 4837
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0cbbdb226aad24a0006aef065fff8487d1a7c222af63288ed4",
+     "responseId": "resp_0a6d385b88e1057f006aef57da49cc87d18731d4bfd6da68c0",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

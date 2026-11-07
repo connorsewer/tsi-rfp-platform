@@ -1,0 +1,73 @@
+{
+ "key": "a2f8ef0be8d3a889cbd8af97e80eecce",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06202e8e13305674006aef5e1a25d087d19467b451645252c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06202e8e13305674006aef5e1a25d087d19467b451645252c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06202e8e13305674006aef5e1a25d087d19467b451645252c2",
+   "delta": "The table shows all 20 questions for the Cedar Plains RFP. [[/rfps/⟨id:1⟩/requirements?kind=question]]\n\nI kept it on your Insights under Mine. Undo this turn reverses that change. [[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06202e8e13305674006aef5e1a25d087d19467b451645252c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06202e8e13305674006aef5e1a25d087d19467b451645252c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21727,
+     "noCache": 3,
+     "cacheRead": 21546,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21727,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 21546
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21805
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06202e8e13305674006aef5e19213087d1a6b63b4e07b97dd0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -7,47 +7,27 @@
    "warnings": []
   },
   {
-   "type": "reasoning-start",
-   "id": "rs_0d5d4181ca0fbb16006aef357083f487d1afd33b7dde8bd8cd:0",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "rs_0d5d4181ca0fbb16006aef357083f487d1afd33b7dde8bd8cd",
-     "reasoningEncryptedContent": "gAAAAABq7zVwBF25t94eyAYiNdVe6UkZDGAYnfhsGr-fmC1qvuryR8WqphAD6DSqgU5LQM6ouHX11ld1V3Coj9gB6YZDXHqqJKhaTeSKjVV6R7BCy8PwrXQuEaDx6EwiwwHZ6iLWdIuP4d6VHZHz8TSKRzPoPC35n6tEYGT4ORRs_xGUlot7Sd-iIXV4L_Akht2hcuF6Xd5rGxrdKwhyruJJoyz0UJ9Y1n1hARHHDckbTMMsZ-QPTjpP026sF_fCNDjVj0qEQR6sXEPJftjeN6gL00feS0j282NiHf0CWBVfE2WL4tXsVeqssig9P1y1lNKjzEYMu6smwULqxAgcbZy5gBvxxXSxMkOFw_xNHuPCsRDHf-UyJ187z8jUQIE2TB7C4TNNQIEYvdDIHKSt2Y45WQLvte3lhAsvs0vfoz4Td9XOsGrkX9FJdPFFjuIA5QCHbMUnFiI5ceK_mZr71gy6UdQ_vihU810eFy6fdh2drp167Otmd7YGAXpDJdaIgjy8eN8DbjBfS4vBYZ8IA4n_30Fus3BOesEuU8fbEVhF3og0Y-QNDY9UbgRsOWC8BRIi1u2EgXigLNygbHaNNpQYinwX7T2v-51XeMZkTHsLTj9fYFmYOBODhTMgxPLm1TSC_F33luNVtSUUQWBOQaME48j9FhW0L7ldMl3jT8pNHmRnFUh0_TiRcuwx7dUmIgiFghgnl4USM9cBNf3gh0hOXiXdWzcbK87PE5K5PLBF8SwZLjCpAJkvCWco5Uvpr0TvI4D1GGCA3KzticAuXesZXXVRidUDCchOBI81MFlDFrw2n5HVQAfpoJLeXkqJ5TmSQInGi8_MEqwTn5BFJS7RFnMtrVh6rZFOX6jJUzXJO-QHLT-ikD2ikvlQmQtNf4UbnPre4OHzFNOdA6u81AsYiDsB94oPn5ACKPb_PdBKauIpgLhYnuTmyPxGyADOym-KBuBSZTB6KMfMC5jgYl0ODu0trctQy78-7B36ab8AnVXYrWLN3PEOgbVsMRzT1ttIG-TDIQ01Q0Bn9ocK_yANr7hy073Tmzl6Lvp8vBdMFlu5DqIVjjdKjonjz_O4vndMJT2Y7GfcZJfsGUB2T2qskAnbTKYDJ39vrSM_AycZOkh_wT3y4EfCBlOEAtviGaqbiWEQxUQeTgWXYxL4PF28lMuSzQLaXoDq_ijwEP3hBRE5HN__bJt4JOLsFPM8vshmgMFnNiIUP3orZTA8sRLmRuQees6oJrDmwQqLKfEsanMeqygY5vKw--ToCGmR72867vKrrYdpdtDvb33a4FSA2JYugNF3IXot23b6zVWgiS7-tlbS0SWpAot_w8qAt0j-s8h1KtTGjIa7k6n0gXuriVeRivRAw_xzn6jLVepo-duYPpim53M="
-    }
-   }
-  },
-  {
-   "type": "reasoning-end",
-   "id": "rs_0d5d4181ca0fbb16006aef357083f487d1afd33b7dde8bd8cd:0",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "rs_0d5d4181ca0fbb16006aef357083f487d1afd33b7dde8bd8cd",
-     "reasoningEncryptedContent": "gAAAAABq7zVwtP7gUMSmvnZMDhVB-Al1rLjJmX0rJpcDpvjiA1LK0eHPqVJUXtJz8DVq8UxpJYOkbDPzOYy8DgsCVkyMqADv_0T5b23su-hFlKxMSB_JYjXEu-j15x2kfq2Y8fcsllvduNxDVz8CDM2gKis-nUEwG5vCvWt-KCxXHWPpSQD5oa7sRdz07ojjoevAjyCE11TXe6-73qlAP8PKnXcOU2GY8yBxgAoDgXVpVIfoyUpStCkiR_BiS8QczdwZUbAc3ENICDR64HON-0USs3yA0khLhIkg1sqp-lr-wsJRJbaOaibdAxBWwc8vaKvlmAMDqyguVHtPkJ-K9tPiANTOVsRsgymj72JX_LVgawcs9qoo2QgbeBJpoTIsq2ZsQn-7iA9A0icCeOiCwcKoIRChPPZOmN9gnsMAXO2WflhdwSaX4IAt8ahxrCpKSuz6cst7RNdD5QdwHHKFItG1H0c1PmzSYlWugONNi1FTELT9IqVzBBYgjV765LWc3XjfmIduBwTy658dA2tiW4-6QhGleV2p9I1R828Ksa6a_noHYlAV8f63REyfRxhMcelOv1rf4smbihv4xPgMTcbJCENi8VDmejEW1pAmNpIrm0JjHUvoG_DYKOEo7nLVYtjlMiHePrEqtAmDyZ0Ve9u5iwYDdDbR0mjIRmTlte3ZFNci4Vazciq0wfEFNB4l5pGz2YqMeF3q2vDt1FFI08j_EMgj8emjG7SkZhBTZjrKOb5-5LBYk56Ir3oSMryK7dLW0DjCofWhCDFcTqABQtS91ElnTpq2p0mv2kXtgUyGn67UAFA3sUIvV33aLc_jMQJoC17dhLQ8kjedBRzsr7_t1r0cJtgiE3xek2hIOyBKg3l3olGzZt7w7BI0gAKxqGXANrwUPdfDRNAf_vVDHgO55c5R34KaMaE-tb17wY3MKli3xvTy6u8zMwXurs0JweoX8i0gxA8SDRsrAepW7cTdmV3lxYdBCGYLnGGDD5PiXQ5YGjWSo6c9jf315ukvA32bvGswbfc3O77C--h8WGVXMAIDMFs_8dZnzFI1Ok7CVTJe6VUUdj0dVyoBfGk9fV141Dp6y507aI_Jg6TPjjICpz4WHLY33xdIDg0mjdLgPk_FPojQxkUrKUPCxKalH1iVnBN0QVlMI0Lg7lO1KAAqnaM1mKPTzhLb5THtFSN9XTeWzpl6ey2Ncuz5H7EzwRdT1EF_40pdLNT17O1uKppIgZP8zmOSVt0oc-f_SBsaUxJ6blfQVMAAN3-7Ic5mq3URBnXc7vdS2rqtzO30WNGXy05O1y0avKVVL8x6OzHeohgA16BaS_hpQ9ovWpsfhAxpZ5-7oYgdmzDzKy8Xjs6akuwN8RclgDFXL05xann-J0j3oxN7IPLB1k_ZC1LIxGFQSmqwu1OhUptg95OeZUhszAk67cy73DrNwyg86Id3G2vOaFYAnpJOSjnR-lYcegkkfheLI2ZxjR2n0--3jvsCn1la_P5vdX6cBCs4c5dMX3eaNWr2hRgMUbOBK9GfZQOxg677c695Li4zmmSNs_PRDs8Y6ZvP545chrIrqoA6a1sWnzaKeOzPK9wY2b33OdLJtJ84WPazCOLHGWrff78bss_m3DsC-VJ1dPI9z8qcGpDt4vMzrJBx6aALC6YCwMVG1Goox3d41A5YqYaVqMjj7rEYzL4Y0R0t8rHZewH3wg8XM7gmucU="
-    }
-   }
-  },
-  {
    "type": "tool-input-start",
-   "id": "call_Lx7UZ7T0ddfMUGjMBfxULkTW",
+   "id": "call_HTQmWpJhbAsNxCIjhNhy7rkK",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_Lx7UZ7T0ddfMUGjMBfxULkTW",
+   "id": "call_HTQmWpJhbAsNxCIjhNhy7rkK",
    "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_Lx7UZ7T0ddfMUGjMBfxULkTW"
+   "id": "call_HTQmWpJhbAsNxCIjhNhy7rkK"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_Lx7UZ7T0ddfMUGjMBfxULkTW",
+   "toolCallId": "call_HTQmWpJhbAsNxCIjhNhy7rkK",
    "toolName": "app_help",
    "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0d5d4181ca0fbb16006aef35709a5087d18825916277c6129f"
+     "itemId": "fc_0f08f7585e74f3c8006aef5f0ede5087d1874b25a7f9a8ee2d"
     }
    }
   },
@@ -58,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 7742,
+     "total": 7743,
      "noCache": 3,
      "cacheRead": 4366,
-     "cacheWrite": 3373
+     "cacheWrite": 3374
     },
     "outputTokens": {
-     "total": 34,
-     "text": 25,
-     "reasoning": 9
+     "total": 23,
+     "text": 23,
+     "reasoning": 0
     },
     "raw": {
-     "input_tokens": 7742,
+     "input_tokens": 7743,
      "input_tokens_details": {
-      "cache_write_tokens": 3373,
+      "cache_write_tokens": 3374,
       "cached_tokens": 4366
      },
-     "output_tokens": 34,
+     "output_tokens": 23,
      "output_tokens_details": {
-      "reasoning_tokens": 9
+      "reasoning_tokens": 0
      },
-     "total_tokens": 7776
+     "total_tokens": 7766
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0d5d4181ca0fbb16006aef356fde3c87d1942eee3f6999f3b9",
+     "responseId": "resp_0f08f7585e74f3c8006aef5f0e334087d18d4b0275cfe5a903",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
