@@ -1,0 +1,73 @@
+{
+ "key": "2c5b31b19d2dfaf47342a2dc0137c856",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aab06b21cc9f32e006aef7c0b7e3487d29bbb826f80832251",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aab06b21cc9f32e006aef7c0b7e3487d29bbb826f80832251",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aab06b21cc9f32e006aef7c0b7e3487d29bbb826f80832251",
+   "delta": "There are no open HR gates to include in a Word download. [[/rfps/⟨id:1⟩/requirements]] You can check another group on Requirements."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aab06b21cc9f32e006aef7c0b7e3487d29bbb826f80832251",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aab06b21cc9f32e006aef7c0b7e3487d29bbb826f80832251",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21223,
+     "noCache": 3,
+     "cacheRead": 20968,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21223,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cached_tokens": 20968
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21276
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aab06b21cc9f32e006aef7c0a82d887d2af1589ab41fd44ef",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

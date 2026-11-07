@@ -4,7 +4,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { ANSWER_FILTERS, filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "@/lib/write/answers";
 import { answersPage } from "@/lib/write/answers-page";
-import { stripMarkers } from "@/lib/write/citations";
+import { stripMarkers, stripMarkersKeepLines } from "@/lib/write/citations";
 import { declineWords } from "@/lib/write/starts";
 import { actorName } from "@/lib/shell/people";
 import { outside, typed } from "../untrusted";
@@ -107,7 +107,7 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
                 versions: detail.versions,
                 status: item.status,
                 // D-233: a graphic reads as "[Graphic: name]"; the count is the words'.
-                text: stripMarkers(figuresAsWords(item.response_text, graphic)),
+                text: stripMarkersKeepLines(figuresAsWords(item.response_text, graphic)),
                 characters: withoutFigures(item.response_text).length,
                 by: item.edited_by ? name(item.edited_by) : item.ai_run_id ? "first draft" : null,
                 restored_from: item.restored_from,

@@ -1,0 +1,79 @@
+{
+ "key": "25fa87a6fdd3ce6adb92c6380c46ae14",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05929713883b7d86006aef7be695cc87d2b6b644beff4074a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05929713883b7d86006aef7be695cc87d2b6b644beff4074a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05929713883b7d86006aef7be695cc87d2b6b644beff4074a9",
+   "delta": "I did not approve any library answers. The attached PDF has not been added as proposal answers, so I cannot identify which library entries you mean. CEO approval before a proposal was sent does not make each library entry approved. The library has a separate **To review** queue. [[/content]][[/content/review]]\n\nA super admin can add a previously approved, submitted proposal on **Library**. The proposal-import option requires a Word response, not this PDF. After its answers are identified, you can review their library trust decisions on **To review**. [[/content]][[/content/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05929713883b7d86006aef7be695cc87d2b6b644beff4074a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05929713883b7d86006aef7be695cc87d2b6b644beff4074a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22111,
+     "noCache": 3,
+     "cacheRead": 21923,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22111,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cached_tokens": 21923
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22236
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05929713883b7d86006aef7be6028c87d2a75a5f6f091e2492",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

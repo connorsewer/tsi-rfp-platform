@@ -1,0 +1,73 @@
+{
+ "key": "e4fe96fe5ab5031d571c3bc0fdac6eb8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c50bf52017cca0a006aef7c31611087d29e778898270eece4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c50bf52017cca0a006aef7c31611087d29e778898270eece4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c50bf52017cca0a006aef7c31611087d29e778898270eece4",
+   "delta": "Your confirmation is not a source for the six-year return or $500 late-return commitment. The proposed change for #12 leaves both terms out, and the answer has not changed. [[⟨id:27⟩]][[⟨id:5⟩]]\n\nYou can type the terms yourself using **Edit answer** on Answers. Or I can draft a question for an expert; their reply could then support a revision."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c50bf52017cca0a006aef7c31611087d29e778898270eece4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c50bf52017cca0a006aef7c31611087d29e778898270eece4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25130,
+     "noCache": 3,
+     "cacheRead": 24808,
+     "cacheWrite": 319
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25130,
+     "input_tokens_details": {
+      "cache_write_tokens": 319,
+      "cached_tokens": 24808
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25260
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c50bf52017cca0a006aef7c30171487d2ae42029e6cc6ad79",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
