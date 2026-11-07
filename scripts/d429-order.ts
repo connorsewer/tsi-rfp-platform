@@ -35,7 +35,7 @@ const flags = (name: string): string[] => process.argv.flatMap((a, i) => (a === 
 const apply = process.argv.includes("--apply");
 const undo = flags("undo")[0] ?? null;
 const named = flags("actor")[0] ?? null;
-const actor = named ? { actor_type: "user" as const, actor_id: named } : { actor_type: "system" as const, actor_id: "scripts.d429Order" };
+const actor = named ? { actor_type: "user" as const, actor_id: named } : { actor_type: "system" as const, actor_id: "Signet" };
 
 async function main() {
   const file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite";
@@ -84,7 +84,7 @@ async function main() {
   console.log(`Done: ${written.length === 1 ? "1 RFP" : `${written.length} RFPs`} set${changed_since.length ? `; changed since the count, so left alone: ${changed_since.join(", ")}` : ""}.`);
   const left = planOrderFix(db, { include: flags("include") }).rfps.length;
   console.log(left ? `${left === 1 ? "1 RFP still differs" : `${left} RFPs still differ`}: run the dry run again.` : "None left.");
-  if (written.length) console.log("To put one back: npx tsx scripts/d429-order.ts --undo <rfp id> (ids are in the dry run's last section).");
+  if (written.length) console.log("To put one back: npx tsx scripts/d429-order.ts --undo <rfp id> (ids are in the operator section above).");
 }
 
 main().catch((error) => {

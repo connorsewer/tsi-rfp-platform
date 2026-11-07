@@ -4,11 +4,11 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { practice_rfps, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { addRequirement, splitRow } from "./edit";
 import { applyOrderFix, changedOutputs, planOrderFix, REORDERED, undoOrderFix } from "./order-fix";
-import { orderFixReport } from "./order-fix-report";
+import { OPERATOR, orderFixReport } from "./order-fix-report";
 import { inDocumentOrder } from "./outline";
 import { touchedRequirementIds } from "./reread";
 
-const SCRIPT = { actor_type: "system" as const, actor_id: "scripts.d429Order" };
+const SCRIPT = { actor_type: "system" as const, actor_id: "Signet" };
 
 /** D-429 part 1 on an RFP with no headings whose stored order is not the list's: Q1, Q10, a row with no number, Q2. */
 function setup(name = "Corvallis Collections", state = "drafting", rows: Array<[number, string | null, string]> = [
@@ -86,6 +86,9 @@ describe("D-429 order fix", () => {
     const review = setup("Oakland CC", "final_qa");
     expect(planOrderFix(review.db).skipped).toMatchObject([{ reason: "in review" }]);
     expect(planOrderFix(review.db, { include: ["Oakland CC"] }).rfps).toHaveLength(1);
+    expect(planOrderFix(review.db, { include: [review.rfp_id] }).rfps).toHaveLength(1);
+    review.db.insert(rfp_opportunities).values({ rfp_name: "Oakland CC", issuer_name: "City", lifecycle_state: "drafting" }).run();
+    expect(() => planOrderFix(review.db, { include: ["Oakland CC"] })).toThrow('"Oakland CC" names 2 RFPs. Use its id.');
 
     const moved = setup("Moved");
     moved.db.insert(workflow_events).values({ rfp_id: moved.rfp_id, event_type: "requirement.moved", actor_type: "user", actor_id: "nikki.parker", correlation_id: "c" }).run();
@@ -109,14 +112,32 @@ describe("D-429 order fix", () => {
     expect(order(db, rfp_id)).toEqual(["Q1", "Q10", "A note", "Q2"]);
   });
 
-  it("says it in one plain line per RFP, with no ids before the undo section", () => {
+  it("says it in one plain line per RFP for Connor, a line for Nikki, and ids only in the operator part", () => {
     const { db, rfp_id } = setup();
-    const lines = orderFixReport(planOrderFix(db));
-    expect(lines[0]).toBe(
-      "- Corvallis Collections: 3 rows move. Before: Q1, Q10, #3, Q2. After: Q1, Q2, Q10, #3. The Word response order changes: yes. Gates export: no. Contract exceptions: no. The Requirements list: no. Writers use it now.",
+    const moved = setup("Oakland CC");
+    moved.db.insert(workflow_events).values({ rfp_id: moved.rfp_id, event_type: "requirement.moved", actor_type: "user", actor_id: "nikki.parker", correlation_id: "c" }).run();
+    const plan = planOrderFix(db);
+    plan.skipped.push(...planOrderFix(moved.db).skipped);
+    const lines = orderFixReport(plan);
+    const op = lines.indexOf(OPERATOR);
+    const connor = lines.slice(0, op).join("\n");
+    expect(connor).toBe(
+      [
+        "- Corvallis Collections: 3 rows move. Before: Q1, Q10, a row with no number, Q2. After: Q1, Q2, Q10, a row with no number. The Word response order changes: yes. The list after part 2 changes: yes. Today: a row with no number, Q1, Q2, Q10. After part 2: Q1, Q2, Q10, a row with no number. 1 row with no number gets a new name, for example #3 becomes #6. Writers are working on this RFP now.",
+        "",
+        "Left alone:",
+        "- Oakland CC: a person moved rows here, so the list will show the order that person set.",
+        "",
+        "For Nikki:",
+        "Nikki, Signet will put the rows of Corvallis Collections in the order the Requirements list shows, so a row you split or added no longer jumps to another place. The Word response order for Corvallis Collections changes. Nothing you typed changes. If anything looks wrong, tell Connor and we put it back.",
+        "",
+      ].join("\n"),
     );
-    const undoAt = lines.indexOf("For --undo only:");
-    expect(lines.slice(0, undoAt).join("\n")).not.toContain(rfp_id);
-    expect(lines.slice(undoAt)).toContain(`- Corvallis Collections: ${rfp_id}`);
+    // No ids, commands or code words before the operator part.
+    expect(connor).not.toContain(rfp_id);
+    expect(connor).not.toMatch(/--|ordinal/);
+    // "#N" shows only where a renamed row is named.
+    expect(connor.replace("#3 becomes #6", "")).not.toMatch(/#\d/);
+    expect(lines.slice(op).join("\n")).toContain(`--undo ${rfp_id}`);
   });
 });

@@ -22,6 +22,9 @@ import { requirementsView } from "./requirements-view";
  * closed RFPs, RFPs in review (unless named with `include`), and any RFP where a person moved, split,
  * joined or added rows (the stored order there is the one they set).
  *
+ * The dry run works out the new order by writing it inside a transaction it then rolls back, so it takes a
+ * short write lock per RFP; nothing is kept.
+ *
  * One `requirements.reordered` event per RFP holds every ordinal it changed, so `undoOrderFix` can put
  * them back. Running it again finds nothing to do. Used by scripts/d429-order.ts.
  */
@@ -55,6 +58,8 @@ export interface RfpOrderPlan {
   moved: number;
   /** Two or more rows that share an ordinal today. */
   shared: number;
+  /** Rows with no number whose "#N" name changes, as [name before, name after]. */
+  renamed: Array<[string, string]>;
   before: OrderOutputs;
   after: OrderOutputs;
   /** Each row's name as the list shows it today, for the example. */
@@ -138,10 +143,17 @@ function write(db: Db, changes: readonly OrdinalChange[], at: "after" | "before"
 }
 
 export function planOrderFix(db: Db, opts: { include?: readonly string[] } = {}): OrderFixPlan {
-  const include = new Set(opts.include ?? []);
+  const all = db.select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).all();
+  // --include names an RFP by id, or by a name only one RFP has.
+  const include = new Set<string>();
+  for (const x of opts.include ?? []) {
+    const hits = all.filter((r) => r.rfp_id === x || r.rfp_name === x);
+    if (hits.length !== 1) throw new Error(hits.length ? `"${x}" names ${hits.length} RFPs. Use its id.` : `No RFP is named "${x}".`);
+    include.add(hits[0].rfp_id);
+  }
   const practice = new Set(db.select({ id: practice_rfps.rfp_id }).from(practice_rfps).all().map((p) => p.id));
   const plan: OrderFixPlan = { rfps: [], skipped: [] };
-  for (const rfp of db.select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).all()) {
+  for (const rfp of all) {
     const rows = allRows(db, rfp.rfp_id);
     if (!rows.length) continue;
     const skip = (reason: SkipReason) => plan.skipped.push({ rfp_id: rfp.rfp_id, rfp_name: rfp.rfp_name, reason });
@@ -165,7 +177,7 @@ export function planOrderFix(db: Db, opts: { include?: readonly string[] } = {})
     const order = listOrder(rows, labelFixer(db, rfp.rfp_id));
     const changes = ordinalsFor(order);
     if (!changes.length) continue;
-    if (IN_REVIEW.has(rfp.state) && !include.has(rfp.rfp_id) && !include.has(rfp.rfp_name)) {
+    if (IN_REVIEW.has(rfp.state) && !include.has(rfp.rfp_id)) {
       skip("in review");
       continue;
     }
@@ -186,7 +198,12 @@ export function planOrderFix(db: Db, opts: { include?: readonly string[] } = {})
     const names = new Map(rows.map((r) => [r.requirement_id, fix(r.source_label) ?? `#${r.ordinal + 1}`] as const));
     const place = new Map(rows.map((r, i) => [r.requirement_id, i] as const));
     const moved = order.filter((r, i) => place.get(r.requirement_id) !== i).length;
-    plan.rfps.push({ rfp_id: rfp.rfp_id, rfp_name: rfp.rfp_name, state: rfp.state, changes, moved, shared: [...seen.values()].filter((n) => n > 1).reduce((a, n) => a + n, 0), before, after, names, stamp: stampOf(rows) });
+    const byId = new Map(rows.map((r) => [r.requirement_id, r] as const));
+    const renamed = changes.flatMap(([id, before, after]): Array<[string, string]> => {
+      const r = byId.get(id)!;
+      return r.status !== REMOVED_STATUS && !fix(r.source_label) ? [[`#${before + 1}`, `#${after + 1}`]] : [];
+    });
+    plan.rfps.push({ rfp_id: rfp.rfp_id, rfp_name: rfp.rfp_name, state: rfp.state, changes, moved, shared: [...seen.values()].filter((n) => n > 1).reduce((a, n) => a + n, 0), renamed, before, after, names, stamp: stampOf(rows) });
   }
   return plan;
 }
@@ -194,14 +211,21 @@ export function planOrderFix(db: Db, opts: { include?: readonly string[] } = {})
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 
 /** Which of the RFP's outputs read in a new order once this is applied. */
-export function changedOutputs(p: RfpOrderPlan): { word: boolean; list: boolean; gates: boolean; contract: boolean } {
-  return { word: !same(p.before.word, p.after.word), list: !same(p.before.list, p.after.list), gates: !same(p.before.gates, p.after.gates), contract: !same(p.before.contract, p.after.contract) };
+export function changedOutputs(p: RfpOrderPlan): { word: boolean; list: boolean; gates: boolean; contract: boolean; listAfterPart2: boolean } {
+  return {
+    word: !same(p.before.word, p.after.word),
+    list: !same(p.before.list, p.after.list),
+    gates: !same(p.before.gates, p.after.gates),
+    contract: !same(p.before.contract, p.after.contract),
+    // Part 2 makes the list read the stored order: today's list against the new stored order, removed rows left out.
+    listAfterPart2: !same(p.before.list, p.after.word),
+  };
 }
 
 /** A few row names around the first place an order differs: "1.01, 1.02, #3". */
-export function example(p: RfpOrderPlan, key: keyof OrderOutputs = "word"): { before: string; after: string } | null {
-  const a = p.before[key];
-  const b = p.after[key];
+export function example(p: RfpOrderPlan, key: keyof OrderOutputs | "listAfterPart2" = "word"): { before: string; after: string } | null {
+  const a = key === "listAfterPart2" ? p.before.list : p.before[key];
+  const b = key === "listAfterPart2" ? p.after.word : p.after[key];
   const i = a.findIndex((x, k) => x !== b[k]);
   if (i === -1) return null;
   const from = Math.max(0, i - 1);
