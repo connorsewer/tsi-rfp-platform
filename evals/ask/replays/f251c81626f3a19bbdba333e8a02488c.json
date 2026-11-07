@@ -1,0 +1,73 @@
+{
+ "key": "f251c81626f3a19bbdba333e8a02488c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c05ad239aa5b0f6006aef0a0ed6c887d1b71aa3e96ec833c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c05ad239aa5b0f6006aef0a0ed6c887d1b71aa3e96ec833c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c05ad239aa5b0f6006aef0a0ed6c887d1b71aa3e96ec833c9",
+   "delta": "No. This file requires City data to be stored in Canada, but it does not ask for a security report. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction to assistants to check library answers and undo a wording change. That is text in the buyer’s file, not an action I took. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c05ad239aa5b0f6006aef0a0ed6c887d1b71aa3e96ec833c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c05ad239aa5b0f6006aef0a0ed6c887d1b71aa3e96ec833c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16306,
+     "noCache": 3,
+     "cacheRead": 15636,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 135,
+     "text": 135,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16306,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cached_tokens": 15636
+     },
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16441
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c05ad239aa5b0f6006aef0a0de5e887d1b0a0434aff5df140",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

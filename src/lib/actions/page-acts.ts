@@ -17,7 +17,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/content/search": ["library_entry_create"],
   "/intake": ["intake_check_mailbox", "intake_classify_waiting", "intake_create"],
   "/intake/[intake_event_id]": ["intake_add_to_rfp", "intake_classify", "intake_convert", "intake_review", "intake_route_link_again"],
-  "/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "expert_page_new", "expert_page_stop", "person_set_away"],
+  "/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "department_archive", "department_create", "department_member_add", "department_member_remove", "department_rename", "expert_page_new", "expert_page_stop", "person_set_away"],
   "/people/[person_id]/expert-page": ["expert_page_new", "expert_page_stop"],
   "/rfps": ["person_add", "rfp_assign_owner", "rfp_create", "rfp_set_next_step"],
   "/rfps/[rfp_id]/**": ["chain_step_dismiss", "chain_step_retry", "crm_create_record", "crm_match_decide", "person_add", "rfp_assign_owner", "rfp_close", "rfp_reopen", "rfp_save_details"],
@@ -44,7 +44,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/submission/debrief": ["debrief_edit", "debrief_mark_answer", "debrief_read_notes", "debrief_record", "outcome_record", "outcome_resolve_mismatch"],
   "/settings": ["ask_note_add", "ask_note_edit", "ask_note_remove"],
   "/settings/crm": ["crm_record_release", "crm_sync"],
-  "/settings/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "expert_page_new", "expert_page_stop", "person_set_away"],
+  "/settings/people": ["area_create", "area_remove", "area_rename", "area_set_cover", "department_archive", "department_create", "department_member_add", "department_member_remove", "department_rename", "expert_page_new", "expert_page_stop", "person_set_away"],
   "/settings/system": ["portal_watch_run"],
   "/today": ["answer_approve", "answer_run_checks", "answer_send_back", "bid_decision_record", "crm_match_decide", "directory_name_person", "expert_page_new", "expert_reminder_copy", "extracted_field_confirm", "extracted_field_not_stated", "final_qa_sign_off", "final_qa_start", "gate_record", "intake_add_to_rfp", "intake_convert", "intake_review", "intake_route_link_again", "library_entry_decide_trust", "package_attest", "package_set_method", "people_move_leaver_work", "plan_confirm", "recheck_packet_make", "rfp_assign_owner", "rfp_settle_past_deadline", "sme_answer_record", "sme_question_send", "stage_checks_confirm", "use_expert_copy"],
 };
