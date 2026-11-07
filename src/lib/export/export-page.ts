@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -17,6 +18,16 @@ function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventR
     .get();
 }
 
+/** D-431: the buyer's file is still on this site's disk. */
+function stored(reference: string | null): boolean {
+  if (!reference) return false;
+  try {
+    return fs.statSync(reference).isFile();
+  } catch {
+    return false;
+  }
+}
+
 /**
  * What Submit › Export shows: the page renders it, and Ask reads it
  * through the export's view. Null when the RFP doesn't exist.
@@ -28,7 +39,9 @@ export function exportPage(db: Db, rfp_id: string) {
     .from(package_items)
     .where(and(eq(package_items.rfp_id, rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
     .all()
-    .filter((q) => q.version_status !== "superseded");
+    .filter((q) => q.version_status !== "superseded")
+    // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row offers to add it again.
+    .map((q) => ({ ...q, stored: stored(q.storage_reference) }));
 
   // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
   const latest = latestResponses(db, rfp_id);

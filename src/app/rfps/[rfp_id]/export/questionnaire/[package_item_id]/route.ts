@@ -27,10 +27,13 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
     const missing = (err as NodeJS.ErrnoException).code === "ENOENT";
     return new Response(missing ? "The buyer's workbook is not stored on this site any more, so it cannot be filled. Add it again on Triage › Files and checks." : (err as Error).message, {
       status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+      // D-431: a press that still lands here (the file went after the page loaded) saves a note named for what it says.
+      headers: { "Content-Type": "text/plain; charset=utf-8", ...(missing ? { "Content-Disposition": `attachment; filename="${NOT_STORED}"` } : {}) },
     });
   }
 }
+
+export const NOT_STORED = "Workbook not stored.txt";
 
 const WORKBOOK_IS_WRITERS = "The filled workbook is for the people who write the answers. You can read every answer on the Draft page.";
 

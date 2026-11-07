@@ -1,5 +1,6 @@
 import { countLocale } from "@/lib/format/count";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
@@ -262,8 +263,9 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     key={q.package_item_id}
                     name={q.original_filename ?? q.normalized_display_name}
                     tip="The buyer’s formatting is kept."
+                    what={q.stored ? undefined : "This workbook is not stored on this site any more, so it cannot be filled."}
                     line={
-                      f && (
+                      q.stored && f && (
                         <FileLine
                           event={f}
                           counts={[
@@ -276,10 +278,16 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                       )
                     }
                   >
-                    {word && (
+                    {word && q.stored && (
                       <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                         Download .xlsx
                       </a>
+                    )}
+                    {/* D-431: the buyer's file is gone from this site, so the act is the one that brings it back. */}
+                    {word && !q.stored && !closed && (
+                      <Link href={`/rfps/${rfp_id}/package`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                        Add it again
+                      </Link>
                     )}
                   </FileRow>
                 );

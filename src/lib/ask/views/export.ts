@@ -27,6 +27,9 @@ export const exportView = defineView({
           id: q.package_item_id,
           // The buyer's file, filled in place.
           name: outside("buyer_file", q.original_filename ?? q.normalized_display_name),
+          // D-431: a workbook gone from this site cannot be downloaded; a person adds it again.
+          stored: q.stored,
+          ...(q.stored ? {} : { fix: "This workbook is not stored on this site any more. Add it again on Triage › Files and checks." }),
           last_written: written(f),
           cells_filled: f ? n(f.metadata.cells_written) : null,
           approved_without_a_cell: f && Array.isArray(f.metadata.unslotted) ? f.metadata.unslotted.length : null,

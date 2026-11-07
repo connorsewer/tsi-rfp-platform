@@ -18,7 +18,7 @@ import { acceptInvite, invite, type Role } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { SESSION_COOKIE } from "@/lib/shell/actor";
-import { GET } from "./route";
+import { GET, NOT_STORED } from "./route";
 
 const WORKBOOK_IS_WRITERS = "The filled workbook is for the people who write the answers. You can read every answer on the Draft page.";
 
@@ -64,5 +64,16 @@ describe("the filled questionnaire download", () => {
     const r = await workbook(rfp_id);
     expect(r.status).toBe(404);
     expect(await r.text()).not.toBe(WORKBOOK_IS_WRITERS);
+  });
+
+  it("names the note for what it says when the buyer's file is gone (D-431)", async () => {
+    const db = getDb();
+    const rfp_id = rfp();
+    const item = db.insert(S.package_items).values({ rfp_id, source_type: "portal_download", original_filename: "Gone.xlsx", normalized_display_name: "Gone", document_type: "questionnaire", captured_by: "tester", storage_reference: "/nowhere/Gone.xlsx" }).returning().get();
+    signIn("writer");
+    const r = await GET(new Request(`http://localhost/rfps/${rfp_id}/export/questionnaire/${item.package_item_id}`), { params: Promise.resolve({ rfp_id, package_item_id: item.package_item_id }) } as never);
+    expect(r.status).toBe(404);
+    expect(r.headers.get("Content-Disposition")).toBe(`attachment; filename="${NOT_STORED}"`);
+    expect(await r.text()).toMatch(/^The buyer's workbook is not stored on this site any more/);
   });
 });
