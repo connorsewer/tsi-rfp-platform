@@ -219,6 +219,8 @@ export function ActCard({
                   {fieldsFor(card.person ?? [], values).map((f) => (
                     <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))} />
                   ))}
+                  {/* D-435: a press the person's fields refused says so under them, where the fix is. */}
+                  {failed && card.person && card.person.length > 0 && <FormError>{failed}</FormError>}
                   <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
                 </>
               )}
@@ -247,7 +249,7 @@ export function ActCard({
               {dismiss}
             </div>
           )}
-          {failed && <FormError>{failed}</FormError>}
+          {failed && !(card.person && card.person.length > 0 && !card.form && !stale && !held) && <FormError>{failed}</FormError>}
         </>
       )}
 

@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-07", place: "Ask", text: "When Ask adds someone to a department, you choose the line of business on its card. Ask never chooses it for you.", topic: "departments", ...writers },
   { date: "2026-11-07", place: "People", text: "People has a Departments card: Finance, HR, Compliance and legal, IT and Other. Writers add and remove each department's members, and Download gates now shows these names.", topic: "departments", ...writers },
   { date: "2026-11-07", place: "Every page", text: "A change you save while Signet restarts is sent again after a few seconds, under a line that says so, instead of being lost.", ...anyone },
   { date: "2026-11-07", place: "Requirements", text: "When the RFP has a table to fill in, such as a price table, the row keeps it as a table. Its first draft is that table with the labels filled in, and the price cells left empty for the person who owns pricing.", topic: "requirements", ...writers },

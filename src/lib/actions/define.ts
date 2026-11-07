@@ -77,6 +77,11 @@ export interface PersonField<K extends string = string> {
    * library entry's title; nothing for the person's own message), never Ask's text. The field itself stays the person's.
    */
   readonly fromSource?: true;
+  /**
+   * D-435: a required choice's thing in plain words ("line of business"), so a press with nothing chosen says "Choose a line of
+   * business, then press <the card's button> again." on the card, under the field.
+   */
+  readonly noun?: string;
 }
 
 export type PersonKind = "line" | "words" | "lines" | "number" | "check" | "choice" | "picks" | "leave_out";
