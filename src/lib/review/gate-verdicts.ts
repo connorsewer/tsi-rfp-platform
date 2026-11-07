@@ -4,7 +4,7 @@ import { expert_documents, people, requirement_gates, requirements, sme_question
 import { choiceWords } from "@/lib/extract/choice-words";
 import { recordEvent } from "@/lib/domain/events";
 import type { SME_VERDICT } from "@/lib/domain/enums";
-import { decideGate, passedByExperts, reopenExpertPass } from "@/lib/extract/gates";
+import { decideGate, expertPass, passedByExperts, reopenExpertPass } from "@/lib/extract/gates";
 import { liveChoiceIds } from "@/lib/extract/live-choices";
 import { rangeOf } from "./expert-document";
 
@@ -140,8 +140,11 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
     const live = liveChoiceIds(db, gate);
     const state = verdictState(list, live);
     const notes = state === "meets" ? `Every expert asked said TSI meets it: ${names(list)}${chosen(db, live, list)}.` : "";
-    // D-402: an experts' pass whose named choice has since changed is recorded again with the choice named now.
-    const stale = state === "meets" && live.length > 0 && gate.final_disposition === "pass" && gate.decision_notes !== notes && passedByExperts(db, gate);
+    // D-402: an experts' pass whose named choice has since changed is recorded again with the choice named now. It
+    // compares the choice row id, so an edit to the chosen row's words leaves the pass as it is.
+    const choice = state === "meets" && live.length ? (list[0]?.choice ?? null) : null;
+    const passed = choice ? expertPass(db, gate) : null;
+    const stale = passed !== null && (passed.choice ? passed.choice !== choice : gate.decision_notes !== notes);
     if (stale) {
       const re = reopenExpertPass(db, { gate_id: gate.gate_id, actor_id, reason: "The expert now names a different choice." });
       if (re.ok) Object.assign(gate, { final_disposition: "unresolved", decided_by: null });
@@ -149,7 +152,7 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
     if (state === "meets" && gate.final_disposition === "unresolved" && !gate.decided_by) {
       // The expert whose "meets" cleared it; else whoever said so last.
       const last = list.find((a) => a.person_id === actor_id) ?? [...list].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
-      const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes, correlation_id: `verdicts-${gate.gate_id}`, source: "experts" });
+      const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes, correlation_id: `verdicts-${gate.gate_id}`, source: "experts", ...(choice ? { choice } : {}) });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
     } else if ((state === "cannot" || state === "waiting") && passedByExperts(db, gate)) {
       const differ = state === "waiting" && list.every((a) => a.verdict === "meets");

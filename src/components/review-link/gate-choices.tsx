@@ -22,6 +22,7 @@ export function GateChoices({ lists, value, onChange, name, readOnly }: { lists:
             <p id={head} className="text-table font-semibold text-pretty">
               {ask}
             </p>
+            {!readOnly && i === 0 && <p className="text-meta text-muted-foreground text-pretty">Choose one before We meet this. We cannot meet this as written needs no choice.</p>}
             {readOnly ? (
               <p className={chosen ? "text-table text-pretty" : "text-table text-tertiary"}>{chosen ? chosen.text : "None chosen"}</p>
             ) : (

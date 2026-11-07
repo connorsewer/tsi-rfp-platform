@@ -4,7 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { package_items, people, requirement_gates, requirements, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { sendDocument } from "@/lib/review/expert-document";
 import { documentPage, saveDocumentAnswer } from "@/lib/review/expert-document-view";
-import { askedByGate, choiceSplit, verdictState } from "@/lib/review/gate-verdicts";
+import { askedByGate, choiceSplit, settleGates, verdictState } from "@/lib/review/gate-verdicts";
 import { expertLinkByToken } from "@/lib/review/expert-page";
 import { choiceWords } from "./choice-words";
 import { buildGatesExport } from "./gates-export";
@@ -198,6 +198,17 @@ describe("after the rows change (D-402 review)", () => {
     expect(k.say("meets", { [a.requirement_id]: b.requirement_id }).ok).toBe(true);
     expect(k.say("meets", { [a.requirement_id]: c.requirement_id }).ok).toBe(true);
     expect(gate(a)).toMatchObject({ final_disposition: "pass", decision_notes: "Every expert asked said TSI meets it: Kelsey Hart, with We are exempt. We have not had more than 40 full-time employees in Minnesota in…." });
+  });
+
+  it("keeps the experts' pass when someone edits the chosen row's words", () => {
+    const { db, a, b, kelsey, gate, make, confirm } = seed();
+    expect(make().ok).toBe(true);
+    const k = confirm(kelsey.person_id);
+    expect(k.say("meets", { [a.requirement_id]: b.requirement_id }).ok).toBe(true);
+    const was = gate(a);
+    db.update(requirements).set({ requirement_text: "Equal Pay Certificate, held under the name:" }).where(eq(requirements.requirement_id, b.requirement_id)).run();
+    settleGates(db, a.rfp_id, [was.gate_id], "kelsey");
+    expect(gate(a)).toMatchObject({ final_disposition: "pass", decided_at: was.decided_at, decision_notes: was.decision_notes });
   });
 });
 

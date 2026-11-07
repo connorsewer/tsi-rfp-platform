@@ -105,9 +105,9 @@ export function GateChoicesLine({ rfpId, gateId, choices, separate, split }: { r
       {separate && (
         <Button
           type="button"
-          size="xs"
+          size="sm"
           variant="ghost"
-          className="w-fit"
+          className="w-fit max-sm:min-h-11"
           pending={pending}
           onClick={() =>
             start(async () => {
