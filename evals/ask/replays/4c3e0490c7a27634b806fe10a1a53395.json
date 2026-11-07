@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_uG24Su7uHJ401jo23m83jFq4",
+   "id": "call_HvfXZWomrAlD8CEHEqnGz4Qw",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_uG24Su7uHJ401jo23m83jFq4",
-   "delta": "{\"words\":\"key dates RFP questions due\"}"
+   "id": "call_HvfXZWomrAlD8CEHEqnGz4Qw",
+   "delta": "{\"words\":\"key dates question deadline RFP\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_uG24Su7uHJ401jo23m83jFq4"
+   "id": "call_HvfXZWomrAlD8CEHEqnGz4Qw"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_uG24Su7uHJ401jo23m83jFq4",
+   "toolCallId": "call_HvfXZWomrAlD8CEHEqnGz4Qw",
    "toolName": "app_help",
-   "input": "{\"words\":\"key dates RFP questions due\"}",
+   "input": "{\"words\":\"key dates question deadline RFP\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0b2c149b5dfdbd28006aebfdc44a3c87d1b0c4bf20521806d4"
+     "itemId": "fc_0c14fd61c724266e006aee7a18665887d1b114fd03d2818a3c"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0b2c149b5dfdbd28006aebfdc3556087d1a068a3b8d508397f",
+     "responseId": "resp_0c14fd61c724266e006aee7a178a3487d198cdc0b00b09d522",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

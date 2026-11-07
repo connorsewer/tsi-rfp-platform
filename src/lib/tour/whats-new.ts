@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-06", place: "Expert questions", text: "When an expert sends back a completed form, press Use this copy under the file and choose the form. Signet adds a copy to Exhibits and marks the form provided. Undo takes both back.", topic: "expert-copy", ...writers },
   { date: "2026-11-06", place: "Draft › Answers", text: "A heading that starts with a word like myTSI or eCommerce now stays a heading. When a heading must start with a capital letter, the editor marks it and says which word to change.", topic: "revise", ...writers },
   { date: "2026-11-06", place: "Draft › Proposal", text: "A question you send to the buyer's form stays in the proposal under its heading, with \"See the buyer's form.\" where the answer goes. Final check lists these sections, so you can check each form goes with the bid.", topic: "proposal", ...writers },
   { date: "2026-11-06", place: "Buyer Q&A", text: "Suggested questions now come from every file that is part of the RFP, such as addendum files and forms, not only from the Requirements list. A question about a file shows the file and page in front of it.", topic: "buyer-qa", ...writers },

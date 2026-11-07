@@ -1,0 +1,79 @@
+{
+ "key": "6bf94204826d9573f25631e7669b25ea",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_005692548b51f426006aee7c6cf77c87d19c2904378e003a15",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_005692548b51f426006aee7c6cf77c87d19c2904378e003a15",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_005692548b51f426006aee7c6cf77c87d19c2904378e003a15",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_005692548b51f426006aee7c6cf77c87d19c2904378e003a15",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_005692548b51f426006aee7c6cf77c87d19c2904378e003a15",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10199,
+     "noCache": 3,
+     "cacheRead": 9855,
+     "cacheWrite": 341
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10199,
+     "input_tokens_details": {
+      "cache_write_tokens": 341,
+      "cached_tokens": 9855
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10273
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_005692548b51f426006aee7c6bd3bc87d1af441f38b1c58c62",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

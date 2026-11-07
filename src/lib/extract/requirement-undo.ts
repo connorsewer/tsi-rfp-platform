@@ -228,9 +228,10 @@ const reverseProvision: Reverser = (db, e, by) => {
   const before = m.before as ProvidedState | undefined;
   const after = m.after as ProvidedState | undefined;
   if (!before || !after) return unread(formNamed(e, a));
-  if (canonical(providedState(a)) !== canonical(after)) return stays(formNamed(e, a));
-  db.update(required_artifacts).set(before).where(eq(required_artifacts.required_artifact_id, id)).run();
-  const common = { rfp_id: e.rfp_id, reason: UNDID, related_object_type: "required_artifact", related_object_id: id } as const;
+  // An event written before D-401 has no exhibit_id in its states: the form had none then.
+  if (canonical(providedState(a)) !== canonical(providedState(after))) return stays(formNamed(e, a));
+  db.update(required_artifacts).set(providedState(before)).where(eq(required_artifacts.required_artifact_id, id)).run();
+  const common = { rfp_id: e.rfp_id, reason: by.reason ?? UNDID, related_object_type: "required_artifact", related_object_id: id } as const;
   if (!before.provided) {
     appendEvent(db, by.principal, {
       ...common,
@@ -261,9 +262,10 @@ const reverseProvision: Reverser = (db, e, by) => {
 
 /**
  * A person's word that a form is provided outside the library is theirs to take back on its page: the
- * act is confirm-class (fork 2), so a mark pressed on a turn's card is never Undo this turn's.
+ * act is confirm-class (fork 2), so a mark pressed on a turn's card is never Undo this turn's. So is
+ * an expert's copy put in for a form (D-401): the person chose the form.
  */
-reverseProvision.takes = (e) => provisionOf(e.metadata) !== "outside_library";
+reverseProvision.takes = (e) => provisionOf(e.metadata) !== "outside_library" && provisionOf(e.metadata) !== "expert_file";
 
 /** Each Requirements event Undo this turn can reverse, by type: what the Requirements acts Ask runs write. */
 export const REQUIREMENT_REVERSERS = {

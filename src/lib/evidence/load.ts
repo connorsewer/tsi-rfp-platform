@@ -258,7 +258,7 @@ export function loadEvidence(db: Db, ref: EvidenceRef): Evidence {
   }
 }
 
-const HOW: Record<string, string> = { upload: "uploaded", library: "from the library", ask_file: "attached in Ask", word_import: "from a Word copy" };
+const HOW: Record<string, string> = { upload: "uploaded", library: "from the library", ask_file: "attached in Ask", word_import: "from a Word copy", expert_file: "from an expert's link" };
 
 function loadExhibit(db: Db, exhibit_id: string): ExhibitEvidence | MissingEvidence {
   const row = db.select({ rfp_id: rfp_exhibits.rfp_id }).from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, exhibit_id)).get();

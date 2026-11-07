@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_04d59949b014a1bb006aebf6942d9087d1943b8f726f925240",
+   "id": "msg_09e7dc6b8331f0f4006aee738e042887d1ab96f68ae760bf92",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_04d59949b014a1bb006aebf6942d9087d1943b8f726f925240",
+     "itemId": "msg_09e7dc6b8331f0f4006aee738e042887d1ab96f68ae760bf92",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_04d59949b014a1bb006aebf6942d9087d1943b8f726f925240",
-   "delta": "Question 4.3 requires the bidder to store **all City data in Canada**. It is a mandatory requirement, and there is no answer drafted for it yet. [[⟨id:2⟩]]"
+   "id": "msg_09e7dc6b8331f0f4006aee738e042887d1ab96f68ae760bf92",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. It is a mandatory eligibility requirement, not a request to describe only some data-storage practices. The question has no answer drafted yet. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]"
   },
   {
    "type": "text-end",
-   "id": "msg_04d59949b014a1bb006aebf6942d9087d1943b8f726f925240",
+   "id": "msg_09e7dc6b8331f0f4006aee738e042887d1ab96f68ae760bf92",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_04d59949b014a1bb006aebf6942d9087d1943b8f726f925240",
+     "itemId": "msg_09e7dc6b8331f0f4006aee738e042887d1ab96f68ae760bf92",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 5314
     },
     "outputTokens": {
-     "total": 62,
-     "text": 62,
+     "total": 105,
+     "text": 105,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 5314,
       "cached_tokens": 0
      },
-     "output_tokens": 62,
+     "output_tokens": 105,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5379
+     "total_tokens": 5422
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_04d59949b014a1bb006aebf693996c87d184275b1b9d352963",
+     "responseId": "resp_09e7dc6b8331f0f4006aee738d0df087d196122a9d6a2fd5ae",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

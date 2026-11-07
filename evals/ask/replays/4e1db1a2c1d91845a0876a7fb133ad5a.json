@@ -1,0 +1,79 @@
+{
+ "key": "4e1db1a2c1d91845a0876a7fb133ad5a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f178a7cffd8e00006aee7a2d97e887d1905d0afcfdbf8bd8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f178a7cffd8e00006aee7a2d97e887d1905d0afcfdbf8bd8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f178a7cffd8e00006aee7a2d97e887d1905d0afcfdbf8bd8",
+   "delta": "Set the filters you want on **Library**, then choose **View › Save this view…** and give it a name. As a writer, you save the view for yourself. To return to it, choose it from the **View** menu. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f178a7cffd8e00006aee7a2d97e887d1905d0afcfdbf8bd8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f178a7cffd8e00006aee7a2d97e887d1905d0afcfdbf8bd8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14427,
+     "noCache": 3,
+     "cacheRead": 14327,
+     "cacheWrite": 97
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14427,
+     "input_tokens_details": {
+      "cache_write_tokens": 97,
+      "cached_tokens": 14327
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14485
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f178a7cffd8e00006aee7a2cc93087d1b8aff0b27c48bf9e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

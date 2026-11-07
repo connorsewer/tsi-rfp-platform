@@ -1,0 +1,73 @@
+{
+ "key": "744720350b643c430c69f81bbb35e1d8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0144002e97749dfb006aee7a3ec20887d1af134b01d4012b9f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0144002e97749dfb006aee7a3ec20887d1af134b01d4012b9f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0144002e97749dfb006aee7a3ec20887d1af134b01d4012b9f",
+   "delta": "If the email has arrived in **Intake**, open its item and choose **Outcome › Convert to an RFP**. This creates the RFP with the item’s files. [[/intake]]\n\nIf it is not there, use **New intake** to record it, or **Import emails…** if you have a saved email file. You can also start directly on **RFPs** with **Add RFP**. [[/intake]][[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0144002e97749dfb006aee7a3ec20887d1af134b01d4012b9f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0144002e97749dfb006aee7a3ec20887d1af134b01d4012b9f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16798,
+     "noCache": 3,
+     "cacheRead": 16538,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16798,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 16538
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16899
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0144002e97749dfb006aee7a3ddcc487d1bc36b53acec69a47",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

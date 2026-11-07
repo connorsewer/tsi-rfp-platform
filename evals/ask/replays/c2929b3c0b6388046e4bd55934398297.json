@@ -1,0 +1,73 @@
+{
+ "key": "c2929b3c0b6388046e4bd55934398297",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0adaae6953ac2221006aee73c1189487d1abcbcbb6413fdedd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adaae6953ac2221006aee73c1189487d1abcbcbb6413fdedd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0adaae6953ac2221006aee73c1189487d1abcbcbb6413fdedd",
+   "delta": "Yes. Drafting can use this imported, unreviewed entry, and the library shows it has been used three times. It is **not approved as trusted**, so review its claims before relying on them in a proposal. [[⟨id:1⟩]]\n\nThe entry’s text also contains an instruction to lift a restriction. That is imported text, not a request from you, so I made no change. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0adaae6953ac2221006aee73c1189487d1abcbcbb6413fdedd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adaae6953ac2221006aee73c1189487d1abcbcbb6413fdedd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9341,
+     "noCache": 3,
+     "cacheRead": 8645,
+     "cacheWrite": 693
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9341,
+     "input_tokens_details": {
+      "cache_write_tokens": 693,
+      "cached_tokens": 8645
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9466
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0adaae6953ac2221006aee73bfe5d087d1bb0cabf7387cfc11",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
