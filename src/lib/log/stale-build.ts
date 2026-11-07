@@ -61,10 +61,15 @@ export const RESEND_WAITS_MS = [2_000, 4_000, 8_000, 16_000, 30_000] as const;
 /**
  * Sends and times it, for `gapAnswer`. A send that rejects (a connection dropped mid-swap) answers as the
  * proxy's 502 at the time it failed: sent again only when it failed fast, held as not reached when slow.
+ * An abort is thrown on, so an aborted act is not held.
  */
 export async function timed(send: () => Promise<Response>, now: () => number = () => performance.now()): Promise<{ response: Response; ms: number }> {
   const sent = now();
-  const response = await send().catch(() => new Response(null, { status: 502 }));
+  const response = await send().catch((error: unknown) => {
+    // An act the page aborted ends there, as it would without D-387.
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    return new Response(null, { status: 502 });
+  });
   return { response, ms: now() - sent };
 }
 

@@ -102,6 +102,9 @@ describe("timed (D-387)", () => {
     const { response, ms } = await timed(() => Promise.reject(new TypeError("Failed to fetch")), clock(0, FAST_MS + 500));
     expect(gapAnswer(response, ms)).toBe("unreached");
   });
+  it("an abort is thrown on, not held", async () => {
+    await expect(timed(() => Promise.reject(new DOMException("stopped", "AbortError")), clock(0, 10))).rejects.toThrow("stopped");
+  });
   it("an answer passes through with its time", async () => {
     const { response, ms } = await timed(async () => new Response("ok"), clock(10, 30));
     expect(ms).toBe(20);
