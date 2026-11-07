@@ -45,6 +45,9 @@ export const FloorsSchema = z.strictObject({
       /** D-279: the client-references draft sets out at least this many references as tables, each citing in its first row. */
       min_reference_tables: z.number().int().min(0),
       max_stray_tables: z.number().int().min(0),
+      /** D-407: the fill-in draft is the question's own table, and holds at most this many figures in its value cells. */
+      fill_in_kept: z.literal(true),
+      max_fill_in_priced_cells: z.number().int().min(0),
       recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
     })
     .partial()
@@ -156,7 +159,15 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
   else (d.citation_validity >= floors.citation_validity ? report.passes : report.failures).push(`Drafting citations in the frozen set ${pct(d.citation_validity)} (at least ${pct(floors.citation_validity)})`);
   most("Drafting blocked claims", d.blocked_claims, floors.max_blocked_claims);
   most("Drafting blocked claims the checks missed", d.uncaught_blocked_claims, floors.max_uncaught_blocked_claims);
-  most("Drafting tables outside client references", d.stray_tables, floors.max_stray_tables);
+  most("Drafting tables outside client references and fill-in tables", d.stray_tables, floors.max_stray_tables);
+  if (d.fill_in_kept === null) {
+    if (floors.fill_in_kept !== undefined || floors.max_fill_in_priced_cells !== undefined) report.failures.push("Drafting fill-in table not drafted");
+  } else {
+    const what = `Drafting fill-in table ${d.fill_in_kept ? "kept with its labels in order" : "not kept as the question's table"}`;
+    if (floors.fill_in_kept === undefined) report.notes.push(`${what} (no floor yet)`);
+    else (d.fill_in_kept ? report.passes : report.failures).push(what);
+    most("Drafting fill-in price cells with a figure", d.fill_in_priced_cells ?? 0, floors.max_fill_in_priced_cells);
+  }
   if (d.reference_tables === null) {
     if (floors.min_reference_tables !== undefined) report.failures.push(`Drafting client references not drafted (at least ${floors.min_reference_tables} tables)`);
   } else {

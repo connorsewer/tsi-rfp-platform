@@ -12,6 +12,7 @@ import { rfpShortName } from "@/lib/rfp/short-name";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 import { dayName } from "@/lib/format/calendar";
 import { hiddenRfp } from "@/lib/shell/missing";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * D-395. Gates out of Signet to send to experts by email (Nikki, 11-05: Sarah sends each group's gates in the
@@ -26,7 +27,8 @@ const FORMAT_WORDS: Record<ExportFormat, string> = { xlsx: "Excel", docx: "Word"
 
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
 export function exportGates(db: Db, rfp_id: string, rows: RequirementView[] = requirementsView(db, rfp_id).rows): ExportGate[] {
-  return gatesOf(rows);
+  // D-407: a buyer's table in the row goes out as its rows' words, one line each, never as stored "| … |" lines.
+  return gatesOf(rows).map((g) => ({ ...g, text: rowsAsWords(g.text) }));
 }
 
 interface Built {
@@ -114,7 +116,11 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
   for (const g of gates) {
     children.push(
       new Paragraph({ children: [new TextRun({ text: `${heading(g)}${g.section ? ` · ${g.section}` : ""}`, bold: true })], spacing: { before: 240 }, border: { top: { style: "single", size: 4, color: "DDDDDD", space: 6 } } }),
-      new Paragraph({ children: [new TextRun(g.text.trim())] }),
+      // One paragraph per line: a TextRun does not break at "\n" (a joined row's lines, a table's rows, D-407).
+      ...g.text
+        .trim()
+        .split("\n")
+        .map((line) => new Paragraph({ children: [new TextRun(line)] })),
     );
     const where = [g.source, g.same.length ? `Same words as ${g.same.join("; ")}` : null].filter(Boolean).join(" · ");
     if (where) children.push(new Paragraph({ children: [new TextRun({ text: where, size: 18, color: "666666" })] }));

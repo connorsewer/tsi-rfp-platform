@@ -32,6 +32,7 @@ import { rowsFromFile } from "./sources";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
+import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
 
 /**
@@ -204,7 +205,7 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.`);
   if (d.gate) return nope("It has a gate. Record the gate as not a gate first, then remove it.");
   return {
-    says: `Remove ${named(r)}: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    says: `Remove ${named(r)}: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
     shows: { requirement: named(r), text: r.requirement_text },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -219,7 +220,7 @@ export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: stri
   const m = c.removal.metadata as { kind: string; heading_level?: number | null };
   const word = itemWord(m.kind, m.heading_level ?? null);
   return {
-    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
     shows: { requirement: named(r), text: r.requirement_text, kind: m.kind },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -235,7 +236,8 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const why = hangsOff(d);
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
   if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
-  const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
+  // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
+  const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
   if (text.length > 8000) return nope("Together they are too long for one question.");
   return {
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,

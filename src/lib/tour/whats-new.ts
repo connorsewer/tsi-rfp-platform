@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-07", place: "Requirements", text: "When the RFP has a table to fill in, such as a price table, the row keeps it as a table. Its first draft is that table with the labels filled in, and the price cells left empty for the person who owns pricing.", topic: "requirements", ...writers },
   { date: "2026-11-06", place: "Requirements", text: "On a smaller screen, the bar above the list now moves Find and its buttons to a second line when they do not fit. Nothing is cut off, such as More.", topic: "requirements", ...writers },
   { date: "2026-11-06", place: "Ask", text: "Ask can make the gate download for you: an Excel file, a Word file or text to copy, for one expert group or all. You press the card, and you send it yourself.", topic: "gate-review", ...writers },
   { date: "2026-11-06", place: "Expert questions", text: "When an expert sends back a completed form, press Use this copy under the file and choose the form. Signet adds a copy to Exhibits and marks the form provided. Undo takes both back.", topic: "expert-copy", ...writers },

@@ -1,0 +1,73 @@
+{
+ "key": "f12ad4141f3785de4e5fe5de7c39aaea",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0df483d955792e5e006aeeb7e7ee0087d1a2e2e2eaeb369e83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df483d955792e5e006aeeb7e7ee0087d1a2e2e2eaeb369e83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0df483d955792e5e006aeeb7e7ee0087d1a2e2e2eaeb369e83",
+   "delta": "I proposed a rewrite of answer #48 using Xena Patel’s reply: remove the 99.99% monthly guarantee, distinguish the last twelve months without an unplanned outage from a contractual commitment, and describe quarterly uptime reporting. The proposal also addresses her ISO 27001 statement, subject to support from the answer’s sources. [[⟨id:2⟩]][[⟨id:25⟩]][[⟨id:26⟩]]\n\n**The answer has not changed.** The proposed words are waiting for you to review, edit, accept, or reject."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0df483d955792e5e006aeeb7e7ee0087d1a2e2e2eaeb369e83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0df483d955792e5e006aeeb7e7ee0087d1a2e2e2eaeb369e83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16491,
+     "noCache": 3,
+     "cacheRead": 16035,
+     "cacheWrite": 453
+    },
+    "outputTokens": {
+     "total": 164,
+     "text": 164,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16491,
+     "input_tokens_details": {
+      "cache_write_tokens": 453,
+      "cached_tokens": 16035
+     },
+     "output_tokens": 164,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16655
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0df483d955792e5e006aeeb7e5610887d1860b4e24b6cff058",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
