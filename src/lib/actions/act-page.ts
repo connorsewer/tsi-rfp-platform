@@ -24,6 +24,8 @@ export const ACT_PAGE: Record<string, string> = {
   expert_document_send: "/rfps/[rfp_id]/requirements",
   expert_document_new_link: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
+  use_expert_copy: "/rfps/[rfp_id]/review",
+  use_expert_copy_undo: "/rfps/[rfp_id]/review",
   rfp_requirements_confirm: "/rfps/[rfp_id]/requirements",
   requirement_words_confirm: "/rfps/[rfp_id]/requirements",
   answer_approve_clean: "/rfps/[rfp_id]/drafting",

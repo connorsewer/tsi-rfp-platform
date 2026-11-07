@@ -1,0 +1,73 @@
+{
+ "key": "8135a0df66f7d10b962572984df69913",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a817032619bef5006aee962e128c87d193f43a3acd22d6de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a817032619bef5006aee962e128c87d193f43a3acd22d6de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a817032619bef5006aee962e128c87d193f43a3acd22d6de",
+   "delta": "I added “What insurance limits do you require?” to Buyer Q&A as a draft question, ready to send with the others. [[/rfps/⟨id:1⟩/qa]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a817032619bef5006aee962e128c87d193f43a3acd22d6de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a817032619bef5006aee962e128c87d193f43a3acd22d6de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8952,
+     "noCache": 3,
+     "cacheRead": 8701,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8952,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 8701
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9023
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a817032619bef5006aee962d05dc87d1b5e879162e97e675",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

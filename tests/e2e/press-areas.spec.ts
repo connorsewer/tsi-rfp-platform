@@ -24,16 +24,26 @@ test("every control is a 44 px press on a phone", async ({ browser }) => {
   expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "touch reads as a coarse pointer").toBe(true);
   /** Each kind of short control, by page: "/content · a 22px", with the first one found as the example. */
   const found = new Map<string, string>();
+  /** Every control on each page, as "kind height (why left out)", to say what a kind gone from the list became. */
+  const seen = new Map<string, string[]>();
   for (const path of PAGES) {
     await test.step(path, async () => {
       await open(page, path);
       const short = await page.evaluate(() => {
         const out: Array<{ kind: string; example: string }> = [];
+        const all: string[] = [];
         const presses = document.querySelectorAll<HTMLElement>(
           'button, a[href], [role="button"], [role="tab"], [role="checkbox"], [role="radio"], [role="switch"], [role="combobox"], [role="menuitem"], input[type="checkbox"], input[type="radio"], summary',
         );
         for (const el of presses) {
-          if (el.closest('[aria-hidden="true"], [inert], [hidden]')) continue;
+          const role = el.getAttribute("role");
+          const slot = el.dataset.slot;
+          const base = `${el.tagName.toLowerCase()}${role ? `[role=${role}]` : ""}${slot ? `[${slot}]` : ""}`;
+          const tall = Math.round(el.getBoundingClientRect().height);
+          if (el.closest('[aria-hidden="true"], [inert], [hidden]')) {
+            all.push(`${base} ${tall}px (hidden or inert)`);
+            continue;
+          }
           const style = getComputedStyle(el);
           if (style.visibility === "hidden" || style.display === "none") continue;
           const box = el.getBoundingClientRect();
@@ -44,17 +54,17 @@ test("every control is a 44 px press on a phone", async ({ browser }) => {
           let height = box.height;
           const after = getComputedStyle(el, "::after");
           if (after.content !== "none" && after.position === "absolute") height = Math.max(height, parseFloat(after.height) || 0);
+          all.push(`${base} ${Math.round(height)}px`);
           if (height >= 43.5) continue;
           // A kind, not each one: a list's rows are one kind however many rows the data has.
-          const role = el.getAttribute("role");
-          const slot = el.dataset.slot;
-          const kind = `${el.tagName.toLowerCase()}${role ? `[role=${role}]` : ""}${slot ? `[${slot}]` : ""} ${Math.round(height)}px`;
+          const kind = `${base} ${Math.round(height)}px`;
           const name = (el.getAttribute("aria-label") || el.textContent || el.getAttribute("title") || el.tagName).replace(/\s+/g, " ").trim().slice(0, 60);
           out.push({ kind, example: `“${name}”` });
         }
-        return out;
+        return { out, all };
       });
-      for (const s of short) if (!found.has(`${key(path)} · ${s.kind}`)) found.set(`${key(path)} · ${s.kind}`, s.example);
+      seen.set(key(path), short.all);
+      for (const s of short.out) if (!found.has(`${key(path)} · ${s.kind}`)) found.set(`${key(path)} · ${s.kind}`, s.example);
     });
   }
   await context.close();
@@ -63,6 +73,12 @@ test("every control is a 44 px press on a phone", async ({ browser }) => {
   const left = new Set(PRESS_AREAS_LEFT);
   const more = [...found].filter(([k]) => !left.has(k)).map(([k, example]) => `${k}, like ${example}`);
   expect(more, "controls under 44 px on a phone: make them 44 px tall, or give them HIT_AREA or HIT_Y").toEqual([]);
-  const fewer = PRESS_AREAS_LEFT.filter((k) => !found.has(k));
+  // A kind gone from a page: say what that page has now of the same element, role and slot (taller, or left out).
+  const fewer = PRESS_AREAS_LEFT.filter((k) => !found.has(k)).map((k) => {
+    const [page, kind] = k.split(" · ");
+    const base = kind.replace(/ \d+px$/, "");
+    const now = (seen.get(page) ?? []).filter((s) => s.startsWith(`${base} `));
+    return `${k} (the page now has: ${now.length ? [...new Set(now)].join(", ") : "none"})`;
+  });
   expect(fewer, "take these out of press-areas-left.ts").toEqual([]);
 });

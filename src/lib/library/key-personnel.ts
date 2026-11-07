@@ -6,7 +6,7 @@ import { coverFor, peopleWhoLeft, rfpLob } from "@/lib/people/directory";
 import { classifyDocument } from "@/lib/retrieve/import/document-classify";
 import { questionDomains } from "@/lib/write/owners";
 import { libraryDocuments, type LibraryDoc } from "./artifact-match";
-import { provisionOf, providedState, type ProvidedState } from "./artifacts";
+import { holdsCopy, provisionOf, providedState, type ProvidedState } from "./artifacts";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { isListedForm } from "@/lib/extract/listed-forms";
 
@@ -151,6 +151,8 @@ export function attachKeyPersonnel(
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, input.required_artifact_id)).get();
   if (!a || a.rfp_id !== input.rfp_id) return { ok: false, message: "That artifact is gone. Reload and try again." };
   if (!input.actor_id) return { ok: false, message: "Choosing the team needs a named person." };
+  const held = holdsCopy(db, a);
+  if (held) return { ok: false, message: held };
   const kind = personnelKind(a.name);
   if (!kind) return { ok: false, message: `${a.name} does not ask for resumes or bios.` };
   const ids = [...new Set(input.content_item_ids)];
@@ -162,7 +164,7 @@ export function attachKeyPersonnel(
     return { ok: false, message: `${title} is not a current ${kind} of someone at TSI. Reload and pick again.` };
   }
   const files = ids.map((id) => allowed.get(id)!);
-  const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString() };
+  const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString(), exhibit_id: null };
   db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,

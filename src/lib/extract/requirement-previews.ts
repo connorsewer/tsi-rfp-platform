@@ -32,6 +32,8 @@ import { rowsFromFile } from "./sources";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
+import { rowsAsWords } from "@/lib/text/rich";
+import { copyCheck } from "@/lib/review/expert-copy";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -65,7 +67,7 @@ const formOf = (db: Db, rfp_id: string, id: string) => {
 };
 
 const rowVersion = (r: Requirement) => ({ [`requirements:${r.requirement_id}`]: digest(r.requirement_text, r.source_label, r.mandatory_level, r.kind, r.heading_level, r.status, r.ordinal) });
-const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.provided, a.content_item_id, a.provided_by, a.provided_at, a.kind) });
+const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.provided, a.content_item_id, a.provided_by, a.provided_at, a.kind, ...(a.exhibit_id ? [a.exhibit_id] : [])) });
 
 /** The kind a row would be marked, as the page's menu says it: "Instruction", "Heading 2". */
 const kindWords = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : (KIND_WORDS[kind as RequirementKind] ?? kind));
@@ -203,7 +205,7 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.`);
   if (d.gate) return nope("It has a gate. Record the gate as not a gate first, then remove it.");
   return {
-    says: `Remove ${named(r)}: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    says: `Remove ${named(r)}: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
     shows: { requirement: named(r), text: r.requirement_text },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -218,7 +220,7 @@ export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: stri
   const m = c.removal.metadata as { kind: string; heading_level?: number | null };
   const word = itemWord(m.kind, m.heading_level ?? null);
   return {
-    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
     shows: { requirement: named(r), text: r.requirement_text, kind: m.kind },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -234,7 +236,8 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const why = hangsOff(d);
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
   if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
-  const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
+  // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
+  const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
   if (text.length > 8000) return nope("Together they are too long for one question.");
   return {
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
@@ -591,5 +594,21 @@ export function destinationsReadPreview(db: Db, i: { rfp_id: string }): Preview 
     says: `Read the RFP's ${count(said.length, "instruction")} for where its answers go`,
     shows: { instructions: said.length },
     versions: { [`requirements:${i.rfp_id}:instructions`]: digest(said.map((r) => `${r.id}:${r.text}`).sort()) },
+  };
+}
+
+/**
+ * D-401: an expert's file put in the bid for the form the person chose, on Ask's always-human card. The
+ * file's name came from outside TSI, so the card marks it so.
+ */
+export function expertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_id: string; required_artifact_id: string }): Preview {
+  const check = copyCheck(db, i);
+  if (!check.ok) return nope(check.message);
+  const { file, form } = check;
+  return {
+    says: `Put ${quoted(file.file_name)} in the bid as ${quoted(form.name)}: add it to Exhibits and mark the form provided`,
+    shows: { file: file.file_name, form: form.name },
+    versions: { ...formVersion(form), [`expert_file_reads:${file.expert_file_read_id}`]: digest(file.status, file.sent_at, file.checksum) },
+    from: "expert_reply",
   };
 }

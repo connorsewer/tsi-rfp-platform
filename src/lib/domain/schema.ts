@@ -2248,8 +2248,8 @@ export const exhibit_versions = sqliteTable(
     size_bytes: integer().notNull(),
     sha256: text().notNull(),
     stored_path: text().notNull(),
-    /** How it came: chosen on the page, copied from the library, or from a file attached in Ask. */
-    how: text({ enum: ["upload", "library", "ask_file", "word_import"] }).notNull(),
+    /** How it came: chosen on the page, copied from the library, from a file attached in Ask, from a Word copy, or (D-401) an expert's file put in for a form. */
+    how: text({ enum: ["upload", "library", "ask_file", "word_import", "expert_file"] }).notNull(),
     added_by: text().notNull(),
     added_at: now().notNull(),
   },

@@ -68,6 +68,7 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.moved": "Rows moved",
   "requirements.reread": "Requirements read again",
   "requirements.ligatures_fixed": "RFP words cleaned of lookalike letters",
+  "requirements.reordered": "Rows put in the order the list shows",
   "requirements.lost_letters_filled": "Missing letters put back in RFP words",
   "requirements.confirmed": "Requirements list confirmed",
   "requirement.reworded_unlinked": "Questions marked as not the same",

@@ -59,6 +59,9 @@ export type Pressed = {
   link?: { path: string; expires_at: string | null };
   /** The links an act made one per record (`links`) or one per owner (`packets`), each named, for the card's maker alone. */
   links?: PressedLink[];
+  /** D-398: a file the act made for the maker to download (its page route records the download), and words for them to copy. */
+  download?: { path: string; name: string };
+  copy?: string;
 };
 /** One of several links a press made, shown once in the maker's browser and stored nowhere. `label` names its record or its owner. */
 export type PressedLink = { path: string; expires_at: string | null; label: string | null };
@@ -151,6 +154,16 @@ function splitLink(result: unknown, labels: ReadonlyMap<string, string> = new Ma
     ...rows(r.packets).map((p) => ({ path: p.path, expires_at: at(p), label: typeof p.reviewer === "string" ? (typeof p.count === "number" ? `${p.reviewer} · ${p.count === 1 ? "1 entry" : `${p.count} entries`}` : p.reviewer) : null })),
   ];
   return { link, links, rest: Object.fromEntries(Object.entries(r).filter(([key]) => !(TOKEN_KEYS as readonly string[]).includes(key))) };
+}
+
+/** D-398: a file to download and words to copy, out of the result, for the card's maker alone. */
+function splitHanded(result: unknown, rfp_id: string | null): { download: Pressed["download"] | null; copy: string | null; kept: unknown } {
+  if (!result || typeof result !== "object" || Array.isArray(result)) return { download: null, copy: null, kept: result };
+  const { download: d, copy_text, ...kept } = result as Record<string, unknown>;
+  const file = d as { path?: unknown; name?: unknown } | undefined;
+  // Only a path on the card's own RFP, which the act built from its checked input; the route checks the person again.
+  const download = rfp_id && file && typeof file.path === "string" && file.path.startsWith(`/rfps/${encodeURIComponent(rfp_id)}/`) && typeof file.name === "string" ? { path: file.path, name: file.name } : null;
+  return { download, copy: typeof copy_text === "string" ? copy_text : null, kept };
 }
 
 /** Whether a card of this act can still be pressed: an act card, or Ask's always-human card. */
@@ -523,7 +536,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     : [];
   record("accepted", { edited: changed, said, ...(wrote.length ? { wrote } : {}), ...(from ? { rationale_from: from } : {}) });
   const { link, links, rest } = splitLink(result, new Map((itemsOf(now) ?? []).map((i) => [i.id, i.label] as const)));
-  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: rest, ...(link && mine ? { link } : {}), ...(links.length && mine ? { links } : {}) };
+  const { download, copy, kept } = splitHanded(rest, card.rfp_id);
+  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: kept, ...(link && mine ? { link } : {}), ...(links.length && mine ? { links } : {}), ...(download && mine ? { download } : {}), ...(copy !== null && mine ? { copy } : {}) };
 }
 
 /** A card whose records moved on, in the sentence its reader can act on: the maker makes a fresh one, anyone else hears who can. */
@@ -660,6 +674,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   owner_assign_scope: (r) => r && `/rfps/${r}/drafting`,
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
+  gates_export: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,
   library_add_document: () => "/content",
   library_add_proposal: () => "/content/inbox",
@@ -996,7 +1011,9 @@ export async function cardViews(
       const said = typeof last?.metadata.said === "string" && last.metadata.said ? last.metadata.said : "Done.";
       const wrote = Array.isArray(last?.metadata.wrote) ? (last.metadata.wrote as unknown[]).filter((id): id is string => typeof id === "string") : [];
       const undoer = wrote.map((id) => undoneBy.get(id)).find((a) => !!a);
-      decided = undoer ? { line: DECIDED.undone(said, name(row.decided_by), name(undoer)), ran: false } : { line: DECIDED.accepted(said, name(row.decided_by)), ran: true };
+      decided = undoer
+        ? { line: DECIDED.undone(said, name(row.decided_by), name(undoer)), ran: false }
+        : { line: def?.pressRecordsNothing?.(row.action_input ?? {}) ? ended(said) : DECIDED.accepted(said, name(row.decided_by)), ran: true };
     } else if (row.decision === "rejected" && !replaced_by) {
       decided = { line: typeof last?.metadata.undoes_turn === "string" ? DECIDED.left(name(last.actor_id)) : DECIDED.dismissed(name(row.decided_by)), ran: false };
     }

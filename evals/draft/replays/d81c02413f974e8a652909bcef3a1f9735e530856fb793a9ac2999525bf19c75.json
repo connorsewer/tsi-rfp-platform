@@ -1,0 +1,43 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "d81c02413f974e8a652909bcef3a1f9735e530856fb793a9ac2999525bf19c75",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T16:33:06.207Z",
+  "cost_usd": 0.016043500000000002,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada provides third-party debt collection and accounts receivable management services for government, education, healthcare, financial institutions, telecommunications and utilities. Its recovery services cover first through fourth placements and warehouse portfolios. [1a1ac97e-ec63-422f-86f6-83c9c024ea93] TSI Canada develops collection processes for each client based on its requirements and the characteristics of its portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada provides third-party debt collection and accounts receivable management services across the listed sectors, including first through fourth placements and warehouse portfolios.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada develops client-specific collection processes based on client requirements and portfolio characteristics.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "normalized_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.78,
+        "requirement_coverage": 0.55,
+        "freshness": 0.4,
+        "promise_risk": 0.1,
+        "overall": 0.52
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [],
+      "open_questions": [
+        "Confirm and document how many years TSI has provided debt collection services in Canada, including whether it meets the five-year minimum."
+      ]
+    },
+    "failure": null
+  }
+}
