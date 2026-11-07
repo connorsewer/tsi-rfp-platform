@@ -11,6 +11,7 @@
  * instance would share it only with the database (D-125).
  */
 
+import { createHash } from "node:crypto";
 import { errorText, log } from "@/lib/log/logger";
 import type Database from "better-sqlite3";
 
@@ -29,8 +30,15 @@ export const REQUEST_LIMITS = {
 } as const;
 
 export const RATE_LIMITS = {
-  /** Wrong passwords from one address before it has to wait. */
+  /**
+   * Wrong passwords for one person (or one shared password) from one address before that person has to
+   * wait there (D-388). A whole office shares one address, so one person's mistakes never lock out the rest.
+   */
   failedSignIns: { max: 20, windowMs: 15 * 60_000 },
+  /** Wrong passwords for anyone from one address: guessing across many people from one place still waits. */
+  failedSignInsAddress: { max: 100, windowMs: 15 * 60_000 },
+  /** Wrong or retired agent keys from one address, counted apart from people's passwords. */
+  failedAgentKeys: { max: 20, windowMs: 15 * 60_000 },
   /** Posts from one address. A person clicking fast makes a few a second at most. */
   posts: { max: 300, windowMs: 60_000 },
   /** Posts to review links from one address. A reviewer records one verdict per link. */
@@ -286,11 +294,54 @@ const mb = (bytes: number) => Math.round(bytes / (1024 * 1024));
 
 export const counters = {
   failedSignIns: new WindowCounter(RATE_LIMITS.failedSignIns.max, RATE_LIMITS.failedSignIns.windowMs, undefined, "failed_sign_ins"),
+  failedSignInsAddress: new WindowCounter(RATE_LIMITS.failedSignInsAddress.max, RATE_LIMITS.failedSignInsAddress.windowMs, undefined, "failed_sign_ins_address"),
+  failedAgentKeys: new WindowCounter(RATE_LIMITS.failedAgentKeys.max, RATE_LIMITS.failedAgentKeys.windowMs, undefined, "failed_agent_keys"),
   posts: new WindowCounter(RATE_LIMITS.posts.max, RATE_LIMITS.posts.windowMs, undefined, "posts"),
   reviewPosts: new WindowCounter(RATE_LIMITS.reviewPosts.max, RATE_LIMITS.reviewPosts.windowMs, undefined, "review_posts"),
   cspReports: new WindowCounter(RATE_LIMITS.cspReports.max, RATE_LIMITS.cspReports.windowMs, undefined, "csp_posts"),
   agentCalls: new WindowCounter(RATE_LIMITS.agentCalls.max, RATE_LIMITS.agentCalls.windowMs, undefined, "agent_calls"),
 };
+
+/** "Try again in 12 minutes", from the seconds left; never less than one minute. */
+const tryAgainIn = (seconds: number) => {
+  const minutes = Math.max(1, Math.ceil(seconds / 60));
+  return `Try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
+};
+
+/** A shared password's name, so its count never meets a person's email typed as that word. */
+export type SharedPassword = "site" | "admin";
+/** Whose wrong passwords one count holds: a person (an email or a person id), or a shared password. */
+export type PasswordOf = { person: string } | { shared: SharedPassword };
+/** A person's part is a digest, so what was typed in the email box (a password, at times) is never stored. */
+const signInKey = (address: string, who: PasswordOf) =>
+  "shared" in who ? `${address}|shared:${who.shared}` : `${address}|person:${createHash("sha256").update(who.person.trim().toLowerCase()).digest("hex")}`;
+
+/** The wait, or null, before a password for `who` is checked from this address. */
+export function signInWait(address: string, who: PasswordOf, now = Date.now()): string | null {
+  const key = signInKey(address, who);
+  if (counters.failedSignInsAddress.blocked(address, now)) return `Too many wrong passwords came from this address. ${tryAgainIn(counters.failedSignInsAddress.retryAfter(address, now))}`;
+  if (counters.failedSignIns.blocked(key, now)) return `Too many wrong passwords. ${tryAgainIn(counters.failedSignIns.retryAfter(key, now))}`;
+  return null;
+}
+
+/** Seconds until a password for `who` may be tried again from this address. */
+export function signInRetryAfter(address: string, who: PasswordOf, now = Date.now()): number {
+  const key = signInKey(address, who);
+  const person = counters.failedSignIns.blocked(key, now) ? counters.failedSignIns.retryAfter(key, now) : 0;
+  const place = counters.failedSignInsAddress.blocked(address, now) ? counters.failedSignInsAddress.retryAfter(address, now) : 0;
+  return Math.max(person, place);
+}
+
+/** One wrong password for `who`: it counts for them and for the address. */
+export function signInMissed(address: string, who: PasswordOf, now = Date.now()): void {
+  counters.failedSignIns.hit(signInKey(address, who), now);
+  counters.failedSignInsAddress.hit(address, now);
+}
+
+/** A right password clears that person's count here; the address count runs out on its own. */
+export function signInPassed(address: string, who: PasswordOf): void {
+  counters.failedSignIns.reset(signInKey(address, who));
+}
 
 /** Counts one call with an accepted agent key. A refusal once the key is past its rate for the window. */
 export function agentCallRefusal(keyId: string, now = Date.now()): Refusal | null {

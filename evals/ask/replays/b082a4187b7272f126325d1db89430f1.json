@@ -1,0 +1,73 @@
+{
+ "key": "b082a4187b7272f126325d1db89430f1",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02231eba6fc2fa46006aee76b3b6e487d1b7ace51d60b30152",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02231eba6fc2fa46006aee76b3b6e487d1b7ace51d60b30152",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02231eba6fc2fa46006aee76b3b6e487d1b7ace51d60b30152",
+   "delta": "Yes. **From RFPs** has 8 items waiting to be considered for the library: 6 approved RFP answers and 2 expert replies. [[/content/inbox]] They are not shown as assigned specifically to you. [[/content/inbox]]\n\nOne approved answer has blocked or conflicting claims flagged, so check it before adding it. [[response_item:⟨id:10⟩]] On **From RFPs**, use **Add to library** for a new entry or **Update the entry** for a match. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02231eba6fc2fa46006aee76b3b6e487d1b7ace51d60b30152",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02231eba6fc2fa46006aee76b3b6e487d1b7ace51d60b30152",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11140,
+     "noCache": 3,
+     "cacheRead": 10895,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11140,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 10895
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11273
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02231eba6fc2fa46006aee76b284b887d1857908870a2067e2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

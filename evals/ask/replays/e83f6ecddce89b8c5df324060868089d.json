@@ -1,0 +1,73 @@
+{
+ "key": "e83f6ecddce89b8c5df324060868089d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c4bbc3030aa1bce006aee79d494c887d18aaf8d59fc8efba1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c4bbc3030aa1bce006aee79d494c887d18aaf8d59fc8efba1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c4bbc3030aa1bce006aee79d494c887d18aaf8d59fc8efba1",
+   "delta": "I drafted this question for Xena Patel about question 34: “How soon after discovering a data breach must we notify Cedar Plains?” [[⟨id:13⟩]]\n\nIt is waiting on Review for a person to approve sending it. Undo this turn reverses the draft. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c4bbc3030aa1bce006aee79d494c887d18aaf8d59fc8efba1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c4bbc3030aa1bce006aee79d494c887d18aaf8d59fc8efba1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17907,
+     "noCache": 3,
+     "cacheRead": 17579,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17907,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cached_tokens": 17579
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18020
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c4bbc3030aa1bce006aee79d1ffec87d1afa0666774151d86",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

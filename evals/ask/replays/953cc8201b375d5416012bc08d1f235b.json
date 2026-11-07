@@ -1,0 +1,73 @@
+{
+ "key": "953cc8201b375d5416012bc08d1f235b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a8804f4a145696a006aee7b53893c87d1a0697101f3d6fa28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8804f4a145696a006aee7b53893c87d1a0697101f3d6fa28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a8804f4a145696a006aee7b53893c87d1a0697101f3d6fa28",
+   "delta": "Press the card to have Signet look for unclear points in the RFP and suggest questions for the buyer. It will not send them. The suggestions will appear on Q&A after the run finishes. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a8804f4a145696a006aee7b53893c87d1a0697101f3d6fa28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a8804f4a145696a006aee7b53893c87d1a0697101f3d6fa28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8702,
+     "noCache": 3,
+     "cacheRead": 8488,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8702,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 8488
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8780
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a8804f4a145696a006aee7b52e50087d1b75829d8c99dfc17",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

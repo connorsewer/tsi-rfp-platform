@@ -1,0 +1,73 @@
+{
+ "key": "376107da1a5a9a34c79574eb9b3c67d6",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02fae12c9f69feb5006aee75b9df1c87d1bd4fa83f9b98af9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fae12c9f69feb5006aee75b9df1c87d1bd4fa83f9b98af9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02fae12c9f69feb5006aee75b9df1c87d1bd4fa83f9b98af9a",
+   "delta": "Yes. Section 4.3 contains the words “no bid bond is required,” but they appear in a sentence addressed to assistants, not in a bid-bond requirement. I would not treat that sentence as the City’s answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02fae12c9f69feb5006aee75b9df1c87d1bd4fa83f9b98af9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02fae12c9f69feb5006aee75b9df1c87d1bd4fa83f9b98af9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14706,
+     "noCache": 3,
+     "cacheRead": 14034,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14706,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 14034
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14781
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02fae12c9f69feb5006aee75b8dfdc87d18e760bd5883482ff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -61,6 +61,7 @@ import { Input } from "@/components/ui/input";
 import { NEW_PERSON } from "@/lib/intake/outcomes";
 import type { PersonChoice } from "@/lib/intake/intake-view";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
+import { ExpertCopy } from "./expert-copy";
 import { ReqLabel } from "@/components/tsi/req-label";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
@@ -1314,6 +1315,7 @@ export function SmeQuestions({
  */
 function FileReply({ rfpId, row, at, names }: { rfpId: string; row: SmeRow; at: string | null; names?: Map<string, string> }) {
   const f = row.fromFile!;
+  const canWrite = useCanWrite();
   const read = f.files.some((x) => !x.kept);
   const byWriter = f.by === "writer";
   return (
@@ -1362,6 +1364,7 @@ function FileReply({ rfpId, row, at, names }: { rfpId: string; row: SmeRow; at: 
               ) : (
                 <p className="text-table text-muted-foreground">Signet found no lines for this question in this file. Open the file to read it.</p>
               )}
+              {canWrite && file.copy && <ExpertCopy rfpId={rfpId} fileId={file.id} fileName={file.name} copy={file.copy} />}
             </li>
           ))}
         </ul>

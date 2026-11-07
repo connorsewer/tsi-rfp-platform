@@ -1,0 +1,73 @@
+{
+ "key": "87613b95659b489555a23febf8680aee",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_072db35586ed45bd006aee77ba127887d18e6521990a298858",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_072db35586ed45bd006aee77ba127887d18e6521990a298858",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_072db35586ed45bd006aee77ba127887d18e6521990a298858",
+   "delta": "The **Information security** section is Section 3 on Cedar Plains’ Document page. It has three drafted answers and one question without an answer. Its section review status is not set. [[⟨id:12⟩]][[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark it ready for review on **Document**. Signet has not changed its status. I do not know where that control is on the page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_072db35586ed45bd006aee77ba127887d18e6521990a298858",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_072db35586ed45bd006aee77ba127887d18e6521990a298858",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10292,
+     "noCache": 3,
+     "cacheRead": 10075,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10292,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cached_tokens": 10075
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10426
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_072db35586ed45bd006aee77b97df087d1af4c7257f4d1c20a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
