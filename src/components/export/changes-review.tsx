@@ -16,7 +16,8 @@ import { lobLabel } from "@/lib/library/labels";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
+import { ANSWERS_PAGE } from "@/lib/changes/no-redo";
 import { useCanWrite } from "@/components/shell/who-can";
 import { useHeld, useUndo } from "@/components/shell/undo";
 
@@ -218,6 +219,32 @@ function leadFor(placed: Placed): string {
  * back, so it is redone on the latest words as a new proposal. The box shows the answer's words now, in full; what
  * was proposed stays behind a link.
  */
+/** D-422: what to do instead of Redo, one sentence a line, with the page it names as a link. */
+function NoRedo({ said, href }: { said: string; href: string }) {
+  return (
+    <div className="flex flex-col text-table text-pretty text-muted-foreground">
+      {said.split(/(?<=\.) /).map((line) => {
+        const at = line.indexOf(ANSWERS_PAGE);
+        return (
+          <p key={line}>
+            {at === -1 ? (
+              line
+            ) : (
+              <>
+                {line.slice(0, at)}
+                <Link href={href} className={LINK_INLINE}>
+                  {ANSWERS_PAGE}
+                </Link>
+                {line.slice(at + ANSWERS_PAGE.length)}
+              </>
+            )}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 function RedoBox({ row, redo, reject, rejecting, busy, onDecide }: { row: ChangeRow; redo: Redo; reject: () => void; rejecting: boolean; busy: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
   const recordsAs = useContext(RecordsAs);
   const [proposed, setProposed] = useState(false);
@@ -245,7 +272,7 @@ function RedoBox({ row, redo, reject, rejecting, busy, onDecide }: { row: Change
         See what was proposed
       </button>
       {proposed && <Diff parts={row.parts} leadIn={row.lead_in} />}
-      {row.no_redo && <p className="text-table text-pretty text-muted-foreground">{row.no_redo}</p>}
+      {row.no_redo && <NoRedo said={row.no_redo} href={row.href} />}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         {!row.no_redo && (
           <Button size="sm" disabled={busy && !redoing} pending={busy && redoing} onClick={go}>
