@@ -392,6 +392,7 @@ function ItemCard({
   const id = `answer-${item.sme_question_id}`;
   if (item.kind === "gate") {
     const ask_id = `ask-${item.sme_question_id}`;
+    const missing = state === "failed" && verdict === "meets" && !allChosen(item.choices ?? [], picks);
     return (
       <Body bare={bare} id={`item-${item.sme_question_id}`}>
         <p id={ask_id} className="flex flex-wrap items-baseline gap-x-2 text-body">
@@ -400,6 +401,8 @@ function ItemCard({
         </p>
         {text && <p className="font-reading text-table text-pretty">{text}</p>}
         <GateChoices lists={item.choices} value={picks} onChange={(row, c) => onChoose?.(row, c)} name={name} readOnly={readOnly} />
+        {/* D-402: a We meet this with no choice says so under the list it needs. */}
+        {missing && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
         {readOnly ? (
           <p className={cn("text-table text-pretty whitespace-pre-wrap", !verdict && "text-tertiary")}>
             {verdict ? <b className="font-semibold">{VERDICT_LABEL[verdict]}.</b> : item.open ? "Not answered" : "Removed from your list"}
@@ -417,10 +420,10 @@ function ItemCard({
                 </>
               )}
             </label>
-            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we would attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
+            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we would attach to show it, if anything."} rows={2} aria-invalid={(state === "failed" && !missing) || undefined} />
           </>
         )}
-        {state === "failed" && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
+        {state === "failed" && !missing && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}
         {extra}
       </Body>
     );

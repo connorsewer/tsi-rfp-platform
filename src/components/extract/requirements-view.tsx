@@ -1216,7 +1216,8 @@ function Detail({
                   {g.decided_at ? `, ${formatDateTime(g.decided_at, zone)}` : ""}.
                 </>
               )}
-              {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
+              {/* D-402: a choice row's note says what its own line below says, with the link, so it shows once. */}
+              {g.notes && !g.choice_of && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
             </p>
             {g.choice_of && <ChoiceOfLine keptName={g.choice_of.name} href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(g.choice_of.id)}`} />}
             {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
