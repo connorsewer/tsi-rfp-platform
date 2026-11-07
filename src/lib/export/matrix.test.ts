@@ -4,7 +4,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { matrix_notes, requirement_gates, requirement_links, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { touchedRequirementIds } from "@/lib/extract/reread";
-import { buyerMatrix, linkMatrixRow, linkSuggestions, MATRIX_REVERSERS, printsRow, setMatrixComply, setMatrixPrint, switchMatrix, unlinkMatrixRow } from "./matrix";
+import { buyerMatrix, linkMatrixRow, printedMatrix, linkSuggestions, MATRIX_REVERSERS, printsRow, setMatrixComply, setMatrixPrint, switchMatrix, unlinkMatrixRow } from "./matrix";
 import { approveNote, editNote, latestNotes, writeNoteVersion } from "./matrix-notes";
 import { notesToDraft } from "./matrix-draft";
 import { submissionChecklist } from "./submission";
@@ -63,6 +63,15 @@ describe("the compliance matrix (D-298)", () => {
     expect(setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "yes" })).toMatchObject({ ok: false, message: expect.stringContaining("gate is not decided") });
     expect(setMatrixComply(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.skip.requirement_id, comply: "exception" }).ok).toBe(true);
     expect(buyerMatrix(s.db, s.rfp_id).rows.find((r) => r.id === s.skip.requirement_id)).toMatchObject({ comply: "exception", comply_hold: expect.any(String) });
+  });
+
+  it("prints a heading it links to without the RFP's trailing colon (D-416)", () => {
+    const s = setup();
+    s.db.update(requirements).set({ requirement_text: "Exhibit D: Implementation Plan:" }).where(eq(requirements.requirement_id, s.exhibit.requirement_id)).run();
+    switchMatrix(s.db, NIKKI, { rfp_id: s.rfp_id, on: true });
+    linkMatrixRow(s.db, NIKKI, { rfp_id: s.rfp_id, requirement_id: s.sla.requirement_id, answered_by: s.exhibit.requirement_id });
+    expect(buyerMatrix(s.db, s.rfp_id).rows.find((r) => r.id === s.sla.requirement_id)?.links[0].ref).toBe("Exhibit D: Implementation Plan:");
+    expect(printedMatrix(s.db, s.rfp_id)!.rows.find((r) => r.id === s.sla.requirement_id)?.where).toEqual([{ ref: "Exhibit D: Implementation Plan", target_id: s.exhibit.requirement_id }]);
   });
 
   it("links a row to the question or heading that answers it, and keeps a link taken off in the record", () => {
