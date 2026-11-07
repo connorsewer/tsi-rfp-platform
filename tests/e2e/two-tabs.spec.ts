@@ -81,6 +81,8 @@ test.describe("the same answer saved in two tabs", () => {
     await expect(notice).toContainText(`Nikki Parker saved version ${theirs.version} on `);
     await expect(notice).toContainText(`Your words below are not saved yet. Version ${theirs.version + 1} will hold your words only. Version ${theirs.version} stays in the history.`);
     await expect(page.getByText("nikki.parker")).toHaveCount(0);
+    // The page catches up to their version around the editor.
+    await expect(page.getByText(new RegExp(`^Version ${theirs.version} · `)).first()).toBeVisible();
     // The editor is still open with the typed words, and Save now names the next version.
     await expect(page.getByRole("textbox", { name: "Answer text" })).toContainText(TYPED);
     await expect(page.getByRole("button", { name: `Save as version ${theirs.version + 1}` })).toBeVisible();
@@ -147,8 +149,10 @@ test.describe("the same answer saved in two tabs", () => {
     await expect(page.locator("[data-saved-first]")).toHaveCount(1);
     await expect(page.locator("[data-saved-first]")).toContainText(`saved version ${theirs.version}`);
     expect(posts).toBe(2);
-    expect(reads).toBe(before);
+    // After the refusal the page reads once to show the newer version (and prefetches its links); it never sends again.
     await expect(page.getByText(/^Saved /)).toHaveCount(0);
+    await page.clock.fastForward(30_000);
+    expect(posts).toBe(2);
     await page.unroute("**/rfps/**");
     await page.getByRole("button", { name: "Cancel", exact: true }).click();
     await page.getByRole("button", { name: "Discard", exact: true }).click();

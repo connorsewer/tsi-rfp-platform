@@ -1,4 +1,4 @@
-import { diffWords } from "diff";
+import { diffArrays } from "diff";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { plainText } from "@/lib/text/rich";
 import { stripMarkers } from "@/lib/write/citations";
@@ -9,8 +9,9 @@ import { stripMarkers } from "@/lib/write/citations";
  * they are not typed from this list. With nothing opened (writing where no version existed) every word reads as added.
  */
 export function savedFirstParts(opened: string, theirs: string): DiffPart[] {
-  const words = (t: string) => stripMarkers(plainText(t)).trim();
-  return diffWords(words(opened), words(theirs)).map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value }));
+  // Whole words between spaces, so "4,900" to "5,100" reads as one word struck and one added, not digits.
+  const words = (t: string) => stripMarkers(plainText(t)).trim().split(/(\s+)/).filter(Boolean);
+  return diffArrays(words(opened), words(theirs)).map((d) => ({ kind: d.added ? "add" : d.removed ? "del" : "same", text: d.value.join("") }));
 }
 
 /** The typed words already are the newer version's, so there is nothing to tell (D-430). */

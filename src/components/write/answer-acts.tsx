@@ -518,6 +518,8 @@ export function ActionBar(props: ActionBarProps) {
         return;
       }
       setSavedFirst(r.saved_first);
+      // The page catches up (version picker, history) while the words and the notice stay; the editor keeps its base.
+      router.refresh();
     });
   }, [headingProblem, dirty, savedFirst, base, act, props.save, responseItemId, text, setSavedFirst, idle, router]);
 
@@ -529,7 +531,7 @@ export function ActionBar(props: ActionBarProps) {
   // Leaving the editor puts focus back on Edit answer, not on the page's top.
   const editRef = useRef<HTMLButtonElement>(null);
   const leave = useCallback(async () => {
-    // D-430: someone saved first, and the page still shows the version from before; Cancel drops the words and reads it.
+    // D-430: someone saved first; Cancel drops the words and reads the page again.
     const behind = mode === "edit" && savedFirst;
     if (behind && !(await discard.ask(`Discard your words and show version ${savedFirst.version}?`))) return;
     if (!behind && mode === "edit" && dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
