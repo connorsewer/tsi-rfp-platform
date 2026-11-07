@@ -1,0 +1,73 @@
+{
+ "key": "8b28c646f72a909480e3f538ae74eb64",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0240f368d98d86c4006aef777931f887d29e558ce2abf3fcb6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0240f368d98d86c4006aef777931f887d29e558ce2abf3fcb6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0240f368d98d86c4006aef777931f887d29e558ce2abf3fcb6",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Form of Proposal (Appendix B)**, and **Pricing Schedule (Appendix C)**. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0240f368d98d86c4006aef777931f887d29e558ce2abf3fcb6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0240f368d98d86c4006aef777931f887d29e558ce2abf3fcb6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15059,
+     "noCache": 3,
+     "cacheRead": 14394,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15059,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 14394
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15124
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0240f368d98d86c4006aef7778677c87d2a7e428aff14f6f82",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

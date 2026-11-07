@@ -1,0 +1,73 @@
+{
+ "key": "aaafa614f1f05f25d2e5ceb2a198ea08",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0192402ab926db09006aef7cad90fc87d28b111de5f8a33be2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0192402ab926db09006aef7cad90fc87d28b111de5f8a33be2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0192402ab926db09006aef7cad90fc87d28b111de5f8a33be2",
+   "delta": "Final QA is not ready: 16 of 20 questions still need approved answers. [[/rfps/⟨id:1⟩/review/final-qa]] You can approve them on **To approve**, then start Final QA. Sign-off is your own recorded step after that. [[/rfps/⟨id:1⟩/review/approve]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0192402ab926db09006aef7cad90fc87d28b111de5f8a33be2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0192402ab926db09006aef7cad90fc87d28b111de5f8a33be2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10825,
+     "noCache": 3,
+     "cacheRead": 10525,
+     "cacheWrite": 297
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10825,
+     "input_tokens_details": {
+      "cache_write_tokens": 297,
+      "cached_tokens": 10525
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10944
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0192402ab926db09006aef7cacff6487d2a48ef4f646e4ed6b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

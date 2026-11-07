@@ -1,0 +1,73 @@
+{
+ "key": "71f5a8e3e4bfdd9f9d8b434603f38bc4",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04de1881660d95c7006aef7b929fa487d2b9d58b5af1de5c4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04de1881660d95c7006aef7b929fa487d2b9d58b5af1de5c4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04de1881660d95c7006aef7b929fa487d2b9d58b5af1de5c4e",
+   "delta": "Xena has no expert questions waiting, so there is no link to replace now. When a new question is sent to her, the app can make her expert link. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04de1881660d95c7006aef7b929fa487d2b9d58b5af1de5c4e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04de1881660d95c7006aef7b929fa487d2b9d58b5af1de5c4e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15978,
+     "noCache": 3,
+     "cacheRead": 15821,
+     "cacheWrite": 154
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15978,
+     "input_tokens_details": {
+      "cache_write_tokens": 154,
+      "cached_tokens": 15821
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16020
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04de1881660d95c7006aef7b91d6c487d2b1b9dc596c487c38",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
