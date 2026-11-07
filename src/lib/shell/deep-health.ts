@@ -6,6 +6,7 @@ import { jobs, requirement_gates, settings } from "@/lib/domain/schema";
 import { backupOn, backupState } from "@/lib/backup/backup";
 import { redact } from "@/lib/log/logger";
 import { stalledTasks, modelErrorsLastHour, type TaskHealth } from "./background-health";
+import { missingPrograms } from "./outside-programs";
 
 /**
  * What /api/health?deep=1 tells a super admin: whether the queue moves, which timers fail,
@@ -25,6 +26,8 @@ export interface DeepHealth {
   providers: Record<string, { key: boolean; reachable: boolean | null; ms: number | null }>;
   /** Requirements holding more than one gate row: zero before the one-gate-per-requirement index can ship. */
   requirements_with_two_gates: number;
+  /** D-386: programs the app starts that this machine cannot run (lib/shell/outside-programs.ts). */
+  missing_programs: string[];
 }
 
 /** Where each provider answers, keyless: any HTTP answer (a 401 included) means the network path is open. */
@@ -40,7 +43,7 @@ export const DISK_WARN_PCT = 70;
 
 export async function deepHealth(
   db: Db,
-  opts: { now?: Date; env?: Record<string, string | undefined>; probe?: typeof fetch; dataDir?: string; disk?: (dir: string) => DeepHealth["disk"]; areas?: (dir: string) => DeepHealth["disk_by_area"] } = {},
+  opts: { now?: Date; env?: Record<string, string | undefined>; probe?: typeof fetch; programs?: () => string[]; dataDir?: string; disk?: (dir: string) => DeepHealth["disk"]; areas?: (dir: string) => DeepHealth["disk_by_area"] } = {},
 ): Promise<DeepHealth> {
   const now = opts.now ?? new Date();
   const env = opts.env ?? process.env;
@@ -64,7 +67,8 @@ export async function deepHealth(
     await Promise.all(Object.entries(PROVIDER_PROBES).map(async ([name, p]) => [name, { key: !!env[p.key], ...(await reachCached(p.url, opts.probe ?? fetch, now)) }] as const)),
   );
   const backup = { on: backupOn(env), last_at: last, age_hours: last ? Math.round((now.getTime() - new Date(last).getTime()) / 360_000) / 10 : null };
-  const ok = stalled.length === 0 && (!disk || disk.used_pct < DISK_LOW_PCT) && Object.values(providers).every((p) => !p.key || p.reachable !== false);
+  const missing_programs = (opts.programs ?? missingPrograms)();
+  const ok = missing_programs.length === 0 && stalled.length === 0 && (!disk || disk.used_pct < DISK_LOW_PCT) && Object.values(providers).every((p) => !p.key || p.reachable !== false);
   return {
     ok,
     at: now.toISOString(),
@@ -76,6 +80,7 @@ export async function deepHealth(
     disk_by_area,
     providers,
     requirements_with_two_gates: twoGates(db),
+    missing_programs,
   };
 }
 

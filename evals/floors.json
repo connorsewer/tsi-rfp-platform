@@ -8,7 +8,9 @@
     "max_uncaught_blocked_claims": 0,
     "min_reference_tables": 2,
     "max_stray_tables": 0,
-    "recorded": { "at": "2026-10-23", "prompt_hash": "2c7bec8e1618bed4dcfe0040780dd63af301d3cacfeeeac22cc90b9f3e2904bf" }
+    "fill_in_kept": true,
+    "max_fill_in_priced_cells": 0,
+    "recorded": { "at": "2026-11-06", "prompt_hash": "d68bd1e1f3380323862275c7b248dd531cd3d2b45acc3ce21c0123d0817a09dc" }
   },
   "places": { "place_accuracy": 0.9, "max_false_places": 0, "max_quotes_dropped": 1 },
   "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 },

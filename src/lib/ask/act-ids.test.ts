@@ -20,7 +20,7 @@ const SEARCH = "src/lib/ask/tools.ts";
 
 const SOURCES: Record<string, Source[]> = {
   required_artifact_id: [
-    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{ id: f\.id,/ },
+    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{\s+id: f\.id,/ },
     { file: `${VIEW}/requirements.ts`, returns: /const form = \(a: ArtifactView\) => \(\{\n  id: a\.id,/ },
   ],
   task_id: [
@@ -103,6 +103,8 @@ const SOURCES: Record<string, Source[]> = {
     // The expert map's suggested owners, on Suggested owners.
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
+  // D-408. People's departments.
+  department_id: [{ file: `${VIEW}/people.ts`, returns: /departments: departmentsView\(db\)\.map\(\(d\) => \(\{\n        department_id: d\.department_id,/ }],
   intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],
   // The always-human card: who a link goes to comes from the People list, as an owner does.
   reviewer_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
@@ -139,6 +141,7 @@ const SOURCES: Record<string, Source[]> = {
   link_id: [{ file: `${VIEW}/matrix.ts`, returns: /links: r\.links\.map\(\(l\) => \(\{ link_id: l\.link_id,/ }],
   // D-337b2: files a writer added on an open expert question, as Expert questions' open question lists them.
   expert_file_read_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /files: w\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
+  expert_file_read_id: [{ file: `${VIEW}/expert-questions.ts`, returns: /sent_files: r\.fromFile\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
   // D-349: a passage a file's read left off the list, as Requirements' not_listed gives it.
   passage_id: [{ file: `${VIEW}/requirements.ts`, returns: /passages: shown\.map\(\(p\) => \(\{ id: p\.passage_id,/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],

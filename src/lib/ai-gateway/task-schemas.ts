@@ -523,7 +523,7 @@ const BuyerQuestionSuggestionSchema = z.object({
       z.object({
         /** The question as TSI would submit it: neutral, one issue, citing the RFP section. */
         question: z.string().max(600),
-        /** The requirement label it is about, as given, or null for the whole RFP. */
+        /** The requirement label or file spot id ("F3") it is about, as given, or null for the whole RFP. */
         about: z.string().max(40).nullable(),
         /** One sentence for the TSI team: what the answer changes. */
         why: z.string().max(240),
@@ -533,6 +533,23 @@ const BuyerQuestionSuggestionSchema = z.object({
     .max(10),
 });
 export const BuyerQuestionSuggestionOutput = taskOutput(BuyerQuestionSuggestionSchema);
+
+// AI-TASK-045 unclear_spot_reader (D-397)
+export const UNCLEAR_SPOT_BASIS = ["unclear", "conflicting", "missing_information"] as const;
+const UnclearSpotSchema = z.object({
+  spots: z
+    .array(
+      z.object({
+        /** The ids of the passages it rests on, as given ("P12"); the app refuses any other. */
+        passages: z.array(z.string().max(12)).min(1).max(6),
+        basis: z.enum(UNCLEAR_SPOT_BASIS),
+        /** One sentence for the bidder's team: what is unclear and what the answer changes. */
+        note: z.string().max(240),
+      }),
+    )
+    .max(8),
+});
+export const UnclearSpotOutput = taskOutput(UnclearSpotSchema);
 
 // AI-TASK-029 compliance_placement (D-121)
 const CompliancePlacementSchema = z.object({
@@ -651,5 +668,6 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-041": ProposalAsksOutput,
   "AI-TASK-042": ExpertFileReadOutput,
   "AI-TASK-043": StatementSplitOutput,
+  "AI-TASK-045": UnclearSpotOutput,
   "AI-TASK-046": ProposalLetterOutput,
 } as const;

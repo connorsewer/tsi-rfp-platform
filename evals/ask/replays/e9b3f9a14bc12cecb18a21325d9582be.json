@@ -1,0 +1,79 @@
+{
+ "key": "e9b3f9a14bc12cecb18a21325d9582be",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_071e7b4119423316006aef0f69695c87d195c71831d204bea4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071e7b4119423316006aef0f69695c87d195c71831d204bea4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_071e7b4119423316006aef0f69695c87d195c71831d204bea4",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThe tier currently shows **standard**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_071e7b4119423316006aef0f69695c87d195c71831d204bea4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_071e7b4119423316006aef0f69695c87d195c71831d204bea4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10400,
+     "noCache": 3,
+     "cacheRead": 10066,
+     "cacheWrite": 331
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10400,
+     "input_tokens_details": {
+      "cache_write_tokens": 331,
+      "cached_tokens": 10066
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10500
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_071e7b4119423316006aef0f689f5c87d1b4556bfb1271d352",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

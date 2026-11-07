@@ -14,7 +14,7 @@ import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, Betwe
 import { toast } from "sonner";
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
-import { docToMd, hasMergedCells, headingLevel, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { docToMd, hasMergedCells, headingLevel, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -108,6 +108,66 @@ function markExtension(marks: readonly EditorMark[]) {
     ],
   });
 }
+
+const HEADING_CHECK = new PluginKey<DecorationSet>("headingCheck");
+
+/**
+ * D-425: a heading that would be stored as a line the reader takes for words is marked as soon as
+ * it is set, with what to change on hover. Save refuses it with the same line (`headingProblem`).
+ */
+function headingCheckDecorations(doc: PmNode): DecorationSet {
+  const decorations: Decoration[] = [];
+  doc.forEach((node, pos) => {
+    if (node.type.name !== "heading") return;
+    const problem = headingProblem({ type: "doc", content: [node.toJSON() as PMNode] });
+    if (!problem) return;
+    decorations.push(Decoration.node(pos, pos + node.nodeSize, { "data-heading-problem": "" }));
+    // The line sits under the heading itself, so a long answer still shows where the fix goes.
+    decorations.push(Decoration.widget(pos + node.nodeSize, () => headingProblemLine(problem), { side: -1, key: `heading-problem:${problem}` }));
+  });
+  return DecorationSet.create(doc, decorations);
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/** The refusal under a heading, drawn as FormError draws one: the error colour, its icon, then the words. */
+function headingProblemLine(problem: string): HTMLElement {
+  const line = document.createElement("p");
+  line.contentEditable = "false";
+  line.dataset.headingProblemLine = "";
+  line.className = "my-1 flex items-start gap-1.5 font-sans text-meta text-pretty text-gov-contradicts select-none";
+  const icon = document.createElementNS(SVG, "svg");
+  icon.setAttribute("viewBox", "0 0 24 24");
+  icon.setAttribute("fill", "none");
+  icon.setAttribute("stroke", "currentColor");
+  icon.setAttribute("stroke-width", "2");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("class", "mt-[0.2em] size-[1em] shrink-0");
+  for (const [tag, attrs] of [["circle", { cx: "12", cy: "12", r: "10" }], ["path", { d: "m15 9-6 6" }], ["path", { d: "m9 9 6 6" }]] as const) {
+    const el = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    icon.appendChild(el);
+  }
+  const words = document.createElement("span");
+  words.className = "min-w-0";
+  words.textContent = problem;
+  line.append(icon, words);
+  return line;
+}
+
+const HeadingCheck = Extension.create({
+  name: "headingCheck",
+  addProseMirrorPlugins: () => [
+    new Plugin<DecorationSet>({
+      key: HEADING_CHECK,
+      state: {
+        init: (_, state) => headingCheckDecorations(state.doc),
+        apply: (tr, old) => (tr.docChanged ? headingCheckDecorations(tr.doc) : old),
+      },
+      props: { decorations: (state) => HEADING_CHECK.getState(state) },
+    }),
+  ],
+});
 
 /** The reason of the mark the caret is in, so a tap or the keyboard reaches it as a hover does. */
 function reasonAt(state: EditorState): string | null {
@@ -526,7 +586,8 @@ export function RichTextEditor({
   contentClassName = "min-h-80",
 }: {
   value: string;
-  onChange: (md: string) => void;
+  /** The stored words, and the line that says why a heading would not keep (D-425): a Save refuses while it is set. */
+  onChange: (md: string, headingProblem: string | null) => void;
   id?: string;
   ariaLabel?: string;
   ariaLabelledBy?: string;
@@ -554,7 +615,7 @@ export function RichTextEditor({
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, ...AnswerTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), ...(marked ? [marked] : [])],
+    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, HeadingCheck, ...AnswerTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
@@ -587,7 +648,7 @@ export function RichTextEditor({
         toast("Pasted the table. Its merged cells were split, and the words stay in the first cell of each.");
       }
       pasted.current = false;
-      changed.current(md);
+      changed.current(md, headingProblem(doc));
     },
   });
 
@@ -601,6 +662,8 @@ export function RichTextEditor({
         // is the table bar's, so the bar never covers words.
         "[&_.ProseMirror_table]:mt-11 [&_.ProseMirror_table]:mb-3 [&_.ProseMirror_table]:w-full [&_.ProseMirror_table]:border-collapse [&_.ProseMirror_table]:font-sans [&_.ProseMirror_table]:text-body [&_.ProseMirror_td]:border [&_.ProseMirror_td]:border-border [&_.ProseMirror_td]:px-2.5 [&_.ProseMirror_td]:py-1.5 [&_.ProseMirror_td]:align-top [&_.ProseMirror_th]:border [&_.ProseMirror_th]:border-border [&_.ProseMirror_th]:bg-surface-subtle [&_.ProseMirror_th]:px-2.5 [&_.ProseMirror_th]:py-1.5 [&_.ProseMirror_th]:text-left [&_.ProseMirror_th]:align-top [&_.ProseMirror_th]:font-semibold [&_.ProseMirror_.selectedCell]:bg-selection [&_.ProseMirror_.tableWrapper]:overflow-x-auto [&_.ProseMirror_table:not(:has(th))_td:first-child]:font-semibold",
         "[&_.ProseMirror_p[data-lead]]:text-title [&_.ProseMirror_p[data-lead]]:font-sans [&_.ProseMirror_p[data-lead]]:text-foreground",
+        // D-425: a heading that would not keep is marked with the error colour's wavy line.
+        "[&_.ProseMirror_p[data-heading-problem]]:underline [&_.ProseMirror_p[data-heading-problem]]:decoration-gov-contradicts [&_.ProseMirror_p[data-heading-problem]]:decoration-wavy [&_.ProseMirror_p[data-heading-problem]]:underline-offset-4",
         "[&_.ProseMirror_p[data-heading]]:font-sans [&_.ProseMirror_p[data-heading]]:text-foreground [&_.ProseMirror_p[data-heading='1']]:text-title [&_.ProseMirror_p[data-heading='1']]:font-semibold [&_.ProseMirror_p[data-heading='2']]:text-title-sm [&_.ProseMirror_p[data-heading='2']]:font-semibold [&_.ProseMirror_p[data-heading='3']]:text-body [&_.ProseMirror_p[data-heading='3']]:font-semibold",
         className,
       )}

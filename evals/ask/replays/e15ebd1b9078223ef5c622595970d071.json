@@ -1,0 +1,73 @@
+{
+ "key": "e15ebd1b9078223ef5c622595970d071",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_OWylzgmSr7DxSQIQ9RnCWZZ3",
+   "toolName": "sme_question_draft"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_OWylzgmSr7DxSQIQ9RnCWZZ3",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:14⟩\",\"open_question\":\"Do we get consent before recording calls in two-party consent states?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_OWylzgmSr7DxSQIQ9RnCWZZ3"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_OWylzgmSr7DxSQIQ9RnCWZZ3",
+   "toolName": "sme_question_draft",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:14⟩\",\"open_question\":\"Do we get consent before recording calls in two-party consent states?\",\"domain\":null,\"to\":\"⟨id:2⟩\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c73222474965afe006aef0d73ec2487d1860acae325dbbf6a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20193,
+     "noCache": 3,
+     "cacheRead": 17976,
+     "cacheWrite": 2214
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20193,
+     "input_tokens_details": {
+      "cache_write_tokens": 2214,
+      "cached_tokens": 17976
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20316
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c73222474965afe006aef0d72d5c887d1ab989e96e3c8e03b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

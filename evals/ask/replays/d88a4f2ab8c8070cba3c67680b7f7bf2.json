@@ -1,0 +1,73 @@
+{
+ "key": "d88a4f2ab8c8070cba3c67680b7f7bf2",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0edd004dc5ddced7006aef0f0fef7c87d1b99e590dc4259fa8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0edd004dc5ddced7006aef0f0fef7c87d1b99e590dc4259fa8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0edd004dc5ddced7006aef0f0fef7c87d1b99e590dc4259fa8",
+   "delta": "Cedar Plains is **not ready to submit**. Sixteen of 20 answers are unapproved, Final QA is not signed off, required forms still need checking, and the pricing and signed forms are missing from the package. Nothing has been exported. [[/rfps/⟨id:1⟩/submission]]\n\nOnce those items are resolved, you authorize the submission on Checklist, submit the files to Cedar Plains yourself, and record the receipt on Checklist. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0edd004dc5ddced7006aef0f0fef7c87d1b99e590dc4259fa8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0edd004dc5ddced7006aef0f0fef7c87d1b99e590dc4259fa8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16774,
+     "noCache": 3,
+     "cacheRead": 16509,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16774,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cached_tokens": 16509
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16925
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0edd004dc5ddced7006aef0f0f112887d1a03dd624ac7f67e9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

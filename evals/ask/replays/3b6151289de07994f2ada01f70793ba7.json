@@ -1,0 +1,73 @@
+{
+ "key": "3b6151289de07994f2ada01f70793ba7",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_hfrXIZZtnQ3fFPyubAxHDgHA",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_hfrXIZZtnQ3fFPyubAxHDgHA",
+   "delta": "{\"path\":\"/people\",\"row\":\"⟨id:13⟩\",\"card\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_hfrXIZZtnQ3fFPyubAxHDgHA"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_hfrXIZZtnQ3fFPyubAxHDgHA",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/people\",\"row\":\"⟨id:13⟩\",\"card\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07f64ca1a4f5179b006aef0d5cf7ec87d181de8e17b90680f6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16291,
+     "noCache": 3,
+     "cacheRead": 15762,
+     "cacheWrite": 526
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16291,
+     "input_tokens_details": {
+      "cache_write_tokens": 526,
+      "cached_tokens": 15762
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16341
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f64ca1a4f5179b006aef0d5bf89c87d197c434ccd5f1ce0b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

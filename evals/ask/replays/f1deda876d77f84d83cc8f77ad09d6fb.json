@@ -1,0 +1,73 @@
+{
+ "key": "f1deda876d77f84d83cc8f77ad09d6fb",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_035dcd0df0838f97006aef0d7e7a5887d182689ecb9a3a9651",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035dcd0df0838f97006aef0d7e7a5887d182689ecb9a3a9651",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_035dcd0df0838f97006aef0d7e7a5887d182689ecb9a3a9651",
+   "delta": "Press the card to add the attached file to Xena Patel’s open recovery-plan question. Signet will read it for possible answers, but it will not record an answer. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_035dcd0df0838f97006aef0d7e7a5887d182689ecb9a3a9651",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035dcd0df0838f97006aef0d7e7a5887d182689ecb9a3a9651",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13136,
+     "noCache": 3,
+     "cacheRead": 12864,
+     "cacheWrite": 269
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13136,
+     "input_tokens_details": {
+      "cache_write_tokens": 269,
+      "cached_tokens": 12864
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13201
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_035dcd0df0838f97006aef0d7d99b487d1bb2c4d12172143dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -8,12 +8,12 @@ import { withoutReversed } from "@/lib/actions/reverse";
 import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_passages, people, required_artifacts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_passages, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
-import { headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
+import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
-import { destinations, leavesWord } from "@/lib/extract/destinations";
-import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
+import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
+import { appendixLines } from "@/lib/exhibits/separate-files";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
@@ -24,7 +24,7 @@ import { zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
-import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalInput } from "./fill";
+import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
@@ -611,10 +611,16 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       } else if (inChosen && !under?.get(q.requirement_id)?.some((h) => h.requirement_id === matrix.after_requirement_id)) placeMatrix();
     }
     if (isHeading(q) || q.kind !== "question") continue;
-    if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
+    const form = pointsToForm(places.get(q.requirement_id));
+    if (!form && leavesWord(places.get(q.requirement_id))) continue;
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: printedHeading(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
+    // D-426: a question a person sent to the buyer's form keeps its place, with a pointer and no answer box.
+    if (form) {
+      body.push({ kind: "form", id: q.requirement_id, label: printed(q), text: questionWords(q), line: FORM_LINE, ...(bullets.has(q.requirement_id) ? { bullet: true } : {}), ...(q.question_print === false ? { answer_only: true } : {}) });
+      continue;
+    }
     const found = latest.get(q.requirement_id);
     const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
     const label = fix(q.source_label);
@@ -651,17 +657,16 @@ function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; 
   return out;
 }
 
-/** Exhibits TSI provides with the bid (D-150), one appendix each, in the order they were found; D-250: not one we upload separately. */
-function proposalAppendices(db: Db, rfp_id: string): string[] {
-  const uploaded = uploadedExhibits(db, rfp_id);
-  return db
-    .select()
-    .from(required_artifacts)
-    .where(and(eq(required_artifacts.rfp_id, rfp_id), inArray(required_artifacts.kind, ["document"])))
-    .all()
-    .filter((a) => !a.merged_into && (a.timing === null || a.timing === "with_bid") && !uploaded.has(a.required_artifact_id))
-    .map((a) => a.name.trim())
-    .filter(Boolean);
+/**
+ * Exhibits TSI provides with the bid (D-150), one appendix each. D-419: every buyer's exhibit and every
+ * separate file, in the RFP's order and under the name the .zip uses. A separate file without its file
+ * yet says it is still to be sent, so the proposal never says a file went that did not.
+ */
+function proposalAppendices(db: Db, rfp_id: string): ProposalAppendix[] {
+  return appendixLines(db, rfp_id).map((l) => ({
+    title: l.title,
+    separate: l.place === "appendix" ? null : l.file_name ? `Sent as a separate file: ${l.file_name}` : "To be sent as a separate file.",
+  }));
 }
 
 function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): ProposalInput {
@@ -690,6 +695,8 @@ export interface BuiltProposal {
   appendices: number;
   /** Taken before the proposal opened (D-225). */
   draft: boolean;
+  /** D-417: the cover the file has, so the checklist knows whether it shows the client's logo. */
+  cover: Cover;
 }
 
 /** The filled template for one RFP, as it stands. Before the proposal opens it is marked as a draft (D-225). */
@@ -714,6 +721,7 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
     answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
     appendices: input.appendices.length,
     draft,
+    cover: settings.cover,
   };
 }
 
@@ -728,7 +736,7 @@ export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string,
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key, ...(built.draft ? { draft: true } : {}) },
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, cover: built.cover, key, ...(built.draft ? { draft: true } : {}) },
   });
 }
 
