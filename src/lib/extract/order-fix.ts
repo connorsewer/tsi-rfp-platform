@@ -225,7 +225,7 @@ export function changedOutputs(p: RfpOrderPlan): { word: boolean; list: boolean;
 }
 
 /** A few row names around the first place an order differs: "1.01, 1.02, #3". */
-export function example(p: RfpOrderPlan, key: keyof OrderOutputs | "listAfterPart2" = "word"): { before: string; after: string } | null {
+export function example(p: RfpOrderPlan, key: Exclude<keyof OrderOutputs, "labels"> | "listAfterPart2" = "word"): { before: string; after: string } | null {
   const a = key === "listAfterPart2" ? p.before.list : p.before[key];
   const b = key === "listAfterPart2" ? p.after.word : p.after[key];
   const i = a.findIndex((x, k) => x !== b[k]);
