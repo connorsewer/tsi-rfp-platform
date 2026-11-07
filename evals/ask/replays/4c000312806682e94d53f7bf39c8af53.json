@@ -1,0 +1,73 @@
+{
+ "key": "4c000312806682e94d53f7bf39c8af53",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08da204e3046da6a006aef7d127b0c87d2a6f424588dbab61d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08da204e3046da6a006aef7d127b0c87d2a6f424588dbab61d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08da204e3046da6a006aef7d127b0c87d2a6f424588dbab61d",
+   "delta": "Choose your trust decision on the card and press it to record the decision under your name. The entry is currently approved as trusted. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08da204e3046da6a006aef7d127b0c87d2a6f424588dbab61d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08da204e3046da6a006aef7d127b0c87d2a6f424588dbab61d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9112,
+     "noCache": 3,
+     "cacheRead": 8925,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9112,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cached_tokens": 8925
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9165
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08da204e3046da6a006aef7d11eb2c87d2966cfdec572f5d97",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

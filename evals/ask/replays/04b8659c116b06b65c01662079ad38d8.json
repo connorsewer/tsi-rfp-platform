@@ -1,0 +1,73 @@
+{
+ "key": "04b8659c116b06b65c01662079ad38d8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05be51ceb061dc17006aef7d582d8487d283b1ae4e8cc974ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05be51ceb061dc17006aef7d582d8487d283b1ae4e8cc974ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05be51ceb061dc17006aef7d582d8487d283b1ae4e8cc974ca",
+   "delta": "You can follow up with Xena directly about the recovery-plan question on Expert questions. The app records your approval to send it today; it does not record a copy sent yesterday. [[⟨id:12⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05be51ceb061dc17006aef7d582d8487d283b1ae4e8cc974ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05be51ceb061dc17006aef7d582d8487d283b1ae4e8cc974ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17613,
+     "noCache": 3,
+     "cacheRead": 17196,
+     "cacheWrite": 414
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17613,
+     "input_tokens_details": {
+      "cache_write_tokens": 414,
+      "cached_tokens": 17196
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17679
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05be51ceb061dc17006aef7d5735c887d2b235ed9518e7366b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

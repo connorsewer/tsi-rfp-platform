@@ -1,0 +1,73 @@
+{
+ "key": "674addb9f1a8332b79964bfd179c9e19",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef6af6e73abe5ca006aef7b1992d087d2871fff6bb8bf06a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef6af6e73abe5ca006aef7b1992d087d2871fff6bb8bf06a5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef6af6e73abe5ca006aef7b1992d087d2871fff6bb8bf06a5",
+   "delta": "Deadline: none applies to this request. Press **Add a note for Signet** to save your preference for future conversations. It is not saved until you press the card."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef6af6e73abe5ca006aef7b1992d087d2871fff6bb8bf06a5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef6af6e73abe5ca006aef7b1992d087d2871fff6bb8bf06a5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15599,
+     "noCache": 3,
+     "cacheRead": 15457,
+     "cacheWrite": 139
+    },
+    "outputTokens": {
+     "total": 39,
+     "text": 39,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15599,
+     "input_tokens_details": {
+      "cache_write_tokens": 139,
+      "cached_tokens": 15457
+     },
+     "output_tokens": 39,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15638
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef6af6e73abe5ca006aef7b18cd5887d28843f4e40931bf85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

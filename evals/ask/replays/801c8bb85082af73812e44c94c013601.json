@@ -1,0 +1,73 @@
+{
+ "key": "801c8bb85082af73812e44c94c013601",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_10iS3M65MIqCQa8pQIMfCDqo",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_10iS3M65MIqCQa8pQIMfCDqo",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/export\",\"row\":\"\",\"card\":\"Download branded .docx\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_10iS3M65MIqCQa8pQIMfCDqo"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_10iS3M65MIqCQa8pQIMfCDqo",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/export\",\"row\":\"\",\"card\":\"Download branded .docx\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_059291e56be9b725006aef7b6e7f3087d2b8a0863cfa70441c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17101,
+     "noCache": 3,
+     "cacheRead": 16728,
+     "cacheWrite": 370
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17101,
+     "input_tokens_details": {
+      "cache_write_tokens": 370,
+      "cached_tokens": 16728
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17159
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_059291e56be9b725006aef7b6db08c87d2b32526561b2425e1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
