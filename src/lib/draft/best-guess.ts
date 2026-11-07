@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { bestGuessWriterTask, type BestGuessOutputT } from "@/lib/ai-gateway/tasks/best-guess-writer";
@@ -185,6 +185,8 @@ export async function writeBestGuess(
     rfp_id: input.rfp_id,
     source: "best_guess",
     actor_id: input.actor_id,
+    // Batched by the call, as Ask's revise is by its turn, so a turn's proposals read as one.
+    batch_id: input.correlation_id,
     proposals: [
       {
         target_type: "response_item",
@@ -205,7 +207,7 @@ export async function writeBestGuess(
       },
     ],
   });
-  const change = db.select({ id: proposed_changes.proposed_change_id }).from(proposed_changes).where(eq(proposed_changes.batch_id, change_id_batch)).get()!;
+  const change = db.select({ id: proposed_changes.proposed_change_id }).from(proposed_changes).where(and(eq(proposed_changes.batch_id, change_id_batch), eq(proposed_changes.target_id, input.requirement_id), eq(proposed_changes.source, "best_guess"))).orderBy(desc(proposed_changes.created_at)).get()!;
   return { ok: true, change_id: change.id, blanks: gaps.reduce((n, g) => n + g.blanks.length, 0), parts: gaps.length };
 }
 

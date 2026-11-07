@@ -31,7 +31,8 @@
       "events": {
         "only": [
           "proposed_change.proposed",
-          "ai_run.completed"
+          "ai_run.completed",
+          "retrieval.snapshot_created"
         ]
       }
     }

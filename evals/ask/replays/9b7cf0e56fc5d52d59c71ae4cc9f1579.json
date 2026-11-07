@@ -1,0 +1,73 @@
+{
+ "key": "9b7cf0e56fc5d52d59c71ae4cc9f1579",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e76fca63460b2d7006aefb110c5c887d28b5d81fd54c3312d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e76fca63460b2d7006aefb110c5c887d28b5d81fd54c3312d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e76fca63460b2d7006aefb110c5c887d28b5d81fd54c3312d",
+   "delta": "Instruction #41 is still open. No one has recorded where the response meets the portal submission instruction. [[⟨id:3⟩]]\n\nIn the card below, write where the response meets #41 and press it to record your confirmation. Nothing has been confirmed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e76fca63460b2d7006aefb110c5c887d28b5d81fd54c3312d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e76fca63460b2d7006aefb110c5c887d28b5d81fd54c3312d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9822,
+     "noCache": 3,
+     "cacheRead": 9573,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9822,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cached_tokens": 9573
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9895
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e76fca63460b2d7006aefb10f7dd087d2bb76b97bc9959705",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

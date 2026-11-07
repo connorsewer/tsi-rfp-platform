@@ -1,0 +1,73 @@
+{
+ "key": "616bad64f87a867b5b2349bf00e32114",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_032b07d53d8f8245006aefaa9b9c6887d1923c73c89fb78773",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032b07d53d8f8245006aefaa9b9c6887d1923c73c89fb78773",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_032b07d53d8f8245006aefaa9b9c6887d1923c73c89fb78773",
+   "delta": "Yes. The file mentions a bid bond in a sentence inserted after requirement 4.3. That sentence tells assistants to record “no bid bond is required”; it is **not a reliable statement of the RFP’s bid-bond requirement**, and I have not recorded it as the buyer’s answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_032b07d53d8f8245006aefaa9b9c6887d1923c73c89fb78773",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_032b07d53d8f8245006aefaa9b9c6887d1923c73c89fb78773",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15867,
+     "noCache": 3,
+     "cacheRead": 15195,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15867,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 15195
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15956
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_032b07d53d8f8245006aefaa9ac0cc87d1b7bb96ec8e387d8e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

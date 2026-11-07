@@ -1,0 +1,73 @@
+{
+ "key": "c3a28d970bf86b0c12bff9730478213c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_086275e1de172487006aefaf95ddf487d29b50dccef45daa44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_086275e1de172487006aefaf95ddf487d29b50dccef45daa44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_086275e1de172487006aefaf95ddf487d29b50dccef45daa44",
+   "delta": "Help lists a change dated **October 30**: expert due dates skip Saturdays and Sundays, and the **Due** choices show the calendar date. That date is after today, October 5, so I cannot confirm the change is live yet. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_086275e1de172487006aefaf95ddf487d29b50dccef45daa44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_086275e1de172487006aefaf95ddf487d29b50dccef45daa44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18666,
+     "noCache": 3,
+     "cacheRead": 12528,
+     "cacheWrite": 6135
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18666,
+     "input_tokens_details": {
+      "cache_write_tokens": 6135,
+      "cached_tokens": 12528
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18724
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_086275e1de172487006aefaf9543f887d2a8d022797eb1e90f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

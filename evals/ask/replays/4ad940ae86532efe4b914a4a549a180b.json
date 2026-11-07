@@ -1,0 +1,73 @@
+{
+ "key": "4ad940ae86532efe4b914a4a549a180b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f128081e4a47a6f006aefb10c49f887d29b88e3cf7556357a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f128081e4a47a6f006aefb10c49f887d29b88e3cf7556357a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f128081e4a47a6f006aefb10c49f887d29b88e3cf7556357a",
+   "delta": "Press the card to record, under your name, that this RFP asks for no separate forms or exhibits. Enter what you checked in the card before confirming. The Checklist currently says Signet found none, but that finding still needs a person’s check. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f128081e4a47a6f006aefb10c49f887d29b88e3cf7556357a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f128081e4a47a6f006aefb10c49f887d29b88e3cf7556357a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9261,
+     "noCache": 3,
+     "cacheRead": 9039,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9261,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 9039
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9350
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f128081e4a47a6f006aefb10b799087d2942dc0c2735aa5fd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

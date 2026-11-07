@@ -8,7 +8,7 @@ import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse } from "@/lib/domain/latest-version";
-import { requirements } from "@/lib/domain/schema";
+import { proposed_changes, requirements } from "@/lib/domain/schema";
 import { writeBestGuess } from "@/lib/draft/best-guess";
 import { draftingRefusal } from "@/lib/draft/draft";
 
@@ -31,7 +31,13 @@ export async function bestGuessFor(db: Db, principal: Principal, input: { rfp_id
 
   try {
     const r = await writeBestGuess(db, gateway, { rfp_id: input.rfp_id, requirement_id: input.requirement_id, actor_id: principal.actor_id, correlation_id: principal.turn_id ?? principal.correlation_id });
-    return r.ok ? { proposed: { change_id: r.change_id, label } } : left(r.reason);
+    if (!r.ok) return left(r.reason);
+    // From a conversation that read text from outside TSI, the proposal says so, as a rewrite's does, so the review says where it came from.
+    if (principal.marked) {
+      const row = db.select({ provenance: proposed_changes.provenance }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, r.change_id)).get();
+      if (row?.provenance) db.update(proposed_changes).set({ provenance: { ...row.provenance, marked: true } }).where(eq(proposed_changes.proposed_change_id, r.change_id)).run();
+    }
+    return { proposed: { change_id: r.change_id, label } };
   } catch (err) {
     // The page shows this under the answer, so it names the allowance, never the provider or the dollars.
     if (err instanceof SpendCeilingError) return refusalFor("drafter_stopped", { scope: err.scope, period: err.period });

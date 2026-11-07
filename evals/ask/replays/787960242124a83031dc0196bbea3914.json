@@ -1,0 +1,73 @@
+{
+ "key": "787960242124a83031dc0196bbea3914",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07e56b17a5960e24006aefadbb488487d18fe5fe712f017a3a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e56b17a5960e24006aefadbb488487d18fe5fe712f017a3a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07e56b17a5960e24006aefadbb488487d18fe5fe712f017a3a",
+   "delta": "None of the 15 current answers mentions HITRUST. I checked the answer text in all six Document sections. [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07e56b17a5960e24006aefadbb488487d18fe5fe712f017a3a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e56b17a5960e24006aefadbb488487d18fe5fe712f017a3a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23390,
+     "noCache": 3,
+     "cacheRead": 20394,
+     "cacheWrite": 2993
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23390,
+     "input_tokens_details": {
+      "cache_write_tokens": 2993,
+      "cached_tokens": 20394
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23452
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e56b17a5960e24006aefadba548887d1841328dd3605b7cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
