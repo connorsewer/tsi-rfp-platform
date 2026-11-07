@@ -2,6 +2,7 @@
 
 import { Card } from "@/components/tsi/card";
 import { Check, CheckCheck, ChevronRight, Pencil, X } from "lucide-react";
+import { FormError } from "@/components/tsi/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type ReactNode } from "react";
@@ -68,7 +69,7 @@ const wordsIn = (parts: DiffPart[], kind: DiffPart["kind"]) => parts.filter((p) 
 function stateOf(row: ChangeRow): string {
   if (row.decision === "accepted") return "Accepted";
   if (row.decision === "rejected") return "Rejected";
-  if (row.blocked.length) return "Cannot accept without changes";
+  if (row.blocked.length || row.heading_problem) return "Cannot accept without changes";
   if (row.current_text !== null) return `The ${noun(row)} moved on`;
   return `+${wordsIn(row.parts, "add")} −${wordsIn(row.parts, "del")} words`;
 }
@@ -335,6 +336,8 @@ function ChangeCard({
           <p className="text-muted-foreground">Edit {row.blocked.length === 1 ? "it" : "them"} out before accepting, or reject the change. Accept all leaves it.</p>
         </div>
       )}
+      {/* D-425: said once, in the row; Accept stays live, and the edit box is where the word is changed. */}
+      {row.heading_problem && row.decision === "pending" && <FormError quiet>{row.heading_problem}</FormError>}
       {row.decision === "pending" && !canWrite ? (
         // A viewer reads the proposal; deciding it is a writer's.
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>

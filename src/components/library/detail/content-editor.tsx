@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ReviewLinkForm } from "@/components/write/review-link-form";
-import { plainText } from "@/lib/text/rich";
+import { plainText, FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { CopyAnswerButton, copyAnswerNow } from "../copy-answer";
@@ -92,6 +92,7 @@ export function ContentEditor({
   const [draftBody, setDraftBody] = useState(body);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   // Save stays live; pressed with nothing changed, it says so until there's something to save.
   const [early, setEarly] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -104,6 +105,7 @@ export function ContentEditor({
   const open = useCallback(() => {
     setDraftTitle(title);
     setDraftBody(body);
+    setHeadingProblem(null);
     setNote("");
     setError(null);
     setEarly(false);
@@ -114,6 +116,7 @@ export function ContentEditor({
   const restore = useCallback((l: VersionLine) => {
     setDraftTitle(l.title || title);
     setDraftBody(l.body);
+    setHeadingProblem(null);
     setNote(`Restored version ${l.version}`);
     setError(null);
     setShowHistory(false);
@@ -129,6 +132,8 @@ export function ContentEditor({
 
   const submit = useCallback((approve = false) => {
     if (pending) return;
+    // D-425: a heading that would come back as words is refused before anything else; the edits stay.
+    if (headingProblem) return setError(FIX_MARKED_HEADING);
     if (!dirty) return setEarly(true);
     setApproving(approve);
     start(async () => {
@@ -141,7 +146,7 @@ export function ContentEditor({
       setEditing(false);
       router.refresh();
     });
-  }, [dirty, pending, save, saveAndApprove, draftTitle, draftBody, note, version, router]);
+  }, [headingProblem, dirty, pending, save, saveAndApprove, draftTitle, draftBody, note, version, router]);
 
   const formRef = useRef<HTMLFormElement>(null);
   useKeys([{ keys: "e", label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
@@ -268,7 +273,7 @@ export function ContentEditor({
             <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table">
               Answer
             </label>
-            <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={setDraftBody} />
+            <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={(md, problem) => { setDraftBody(md); setHeadingProblem(problem); }} />
             <p className="text-meta text-tertiary tabular-nums">{plainText(draftBody).length.toLocaleString()} characters</p>
           </div>
           <div className="flex flex-col gap-1.5">
