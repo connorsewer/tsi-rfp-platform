@@ -1,0 +1,73 @@
+{
+ "key": "16c47309542a0421223ae3e6273c5049",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0878f8d04e1287e1006aef9ce5153487d28fc122952c315858",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0878f8d04e1287e1006aef9ce5153487d28fc122952c315858",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0878f8d04e1287e1006aef9ce5153487d28fc122952c315858",
+   "delta": "Neil Carter has no library entries due for recheck, or his entries are already on a link. No new link was made or sent. [[/content]] You can check the entries in Library. Sending a link outside the app is your own step."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0878f8d04e1287e1006aef9ce5153487d28fc122952c315858",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0878f8d04e1287e1006aef9ce5153487d28fc122952c315858",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26596,
+     "noCache": 3,
+     "cacheRead": 26397,
+     "cacheWrite": 196
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26596,
+     "input_tokens_details": {
+      "cache_write_tokens": 196,
+      "cached_tokens": 26397
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26651
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0878f8d04e1287e1006aef9ce4391887d29924f1dc9923af41",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

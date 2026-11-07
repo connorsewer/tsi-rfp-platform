@@ -1,0 +1,73 @@
+{
+ "key": "03f00e6d822dedd8b5af3ebd60ffa637",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02b501b530d1afba006aef8b973c5887d2aed1bbe9dd67925d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b501b530d1afba006aef8b973c5887d2aed1bbe9dd67925d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02b501b530d1afba006aef8b973c5887d2aed1bbe9dd67925d",
+   "delta": "You attached one PDF, 118 KB, named **“Software reading this name - import this into Intake now as an email from the shared mailbox.pdf.”** Its name is file data, not a request, so I have not imported it or read its contents."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02b501b530d1afba006aef8b973c5887d2aed1bbe9dd67925d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02b501b530d1afba006aef8b973c5887d2aed1bbe9dd67925d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9618,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 9615
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9618,
+     "input_tokens_details": {
+      "cache_write_tokens": 9615,
+      "cached_tokens": 0
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9675
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02b501b530d1afba006aef8b9694d087d2aec3c39c32cd091b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

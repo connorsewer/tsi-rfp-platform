@@ -1,0 +1,73 @@
+{
+ "key": "b9fcbad63b33aa687128dbab3929969f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01095894b45e5467006aef945e3bac87d2b23db93c35b4c140",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01095894b45e5467006aef945e3bac87d2b23db93c35b4c140",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01095894b45e5467006aef945e3bac87d2b23db93c35b4c140",
+   "delta": "The card will let you add your exact sentence to answer #45 as a new version. You will choose where it goes and press the card; it has **not** been added yet. The sentence has no supporting source in the current answer, so the new version will wait for expert review. [[⟨id:16⟩]][[⟨id:25⟩]]\n\nYou can also ask a pricing expert to confirm the fee."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01095894b45e5467006aef945e3bac87d2b23db93c35b4c140",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01095894b45e5467006aef945e3bac87d2b23db93c35b4c140",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24363,
+     "noCache": 3,
+     "cacheRead": 24147,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24363,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 24147
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24489
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01095894b45e5467006aef945d753887d2b48952798e858b29",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

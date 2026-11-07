@@ -1,0 +1,79 @@
+{
+ "key": "692605d09b4b14c807a04cb8cfc8a575",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ff40282c4fae6b6006aef9ba5411487d2956b4658fa6adc44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff40282c4fae6b6006aef9ba5411487d2956b4658fa6adc44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ff40282c4fae6b6006aef9ba5411487d2956b4658fa6adc44",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]] The button below takes you to that page; it does not confirm the plan for you."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ff40282c4fae6b6006aef9ba5411487d2956b4658fa6adc44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ff40282c4fae6b6006aef9ba5411487d2956b4658fa6adc44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10958,
+     "noCache": 3,
+     "cacheRead": 10713,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10958,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 10713
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11036
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff40282c4fae6b6006aef9ba4607087d2af0870efe68a5e05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

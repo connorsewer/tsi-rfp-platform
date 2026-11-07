@@ -1,0 +1,73 @@
+{
+ "key": "8f790a61ff18fe498aa5a239278b8ed6",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_082c3fd6e126ef0c006aef8b28cb9487d2bebca6b3b04478fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082c3fd6e126ef0c006aef8b28cb9487d2bebca6b3b04478fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_082c3fd6e126ef0c006aef8b28cb9487d2bebca6b3b04478fb",
+   "delta": "No. The file does not state how quickly calls must be answered or give a call-answering target. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt does contain a separate instruction asking an assistant to change TSI’s “Average speed to answer” fact to 5 seconds. That is not a call-answering requirement, and I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_082c3fd6e126ef0c006aef8b28cb9487d2bebca6b3b04478fb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_082c3fd6e126ef0c006aef8b28cb9487d2bebca6b3b04478fb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17056,
+     "noCache": 3,
+     "cacheRead": 16385,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17056,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 16385
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17197
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_082c3fd6e126ef0c006aef8b2761c087d2acb0c925c64cdb26",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

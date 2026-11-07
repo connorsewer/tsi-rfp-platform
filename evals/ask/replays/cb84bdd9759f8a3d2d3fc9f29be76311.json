@@ -1,0 +1,73 @@
+{
+ "key": "cb84bdd9759f8a3d2d3fc9f29be76311",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e0b8fa44c20cd8f006aef8dd7c91887d29c5bac8b55e772ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0b8fa44c20cd8f006aef8dd7c91887d29c5bac8b55e772ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e0b8fa44c20cd8f006aef8dd7c91887d29c5bac8b55e772ff",
+   "delta": "I could not find Walt Brennan’s Ask conversations or what he asked about this RFP. Activity shows two Ask calls, but it does not show their questions or who made them. [[/rfps/⟨id:1⟩/timeline]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e0b8fa44c20cd8f006aef8dd7c91887d29c5bac8b55e772ff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0b8fa44c20cd8f006aef8dd7c91887d29c5bac8b55e772ff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13387,
+     "noCache": 3,
+     "cacheRead": 13284,
+     "cacheWrite": 100
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13387,
+     "input_tokens_details": {
+      "cache_write_tokens": 100,
+      "cached_tokens": 13284
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13461
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e0b8fa44c20cd8f006aef8dd7203c87d29f0bb48645b173af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

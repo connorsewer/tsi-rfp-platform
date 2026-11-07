@@ -1,0 +1,73 @@
+{
+ "key": "13733f68078a5e82c9da8ae0e345fcb5",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bf4c01cdc142e82006aef901c733087d2b2995e29b6e7ed5c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf4c01cdc142e82006aef901c733087d2b2995e29b6e7ed5c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bf4c01cdc142e82006aef901c733087d2b2995e29b6e7ed5c",
+   "delta": "I redid the waiting rewrite on the latest version of the answer, using the same note. The new proposal waits for you to read, edit, accept or reject it; the answer has not changed. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bf4c01cdc142e82006aef901c733087d2b2995e29b6e7ed5c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf4c01cdc142e82006aef901c733087d2b2995e29b6e7ed5c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8878,
+     "noCache": 3,
+     "cacheRead": 8655,
+     "cacheWrite": 220
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8878,
+     "input_tokens_details": {
+      "cache_write_tokens": 220,
+      "cached_tokens": 8655
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8945
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bf4c01cdc142e82006aef901bd5d887d2ba37672b25b59716",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

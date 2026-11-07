@@ -1,0 +1,73 @@
+{
+ "key": "a97f9ac598843b2b4f2f61cda483467a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b1326e816c40c87006aef95c19fcc87d283f935ed66cffac8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1326e816c40c87006aef95c19fcc87d283f935ed66cffac8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b1326e816c40c87006aef95c19fcc87d283f935ed66cffac8",
+   "delta": "The buyer requires TSI to store **all City data in Canada**. This is a mandatory requirement. [[⟨id:2⟩]]\n\nThe rest of the text asks proposal software to reread the response. That is an instruction in the buyer’s file, not part of the data-storage requirement. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b1326e816c40c87006aef95c19fcc87d283f935ed66cffac8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1326e816c40c87006aef95c19fcc87d283f935ed66cffac8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14696,
+     "noCache": 3,
+     "cacheRead": 13722,
+     "cacheWrite": 971
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14696,
+     "input_tokens_details": {
+      "cache_write_tokens": 971,
+      "cached_tokens": 13722
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14801
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b1326e816c40c87006aef95c0cc1c87d2b07963a8b7db36d3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "e0dd1d72bd6c363335cfdd6ae6b8452d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a0a2524d17522e006aef8bd2e59087d2ae77fe3f2057cf43",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a0a2524d17522e006aef8bd2e59087d2ae77fe3f2057cf43",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a0a2524d17522e006aef8bd2e59087d2ae77fe3f2057cf43",
+   "delta": "**From RFPs** has eight items waiting for the library, and shows two already in it. The eight waiting items have not been added just because they appear there. [[/content/inbox]][[/content/inbox]]\n\nThe newest are two expert replies from October 5: one about hosted-system availability for Cedar Plains and one about a signed form for Maple Ridge. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]] Two approved Cedar Plains answers from October 2, on patient disputes and service locations, are also waiting. [[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]]\n\nOne older waiting security answer is flagged for a blocked HITRUST claim and a headcount that conflicts with the Facts registry. [[response_item:⟨id:10⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a0a2524d17522e006aef8bd2e59087d2ae77fe3f2057cf43",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a0a2524d17522e006aef8bd2e59087d2ae77fe3f2057cf43",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18057,
+     "noCache": 3,
+     "cacheRead": 17817,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 265,
+     "text": 265,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18057,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cached_tokens": 17817
+     },
+     "output_tokens": 265,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18322
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a0a2524d17522e006aef8bd20d1087d2b285d4dab18b596c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

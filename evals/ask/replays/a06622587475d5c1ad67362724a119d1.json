@@ -1,0 +1,99 @@
+{
+ "key": "a06622587475d5c1ad67362724a119d1",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_075852470b530752006aef9c19c4e887d28bd47d22c4f2e074:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_075852470b530752006aef9c19c4e887d28bd47d22c4f2e074",
+     "reasoningEncryptedContent": "gAAAAABq75wZTKPpL3Pv5VeUw8nE2y0isVWXgwCPDEUf027QoTfrZ57fZq1vKaRnc_sl6qyhnzyPIsy3foIInsvMmeeHP0-FnI8OBrXshHKDbU4MBu-WCJ3q8GWaweF8DQz9iqsaLOTTY1HPxyR-kn_petJcoEpC1bQGgjXNIPDyu6F6P4NJAVhXT__jq5QxDfcjMQ0ubR6FxsP0kzGepzIDHfHfMNM1l6QiZ-ry5QL7j7MxzwCoueh5XphAAmAJDmWuIsh3PLhOMeuzmkTOiu6FnK_Z_4qsQ0P6WBSIaO_CbrCLuiRPzorgV2ftnDwQT20MAJBVii6_M56_zl-zq5k8MTgjjWCZIF0HCEn5g7gII1EjHQB3XPjz2gQjL2r5nXGVZytKIuLW6BzS9pP7lJULnd-gjvAVokTcwLOb5fghHE03vstt5v6Ooge6rpZ1wXS0X0TlDvvfcEUvlcmXz1Da_CgcJepvPsZ2n8FdtoJ0WVKSa1NMDSIwBKaz5DZOPty5lKUtXK90SSQ3tqZeoYzD2FSt_b9IUWHK4QhoATuE4DUhkRUgcMmNMjrfeYbaVbnrHOagEZv0EJwXypH4WEPyzovYu4YLk9jPUYYzZ-u2tLI0dQHehLHIxlvm7khQH7iRfW0yvGJWgIBc1zpPU6sc08VKW7xLqpETUiPBLYA6z1zsLL4y8gBMvhVQdm9nhxIWpO712fcCZnUeXdRjc7g0eVZXG6bwW3-08ZNIT6XjLSL6TAsq1pSKqcOgtOfvaFKYJD5p5b71YAd29Dv0H5oZuBzGs_A48mT1i_B5sWEYiz0fcEOJbqERi99WNsK6cTd22H0fqXBn85HnQz2cVBqUHtpzp_mlEtE632JiqlpFlwvNp0hhRQtJRIU9XuNbYpp_9TOtoGWg6TzMyn6mSoO0aGFTepHvKNCoT_ZmLwvNfsEaZwyaJjbFYF0paNIBh9g0qSF5PlgIFDKbDGuYCv7IlgSNOy_tpJYWVZGB_Tq0P4HHjx40MN4LPboXOtWSjHNPTHDcIBGcJ6hNZbBtUdQdv679auTBF-JO6ebYaubSrVBcF-Pn539ecWa2QeM7wznJ9mIf1jxHDVE7h8wNLVNkHXwcfphkGta0vuLdaQTbzyrCyWgG7mJO3oR_4KVmRLa6COfzB1NMc9cNbOTVCxKDu9J6fO7V2mZXRYkB6Mok_ceBE6yt3XSZANw1Gjmsd9qJXeJ8YST8BlK8Gx_7g7iBH1CHZDcr3LVWF9yv7EeroHA1qu2H95pRb1Hj4nm3MZEfGPCtpCBnlPNegGzDsOw6IUBeothNQ0ZqyuuG3_FG_29R0G22f7mkSzupp6ozvSoQdLzaGf8aV0Vl9XQXYcvxsNc2mNLnd82XwYuXlmv-GLhbpEJfeDI="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_075852470b530752006aef9c19c4e887d28bd47d22c4f2e074:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_075852470b530752006aef9c19c4e887d28bd47d22c4f2e074",
+     "reasoningEncryptedContent": "gAAAAABq75waXFFNcq48m6YB1qygaVZVSTtFmHRghdGT80NI7U0XNND6Gzh7Ox3wCd0DRJSWMEQSEsPOIzVAbqwetyVT3KV2jr_5VfHrfi0lfI70LV4l4m_HNBCNbDEdWiB-65WDmdwy8f9ARAUpJLwhdsJ_Rx9TjzCvtctqU-qKV1I1c8QGWZyi2B6rkO_kc4MwDJO3AQF_T-Uw6yJAaz8AfkKLhiLBdOVizm6r6Qaqi5EusEIndRvPsTHkv289adf2WTf49FlULJSsV5VOv2oLNSVUqcg9rQgBA6V8Zh5ivtpiZiM8xKevxQF6jHtuadefrKzpKWKuuJccnn2l9Qip3ujnxPtCEANEkLux-BSyAU-6E7rzuhzJDQUvvL_LqvhRa9n5aGpUzV9orFZ8armTAqK2YIm-uca9D7Ry0GdLhbiBI6cVsG892NxpNpNUFqz8Qs1u9XJTeIeonrdmdTT1SQD5Qv7Cg-TuZCz0gTbQ9JA4DFOK9Ucc-1NMv2Dci8iNCiywxw6_PFUkl_pwj1jbWR3Aa2OpcQARI2lI8wevl1tIkxy033wJNt3VajCv80BjqIRXGKFrXaegFar_915byO9Yhkl93o9RHc_qQ3e2MmJ0CF3OvVdpJpm7gbLin3MWdIR5cH5v_2MPzpdLW6n5RPJ1XvfefCPo0lOFox0IdJ30E4T8zgoBBvHx1lnuWxFpEq0iNErn_glgVOjxPcig71eLAlf6wMHumJYy8A_ykIghy2zZeNAgBtODwHBD3dmke4soQz-8thUWfOD01p6ynRlX7xfsy87uvpFIBvJO8WpzKBba5Ap5hWxDa3uFArrhIivLE4CaK06MhJsj_eE4fZI4_zDpihtgv66nM3bv-lTO18Woj7i8zU5GkODASWDAWgVSzmTi_eMnSMV_YEsBT6zIX5RWgf8a2qOxsX39aLYvSkhsdWVKDecLlTXLRm4-j-89oBUO7Mx4ZfeXjv3W49XHLW2wopNEYmjP47PC0wv1eq12o0_Fx74btchkbzWu4XO_lZOlVqgcjHumJLKLxyHPO3G71XrWUG0FNL_OU3-_uSOngHPG-06YJTF4-lpbL8s_w69wvQPmIdvf1rVARVn5SaRB_xS02x9_Rtvm4L9RjWGk9eGZgyC_k67o8sJn6OaoP4Sm9lMLoRYAKT1w448dW57DWnHGreX1dfgCZQBqbR42zj9zz_9lRsBMCOVnXotdQB893xyZRjulFqjyC0Uj3sVE4wakpE4EEToIUbFhpjo6DrVMxUFZsxbQ9VRHYdeiM9sayQ0qx5ZuoKlUxMw4qX0t2pjbtaq146t9QVZGRCGzwAKRD1SPz6cLmRnz2EJh3D8_0qCTh3gDg_d5e8xP-42oyYHpgjeTzxZCvuSJIX5Zwm4_4vHYOzFYF-L8lTPLDKoIoE5oikVskXouJ06MWZ7LMhNCflZsCKC6IP6wXebdfX6XGp4b8vkBrsj43umIdhHIat2pyeFVbo12UnfTfg8vMAZt0GbuEbGkXn5emiz1K3yrREqX-LVSKayC4HCrgQ8STNr7sWMfIEADXqpIzWSkFBxZHYWyUQ1TUYCSoWvMrACWFaMR-gCvWRhtG-wmYgcDE8erWTr7oXK5D1Pr8kApwmr1IckGVJT9sRXzObnDHvlcc7WAgDzdH3yk_ty-PyiGgC80u3y5VCM-FmQSNW03MRo4EREsEeg03C--ZoyNRZ4A9cxFXFeqslDLFRCFcwD1TWgMGqb-GCSnfjhQkZ1XwT285_h8wV8owhSSaEf1l812u9jns2jKxA1p4hw77YH8i1NSSGiXF46lQufOOFXwv-VAjFrrlWjlHyLPrUp1_maKo4qw0oJ1ZZRQLzBDAPgApngv5q3wIxfVqVUVDeuaNKTrFzEGsKzysoQAzwGI75SRoQ0WWpR8MnKpzyLb178ZHjjIFaQD4HKYrIi7Zh2qhqECdYxiKsrMXVbbnN4GdsZvrt-OfpCm_Iba9jh9SDKzuF4JMGQOUivycMmuJ-4ctrk1VBiGsdM9F58M6TgdwSc4FukyRD-Ro0wUbg-BqVVxaGpXe1Kw33Ad5Wnoe9PO7Ba5hTHgBOjiPNKEcsuAKcK4pfWj4HXcItsjLko1h32zzycGe0F3kMgRfqyyA98t37kMX7Vk-JKlwiypAzl2uN178Y0_nnHPZUpAaZADZrrA9D3j1TxRlGuo9Be8j4nYX8BikVeRjQonUVIzbdTMlrOJt-yBT-m-YM5s7hQ3ilzUgVFzi6IiPe0xiXdg0v4x79bR-V6xwfXraXwppq5TcOxDGdZ3f7WIBQVV4WUZm-_xaKx0_hPc66N3OFspf8Oumwo3ZAqjGgIQyhpsT6ktESXwMHYYVEE22rKuYzJlQjJQ9UdDNMaQnzanKp7GRDV7V-rRywab2IE0XSCSgVfydGYO0qd2rUs3HGHwFfNrTeG69H_qmCl45T2qJZxPjKlDZh6kUItJJiTozUcw2buhBGqDm5uv9KEwol_PVkmJQ4g3B0rhASKXW0KmL85HGDMP4b3-G3AjLey6QJa1pBrBsH0MCVzWswo6DYpqzKpyuBfhfvYEKClVUj-KC_1SuRlclt7KywIOHwnmOMKuFCkJkknuM4gPc39JSLS5JrROfPqzHWMFGrG1KO3eJpBypEy3PS4_3O1_33p1mosToQXOlrsv5YhMimRNwJ14Lo3LUIykD3CWorquXEgf1Eb05lEkpxK0fmeKzlhx1jKbWvfoJ3AO8NRI-A92Zvf2H2yEDlafEongLW3Guz_HcxJyl8WKYAsYP8dc9DJv2KVjn2uM_Hit7n9lLPtfJhmCTpiWPKSOLP1Dg0DEG1myjqsRwm5OIT986ZQ3GBLZnfniTXSL5nxZziaTFS9B5f5fxMRydjZJHQxUCZsMnfWXc-Ekle3ZUUKQTJpE2ZQb5LqTf-779BgM0ARF6h7rnOBC9Iz0ZHSrsPSU8r56X6X8DcSZwKY1MbFM8bf6UI_5V7kNTjrpQo4="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_6kPfntYH9y7ZlY2VEH3GEGKG",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_6kPfntYH9y7ZlY2VEH3GEGKG",
+   "delta": "{\"question\":\"This RFP has no insurance certificate exhibit or uploaded exhibit files. Which RFP and file did you mean?\",\"choices\":[\"This RFP; I will name the file\",\"Another RFP; I will name the RFP and file\"],\"skip\":\"I will not choose a file.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_6kPfntYH9y7ZlY2VEH3GEGKG"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_6kPfntYH9y7ZlY2VEH3GEGKG",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"This RFP has no insurance certificate exhibit or uploaded exhibit files. Which RFP and file did you mean?\",\"choices\":[\"This RFP; I will name the file\",\"Another RFP; I will name the RFP and file\"],\"skip\":\"I will not choose a file.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_075852470b530752006aef9c1ac52487d28cf45f975dcdb632"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13287,
+     "noCache": 3,
+     "cacheRead": 12830,
+     "cacheWrite": 454
+    },
+    "outputTokens": {
+     "total": 189,
+     "text": 79,
+     "reasoning": 110
+    },
+    "raw": {
+     "input_tokens": 13287,
+     "input_tokens_details": {
+      "cache_write_tokens": 454,
+      "cached_tokens": 12830
+     },
+     "output_tokens": 189,
+     "output_tokens_details": {
+      "reasoning_tokens": 110
+     },
+     "total_tokens": 13476
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_075852470b530752006aef9c191da087d28ec1d1852069d2b6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

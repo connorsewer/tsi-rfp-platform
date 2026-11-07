@@ -1,0 +1,73 @@
+{
+ "key": "db291525194286670a5ac5bcbd647ce3",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af15c7470742dc3006aef96ddb90c87d28191bcf2b905bc0e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af15c7470742dc3006aef96ddb90c87d28191bcf2b905bc0e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af15c7470742dc3006aef96ddb90c87d28191bcf2b905bc0e",
+   "delta": "For the bid, **Appendix B, the Form of Proposal, needs a signature**. Appendix A must be completed in its original format, and Appendix C must be completed; the RFP does not say those two need signatures. [[⟨id:15⟩]]\n\nIf TSI wins, it will also need to sign the City’s non-disclosure agreement. [[⟨id:15⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af15c7470742dc3006aef96ddb90c87d28191bcf2b905bc0e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af15c7470742dc3006aef96ddb90c87d28191bcf2b905bc0e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16475,
+     "noCache": 3,
+     "cacheRead": 15786,
+     "cacheWrite": 686
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16475,
+     "input_tokens_details": {
+      "cache_write_tokens": 686,
+      "cached_tokens": 15786
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16599
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af15c7470742dc3006aef96dcf0a487d292b3fd108ead66f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

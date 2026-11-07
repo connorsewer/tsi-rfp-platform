@@ -1,0 +1,73 @@
+{
+ "key": "64e18f3423638ad41f78194b1c3be503",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aeeeb668d826907006aef9ce897a087d286cbc5635cd542b6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aeeeb668d826907006aef9ce897a087d286cbc5635cd542b6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aeeeb668d826907006aef9ce897a087d286cbc5635cd542b6",
+   "delta": "Press the card to add the notice to Intake as a sales forward, with Harbor County Purchasing and the email address you provided. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aeeeb668d826907006aef9ce897a087d286cbc5635cd542b6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aeeeb668d826907006aef9ce897a087d286cbc5635cd542b6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8280,
+     "noCache": 3,
+     "cacheRead": 8035,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 36,
+     "text": 36,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8280,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 8035
+     },
+     "output_tokens": 36,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8316
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aeeeb668d826907006aef9ce81de087d290b94d361f5886ba",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

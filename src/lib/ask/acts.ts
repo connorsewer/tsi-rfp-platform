@@ -169,7 +169,7 @@ export type ActResult =
   | { ok: false; code: string; error: string; fix: string }
   | { ok: true; card: { id: string; says: string | Outside | null; undo: ActionDef["undo"] }; waits: string }
   | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; lands: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } }
-  | { ok: true; proposed: { change_id: string; label: string }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
+  | { ok: true; proposed: { change_id: string; label: string; unsaid?: string[] }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; left: { label: string; why: string } };
 
 /**
