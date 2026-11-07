@@ -16,11 +16,12 @@ export interface ErrorCount {
 }
 
 /**
- * Scopes whose errors start outside Signet: the CRM, the buyer portals, the mail service, the AI
- * provider's embeddings, the backup target. The check shows them as "Seen, not failing"; an error in
- * any other scope fails the deploy.
+ * Scopes whose errors are not the new copy's fault: the CRM, the buyer portals, the mail service, the AI
+ * provider's embeddings, the backup target, and a tab still open on the old build (`client_stale`). The
+ * check shows them as "Seen, not failing"; an error in any other scope fails the deploy. "ai" is not here
+ * on purpose: its one error ("prompt not kept") is Signet's own.
  */
-export const OUTSIDE_SCOPES: ReadonlySet<string> = new Set(["crm", "portals", "email", "embeddings", "backup"]);
+export const OUTSIDE_SCOPES: ReadonlySet<string> = new Set(["crm", "portals", "email", "embeddings", "backup", "client_stale"]);
 
 export const failsDeploy = (scope: string) => !OUTSIDE_SCOPES.has(scope);
 

@@ -11,7 +11,8 @@ import { superAdmin } from "./usage-op";
  * stalled jobs, reachable providers), and the errors it logged since it started (scope and ref only),
  * each scope marked as failing the deploy or seen, not failing. It also says the calling key's lanes, so
  * the check can refuse a key that could write. A super admin's key only: anyone else is refused and
- * learns nothing. It reads; it writes nothing. Calls count against the key's rate (D-125).
+ * learns nothing, and it must never be opened to any other key: it names the commit, the build and the
+ * errors of the running copy. It reads; it writes nothing. Calls count against the key's rate (D-125).
  */
 
 const NOT_SUPER_ADMIN = "site_health is a super admin's: ask one to make a read-only key for it in Settings › Agents.";

@@ -25,8 +25,15 @@ function seed() {
 const agentFor = (on_behalf_of: string, lanes: OpKind[] = ["read"]) => ({ ...localAgent({ write: false, env: {} }), on_behalf_of, lanes: new Set<OpKind>(lanes) });
 
 describe("site_health (D-428)", () => {
-  beforeEach(() => resetErrorCount());
-  afterEach(() => vi.unstubAllEnvs());
+  beforeEach(() => {
+    resetErrorCount();
+    // Deep health probes the AI providers: never the network from a test.
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 401 })));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
 
   it("gives a super admin's key the commit, the key's lanes, deep health and the errors marked failing or not", async () => {
     vi.stubEnv("SIGN_IN", "on");

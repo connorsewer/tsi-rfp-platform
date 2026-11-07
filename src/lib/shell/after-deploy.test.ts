@@ -27,12 +27,15 @@ describe("the check after each deploy (D-428)", () => {
     expect(isTheMerge(healthy(), { commit: "1c87c75b0000" })).toBe(true);
     expect(isTheMerge(healthy(), { commit: "62ccdad7" })).toBe(false);
     expect(isTheMerge(healthy({ commit: null }), { build: "b-1" })).toBe(true);
+    // A commit shorter than 7 characters never matches.
+    expect(isTheMerge(healthy(), { commit: "1" })).toBe(false);
+    expect(isTheMerge(healthy(), { commit: "1c87c7" })).toBe(false);
   });
 
   it("passes a quiet copy, in the weekly walk's words", () => {
     const v = judge(healthy(), healthy(), 200);
     expect(v).toEqual({ passed: true, failed: [], seen: [] });
-    expect(report(healthy(), 30, v).split("\n")[0]).toBe("Commit 1c87c75 started 14:02. Watched 30 minutes. No errors. Passed.");
+    expect(report(healthy(), 30, v).split("\n")[0]).toBe("Commit 1c87c75 started 14:02 Central. Watched 30 minutes. No errors. Passed.");
   });
 
   it("fails on Signet's own errors and only shows the ones that start outside it", () => {
@@ -47,9 +50,9 @@ describe("the check after each deploy (D-428)", () => {
     };
     const v = judge(healthy(), healthy({ errors }), 200);
     expect(v.passed).toBe(false);
-    expect(v.failed).toEqual(["The server logged 2 errors of its own (queue 2), refs err_ab12cd34."]);
-    expect(v.seen).toEqual(["Seen, not failing: 1 error from crm."]);
-    expect(report(healthy({ errors }), 30, v)).toMatch(/^Commit 1c87c75 started 14:02\. Watched 30 minutes\. Failed\.\n/);
+    expect(v.failed).toEqual(["The server logged 2 errors of its own (queue: 2), refs err_ab12cd34."]);
+    expect(v.seen).toEqual(["Seen, not failing: 1 error from the CRM."]);
+    expect(report(healthy({ errors }), 30, v)).toMatch(/^Commit 1c87c75 started 14:02 Central\. Watched 30 minutes\. Failed\.\n/);
 
     const outsideOnly = { ...errors, failing: 0, scopes: [errors.scopes[1]], last: [] };
     const quiet = judge(healthy(), healthy({ errors: outsideOnly }), 200);

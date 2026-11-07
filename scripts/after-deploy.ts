@@ -38,8 +38,9 @@ function stop(text: string, code = 2): never {
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-if (!KEY) stop("Set SIGNET_HEALTH_KEY to a super admin's read-only key from Settings › Agents. The check reads it from there only.");
+if (!KEY) stop("The check takes the key only from SIGNET_HEALTH_KEY. Set it to a super admin's read-only key from Settings › Agents.");
 if (!commit && !build) stop("Say which deploy to check: --commit <sha> or --build <build id>.");
+if (commit && !/^[0-9a-f]{7,40}$/i.test(commit)) stop("--commit takes at least the first 7 characters of the commit.");
 if (!Number.isFinite(minutes) || minutes < 0 || !Number.isFinite(waitMinutes) || waitMinutes < 0) stop("--minutes and --wait take a number of minutes.");
 
 /** A GET's status, tried twice; 0 when the site did not answer. */

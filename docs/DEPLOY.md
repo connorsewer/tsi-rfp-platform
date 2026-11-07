@@ -149,7 +149,7 @@ After a merge deploys, the Railway thread runs, with a super admin's read-only k
 SIGNET_HEALTH_KEY=rfx_… npx tsx scripts/after-deploy.ts --commit <merge sha>
 ```
 
-It waits up to 30 minutes for that commit to answer, watches it for 30 minutes, and prints "Passed" or "Failed" with one plain line per failure, for example "Commit 1c87c75 started 14:02. Watched 30 minutes. No errors. Passed." It only reads, and it refuses a key that could change anything. Proxy 502s during the restart are not in it: read Railway's logs for those. Exit 0 passed, 1 failed, 2 could not check.
+It waits up to 30 minutes for that commit to answer, watches it for 30 minutes, and prints "Passed" or "Failed" with one plain line per failure, for example "Commit 1c87c75 started 14:02 Central. Watched 30 minutes. No errors. Passed." It only reads, and it refuses a key that could change anything. Proxy 502s during the restart are not in it: read Railway's logs for those. Exit 0 passed, 1 failed, 2 could not check.
 
 ## Rolling back live (today, while live deploys `main`)
 

@@ -41,6 +41,6 @@ describe("error count (D-428)", () => {
 
   it("fails the deploy on Signet's own errors, and only shows errors that start outside it", () => {
     for (const s of ["queue", "request", "page", "client", "ai", "export"]) expect(failsDeploy(s), s).toBe(true);
-    for (const s of ["crm", "portals", "email", "embeddings", "backup"]) expect(failsDeploy(s), s).toBe(false);
+    for (const s of ["crm", "portals", "email", "embeddings", "backup", "client_stale"]) expect(failsDeploy(s), s).toBe(false);
   });
 });

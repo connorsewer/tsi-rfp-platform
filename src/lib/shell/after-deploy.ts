@@ -44,7 +44,8 @@ export function writeRefusal(tools: ListedTool[], lanes: string[] | null): strin
 /** The copy we merged answers: its commit starts with the one asked for, or its build id is the one asked for. */
 export function isTheMerge(h: Pick<SiteHealth, "commit" | "build">, want: { commit?: string; build?: string }): boolean {
   if (want.build && h.build === want.build) return true;
-  if (want.commit && h.commit) {
+  // At least 7 characters, so a short guess such as "1" never matches some other commit.
+  if (want.commit && want.commit.length >= 7 && h.commit) {
     const a = want.commit.toLowerCase();
     const b = h.commit.toLowerCase();
     return a.startsWith(b) || b.startsWith(a);
@@ -60,6 +61,16 @@ export interface Verdict {
   seen: string[];
 }
 
+/** The known outside scopes in words; any other scope is shown as it is. */
+const OUTSIDE_NAMES: Record<string, string> = {
+  crm: "the CRM",
+  portals: "the buyer portals",
+  email: "the mail service",
+  embeddings: "the AI provider",
+  backup: "the backup",
+  client_stale: "a page still open on the old version",
+};
+
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** Two reads of site_health some minutes apart, and the sign-in page's status at the end. */
@@ -69,13 +80,13 @@ export function judge(first: SiteHealth, last: SiteHealth, signInStatus: number)
   const failing = last.errors.scopes.filter((s) => s.fails);
   if (failing.length) {
     const refs = last.errors.last.filter((l) => l.fails && l.ref).map((l) => l.ref);
-    failed.push(`The server logged ${count(failing.reduce((a, s) => a + s.n, 0), "error")} of its own (${failing.map((s) => `${s.scope} ${s.n}`).join(", ")})${refs.length ? `, refs ${refs.slice(0, 3).join(", ")}` : ""}.`);
+    failed.push(`The server logged ${count(failing.reduce((a, s) => a + s.n, 0), "error")} of its own (${failing.map((s) => `${s.scope}: ${s.n}`).join(", ")})${refs.length ? `, refs ${refs.slice(0, 3).join(", ")}` : ""}.`);
   }
   if (last.health.missing_programs.length) failed.push(`The server cannot run ${last.health.missing_programs.join(", ")}.`);
   if (last.health.disk && last.health.disk.used_pct >= DISK_LOW_PCT) failed.push(`The volume is ${last.health.disk.used_pct}% full.`);
   if (last.health.background.stalled.length) failed.push(`Background work stopped: ${last.health.background.stalled.map((s) => s.label).join(", ")}.`);
   if (signInStatus !== 200) failed.push(`The sign-in page answered ${signInStatus}.`);
-  const seen = last.errors.scopes.filter((s) => !s.fails).map((s) => `Seen, not failing: ${count(s.n, "error")} from ${s.scope}.`);
+  const seen = last.errors.scopes.filter((s) => !s.fails).map((s) => `Seen, not failing: ${count(s.n, "error")} from ${OUTSIDE_NAMES[s.scope] ?? s.scope}.`);
   return { passed: failed.length === 0, failed, seen };
 }
 
@@ -84,10 +95,10 @@ export const clock = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZon
 
 /** The report, for example "Commit 1c87c75 started 14:02. Watched 30 minutes. No errors. Passed." */
 export function report(last: SiteHealth, minutes: number, v: Verdict): string {
-  const head = `Commit ${last.commit ?? last.build} started ${clock(last.started_at)}. Watched ${count(minutes, "minute")}.`;
+  const head = `Commit ${last.commit ?? last.build} started ${clock(last.started_at)} Central. Watched ${count(minutes, "minute")}.`;
   const lines = [v.failed.length ? `${head} Failed.` : `${head} ${last.errors.total ? "No errors of its own." : "No errors."} Passed.`];
   lines.push(...v.failed, ...v.seen);
-  lines.push("Proxy 502s during the restart are not counted here: read Railway's logs for those.");
+  lines.push("Not counted here: proxy 502s during the restart. Read Railway's logs.");
   return lines.join("\n");
 }
 
