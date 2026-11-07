@@ -1,7 +1,8 @@
 "use server";
 
 import { getDb } from "@/lib/domain/db";
-import { buildGatesExport, cleanChoice, exportError, exportGates, pickGates, recordGatesExport, seesRfp } from "@/lib/extract/gates-export";
+import { serverAction } from "@/lib/actions/server";
+import { buildGatesExport, cleanChoice, exportError, type ExportChoice } from "@/lib/extract/gates-export";
 import { writer } from "@/lib/shell/me";
 
 type TextResult = { ok: true; text: string; count: number } | { ok: false; message: string };
@@ -20,16 +21,11 @@ export async function gatesExportText(rfp_id: string, sent: unknown): Promise<Te
   }
 }
 
-/** D-395: a copy of the gates as text, recorded as the downloads are, with the count read again here. */
-export async function recordGatesCopy(rfp_id: string, sent: unknown): Promise<{ ok: boolean }> {
-  const gate = await writer();
-  const choice = cleanChoice(sent);
-  if (!gate.ok || !choice) return { ok: false };
-  const db = getDb();
-  // A missing RFP, or another person's practice RFP, records nothing.
-  if (!seesRfp(db, rfp_id, gate.me.actorId)) return { ok: false };
-  const ids = pickGates(exportGates(db, rfp_id), choice).map((g) => g.id);
-  if (ids.length === 0) return { ok: false };
-  recordGatesExport(db, rfp_id, gate.me.actorId, choice, "text", ids);
-  return { ok: true };
-}
+/** D-395, D-398: a copy of the gates as text is the act Ask offers too, `gates_export`, which records the copy. */
+export const recordGatesCopy = serverAction("gates_export", (rfp_id: string, choice: ExportChoice) => ({
+  rfp_id,
+  group: choice?.group ?? null,
+  gates: choice?.open === false ? ("every" as const) : ("open" as const),
+  format: "text" as const,
+  file_id: choice?.file ?? null,
+}));

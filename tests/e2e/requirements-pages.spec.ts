@@ -506,3 +506,30 @@ test("a question's words are left out of the response from its sheet, and Undo p
   await expect(page.getByRole("button", { name: "In the response: Question and answer. Change it" })).toBeVisible();
   await expect(row.getByText(/^Answer only/)).toHaveCount(0);
 });
+
+// D-400: beside the RFP's pages the toolbar ran past its edge and cut "More · 2 not checked". With nothing left to give,
+// the bar takes two rows instead; every control stays whole and inside it.
+test("the Gates toolbar keeps every control whole and inside its edge, at 1180, 1280 and 1440", async ({ page }) => {
+  for (const width of [1180, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await requirements(page, "?filter=gates");
+    const find = page.getByRole("searchbox", { name: "Find a requirement" });
+    await expect(find).toBeVisible();
+    // The bar measures itself and may take two rows a frame later, so the check waits for it to settle.
+    await expect(async () => {
+      const out = await find.evaluate((el) => {
+        const bar = el.closest<HTMLElement>("[class*='@container/bar']")!;
+        const edge = bar.getBoundingClientRect();
+        return [...bar.querySelectorAll<HTMLElement>("button, label, [role=combobox]")]
+          .filter((c) => c.getClientRects().length > 0)
+          .filter((c) => {
+            const r = c.getBoundingClientRect();
+            return r.left < edge.left - 1 || r.right > edge.right + 1 || c.scrollWidth > c.clientWidth + 1;
+          })
+          .map((c) => (c.getAttribute("aria-label") ?? c.textContent ?? "").trim());
+      });
+      expect(out, `at ${width}`).toEqual([]);
+    }).toPass();
+    await expect(page.locator("[data-fit]").getByRole("button", { name: /^More/ })).toBeInViewport({ ratio: 1 });
+  }
+});

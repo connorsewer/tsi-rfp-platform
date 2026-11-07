@@ -1,0 +1,73 @@
+{
+ "key": "fb89f5a22750b0a5bfec4c712172119a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c61fc104b3c6a3c006aef5f7b278887d189312a7f9560f383",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c61fc104b3c6a3c006aef5f7b278887d189312a7f9560f383",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c61fc104b3c6a3c006aef5f7b278887d189312a7f9560f383",
+   "delta": "The proposed change for #12 does not include the six-year return term or the $500 late-return payment. Your confirmation here is not a source the drafter can cite for those commitments. [[⟨id:27⟩]]\n\nYou can type the terms yourself on **Answers**, or ask me to draft a question for an expert whose reply the answer can cite. [[⟨id:5⟩]]\n\n[Open #12 on Answers](/rfps/⟨id:1⟩/drafting?requirement=⟨id:5⟩)"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c61fc104b3c6a3c006aef5f7b278887d189312a7f9560f383",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c61fc104b3c6a3c006aef5f7b278887d189312a7f9560f383",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24942,
+     "noCache": 3,
+     "cacheRead": 24649,
+     "cacheWrite": 290
+    },
+    "outputTokens": {
+     "total": 191,
+     "text": 191,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24942,
+     "input_tokens_details": {
+      "cache_write_tokens": 290,
+      "cached_tokens": 24649
+     },
+     "output_tokens": 191,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25133
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c61fc104b3c6a3c006aef5f7a54e487d18a0e8469be0419c6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

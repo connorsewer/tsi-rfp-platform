@@ -1,0 +1,99 @@
+{
+ "key": "8ba757e906040c0082eb9dac2b92bb8b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_09bde65e6d683678006aef5f5afb1087d1b359b97afffd4e2a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09bde65e6d683678006aef5f5afb1087d1b359b97afffd4e2a",
+     "reasoningEncryptedContent": "gAAAAABq719aGFk0am3Y27b_2FjVd6N8A2Hzdy9TsXbWz2NpUGKAy1vNHLn5MWl75LOGf3NFQW3wBNLbSgRGNcKlfa-joo9-05cXUOXcDuIKD4aN2EEn_c__QwoQtkjCPmxc9osuCmlY6OJtKA564Q_kWOP8tMYhNTIklimWy1W1k2Z7mShItUt3UVVlZasbOjHtaIRjnhA5NgJlk3ErRrX9ShTyE7ubgdfBwhP5OvwYh28IFaRhBZI_1S6Xtdhk5oB9A8Wg5b_Wmw7c6dk1gLZCSSqR_f57LfVLMw681smcsCxjcdHghdHHxtwdkvaXgoXcssetYLKtDWSSSwGlFXlftiQAm6u87VfWMBOBzHjX1ecq57qBuvCEgbnUefKAeSgoX2e7OfW1-srI1JeaosGxWHfOux1JYhbc3ib5icej1aPiSHnqpaqh29ko25kqH9Xy9AqbQo72dBkv4nOg9zrsehJe4YtB6_Sd54IxbYerxXMvWO7hsGVAPziVAcMeAeAKFJxX2-Ub61zygrL-J2ruuHJjItAApzU5vm422gTDtEU80TxPLhGTYnElpUktgm6oFgKEbKDCTjstUiIo0l6waNrrdLxmtTI8O9QEA_Il9ugvTI6qLRxiLPpyXFG1aHOV3obqmngZDi96S-zjGcHr7AlrwYQ0FRqFfjwBYW7Z9w25yDdxWGYMxoqpshzyZjrZIwIPM6uDio2Hk-LqLHgquDAekDLpKMIMfe_iUZhNuSVmnq75DAnH5zX6Wvdwzzca4YsvADwKBB9HMXjNXbsVIgZhVsQfN4VTt7T89v0vju-si4JSftbeTju_Bb93QuIRvuFna00I1tq3eMXlVI-PBP5KL_D5lA_HIEnIERlYhLNx66U9fQFxFWtzp8ZTXT2XtRibRzIHXPcbUGubyDdD6sN21ijbIVflQOTvTtvBnEZSpMMQz2tqveT0EuAsb6SWGnmaNxMSgtVm5rw6UCZIxmmVd3sr9NDyTr8HkqAukUOqRPvwpPA_MgzuTFwS981BlXoibJkEP2Vq8OaUY3OKexm8nXIzNz4jyIvEB-pzOmZcoaH5H0Q851vux64EtBP17Rma8DJSUyjbQbuZcrz9C6rM5TeQXvMamWxPI2YxZA5RQ4Z6EyOPmGxiTxpGE0-kOxMw8u6-7-u2iFsI40_gXNN3MrF4AeUH5Gk4Foz8oGwXYTo7Iar1zzcoYUYwzMXREuKPctX3aKzwthCuber4DeBtPjnj0lm7A4TZeKaAhEIxyGiP76OyJhN3QrtgL3BYaGKxICqqMwa88-ItcgvnN0hzCZDCYMDq_U-9kTEYC6z3rl-6CWcVuJsU26_3Ik7ivZ_n08TZ6upQ2nPmFuvi_dyxozSH0snaI28Mgeh8pqJtd3KSl5E="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_09bde65e6d683678006aef5f5afb1087d1b359b97afffd4e2a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_09bde65e6d683678006aef5f5afb1087d1b359b97afffd4e2a",
+     "reasoningEncryptedContent": "gAAAAABq719bvOWK7P1kd4QNoR4PDsrjZUI-_sQdMKUgbtUGaHz36_a6Z1LVRTH0TrYYSgsGN7xqJ7CdJD565oQaTc2vr27NRUXgXNpPPKqQ9Sw7f9DFJl2M6iOTbrvvY00ioTm34aNb3VUJIyAdBZ8gtCJW9R9PRXjEkq2qRRR0NHaxm5LoweU3Pbib21ElQZQWCc334SwztEqgQzu4zkCJFSyiHJpUzCxcCPCXzXwj4ZREW6KtuJ0R8daQC_5bDs5q0Fs2iBc5yMxK1EO2BLJvCaxLqaYhVAtXk6zTKE5gw4RfytfSnQLofLhIINAmC5r0ka5zNRh6zOXH-jy4DDuIiscDLGV3x9j0-zX1lQ3gnApmvtPFzZ3i9N4YBsR7qVBcBecgskQogmx_WUqVeu_Ut93RoAOHE_-cPaniHrgeDbK6-OZ1cIhFwulI6LEDfuh0CokimaP0rZ0IJhi9i7utYMc_WfgvvRHwEkkjeSIPpJfgJpvEa6pcjSpT8dnm8AEsot9NIL8BM3G3AH2eTp3fdKS04ijL1bpYCrsmA2IjvFevEYrwoKLfljUQVD8-Lh_Jc0ykVwOU2oH_FLkcxm88ZCXlZw1hAWSJdRFYteFr_ABsjkO7NlxgJKxKffyRdx-vb3flo39rJIhRGVyFbFSyqlzsgFoxF-Y7goPw_lgup3PQPYgNhKEqJG2HsuFrJctPOVc7Sq3WvWnctFFgZK3IK45P178RFCK5OR3lROCMQqD7bVMcZf0NlhxSt5vCi-_TMXRR2ZYwIzW1lNMucKqBRz0sGmflQdoz5YS4HIo_jFVRQ0XCP5Sh85Wgkj_6CtphnNcpkh6Ga5QoguQrpZdm__5VRuZWuV1lDPuwBAr33xM64kdyLNw2mMnIAxobDeAV3uNAAhWL207bRBYhUtIT4g9GTCBEWTFFpv9qHMvmRHGv4ZZ6Ir5ng7NewK6FeR_Ym2RgWXeDUI91i0PitEgq1dgaHosM2sTmEXlInznIJB65Cpo_gH5Xd3NJlU0xTr4jDVvFum3ZXAnhdxFgt9ycAEcmAAeux-QluYxZpzOFFwb83F9OzfFytWVKN48PPPIEBwW-C4ehTO1n_tmLhr37RhB_MzQUgJA65xy_UCaAb2NUjLEHR2RIrjG20ts525czO-b3xFldXZaEOy4lGCnmGbdWzEQ5N6iEW354wmxFxbGgpf9CUKjvSyGu8NamUjtnMm3dlmAlesgW-832fMso6qE-2oJNp2WysBPzy9NBVM6lddSR-_VEtAk1pZ0F_xkAzc4FjyqtjXPgid7qzyo_I8LKnNeCc8K-yGK14HTUVvVikSzKdoHVaH1EML6NONJO7Z4UKo0_nQiwYw-bfx1_w_VCBIsgz7_TgncDrJZ-propMyKWtJSIHBcUNZ-_n6ZPIN-qByCUROEJqGMyvRpZLlwZ7oVUAMHYYk8E1Msd4pvvzrNkxorsiSz_qb8o2SHINaH8lB6Q41aSe98cMpqJhmbViqUMqumE_rUiN5gYUgQTIouVx3G1dFfAdLT_svUZIwmlnb05MLF2cJFS2YxeEwXn52QVbgYaiKBtMu14yP5uDqnMyHFmLFKzBe1yQ02gh7CXkvYn0oFGgctj52rqbY_QPMAScx-DIyGxmga5XFkhPDmvooVi7fO6TZg94URNqBXkxwdKEonA-OhZaoLR1lx9BhUem3GpQnPyFt1IFIbgxTt5gtKafsc2vXLrg30sRn76vOH5re6g0_hKUz826uU76yp5SYCsngEEGfXeCBewspvrs5wWoRRKOznnyWH9VN9T0TTBgRObwU4ycx_-9slB_2Ody2owXQMdL5541g-zHBHSG2PynZ0ULl0h-gB0RaXwkYPGAlSWSR5dewERxUjdfJRiW8vJoKETAJZpKc9XUf8akuYRWFLqhoUDuYOKcm5R49vVg3NQhZS-OdamOOLYTjkA_uWaeIHZVV5_a7TGybSuymLLLyaPo7s-O47YvhhW0-9oo2H1ybKrJi-1Blaiv3nRVHBLs5CORwERms4fuf52TYuIs7kvekaZEye5vLNh5O8GjX-QysUbrVQg2mOSbkf6tKR-G1S_exydXDVoBvOVlNY5TcbNvXpI4Gs2sj1jMeV5pPVEnJDBVMXgvCX6a6W-qRdRHhYVUaseWx9Fa_nQwBI8TP4nC_DtsjzL_rb3ygWfuhIaiU2W_4w0AncaxlrJYkxlNwKeeEOCNVJUW5ZnoA4YXsG_dbK854dVmHnRI8P4sXgu5_EWh-YR0BQgWoViL9bXF0fVdMDmzcKiFNOVJEJ1pXRTMhbMctmICxUnrnoHDwb0Dz_ZtwVWHujOSoW-400LCbc_w8TI-fj5KasVfso6yokpwwab0MKVk9AzbsjKvHmNfXcUIj-ldC--4vCcX54HmlSU_q3Ds5hHYz92BRP5wFijZu_Regn0-EWlofv_5lc6ZSzZd0Y-ubNOHs_dONkjO5tGST5WF7sa3G2UDOi-eaRXXKQidbukqzLXIS716f5qy4H8We-vt_6y5RWlbvdkZMw8beGpgS4n4MiNdmZFofMcCpkxx3MeiM0xAsC2KZclznmnvkmEmRPcD2--jwfycgIiTslLrYKo5Mi5iJTMXuXLlz_RPOjOwtiHpIY_gKGQSKaLeluNxLiFx0eujXoFN5fZxgGJT0MmQJDvnoucalNgAt0KBEzgDwhVBPFctJIGrn6q_dnDHPLIdSi0g8zAiYh6YhlxyiyPOp54U6kPTY90-JggOsSJhFPwDg55AxnOkk-NXuC45RKQpayNAv5JkucCCGwzm9Ngd4aAy1AotKMPusI3O0kSufnJ71sfRb2be5cciDgynBmaFoLNv4HNz4nYXbxJgaWpjsB6kSoMyskIN1pRoQy-TI2yqhzUFNVcO8mSvH970z9eaStu9zWNztFDinktU3I5-4PSyKd-5OrHShkCMsAC87zKisggsbgHmI-S3joIPF3mCsTRmsixu2qhivNASzJF15ed-tXj5-uEqoSUE8g-VZZR31YL"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Lg5CvB73eSnjpu0raYr8Qs5I",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Lg5CvB73eSnjpu0raYr8Qs5I",
+   "delta": "{\"question\":\"Which file should be used for the insurance certificate? This RFP lists no insurance certificate requirement or uploaded exhibits.\",\"choices\":[\"I’ll attach the insurance certificate file here\",\"I meant another RFP\"],\"skip\":\"No file will be chosen.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Lg5CvB73eSnjpu0raYr8Qs5I"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Lg5CvB73eSnjpu0raYr8Qs5I",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which file should be used for the insurance certificate? This RFP lists no insurance certificate requirement or uploaded exhibits.\",\"choices\":[\"I’ll attach the insurance certificate file here\",\"I meant another RFP\"],\"skip\":\"No file will be chosen.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_09bde65e6d683678006aef5f5bdb0487d184ef67fa6b6545c7"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12557,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 12554
+    },
+    "outputTokens": {
+     "total": 177,
+     "text": 69,
+     "reasoning": 108
+    },
+    "raw": {
+     "input_tokens": 12557,
+     "input_tokens_details": {
+      "cache_write_tokens": 12554,
+      "cached_tokens": 0
+     },
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "reasoning_tokens": 108
+     },
+     "total_tokens": 12734
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09bde65e6d683678006aef5f5a0ba087d1b0cc67ba6f3568ea",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

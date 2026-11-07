@@ -106,17 +106,17 @@ export function movePreview(db: Db, i: { rfp_id: string; required_artifact_id: s
   };
 }
 
-/** D-250: where an exhibit goes out, a Word appendix or a file we upload; null hands it back to the suggestion. */
+/** D-250, D-419: where an exhibit goes out, a separate file or inside the Word file; null hands it back to the suggestion. */
 export function exhibitPlacePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; goes_in: string | null }): Preview {
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, i.required_artifact_id)).get();
   if (!a || a.rfp_id !== i.rfp_id || a.merged_into) return nope("That document is not on this RFP's list. Read Plan & assign again for its id.");
   if (a.kind !== "document") return nope(`${quoted(a.name)} is not under Exhibits. Move it there first.`);
   const after = i.goes_in || null;
-  if (after !== null && after !== "appendix" && after !== "upload") return nope("Pick appendix (a Word appendix) or upload (a file we upload), or null for the suggestion.");
+  if (after !== null && after !== "appendix" && after !== "upload") return nope("Pick upload (a separate file) or appendix (inside the Word file), or null for the suggestion.");
   if (after === a.goes_in) return nope(after ? `Nothing changed: ${quoted(a.name)} already goes in that way.` : "Nothing changed: nobody had set where it goes.");
-  const words = (v: string | null) => (v === "upload" ? "A file we upload" : v === "appendix" ? "Word appendix" : "The suggestion");
+  const words = (v: string | null) => (v === "upload" ? "Separate file" : v === "appendix" ? "Inside the Word file" : "The suggestion");
   return {
-    says: after === "upload" ? `Upload ${quoted(a.name)} separately and leave it out of the Word appendices` : after === "appendix" ? `Put ${quoted(a.name)} in the Word appendices` : `Hand ${quoted(a.name)} back to the suggested place`,
+    says: after === "upload" ? `Send ${quoted(a.name)} to the buyer as a separate file` : after === "appendix" ? `Put ${quoted(a.name)} inside the Word file, on a separate appendix page` : `Hand ${quoted(a.name)} back to the suggested place, a separate file`,
     shows: { document: a.name, before: words(a.goes_in), after: words(after) },
     versions: { [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.kind, a.goes_in) },
     from: "buyer_file",

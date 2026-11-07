@@ -1,0 +1,73 @@
+{
+ "key": "aba8fa7b98ee1028ba4a1e5a8403a33f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01395521ab0e6d8a006aef5e44c59487d19e37434222f616b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01395521ab0e6d8a006aef5e44c59487d19e37434222f616b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01395521ab0e6d8a006aef5e44c59487d19e37434222f616b3",
+   "delta": "Press **Add a note for Signet** to keep your date preference for future conversations. It will tell Signet to write dates like Oct 14, not 10/14."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01395521ab0e6d8a006aef5e44c59487d19e37434222f616b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01395521ab0e6d8a006aef5e44c59487d19e37434222f616b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7618,
+     "noCache": 3,
+     "cacheRead": 7467,
+     "cacheWrite": 148
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7618,
+     "input_tokens_details": {
+      "cache_write_tokens": 148,
+      "cached_tokens": 7467
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7659
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01395521ab0e6d8a006aef5e44128887d18a770568845d40b6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

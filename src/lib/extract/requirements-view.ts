@@ -177,6 +177,8 @@ export interface ArtifactView {
   wanted: string | null;
   /** D-024: resumes or bios, chosen per person rather than as one file. */
   personnel: PersonnelState | null;
+  /** D-401: the expert's file put in the bid for it, as a copy on Exhibits: whose copy it is, and its name. */
+  expert_copy: { expert: string | null; file_name: string; on_link: boolean } | null;
   /** D-150: what it is and when it is due, once sorted; null while not sorted yet. */
   kind: RequiredFormKind | null;
   timing: RequiredFormTiming | null;
@@ -267,6 +269,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
 import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
+import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -445,6 +448,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // D-174: once the RFP has headings, the list reads in the RFP's own order so each row sits under its heading.
   if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
 
+  const copies = formCopies(db, rfp_id);
+  const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);
   return {
     rows,
     reads: fileReads(db, rfp_id, roster, reqs),
@@ -460,6 +465,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         suggestion: lib?.suggestion ? fileView(lib.suggestion) : null,
         wanted: lib?.wanted ?? null,
         personnel: personnel.get(a.required_artifact_id) ?? null,
+        expert_copy: copyLine(copies.get(a.required_artifact_id)),
         kind: a.kind,
         timing: a.timing,
         condition: a.condition,

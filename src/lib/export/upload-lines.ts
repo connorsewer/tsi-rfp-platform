@@ -59,10 +59,13 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const extras = rfp ? await readWordExtras(buffer, await rfpKnownWords(db, rfp, buffer)).catch(() => null) : null;
   const loose = extras?.loose.length ? `${count(extras.loose.length, "paragraph")} outside the answer boxes to read` : null;
+  // D-414: comments on the cover and letter are read on Changes from Word, not on the Document.
+  const onLetter = extras?.comments.filter((c) => c.letter).length ?? 0;
+  const letter = onLetter ? `${count(onLetter, "comment")} on the cover and letter to read` : null;
   const comments = fromWordLine(result.comments);
   return {
-    message: [[rfpSummary(result), loose, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer")].filter(Boolean).join(" "),
-    href: result.changed || result.pictures || loose ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
+    message: [[rfpSummary(result), loose, letter, comments ? `${comments}; they are on the Document` : null].filter(Boolean).join(". ") + ".", leftBehind(result.pictures_left, "answer")].filter(Boolean).join(" "),
+    href: result.changed || result.pictures || loose || letter ? `/rfps/${rfp_id}/export/changes/${result.document_import_id}` : comments ? `/rfps/${rfp_id}/drafting/document` : undefined,
   };
 }
 

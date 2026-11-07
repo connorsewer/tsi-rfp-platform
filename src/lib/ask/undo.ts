@@ -251,6 +251,7 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "required_artifact.provided": {
       const source = provisionOf(m);
       if (source === "key_personnel") return `Attached people's files to ${quoted(m.artifact)}`;
+      if (source === "exhibit") return `Chose ${quoted(m.file)} as the file for ${quoted(m.artifact)}`;
       return source === "library" ? `Attached ${quoted(m.file)} to ${quoted(m.artifact)}` : `Marked ${quoted(m.artifact)} provided`;
     }
     case "required_artifact.cleared":

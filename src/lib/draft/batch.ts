@@ -250,6 +250,9 @@ defineJobKind("drafting", {
     if (!done.stopped_reason && !stopped) {
       const { afterDrafting } = await import("./proposal-summary");
       await afterDrafting(db, gateway, { rfp_id: job.rfp_id!, correlation_id: job.correlation_id, drafted: done.drafted });
+      // D-414: the letter's body, the same way.
+      const { letterAfterDrafting } = await import("./proposal-letter");
+      await letterAfterDrafting(db, gateway, { rfp_id: job.rfp_id!, correlation_id: job.correlation_id, drafted: done.drafted });
     }
   },
   // Never more than it planned and never an answered question: what it had left, under its own filter.

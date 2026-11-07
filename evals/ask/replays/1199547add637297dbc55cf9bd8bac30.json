@@ -1,0 +1,73 @@
+{
+ "key": "1199547add637297dbc55cf9bd8bac30",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b3ac2539b0dbad006aef0d33a60887d18f776864769774f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b3ac2539b0dbad006aef0d33a60887d18f776864769774f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b3ac2539b0dbad006aef0d33a60887d18f776864769774f4",
+   "delta": "On **Requirements**, open the row you want to divide. Press **Split…**, or choose **More › Split…**. Press the word where the second row should start, then say what kind of requirement each part is. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b3ac2539b0dbad006aef0d33a60887d18f776864769774f4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b3ac2539b0dbad006aef0d33a60887d18f776864769774f4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16866,
+     "noCache": 3,
+     "cacheRead": 16732,
+     "cacheWrite": 131
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16866,
+     "input_tokens_details": {
+      "cache_write_tokens": 131,
+      "cached_tokens": 16732
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16950
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b3ac2539b0dbad006aef0d32985487d1a0326cada04543d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

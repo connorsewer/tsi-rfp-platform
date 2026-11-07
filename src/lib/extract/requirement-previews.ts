@@ -4,7 +4,7 @@ import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
-import { content_items, package_items, required_artifacts, requirement_gates, requirements } from "@/lib/domain/schema";
+import { content_items, exhibit_versions, package_items, required_artifacts, requirement_gates, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { HEADING_PRINT } from "@/lib/domain/enums";
 import { isHeadingPrint, PRINT_WORDS } from "./heading-print-words";
@@ -32,6 +32,9 @@ import { rowsFromFile } from "./sources";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
+import { rowsAsWords } from "@/lib/text/rich";
+import { copyCheck } from "@/lib/review/expert-copy";
+import { holdsCopy } from "@/lib/library/artifacts";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -65,7 +68,7 @@ const formOf = (db: Db, rfp_id: string, id: string) => {
 };
 
 const rowVersion = (r: Requirement) => ({ [`requirements:${r.requirement_id}`]: digest(r.requirement_text, r.source_label, r.mandatory_level, r.kind, r.heading_level, r.status, r.ordinal) });
-const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.provided, a.content_item_id, a.provided_by, a.provided_at, a.kind) });
+const formVersion = (a: Form) => ({ [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.provided, a.content_item_id, a.provided_by, a.provided_at, a.kind, ...(a.exhibit_id ? [a.exhibit_id] : [])) });
 
 /** The kind a row would be marked, as the page's menu says it: "Instruction", "Heading 2". */
 const kindWords = (kind: string, level: number | null) => (kind === "heading" ? `Heading ${level ?? 1}` : (KIND_WORDS[kind as RequirementKind] ?? kind));
@@ -203,7 +206,7 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.`);
   if (d.gate) return nope("It has a gate. Record the gate as not a gate first, then remove it.");
   return {
-    says: `Remove ${named(r)}: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    says: `Remove ${named(r)}: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
     shows: { requirement: named(r), text: r.requirement_text },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -218,7 +221,7 @@ export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: stri
   const m = c.removal.metadata as { kind: string; heading_level?: number | null };
   const word = itemWord(m.kind, m.heading_level ?? null);
   return {
-    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(r.requirement_text, 120))}`,
+    says: `Put back ${named(r)} as ${word === "Question" ? "a question" : `${/^[AEIOU]/.test(word) ? "an" : "a"} ${word.toLowerCase()}`}, where it was: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
     shows: { requirement: named(r), text: r.requirement_text, kind: m.kind },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -234,7 +237,8 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const why = hangsOff(d);
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
   if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
-  const text = `${r.requirement_text.trimEnd()} ${next.requirement_text.trim()}`;
+  // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
+  const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
   if (text.length > 8000) return nope("Together they are too long for one question.");
   return {
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
@@ -359,6 +363,25 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
     says: `Attach ${doc.title} for ${quoted(a.name)}${a.provided ? `, in place of what is there now` : ""}`,
     shows: { form: a.name, file: doc.title, valid_through: doc.valid_through, replaces: a.provided ? (a.content_item_id ?? "marked provided") : null },
     versions: { ...formVersion(a), [`content_items:${doc.content_item_id}`]: digest(doc.title, doc.valid_through, doc.trust_status) },
+    from: "buyer_file",
+  };
+}
+
+/** D-419: the RFP exhibit a person chose as a buyer's exhibit's file. Refuses what the act refuses, in its words. */
+export function chooseFilePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; exhibit_id: string }): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  if (a.kind !== "document") return nope(`${a.name} is not an exhibit. Move it to Exhibits first.`);
+  const held = holdsCopy(db, a);
+  if (held) return nope(held);
+  const ex = db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, i.exhibit_id)).get();
+  if (!ex || ex.rfp_id !== i.rfp_id || ex.taken_off_at) return nope("That file is not on this RFP's Exhibits. Read the RFP's Exhibits for the files it has, and ask which one.");
+  const file = db.select({ name: exhibit_versions.name }).from(exhibit_versions).where(eq(exhibit_versions.version_id, ex.version_id)).get()?.name ?? "the file";
+  if (a.provided && a.exhibit_id === ex.exhibit_id) return nope(`Nothing changed: ${file} already goes out for ${a.name}.`);
+  return {
+    says: `Send ${file} as the file for ${quoted(a.name)}${a.provided ? ", in place of what is there now" : ""}`,
+    shows: { exhibit: a.name, file, replaces: a.provided ? (a.exhibit_id ?? a.content_item_id ?? "marked provided") : null },
+    versions: { ...formVersion(a), [`rfp_exhibits:${ex.exhibit_id}`]: digest(ex.version_id, ex.taken_off_at) },
     from: "buyer_file",
   };
 }
@@ -519,7 +542,7 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
   if (r.kind !== "heading" && r.kind !== "question") return nope("Only a heading or a question has a place its answer goes.");
-  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a file we upload. Change its answer type to send it somewhere else.");
+  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a separate file. Change its answer type to send it somewhere else.");
   const after = i.destination || null;
   if (after !== null && !isDestination(after)) return nope(`Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
   if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes.");
@@ -591,5 +614,21 @@ export function destinationsReadPreview(db: Db, i: { rfp_id: string }): Preview 
     says: `Read the RFP's ${count(said.length, "instruction")} for where its answers go`,
     shows: { instructions: said.length },
     versions: { [`requirements:${i.rfp_id}:instructions`]: digest(said.map((r) => `${r.id}:${r.text}`).sort()) },
+  };
+}
+
+/**
+ * D-401: an expert's file put in the bid for the form the person chose, on Ask's always-human card. The
+ * file's name came from outside TSI, so the card marks it so.
+ */
+export function expertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_id: string; required_artifact_id: string }): Preview {
+  const check = copyCheck(db, i);
+  if (!check.ok) return nope(check.message);
+  const { file, form } = check;
+  return {
+    says: `Put ${quoted(file.file_name)} in the bid as ${quoted(form.name)}: add it to Exhibits and mark the form provided`,
+    shows: { file: file.file_name, form: form.name },
+    versions: { ...formVersion(form), [`expert_file_reads:${file.expert_file_read_id}`]: digest(file.status, file.sent_at, file.checksum) },
+    from: "expert_reply",
   };
 }

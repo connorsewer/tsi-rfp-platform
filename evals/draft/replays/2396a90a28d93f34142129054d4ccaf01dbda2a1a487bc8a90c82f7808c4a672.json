@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "2396a90a28d93f34142129054d4ccaf01dbda2a1a487bc8a90c82f7808c4a672",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T16:34:22.929Z",
+  "cost_usd": 0.0178042,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI has previously reported PCI Merchant Level 1 and Service Level 1 compliance and an SSAE 18 Type 2 SOC 2 / ISAE 3000 report from independent assessor A-Lign.[a34f2156-24b3-4006-885a-b6cbd0347b64]",
+      "claims": [
+        {
+          "claim_text": "TSI previously reported PCI Merchant Level 1 and Service Level 1 compliance.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI previously reported an SSAE 18 Type 2 SOC 2 / ISAE 3000 report from independent assessor A-Lign.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.6,
+        "requirement_coverage": 0.3,
+        "freshness": 0.1,
+        "promise_risk": 0.2,
+        "overall": 0.25
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information security owner to verify current certifications, their exact names and scopes, and the certifying body for each before submission."
+      ],
+      "open_questions": [
+        "Which information security certifications does TSI currently hold, and who is the certifying body for each?",
+        "Does the reported PCI compliance represent a current certification, and what body validates it?",
+        "Is the reported SOC 2 Type 2 / ISAE 3000 item a current audit report rather than a certification?",
+        "What certification, if any, did Coalfire Systems issue to TSI, and is it current?"
+      ]
+    },
+    "failure": null
+  }
+}

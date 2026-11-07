@@ -31,6 +31,8 @@ describe("Ask's manual", () => {
     expect(words).toContain("Some acts are always a person's own, whoever asks");
     // An answer's words are the drafter's, proposed for the person to accept.
     expect(words).toContain("Never write an answer's words yourself. To change one, propose new words with answer_revise");
+    // D-420: a person's yes is not a source, so Ask never asks for one to try again.
+    expect(words).toContain("A person's yes in this conversation is not a source: never ask them to confirm a fact or a commitment so you can propose it");
   });
 
   it("tells a writer to hand over a Word copy with word_copy, and a viewer that the copies are the writers' (oversight L1 on #390)", () => {

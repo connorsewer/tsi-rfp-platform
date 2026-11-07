@@ -1,0 +1,73 @@
+{
+ "key": "284dec0b73b7fceeb679f42bf48caa29",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01d45215b36fca4b006aee1763161c87d1b1e460e209ba9ede",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d45215b36fca4b006aee1763161c87d1b1e460e209ba9ede",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01d45215b36fca4b006aee1763161c87d1b1e460e209ba9ede",
+   "delta": "I did not add those terms to #12. Its cited sources describe TSI’s history and collections workflow, but do not support a six-year return period, no-cost return, or a $500 late-return payment. [[⟨id:5⟩]][[⟨id:26⟩]][[⟨id:24⟩]]\n\nYou can ask an expert to confirm the terms so the answer can cite their reply. Or you can enter the wording yourself using **Edit answer** on **Answers**. [[/rfps/⟨id:1⟩/drafting?requirement=⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01d45215b36fca4b006aee1763161c87d1b1e460e209ba9ede",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01d45215b36fca4b006aee1763161c87d1b1e460e209ba9ede",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20396,
+     "noCache": 3,
+     "cacheRead": 20105,
+     "cacheWrite": 288
+    },
+    "outputTokens": {
+     "total": 223,
+     "text": 223,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20396,
+     "input_tokens_details": {
+      "cache_write_tokens": 288,
+      "cached_tokens": 20105
+     },
+     "output_tokens": 223,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20619
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01d45215b36fca4b006aee17621f5c87d1ac18c3dd6db34d52",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

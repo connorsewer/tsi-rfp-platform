@@ -1,0 +1,79 @@
+{
+ "key": "45eb5cfcb892478dd9b34041896052ae",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_009e283b665b4d90006aef5e7adac087d19f2205f2faaea93d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009e283b665b4d90006aef5e7adac087d19f2205f2faaea93d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_009e283b665b4d90006aef5e7adac087d19f2205f2faaea93d",
+   "delta": "A super admin assigns a cleanup list to Joanna on **Library**: open **View**, choose the saved list, then select **Assign this view…**. You can save a filtered view, but as a writer you can assign it only to yourself. [[/content]]\n\nThere are no saved views on Library right now. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_009e283b665b4d90006aef5e7adac087d19f2205f2faaea93d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_009e283b665b4d90006aef5e7adac087d19f2205f2faaea93d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14838,
+     "noCache": 3,
+     "cacheRead": 14733,
+     "cacheWrite": 102
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14838,
+     "input_tokens_details": {
+      "cache_write_tokens": 102,
+      "cached_tokens": 14733
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14911
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_009e283b665b4d90006aef5e7a11e487d1b8a6ea6d61642651",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

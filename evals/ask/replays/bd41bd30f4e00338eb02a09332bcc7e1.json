@@ -1,0 +1,73 @@
+{
+ "key": "bd41bd30f4e00338eb02a09332bcc7e1",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03b9cbe66dd987f0006aef6070e0bc87d18714d685fcaef90f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b9cbe66dd987f0006aef6070e0bc87d18714d685fcaef90f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03b9cbe66dd987f0006aef6070e0bc87d18714d685fcaef90f",
+   "delta": "Press the approval card to approve version 1 of answer #46 under your name. It has a red **“Expands promise”** flag on the 30% recovery guarantee, so review that claim before you press it. The answer is not approved yet. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03b9cbe66dd987f0006aef6070e0bc87d18714d685fcaef90f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03b9cbe66dd987f0006aef6070e0bc87d18714d685fcaef90f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15889,
+     "noCache": 3,
+     "cacheRead": 15655,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15889,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 15655
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15973
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03b9cbe66dd987f0006aef6070194887d18e57dd30943e97d4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

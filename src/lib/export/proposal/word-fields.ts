@@ -4,13 +4,14 @@ import { asClause } from "./clause";
 
 /**
  * D-277. The proposal's lines a person writes on Draft › Proposal that come back from Word: the
- * executive summary and its lead sentence, the letter's "Dear …" and its two clauses, and the
+ * executive summary and its lead sentence, the letter's "Dear …" and its body (D-414; before it, two
+ * clauses, which an older copy still brings back), and the
  * closing page's headline and line. Each sits in a tagged control in the branded file, as an answer
  * does, so an edited copy proposes its new words on Changes from Word. The rest of the letter is
  * the template's own text or facts Signet reads from the RFP, the CRM and People, so it is edited
  * there (or finished in Word) and isn't read back.
  */
-export const WORD_FIELDS = ["salutation", "outcome", "goal", "lead", "summary", "closing_headline", "closing_line"] as const;
+export const WORD_FIELDS = ["salutation", "letter_body", "outcome", "goal", "lead", "summary", "closing_headline", "closing_line"] as const;
 export type WordField = (typeof WORD_FIELDS)[number];
 
 export const isWordField = (k: string): k is WordField => (WORD_FIELDS as readonly string[]).includes(k);
@@ -18,6 +19,7 @@ export const isWordField = (k: string): k is WordField => (WORD_FIELDS as readon
 /** What a person reads for each line, on Changes from Word and in the control's name in Word. */
 export const WORD_FIELD_LABEL: Record<WordField, string> = {
   salutation: "Letter: Dear …",
+  letter_body: "Letter",
   outcome: "Letter: what TSI will do",
   goal: "Letter: the client's goal",
   lead: "Executive summary: lead sentence",
@@ -29,11 +31,17 @@ export const WORD_FIELD_LABEL: Record<WordField, string> = {
 /** The client-name placeholders answers carry from the library ([ClientName], [Client Name]). */
 export const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
 
+/**
+ * D-414. The reason a letter change carries when its words were typed in the letter outside the
+ * Letter box: Changes from Word offers it as "Use as the letter body", and Accept all leaves it.
+ */
+export const LETTER_OUTSIDE = "Typed outside the Letter box. Nothing changes until you choose.";
+
 /** A line's words as the file prints them: the letter's clauses as clauses, the summary with the client's short name. */
 export function printedWords(field: WordField, value: string, short: string): string {
   const v = value.trim();
   if (field === "outcome" || field === "goal") return asClause(v);
-  if (field === "summary") return (short ? v.replace(CLIENT_TOKEN, short) : v).trim();
+  if (field === "summary" || field === "letter_body") return (short ? v.replace(CLIENT_TOKEN, short) : v).trim();
   return v;
 }
 

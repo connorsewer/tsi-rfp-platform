@@ -216,7 +216,15 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
         </form>
       ) : (
         <>
-          <QuestionText q={{ label: s.label, question_text: s.question }} />
+          {s.package_item_id ? (
+            // D-397: a file and page is too long to lead the question, so it sits on its own line above it.
+            <div className="flex flex-col gap-0.5">
+              {s.label && <p className="text-meta text-muted-foreground break-words">{s.label}</p>}
+              <QuestionText q={{ label: null, question_text: s.question }} />
+            </div>
+          ) : (
+            <QuestionText q={{ label: s.label, question_text: s.question }} />
+          )}
           <p className="text-meta text-pretty text-muted-foreground">{s.why}</p>
           <div className="-ml-2 flex items-center gap-1 text-meta">
             <form action={(fd) => keep.run(fd, setError)}>

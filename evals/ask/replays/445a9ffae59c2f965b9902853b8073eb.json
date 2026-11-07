@@ -1,0 +1,73 @@
+{
+ "key": "445a9ffae59c2f965b9902853b8073eb",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d29e80981a2a7b4006aef5f567b5087d19f0b63d35af0e701",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d29e80981a2a7b4006aef5f567b5087d19f0b63d35af0e701",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d29e80981a2a7b4006aef5f567b5087d19f0b63d35af0e701",
+   "delta": "Press the card to draft the cover letter from this RFP’s 15 answers. It will replace the current letter draft and use your AI allowance. The letter has not changed yet. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d29e80981a2a7b4006aef5f567b5087d19f0b63d35af0e701",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d29e80981a2a7b4006aef5f567b5087d19f0b63d35af0e701",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8599,
+     "noCache": 3,
+     "cacheRead": 8403,
+     "cacheWrite": 193
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8599,
+     "input_tokens_details": {
+      "cache_write_tokens": 193,
+      "cached_tokens": 8403
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8676
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d29e80981a2a7b4006aef5f55cea087d18a755b90a2982fed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

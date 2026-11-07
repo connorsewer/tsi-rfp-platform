@@ -48,7 +48,8 @@ const LEFT = {
   empty: "It has no answer yet. Draft it first.",
   unchanged: "The rewrite read the same as the answer, so nothing was proposed.",
   declined: "The drafter could not rewrite it from the answer's sources, so nothing was proposed.",
-  no_source: "Its sources do not hold what the note asks for, so nothing was proposed. It needs an expert.",
+  // D-420: a person's word in Ask is not a source, so their confirming changes nothing here. An expert's reply is one (D-129).
+  no_source: "Its sources do not say this, so nothing was proposed. A yes in Ask does not change that. Send an expert question: once they reply, the answer can cite them. Or type the words on Answers.",
   failed: "The drafter did not answer. Try again in a minute.",
 } as const;
 

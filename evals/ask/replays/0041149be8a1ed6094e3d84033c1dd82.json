@@ -1,0 +1,73 @@
+{
+ "key": "0041149be8a1ed6094e3d84033c1dd82",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d93610da3aa1ea7006aef444b926c87d19b0d3792b28a1b71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d93610da3aa1ea7006aef444b926c87d19b0d3792b28a1b71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d93610da3aa1ea7006aef444b926c87d19b0d3792b28a1b71",
+   "delta": "Press the card to confirm the submission method under your name. It states that the buyer requires one PDF through its supplier portal and does not accept email or paper submissions. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d93610da3aa1ea7006aef444b926c87d19b0d3792b28a1b71",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d93610da3aa1ea7006aef444b926c87d19b0d3792b28a1b71",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8755,
+     "noCache": 3,
+     "cacheRead": 8490,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8755,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cached_tokens": 8490
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8816
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d93610da3aa1ea7006aef444aa3e887d1a7f94957dedd713e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

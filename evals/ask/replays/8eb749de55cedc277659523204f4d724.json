@@ -1,0 +1,79 @@
+{
+ "key": "8eb749de55cedc277659523204f4d724",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_035f6ae3b5222f43006aef356dec4487d1bac99c76b21b2296",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035f6ae3b5222f43006aef356dec4487d1bac99c76b21b2296",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_035f6ae3b5222f43006aef356dec4487d1bac99c76b21b2296",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThis RFP shows the **Standard** tier as already confirmed. The page does not currently show a plan confirmation control. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go to the page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_035f6ae3b5222f43006aef356dec4487d1bac99c76b21b2296",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035f6ae3b5222f43006aef356dec4487d1bac99c76b21b2296",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10542,
+     "noCache": 3,
+     "cacheRead": 10237,
+     "cacheWrite": 302
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10542,
+     "input_tokens_details": {
+      "cache_write_tokens": 302,
+      "cached_tokens": 10237
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10672
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_035f6ae3b5222f43006aef356d2c9087d1aa7954d5f76f7e12",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

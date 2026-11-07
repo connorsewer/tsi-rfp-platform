@@ -1,0 +1,73 @@
+{
+ "key": "013cdb93ab660fad759d4ad50e1ba2ea",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_007387664038e7b1006aef5afa1fc887d1b647516d8c986bc8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007387664038e7b1006aef5afa1fc887d1b647516d8c986bc8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_007387664038e7b1006aef5afa1fc887d1b647516d8c986bc8",
+   "delta": "Yes. **From RFPs** has 8 items waiting for library action: 6 approved RFP answers and 2 expert replies. The page does not show them as assigned specifically to you. [[/content/inbox]]\n\nOne approved answer, on patient disputes, is offered as an update to an existing library entry. [[response_item:⟨id:7⟩]] Another approved answer has blocked claims flagged, so it needs care before reuse. [[response_item:⟨id:10⟩]]\n\nOn **Library → From RFPs**, you can use **Add to library** for a new entry or update an entry the answer matches. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_007387664038e7b1006aef5afa1fc887d1b647516d8c986bc8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_007387664038e7b1006aef5afa1fc887d1b647516d8c986bc8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17175,
+     "noCache": 3,
+     "cacheRead": 16936,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17175,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cached_tokens": 16936
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17348
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_007387664038e7b1006aef5af93ec887d1b1d803a27d62a372",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

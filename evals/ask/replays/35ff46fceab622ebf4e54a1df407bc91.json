@@ -1,0 +1,73 @@
+{
+ "key": "35ff46fceab622ebf4e54a1df407bc91",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0272413ee4cf97fd006aef5e04065887d1ba3633b044d82577",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0272413ee4cf97fd006aef5e04065887d1ba3633b044d82577",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0272413ee4cf97fd006aef5e04065887d1ba3633b044d82577",
+   "delta": "The card proposes changing **Average speed to answer** from 28 seconds to **24 seconds**, based on the Q3 report you described. Pressing it will change the fact and recheck library answers that state it. The change is not made yet. [[app-average-speed-to-answer]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0272413ee4cf97fd006aef5e04065887d1ba3633b044d82577",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0272413ee4cf97fd006aef5e04065887d1ba3633b044d82577",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13306,
+     "noCache": 3,
+     "cacheRead": 13061,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13306,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 13061
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13368
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0272413ee4cf97fd006aef5e03350487d1b181a9f6b324eabb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

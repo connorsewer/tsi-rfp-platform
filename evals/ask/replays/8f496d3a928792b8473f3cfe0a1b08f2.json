@@ -1,0 +1,73 @@
+{
+ "key": "8f496d3a928792b8473f3cfe0a1b08f2",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07f64ca1a4f5179b006aef0d5e91b487d1bfefa3519e1c73c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f64ca1a4f5179b006aef0d5e91b487d1bfefa3519e1c73c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07f64ca1a4f5179b006aef0d5e91b487d1bfefa3519e1c73c9",
+   "delta": "Xena Patel has no expert work waiting, so a new link was not made. You can check her expert links on People. [[/people/⟨id:13⟩/expert-page]][[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07f64ca1a4f5179b006aef0d5e91b487d1bfefa3519e1c73c9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f64ca1a4f5179b006aef0d5e91b487d1bfefa3519e1c73c9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16397,
+     "noCache": 3,
+     "cacheRead": 16288,
+     "cacheWrite": 106
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16397,
+     "input_tokens_details": {
+      "cache_write_tokens": 106,
+      "cached_tokens": 16288
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16462
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f64ca1a4f5179b006aef0d5d923887d1b0e60b2192ee4b65",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -3,12 +3,13 @@ import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { addedBlockedClaims, batch, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
+import { addedBlockedClaims, addedUnreadableHeading, batch, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
 import { threadsOnChange } from "@/lib/comments/on-change";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
-import { fieldMark, lineLeadIn, printedNow } from "./proposal/build";
-import { fieldOfTarget, WORD_FIELD_LABEL } from "./proposal/word-fields";
+import { fieldMark, LETTER_MAX, lineLeadIn, printedNow } from "./proposal/build";
+import { fieldOfTarget, LETTER_OUTSIDE, WORD_FIELD_LABEL } from "./proposal/word-fields";
+import { rowsAsWords } from "@/lib/text/rich";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
@@ -41,12 +42,18 @@ export interface ChangeRow {
   current_text: string | null;
   /** Claims TSI may not make that the proposal would add (D-086): accepting refuses until they are edited out. */
   blocked: string[];
+  /** D-425: a heading the change adds that would come back as words, as the line that says what to change; accepting refuses while it stands. */
+  heading_problem: string | null;
   /** Proposed in an Ask conversation that had read text from outside TSI, so the review says so. */
   marked: boolean;
   /** D-204: open comment threads on the words this change rewrites, which "Accept and resolve" settles in one press. */
   threads: number;
   /** D-250: a pending change to an answer whose newest version is approved, which "Accept and approve" takes in one press. */
   approved: boolean;
+  /** D-414: a letter a person typed outside the Letter box in Word: accepted as "Use as the letter body", never by Accept all. */
+  outside: boolean;
+  /** D-414: a letter longer than the Letter box holds; accepting keeps only its first part, so the review says so. */
+  over: number | null;
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -68,7 +75,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
     if (c.target_type === "response_item") {
       const r = reqs.get(c.target_id);
       label = r?.source_label ?? "Answer";
-      question = r?.requirement_text ?? "";
+      question = rowsAsWords(r?.requirement_text ?? "");
       href = r ? `/rfps/${r.rfp_id}/drafting?requirement=${r.requirement_id}` : "#";
       if (c.decision === "pending") {
         const now = db.select().from(response_items).where(eq(response_items.requirement_id, c.target_id)).all().sort((a, b) => b.version - a.version)[0];
@@ -120,9 +127,12 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       parts,
       current_text,
       blocked: c.decision === "pending" ? addedBlockedClaims(base, shown) : [],
+      heading_problem: c.decision === "pending" ? addedUnreadableHeading(base, shown) : null,
       marked: c.provenance?.marked === true,
       threads: c.decision === "pending" && c.target_type === "response_item" ? threadsOnChange(db, c.target_id, base, shown).length : 0,
       approved,
+      outside: c.target_type === "proposal_field" && c.reason === LETTER_OUTSIDE,
+      over: c.target_type === "proposal_field" && fieldOfTarget(c.target_id)?.field === "letter_body" && c.proposed_text.trim().length > LETTER_MAX ? LETTER_MAX : null,
     };
   });
 }
