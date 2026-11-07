@@ -356,6 +356,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-394 | 2026-11-06 | Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter | here | Amends D-372; follows D-355, D-357, D-359 |
 | D-425 | 2026-11-06 | A heading whose first word has a capital in it (myTSI, eCommerce) is a heading; a heading that would come back as words is refused where it is written, naming the word | here | Amends D-276 |
 | D-401 | 2026-11-05 | "Use this copy": a writer puts the file an expert sent back into the bid for the form they choose, as one act with Undo | here | Follows D-399, D-021, D-222 |
+| D-400 | 2026-11-06 | A list toolbar that still does not fit with its acts in More takes two rows, never cuts a control | here | Follows D-305 |
 | D-386 | 2026-11-05 | CI builds and starts the image and checks it can run every program the app starts; a running site names a missing one | here | Follows D-107 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2586,6 +2587,12 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Adversarial review (5 Nov).** Changed from the first draft: exact matches only for Same words as; the RFP's own reference instead of Signet's row number; "We cannot meet this as written" and a What we cannot meet column; gate ids in the record; the formula guard.
 - **Not in this step.** Open expert questions for the same group in the same file. A "Sent to Finance on <date>" record. Reading the reply. An Ask act (flagged for the coordinator).
 - New event type `export.gates_exported` in `WORKFLOW_EVENT_TYPES` (coordinator approval). No migration or schema change. `src/lib/extract/expert-groups.ts`, `src/lib/extract/gates-export.ts` and its test, `src/app/rfps/[rfp_id]/requirements/gates-export/`, `src/components/extract/gates-export.tsx`, `src/components/extract/requirements-view.tsx`, `src/lib/activity/events.ts`, `src/lib/tour/whats-new.ts`.
+
+## D-400 · 2026-11-06 · A list toolbar that still does not fit with its acts in More takes two rows, never cuts a control
+- **Why.** On Requirements (Gates and All) beside the RFP's pages, the toolbar ran 70 to 170 px past its edge from about 1280 px wide, and at 1440 on RFPs with the Writer and Words filters, so "More · 2 not checked" was cut off.
+- **What.** Rule 16's steps gain a last one. Find gives up width, the track becomes a select, every act past the first goes to More (D-305), and if the row still does not fit, the bar takes its existing two-row layout: views and filters, then Find and the acts at the end. It goes back to one row only once the bar is as wide as the one row needed, so it cannot flip at one width. The step waits one frame, so a track that will become a select has its turn first. In two rows the track measures its new row and shows as a track when it fits there. Below a tablet's width nothing changes. `nextFit` in `src/components/tsi/list-toolbar.tsx`, `BarLayout` in `sub-nav.tsx`.
+- **Kept.** Download gates stays in More at every width, so the act never moves (Design). The empty left side of row 2 stays empty.
+- Adversarial review before build: go, with two MUSTs (the track measured the wrong row after stacking; the bar could stack before the track became a select), both fixed. Follow-up in the Design batch: Find and the toolbar acts share one height (32 and 28 px today, on every page). No migration, no Ask change.
 
 ## D-398 · 2026-11-06 · Ask can make the gate download too, on a card; Ask never sends it
 - **Why.** Ask parity (D-181): every writer act has an Ask way. D-395 shipped the page's Download gates without one.
