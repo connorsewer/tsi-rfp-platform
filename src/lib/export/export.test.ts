@@ -329,7 +329,7 @@ describe("fillQuestionnaire", () => {
 });
 
 describe("a questionnaire whose file is gone (D-431)", () => {
-  it("reads as not stored, so Export offers to add it again and Ask says where", async () => {
+  it("reads as not stored, so Export and Ask never offer its download", async () => {
     const original = await questionnaireFile("Kept.xlsx");
     const { db, rfp, addItem } = seed([{ text: "Yes.", slot: { sheet: "Privacy & Security", cell: "D2" } }]);
     const kept = addItem("questionnaire", "Kept.xlsx", original);
@@ -337,7 +337,7 @@ describe("a questionnaire whose file is gone (D-431)", () => {
     const stored = new Map(exportPage(db, rfp.rfp_id)!.questionnaires.map((q) => [q.package_item_id, q.stored]));
     expect(stored).toEqual(new Map([[kept.package_item_id, true], [gone.package_item_id, false]]));
     const view = exportView.read({ db, params: { rfp_id: rfp.rfp_id } } as never) as { questionnaires: { id: string; stored: boolean; fix?: string }[] };
-    expect(view.questionnaires.find((q) => q.id === gone.package_item_id)).toMatchObject({ stored: false, fix: "This workbook is not stored on this site any more. Add it again on Triage › Files and checks." });
+    expect(view.questionnaires.find((q) => q.id === gone.package_item_id)).toMatchObject({ stored: false, fix: "Signet no longer has this workbook, so it cannot fill it. Tell Connor." });
     expect(view.questionnaires.find((q) => q.id === kept.package_item_id)).toMatchObject({ stored: true });
     expect(view.questionnaires.find((q) => q.id === kept.package_item_id)).not.toHaveProperty("fix");
   });

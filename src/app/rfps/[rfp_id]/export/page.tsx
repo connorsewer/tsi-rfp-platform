@@ -1,6 +1,5 @@
 import { countLocale } from "@/lib/format/count";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
 import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
@@ -16,6 +15,8 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { EXPORT_NOTICES, exportNotice, WORKBOOK_MISSING } from "@/lib/export/source-stored";
+import { ExportNotice } from "@/components/export/export-notice";
 import { packageExhibits, packageWords } from "@/lib/exhibits/package";
 import { exhibitsOf } from "@/lib/exhibits/read";
 import { takesWord } from "@/lib/export/takes-word";
@@ -85,9 +86,11 @@ const n = (v: unknown) => Number(v ?? 0);
  * back from Word, and the CRM CSV. Every export is a new file, reused while its inputs are
  * unchanged; nothing is written to the CRM (rule 8).
  */
-export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
+export default async function ExportPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/export">) {
   await showViewerTimes();
   const { rfp_id } = await params;
+  // D-431: a download that could not be made came back here to say why.
+  const notice = exportNotice((await searchParams).notice);
   const db = getDb();
   // Dates in the CRM preview read on the RFP header's clock, zone named.
   const frame = rfpFrameForPage(db, rfp_id);
@@ -143,6 +146,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
 
   return (
     <PageFrame width="full">
+      {notice && <ExportNotice text={EXPORT_NOTICES[notice]} />}
       <SectionKeys
         acts={
           word
@@ -263,7 +267,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     key={q.package_item_id}
                     name={q.original_filename ?? q.normalized_display_name}
                     tip="The buyer’s formatting is kept."
-                    what={q.stored ? undefined : "This workbook is not stored on this site any more, so it cannot be filled."}
+                    what={q.stored ? undefined : WORKBOOK_MISSING}
                     line={
                       q.stored && f && (
                         <FileLine
@@ -279,15 +283,9 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     }
                   >
                     {word && q.stored && (
-                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                         Download .xlsx
                       </a>
-                    )}
-                    {/* D-431: the buyer's file is gone from this site, so the act is the one that brings it back. */}
-                    {word && !q.stored && !closed && (
-                      <Link href={`/rfps/${rfp_id}/package`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                        Add it again
-                      </Link>
                     )}
                   </FileRow>
                 );

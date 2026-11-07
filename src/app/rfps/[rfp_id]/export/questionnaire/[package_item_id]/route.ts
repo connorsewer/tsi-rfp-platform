@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/domain/db";
 import { fileResponse, XLSX_TYPE } from "@/lib/export/download";
 import { exportDir } from "@/lib/export/paths";
 import { fillQuestionnaire } from "@/lib/export/xlsx-fill";
+import { sourceStored, type ExportNotice } from "@/lib/export/source-stored";
+import { package_items } from "@/lib/domain/schema";
 import { writer } from "@/lib/shell/me";
 
 export const dynamic = "force-dynamic";
@@ -18,22 +21,26 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
   const gate = await writer();
   if (!gate.ok) return refused(gate);
   const { rfp_id, package_item_id } = await ctx.params;
+  const db = getDb();
+  // D-431: a filled copy kept from before could still be served after the buyer's file went, so the source is checked first.
+  const item = db.select({ rfp_id: package_items.rfp_id, ref: package_items.storage_reference }).from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
+  if (!item || item.rfp_id !== rfp_id) return new Response("That workbook is not one of this RFP's files.", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  if (!sourceStored(item.ref)) return back(rfp_id, "workbook_missing");
   try {
-    const result = await fillQuestionnaire(getDb(), rfp_id, package_item_id, gate.me.actorId, { reuse: true });
+    const result = await fillQuestionnaire(db, rfp_id, package_item_id, gate.me.actorId, { reuse: true });
     const file = path.resolve(result.path);
-    if (!file.startsWith(exportDir(rfp_id) + path.sep)) return new Response("That file is not one of this RFP's exports.", { status: 404 });
+    if (!file.startsWith(exportDir(rfp_id) + path.sep)) return back(rfp_id, "workbook_not_filled");
     return fileResponse(fs.readFileSync(file), path.basename(file), XLSX_TYPE);
   } catch (err) {
-    const missing = (err as NodeJS.ErrnoException).code === "ENOENT";
-    return new Response(missing ? "The buyer's workbook is not stored on this site any more, so it cannot be filled. Add it again on Triage › Files and checks." : (err as Error).message, {
-      status: 404,
-      // D-431: a press that still lands here (the file went after the page loaded) saves a note named for what it says.
-      headers: { "Content-Type": "text/plain; charset=utf-8", ...(missing ? { "Content-Disposition": `attachment; filename="${NOT_STORED}"` } : {}) },
-    });
+    // D-431: a press never saves a note as a file. It comes back to Export, which says what happened.
+    return back(rfp_id, (err as NodeJS.ErrnoException).code === "ENOENT" ? "workbook_missing" : "workbook_not_filled");
   }
 }
 
-export const NOT_STORED = "Workbook not stored.txt";
+/** D-431: back to Export with a notice the page shows once. */
+function back(rfp_id: string, notice: ExportNotice): Response {
+  return new Response(null, { status: 303, headers: { Location: `/rfps/${rfp_id}/export?notice=${notice}#s-docx`, "Cache-Control": "no-store" } });
+}
 
 const WORKBOOK_IS_WRITERS = "The filled workbook is for the people who write the answers. You can read every answer on the Draft page.";
 
