@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0e16e69058726153006aebf69bb8dc87d19359200c0ad2d8f4",
+   "id": "msg_0e7baea6f765156b006aee8e98356c87d1b8081214afcd0ba2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e16e69058726153006aebf69bb8dc87d19359200c0ad2d8f4",
+     "itemId": "msg_0e7baea6f765156b006aee8e98356c87d1b8081214afcd0ba2",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0e16e69058726153006aebf69bb8dc87d19359200c0ad2d8f4",
-   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is an imported entry that has not been reviewed. No supporting evidence or past use is listed. [[⟨id:1⟩]]"
+   "id": "msg_0e7baea6f765156b006aee8e98356c87d1b8081214afcd0ba2",
+   "delta": "Patients who cannot pay in full may set up a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nThis entry was imported and has not been reviewed. [[⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0e16e69058726153006aebf69bb8dc87d19359200c0ad2d8f4",
+   "id": "msg_0e7baea6f765156b006aee8e98356c87d1b8081214afcd0ba2",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e16e69058726153006aebf69bb8dc87d19359200c0ad2d8f4",
+     "itemId": "msg_0e7baea6f765156b006aee8e98356c87d1b8081214afcd0ba2",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 363
     },
     "outputTokens": {
-     "total": 98,
-     "text": 98,
+     "total": 86,
+     "text": 86,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 363,
       "cached_tokens": 4354
      },
-     "output_tokens": 98,
+     "output_tokens": 86,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4818
+     "total_tokens": 4806
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0e16e69058726153006aebf69b11d487d18da5858785b093d5",
+     "responseId": "resp_0e7baea6f765156b006aee8e97405487d18af682be0707d7d6",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

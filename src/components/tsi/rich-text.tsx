@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { AnswerFigure } from "@/components/exhibits/figure-slot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
+import { parseBlocks, parseInline, rfpBlocks, type ListBlock, type TableBlock } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 
 /**
@@ -85,6 +85,26 @@ function RichTable({ table, leaf, className }: { table: TableBlock; leaf?: Leaf;
         ))}
       </TableBody>
     </Table>
+  );
+}
+
+/**
+ * D-407. An RFP row's words with the buyer's tables it holds drawn as tables; the words between them
+ * keep the file's lines (D-350) and get `className`.
+ */
+export function RfpWords({ text, className }: { text: string; className?: string }) {
+  return (
+    <>
+      {rfpBlocks(text).map((b, i) =>
+        b.type === "table" ? (
+          <RichTable key={i} table={b} className="max-w-measure" />
+        ) : (
+          <p key={i} className={className}>
+            {b.text}
+          </p>
+        ),
+      )}
+    </>
   );
 }
 

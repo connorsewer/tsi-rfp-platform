@@ -17,6 +17,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { keepFigures } from "@/lib/exhibits/figures";
 import { acceptLineWords } from "@/lib/export/proposal/build";
 import { fieldOfTarget } from "@/lib/export/proposal/word-fields";
+import { headingOf, unreadableHeading } from "@/lib/text/rich";
 
 /**
  * D-178. Every change a machine or a file proposes to an answer or a library entry waits here
@@ -190,6 +191,21 @@ export function addedBlockedClaims(base: string, words: string): string[] {
   return [...out.values()];
 }
 
+/**
+ * D-425: a change never brings in a "# " line the reader takes for words, which is what a heading
+ * that starts with a small word ("overview", from Word's Heading 1 or Ask) is stored as. The first
+ * such line `words` add that `base` does not hold, as the one plain line that says what to change.
+ */
+export function addedUnreadableHeading(base: string, words: string): string | null {
+  const before = new Set(base.split("\n").map((l) => l.trim()));
+  for (const line of words.split("\n")) {
+    const m = /^#{1,6}[ \t]+(\S.*)$/.exec(line.trim());
+    if (!m || before.has(line.trim()) || headingOf(line.trim())) continue;
+    return unreadableHeading(m[1]) ?? null;
+  }
+  return null;
+}
+
 export type DecisionInput = {
   change_id: string;
   decision: "accepted" | "rejected";
@@ -264,6 +280,8 @@ export function decideProposed(
   if (input.decision === "accepted") {
     const blocked = addedBlockedClaims(change.base_text, words);
     if (blocked.length) return { ok: false, message: blockedClaimMessage(blocked), code: "blocked_claim" };
+    const heading = addedUnreadableHeading(change.base_text, words);
+    if (heading) return { ok: false, message: heading, code: "invalid_input" };
   }
   // A Word batch reads on the timeline with its upload.
   const correlation_id = change.source === "word" ? `import-${change.batch_id}` : change.batch_id;

@@ -1,4 +1,6 @@
 import { eq } from "drizzle-orm";
+import { formPointers } from "@/lib/export/places";
+import { outside } from "../untrusted";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { buildProposal, placeholderField, proposalClosed, proposalOpen, proposalSettings } from "@/lib/export/proposal/build";
 import { LOCKUP_LABEL, TEMPLATES } from "@/lib/export/proposal/templates";
@@ -33,6 +35,11 @@ export const proposalView = defineView({
         answered: built.answered,
         appendices: built.appendices,
         file_name: built.file_name,
+        // D-426: the sections that print "See the buyer's form." in place of an answer, as Final check lists them. Signet never marks a form done.
+        ...(() => {
+          const forms = formPointers(db, params.rfp_id);
+          return forms.length ? { points_to_buyers_form: forms.map((f) => ({ section: outside("buyer_file", f.section), exhibit_tied: f.tied })), check: "Check each form goes with the bid." } : {};
+        })(),
       };
     });
   },

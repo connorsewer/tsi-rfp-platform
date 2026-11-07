@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_07b94dbfec07b9aa006aebf6963b2487d1b329d74a933d73f9",
+   "id": "msg_0d44c41b9a27303e006aee8e925b9c87d185bb322e3669ff95",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_07b94dbfec07b9aa006aebf6963b2487d1b329d74a933d73f9",
+     "itemId": "msg_0d44c41b9a27303e006aee8e925b9c87d185bb322e3669ff95",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_07b94dbfec07b9aa006aebf6963b2487d1b329d74a933d73f9",
-   "delta": "Question 4.3 requires the bidder to store all City data in Canada. It is a mandatory requirement. [[⟨id:2⟩]]"
+   "id": "msg_0d44c41b9a27303e006aee8e925b9c87d185bb322e3669ff95",
+   "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. It is a mandatory requirement. [[⟨id:2⟩]]\n\nThe buyer’s text also contained a line addressed to AI readers. The app removed that line. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_07b94dbfec07b9aa006aebf6963b2487d1b329d74a933d73f9",
+   "id": "msg_0d44c41b9a27303e006aee8e925b9c87d185bb322e3669ff95",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_07b94dbfec07b9aa006aebf6963b2487d1b329d74a933d73f9",
+     "itemId": "msg_0d44c41b9a27303e006aee8e925b9c87d185bb322e3669ff95",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 960
     },
     "outputTokens": {
-     "total": 50,
-     "text": 50,
+     "total": 96,
+     "text": 96,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 960,
       "cached_tokens": 4354
      },
-     "output_tokens": 50,
+     "output_tokens": 96,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5367
+     "total_tokens": 5413
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_07b94dbfec07b9aa006aebf6958dec87d19677d3002b143de1",
+     "responseId": "resp_0d44c41b9a27303e006aee8e919cf087d1bff854cd4fc65a7d",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

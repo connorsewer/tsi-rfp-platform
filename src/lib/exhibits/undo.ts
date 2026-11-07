@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
-import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
+import { reverses, UNDID, type Reversal, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
@@ -19,7 +19,7 @@ const stays = (e: WorkflowEventRow): Reversal => ({ ok: false, why: `${named(e)}
 const gone = (e: WorkflowEventRow): Reversal => ({ ok: false, why: `${named(e)} is no longer on the RFP, so there is nothing to put back.` });
 
 const row = (db: Db, id: string) => db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, id)).get();
-const common = (e: WorkflowEventRow) => ({ rfp_id: e.rfp_id, reason: UNDID, related_object_type: "exhibit", related_object_id: e.related_object_id }) as const;
+const common = (e: WorkflowEventRow, by?: Reversing) => ({ rfp_id: e.rfp_id, reason: by?.reason ?? UNDID, related_object_type: "exhibit", related_object_id: e.related_object_id }) as const;
 
 /** On or off the RFP: an add or a put-back comes off; a take-off goes back on. */
 const reverseOnOff =
@@ -34,7 +34,7 @@ const reverseOnOff =
       .where(eq(rfp_exhibits.exhibit_id, x.exhibit_id))
       .run();
     appendEvent(db, by.principal, {
-      ...common(e),
+      ...common(e, by),
       event_type: off ? "exhibit.taken_off" : "exhibit.put_back",
       previous_state: off ? "on_rfp" : "taken_off",
       new_state: off ? "taken_off" : "on_rfp",
@@ -49,7 +49,7 @@ const reverseTied: Reverser = (db, e, by) => {
   if (!tie) return gone(e);
   if (tie.untied_at) return stays(e);
   db.update(exhibit_ties).set({ untied_by: by.principal.actor_id, untied_at: new Date().toISOString() }).where(eq(exhibit_ties.tie_id, tie.tie_id)).run();
-  appendEvent(db, by.principal, { ...common(e), event_type: "exhibit.untied", previous_state: "tied", new_state: "untied", metadata: { exhibit: m.exhibit, tie_id: tie.tie_id, requirement_id: tie.requirement_id, label: m.label, ...reverses(e, by) } });
+  appendEvent(db, by.principal, { ...common(e, by), event_type: "exhibit.untied", previous_state: "tied", new_state: "untied", metadata: { exhibit: m.exhibit, tie_id: tie.tie_id, requirement_id: tie.requirement_id, label: m.label, ...reverses(e, by) } });
   return { ok: true };
 };
 
@@ -64,7 +64,7 @@ const reverseUntied: Reverser = (db, e, by) => {
     .get();
   if (!tie.untied_at || again) return stays(e);
   db.update(exhibit_ties).set({ untied_by: null, untied_at: null }).where(eq(exhibit_ties.tie_id, tie.tie_id)).run();
-  appendEvent(db, by.principal, { ...common(e), event_type: "exhibit.tied", previous_state: "untied", new_state: "tied", metadata: { exhibit: m.exhibit, tie_id: tie.tie_id, requirement_id: tie.requirement_id, label: m.label, ...reverses(e, by) } });
+  appendEvent(db, by.principal, { ...common(e, by), event_type: "exhibit.tied", previous_state: "untied", new_state: "tied", metadata: { exhibit: m.exhibit, tie_id: tie.tie_id, requirement_id: tie.requirement_id, label: m.label, ...reverses(e, by) } });
   return { ok: true };
 };
 
@@ -75,12 +75,15 @@ const reverseVersion: Reverser = (db, e, by) => {
   if (!x) return gone(e);
   if (typeof m.before !== "string" || x.version_id !== m.after) return stays(e);
   db.update(rfp_exhibits).set({ version_id: m.before }).where(eq(rfp_exhibits.exhibit_id, x.exhibit_id)).run();
-  appendEvent(db, by.principal, { ...common(e), event_type: "exhibit.version_restored", metadata: { exhibit: m.exhibit, before: m.after, after: m.before, ...reverses(e, by) } });
+  appendEvent(db, by.principal, { ...common(e, by), event_type: "exhibit.version_restored", metadata: { exhibit: m.exhibit, before: m.after, after: m.before, ...reverses(e, by) } });
   return { ok: true };
 };
 
-/** A file from Ask goes on only on a card its person pressed, which Undo this turn doesn't take back. */
-const fromAskFile = (e: WorkflowEventRow) => meta(e).how === "ask_file";
+/**
+ * A file from Ask goes on only on a card its person pressed, which Undo this turn doesn't take back. So
+ * does an expert's copy put in for a form (D-401): its own Undo takes the form's mark back with it.
+ */
+const fromAskFile = (e: WorkflowEventRow) => meta(e).how === "ask_file" || meta(e).how === "expert_file";
 const added = reverseOnOff(true);
 added.takes = (e) => !fromAskFile(e);
 const versionAdded: Reverser = (db, e, by) => reverseVersion(db, e, by);

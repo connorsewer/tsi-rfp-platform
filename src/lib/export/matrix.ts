@@ -8,6 +8,7 @@ import type { MATRIX_COMPLY, WorkflowEventType } from "@/lib/domain/enums";
 import { requirement_gates, requirement_links, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { withoutTrailingColon } from "@/lib/extract/heading-words";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { rowsAsWords } from "@/lib/text/rich";
 import { latestNotes } from "./matrix-notes";
 
 /**
@@ -320,7 +321,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
       ref: ref(r),
       labelled: fix(r.source_label) != null,
       section,
-      requirement: r.requirement_text,
+      requirement: rowsAsWords(r.requirement_text),
       kind: r.kind as "question" | "instruction",
       print: printsRow(r),
       print_default: r.matrix_print === null,

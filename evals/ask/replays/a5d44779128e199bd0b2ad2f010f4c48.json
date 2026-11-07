@@ -1,0 +1,73 @@
+{
+ "key": "a5d44779128e199bd0b2ad2f010f4c48",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0367cdcb32a99d5b006aee9465454c87d1bfcebe46a95b4087",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0367cdcb32a99d5b006aee9465454c87d1bfcebe46a95b4087",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0367cdcb32a99d5b006aee9465454c87d1bfcebe46a95b4087",
+   "delta": "The five questions without drafts are within your remaining weekly AI allowance. Their estimated cost is $0.20. [[/rfps/⟨id:1⟩/drafting]]\n\nPress the **Draft all** card to draft those five answers from the library. Drafting has not started."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0367cdcb32a99d5b006aee9465454c87d1bfcebe46a95b4087",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0367cdcb32a99d5b006aee9465454c87d1bfcebe46a95b4087",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11686,
+     "noCache": 3,
+     "cacheRead": 11512,
+     "cacheWrite": 171
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11686,
+     "input_tokens_details": {
+      "cache_write_tokens": 171,
+      "cached_tokens": 11512
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11768
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0367cdcb32a99d5b006aee946480d087d1bc2836c0882a9501",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

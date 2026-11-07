@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.11.0",
+  "prompt_hash": "1c331bf0f5894e657aa603da7c4acfb55d828f899f1315d7e9c1640f872dd1c6",
+  "provider": "openai",
+  "recorded_at": "2026-11-06T16:34:34.375Z",
+  "cost_usd": 0.0116367,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI charges a contingency fee calculated as a percentage of the amount collected, with no fee on accounts that do not pay. [eval-s2-154-contingency-fees] TSI works accounts transferred from the current agency as secondary placements. [eval-s2-154-contingency-fees]\n\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |",
+      "claims": [
+        {
+          "claim_text": "TSI charges a contingency fee calculated as a percentage of the amount collected, with no fee on accounts that do not pay.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI works accounts transferred from the current agency as secondary placements.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.3,
+        "freshness": 0.5,
+        "promise_risk": 0.2,
+        "overall": 0.45
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Pricing owner approval of all four percentage cells."
+      ],
+      "open_questions": [
+        "What percentage should the pricing owner enter for primary placements?",
+        "What percentage should the pricing owner enter for secondary placements?",
+        "What percentage should the pricing owner enter for accounts transferred from the current agency?",
+        "What percentage should the pricing owner enter for legal and garnishment?"
+      ]
+    },
+    "failure": null
+  }
+}

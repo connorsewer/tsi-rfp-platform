@@ -18,19 +18,19 @@ export const runtime = "nodejs";
 export async function POST(request: Request): Promise<Response> {
   if (!agentAccessOn()) return new Response("Not found.", { status: 404 });
   const address = clientAddress(request.headers);
-  if (counters.failedSignIns.blocked(address)) {
-    return new Response("Too many wrong keys. Wait a few minutes, then try again.", { status: 429, headers: { "Retry-After": String(counters.failedSignIns.retryAfter(address)) } });
+  if (counters.failedAgentKeys.blocked(address)) {
+    return new Response("Too many wrong keys. Wait a few minutes, then try again.", { status: 429, headers: { "Retry-After": String(counters.failedAgentKeys.retryAfter(address)) } });
   }
   const db = getDb();
   const agent = agentForKey(db, request.headers.get("authorization"));
   if (!agent) {
-    counters.failedSignIns.hit(address);
+    counters.failedAgentKeys.hit(address);
     return Response.json(
       { jsonrpc: "2.0", error: { code: -32001, message: "An agent key from Settings › Agents is required, and it must be live." }, id: null },
       { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="Signet agents"' } },
     );
   }
-  // A live key doesn't clear the count: a leaked key mustn't buy more guesses at the site password.
+  // A live key doesn't clear the count: a leaked key mustn't buy more guesses at other keys.
   const limited = agentCallRefusal(agent.key_id ?? agent.name);
   if (limited) {
     return Response.json(

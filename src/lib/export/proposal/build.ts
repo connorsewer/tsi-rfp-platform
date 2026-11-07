@@ -12,7 +12,7 @@ import { document_passages, people, required_artifacts, rfp_opportunities, workf
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
-import { destinations, leavesWord } from "@/lib/extract/destinations";
+import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
 import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -524,10 +524,16 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       } else if (inChosen && !under?.get(q.requirement_id)?.some((h) => h.requirement_id === matrix.after_requirement_id)) placeMatrix();
     }
     if (isHeading(q) || q.kind !== "question") continue;
-    if (leavesWord(places.get(q.requirement_id))) continue;
+    const form = pointsToForm(places.get(q.requirement_id));
+    if (!form && leavesWord(places.get(q.requirement_id))) continue;
     for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: printedHeading(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
+    // D-426: a question a person sent to the buyer's form keeps its place, with a pointer and no answer box.
+    if (form) {
+      body.push({ kind: "form", id: q.requirement_id, label: printed(q), text: questionWords(q), line: FORM_LINE, ...(bullets.has(q.requirement_id) ? { bullet: true } : {}), ...(q.question_print === false ? { answer_only: true } : {}) });
+      continue;
+    }
     const found = latest.get(q.requirement_id);
     const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
     const label = fix(q.source_label);
