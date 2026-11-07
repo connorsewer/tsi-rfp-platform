@@ -1,10 +1,11 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
+import { log } from "@/lib/log/logger";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
-import { isMissingAction, readBuild } from "@/lib/log/stale-build";
+import { RESEND_WAITS_MS, canResend, gapAnswer, isMissingAction, isServerAction, joinable, readBuild, sameAct, timed } from "@/lib/log/stale-build";
 
 /**
  * D-335. A page left open across a deploy runs the build before. It learns of the new one two
@@ -13,44 +14,126 @@ import { isMissingAction, readBuild } from "@/lib/log/stale-build";
  * instead the act is held (its promise never settles, so nothing claims a save) and the page stays
  * as it was under one line that says to reload.
  *
+ * D-387. An act sent while a deploy or a restart swaps the copies gets the proxy's 502 and is sent again
+ * after 2, 4, 8, 16 and 30 seconds, under a quiet line that says so (many acts have no pending button). On the
+ * same build it then saves as usual and the line goes; on a new build that lacks it it is held as above;
+ * if no copy answers in that minute, or an answer is slow or a 504 (the act may have run), it is held as
+ * not reached. The same act pressed again meanwhile joins the one being sent, so it is never sent twice.
+ * Leaving the page while an act is held or being sent again loses it: accepted, with no leave question.
+ *
  * `found`: the check saw a new build. `held`: an act did not reach the server's code, so it did not happen.
+ * `unreached`: an act found no running copy in a minute, so it did not happen. `resending`: an act is
+ * being sent again; this one alone goes away.
  */
-type Notice = "found" | "held" | null;
+type Notice = "found" | "held" | "unreached" | "resending" | null;
+type Held = "held" | "unreached";
+const isHeld = (n: Notice): n is Held => n === "held" || n === "unreached";
 
 const CHECK_MS = 60_000;
 /** A tab back in front after this long asks at once; a quick switch away and back waits for the next check. */
 const AWAY_MS = 30_000;
 
-let notice: Notice = null;
+let notice: Exclude<Notice, "resending"> = null;
+/** Acts being sent again now. */
+let resending = 0;
 const listeners = new Set<() => void>();
+const tell = () => listeners.forEach((fn) => fn());
 
-function show(next: Exclude<Notice, null>) {
-  // One line: a held act outranks a found build, and a second of either changes nothing.
-  if (notice === "held" || notice === next) return;
+function show(next: Exclude<Notice, "resending" | null>) {
+  // One line: a held act outranks a found build, the first held act's line stays, and a second of either changes nothing.
+  if (isHeld(notice) || notice === next) return;
   notice = next;
   // A held act's button keeps its pending look for good; globals.css takes its spinner away.
-  if (next === "held") document.documentElement.dataset.updateHeld = "";
-  listeners.forEach((fn) => fn());
+  if (isHeld(next)) document.documentElement.dataset.updateHeld = "";
+  tell();
 }
 
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
   return () => void listeners.delete(fn);
 };
-const current = () => notice;
+/** The line shown: a held act's, else the resend's while one runs, else a found build's. */
+const current = (): Notice => (isHeld(notice) ? notice : resending > 0 ? "resending" : notice);
 
 let plain: typeof fetch | null = null;
-/** Wraps fetch once per page and returns the fetch from before. Only the answer to a missing action changes; every other response passes as it came. */
+const never = () => new Promise<Response>(() => {});
+const wait = (ms: number) => new Promise<void>((done) => window.setTimeout(done, ms));
+const drop = (response: Response) => void response.body?.cancel().catch(() => {});
+
+/** Acts being sent again: a second press of the same act joins the one running. */
+const sending = joinable();
+
+/** One line in the browser's log per resend and per outcome (D-387). */
+const note = (line: string) => log.warn("resend", line);
+
+/** Sends again through the gap under the resend line; held once a send is slow or the waits are over. */
+async function resend(send: () => Promise<Response>, signal: AbortSignal | null | undefined): Promise<Response> {
+  resending++;
+  tell();
+  let answer: ReturnType<typeof gapAnswer> = "resend";
+  let response: Response | null = null;
+  try {
+    for (const [n, ms] of RESEND_WAITS_MS.entries()) {
+      if (signal?.aborted) break;
+      await wait(ms);
+      note(`the server is restarting; sending your change again (${n + 1} of ${RESEND_WAITS_MS.length}).`);
+      const sent = await timed(send);
+      response = sent.response;
+      answer = gapAnswer(response, sent.ms);
+      if (answer !== "resend") break;
+      drop(response);
+    }
+  } finally {
+    resending--;
+    tell();
+  }
+  if (!response || answer !== "answer") {
+    if (response) drop(response);
+    note("the server could not be reached; your change was not saved.");
+    show("unreached");
+    return never();
+  }
+  note("your change was sent again and reached the server.");
+  return settle(response);
+}
+
+/** A missing action's answer is held (D-335); every other answer passes as it came. */
+function settle(response: Response): Promise<Response> | Response {
+  if (!isMissingAction(response)) return response;
+  drop(response);
+  show("held");
+  return never();
+}
+
+/**
+ * Wraps fetch once per page and returns the fetch from before. Only a server action's answers change: the
+ * restart gap's is sent again (D-387), and a missing action's is held (D-335). Every other response passes as it came.
+ */
 function holdMissingActions(): typeof fetch {
   if (plain) return plain;
   const original = window.fetch;
   plain = original;
   window.fetch = async function (this: unknown, ...args: Parameters<typeof fetch>) {
-    const response = await original.apply(this, args);
-    if (!isMissingAction(response)) return response;
-    void response.body?.cancel().catch(() => {});
-    show("held");
-    return new Promise<Response>(() => {});
+    const [input, init] = args;
+    if (!isServerAction(input, init)) return original.apply(this, args);
+    const send = () => original.apply(this, args);
+    // A request that can't be sent again exactly as it was meets the gap as it did before D-387.
+    if (!init || !canResend(input, init)) return settle(await send());
+    // The same act pressed again while it is being sent again joins it, and is not sent a second time.
+    const key = sameAct(init);
+    const joined = sending.join(key);
+    if (joined) return joined;
+    const { response, ms } = await timed(send);
+    const answer = gapAnswer(response, ms);
+    if (answer === "answer") return settle(response);
+    drop(response);
+    if (answer === "unreached") {
+      note("the server could not be reached; your change was not saved.");
+      show("unreached");
+      return never();
+    }
+    // A press sent before this one met the gap met it too: it joins the resend already running.
+    return sending.join(key) ?? sending.start(key, resend(send, init.signal));
   } as typeof fetch;
   return original;
 }
@@ -61,7 +144,7 @@ function holdMissingActions(): typeof fetch {
  * the browser's leave question first.
  */
 function onHeldLinkPress(e: MouseEvent) {
-  if (notice !== "held" || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (!isHeld(notice) || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
   if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
   const to = new URL(a.href, window.location.href);
@@ -131,6 +214,8 @@ export function UpdateNotice({ build }: { build: string }) {
 
 const WORDS: Record<Exclude<Notice, null>, string> = {
   held: "Signet was updated. Your last change was not saved. Copy any text you typed, then reload the page.",
+  resending: "Signet is restarting. Your change is being sent again. Please wait.",
+  unreached: "Signet could not be reached. Your last change was not saved. Copy any text you typed, then reload the page.",
   found: "Signet was updated. Reload the page to continue.",
 };
 
@@ -142,9 +227,12 @@ function Line({ state, className }: { state: Exclude<Notice, null>; className: s
         <span>{WORDS[state]}</span>
       </span>
       {/* size sm is 44 px tall on a touch screen (pointer-coarse:min-h-11 in button.tsx). */}
-      <Button type="button" variant="secondary" size="sm" onClick={() => window.location.reload()}>
-        Reload page
-      </Button>
+      {/* While an act is being sent again a reload would lose it, so that line has no press. */}
+      {state !== "resending" && (
+        <Button type="button" variant="secondary" size="sm" onClick={() => window.location.reload()}>
+          Reload page
+        </Button>
+      )}
     </div>
   );
 }
