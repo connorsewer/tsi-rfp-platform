@@ -189,6 +189,7 @@ const EVENT_LABEL: Record<string, string> = {
   "content.document_details_set": "Library document details corrected",
   "content.deleted": "Library entry deleted",
   "required_artifact.none_confirmed": "Confirmed no forms or exhibits are required",
+  "submission.reminder_marked": "Checklist reminder marked done or not done",
   "submission.authorized": "Submission authorized",
   "submission.receipt_recorded": "Submission receipt recorded",
   "outcome.recorded": "Outcome recorded",

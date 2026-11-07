@@ -15,6 +15,7 @@ import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
 import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
+import { reminderRows } from "./reminders";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { checkedVersions } from "@/lib/governance/run";
@@ -52,7 +53,7 @@ export interface ChecklistItem {
   confirmed?: { by: string; at: string; note: string | null };
   /** Met only because there is nothing to check yet (no approved answer, no answer at all). Display: "Not yet", outside the count. */
   vacuous?: boolean;
-  /** D-269: advisory and Signet's read, so outside the checks-met count and never blocking. */
+  /** D-269: advisory (Signet's read, or a D-417 reminder a person marks), so outside the checks-met count and never blocking. */
   advisory?: boolean;
   /** One line per part, each linking where it is fixed. */
   lines?: { text: string; href: string }[];
@@ -327,6 +328,16 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         ? [{ key: "rfp_asks", label: "The letter and summary look to cover what the RFP asks for", ok: row.ok, blocking: false, advisory: true, ...(row.unchecked ? { unchecked: true } : {}), detail: row.detail, lines: row.lines }]
         : [];
     })(),
+    // D-417: what Signet cannot put in the branded file. A person's word that they did it, advisory and never blocking.
+    ...reminderRows(db, rfp_id).map((r) => ({
+      key: r.key,
+      label: r.label,
+      ok: r.mark?.done === true,
+      blocking: false,
+      advisory: true,
+      detail: r.detail,
+      ...(r.mark?.done ? { confirmed: { by: r.mark.by, at: r.mark.at, note: null } } : {}),
+    })),
     {
       key: "package_files",
       label: "The package files are exported",
