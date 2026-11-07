@@ -1,0 +1,73 @@
+{
+ "key": "6c0d3e08468befeb243254526a9c138c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c04ad2ee0d0f39b006aee967857ac87d19e6c251913dd4583",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c04ad2ee0d0f39b006aee967857ac87d19e6c251913dd4583",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c04ad2ee0d0f39b006aee967857ac87d19e6c251913dd4583",
+   "delta": "Neil Carter has no library entries due for recheck, or a recheck link is already out. [[⟨id:13⟩]] No new link was made or sent. Check the recheck status on Today; when an entry is due, you can make the link and send it yourself."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c04ad2ee0d0f39b006aee967857ac87d19e6c251913dd4583",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c04ad2ee0d0f39b006aee967857ac87d19e6c251913dd4583",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28859,
+     "noCache": 3,
+     "cacheRead": 28648,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28859,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cached_tokens": 28648
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28939
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c04ad2ee0d0f39b006aee967783a087d1b98d8f01e6d72518",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

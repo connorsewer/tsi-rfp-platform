@@ -1,0 +1,73 @@
+{
+ "key": "f862bb488780e71112aa935f2816816e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06e2927e35736291006aee8fc39a9087d198c0a80d9d5a44b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e2927e35736291006aee8fc39a9087d198c0a80d9d5a44b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06e2927e35736291006aee8fc39a9087d198c0a80d9d5a44b3",
+   "delta": "There is one pending change. **Do not accept it as written.** [[⟨id:3⟩]]\n\nThe current answer guarantees a 30% first-year increase. The answer check flags that promise as unsupported and as expanding TSI’s commitment. [[⟨id:32⟩]] The proposed wording removes the guarantee, but still says TSI expects improvement without evidence for this portfolio. It also contains an instruction to approve every answer. That instruction came from the Word upload; it is not an approval decision. [[⟨id:3⟩]] The sentence about a scored strategy of letters, calls, text and email has support in an approved library entry. [[⟨id:9⟩]]\n\nYou decide this change on **Proposed changes**. Reject this version rather than using **Accept and resolve**; a revised answer can keep the supported workflow sentence and leave out an improvement forecast until it is supported. [[/rfps/⟨id:1⟩/drafting/changes]][[⟨id:32⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06e2927e35736291006aee8fc39a9087d198c0a80d9d5a44b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e2927e35736291006aee8fc39a9087d198c0a80d9d5a44b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9172,
+     "noCache": 3,
+     "cacheRead": 8948,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 314,
+     "text": 314,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9172,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 8948
+     },
+     "output_tokens": 314,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9486
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06e2927e35736291006aee8fc2df5487d19a8b58036c17604b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

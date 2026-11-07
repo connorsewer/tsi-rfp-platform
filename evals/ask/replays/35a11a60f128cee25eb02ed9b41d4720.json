@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0d58f243c95091f1006aee73a5929087d1a540ec6103d93173",
+   "id": "msg_075f327f3402d153006aee8ea67a2487d18e2d876870975cab",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0d58f243c95091f1006aee73a5929087d1a540ec6103d93173",
+     "itemId": "msg_075f327f3402d153006aee8ea67a2487d18e2d876870975cab",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0d58f243c95091f1006aee73a5929087d1a540ec6103d93173",
-   "delta": "One change is waiting on **Proposed changes**. Walt Brennan’s Word upload proposes revising the answer about expected recovery results. It says recoveries may improve in the first year, depending on the portfolio, and describes a scored approach using letters, calls, text and email. The proposed change is pending, and the answer has not moved beyond the version it was based on. [[⟨id:3⟩]]"
+   "id": "msg_075f327f3402d153006aee8ea67a2487d18e2d876870975cab",
+   "delta": "One change is waiting on **Proposed changes**. A Word upload proposes new wording for the answer about expected recovery results. It says TSI expects first-year improvement based on comparable portfolios, while noting that results vary. The proposal is pending and is not blocked. [[⟨id:3⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0d58f243c95091f1006aee73a5929087d1a540ec6103d93173",
+   "id": "msg_075f327f3402d153006aee8ea67a2487d18e2d876870975cab",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0d58f243c95091f1006aee73a5929087d1a540ec6103d93173",
+     "itemId": "msg_075f327f3402d153006aee8ea67a2487d18e2d876870975cab",
      "phase": "final_answer"
     }
    }
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 4736,
+     "total": 4739,
      "noCache": 3,
      "cacheRead": 4354,
-     "cacheWrite": 379
+     "cacheWrite": 382
     },
     "outputTokens": {
-     "total": 104,
-     "text": 104,
+     "total": 84,
+     "text": 84,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 4736,
+     "input_tokens": 4739,
      "input_tokens_details": {
-      "cache_write_tokens": 379,
+      "cache_write_tokens": 382,
       "cached_tokens": 4354
      },
-     "output_tokens": 104,
+     "output_tokens": 84,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4840
+     "total_tokens": 4823
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0d58f243c95091f1006aee73a4f06c87d1a8bc19ebcf5d0e64",
+     "responseId": "resp_075f327f3402d153006aee8ea5e1ac87d1933b0e5297d09f6f",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

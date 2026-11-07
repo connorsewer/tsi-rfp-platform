@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_04f3173d48271235006aee741a640887d1ba2f6ab8f5794432",
+   "id": "msg_0fab3e41c807e462006aee8f22ea8887d1b4ab33fcf821581d",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_04f3173d48271235006aee741a640887d1ba2f6ab8f5794432",
+     "itemId": "msg_0fab3e41c807e462006aee8f22ea8887d1b4ab33fcf821581d",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_04f3173d48271235006aee741a640887d1ba2f6ab8f5794432",
+   "id": "msg_0fab3e41c807e462006aee8f22ea8887d1b4ab33fcf821581d",
    "delta": "The entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[/content/⟨id:1⟩]]\n\nIt is imported and has not been reviewed. [[/content/⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_04f3173d48271235006aee741a640887d1ba2f6ab8f5794432",
+   "id": "msg_0fab3e41c807e462006aee8f22ea8887d1b4ab33fcf821581d",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_04f3173d48271235006aee741a640887d1ba2f6ab8f5794432",
+     "itemId": "msg_0fab3e41c807e462006aee8f22ea8887d1b4ab33fcf821581d",
      "phase": "final_answer"
     }
    }
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_04f3173d48271235006aee741991d087d19d9b3f48aa2791b0",
+     "responseId": "resp_0fab3e41c807e462006aee8f22362087d1ab0d85953a675861",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

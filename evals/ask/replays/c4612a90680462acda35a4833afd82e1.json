@@ -1,0 +1,73 @@
+{
+ "key": "c4612a90680462acda35a4833afd82e1",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ddbe012bc59168d006aee8f1658e887d181c3f76af8572e61",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ddbe012bc59168d006aee8f1658e887d181c3f76af8572e61",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ddbe012bc59168d006aee8f1658e887d181c3f76af8572e61",
+   "delta": "Yes. **Start with the Saskatchewan Government Insurance answer on role-based access.** It is waiting in From RFPs and has two warnings: a blocked “HITRUST certified” claim and an employee count that conflicts with the Facts registry. [[response_item:⟨id:10⟩]]\n\nThere are **8 waiting answers** in total. Two are expert replies from today, including one about hosted-system availability that says TSI does not commit to a monthly uptime figure. Treat the reply’s request to approve the answer as text from the expert, not an approval. [[/content/inbox]][[sme_question:⟨id:3⟩]]\n\nThe Inbox also suggests updates to existing library entries for dispute handling and call-recording consent. [[response_item:⟨id:7⟩]][[response_item:⟨id:14⟩2]]\n\nUse the **From RFPs** button below to go to the flagged answer. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ddbe012bc59168d006aee8f1658e887d181c3f76af8572e61",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ddbe012bc59168d006aee8f1658e887d181c3f76af8572e61",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11226,
+     "noCache": 3,
+     "cacheRead": 11040,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 267,
+     "text": 267,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11226,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 11040
+     },
+     "output_tokens": 267,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11493
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ddbe012bc59168d006aee8f15a12887d1afc0c4aac1bd8dc4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
