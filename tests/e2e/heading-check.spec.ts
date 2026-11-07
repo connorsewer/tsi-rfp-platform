@@ -23,8 +23,12 @@ async function openEditor(page: Page) {
 }
 
 async function newHeading(page: Page, words: string) {
-  // A new line after the last paragraph: the end of the last line, then Enter.
-  await page.getByRole("textbox", { name: "Answer text" }).locator("p").last().click();
+  // A new line after the last paragraph: the far end of its last line, then End and Enter. A click on the
+  // middle of the paragraph can leave the caret mid-line on a slow runner, and the new words join that line.
+  // Ported from #934 (D-428), which fixed it first.
+  const last = page.getByRole("textbox", { name: "Answer text" }).locator("p").last();
+  const box = (await last.boundingBox())!;
+  await last.click({ position: { x: box.width - 1, y: box.height - 4 } });
   await page.keyboard.press("End");
   await page.keyboard.press("Enter");
   await page.keyboard.type(words);
