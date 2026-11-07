@@ -39,3 +39,9 @@ export function usualPlace(rows: ReadonlyArray<{ kind: string; goes: Placed }>):
   for (const [v, c] of n) if (c > (n.get(best) ?? 0)) best = v;
   return best;
 }
+
+/**
+ * D-426: what the Word files for the buyer print in place of the answer to a question a person sent to the
+ * buyer's form. A pointer, not a claim that the form is done or attached: a person checks that on Final check.
+ */
+export const FORM_LINE = "See the buyer's form.";
