@@ -245,10 +245,13 @@ function RedoBox({ row, redo, reject, rejecting, busy, onDecide }: { row: Change
         See what was proposed
       </button>
       {proposed && <Diff parts={row.parts} leadIn={row.lead_in} />}
+      {row.no_redo && <p className="text-table text-pretty text-muted-foreground">{row.no_redo}</p>}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Button size="sm" disabled={busy && !redoing} pending={busy && redoing} onClick={go}>
-          Redo on the latest words
-        </Button>
+        {!row.no_redo && (
+          <Button size="sm" disabled={busy && !redoing} pending={busy && redoing} onClick={go}>
+            Redo on the latest words
+          </Button>
+        )}
         <Button size="sm" variant="ghost" disabled={busy && !rejecting} pending={rejecting} onClick={reject}>
           {!rejecting && <X aria-hidden className="size-3.5" />}
           Reject

@@ -2,7 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
 import { refuse } from "@/lib/actions/refusal";
-import { movedOnRewrite } from "@/lib/changes/proposed";
+import { movedOnRewrite, noRedo } from "@/lib/changes/proposed";
 import { proposed_changes } from "@/lib/domain/schema";
 import { draftResponse } from "@/lib/draft/draft";
 import { NOTE_CHARS } from "@/lib/draft/revise";
@@ -65,6 +65,9 @@ export const ANSWER_ACTIONS = {
         .get();
       if (!change || change.target_type !== "response_item") return refuse("invalid_input", "That rewrite is not waiting on this RFP.");
       if (movedOnRewrite(db, change) === null) return refuse("invalid_input", "The answer has not changed since this rewrite. Accept or reject it.");
+      // Only a chat rewrite's reason is the person's own ask (Code review): never pass the app's or a model's words as theirs.
+      const cannot = noRedo(change.source);
+      if (cannot) return refuse("invalid_input", cannot);
       if (!change.reason?.trim()) return refuse("invalid_input", "This rewrite has no note to redo it with. Revise the answer with a new note.");
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
       const marked = principal.marked || !!(change.provenance as { marked?: boolean } | null)?.marked;

@@ -120,6 +120,11 @@ describe("the person's own words", () => {
     expect(theirWords(WORDS, SAID)).toBe(true);
     expect(theirWords("TSI will return accounts placed for collection after six years at no cost to the Colege.", SAID.replace("College", "Colege"))).toBe(true);
     expect(theirWords("TSI commits to returning aged placements free of charge after six years.", SAID)).toBe(false);
+    // In the message's order, and never a word dropped from the middle (Code review).
+    expect(theirWords("TSI does offer 24/7 support.", "Please add: TSI does not offer 24/7 support.")).toBe(false);
+    expect(theirWords("TSI does not offer 24/7 support.", "Please add: TSI does not offer 24/7 support.")).toBe(true);
+    expect(theirWords("at no cost to the College TSI will return accounts", SAID)).toBe(false);
+    expect(theirWords("Sample Reports\nSample reports are in Appendix A.", "Add a section with these words:\nSample Reports\nSample reports are in Appendix A.")).toBe(true);
   });
 });
 

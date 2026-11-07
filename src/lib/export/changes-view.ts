@@ -3,7 +3,7 @@ import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { addedBlockedClaims, addedUnreadableHeading, batch, movedOnRewrite, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
+import { addedBlockedClaims, addedUnreadableHeading, batch, movedOnRewrite, noRedo, type ProposedChange, type TextChange } from "@/lib/changes/proposed";
 import { threadsOnChange } from "@/lib/comments/on-change";
 import { documentImport } from "./upload";
 import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
@@ -56,6 +56,8 @@ export interface ChangeRow {
   over: number | null;
   /** D-422: an AI rewrite whose answer was saved again since, so it is redone on the latest words, never accepted on top. */
   redo: boolean;
+  /** D-422: for a row to redo that its card can't redo, what the person does instead (`noRedo`). */
+  no_redo: string | null;
 }
 
 /** A batch of proposed changes, ready to read: word-level diffs from the base version to the proposal. */
@@ -123,6 +125,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
       base_version: c.base_version,
       current_version,
       redo: c.decision === "pending" && movedOnRewrite(db, c) !== null,
+      no_redo: noRedo(c.source),
       authors: c.authors,
       decision: c.decision,
       decided: c.decided_by ? actorName(c.decided_by) : null,

@@ -106,6 +106,18 @@ export function movedOnRewrite(db: Db, change: Pick<ProposedChange, "source" | "
 const currentWords = (db: Db, requirement_id: string) =>
   db.select({ t: response_items.response_text }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get()?.t ?? null;
 
+/**
+ * D-422. Why a moved-on rewrite cannot be redone from its card, or null for one that can. Only a chat rewrite's reason is the
+ * person's own ask; a drafting-notes rewrite's reason is the app's sentence and a consistency edit's is the model's, so
+ * neither is ever handed back to the drafter as what the writer asks: the person runs that pass again.
+ */
+export function noRedo(source: ChangeSource): string | null {
+  if (source === "chat") return null;
+  if (source === "notes") return "Reject this one, then apply the drafting notes again on Answers.";
+  if (source === "consistency") return "Reject this one, then press Make answers agree on Answers again.";
+  return "This change cannot be redone. Reject it.";
+}
+
 /** What a press on a moved-on rewrite says, naming the version it is redone from. */
 export const redoFrom = (version: number) => `Version ${version} was saved after this rewrite was proposed, so accepting it would undo the newer edits. Redo it from version ${version}.`;
 

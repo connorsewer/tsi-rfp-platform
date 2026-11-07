@@ -48,7 +48,7 @@ describe("changeRows", () => {
     const chat = propose(db, { rfp_id, source: "chat", actor_id: "nikki.parker", proposals: [{ ...words, proposed_text: "We use role-based access." }] });
     expect(batchRows(db, chat)[0].redo).toBe(false);
     editResponse(db, { response_item_id: v1.response_item_id, response_text: "# **Access**\n\nWe use RBAC.", actor_id: "nikki.parker" });
-    expect(batchRows(db, chat)[0].redo).toBe(true);
+    expect(batchRows(db, chat)[0]).toMatchObject({ redo: true, no_redo: null });
     expect(batchRows(db, word)[0].redo).toBe(false);
   });
 
