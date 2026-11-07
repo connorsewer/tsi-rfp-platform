@@ -112,6 +112,8 @@ export interface ExportChoice {
   open: boolean;
   /** The Gates view's File filter: a package item id, or null for every file. */
   file: string | null;
+  /** D-409: one send to a department: exactly the gates in it, named for that department; group, open and file are ignored. */
+  send?: { send_id: string; department_id: string } | null;
 }
 
 export function pickGates(gates: ExportGate[], choice: ExportChoice): ExportGate[] {

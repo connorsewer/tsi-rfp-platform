@@ -3,7 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
+import { ChoiceList } from "@/components/tsi/choice-list";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { buttonVariants } from "@/components/ui/button";
 import { FormError } from "@/components/tsi/form-error";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
@@ -15,7 +18,20 @@ export type GateAskPacket = { path: string; expires_at: string; reviewer: string
 export type GateAskAct = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; packets?: GateAskPacket[] }>;
 
 /** A picked open gate and the expert its subject area suggests, if anyone is on file (D-302). */
-export type AskableGate = { id: string; name: string; expert: { id: string; name: string; area: string } | null; /** People it is already out to and still open. */ out: string[] };
+export type AskableGate = {
+  id: string;
+  name: string;
+  expert: { id: string; name: string; area: string } | null;
+  /** People it is already out to and still open. */
+  out: string[];
+  /** D-409: the department its category suggests, by id, when that department is on People. */
+  department?: string | null;
+};
+
+/** D-409: a department the dialog offers, first, before people. */
+export type DepartmentChoice = { id: string; name: string; members: number };
+export type DepartmentSendAct = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; send_id?: string | null; department_id?: string }>;
+const SOMEONE = "someone";
 
 /**
  * One press: a call per person, in order. A person's refusal doesn't stop the rest; gates already out to the person
@@ -62,10 +78,36 @@ function labels(xs: string[]): string {
  * picked even when none can be sent, so a link just made stays on screen once its gates are out; the button shows only
  * when some can.
  */
-export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, emailOn = false }: { rfpId: string; rows: AskableGate[]; left: number; people: AskablePerson[]; ask: GateAskAct; onDone: () => void; emailOn?: boolean }) {
+export function SendGatesToExperts({
+  rfpId,
+  rows,
+  left,
+  people,
+  ask,
+  onDone,
+  emailOn = false,
+  departments,
+  sendDepartment,
+}: {
+  rfpId: string;
+  rows: AskableGate[];
+  left: number;
+  people: AskablePerson[];
+  ask: GateAskAct;
+  onDone: () => void;
+  emailOn?: boolean;
+  /** D-409: the departments to offer first; without them the dialog asks people only. */
+  departments?: DepartmentChoice[];
+  sendDepartment?: DepartmentSendAct;
+}) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<{ message: string; packets: GateAskPacket[] } | null>(null);
+  const [sent, setSent] = useState<{ message: string; packets: GateAskPacket[]; send?: { send_id: string; department_id: string; name: string } } | null>(null);
+  // D-409: departments first, nothing picked; "Someone else" opens the people pickers below.
+  const offerDepartments = !!departments?.length && !!sendDepartment;
+  const [target, setTarget] = useState<string>("");
+  const toPeople = !offerDepartments || target === SOMEONE;
+  const dept = offerDepartments && target && target !== SOMEONE ? departments!.find((d) => d.id === target) : undefined;
   // Who each group goes to, by its suggested expert's id ("" for gates nobody is suggested for). Unset means the suggestion.
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
@@ -86,19 +128,48 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
   }, new Map<string, AskableGate[]>());
   // Gates nobody is picked for stay open and unasked; the press sends the rest, and needs at least one person.
   const unpicked = groups.filter((g) => !whoFor(g.key)).flatMap((g) => g.gates);
-  const missing = byPerson.size === 0 ? "Choose who to ask." : null;
+  const missing = offerDepartments && !target ? "Choose a department or someone else." : dept ? null : byPerson.size === 0 ? "Choose who to ask." : null;
   const still = unpicked.length ? ` ${unpicked.length === 1 ? `Gate ${unpicked[0].name} still needs` : `Gates ${labels(unpicked.map((g) => g.name))} still need`} someone.` : "";
   // D-300: when the experts' answers are due, picked as the links go.
   const usualDue = useUsualDueDay();
   const [due, setDue] = useState("");
   const verb = emailOn ? "Email" : "Make";
   const gates = rows.length === 1 ? "1 gate" : `${rows.length} gates`;
-  const title = `${gates === "1 gate" ? "Ask an expert about a gate" : `Ask experts about ${gates}`}`;
+  const title = offerDepartments ? `Send ${gates}` : `${gates === "1 gate" ? "Ask an expert about a gate" : `Ask experts about ${gates}`}`;
   // Written out whole, so the help can name the button as it shows (lib/tour/labels.test.ts).
-  const open1 = emailOn ? (rows.length === 1 ? "Email link for 1 gate" : `Email links for ${rows.length} gates`) : rows.length === 1 ? "Make link for 1 gate" : `Make links for ${rows.length} gates`;
-  const press = byPerson.size === 1 ? `${verb} link for ${nameOf([...byPerson.keys()][0])}` : byPerson.size > 1 ? `${verb} ${byPerson.size} links` : `${verb} links`;
+  const open1 = offerDepartments
+    ? rows.length === 1
+      ? "Send 1 gate"
+      : `Send ${rows.length} gates`
+    : emailOn
+      ? rows.length === 1
+        ? "Email link for 1 gate"
+        : `Email links for ${rows.length} gates`
+      : rows.length === 1
+        ? "Make link for 1 gate"
+        : `Make links for ${rows.length} gates`;
+  const press = dept ? `Send to ${dept.name}` : offerDepartments && !target ? "Send" : byPerson.size === 1 ? `${verb} link for ${nameOf([...byPerson.keys()][0])}` : byPerson.size > 1 ? `${verb} ${byPerson.size} links` : `${verb} links`;
+  // How many of the picked gates each department is suggested for: a quiet label, never a pick.
+  const suggestedFor = (id: string) => rows.filter((r) => r.department === id).length;
   const options = people.map((p) => ({ value: p.id, label: p.department ? `${p.name}, ${p.department}` : p.name }));
+  const submitDepartment = (d: DepartmentChoice) => {
+    setError(null);
+    start(async () => {
+      const fd = new FormData();
+      fd.set("requirement_ids", rows.map((r) => r.id).join(","));
+      fd.set("department_id", d.id);
+      fd.set("due", due || usualDue);
+      const r = await sendDepartment!(rfpId, fd);
+      router.refresh();
+      if (!r.ok) return setError(r.message);
+      if (r.send_id) return setSent({ message: r.message, packets: [], send: { send_id: r.send_id, department_id: d.id, name: d.name } });
+      toast(r.message);
+      setOpen(false);
+      onDone();
+    });
+  };
   const submit = () => {
+    if (dept) return submitDepartment(dept);
     setError(null);
     start(async () => {
       const { said, packets, refused } = await pressGates(rfpId, byPerson, ask, nameOf, due || usualDue);
@@ -128,6 +199,7 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
             setError(null);
             setSent(null);
             setChosen({});
+            setTarget("");
             setDue("");
             setOpen(true);
           }}
@@ -137,7 +209,27 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
       )}
       <Dialog open={open} onOpenChange={close}>
         <DialogContent className="sm:max-w-md">
-          {sent ? (
+          {sent?.send ? (
+            <div className="grid gap-4">
+              <DialogHeader>
+                <DialogTitle>Sent to {sent.send.name}</DialogTitle>
+                <DialogDescription className="text-pretty">{sent.message}</DialogDescription>
+              </DialogHeader>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-table text-muted-foreground">Download for {sent.send.name}:</span>
+                {(["xlsx", "docx"] as const).map((f) => (
+                  <a key={f} className={buttonVariants({ variant: "outline", size: "sm" })} href={`/rfps/${rfpId}/requirements/gates-export?send=${encodeURIComponent(sent.send!.send_id)}&department=${encodeURIComponent(sent.send!.department_id)}&format=${f}`}>
+                    {f === "xlsx" ? "Excel" : "Word"}
+                  </a>
+                ))}
+              </div>
+              <DialogFooter>
+                <Button type="button" variant="outline" onClick={() => close(false)}>
+                  Done
+                </Button>
+              </DialogFooter>
+            </div>
+          ) : sent ? (
             <div className="grid gap-4">
               <DialogHeader>
                 <DialogTitle>{sent.packets.length === 1 ? "Link made" : `${sent.packets.length} links made`}</DialogTitle>
@@ -164,9 +256,35 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
               <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription className="text-pretty">
-                  {emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."} Deciding the gate stays here.
+                  {offerDepartments && (dept || !target) ? "Choose who answers." : emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."} Deciding the gate stays here.
                 </DialogDescription>
               </DialogHeader>
+              {offerDepartments && (
+                <div className="grid gap-1.5">
+                  <span id="gate-send-to" className="text-table font-semibold">
+                    Send to
+                  </span>
+                  <ChoiceList
+                    labelledBy="gate-send-to"
+                    value={target}
+                    onValueChange={setTarget}
+                    choices={[
+                      ...departments!.map((d) => {
+                        const n = suggestedFor(d.id);
+                        return {
+                          value: d.id,
+                          label: d.name,
+                          trailing: n ? <SuggestedTag /> : undefined,
+                          // The tag says "suggested" once; the hint adds words only when it fits some of the gates, not all.
+                          hint: [n && n < rows.length ? `Suggested for ${n} of ${rows.length}` : null, d.members ? null : "No members on People yet. You can still send."].filter(Boolean).join(" · ") || undefined,
+                        };
+                      }),
+                      { value: SOMEONE, label: "Someone else" },
+                    ]}
+                  />
+                </div>
+              )}
+              {toPeople && (
               <ul className="grid gap-4 text-table">
                 {groups.map((g) => {
                   const id = `gate-ask-${g.key || "none"}`;
@@ -190,7 +308,8 @@ export function SendGatesToExperts({ rfpId, rows, left, people, ask, onDone, ema
                   );
                 })}
               </ul>
-              <ExpertDue value={due || usualDue} onChange={setDue} />
+              )}
+              <ExpertDue value={due || usualDue} onChange={setDue} label={offerDepartments && target !== SOMEONE ? "Reply by" : undefined} />
               {left > 0 && <p className="text-meta text-pretty text-muted-foreground">{left === 1 ? "1 other selected row is not sent" : `${left} other selected rows are not sent`}: not an open gate.</p>}
               {error && <FormError>{error}</FormError>}
               <DialogFooter>

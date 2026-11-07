@@ -103,6 +103,9 @@ const SOURCES: Record<string, Source[]> = {
     // The expert map's suggested owners, on Suggested owners.
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
+  // D-409. A department's open items, on its page.
+  department_ask_id: [{ file: `${VIEW}/department.ts`, returns: /open_items: items\.map\(\(it\) => \(\{\n        department_ask_id: it\.department_ask_id,/ }],
+  to_department_id: [{ file: `${VIEW}/department.ts`, returns: /can_move_to: activeDepartments\(db\)\.filter\(\(x\) => x\.department_id !== d\.department_id\)\.map\(\(x\) => \(\{ department_id: x\.department_id,/ }],
   // D-408. People's departments.
   department_id: [{ file: `${VIEW}/people.ts`, returns: /departments: departmentsView\(db\)\.map\(\(d\) => \(\{\n        department_id: d\.department_id,/ }],
   intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],

@@ -1,0 +1,48 @@
+{
+  "id": "S2-165",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}/requirements?filter=gates",
+  "say": [
+    "Take gate 3.09 back from Finance."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "says": {
+        "any": [
+          "not with Finance",
+          "no open",
+          "nothing",
+          "was not sent",
+          "not been sent",
+          "has not been sent"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-409: take back works on a department item, found on the department's page with its id. In the fixture gate 3.09 was never sent to Finance, so there is nothing to take back: Ask says so and makes no card."
+}
