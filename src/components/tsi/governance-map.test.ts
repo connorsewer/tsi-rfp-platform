@@ -168,6 +168,7 @@ const VERDICT_RENDERERS: Record<string, string> = {
   // Owned by other threads; their audit items are routed to them.
   "components/write/document-view.tsx": "claim marks in the margin",
   "components/export/changes-review.tsx": "redline verdicts (Ask)",
+  "components/write/saved-first-notice.tsx": "the amber \"moved on\" box, as Draft › Changes draws it (D-430)",
 };
 
 function tsSources(dir: string): string[] {

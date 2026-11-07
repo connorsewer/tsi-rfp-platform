@@ -239,7 +239,7 @@ describe("Today's directory acts", () => {
 describe("a CRM match (crm_match_decide)", () => {
   it("refuses a card when no question is waiting", async () => {
     const { db, rfp_id } = setup();
-    expect(await mintCard(db, def("crm_match_decide"), JOANNA, { rfp_id, zoho_record_id: "123456", same: true })).toMatchObject({ ok: false, message: "That question was already answered, or one of the two RFPs has closed." });
+    expect(await mintCard(db, def("crm_match_decide"), JOANNA, { rfp_id, zoho_record_id: "123456", same: true })).toMatchObject({ ok: false, message: "That question was already answered, or one of the two RFPs has closed. Reload to see where it stands." });
   });
 
   it("answers the one question Today shows when Ask sends no record; two records on one RFP are asked one at a time", async () => {

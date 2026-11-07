@@ -242,7 +242,7 @@ export type MatchResult = { ok: true; message: string } | { ok: false; message: 
 export function decideMatch(db: Db, input: { zoho_record_id: string; rfp_id: string; same: boolean; actor_id: string }): MatchResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to answer this." };
   const open = openMatchSuggestions(db).find((s) => s.zoho_record_id === input.zoho_record_id && s.rfp_id === input.rfp_id);
-  if (!open) return { ok: false, message: "That question was already answered, or one of the two RFPs has closed." };
+  if (!open) return { ok: false, message: "That question was already answered, or one of the two RFPs has closed. Reload to see where it stands." };
   const copy = input.same ? copyHolding(db, input.zoho_record_id) : null;
   if (copy && copy.rfp_id !== input.rfp_id) {
     const closed = closeRfp(db, { rfp_id: copy.rfp_id, reason: "duplicate", note: "", actor_id: input.actor_id, keep_rfp_id: input.rfp_id });

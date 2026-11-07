@@ -57,7 +57,7 @@ export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResu
   if (!confirmed_by) return { ok: false, error: "Confirming needs an actor." };
 
   const row = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, input.extracted_field_id)).get();
-  if (!row) return { ok: false, error: "That extracted field is gone." };
+  if (!row) return { ok: false, error: "That extracted field is gone. Reload and try again." };
 
   const human_value = input.human_value.trim();
   const now = new Date().toISOString();
@@ -125,7 +125,7 @@ export function markNotStated(db: Db, input: NotStatedInput): ConfirmFieldResult
   const confirmed_by = input.confirmed_by.trim();
   if (!confirmed_by) return { ok: false, error: "Recording this needs an actor." };
   const row = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, input.extracted_field_id)).get();
-  if (!row) return { ok: false, error: "That extracted field is gone." };
+  if (!row) return { ok: false, error: "That extracted field is gone. Reload and try again." };
   if (!mayBeNotStated(row.field_name)) return { ok: false, error: NOT_STATED_REFUSAL };
   // A confirmed value is on the RFP already; saying the RFP does not state it would leave two answers.
   if (row.status === "human_confirmed") return { ok: false, error: NOT_STATED_CONFIRMED };
@@ -158,7 +158,7 @@ export function undoNotStated(db: Db, input: NotStatedInput): ConfirmFieldResult
   const by = input.confirmed_by.trim();
   if (!by) return { ok: false, error: "Recording this needs an actor." };
   const row = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, input.extracted_field_id)).get();
-  if (!row) return { ok: false, error: "That extracted field is gone." };
+  if (!row) return { ok: false, error: "That extracted field is gone. Reload and try again." };
   if (row.status !== "not_applicable") return { ok: false, error: "This field is not marked as not stated, so there is nothing to undo." };
   const said = db
     .select({ previous_state: workflow_events.previous_state, metadata: workflow_events.metadata })

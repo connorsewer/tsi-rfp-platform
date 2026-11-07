@@ -167,7 +167,7 @@ describe("Fields", () => {
     const { db, rfp_id } = seed();
     const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Issuer" }).returning().get();
     const field = db.insert(S.extracted_fields).values({ rfp_id: other.rfp_id, field_name: "incumbent", extracted_value: "Acme", status: "ambiguous", confidence: 0.9 }).returning().get();
-    expect(await run(db, "extracted_field_confirm", { rfp_id, extracted_field_id: field.extracted_field_id, human_value: "Acme" }, BUTTON)).toMatchObject({ ok: false, message: "That extracted field is gone." });
+    expect(await run(db, "extracted_field_confirm", { rfp_id, extracted_field_id: field.extracted_field_id, human_value: "Acme" }, BUTTON)).toMatchObject({ ok: false, message: "That extracted field is gone. Reload and try again." });
     expect(await run(db, "extracted_field_confirm", { rfp_id: other.rfp_id, extracted_field_id: field.extracted_field_id, human_value: "Acme" }, BUTTON)).toMatchObject({ ok: true });
   });
 });

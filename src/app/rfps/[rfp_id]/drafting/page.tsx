@@ -14,6 +14,7 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { label } from "@/components/rfp/labels";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { currentResponse, savedFirst } from "@/lib/domain/latest-version";
 import { Settle } from "@/components/write/settle";
 import { encodeFlag } from "@/components/tsi/governance-map";
 import {
@@ -174,6 +175,9 @@ export default async function WriteAnswersPage({
 
   const item = detail.item;
   const carry = item ? carryLine(db, item.response_item_id) : null;
+  // D-430: the newest version, who saved it and its words, so an edit open when it arrives keeps its words and says so.
+  const newest = item && selectedId ? currentResponse(db, selectedId) : undefined;
+  const latestSaved = newest ? { ...savedFirst(db, newest), words: newest.response_text } : null;
   const declined = declines.size;
   const me = signed.name;
   // A viewer reads the answers; every act on them is a writer's (ListActs says so once).
@@ -461,7 +465,8 @@ export default async function WriteAnswersPage({
           // Change 7: the list says why it is empty; the answer pane holds nothing rather than a second empty state.
           <div className="min-h-0 min-w-0 flex-1" />
         ) : (
-        <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
+        // D-430: keyed by the question, not the version, so a newer version arriving mid-edit never throws the typed words away.
+        <ActsProvider key={selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null} shown={item ? { response_item_id: item.response_item_id } : null} latest={latestSaved}>
           <div className="@container/col flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
@@ -566,6 +571,7 @@ export default async function WriteAnswersPage({
                     askExpert={draftQuestion.bind(null, rfp_id)}
                     linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}
+                    edit={saveEdit.bind(null, rfp_id)}
                     characterLimit={r.character_limit}
                   />
                 ) : (

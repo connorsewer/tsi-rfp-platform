@@ -34,7 +34,7 @@ type Placed = { entries: TouchedEntry[]; facts: TouchedFact[] };
  * light marks read as bold and italic, not asterisks, and a word swapped for another keeps a hair of
  * space between the struck and the new (D-277).
  */
-export function Diff({ parts, leadIn }: { parts: DiffPart[]; leadIn?: string | null }) {
+export function Diff({ parts, leadIn, underlineAdded = false }: { parts: DiffPart[]; leadIn?: string | null; /** Added words underlined too, so colour is not the only sign (D-430). */ underlineAdded?: boolean }) {
   const marked = markedParts(parts);
   const look = (p: MarkedPart) => cn(p.bold && "font-semibold", p.italic && "italic");
   return (
@@ -42,7 +42,7 @@ export function Diff({ parts, leadIn }: { parts: DiffPart[]; leadIn?: string | n
       {leadIn && <span className="text-muted-foreground">{leadIn} </span>}
       {marked.map((p, i) =>
         p.kind === "add" ? (
-          <ins key={i} className={cn("rounded-bar bg-diff-add text-foreground no-underline", marked[i - 1]?.kind === "del" && "ml-0.5", look(p))}>
+          <ins key={i} className={cn("rounded-bar bg-diff-add text-foreground", underlineAdded ? "underline decoration-foreground/60 decoration-[1.5px] underline-offset-2" : "no-underline", marked[i - 1]?.kind === "del" && "ml-0.5", look(p))}>
             {p.text}
           </ins>
         ) : p.kind === "del" ? (

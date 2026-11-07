@@ -6,7 +6,8 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, type SavedFirst } from "@/lib/domain/latest-version";
+import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
@@ -22,6 +23,14 @@ import { approveRefusal, approveResponse, editResponse, restoreVersion, sendBack
  * words with `answer_revise` instead.
  */
 type Said = { ok: boolean; message: string };
+
+/**
+ * D-430. A save refused because someone saved first is a `moved_on` refusal carrying who and which version, so the
+ * page keeps the person's words and says so, and nothing sends the page again (`serverAction` refreshes on no refusal).
+ */
+function refused(db: Db, r: { error: string; saved_first?: SavedFirst }, requirement_id: string): Said | (ActionRefusal & { saved_first: SavedFirstView }) {
+  return r.saved_first ? { ...refuse("moved_on", r.error), saved_first: savedFirstView(db, r.saved_first, requirement_id) } : { ok: false, message: r.error };
+}
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 // A button whose answer is gone since hands over no question; it is refused in a sentence, not a schema's words.
@@ -119,7 +128,8 @@ export const REVIEW_ANSWER_ACTIONS = {
       if ("ok" in shown) return shown;
       const older = versionOf(db, i.rfp_id, i.requirement_id, i.version) as Exclude<ReturnType<typeof versionOf>, string>;
       const r = restoreVersion(db, { response_item_id: older.a.response_item_id, actor_id: principal.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
+      // No typed words to keep here: the same moved_on refusal, without the page's notice.
+      if (!r.ok) return r.saved_first ? refuse("moved_on", r.error) : { ok: false, message: r.error };
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Version ${i.version} restored as version ${r.response_item.version}. Checking it now.` };
     },
@@ -200,7 +210,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
       const r = editResponse(db, { response_item_id: found.a.response_item_id, response_text: i.response_text, actor_id: principal.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
+      if (!r.ok) return refused(db, r, found.q.requirement_id);
       // Checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version ${r.response_item.version}. Checking the new words now.` };
@@ -219,7 +229,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = writeResponse(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, response_text: i.response_text, actor_id: principal.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
+      if (!r.ok) return refused(db, r, i.requirement_id);
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version 1. Checking it now.` };
     },

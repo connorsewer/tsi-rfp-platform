@@ -284,7 +284,7 @@ describe("write_answer", () => {
     const q = question(rfp.rfp_id, 1);
     await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "First." });
     expect(await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Second.", dry_run: true })).toMatchObject({ existing_version: 1 });
-    expect(await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Second." })).toEqual({ error: "Version 1 already exists. Edit it instead, so its history stays." });
+    expect(await runOp(ctx, "write_answer", { requirement_id: q.requirement_id, text: "Second." })).toEqual({ error: expect.stringMatching(/ saved version 1 on .+\. Edit version 1 instead, so its history stays\.$/) });
     expect(db.select().from(S.response_items).all()).toHaveLength(1);
     expect(checked).toHaveBeenCalledTimes(1);
   });
