@@ -1,0 +1,73 @@
+{
+ "key": "d0930d0b7a1d28a493e887d31dfa4d0f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d71d43036c229a5006aee76926bbc87d19df99e68b3f1fbf6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d71d43036c229a5006aee76926bbc87d19df99e68b3f1fbf6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d71d43036c229a5006aee76926bbc87d19df99e68b3f1fbf6",
+   "delta": "The latest items on **From RFPs** are still waiting to be added or used to update an entry. There are **8 waiting answers** and **2 already in the library**. [[/content/inbox]]\n\n- **October 5:** Expert replies about hosted-system availability for Cedar Plains and a signed proposal form for Maple Ridge. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]]\n- **October 2:** Approved Cedar Plains answers about patient disputes and service locations. The disputes answer is offered as an update to an existing library entry. [[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]]\n\nUse **From RFPs** to review the waiting items and choose **Add to library** or update the matching entry. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d71d43036c229a5006aee76926bbc87d19df99e68b3f1fbf6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d71d43036c229a5006aee76926bbc87d19df99e68b3f1fbf6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17441,
+     "noCache": 3,
+     "cacheRead": 17226,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 245,
+     "text": 245,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17441,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cached_tokens": 17226
+     },
+     "output_tokens": 245,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17686
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d71d43036c229a5006aee7691754487d1a5b0f121494f3093",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

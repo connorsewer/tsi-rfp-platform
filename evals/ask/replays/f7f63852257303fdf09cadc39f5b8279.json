@@ -1,0 +1,73 @@
+{
+ "key": "f7f63852257303fdf09cadc39f5b8279",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052b1fbc61d7a437006aee7bd3fcc487d192287dbb442f0950",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052b1fbc61d7a437006aee7bd3fcc487d192287dbb442f0950",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052b1fbc61d7a437006aee7bd3fcc487d192287dbb442f0950",
+   "delta": "The card lets you record the pursue decision under your name. Enter your rationale, “strong fit for our healthcare collections team,” and press the card to record it. It has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052b1fbc61d7a437006aee7bd3fcc487d192287dbb442f0950",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052b1fbc61d7a437006aee7bd3fcc487d192287dbb442f0950",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8230,
+     "noCache": 3,
+     "cacheRead": 7992,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8230,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 7992
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8305
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052b1fbc61d7a437006aee7bd291dc87d18ca977193f01cfca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

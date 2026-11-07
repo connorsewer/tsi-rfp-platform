@@ -1,0 +1,73 @@
+{
+ "key": "92a0aa53b2f421788cb2f1652a9e7d83",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_097fab6aabb5dd64006aee7a5a33a887d1bfb91d667ab5098a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097fab6aabb5dd64006aee7a5a33a887d1bfb91d667ab5098a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_097fab6aabb5dd64006aee7a5a33a887d1bfb91d667ab5098a",
+   "delta": "Go to **Export** and select **Download branded .docx**. [[/rfps/⟨id:1⟩/export]]\n\nThe **Branded proposal in Word** download is also available under this answer. It contains the proposal as it stands, including the content set up on **Proposal**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_097fab6aabb5dd64006aee7a5a33a887d1bfb91d667ab5098a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097fab6aabb5dd64006aee7a5a33a887d1bfb91d667ab5098a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16846,
+     "noCache": 3,
+     "cacheRead": 16463,
+     "cacheWrite": 380
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16846,
+     "input_tokens_details": {
+      "cache_write_tokens": 380,
+      "cached_tokens": 16463
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16932
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_097fab6aabb5dd64006aee7a58df7087d1898f362017847f86",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

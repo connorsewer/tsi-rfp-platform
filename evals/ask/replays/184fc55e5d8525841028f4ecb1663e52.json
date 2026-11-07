@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_f94632ac5256403dacc65eba242fc298",
+   "id": "call_nqi7vaaSEjeQjj1LbjAZQO2f",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_f94632ac5256403dacc65eba242fc298",
-   "delta": "{\"words\":\"set my personal time zone profile preference\"}"
+   "id": "call_nqi7vaaSEjeQjj1LbjAZQO2f",
+   "delta": "{\"words\":\"set my personal time zone profile\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_f94632ac5256403dacc65eba242fc298"
+   "id": "call_nqi7vaaSEjeQjj1LbjAZQO2f"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_f94632ac5256403dacc65eba242fc298",
+   "toolCallId": "call_nqi7vaaSEjeQjj1LbjAZQO2f",
    "toolName": "app_help",
-   "input": "{\"words\":\"set my personal time zone profile preference\"}",
+   "input": "{\"words\":\"set my personal time zone profile\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_01e32a723b02fdde006aee0493628887d193c700baaf7d684c"
+     "itemId": "fc_07cc524ce7254f59006aee788883dc87d1ba14514e09c84e6b"
     }
    }
   },
@@ -44,26 +44,26 @@
      "cacheWrite": 857
     },
     "outputTokens": {
-     "total": 24,
-     "text": 24,
+     "total": 23,
+     "text": 23,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 5214,
      "input_tokens_details": {
-      "cached_tokens": 4354,
-      "cache_write_tokens": 857
+      "cache_write_tokens": 857,
+      "cached_tokens": 4354
      },
-     "output_tokens": 24,
+     "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5238
+     "total_tokens": 5237
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_01e32a723b02fdde006aee0492912087d1afbf7ecc50bed0f0",
+     "responseId": "resp_07cc524ce7254f59006aee7887a9d087d1ad57d89ac34e5888",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

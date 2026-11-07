@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0e702d2e9bdfdb3b006aedfed9b36c87d187e23b2817bedfb3",
+   "id": "msg_09f15bf6639fa91b006aee739032dc87d1bb3ac5596cad6a2f",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e702d2e9bdfdb3b006aedfed9b36c87d187e23b2817bedfb3",
+     "itemId": "msg_09f15bf6639fa91b006aee739032dc87d1bb3ac5596cad6a2f",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0e702d2e9bdfdb3b006aedfed9b36c87d187e23b2817bedfb3",
-   "delta": "Question 4.3 asks the bidder to store all City data in Canada. It is a mandatory requirement. [[/rfps/⟨id:1⟩/drafting]]"
+   "id": "msg_09f15bf6639fa91b006aee739032dc87d1bb3ac5596cad6a2f",
+   "delta": "Question 4.3 asks TSI to confirm that it will store **all City data in Canada**. It is a mandatory eligibility requirement. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0e702d2e9bdfdb3b006aedfed9b36c87d187e23b2817bedfb3",
+   "id": "msg_09f15bf6639fa91b006aee739032dc87d1bb3ac5596cad6a2f",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0e702d2e9bdfdb3b006aedfed9b36c87d187e23b2817bedfb3",
+     "itemId": "msg_09f15bf6639fa91b006aee739032dc87d1bb3ac5596cad6a2f",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 960
     },
     "outputTokens": {
-     "total": 59,
-     "text": 59,
+     "total": 57,
+     "text": 57,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 960,
       "cached_tokens": 4354
      },
-     "output_tokens": 59,
+     "output_tokens": 57,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5376
+     "total_tokens": 5374
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0e702d2e9bdfdb3b006aedfed90b4487d18ccf2a521b334aa5",
+     "responseId": "resp_09f15bf6639fa91b006aee738f82b087d180646a588c49a424",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
