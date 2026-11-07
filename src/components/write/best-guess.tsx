@@ -8,6 +8,7 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { MoreMenu } from "@/components/tsi/more-menu";
+import { RichBlocks } from "@/components/tsi/rich-text";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { useActs } from "@/components/write/answer-acts";
 import type { GuessView } from "@/lib/write/best-guess-view";
@@ -126,24 +127,16 @@ function Blank({ text, likely, use }: { text: string; likely: GuessView["blanks"
   );
 }
 
-/** The guess's words: a "# " line is a part's heading (D-424), blanks are chips. */
+/** The guess's words in the answer's own type: "# " lines are its parts' headings (D-424), blanks are chips. */
 function GuessWords({ words, blanks, use }: { words: string; blanks: GuessView["blanks"]; use: ((blank: string, value: string) => void) | null }) {
   const likely = new Map(blanks.map((b) => [b.question, b.likely] as const));
+  const leaf = (text: string, key: string) =>
+    text.split(BLANK).map((piece, k) =>
+      isBlank(piece) ? <Blank key={`${key}-${k}`} text={piece} likely={likely.get(questionOf(piece)) ?? null} use={use ? (v) => use(piece, v) : null} /> : <Fragment key={`${key}-${k}`}>{piece}</Fragment>,
+    );
   return (
-    <div className="flex flex-col gap-2 text-body text-pretty">
-      {words.split(/\n{2,}/).map((para, i) =>
-        para.startsWith("# ") ? (
-          <p key={i} className="font-semibold">
-            {para.slice(2).trim()}
-          </p>
-        ) : (
-          <p key={i}>
-            {para.split(BLANK).map((piece, k) =>
-              isBlank(piece) ? <Blank key={k} text={piece} likely={likely.get(questionOf(piece)) ?? null} use={use ? (v) => use(piece, v) : null} /> : <Fragment key={k}>{piece}</Fragment>,
-            )}
-          </p>
-        ),
-      )}
+    <div className="reading flex flex-col gap-4 text-reading text-pretty">
+      <RichBlocks text={words} leaf={leaf} blockClassName="" />
     </div>
   );
 }
