@@ -23,7 +23,10 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 # The app runs as node (start-hosted.sh) and Next writes its prerender cache under .next/server
 # at runtime, so node owns .next. Done in the build layer, the run stage copies it as is.
-RUN npm run build && rm -rf .next/cache && chown -R node:node .next
+# CI's image job (D-386) passes --max-old-space-size=4096 here: Node's heap on GitHub's runner stops near 2 GB and the
+# build's type check needs more (the check job sets the same). Left empty, Railway's build runs as it always has.
+ARG BUILD_NODE_OPTIONS=""
+RUN NODE_OPTIONS="$BUILD_NODE_OPTIONS" npm run build && rm -rf .next/cache && chown -R node:node .next
 
 # Run stage: the same Node image without the toolchain. It keeps node_modules (tsx included),
 # src, scripts and drizzle, because data scripts run in the container with

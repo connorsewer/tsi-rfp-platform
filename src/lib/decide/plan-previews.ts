@@ -116,7 +116,7 @@ export function exhibitPlacePreview(db: Db, i: { rfp_id: string; required_artifa
   if (after === a.goes_in) return nope(after ? `Nothing changed: ${quoted(a.name)} already goes in that way.` : "Nothing changed: nobody had set where it goes.");
   const words = (v: string | null) => (v === "upload" ? "Separate file" : v === "appendix" ? "Inside the Word file" : "The suggestion");
   return {
-    says: after === "upload" ? `Send ${quoted(a.name)} to the buyer as a separate file` : after === "appendix" ? `Put ${quoted(a.name)} inside the Word file, on its own appendix page` : `Hand ${quoted(a.name)} back to the suggested place, a separate file`,
+    says: after === "upload" ? `Send ${quoted(a.name)} to the buyer as a separate file` : after === "appendix" ? `Put ${quoted(a.name)} inside the Word file, on a separate appendix page` : `Hand ${quoted(a.name)} back to the suggested place, a separate file`,
     shows: { document: a.name, before: words(a.goes_in), after: words(after) },
     versions: { [`required_artifacts:${a.required_artifact_id}`]: digest(a.name, a.kind, a.goes_in) },
     from: "buyer_file",

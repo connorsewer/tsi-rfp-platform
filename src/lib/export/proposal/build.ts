@@ -10,9 +10,9 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { document_passages, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
-import { headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
+import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
-import { destinations, leavesWord } from "@/lib/extract/destinations";
+import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
 import { appendixLines } from "@/lib/exhibits/separate-files";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -524,10 +524,16 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       } else if (inChosen && !under?.get(q.requirement_id)?.some((h) => h.requirement_id === matrix.after_requirement_id)) placeMatrix();
     }
     if (isHeading(q) || q.kind !== "question") continue;
-    if (leavesWord(places.get(q.requirement_id))) continue;
-    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: headingWords(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
+    const form = pointsToForm(places.get(q.requirement_id));
+    if (!form && leavesWord(places.get(q.requirement_id))) continue;
+    for (const h of headingsToWrite(paths.get(q.requirement_id) ?? [], written)) body.push({ kind: "heading", id: h.requirement_id, level: levels.get(h.requirement_id) ?? levelOf(h), text: printedHeading(h, printed), ...(inside.has(h.requirement_id) ? { inside: inside.get(h.requirement_id) } : {}) });
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
+    // D-426: a question a person sent to the buyer's form keeps its place, with a pointer and no answer box.
+    if (form) {
+      body.push({ kind: "form", id: q.requirement_id, label: printed(q), text: questionWords(q), line: FORM_LINE, ...(bullets.has(q.requirement_id) ? { bullet: true } : {}), ...(q.question_print === false ? { answer_only: true } : {}) });
+      continue;
+    }
     const found = latest.get(q.requirement_id);
     const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
     const label = fix(q.source_label);
@@ -602,6 +608,8 @@ export interface BuiltProposal {
   appendices: number;
   /** Taken before the proposal opened (D-225). */
   draft: boolean;
+  /** D-417: the cover the file has, so the checklist knows whether it shows the client's logo. */
+  cover: Cover;
 }
 
 /** The filled template for one RFP, as it stands. Before the proposal opens it is marked as a draft (D-225). */
@@ -626,6 +634,7 @@ export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltPropos
     answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
     appendices: input.appendices.length,
     draft,
+    cover: settings.cover,
   };
 }
 
@@ -640,7 +649,7 @@ export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string,
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, key, ...(built.draft ? { draft: true } : {}) },
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, cover: built.cover, key, ...(built.draft ? { draft: true } : {}) },
   });
 }
 

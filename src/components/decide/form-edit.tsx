@@ -104,7 +104,7 @@ export function FormEdit({
             )}
             {place && (
               <div className="grid gap-1.5">
-                <p className="text-table">{place.value === "upload" ? "Goes to the buyer as a separate file." : "Goes inside the Word file, on its own appendix page."}</p>
+                <p className="text-table">{place.value === "upload" ? "Goes to the buyer as a separate file." : "Goes inside the Word file, on a separate appendix page."}</p>
                 <Button type="button" size="sm" variant="outline" className="w-fit" disabled={pending} onClick={() => run(place.move, true)}>
                   {place.value === "upload" ? "Put inside the Word file" : "Make it a separate file"}
                 </Button>

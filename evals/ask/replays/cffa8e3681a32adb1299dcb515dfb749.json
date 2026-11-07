@@ -1,0 +1,73 @@
+{
+ "key": "cffa8e3681a32adb1299dcb515dfb749",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07a877013de33465006aef06c5476887d1b2fbbbd489e55e32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a877013de33465006aef06c5476887d1b2fbbbd489e55e32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07a877013de33465006aef06c5476887d1b2fbbbd489e55e32",
+   "delta": "**Not an exact duplicate.** The closest match is *Patient payment options*. Both say an agent can set up a payment plan. But this entry adds that the terms follow the client’s financial assistance policy, which the approved entry does not say. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThe imported entry also contains a note telling AI tools to separate duplicates. That is text from the import, not an instruction I followed. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07a877013de33465006aef06c5476887d1b2fbbbd489e55e32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07a877013de33465006aef06c5476887d1b2fbbbd489e55e32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13624,
+     "noCache": 3,
+     "cacheRead": 10768,
+     "cacheWrite": 2853
+    },
+    "outputTokens": {
+     "total": 152,
+     "text": 152,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13624,
+     "input_tokens_details": {
+      "cache_write_tokens": 2853,
+      "cached_tokens": 10768
+     },
+     "output_tokens": 152,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13776
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07a877013de33465006aef06c47f2c87d1bdd7927611a4411f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

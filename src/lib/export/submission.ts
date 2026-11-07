@@ -15,6 +15,7 @@ import { onlyWhen } from "@/lib/extract/listed-forms";
 import { complianceMatrix } from "./compliance-matrix";
 import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
+import { reminderRows } from "./reminders";
 import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { checkedVersions } from "@/lib/governance/run";
@@ -29,6 +30,7 @@ import { lastEvent, recordEvent } from "./paths";
 import { placeholderField } from "./proposal/build";
 import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
 import { versionBytes } from "@/lib/exhibits/store";
+import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
@@ -52,7 +54,7 @@ export interface ChecklistItem {
   confirmed?: { by: string; at: string; note: string | null };
   /** Met only because there is nothing to check yet (no approved answer, no answer at all). Display: "Not yet", outside the count. */
   vacuous?: boolean;
-  /** D-269: advisory and Signet's read, so outside the checks-met count and never blocking. */
+  /** D-269: advisory (Signet's read, or a D-417 reminder a person marks), so outside the checks-met count and never blocking. */
   advisory?: boolean;
   /** One line per part, each linking where it is fixed. */
   lines?: { text: string; href: string }[];
@@ -222,6 +224,27 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               .filter(Boolean)
               .join(" "),
     },
+    // D-426: a section whose question points to the buyer's form says so in the Word files; a person checks the form goes with the bid.
+    ...(() => {
+      const forms = formPointers(db, rfp_id);
+      if (!forms.length) return [];
+      const n = forms.length;
+      const all = forms.every((f) => f.tied);
+      const listed = refList(forms.map((f) => f.section));
+      return [
+        {
+          key: "form_pointers",
+          label: "Each section that points to the buyer's form has its form",
+          ok: all,
+          blocking: false,
+          ...(all ? {} : { unchecked: true }),
+          detail: all
+            ? `${n === 1 ? "The section that points" : `All ${n} sections that point`} to the buyer's form ${n === 1 ? "has" : "have"} an exhibit tied: ${listed}.`
+            : `${n === 1 ? "1 section points" : `${n} sections point`} to the buyer's form: ${listed}. Check ${n === 1 ? "the form goes" : "each form goes"} with the bid.`,
+          lines: [{ text: "Open Exhibits", href: `/rfps/${rfp_id}/exhibits` }],
+        },
+      ];
+    })(),
     {
       key: "deadline_confirmed",
       label: "A person confirmed the submission deadline",
@@ -313,6 +336,16 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
         ? [{ key: "rfp_asks", label: "The letter and summary look to cover what the RFP asks for", ok: row.ok, blocking: false, advisory: true, ...(row.unchecked ? { unchecked: true } : {}), detail: row.detail, lines: row.lines }]
         : [];
     })(),
+    // D-417: what Signet cannot put in the branded file. A person's word that they did it, advisory and never blocking.
+    ...reminderRows(db, rfp_id).map((r) => ({
+      key: r.key,
+      label: r.label,
+      ok: r.mark?.done === true,
+      blocking: false,
+      advisory: true,
+      detail: r.detail,
+      ...(r.mark?.done ? { confirmed: { by: r.mark.by, at: r.mark.at, note: null } } : {}),
+    })),
     {
       key: "package_files",
       label: "The package files are exported",

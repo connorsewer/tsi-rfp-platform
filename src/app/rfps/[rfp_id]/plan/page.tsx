@@ -21,7 +21,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { StatePill } from "@/components/tsi/state-pill";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableHide } from "@/components/ui/table";
-import { canRemoveTask } from "@/lib/decide/task-status";
+import { canRemoveTask, PLAN_STATUS_WORDS as WORDS } from "@/lib/decide/task-status";
 import { getDb } from "@/lib/domain/db";
 import { writingTeam } from "@/lib/write/owners";
 import { answeredCount, kickoffPrefill } from "@/lib/decide/kickoff";
@@ -79,8 +79,8 @@ export const dynamic = "force-dynamic";
  * the due date into the row's edit form.
  */
 const DROP: Record<string, TableHide> = { Type: "5xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl" };
-/** Fixed widths, so the owner and status pickers truncate inside their columns and the task name keeps the rest. */
-const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-32 @3xl:w-36" };
+/** Fixed widths, so the owner picker truncates inside its column and the task name keeps the rest. Status is wide enough for its longest word at 400 px (D-394, E-35). */
+const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-40" };
 
 /**
  * docs/ui/pages/decide.md Plan (WO-UI-24). Sections follow `Project Plan for Kick-off
@@ -166,14 +166,23 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const openMilestone = (m: (typeof milestones)[number]) => m.status === "not_started" || m.status === "in_progress" || m.status === "at_risk";
   const milestoneLate = new Map(milestones.filter(openMilestone).flatMap((m) => { const d = plannedLateDays(m.planned_at, now); return d === null ? [] : [[m.milestone_id, lateWords(d)] as const]; }));
   const allMilestonesLate = milestoneLate.size > 1 && milestoneLate.size === milestones.filter(openMilestone).length;
+  // D-394 (E-35): the Status column says its usual state once. Where most tasks are Not started (or Done), the count line
+  // names it ("none started", "3 not started", "2 of 5 done") and those rows read it in quiet grey (as D-391); the tasks
+  // that differ keep their pill.
+  // The usual state is the one more than half the tasks share (the Table's `columnNorm` rule; that helper is client-side).
+  const notStarted = tasks.filter((t) => t.status === "not_started").length;
+  const quietStatus = tasks.length < 2 ? undefined : notStarted * 2 > tasks.length ? "not_started" : tasksDone * 2 > tasks.length ? "complete" : undefined;
+  const tasksCount = allTasksLate ? (tasksDone ? `${tasksDone} of ${tasks.length} done · ${taskLate.size} late` : taskLate.size === tasks.length ? `${tasks.length} tasks, all late` : `${tasks.length} tasks · ${taskLate.size} late`) : tasksDone ? `${tasksDone} of ${tasks.length} done` : `${tasks.length} tasks`;
+  const tasksMeta =
+    quietStatus !== "not_started" ? (tasksCount === `${tasks.length} tasks` ? tasks.length : tasksCount) : notStarted === tasks.length ? `${tasksCount}, none started` : `${tasksCount} · ${notStarted} not started`;
   // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
-    <Card id="tasks-h" title="Proposal gaps and assignments" meta={allTasksLate ? (tasksDone ? `${tasksDone} of ${tasks.length} done · ${taskLate.size} late` : taskLate.size === tasks.length ? `${tasks.length} tasks, all late` : `${tasks.length} tasks · ${taskLate.size} late`) : tasksDone ? `${tasksDone} of ${tasks.length} done` : tasks.length}>
+    <Card id="tasks-h" title="Proposal gaps and assignments" meta={tasksMeta}>
       <Table fixed inset="card" aria-label="Tasks with owner, dates, effort range and status">
         <TableHeader>
           <TableRow>
             {["Task", "Type", "Owner", "Starts", "Due", "Effort", "Status"].map((h) => (
-              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]} className={WIDTH[h]}>
+              <TableHead key={h} numeric={h === "Effort"} hide={DROP[h]} className={WIDTH[h]} norm={h === "Status" && quietStatus ? WORDS[quietStatus] : undefined}>
                 {h}
               </TableHead>
             ))}
@@ -223,7 +232,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                         {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                       </TableCell>
                       <TableCell className="py-0 whitespace-nowrap">
-                        <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} setStatus={submitTaskStatus.bind(null, rfp_id)} />
+                        <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} usual={quietStatus} setStatus={submitTaskStatus.bind(null, rfp_id)} />
                       </TableCell>
                     </>
                   ),

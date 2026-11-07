@@ -10,7 +10,8 @@ import { changeRows } from "./changes-view";
 import { documentImport, importEditedDocument, readTaggedDocx } from "./upload";
 import { answersWorkingCopy, libraryWorkingCopy } from "./word";
 import { libraryCopyOutcome, rfpCopyOutcome } from "./upload-lines";
-import { PLACEHOLDER, citedOrder, formatTag, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
+import { PLACEHOLDER, citedOrder, formatTag, normalizeText, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
+import { wordsHash } from "./proposal/word-fields";
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const B = "1ed2ea1f-3e4a-4363-ad69-85a2ac5d3584";
@@ -103,6 +104,47 @@ describe("Word round trip", () => {
     // A person sets "Keys" in Word's own Heading 1 instead.
     const restyled = await editInWord(buffer, [['<w:pStyle w:val="TSIHeading2"/>', '<w:pStyle w:val="Heading1"/>']]);
     expect((await readTaggedDocx(restyled)).items[1].text).toBe("# Access\n\n# Keys\n\nMFA for every account.");
+  });
+
+  it("prints a heading that starts small as TSI Heading 1, keeps '# of FTEs' as body text, and an older copy uploads as no change (D-425)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    const text = "# myTSI — Client Reporting Portal\n\n# of FTEs: 40\n\nMFA for every account.";
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: text }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    // The heading in TSI Heading 1 with no "#"; "# of FTEs" in the body text, as written.
+    expect(xml).toMatch(/<w:pStyle w:val="TSIHeading1"\/>(?:(?!<\/w:p>)[\s\S])*myTSI — Client Reporting Portal/);
+    expect(xml).not.toContain("# myTSI");
+    expect(xml).toContain("# of FTEs: 40");
+    expect((await readTaggedDocx(buffer)).items[1].text).toBe(text);
+    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
+    // A copy downloaded before D-425 printed the line as body text with its "#": it reads as the same words.
+    const older = await editInWord(buffer, [
+      ['<w:pStyle w:val="TSIHeading1"/>', ""],
+      ["myTSI — Client Reporting Portal", "# myTSI — Client Reporting Portal"],
+    ]);
+    const read = (await readTaggedDocx(older)).items[1].text;
+    expect(read).toBe(text);
+    expect(normalizeText(read)).toBe(normalizeText(text));
+    expect(wordsHash(read)).toBe(wordsHash(text));
+    expect(await importEditedDocument(db, { rfp_id, file_name: "older copy.docx", buffer: older, actor_id: "nikki.parker" })).toMatchObject({ ok: true, unchanged: 3, changed: 0 });
+  });
+
+  it("refuses to accept a Word heading that starts small, says what to change in its row, and takes it once fixed (D-425)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: "# Access\n\nMFA for every account." }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const edited = await editInWord(buffer, [[">Access<", ">overview<"]]);
+    const r = await importEditedDocument(db, { rfp_id, file_name: "edits.docx", buffer: edited, actor_id: "nikki.parker" });
+    if (!r.ok) throw new Error(r.message);
+    const change = documentImport(db, r.document_import_id)!.changes.find((c) => c.target_id === q2.requirement_id)!;
+    expect(change.proposed_text).toBe("# overview\n\nMFA for every account.");
+    const line = 'A heading must start with a capital letter: change "overview" to "Overview".';
+    expect(changeRows(db, [change])[0].heading_problem).toBe(line);
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toEqual({ ok: false, message: line, code: "invalid_input" });
+    expect(currentVersion(db, q2.requirement_id)!.version).toBe(3);
+    expect(decideChange(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", edited_text: "# Overview\n\nMFA for every account." })).toMatchObject({ ok: true, version: 4 });
+    expect(currentVersion(db, q2.requirement_id)!.response_text).toBe("# Overview\n\nMFA for every account.");
   });
 
   it("writes an answer's Heading 3 as TSI Heading 3 and reads it back, from Word's Heading 4 and down too (D-334)", async () => {

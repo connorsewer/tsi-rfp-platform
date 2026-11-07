@@ -62,7 +62,7 @@ describe("exhibits go as separate files (D-250, D-419)", () => {
     expect(places.get(plain.required_artifact_id)).toMatchObject({ value: "upload", from: "suggested", reason: "Exhibits go to the buyer as separate files unless someone puts one inside the Word file." });
     expect(places.get(coi.required_artifact_id)).toMatchObject({ value: "upload", from: "suggested" });
 
-    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: plain.required_artifact_id, goes_in: "appendix" })).toMatchObject({ ok: true, message: "Org chart goes inside the Word file, on its own appendix page." });
+    expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: plain.required_artifact_id, goes_in: "appendix" })).toMatchObject({ ok: true, message: "Org chart goes inside the Word file, on a separate appendix page." });
     expect(setExhibitPlace(db, NEIL, { rfp_id, required_artifact_id: coi.required_artifact_id, goes_in: "upload" })).toMatchObject({ ok: true, message: "Insurance certificate goes to the buyer as a separate file." });
     const after = exhibitPlaces(db, rfp_id);
     expect(after.get(plain.required_artifact_id)).toMatchObject({ value: "appendix", from: "own" });

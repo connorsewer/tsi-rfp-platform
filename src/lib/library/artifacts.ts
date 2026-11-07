@@ -66,7 +66,7 @@ export function providedByCopy(db: Db, a: { required_artifact_id: string; exhibi
 
 /**
  * D-401: a form an expert's copy provides changes only by Remove copy, so its mark and its link to the copy go together.
- * Remove copy clears the form and leaves the file in Exhibits, where it still goes out with the bid until someone takes it off there.
+ * Remove copy clears the form and leaves the file in Exhibits. An exhibit tied to no form and no question is not in the Export .zip.
  */
 export const holdsCopy = (db: Db, a: { required_artifact_id: string; name: string; exhibit_id: string | null; provided: boolean }) =>
   providedByCopy(db, a) ? `${a.name} is provided by an expert's copy. Press Remove copy on it first.` : null;

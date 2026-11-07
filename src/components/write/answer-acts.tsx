@@ -21,7 +21,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
-import { plainText } from "@/lib/text/rich";
+import { FIX_MARKED_HEADING, plainText } from "@/lib/text/rich";
 import { useDiscardConfirm } from "@/components/tsi/discard-confirm";
 import { cn } from "@/lib/utils";
 import { usePaletteActs } from "@/components/shell/palette-context";
@@ -90,7 +90,9 @@ interface ActsState {
   mode: Mode;
   setMode: (m: Mode) => void;
   text: string;
-  setText: (t: string) => void;
+  setText: (t: string, headingProblem?: string | null) => void;
+  /** D-425: why a heading in the editor would not keep, or null; Save refuses with it. */
+  headingProblem: string | null;
   original: string;
   /** The open Ask an expert sheet's prefill, or null while it's closed. */
   asking: AskPrefill | null;
@@ -124,6 +126,7 @@ function leavesAnswer(to: URL) {
 export function ActsProvider({ text, domain = null, children }: { text: string; domain?: string | null; children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState(text);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [asking, setAsking] = useState<AskPrefill | null>(null);
   const [seed, setSeed] = useState<string | null>(null);
   const editorEscapeRef = useRef<(() => void) | null>(null);
@@ -132,6 +135,7 @@ export function ActsProvider({ text, domain = null, children }: { text: string; 
   if (seen !== text) {
     setSeen(text);
     setDraft(text);
+    setHeadingProblem(null);
     setMode("idle");
   }
   useUnsavedGuard(mode === "edit" && draft !== text, "Discard your changes to this answer?", leavesAnswer);
@@ -140,7 +144,11 @@ export function ActsProvider({ text, domain = null, children }: { text: string; 
       mode,
       setMode,
       text: draft,
-      setText: setDraft,
+      setText: (t, problem = null) => {
+        setDraft(t);
+        setHeadingProblem(problem);
+      },
+      headingProblem,
       original: text,
       asking,
       ask: (p) => setAsking({ domain, ...p }),
@@ -155,7 +163,7 @@ export function ActsProvider({ text, domain = null, children }: { text: string; 
       clearSeed: () => setSeed(null),
       editorEscapeRef,
     }),
-    [mode, draft, text, asking, seed, domain],
+    [mode, draft, headingProblem, text, asking, seed, domain],
   );
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
@@ -307,7 +315,7 @@ const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref, extras } = props;
-  const { mode, setMode, text, original, asking, ask, closeAsk, editorEscapeRef } = useActs();
+  const { mode, setMode, text, original, headingProblem, asking, ask, closeAsk, editorEscapeRef } = useActs();
   // The dialog of the act picked from More, opened outside the menu so it stays when the menu closes.
   const [extra, setExtra] = useState<"redraft" | "tie" | "graphic" | null>(null);
   const [reason, setReason] = useState("");
@@ -425,9 +433,11 @@ export function ActionBar(props: ActionBarProps) {
   }, [reason, act, props.sendBack, responseItemId]);
 
   const save = useCallback(() => {
+    // D-425: a heading that would come back as words is refused before anything else; the edits stay.
+    if (headingProblem) return act.setError(FIX_MARKED_HEADING);
     if (!dirty) return setEarly(true);
     act.run(props.save, { response_item_id: responseItemId, response_text: text });
-  }, [dirty, act, props.save, responseItemId, text]);
+  }, [headingProblem, dirty, act, props.save, responseItemId, text]);
 
   const restore = useCallback(() => {
     if (canRestore) act.run(props.restore!, { response_item_id: responseItemId });
@@ -1185,12 +1195,14 @@ function WriteYourself({
   onCancel: () => void;
 }) {
   const [text, setText] = useState(initial);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const act = useAct();
   const id = useId();
   const save = useCallback(() => {
     if (!text.trim() || act.pending) return;
+    if (headingProblem) return act.setError(FIX_MARKED_HEADING);
     act.run(write, { requirement_id: requirementId, response_text: text });
-  }, [text, act, write, requirementId]);
+  }, [text, headingProblem, act, write, requirementId]);
   const discard = useDiscardConfirm();
   const cancel = useCallback(async () => {
     if (text.trim() && !(await discard.ask("Discard what you wrote?"))) return;
@@ -1224,7 +1236,15 @@ function WriteYourself({
       <label id={id} className="mb-2 block text-table text-muted-foreground">
         Your answer, saved as version 1 under your name
       </label>
-      <RichTextEditor ariaLabelledBy={id} autoFocus value={text} onChange={setText} />
+      <RichTextEditor
+        ariaLabelledBy={id}
+        autoFocus
+        value={text}
+        onChange={(md, problem) => {
+          setText(md);
+          setHeadingProblem(problem);
+        }}
+      />
       <p className="mt-1.5 text-meta tabular-nums text-tertiary">
         <Count count={count} limit={characterLimit} />. Checks run on it like any draft; it cites no library source unless you add one later.
       </p>

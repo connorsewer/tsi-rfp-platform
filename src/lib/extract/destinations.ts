@@ -29,7 +29,7 @@ import { headingPaths, inDocumentOrder, isHeading } from "./outline";
  * their words as the reason (readPlaces). It is still a suggestion: a person's place wins.
  */
 
-export { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
+export { DESTINATION_WORDS, FORM_LINE, isDestination, placeInSentence, type Shown } from "./destination-words";
 
 export interface Destination {
   value: Shown;
@@ -170,6 +170,13 @@ export const fillsSheet = (d: Destination | undefined) => d?.value === "spreadsh
  * the rule the spreadsheet fill already follows. A File upload question stays in, as before.
  */
 export const leavesWord = (d: Destination | undefined) => !!d && (d.from === "own" || d.from === "section") && d.value !== "word";
+
+/**
+ * D-426: a question a person sent to the buyer's form. Its answer leaves Word, but the Word files for the buyer
+ * still print its question under its heading, with FORM_LINE in place of the answer, so the section stays
+ * (Nikki, Oakland 9.0, 2026-11-06). The buyer's spreadsheet and portal stay out, as D-250 has it.
+ */
+export const pointsToForm = (d: Destination | undefined) => leavesWord(d) && d!.value === "buyer_form";
 
 export interface DestinationResult {
   ok: boolean;

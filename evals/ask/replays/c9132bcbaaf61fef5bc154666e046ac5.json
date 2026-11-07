@@ -1,0 +1,79 @@
+{
+ "key": "c9132bcbaaf61fef5bc154666e046ac5",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0835b738cfa04811006aef0d10a8f487d1a671b5bca29c82f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0835b738cfa04811006aef0d10a8f487d1a671b5bca29c82f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0835b738cfa04811006aef0d10a8f487d1a671b5bca29c82f2",
+   "delta": "Set the filters you want on **Library**, then open **View** and choose **Save this view…**. As a writer, you can save the view for yourself. To return to it, choose it from **View**. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0835b738cfa04811006aef0d10a8f487d1a671b5bca29c82f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0835b738cfa04811006aef0d10a8f487d1a671b5bca29c82f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14607,
+     "noCache": 3,
+     "cacheRead": 14548,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14607,
+     "input_tokens_details": {
+      "cache_write_tokens": 56,
+      "cached_tokens": 14548
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14662
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0835b738cfa04811006aef0d0fea5087d18124b5319a918844",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

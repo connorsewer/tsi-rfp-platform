@@ -82,7 +82,7 @@ export function setExhibitPlace(db: Db, principal: Principal, input: { rfp_id: s
     metadata: { artifact: a.name, before: a.goes_in, after },
   });
   if (!after) return { ok: true, message: `${a.name} goes back to the suggestion.` };
-  return { ok: true, message: after === "upload" ? `${a.name} goes to the buyer as a separate file.` : `${a.name} goes inside the Word file, on its own appendix page.` };
+  return { ok: true, message: after === "upload" ? `${a.name} goes to the buyer as a separate file.` : `${a.name} goes inside the Word file, on a separate appendix page.` };
 }
 
 /** A place Ask set goes back to what it was, while the exhibit still has the one it was given. */

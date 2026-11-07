@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/tsi/form-error";
+import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -70,9 +70,9 @@ export function ChooseFile({
           {files.length === 0 ? (
             <p className="text-body text-muted-foreground">
               This RFP has no files on Exhibits yet.{" "}
-              <Link href={exhibitsHref} className="font-medium text-foreground underline underline-offset-2">
+              <TextLink inline href={exhibitsHref}>
                 Add one on Exhibits
-              </Link>
+              </TextLink>
               .
             </p>
           ) : (

@@ -12,7 +12,7 @@ import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { destinations, fillsSheet } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
-import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
+import { headingLevels, headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
 import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 import { findQuote } from "@/lib/comments/anchor";
 import { initialsOf, threadsForWord } from "@/lib/comments/word";
@@ -357,7 +357,7 @@ export async function answersWorkingCopy(
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     const path = paths.get(q.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
+    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
     // The app's note sits on the question, outside the answer's box, so it never becomes part of the words that come back.

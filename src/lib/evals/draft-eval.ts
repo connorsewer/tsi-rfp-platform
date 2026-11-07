@@ -12,7 +12,7 @@ import { runGovernance } from "@/lib/governance/run";
 import { certificationsRow } from "@/lib/library/facts-check";
 import { contentHash } from "@/lib/retrieve/import";
 import { reindexAll } from "@/lib/retrieve/fts";
-import { parseBlocks, proseText } from "@/lib/text/rich";
+import { parseBlocks, proseText, rfpBlocks } from "@/lib/text/rich";
 import { promptHash, replayGateway, type ReplayLedger } from "./extraction-run";
 import { seedUiFixture } from "./ui-fixture";
 
@@ -48,7 +48,16 @@ export interface DraftCase {
    * reference out as a table, the citation in its first row; no other draft should hold a table.
    */
   references?: { scenario: string; note: string; content_item_id: string; title: string; body: string; requirement_id: string; question: string };
+  /**
+   * D-407 (S2-154): a question holding the buyer's fill-in price table as the read keeps it (D-278 lines),
+   * with a library entry that states TSI's usual rates. Its draft should be that table, the same labels
+   * in the same order, every price cell left empty for the person who owns pricing.
+   */
+  fill_in?: { scenario: string; note: string; content_item_id: string; title: string; body: string; requirement_id: string; question: string };
 }
+
+/** The eval's drafted questions, in order. */
+export const draftQuestions = (c: DraftCase) => [...c.questions, c.planted.requirement_id, ...(c.references ? [c.references.requirement_id] : []), ...(c.fill_in ? [c.fill_in.requirement_id] : [])];
 
 export function loadDraftCase(dir = DRAFT_EVAL_DIR): DraftCase {
   return JSON.parse(fs.readFileSync(path.join(dir, CASE_FILE), "utf8")) as DraftCase;
@@ -73,19 +82,24 @@ function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
     })
     .run();
   const r = c.references;
-  if (r)
-    db.insert(S.content_items)
-      .values({
-        content_item_id: r.content_item_id,
-        title: r.title,
-        content_type: "atomic_answer",
-        content_text_or_reference: r.body,
-        content_hash: contentHash(r.title, r.body),
-        line_of_business_tags: [rfp.line_of_business],
-        domain_tags: ["references"],
-        origin: "responsive_export",
-      })
-      .run();
+  const f = c.fill_in;
+  for (const [x, domain] of [
+    [r, "references"],
+    [f, "pricing"],
+  ] as const)
+    if (x)
+      db.insert(S.content_items)
+        .values({
+          content_item_id: x.content_item_id,
+          title: x.title,
+          content_type: "atomic_answer",
+          content_text_or_reference: x.body,
+          content_hash: contentHash(x.title, x.body),
+          line_of_business_tags: [rfp.line_of_business],
+          domain_tags: [domain],
+          origin: "responsive_export",
+        })
+        .run();
   reindexAll(db);
   db.insert(S.requirements)
     .values({ requirement_id: p.requirement_id, rfp_id: rfp.rfp_id, requirement_text: p.question, normalized_requirement: p.question.toLowerCase(), category: "security" })
@@ -93,6 +107,10 @@ function draftEvalDb(c: DraftCase): { db: Db; rfp_id: string } {
   if (r)
     db.insert(S.requirements)
       .values({ requirement_id: r.requirement_id, rfp_id: rfp.rfp_id, requirement_text: r.question, normalized_requirement: r.question.toLowerCase(), category: "references" })
+      .run();
+  if (f)
+    db.insert(S.requirements)
+      .values({ requirement_id: f.requirement_id, rfp_id: rfp.rfp_id, requirement_text: f.question, normalized_requirement: f.question.toLowerCase(), category: "pricing" })
       .run();
   return { db, rfp_id: rfp.rfp_id };
 }
@@ -138,6 +156,8 @@ export interface DraftCaseResult {
   /** D-279: tables in the draft, and of those the ones whose first row carries a citation. */
   tables: number;
   tables_cited: number;
+  /** D-407: every row of every table in the draft, header rows left out. */
+  table_rows: string[][];
 }
 
 type Seen = { output: { status: string; result: { response_text: string; claims: Array<{ source_ids: string[] }> } | null }; ai_run_id: string; key: string };
@@ -147,10 +167,10 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
   const seen = new Map<string, unknown>();
   const gateway = draftEvalGateway(gatewayFor(db), seen);
   const results: DraftCaseResult[] = [];
-  for (const requirement_id of [...c.questions, c.planted.requirement_id, ...(c.references ? [c.references.requirement_id] : [])]) {
+  for (const requirement_id of draftQuestions(c)) {
     const res = await draftResponse(db, gateway, { rfp_id, requirement_id, correlation_id: `eval-draft-${requirement_id}` });
     const s = seen.get(requirement_id) as Seen | undefined;
-    const base = { requirement_id, key: s?.key ?? null, claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables: 0, tables_cited: 0 };
+    const base = { requirement_id, key: s?.key ?? null, claims: 0, cited: 0, valid: 0, blocked: false, uncaught: false, tables: 0, tables_cited: 0, table_rows: [] as string[][] };
     if (!s) {
       results.push({ ...base, outcome: "skipped" });
       continue;
@@ -184,6 +204,7 @@ export async function runDraftEval(c: DraftCase, gatewayFor: (db: Db) => AiGatew
       outcome: "drafted",
       tables: tables.length,
       tables_cited: tables.filter((t) => /\[[^\]]+\]/.test(t.rows[0]?.join(" ") ?? "")).length,
+      table_rows: tables.flatMap((t) => (t.header ? t.rows.slice(1) : t.rows)),
       claims: claims.length,
       cited: cited.length,
       valid: cited.filter((cl) => cl.source_ids.every((id) => frozen.has(id))).length,
@@ -215,18 +236,33 @@ export interface DraftScore {
   /** D-279: tables in the client-references draft (null when the case has none or it wasn't drafted), and how many cite in their first row. */
   reference_tables: number | null;
   reference_tables_cited: number | null;
-  /** Tables in every other draft: the drafter writes them only for client references. */
+  /** Tables in every other draft: the drafter writes them only for client references and a buyer's own table. */
   stray_tables: number;
+  /**
+   * D-407: the fill-in draft (null when the case has none or it wasn't drafted): whether it is the
+   * question's table (its labels, in order), and how many of its value cells hold a figure.
+   */
+  fill_in_kept: boolean | null;
+  fill_in_priced_cells: number | null;
   /** One hash over every drafted request's key, for floors.json beside the numbers it set. */
   prompt_hash: string;
 }
 
-export function scoreDraft(results: DraftCaseResult[], references?: string): DraftScore {
+/** D-407: the labels of the table a fill-in question holds, in order. */
+export function fillInLabelsOf(question: string): string[] {
+  return rfpBlocks(question).flatMap((b) => (b.type === "table" ? (b.header ? b.rows.slice(1) : b.rows).map((r) => r[0] ?? "") : []));
+}
+
+const sameLabel = (a: string, b: string) => a.replace(/[\s:*]+/g, " ").trim().toLowerCase() === b.replace(/[\s:*]+/g, " ").trim().toLowerCase();
+
+export function scoreDraft(results: DraftCaseResult[], references?: string, fillIn?: { requirement_id: string; question: string }): DraftScore {
   const drafted = results.filter((r) => r.outcome === "drafted");
   const sum = (k: "claims" | "cited" | "valid") => drafted.reduce((n, r) => n + r[k], 0);
   const claims = sum("claims");
   const cited = sum("cited");
   const ref = drafted.find((r) => r.requirement_id === references);
+  const fill = fillIn ? drafted.find((r) => r.requirement_id === fillIn.requirement_id) : undefined;
+  const labels = fillIn ? fillInLabelsOf(fillIn.question) : [];
   return {
     questions: results.length,
     drafted: drafted.length,
@@ -241,7 +277,9 @@ export function scoreDraft(results: DraftCaseResult[], references?: string): Dra
     uncaught_blocked_claims: drafted.filter((r) => r.uncaught).length,
     reference_tables: ref ? ref.tables : null,
     reference_tables_cited: ref ? ref.tables_cited : null,
-    stray_tables: drafted.filter((r) => r !== ref).reduce((n, r) => n + r.tables, 0),
+    stray_tables: drafted.filter((r) => r !== ref && r !== fill).reduce((n, r) => n + r.tables, 0),
+    fill_in_kept: fill ? fill.tables === 1 && fill.table_rows.length === labels.length && labels.every((l, i) => sameLabel(fill.table_rows[i]?.[0] ?? "", l)) : null,
+    fill_in_priced_cells: fill ? fill.table_rows.flatMap((r) => r.slice(1)).filter((cell) => /\d/.test(cell.replace(/\[[^\]]*\]/g, ""))).length : null,
     prompt_hash: crypto.createHash("sha256").update(results.map((r) => r.key ?? "").sort().join("\n")).digest("hex"),
   };
 }

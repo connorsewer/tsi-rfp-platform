@@ -98,6 +98,11 @@ export const ACT_PAGE: Record<string, string> = {
   area_set_cover: "/people",
   area_rename: "/people",
   area_remove: "/people",
+  department_create: "/people",
+  department_rename: "/people",
+  department_archive: "/people",
+  department_member_add: "/people",
+  department_member_remove: "/people",
   // D-273: a person's expert link, from their dialog on People.
   expert_page_new: "/people",
   expert_page_stop: "/people",

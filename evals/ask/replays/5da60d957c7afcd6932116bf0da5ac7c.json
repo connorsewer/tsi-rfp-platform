@@ -1,0 +1,73 @@
+{
+ "key": "5da60d957c7afcd6932116bf0da5ac7c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_058622ce17bf43e3006aef0a69136087d1b27a7ba2930ddc7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058622ce17bf43e3006aef0a69136087d1b27a7ba2930ddc7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_058622ce17bf43e3006aef0a69136087d1b27a7ba2930ddc7f",
+   "delta": "I proposed a rewrite of answer #48 using Xena Patel’s feedback. [[⟨id:2⟩]][[⟨id:25⟩]] The proposed words are waiting for you to review, edit, accept or reject."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_058622ce17bf43e3006aef0a69136087d1b27a7ba2930ddc7f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_058622ce17bf43e3006aef0a69136087d1b27a7ba2930ddc7f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16429,
+     "noCache": 3,
+     "cacheRead": 16047,
+     "cacheWrite": 379
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16429,
+     "input_tokens_details": {
+      "cache_write_tokens": 379,
+      "cached_tokens": 16047
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16510
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_058622ce17bf43e3006aef0a68299c87d192b6541fc965cd28",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

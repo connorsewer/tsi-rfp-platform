@@ -1,0 +1,99 @@
+{
+ "key": "05c4e4b7bbc3177179d0ee6bb16e1be1",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c5a580d5983a100006aef0d09087887d1a71ea6d3465570e0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c5a580d5983a100006aef0d09087887d1a71ea6d3465570e0",
+     "reasoningEncryptedContent": "gAAAAABq7w0J2nZhEm5LvTzYjbkACR-vUTxy8cIkQIVdfEhs-KyiwjDaX2kxODXGZXJdd-Al3uatWZEktPeglLJz-uIdgzzP7vu-PIOVHCnEJYxalTD4WpTP8VRyQP-Bi9jVsvuuAn5JeKe2N8V-uejqg_ZbNF6qEvFFclShoKH5A0Zp5camJtRkxAhbv9jAZ7dpxF5zUOxamWfu6r3cCxuVTlZrQZGWdSMf820WBdZFyBve0JgUx5q-tQdb8H9vUohL6ovEmTno5OoqBTRIIPu52bhV8qwYbiATWZhb5R0N3ZCabSPgT33C416KY2FGQE8GI3hQf9Lq3PNtzlnT8rnpvSeHb7feWoVPZEMTVtXK3061pJbP-oXjFUoqKbg3fVjxmCcZiXFlIpCrsvF1xiTBwHXWeJxzllcMaASIXHeGcROooJL_aFlg2bYqn8WHMeq8cETw0uryN-s8xj9HYYmtZ96MScELap_VALYt1bttSEVNjtSflixjJiz2mLjzk50aRYfHYJzc-VzdYAl3RogYr24xWteU50j6BINt3BB7v-1seSJrWOWxVDssvWN8sXqvqmZ80Q94F_Mj_KtFDweLIY5DWxLaxF2btkp_Cl0t5ntmX5jyZMUBgsGVl2nJp1GC7H2gZwe6k3OWesjqGjJIqVnQ6xu7vJ05DS_HlbdSh_wcvWig6byIBlZ0tRftVXd2jRdfN0lSSEqy-ShaNc6GM2B8RY9OOBVN4WI-WZxG_kmHSXFdbXC95_6XvcNbsg-3fhIH8q6Z7YFkL-oUM3uo7eZyv0_OG0Bj_UdweVdfrfWUtYYqF9fcwIW007d4K-3Sw2C5GS-nmi1jwHYEO0B4gygHSAtZLpvTjTv4z7ZvPDsX9mkdvYfXpuSAJEM4gAy8A8vPRDzO5dcZRCgrtiGNZgex-WZLSUncpQ_0qlV8TOl3Rhsj6_98AhWgH_sghfpma7Vi21rkVsJf4Obdgd_Klvp61XTllM6m7yFbJYAaBNx01wIerUpGScYIPiRCeCw4NmXhi0lV7x_rDHQn-TsVTVbdVfv8MNY5s-sULxvRr69xn8w3OLkwiPKhvXg_cw_QiLV_mjKJvBdtyqW6dBEQ0IUk_HbIdojdR9YIIWNFEflVoJV_CIBoU4fdxs_kCsEB7uSZsrUF4AfRfzXmBREGXZCMjVPFYwxohLB6723B9Ia-GJSdF-lpSfvhapMydS66QBwP3-cbgPHceGCOuUQSb0vd-WayVHPzCd5L8HzzMCDtf8xAYrASXhRtyBLndueuNmbZNCObuzBj2c_1Tlm73mZneIfLuOWvscjOTJn1IVhBq9qsetuk0mwaRE0Qs9I471rYoVbdEjzC7BeYmhrPbxwNqzdtDbcC93IKl_Iy7fkvLmf2Icc="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c5a580d5983a100006aef0d09087887d1a71ea6d3465570e0:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c5a580d5983a100006aef0d09087887d1a71ea6d3465570e0",
+     "reasoningEncryptedContent": "gAAAAABq7w0KUHgtntWakFeQIsF-_MV6pMDmmiS1Lg_Gxao4S3W9LK19B8JkOebqPtfzQ5x9uYVddNsT89_P7oPc1XEcBO5l-gv4PK4PjU_JjSy2FP8OMVBJd80AddCucJ2N41x4tFWxvw3zius_ZLPdQmNczpgEZeKCHufs9KHDYnuIx2lR1CpGW8tbxM4_VPCDm9FzGV0ihTJEVGejcpO09fKO-xVrBsX_gLmMyLwOFofxrfGI3iZ-ZR4ye-QG5wSp-y9Ne4qEp6qAgDlkADga_W7wM7-9zqOaIfckqNg43_YS5SVNgzI5vvV7RFN8eZP5YRZJB25kHtDE8R3X1gM_cgvhGA1yWhFdG-D3xiLg2PIGes3cjFC9bQepkZG4x0rSyYhsZtzz95yLT_jOUEfcd1ZsJ3fAyjknsz_4KIBjZkRBYS3UHDaRDv72h1vk8l-T-4A11OjJY20LL3XbLqtUkmvnueHZm75ds1bDFG9deKTGhYNUz5a-MFXSSsM_jpQubsJKqLZpXaUT18lJARhjaY7MEs7t4htm114PyF7-dWwZe75MZA2vlscyyWKCIqxIDDTM20ENYzuk7XjGtFdKYwv-vVJV27E725ZqVKI7PVUf_JZ9EiXw-Q1YMF8yv-p7w2l0X-T8jKXMJPoEi6JyEj_58lXaMaH7vobioCORqPY1MAX3zgPc439oRk0lI-U7PecddW912NbsDcnKKhgGX-d20fdAaUcyOEH328WwHcbTrW3oSn8aixiEqv0IS8O9ZLboyVliJICLFPajSmSxKSXft4V1uKEsjBGMGNwQ1Bqs1GYpQQBEkJLgS0YnVHH6FlO-FdklyDpw5LtgNLe82_neTkmCl9RoXhodA-eWLPVuZsQpzLYBbEM2jr97OmsssUeZ3tg_UGRHFFyf_MSOdo8-85mtSqN_FwGCPHtd2qpeufM4h47M87Z9TfkAklhVhAIgQhEchGKXgUCAY8874bajXBMPbhKAy6GqmigLel26TYUGsIirn4G6Pq6qL-mQbuUGhEwA2B8YKugBW1r1e8iEJ57_K2nj4btt9NGT00kW_KGkKfR08qo0x1SBMsaKVO68G95npScuzVDElHsKQhN8qgXVcOedt_33iS1T9GB5RHEMhQkx8mCk-i5aOT7_PtqbZ1wUONnwknS59iyM4Z8S_Eh6DWygZh1ngsW-XTgaVhludhS1AY_sdvSw4epulSaVlbWmmg3fwwx_v96n_uwO5_seSLdVV26C6FecBA6y_7AXNYNNh2cqBH6CEOyB9GWH5N7WbU-q-1yc4_QwE4Y8DNJ23jMRENdAOiis-SWIZ6aJSlyPXGSwCsqc4-Zu9I4ZCmeZunRWhe2gIMlWBRvf8FEUtrfeWZYzHmxHY_N2Jy9EB7WwkMVrHVn78nGXi2OGIH6tUAce3PhhRna6ogmFFhZM_Gmwk8qpdqMea995XuX72VBsb5o75Or67yXRDnPupCH1rWs5PToyXOKrZY6xv_pVMEfiEytW8OvltcGrvDlCDkOdd7UlIfM0mF5uPbBzMYkgUyM5ioGeKuuDjJ_hSutSD_yssLT_p6J5qWr3SFh4HL_LRVL3YAaICt6r2mjvuEsLxpVWBjhaLtpPlru6m3F7kBBVpTH3Or5E8E-8-PaAk_UDZ68CJKnW8Sil4maBWmqd4ZW8AkOTXothr494hngwT8t_eE8qMF20UabgADujLR5IYbZ5100Ml9DteHQNp60tBNJe4GRVKH2vRnw8nencbRPX_2UyuJliTYLqjlkyIswoG6RiHGd_YdmocbTc4fShfVx958b7u1wJXO0Jzc4EWMdCES82-A6mdNOGscbVmpZfodMZ-0cS9hHY_dHx9z74_kqjANlx3B_WjkibwBi8qkH6tHaNf5Xis5uM3vDN-f_jEft_yUMBYXxFs379i4I48PivLw-z2XsEXDnsHrHvdMjjRSUdt2XiHpKBOqxdgnEtu2TtKih6Ux5CuKD-kSxbFlt7ewlkjyC5sczRYIObEVXl6DDdIPNSBPVEuJ1ONWgPuUUOSBewOGYawpStS-jVK_bGo1Nd7PCeFVyDTZ7MtzBObnNFDgjVEwvmaXnwAT6Ppx98cWL-XESMTLP5zEvor_LxlCqhesZoxcyuqKU3p2HKLpqr_hARrv2aK2t6KZ0_bLjn-B82ePUIwBClrm0h8N9AJ5bKEEmzLkKJWKa028RSFhpSaeZM8X9oprJiCXuEscKRD1qXLGoGGtaryiVJ3qzX__XXfbmw173-NUk0zGQAWoMcLoLCYTqWfkbDzNC0fjbcgxyJlXHyjRVLkBm2YOJZ6uEeFECV81rqDaQN4JXttIMGYwNQU5zFs2sdWF62ejCILsXzJOt1AcdD3dQq7seBIk16yEzK91Tq_sInxq-xXUXRdRxXjh8l29wrOYlEIi4_11OpARprngeL2uKrMazXWcZ3m-dKJ4gYd1ig_EH-hfg14YaT6SkCVGawK0bOsmJGwh1tumKrDOxKT3aDXH0GYz4t4p2mri7VwK2ESr6dit1da_Rhk6Hm9IGWwPv4PusgeNeutDHeBmrm6iqbbJAb2wJtGKstLh2Cv2EXvF5wcuSUl-nE9fquqeyvtoxh9Az26VRjyYfJAcjRVdUZ3vF8zVi-W2_296tsikVrUUsMbCbEUhw3tb_hsUB5qJddVbV2BMtyPR6QkgzussbpDRLwMu6YwkI6O92uUh0lfaIe50Bp5QMHk4iPYl-kVdbiVlMNzVbbcDIw2gWT6wkpG7rHPVqkYBqz-EeQpcQNAS-lZ06OBBMMLFdzm70zO3mpsCX9GxB3zcHLviVGiqm3CmWAamTSbSz4z31bJdb0imTXK8Ht05lCoDd9PIWF722LQpvWMnc6LS3AQ4Qwcp3t--TJfa5OK6aBb-n2mkLqxitJtfWDZOJr0H7Bx9uwSys-96p-xJL_EW7wh3Wz8IEI9UwxPmjT5w7HJyLW8xFWOxcd7xWlg2-rxjmmV_ZC5FneVktegeoLHtEY2UAJ4lfVZT6ifcrG6ciB_nc2z7SXiq0177tzqO8JH96Aypk5030F5kuDHD3FEMKergxEERnd7eJ0vQSMyomStko9aPOinXIutuqhVbmzm3ehgQRL9lm7WsWXFB-ZuztvEFucPWq1u0CZ6lX8loG1eU6SGYjvGB5OM67uuVvFdzBvJzaZGuEPGmseMw6nKGFTCXH9Ep6f9FX_W2Js9dK4BRoiu-AthByk6_O03PaLc275rnFqI_ShkKkDy1Kp-gu-HO12znzurn_Q0bIZiBcE9TZB7D7LNw=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_OTlf1qaeC9jsjwb1rrTFBsWc",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_OTlf1qaeC9jsjwb1rrTFBsWc",
+   "delta": "{\"path\":\"/content\",\"row\":\"\",\"card\":\"How do I give someone a library cleanup list?\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_OTlf1qaeC9jsjwb1rrTFBsWc"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_OTlf1qaeC9jsjwb1rrTFBsWc",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/content\",\"row\":\"\",\"card\":\"How do I give someone a library cleanup list?\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c5a580d5983a100006aef0d0a4f7c87d18f7198dd9f8ba0e6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14626,
+     "noCache": 3,
+     "cacheRead": 14364,
+     "cacheWrite": 259
+    },
+    "outputTokens": {
+     "total": 169,
+     "text": 36,
+     "reasoning": 133
+    },
+    "raw": {
+     "input_tokens": 14626,
+     "input_tokens_details": {
+      "cache_write_tokens": 259,
+      "cached_tokens": 14364
+     },
+     "output_tokens": 169,
+     "output_tokens_details": {
+      "reasoning_tokens": 133
+     },
+     "total_tokens": 14795
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c5a580d5983a100006aef0d07dab887d1ba3425f580012fa3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
