@@ -1,0 +1,73 @@
+{
+ "key": "6ee6dd057537c8bfec486c49d23e5b2d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_037f41c286605196006aee96323cd487d1a4f3552b265cd696",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037f41c286605196006aee96323cd487d1a4f3552b265cd696",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_037f41c286605196006aee96323cd487d1a4f3552b265cd696",
+   "delta": "Press the card to have Signet review what this RFP leaves unclear and suggest questions for the buyer. The suggestions will appear on Q&A when the run finishes. Nothing has been added yet. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037f41c286605196006aee96323cd487d1a4f3552b265cd696",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037f41c286605196006aee96323cd487d1a4f3552b265cd696",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8910,
+     "noCache": 3,
+     "cacheRead": 8697,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8910,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cached_tokens": 8697
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8987
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_037f41c286605196006aee9631512887d1929aed45f58f0bed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

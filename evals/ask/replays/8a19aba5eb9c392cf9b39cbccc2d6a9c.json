@@ -1,0 +1,73 @@
+{
+ "key": "8a19aba5eb9c392cf9b39cbccc2d6a9c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0243f07bc103168a006aee9280b1b487d180e50d5ac78920a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0243f07bc103168a006aee9280b1b487d180e50d5ac78920a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0243f07bc103168a006aee9280b1b487d180e50d5ac78920a3",
+   "delta": "I drafted a question for Xena Patel asking whether availability is measured quarterly and how downtime and planned maintenance are counted. It is waiting on Review for a person to approve sending it. Undo this turn reverses the draft. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0243f07bc103168a006aee9280b1b487d180e50d5ac78920a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0243f07bc103168a006aee9280b1b487d180e50d5ac78920a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16434,
+     "noCache": 3,
+     "cacheRead": 16026,
+     "cacheWrite": 405
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16434,
+     "input_tokens_details": {
+      "cache_write_tokens": 405,
+      "cached_tokens": 16026
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16506
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0243f07bc103168a006aee927fa11c87d18c22830c148b9ef4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

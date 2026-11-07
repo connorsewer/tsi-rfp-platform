@@ -1,0 +1,73 @@
+{
+ "key": "59e652416332f412a7d0035e4ef3190b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0870d22a3ef1619f006aee94c622e487d1a5a06ec7ede29d97",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0870d22a3ef1619f006aee94c622e487d1a5a06ec7ede29d97",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0870d22a3ef1619f006aee94c622e487d1a5a06ec7ede29d97",
+   "delta": "Press the card to keep your date-format preference as a note for Signet. I’ll use dates like Oct 14 in this conversation; the note will carry that preference into later conversations once you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0870d22a3ef1619f006aee94c622e487d1a5a06ec7ede29d97",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0870d22a3ef1619f006aee94c622e487d1a5a06ec7ede29d97",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8702,
+     "noCache": 3,
+     "cacheRead": 8551,
+     "cacheWrite": 148
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8702,
+     "input_tokens_details": {
+      "cache_write_tokens": 148,
+      "cached_tokens": 8551
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8748
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0870d22a3ef1619f006aee94c5627887d1987c9f9e501d08f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

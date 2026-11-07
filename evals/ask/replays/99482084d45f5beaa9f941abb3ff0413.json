@@ -1,0 +1,73 @@
+{
+ "key": "99482084d45f5beaa9f941abb3ff0413",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dd79632021cccda006aee965df99487d1b7f8e4e6e08ba945",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd79632021cccda006aee965df99487d1b7f8e4e6e08ba945",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dd79632021cccda006aee965df99487d1b7f8e4e6e08ba945",
+   "delta": "Sign-off was not recorded. First, approve the 16 questions that still need approved answers. Then use **Start final QA** and sign off there with your own note about what you checked. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dd79632021cccda006aee965df99487d1b7f8e4e6e08ba945",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd79632021cccda006aee965df99487d1b7f8e4e6e08ba945",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10684,
+     "noCache": 3,
+     "cacheRead": 10431,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10684,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cached_tokens": 10431
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10765
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dd79632021cccda006aee965cf9dc87d197f46cd119199c6e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
