@@ -1,0 +1,73 @@
+{
+ "key": "bed845d4ee8dbc30e557f7c1822dcbad",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0124465eea0d71df006aee9455e64087d1b9a7a834ce936a41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0124465eea0d71df006aee9455e64087d1b9a7a834ce936a41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0124465eea0d71df006aee9455e64087d1b9a7a834ce936a41",
+   "delta": "In section 1, I proposed replacing “TSI” with “Transworld Systems” in answer #12. The proposal is waiting for you to review; the answer has not changed. [[⟨id:5⟩]]\n\nAnswers #10 and #11 also say “TSI,” but they are approved, so they remain unchanged. [[⟨id:3⟩]][[⟨id:4⟩]] You can edit their words on **Answers**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0124465eea0d71df006aee9455e64087d1b9a7a834ce936a41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0124465eea0d71df006aee9455e64087d1b9a7a834ce936a41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24231,
+     "noCache": 3,
+     "cacheRead": 23932,
+     "cacheWrite": 296
+    },
+    "outputTokens": {
+     "total": 147,
+     "text": 147,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24231,
+     "input_tokens_details": {
+      "cache_write_tokens": 296,
+      "cached_tokens": 23932
+     },
+     "output_tokens": 147,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24378
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0124465eea0d71df006aee94549ba087d1a3a267dc44982e6e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

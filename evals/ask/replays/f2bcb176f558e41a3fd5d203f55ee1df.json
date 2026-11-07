@@ -1,0 +1,73 @@
+{
+ "key": "f2bcb176f558e41a3fd5d203f55ee1df",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_034194c3dd2268eb006aee93c82d9887d18017b87b68a4e92e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_034194c3dd2268eb006aee93c82d9887d18017b87b68a4e92e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_034194c3dd2268eb006aee93c82d9887d18017b87b68a4e92e",
+   "delta": "None of the **current answers** in this RFP mention HITRUST. I checked the answer text across all six Document sections. [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_034194c3dd2268eb006aee93c82d9887d18017b87b68a4e92e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_034194c3dd2268eb006aee93c82d9887d18017b87b68a4e92e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22370,
+     "noCache": 3,
+     "cacheRead": 19343,
+     "cacheWrite": 3024
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22370,
+     "input_tokens_details": {
+      "cache_write_tokens": 3024,
+      "cached_tokens": 19343
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22436
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_034194c3dd2268eb006aee93c705b887d1b43a8ff7251a4b70",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

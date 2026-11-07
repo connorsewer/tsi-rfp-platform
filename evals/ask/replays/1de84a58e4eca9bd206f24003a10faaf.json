@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_R9KSaRobqZ4IBeJj1pPeq1eM",
+   "id": "call_dstn9jHESTRSD7d25opykpOK",
    "toolName": "spend_mine"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_R9KSaRobqZ4IBeJj1pPeq1eM",
+   "id": "call_dstn9jHESTRSD7d25opykpOK",
    "delta": "{}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_R9KSaRobqZ4IBeJj1pPeq1eM"
+   "id": "call_dstn9jHESTRSD7d25opykpOK"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_R9KSaRobqZ4IBeJj1pPeq1eM",
+   "toolCallId": "call_dstn9jHESTRSD7d25opykpOK",
    "toolName": "spend_mine",
    "input": "{}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_02bf09f798714f77006aee78a8c6c887d186883465f45574fb"
+     "itemId": "fc_0891b6f9ac0261b9006aee9388ac9c87d18931c81d796d4330"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 7735,
+     "total": 7738,
      "noCache": 3,
      "cacheRead": 4354,
-     "cacheWrite": 3378
+     "cacheWrite": 3381
     },
     "outputTokens": {
      "total": 16,
@@ -49,21 +49,21 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 7735,
+     "input_tokens": 7738,
      "input_tokens_details": {
-      "cache_write_tokens": 3378,
+      "cache_write_tokens": 3381,
       "cached_tokens": 4354
      },
      "output_tokens": 16,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 7751
+     "total_tokens": 7754
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_02bf09f798714f77006aee78a7d37c87d1b469c524d15a73d2",
+     "responseId": "resp_0891b6f9ac0261b9006aee9387ee0887d1a342f2338686c154",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

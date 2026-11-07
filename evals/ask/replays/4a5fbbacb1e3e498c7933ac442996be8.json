@@ -1,0 +1,79 @@
+{
+ "key": "4a5fbbacb1e3e498c7933ac442996be8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_024da440a2f980e6006aee959ac4c487d194cf1f955d3047a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_024da440a2f980e6006aee959ac4c487d194cf1f955d3047a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_024da440a2f980e6006aee959ac4c487d194cf1f955d3047a3",
+   "delta": "The attached file is named **TSI capabilities statement 2026.pdf**, not a submitted proposal. I cannot tell which proposal or library answers you mean from that filename, and I have not approved any answers.\n\nA super admin adds a submitted proposal that was approved before it was sent to **Library**. After its answers are identified, you can review them and record their library trust decisions there. [[/content]]\n\nI don’t know which control on Library starts that process."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_024da440a2f980e6006aee959ac4c487d194cf1f955d3047a3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_024da440a2f980e6006aee959ac4c487d194cf1f955d3047a3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15906,
+     "noCache": 3,
+     "cacheRead": 15716,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15906,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cached_tokens": 15716
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16005
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_024da440a2f980e6006aee9599f43087d1807b4a393e948623",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
