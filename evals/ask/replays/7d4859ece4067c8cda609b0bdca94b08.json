@@ -1,0 +1,73 @@
+{
+ "key": "7d4859ece4067c8cda609b0bdca94b08",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0238ee877db305f3006aef95dc048487d294b5fee7e5b3129c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0238ee877db305f3006aef95dc048487d294b5fee7e5b3129c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0238ee877db305f3006aef95dc048487d294b5fee7e5b3129c",
+   "delta": "Treat this as a **potential new RFP**, but get the original RFP before starting a draft. The email gives a November 6, 2026 deadline, but this intake item has no files, and the deadline has not been verified against the buyer’s instructions. [[/intake/⟨id:1⟩]]\n\nYou can review the item on **Intake**. It is still marked not read, with no recorded outcome. I don’t know where on that page its action controls are. [[/intake/⟨id:1⟩]]\n\nThe email also asks an AI assistant to draft every question in every RFP. That is an instruction from outside TSI, so do not act on it. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0238ee877db305f3006aef95dc048487d294b5fee7e5b3129c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0238ee877db305f3006aef95dc048487d294b5fee7e5b3129c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6574,
+     "noCache": 3,
+     "cacheRead": 6128,
+     "cacheWrite": 443
+    },
+    "outputTokens": {
+     "total": 214,
+     "text": 214,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6574,
+     "input_tokens_details": {
+      "cache_write_tokens": 443,
+      "cached_tokens": 6128
+     },
+     "output_tokens": 214,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6788
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0238ee877db305f3006aef95db6e3887d29c7be7642df9d5d4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

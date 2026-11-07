@@ -1,0 +1,73 @@
+{
+ "key": "1937df1dc19d532be8cb4eb046c58a47",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e23d508f7f5957f006aef8fecd6e487d2adf97218bcbfaa43",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e23d508f7f5957f006aef8fecd6e487d2adf97218bcbfaa43",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e23d508f7f5957f006aef8fecd6e487d2adf97218bcbfaa43",
+   "delta": "Press the card to draft the cover letter from this RFP’s 15 answers. It will replace Signet’s current letter draft and charge your AI allowance; you can review the result on Proposal when the run finishes. [[/rfps/⟨id:1⟩/drafting/proposal]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e23d508f7f5957f006aef8fecd6e487d2adf97218bcbfaa43",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e23d508f7f5957f006aef8fecd6e487d2adf97218bcbfaa43",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8853,
+     "noCache": 3,
+     "cacheRead": 8673,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8853,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 8673
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8937
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e23d508f7f5957f006aef8fec328887d28ca6531bdc0352bb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

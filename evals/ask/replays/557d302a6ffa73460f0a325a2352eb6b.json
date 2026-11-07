@@ -1,0 +1,73 @@
+{
+ "key": "557d302a6ffa73460f0a325a2352eb6b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02ee778cc565c56b006aef944eb3b887d291d7409867672346",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ee778cc565c56b006aef944eb3b887d291d7409867672346",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02ee778cc565c56b006aef944eb3b887d291d7409867672346",
+   "delta": "The card will add your exact sentence to #12 as a new paragraph if you press it. It has no supporting source, so please check the commitment before pressing. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02ee778cc565c56b006aef944eb3b887d291d7409867672346",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02ee778cc565c56b006aef944eb3b887d291d7409867672346",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19125,
+     "noCache": 3,
+     "cacheRead": 18879,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19125,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cached_tokens": 18879
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19191
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ee778cc565c56b006aef944d8a4c87d2b8ab3e6670da8b2c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

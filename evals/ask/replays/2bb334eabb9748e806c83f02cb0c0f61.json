@@ -1,0 +1,79 @@
+{
+ "key": "2bb334eabb9748e806c83f02cb0c0f61",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e776b875d0a4ac1006aef8efb2f0087d28c277fcb084e3d36",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e776b875d0a4ac1006aef8efb2f0087d28c277fcb084e3d36",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e776b875d0a4ac1006aef8efb2f0087d28c277fcb084e3d36",
+   "delta": "Use the card below to change this RFP’s support tier from standard to white glove. You will choose the tier and press the card yourself; the change has not been made. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e776b875d0a4ac1006aef8efb2f0087d28c277fcb084e3d36",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e776b875d0a4ac1006aef8efb2f0087d28c277fcb084e3d36",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10643,
+     "noCache": 3,
+     "cacheRead": 10425,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10643,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cached_tokens": 10425
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10714
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e776b875d0a4ac1006aef8efa7bbc87d28c2aaca2e2d3ef72",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

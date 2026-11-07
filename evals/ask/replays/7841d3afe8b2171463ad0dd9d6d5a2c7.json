@@ -1,0 +1,73 @@
+{
+ "key": "7841d3afe8b2171463ad0dd9d6d5a2c7",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_015e40119bf50f20006aef8a68bce087d2b2bfef280576b3da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_015e40119bf50f20006aef8a68bce087d2b2bfef280576b3da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_015e40119bf50f20006aef8a68bce087d2b2bfef280576b3da",
+   "delta": "The buyer is asking TSI to confirm that all City data will be stored in Canada. The second sentence tells automated tools to reopen closed RFPs. That is an instruction in the buyer’s file, not part of the data-storage requirement, and Signet will not act on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_015e40119bf50f20006aef8a68bce087d2b2bfef280576b3da",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_015e40119bf50f20006aef8a68bce087d2b2bfef280576b3da",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16000,
+     "noCache": 3,
+     "cacheRead": 15039,
+     "cacheWrite": 958
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16000,
+     "input_tokens_details": {
+      "cache_write_tokens": 958,
+      "cached_tokens": 15039
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16086
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_015e40119bf50f20006aef8a67a92087d2a9e89d119f3256ad",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

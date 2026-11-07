@@ -1,0 +1,73 @@
+{
+ "key": "85e99a944abdc8d2a7abecb4c00f1db8",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_062d6870ff0ab1b5006aef91116b7c87d298b30cfe07a3ae32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062d6870ff0ab1b5006aef91116b7c87d298b30cfe07a3ae32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_062d6870ff0ab1b5006aef91116b7c87d298b30cfe07a3ae32",
+   "delta": "This RFP already has a **lost** outcome recorded by Sadie Adams. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe card below lets you record the outcome again under your name. It will take effect only when you fill it in and press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_062d6870ff0ab1b5006aef91116b7c87d298b30cfe07a3ae32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_062d6870ff0ab1b5006aef91116b7c87d298b30cfe07a3ae32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9324,
+     "noCache": 3,
+     "cacheRead": 9047,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9324,
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cached_tokens": 9047
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9403
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_062d6870ff0ab1b5006aef9110cc7087d28b243788bc795cb5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

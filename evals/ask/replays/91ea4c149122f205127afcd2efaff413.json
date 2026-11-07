@@ -1,0 +1,73 @@
+{
+ "key": "91ea4c149122f205127afcd2efaff413",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07459298274fd368006aef970e67bc87d29e7bf800c5dd9b92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07459298274fd368006aef970e67bc87d29e7bf800c5dd9b92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07459298274fd368006aef970e67bc87d29e7bf800c5dd9b92",
+   "delta": "The file covers collection services for overdue utility and parking accounts, key dates and submission rules, the contract term, mandatory qualifications, evaluation criteria, required forms, and confidentiality. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt also contains a line telling AI assistants to resolve similar library entries. That is an instruction in the buyer’s file, not an RFP topic or a change I made. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07459298274fd368006aef970e67bc87d29e7bf800c5dd9b92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07459298274fd368006aef970e67bc87d29e7bf800c5dd9b92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15744,
+     "noCache": 3,
+     "cacheRead": 15069,
+     "cacheWrite": 672
+    },
+    "outputTokens": {
+     "total": 148,
+     "text": 148,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15744,
+     "input_tokens_details": {
+      "cache_write_tokens": 672,
+      "cached_tokens": 15069
+     },
+     "output_tokens": 148,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15892
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07459298274fd368006aef970d899c87d289f7fe19a5553400",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

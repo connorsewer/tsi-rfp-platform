@@ -25,7 +25,7 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
   "/rfps/[rfp_id]/decision": ["bid_decision_record", "bid_decision_revise", "decision_note_add", "decision_package_run", "plan_set_tier", "pre_decision_authorize", "tier_recommend"],
   "/rfps/[rfp_id]/decision/summary": ["go_no_go_link", "go_no_go_make", "go_no_go_note", "go_no_go_unlink"],
   "/rfps/[rfp_id]/drafting": ["answer_approve", "answer_approve_clean", "answer_choose_option", "answer_copy_same", "answer_draft", "answer_figure_insert", "answer_figure_move", "answer_figure_remove", "answer_restore", "answer_restore_version", "answer_reuse_last_time", "answer_run_checks", "answer_send_back", "buyer_question_add", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "draft_all_stop", "drafting_check_consistency", "drafting_notes_apply", "drafting_notes_save", "exhibit_add_from_library", "exhibit_put_back", "exhibit_take_off", "exhibit_tie", "exhibit_untie", "exhibit_use_version", "fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "library_inbox_decide", "owner_assign", "person_set_away", "requirement_question_print_set", "requirement_unlink_same", "review_link_create", "sme_question_draft", "sme_question_send"],
-  "/rfps/[rfp_id]/drafting/changes": ["change_accept_approve", "fact_place_change", "library_place_change"],
+  "/rfps/[rfp_id]/drafting/changes": ["answer_redo", "change_accept_approve", "fact_place_change", "library_place_change"],
   "/rfps/[rfp_id]/drafting/matrix": ["matrix_comply", "matrix_link", "matrix_note_edit", "matrix_notes_draft", "matrix_print", "matrix_switch", "matrix_unlink"],
   "/rfps/[rfp_id]/drafting/document": ["answer_draft", "answer_figure_insert", "answer_figure_move", "answer_figure_remove", "answer_restore_version", "comment_add", "comment_edit", "comment_reopen", "comment_reply", "comment_resolve", "comment_withdraw", "draft_all", "exhibit_add_from_library", "exhibit_put_back", "exhibit_take_off", "exhibit_tie", "exhibit_untie", "exhibit_use_version", "fact_change_value", "fact_confirm", "fact_set_details", "fact_set_owner", "placements_suggest", "section_mark_ready", "section_reopen", "sme_question_draft", "sme_question_send"],
   "/rfps/[rfp_id]/drafting/library": ["review_link_send_entries", "review_link_send_to_owners"],
@@ -53,6 +53,8 @@ export const PAGE_ACTS: Record<string, readonly string[]> = {
 export const ASK_ONLY_PAGES: Record<string, readonly string[]> = {
   // Proposing new words for an answer is Ask's alone; the person decides them in the conversation.
   answer_revise: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review", "/rfps/[rfp_id]/review/approve"],
+  // D-421: a writer's own words from their message go in on Ask's card; on a page they type them with Edit.
+  answer_add_words: ["/rfps/[rfp_id]/drafting", "/rfps/[rfp_id]/drafting/document", "/rfps/[rfp_id]/review"],
   // D-217: a table's own button and Insights' Remove go through /api/insights/tables, which isn't a page's
   // action; ask_show's table is offered for keeping wherever it's drawn (act-find.ts' TAKES).
   insights_keep_table: ["/insights"],

@@ -1,0 +1,79 @@
+{
+ "key": "024ef236f4f8c09943a99c3cff98dccf",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0579ac3091da9c06006aef9ac75af487d2b66468fbd9140183",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0579ac3091da9c06006aef9ac75af487d2b66468fbd9140183",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0579ac3091da9c06006aef9ac75af487d2b66468fbd9140183",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added “Prepare data-breach notification process and timing for Cedar Plains (question 34)” to the plan, due October 12. [[⟨id:32⟩]] **Undo this turn** reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0579ac3091da9c06006aef9ac75af487d2b66468fbd9140183",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0579ac3091da9c06006aef9ac75af487d2b66468fbd9140183",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12706,
+     "noCache": 3,
+     "cacheRead": 12455,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 108,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12706,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 12455
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12814
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0579ac3091da9c06006aef9ac6c57487d2b9c58c286417ab07",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

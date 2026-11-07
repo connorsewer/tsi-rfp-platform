@@ -1,0 +1,73 @@
+{
+ "key": "3abcec81b05113bef7a15d51ac384b04",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bec97e24c0bde46006aef8a8a4a4487d2a930998966f4558a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bec97e24c0bde46006aef8a8a4a4487d2a930998966f4558a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bec97e24c0bde46006aef8a8a4a4487d2a930998966f4558a",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal due:** October 30, 2026, at 2:00 PM Pacific Time. The file says to upload it through BC Bid and that late proposals will not be accepted. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bec97e24c0bde46006aef8a8a4a4487d2a930998966f4558a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bec97e24c0bde46006aef8a8a4a4487d2a930998966f4558a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17051,
+     "noCache": 3,
+     "cacheRead": 16377,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17051,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 16377
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17172
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bec97e24c0bde46006aef8a8988c887d293d38066de787ad8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryState } from "nuqs";
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import type { EditorMark } from "@/components/tsi/rich-text-editor";
@@ -185,18 +185,21 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged: checks, c
 /**
  * A flagged phrase and what the check found. The detail was a
  * `title`, out of reach of keyboard, touch and screen readers. The mark takes focus
- * (a tap focuses it too), shows the detail beside it, and describes itself with it.
+ * (a tap focuses it too), shows the detail beside it, and describes itself with it. A tap opens the detail too, since a
+ * touch screen has no hover.
  */
 function FlagMark({ tone, detail, children }: { tone: MarkTone; detail?: string; children: React.ReactNode }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
   if (!detail) return <mark className={cn("bg-transparent text-inherit", MARK_CLASS[tone])}>{children}</mark>;
   // The shared tooltip, with the detail kept as the mark's description for screen readers.
   return (
-    <Tooltip>
+    <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
         render={
           <mark
             tabIndex={0}
+            onClick={() => setOpen((was) => !was)}
             aria-describedby={id}
             className={cn("rounded-[2px] bg-transparent text-inherit outline-none focus-visible:focus-ring", MARK_CLASS[tone])}
           >
