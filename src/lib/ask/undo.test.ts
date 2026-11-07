@@ -266,6 +266,16 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id, goes_in: "upload" }),
     pages: (s) => [`/rfps/${s.rfp_id}/plan`],
   },
+  // D-419: an exhibit's chosen file goes back to none.
+  artifact_choose_file: {
+    before: async (s) => {
+      s.db.update(S.required_artifacts).set({ kind: "document", timing: "with_bid" }).where(eq(S.required_artifacts.required_artifact_id, s.coi.required_artifact_id)).run();
+      s.db.insert(S.rfp_exhibits).values({ exhibit_id: "ex-coi", rfp_id: s.rfp_id, version_id: "v-coi", added_by: "neil.walsh" }).run();
+      s.db.insert(S.exhibit_versions).values({ version_id: "v-coi", exhibit_id: "ex-coi", n: 1, name: "COI 2027.pdf", ext: ".pdf", mime: "application/pdf", size_bytes: 10, sha256: "x", stored_path: "/nowhere/coi.pdf", how: "upload", added_by: "neil.walsh" }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.coi.required_artifact_id, exhibit_id: "ex-coi" }),
+    pages: (s) => [`/rfps/${s.rfp_id}/plan`],
+  },
   plan_unmerge_form: {
     before: async (s) => {
       s.db.update(S.required_artifacts).set({ merged_into: s.coi.required_artifact_id }).where(eq(S.required_artifacts.required_artifact_id, s.w9.required_artifact_id)).run();

@@ -8,12 +8,12 @@ import { withoutReversed } from "@/lib/actions/reverse";
 import { stageOfState } from "@/lib/rfp/stages";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_passages, people, required_artifacts, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_passages, people, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
 import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
-import { uploadedExhibits } from "@/lib/exhibits/exhibit-place";
+import { appendixLines } from "@/lib/exhibits/separate-files";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
@@ -24,7 +24,7 @@ import { zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
-import { fillProposal, type BodyItem, type ProposalFields, type ProposalInput } from "./fill";
+import { fillProposal, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
 
@@ -570,17 +570,16 @@ function bulletRows(db: Db, rows: Array<{ requirement_id: string; kind: string; 
   return out;
 }
 
-/** Exhibits TSI provides with the bid (D-150), one appendix each, in the order they were found; D-250: not one we upload separately. */
-function proposalAppendices(db: Db, rfp_id: string): string[] {
-  const uploaded = uploadedExhibits(db, rfp_id);
-  return db
-    .select()
-    .from(required_artifacts)
-    .where(and(eq(required_artifacts.rfp_id, rfp_id), inArray(required_artifacts.kind, ["document"])))
-    .all()
-    .filter((a) => !a.merged_into && (a.timing === null || a.timing === "with_bid") && !uploaded.has(a.required_artifact_id))
-    .map((a) => a.name.trim())
-    .filter(Boolean);
+/**
+ * Exhibits TSI provides with the bid (D-150), one appendix each. D-419: every buyer's exhibit and every
+ * separate file, in the RFP's order and under the name the .zip uses. A separate file without its file
+ * yet says it is still to be sent, so the proposal never says a file went that did not.
+ */
+function proposalAppendices(db: Db, rfp_id: string): ProposalAppendix[] {
+  return appendixLines(db, rfp_id).map((l) => ({
+    title: l.title,
+    separate: l.place === "appendix" ? null : l.file_name ? `Sent as a separate file: ${l.file_name}` : "To be sent as a separate file.",
+  }));
 }
 
 function proposalInput(db: Db, rfp_id: string, settings: ProposalSettings): ProposalInput {

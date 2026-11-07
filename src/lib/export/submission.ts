@@ -28,7 +28,8 @@ import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { lastEvent, recordEvent } from "./paths";
 import { placeholderField } from "./proposal/build";
-import { packageExhibits } from "@/lib/exhibits/package";
+import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
+import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
@@ -95,6 +96,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const exported = packageFiles(db, rfp_id).length > 0;
   const files = packageContents(db, rfp_id).map((c) => c.name);
   const auth = latestAuthorization(db, rfp_id);
+  // D-419: an authorization covers one package. When its files change after, a named person authorizes it again.
+  const changed = auth !== undefined && auth.package_checksum !== packageChecksum(db, rfp_id).checksum;
   const receipt = latestReceipt(db, rfp_id);
   // A blank or an unfilled [ClientName] left in an answer. Advisory: a person reads it.
   const fix = labelFixer(db, rfp_id);
@@ -212,6 +215,11 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
                 : "",
               missingArtifacts.length || outdatedArtifacts.length || staleTeam.length ? "" : dueNow.length ? `All ${dueNow.length} due with the bid are provided.` : "None are due with the bid.",
               laterNote,
+              // D-419: marked provided, going as a separate file, with no file the .zip can carry.
+              ...(() => {
+                const loose = appendixLines(db, rfp_id).filter((l) => l.required_artifact_id && l.place === "upload" && !l.file && artifacts.some((a) => a.required_artifact_id === l.required_artifact_id && a.provided));
+                return loose.length ? [`Not in the .zip yet: ${loose.map((l) => l.title).join(", ")}. Choose ${loose.length === 1 ? "its file" : "each one's file"} on Plan.`] : [];
+              })(),
             ]
               .filter(Boolean)
               .join(" "),
@@ -351,9 +359,13 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     {
       key: "authorization",
       label: "A person authorized the submission",
-      ok: auth !== undefined,
+      ok: auth !== undefined && !changed,
       blocking: false,
-      detail: auth ? `Authorized by ${auth.authorized_by} on ${auth.authorized_at}.` : "Nobody has authorized this submission yet.",
+      detail: !auth
+        ? "Nobody has authorized this submission yet."
+        : changed
+          ? `Package changed since authorized. ${auth.authorized_by} authorized it on ${auth.authorized_at}; a named person authorizes it again.`
+          : `Authorized by ${auth.authorized_by} on ${auth.authorized_at}.`,
     },
     {
       key: "receipt",
@@ -415,43 +427,45 @@ export function latestOutcome(db: Db, rfp_id: string) {
 }
 
 /**
- * The files an authorization covers: the latest Word export and the latest fill of each
- * questionnaire, as their export events recorded them. Earlier exports and the CRM CSV are not
- * part of the package. A latest file that is gone from disk is left out, not replaced by an older one.
+ * The files an authorization covers: the branded proposal last put in the .zip (D-419; the plain Word
+ * document never goes out) and the latest fill of each questionnaire, as their events recorded them.
+ * Earlier files and the CRM CSV are not part of the package. A latest file that is gone from disk is
+ * left out, not replaced by an older one.
  */
 export function packageFiles(db: Db, rfp_id: string): string[] {
   return packageExports(db, rfp_id).map((f) => f.path);
 }
 
-/** The package files above, each with the time its export event was recorded. */
-function packageExports(db: Db, rfp_id: string): Array<{ path: string; at: string }> {
+/** The package files above, each with the name it goes out under and the time its event was recorded. */
+function packageExports(db: Db, rfp_id: string): Array<{ path: string; name: string; at: string }> {
   const events = db
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["export.docx_created", "export.xlsx_filled"])))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["proposal.downloaded", "export.xlsx_filled"])))
     .orderBy(desc(workflow_events.sequence))
     .all();
-  const latest = new Map<string, { path: unknown; at: string }>();
+  const latest = new Map<string, { path: string; name: string; at: string }>();
   for (const e of events) {
-    const key = e.event_type === "export.docx_created" ? "docx" : `xlsx:${e.related_object_id}`;
-    if (!latest.has(key)) latest.set(key, { path: e.metadata.path, at: e.event_at });
+    // A branded download from Draft › Proposal keeps no file: only the one the .zip made counts.
+    if (typeof e.metadata.path !== "string") continue;
+    const key = e.event_type === "proposal.downloaded" ? "proposal" : `xlsx:${e.related_object_id}`;
+    const name = e.event_type === "proposal.downloaded" && typeof e.metadata.file_name === "string" ? e.metadata.file_name : path.basename(e.metadata.path);
+    if (!latest.has(key)) latest.set(key, { path: e.metadata.path, name, at: e.event_at });
   }
-  return [...latest.values()]
-    .filter((f): f is { path: string; at: string } => typeof f.path === "string" && fs.existsSync(f.path))
-    .sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return [...latest.values()].filter((f) => fs.existsSync(f.path)).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 }
 
 /**
  * D-238: everything an authorization covers, each with the name a person reads: the package files
- * above, then the exhibits tied to a requirement that go beside the Word document, as "Exhibit 2 - name.pdf".
- * A picture goes out inside the Word document, which the export makes again when the picture changes.
+ * above, then (D-419) every separate file, under the name the .zip gives it ("Appendix A - Work plan.pdf").
+ * A picture tied to a question goes out inside the Word document, which the export makes again when it changes.
  */
 export function packageContents(db: Db, rfp_id: string): Array<{ path: string; name: string; exported_at: string | null }> {
-  const files = packageExports(db, rfp_id).map((f) => ({ path: f.path, name: path.basename(f.path), exported_at: f.at }));
+  const files = packageExports(db, rfp_id).map((f) => ({ path: f.path, name: f.name, exported_at: f.at }));
   // An exhibit goes out as it was attached; no export makes it, so it has no export time.
-  const exhibits = packageExhibits(db, rfp_id)
-    .filter((e) => e.kind !== "image")
-    .map((e) => ({ path: e.stored_path, name: e.file_name, exported_at: null }));
+  const exhibits = separateFiles(appendixLines(db, rfp_id))
+    .filter((l) => versionBytes(l.file) !== null)
+    .map((l) => ({ path: l.file.stored_path, name: l.file_name, exported_at: null }));
   return [...files, ...exhibits];
 }
 

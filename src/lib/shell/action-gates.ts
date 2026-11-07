@@ -260,6 +260,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],
     exhibitPlaceAction: ["writer"],
+    chooseFileAction: ["writer"],
     editFormAction: ["writer"],
     unmergeFormAction: ["writer"],
     runPlanGeneration: ["writer"],
