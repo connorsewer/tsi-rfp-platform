@@ -160,6 +160,8 @@ const form = (a: ArtifactView) => ({
   attached: a.attached ? { entry: a.attached.content_item_id, title: entryWords(a.attached.trust_status, a.attached.title), state: a.attached.state, valid_through: a.attached.valid_through } : null,
   library_has: a.suggestion ? { entry: a.suggestion.content_item_id, title: entryWords(a.suggestion.trust_status, a.suggestion.title), state: a.suggestion.state } : null,
   wanted: a.wanted,
+  // D-401: the file an expert sent back, put in the bid for it as a copy on Exhibits (use_expert_copy). Its name is the sender's.
+  expert_copy: a.expert_copy ? { expert: a.expert_copy.expert, file: outside("expert_reply", a.expert_copy.file_name) } : null,
   people_files: a.personnel
     ? {
         kind: a.personnel.kind,

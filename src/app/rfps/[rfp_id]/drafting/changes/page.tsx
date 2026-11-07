@@ -1,7 +1,8 @@
 import { TextLink } from "@/components/tsi/text-link";
 import { FileDiff } from "lucide-react";
 import { notFound } from "next/navigation";
-import { ChangesReview } from "@/components/export/changes-review";
+import { ChangesReview, RecordsAsProvider } from "@/components/export/changes-review";
+import { me as signedIn } from "@/lib/shell/me";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { pendingFor } from "@/lib/changes/proposed";
 import { getDb } from "@/lib/domain/db";
@@ -9,7 +10,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { changeRows } from "@/lib/export/changes-view";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { eq } from "drizzle-orm";
-import { acceptApproveRfpChange, decideRfpChange, placeChangeAction, placeFactAction } from "../actions";
+import { acceptApproveRfpChange, decideRfpChange, placeChangeAction, placeFactAction, redoRfpChange } from "../actions";
 
 export const metadata = { title: "Proposed changes · Signet" };
 export const dynamic = "force-dynamic";
@@ -32,7 +33,9 @@ export default async function ProposedChangesPage({ params }: PageProps<"/rfps/[
           <TextLink href={`/rfps/${rfp_id}/drafting`} className="w-fit text-table">
             Back to Draft
           </TextLink>
-          <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} acceptApprove={acceptApproveRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
+          <RecordsAsProvider name={(await signedIn()).name}>
+            <ChangesReview rows={rows} decide={decideRfpChange.bind(null, rfp_id)} acceptApprove={acceptApproveRfpChange.bind(null, rfp_id)} redo={redoRfpChange.bind(null, rfp_id)} place={placeChangeAction.bind(null, rfp_id)} placeFact={placeFactAction.bind(null, rfp_id)} resolves />
+          </RecordsAsProvider>
         </>
       )}
     </div>

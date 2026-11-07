@@ -2,9 +2,10 @@
 
 import { Card } from "@/components/tsi/card";
 import { Check, CheckCheck, ChevronRight, Pencil, X } from "lucide-react";
+import { FormError } from "@/components/tsi/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type ReactNode } from "react";
+import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
@@ -15,6 +16,8 @@ import { lobLabel } from "@/lib/library/labels";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
+import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
+import { ANSWERS_PAGE } from "@/lib/changes/no-redo";
 import { useCanWrite } from "@/components/shell/who-can";
 import { useHeld, useUndo } from "@/components/shell/undo";
 
@@ -22,6 +25,23 @@ import { useHeld, useUndo } from "@/components/shell/undo";
 export type AcceptApprove = (input: { change_id: string; seen_version?: number }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
 
 export type Decide = (input: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number; resolve?: boolean }) => Promise<{ ok: boolean; message: string; touched?: TouchedEntry[]; facts?: TouchedFact[] }>;
+/** D-422: redo a rewrite whose answer changed since, on its latest words; the new proposal waits for the person. */
+export type Redo = (change_id: string) => Promise<unknown>;
+
+/** What a Redo press says: the new rewrite waits to be read, or why none was proposed. */
+export function redoSaid(r: unknown): { ok: boolean; message: string } {
+  const res = r as { ok?: boolean; message?: string; proposed?: unknown; left?: { why?: string } } | null;
+  if (res?.proposed) return { ok: true, message: "Redone on the latest words. Read the new rewrite, then accept or reject it." };
+  if (res?.left?.why) return { ok: false, message: res.left.why };
+  return { ok: false, message: res?.message ?? "Nothing was redone. Try again in a minute." };
+}
+
+/** Who a press records as, beside a Redo; the panel and the changes page say whose name it carries. */
+const RecordsAs = createContext<string | null>(null);
+export function RecordsAsProvider({ name, children }: { name: string | null | undefined; children: ReactNode }) {
+  return <RecordsAs value={name ?? null}>{children}</RecordsAs>;
+}
+
 /** Writer view W2: where an accepted answer change lives in the library. */
 export type Place = (change_id: string, content_item_id: string, home: ChangeHome) => Promise<{ ok: boolean; message: string }>;
 export type PlaceFact = (change_id: string, fact_id: string, home: FactHome) => Promise<{ ok: boolean; message: string }>;
@@ -68,7 +88,7 @@ const wordsIn = (parts: DiffPart[], kind: DiffPart["kind"]) => parts.filter((p) 
 function stateOf(row: ChangeRow): string {
   if (row.decision === "accepted") return "Accepted";
   if (row.decision === "rejected") return "Rejected";
-  if (row.blocked.length) return "Cannot accept without changes";
+  if (row.blocked.length || row.heading_problem) return "Cannot accept without changes";
   if (row.current_text !== null) return `The ${noun(row)} moved on`;
   return `+${wordsIn(row.parts, "add")} −${wordsIn(row.parts, "del")} words`;
 }
@@ -194,6 +214,81 @@ function leadFor(placed: Placed): string {
   return `${said} The answer keeps your words either way; ${kept} as ${e && !f && placed.entries.length === 1 ? "it is" : f && !e ? "it is" : "they are"} unless you choose otherwise.`;
 }
 
+/**
+ * D-422. An AI rewrite whose answer was saved again after it was proposed: accepting it would put the older words
+ * back, so it is redone on the latest words as a new proposal. The box shows the answer's words now, in full; what
+ * was proposed stays behind a link.
+ */
+/** D-422: what to do instead of Redo, one sentence a line, with the page it names as a link. */
+function NoRedo({ said, href }: { said: string; href: string }) {
+  return (
+    <div className="flex flex-col text-table text-pretty text-muted-foreground">
+      {said.split(/(?<=\.) /).map((line) => {
+        const at = line.indexOf(ANSWERS_PAGE);
+        return (
+          <p key={line}>
+            {at === -1 ? (
+              line
+            ) : (
+              <>
+                {line.slice(0, at)}
+                <Link href={href} className={LINK_INLINE}>
+                  {ANSWERS_PAGE}
+                </Link>
+                {line.slice(at + ANSWERS_PAGE.length)}
+              </>
+            )}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
+function RedoBox({ row, redo, reject, rejecting, busy, onDecide }: { row: ChangeRow; redo: Redo; reject: () => void; rejecting: boolean; busy: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
+  const recordsAs = useContext(RecordsAs);
+  const [proposed, setProposed] = useState(false);
+  const [redoing, setRedoing] = useState(false);
+  const go = () => {
+    setRedoing(true);
+    onDecide(row.change_id, async () => {
+      const r = redoSaid(await redo(row.change_id));
+      setRedoing(false);
+      if (r.ok) toast(r.message);
+      else toast.error(r.message);
+    });
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-1 rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
+        <p className="font-semibold">The answer has changed since this was proposed.</p>
+        <p className="text-muted-foreground">Its words now:</p>
+        {row.current_text !== null && <RichBlocks text={row.current_text} blockClassName="mb-2 last:mb-0" />}
+        <p className="text-meta text-tertiary tabular-nums">
+          Proposed on version {row.base_version} · now version {row.current_version}
+        </p>
+      </div>
+      <button type="button" aria-expanded={proposed} onClick={() => setProposed((v) => !v)} className={cn("w-fit text-left text-table", LINK_ALONE)}>
+        See what was proposed
+      </button>
+      {proposed && <Diff parts={row.parts} leadIn={row.lead_in} />}
+      {row.no_redo && <NoRedo said={row.no_redo} href={row.href} />}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        {!row.no_redo && (
+          <Button size="sm" disabled={busy && !redoing} pending={busy && redoing} onClick={go}>
+            Redo on the latest words
+          </Button>
+        )}
+        <Button size="sm" variant="ghost" disabled={busy && !rejecting} pending={rejecting} onClick={reject}>
+          {!rejecting && <X aria-hidden className="size-3.5" />}
+          Reject
+        </Button>
+        {recordsAs && <span className="text-meta text-muted-foreground">Records as {recordsAs}</span>}
+      </div>
+    </div>
+  );
+}
+
 function ChangeCard({
   row,
   decide,
@@ -206,11 +301,13 @@ function ChangeCard({
   compact,
   resolves,
   acceptApprove,
+  redo,
   children,
 }: {
   row: ChangeRow;
   decide: Decide;
   acceptApprove?: AcceptApprove;
+  redo?: Redo;
   onPlaced: (placed: Placed) => void;
   busy: boolean;
   locked: boolean;
@@ -267,14 +364,22 @@ function ChangeCard({
         return r;
       },
     });
+  // D-414: the letter typed outside its box replaces the whole body, so its press waits with Undo before anything is written.
+  const takeAsLetter = () =>
+    hold({
+      key: heldKey,
+      message: "Used as the letter body",
+      commit: () => decide({ change_id: row.change_id, decision: "accepted", seen_version: row.current_version }),
+    });
   const line = row.target_type === "proposal_field";
   const from = line ? "the downloaded copy" : row.base_version ? `version ${row.base_version}` : "a blank answer";
   const meta =
     row.source === "word"
       ? `Edited from ${from}${row.authors.length > 0 ? ` · tracked by ${row.authors.join(", ")}` : ""}`
-      : row.base_version
+      : row.base_version && !(redo && row.redo)
         ? `Proposed on ${from}`
-        : null;
+        : // D-422: a row to redo names its versions once, in the box's small history line.
+          null;
   const title = titleOf(row);
   // A compact row opens to read; one being edited, or deciding, stays open.
   const shut = compact && !open && !editing && !busy;
@@ -297,6 +402,11 @@ function ChangeCard({
       </div>
       {row.marked && <p className="text-meta text-pretty text-tertiary">Proposed in a conversation that read text from outside TSI. Read it closely before accepting.</p>}
       {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
+      {row.over && row.decision === "pending" && <p className="text-table text-pretty font-semibold">Longer than the Letter box holds: only the first {row.over.toLocaleString()} characters are kept. Edit it to fit before you choose.</p>}
+      {row.redo && row.decision === "pending" && canWrite && redo ? (
+        <RedoBox row={row} redo={redo} reject={() => act("rejected")} rejecting={on("rejected")} busy={busy || locked} onDecide={onDecide} />
+      ) : (
+      <>
       {editing ? (
         <Textarea aria-label={`Your version of ${line ? row.question : row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="font-reading text-reading leading-6" autoFocus />
       ) : (
@@ -335,17 +445,19 @@ function ChangeCard({
           <p className="text-muted-foreground">Edit {row.blocked.length === 1 ? "it" : "them"} out before accepting, or reject the change. Accept all leaves it.</p>
         </div>
       )}
+      {/* D-425: said once, in the row; Accept stays live, and the edit box is where the word is changed. */}
+      {row.heading_problem && row.decision === "pending" && <FormError quiet>{row.heading_problem}</FormError>}
       {row.decision === "pending" && !canWrite ? (
         // A viewer reads the proposal; deciding it is a writer's.
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
       ) : row.decision === "pending" && held ? (
         // The buttons' height, so the card doesn't jump while Undo is offered.
-        <p className="flex min-h-8 items-center text-table text-muted-foreground">Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</p>
+        <p className="flex min-h-8 items-center text-table text-muted-foreground">{row.outside ? "Using these words as the letter body. Undo keeps the letter as it was." : <>Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</>}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => act("accepted")}>
+          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
-            {editing ? "Accept with my edits" : "Accept"}
+            {editing ? "Accept with my edits" : row.outside ? "Use as the letter body" : "Accept"}
           </Button>
           {/* D-250: only on a change to approved words, so they aren't approved twice; the edit box offers plain Accept. */}
           {acceptApprove && row.approved && !editing && (
@@ -387,6 +499,8 @@ function ChangeCard({
       ) : (
         <Outcome row={row} />
       )}
+      </>
+      )}
         </>
       )}
       {children}
@@ -419,9 +533,12 @@ export function ChangesReview({
   resolves = false,
   also,
   acceptApprove,
+  redo,
 }: {
   rows: ChangeRow[];
   decide: Decide;
+  /** D-422: offered, in place of Accept, on an AI rewrite whose answer changed since. */
+  redo?: Redo;
   /** D-250: offered on each change to an approved answer. */
   acceptApprove?: AcceptApprove;
   place?: Place;
@@ -460,12 +577,17 @@ export function ChangesReview({
   };
   const open = rows.filter((r) => r.decision === "pending");
   // A change whose answer moved on since is read on its own, and one that adds a blocked claim (D-086) is never kept: Accept all leaves both.
-  const ready = open.filter((r) => r.current_text === null && r.blocked.length === 0);
-  const movedOn = open.filter((r) => r.current_text !== null).length;
+  // D-414: a letter typed outside its box in Word is a person's choice, one at a time.
+  const ready = open.filter((r) => r.current_text === null && r.blocked.length === 0 && !r.outside && !r.redo);
+  const redone = open.filter((r) => r.redo).length;
+  const movedOn = open.filter((r) => r.current_text !== null && !r.redo).length;
   const blockedCount = open.filter((r) => r.blocked.length > 0).length;
+  const outsideCount = open.filter((r) => r.outside).length;
   const left = [
     movedOn ? `the ${movedOn} that moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
+    redone ? `the ${redone} whose answer changed since` : null,
     blockedCount ? `the ${blockedCount} that would add a claim TSI cannot make; edit ${blockedCount === 1 ? "it" : "each"} out or reject ${blockedCount === 1 ? "it" : "them"}` : null,
+    outsideCount ? "the letter typed outside the Letter box; choose it yourself" : null,
   ].filter(Boolean);
 
   const onDecide = (id: string, run: () => Promise<void>) => {
@@ -521,7 +643,7 @@ export function ChangesReview({
         )}
         {canWrite && ready.length + (also?.count ?? 0) > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
         <span className="text-table text-muted-foreground">
-          {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
+          {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>
       </div>
       {notAccepted.length > 0 && (
@@ -559,6 +681,7 @@ export function ChangesReview({
               compact={layout === "table"}
               resolves={resolves}
               acceptApprove={acceptApprove}
+              redo={redo}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>

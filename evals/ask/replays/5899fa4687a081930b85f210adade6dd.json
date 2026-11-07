@@ -1,0 +1,73 @@
+{
+ "key": "5899fa4687a081930b85f210adade6dd",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07f30032ab5365d2006aef9c064d3087d2a6f58cc614bbe007",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f30032ab5365d2006aef9c064d3087d2a6f58cc614bbe007",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07f30032ab5365d2006aef9c064d3087d2a6f58cc614bbe007",
+   "delta": "Press the card to download the 8 open Compliance and legal gates as a Word file. [[⟨id:70⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07f30032ab5365d2006aef9c064d3087d2a6f58cc614bbe007",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07f30032ab5365d2006aef9c064d3087d2a6f58cc614bbe007",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20711,
+     "noCache": 3,
+     "cacheRead": 20530,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20711,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 20530
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20757
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07f30032ab5365d2006aef9c04a87887d28f34a3a01c443aed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

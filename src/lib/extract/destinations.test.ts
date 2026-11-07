@@ -90,7 +90,7 @@ describe("setDestination (D-243)", () => {
 
   it("refuses a file upload question, a place off the list, and no change", () => {
     const { db, rfp_id, a, f } = setup();
-    expect(setDestination(db, NEIL, { rfp_id, requirement_id: f.requirement_id, destination: "word" }).message).toMatch(/takes a file/);
+    expect(setDestination(db, NEIL, { rfp_id, requirement_id: f.requirement_id, destination: "word" }).message).toMatch(/takes a separate file/);
     expect(setDestination(db, NEIL, { rfp_id, requirement_id: a.requirement_id, destination: "fax" }).ok).toBe(false);
     expect(setDestination(db, NEIL, { rfp_id, requirement_id: a.requirement_id, destination: null }).message).toMatch(/Nothing changed/);
     expect("says" in destinationPreview(db, { rfp_id, requirement_id: a.requirement_id, destination: "portal" })).toBe(true);

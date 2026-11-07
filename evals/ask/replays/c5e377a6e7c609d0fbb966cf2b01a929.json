@@ -1,0 +1,73 @@
+{
+ "key": "c5e377a6e7c609d0fbb966cf2b01a929",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c23fb40154877a7006aef7c95173087d29c3e8144220aff0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c23fb40154877a7006aef7c95173087d29c3e8144220aff0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c23fb40154877a7006aef7c95173087d29c3e8144220aff0a",
+   "delta": "Press **Write the decision package** to prepare the read needed for a pursue decision. It has not run yet. Once it finishes, you can record your decision and your own rationale on Decision. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c23fb40154877a7006aef7c95173087d29c3e8144220aff0a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c23fb40154877a7006aef7c95173087d29c3e8144220aff0a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8345,
+     "noCache": 3,
+     "cacheRead": 8090,
+     "cacheWrite": 252
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8345,
+     "input_tokens_details": {
+      "cache_write_tokens": 252,
+      "cached_tokens": 8090
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8421
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c23fb40154877a7006aef7c94434c87d29e42de3a5cb587dc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -24,6 +24,8 @@ export const ACT_PAGE: Record<string, string> = {
   expert_document_send: "/rfps/[rfp_id]/requirements",
   expert_document_new_link: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
+  use_expert_copy: "/rfps/[rfp_id]/review",
+  use_expert_copy_undo: "/rfps/[rfp_id]/review",
   rfp_requirements_confirm: "/rfps/[rfp_id]/requirements",
   requirement_words_confirm: "/rfps/[rfp_id]/requirements",
   answer_approve_clean: "/rfps/[rfp_id]/drafting",
@@ -56,6 +58,9 @@ export const ACT_PAGE: Record<string, string> = {
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
+  answer_add_words: "/rfps/[rfp_id]/drafting",
+  // D-422: a rewrite proposed on an older version is redone on the latest words, from its card.
+  answer_redo: "/rfps/[rfp_id]/drafting/changes",
   answer_write: "/rfps/[rfp_id]/drafting",
   answer_choose_option: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
@@ -96,6 +101,11 @@ export const ACT_PAGE: Record<string, string> = {
   area_set_cover: "/people",
   area_rename: "/people",
   area_remove: "/people",
+  department_create: "/people",
+  department_rename: "/people",
+  department_archive: "/people",
+  department_member_add: "/people",
+  department_member_remove: "/people",
   // D-273: a person's expert link, from their dialog on People.
   expert_page_new: "/people",
   expert_page_stop: "/people",

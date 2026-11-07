@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { editResponse } from "@/lib/review/states";
-import { addedBlockedClaims, decideProposed, OWNER_DECIDES, pendingTargets, propose, SEEN_UNKNOWN, type Proposal } from "./proposed";
+import { addedBlockedClaims, decideProposed, OWNER_DECIDES, pendingTargets, propose, redoFrom, SEEN_UNKNOWN, type Proposal } from "./proposed";
 
 const SRC = "9281c018-9216-40bc-92c6-03d41211f61d";
 
@@ -66,11 +66,13 @@ describe("decideProposed", () => {
     const change = changeIn(propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal()] }));
     editResponse(db, { response_item_id: v1.response_item_id, response_text: "We use RBAC everywhere.", actor_id: "neil.ortiz" });
     const r = decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1 });
-    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("changed since you opened this") });
+    expect(r).toMatchObject({ ok: false, code: "moved_on", message: redoFrom(2) });
     expect(latest()).toMatchObject({ version: 2, response_text: "We use RBAC everywhere." });
     expect(changeIn(change.batch_id).decision).toBe("pending");
-    // Read again: the card now sends the newer version, and the accept lands on top.
-    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2 })).toMatchObject({ ok: true, version: 3 });
+    // D-422: reading the newer words does not help. The rewrite was drawn from version 1, so it is redone, never laid on top.
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2 })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2, edited_text: "My own words." })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(latest().version).toBe(2);
   });
 
   it("refuses a version past the latest, since nobody read it, and writes nothing", () => {

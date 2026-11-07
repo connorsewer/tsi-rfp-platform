@@ -1,0 +1,73 @@
+{
+ "key": "6529fdb6ff338c6fc75b0723693fb652",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d922bedff45ad62006aee1cf7c8f487d19de3073ef125c0e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d922bedff45ad62006aee1cf7c8f487d19de3073ef125c0e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d922bedff45ad62006aee1cf7c8f487d19de3073ef125c0e1",
+   "delta": "The card will let you add your exact sentence to #12 as a new paragraph. You can place it at the end before you press it. It has **not** changed the answer yet. [[⟨id:5⟩]]\n\nBecause this is a commitment, you can also ask a subject expert to confirm it before review."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d922bedff45ad62006aee1cf7c8f487d19de3073ef125c0e1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d922bedff45ad62006aee1cf7c8f487d19de3073ef125c0e1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18685,
+     "noCache": 3,
+     "cacheRead": 18457,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18685,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cached_tokens": 18457
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18776
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d922bedff45ad62006aee1cf66a2087d198c10f07bc19679b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

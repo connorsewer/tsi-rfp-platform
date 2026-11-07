@@ -1,0 +1,73 @@
+{
+ "key": "f49c424bb2d73d15f6e49d421388ddd4",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07318239d55eca06006aef7cc4163087d299645bc5d1f05daa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07318239d55eca06006aef7cc4163087d299645bc5d1f05daa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07318239d55eca06006aef7cc4163087d299645bc5d1f05daa",
+   "delta": "Neil Carter has no library entries assigned to him, so there is nothing to put on a recheck link. No link was made or sent. [[/content]]\n\nYou can assign his entries in Library, then request the recheck link again."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07318239d55eca06006aef7cc4163087d299645bc5d1f05daa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07318239d55eca06006aef7cc4163087d299645bc5d1f05daa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27337,
+     "noCache": 3,
+     "cacheRead": 27062,
+     "cacheWrite": 272
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27337,
+     "input_tokens_details": {
+      "cache_write_tokens": 272,
+      "cached_tokens": 27062
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27390
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07318239d55eca06006aef7cc314d087d28ef5e1e72a6609bc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

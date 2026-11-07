@@ -1,0 +1,73 @@
+{
+ "key": "dfa13605ff0a2b204d52e7676bc95edf",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fca5062ef4c607e006aef9486ed5487d29fcebea8f6f11403",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fca5062ef4c607e006aef9486ed5487d29fcebea8f6f11403",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fca5062ef4c607e006aef9486ed5487d29fcebea8f6f11403",
+   "delta": "The card lets you add your exact sentence to #45 as a new answer version. It has **not** been added; the card will ask you to review it because the current source does not establish the fee. [[⟨id:16⟩]][[⟨id:26⟩]]\n\nYou could instead ask an expert to confirm whether customized reports have a fee."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fca5062ef4c607e006aef9486ed5487d29fcebea8f6f11403",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fca5062ef4c607e006aef9486ed5487d29fcebea8f6f11403",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24362,
+     "noCache": 3,
+     "cacheRead": 24144,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24362,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cached_tokens": 24144
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24476
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fca5062ef4c607e006aef9485e97087d291cc18c917490aa1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

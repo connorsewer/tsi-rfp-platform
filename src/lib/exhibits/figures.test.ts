@@ -40,6 +40,10 @@ describe("figures in an answer (D-233)", () => {
     const moved = `${figureLine(B)}\n\nX.`;
     expect(keepFigures(text, moved)).toBe(moved);
     expect(keepFigures("No figures.", "New.")).toBe("New.");
+    // D-424: a heading is not a paragraph of words, so a graphic stays after the words, never under a heading.
+    expect(keepFigures(["Intro.", figureLine(A), "More."].join("\n\n"), "# Experience\n\nIntro now.\n\n# Results\n\nMore now.")).toBe(
+      ["# Experience", "Intro now.", figureLine(A), "# Results", "More now."].join("\n\n"),
+    );
   });
 
   it("reads each figure as words for Ask", () => {

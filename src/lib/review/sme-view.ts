@@ -10,6 +10,7 @@ import { expertQuestionText } from "@/lib/governance/expert-text";
 import { sentWith, writerFiles } from "./writer-files";
 import { lineWhere, splitFileReply } from "./file-reply";
 import { dayInZone, teamZone } from "@/lib/time/zone";
+import { copyChoices, copyInBid } from "./expert-copy";
 
 /**
  * write-sme.md (WO-UI-25). One row per expert question on the RFP with what the list
@@ -77,6 +78,18 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
   // lines Signet found for that question; D-337b1: and what the expert typed, as they typed it.
   // D-337b2: only the questions a file was recorded with (a writer's file goes one question at a time),
   // and who put each file in: the expert on their link, or a writer with a file the expert emailed.
+  // D-401: each file's copy in the bid, or the forms it could go in for.
+  const copies = new Map<string, NonNullable<NonNullable<SmeRow["fromFile"]>["files"][number]["copy"]>>();
+  const copyOf = (id: string) => {
+    if (!copies.has(id)) {
+      const inBid = copyInBid(db, rfp_id, id);
+      copies.set(id, {
+        in_bid: inBid ? { name: inBid.name, batch: inBid.batch, exhibit_id: inBid.exhibit_id } : null,
+        choices: inBid ? [] : copyChoices(db, rfp_id, id).filter((c) => !c.provided).map((c) => ({ id: c.required_artifact_id, name: c.name, best: c.best })),
+      });
+    }
+    return copies.get(id)!;
+  };
   const sentFiles = new Map<string, { typed: string | undefined; by: "expert" | "writer"; files: NonNullable<SmeRow["fromFile"]>["files"] }>();
   for (const f of db.select().from(expert_file_reads).where(eq(expert_file_reads.rfp_id, rfp_id)).all().filter((f) => f.sent_at && !(f.status === "removed" && f.uploaded_via === "expert_link")).sort((a, b) => a.sent_at!.localeCompare(b.sent_at!) || a.uploaded_at.localeCompare(b.uploaded_at))) {
     const sent = new Set(sentWith(f));
@@ -88,7 +101,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
       sentFiles.set(r.sme_question_id, {
         ...had,
         typed: had.typed ?? r.typed,
-        files: [...had.files, { id: f.expert_file_read_id, name: f.file_name, kept, lines, added_by: f.uploaded_via === "writer" ? f.uploaded_by : null }],
+        files: [...had.files, { id: f.expert_file_read_id, name: f.file_name, kept, lines, added_by: f.uploaded_via === "writer" ? f.uploaded_by : null, ...(f.status === "removed" ? {} : { copy: copyOf(f.expert_file_read_id) }) }],
       });
     }
   }

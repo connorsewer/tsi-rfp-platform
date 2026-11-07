@@ -216,6 +216,7 @@ describe("/api/ask", () => {
       // Nor Ask's wording beside the words it came from: those are an always-human card's whose words are the record.
       wording: null,
       quotes: null,
+      told: [],
     });
     expect(read.read_from).toBeNull();
     // The card is the turn's own: read back by the turn's id, it comes too.

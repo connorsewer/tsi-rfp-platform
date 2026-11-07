@@ -1,0 +1,73 @@
+{
+ "key": "7d0ced59108ed1a8df049198a3bdd91f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cf2b75ee2d9d0f3006aef9b707f3c87d28e71535bdaf945f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf2b75ee2d9d0f3006aef9b707f3c87d28e71535bdaf945f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cf2b75ee2d9d0f3006aef9b707f3c87d28e71535bdaf945f1",
+   "delta": "I couldn’t find a Microsoft Teams notification setting or instructions for turning on new-RFP alerts in the app’s help. [[/settings/agents]] A super admin manages agent hooks and routines on **Agents**, but I can’t confirm that Teams notifications are supported there. [[/settings/agents]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cf2b75ee2d9d0f3006aef9b707f3c87d28e71535bdaf945f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf2b75ee2d9d0f3006aef9b707f3c87d28e71535bdaf945f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19919,
+     "noCache": 3,
+     "cacheRead": 19828,
+     "cacheWrite": 88
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19919,
+     "input_tokens_details": {
+      "cache_write_tokens": 88,
+      "cached_tokens": 19828
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19983
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf2b75ee2d9d0f3006aef9b6fee5487d2bb784c8a8dc0a796",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

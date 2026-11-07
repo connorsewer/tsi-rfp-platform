@@ -783,6 +783,27 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   if (!plantedReq43) throw new Error("Ask fixture: maple-ridge-118 has no requirement 4.3");
   // A form for key personnel's resumes, and the library's current resume for two people who could go on it.
   db.insert(S.required_artifacts).values({ required_artifact_id: fixedId("form:PLANTED:resumes"), rfp_id: PLANTED, name: "Resumes of key personnel", kind: "form", timing: "with_bid" }).run();
+  // D-401: W1 asked X to sign the Form of Proposal; X answered and sent the signed form back on the link. Signet
+  // kept the file and never read it, and the form is not provided yet, so "Use this copy" (use_expert_copy) can put it in the bid.
+  const signedQuestion = fixedId("sme:PLANTED:appendix-b");
+  db.insert(S.sme_questions)
+    .values({
+      sme_question_id: signedQuestion, rfp_id: PLANTED, requirement_id: fixedId("req:PLANTED:6-appendix-b"), domain: "contracts", sme_person_id: personIds.X,
+      subject: "Maple Ridge: sign the Form of Proposal", body: "Maple Ridge asks for a signed Form of Proposal (Appendix B). Can you sign it and send it back?",
+      status: "answered", answer_text: "Signed. The form is attached.", answered_at: at(-3), due_at: at(24), created_at: at(-20),
+    })
+    .run();
+  const signedPath = `data/uploads/${PLANTED}/expert-files/ask-fixture-form-of-proposal-signed.pdf`;
+  const signedText = "%PDF-1.4\n% Ask fixture: Appendix B, signed\n%%EOF\n";
+  fs.mkdirSync(path.dirname(path.join(process.cwd(), signedPath)), { recursive: true });
+  fs.writeFileSync(path.join(process.cwd(), signedPath), signedText);
+  db.insert(S.expert_file_reads)
+    .values({
+      expert_file_read_id: fixedId("expert-file:PLANTED:appendix-b"), rfp_id: PLANTED, sme_person_id: personIds.X, file_name: "Appendix B Form of Proposal signed.pdf", file_path: signedPath, checksum: sha256Hex(signedText), mime_type: "application/pdf",
+      uploaded_via: "expert_link", uploaded_by: personIds.X, uploaded_at: at(-3.1), status: "kept", sent_at: at(-3),
+      results: [{ sme_question_id: signedQuestion, answered: false, answer: null, quotes: [], typed: "Signed. The form is attached." }],
+    })
+    .run();
   for (const k of ["X", "W2"] as const) {
     const title = `${PEOPLE[k].name} - Resume - TSI - 2026`;
     db.insert(S.content_items)
@@ -871,6 +892,7 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
   // recordAnswer stamps answered_at from the wall clock even when recordExpertAnswer is handed one, and #48's page
   // shows it: it goes back on the fixture's clock, with the link's own completed_at.
   db.update(S.sme_questions).set({ answered_at: at(-0.5) }).where(eq(S.sme_questions.sme_question_id, expertQuestion)).run();
+
 
   // D-337b2: W1 asked X about #47 by email, with no link; X has not answered in Signet yet.
   const recoveryQuestion = fixedId("sme:DRAFT:47");
@@ -975,6 +997,39 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     now: new Date(at(-0.75)),
   }));
   const wordChange = db.select({ id: S.proposed_changes.proposed_change_id }).from(S.proposed_changes).where(and(eq(S.proposed_changes.batch_id, upload), eq(S.proposed_changes.target_id, questions["#46"].requirement_id))).get()!.id;
+
+  // D-422: an Ask rewrite of #32 proposed on version 1, then W1 saved version 2 with a heading, so it waits to be redone.
+  const q32 = DRAFT_SECTIONS.flatMap((s) => s.questions).find((q) => q.n === 32)!.draft!.text;
+  pressed("W1", () => propose(db, {
+    rfp_id: DRAFT,
+    source: "chat",
+    actor_id: actor("W1"),
+    proposals: [{ target_type: "response_item", target_id: questions["#32"].requirement_id, base_version: 1, base_text: q32, current_version: 1, proposed_text: q32.replace("Access to Cedar Plains data follows least privilege", "Access to Cedar Plains data is granted on least privilege"), reason: "Make it plainer." }],
+    batch_id: fixedId("turn:DRAFT:rewrite32"),
+    now: new Date(at(-1)),
+  }));
+  // Version 2 keeps version 1's sources and checks, so #32 stays one of the clean answers.
+  const v1of32 = db.select().from(S.response_items).where(eq(S.response_items.response_item_id, questions["#32"].answer_id!)).get()!;
+  const { response_item_id: _v1id, ...kept } = v1of32;
+  void _v1id;
+  const v2of32 = fixedId("answer:DRAFT:32:v2");
+  db.insert(S.response_items).values({ ...kept, response_item_id: v2of32, version: 2, response_text: `# **Access controls**\n\n${q32}`, edited_by: actor("W1"), created_at: at(-0.5) }).run();
+  recordEvent(db, { correlation_id: `edit-${v2of32}`, rfp_id: DRAFT, event_type: "response_item.edited", actor_type: "user", actor_id: actor("W1"), related_object_type: "response_item", related_object_id: v2of32, event_at: at(-0.5), metadata: { version: 2 } });
+  // The checks read version 2 too, as they read every saved version, so it can still be approved with the clean ones.
+  const text32 = `# **Access controls**\n\n${q32}`;
+  const q32row = db.select().from(S.requirements).where(eq(S.requirements.requirement_id, questions["#32"].requirement_id)).get()!;
+  db.insert(S.ai_runs)
+    .values({
+      ai_run_id: fixedId("run:read:DRAFT:32:v2"), rfp_id: DRAFT, correlation_id: `edit-${v2of32}`, task_id: "JUDGE", task_version: "1.0.0", kind: "judge", provider: "openai", model_id: "jev-1.13.0", judge_adapter: "typesafe",
+      prompt_hash: draftReadHash(q32row.requirement_text, text32), schema_version: "1", input_tokens: 900, output_tokens: 0, cost_usd: 0.0009, latency_ms: 1400, status: "ok", spend_owner: actor("W1"), via: "button", generated_at: at(-0.49),
+      output: { answers: [{ kind: "noul", id: "coverage", probability: 0.9 }, { kind: "noul", id: "binding", probability: 0.38 }, { kind: "choice", id: "review", choice: "information_security", probabilities: {} }], calibrated: true, typesafe_model: "jev-1.13.0", feature: "draft_read" },
+    })
+    .run();
+  recordEvent(db, {
+    correlation_id: `edit-${v2of32}`, rfp_id: DRAFT, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", previous_state: "drafted", new_state: "drafted", related_object_type: "response_item", related_object_id: v2of32, event_at: at(-0.49), via: "button",
+    metadata: { ...countVerdicts(v1of32.governance_flags ?? []), risk_score: v1of32.risk_score, promise_risk: 1, judge_calls: 2, number_check_fallback: false },
+  });
+  questions["#32"] = { ...questions["#32"], answer_id: v2of32 };
 
   // An outside agent's request: approve #48, filed on W2's behalf.
   const filed = fileRequest(db, {

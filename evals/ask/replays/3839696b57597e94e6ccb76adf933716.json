@@ -1,0 +1,73 @@
+{
+ "key": "3839696b57597e94e6ccb76adf933716",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054d6283f66baede006aef90afc5f887d28b14c34fa0844073",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054d6283f66baede006aef90afc5f887d28b14c34fa0844073",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054d6283f66baede006aef90afc5f887d28b14c34fa0844073",
+   "delta": "A super admin closes this RFP. Ask them to use **More for this RFP → Close this RFP…**. The RFP is still open; I have not closed it. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054d6283f66baede006aef90afc5f887d28b14c34fa0844073",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054d6283f66baede006aef90afc5f887d28b14c34fa0844073",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9521,
+     "noCache": 3,
+     "cacheRead": 9314,
+     "cacheWrite": 204
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9521,
+     "input_tokens_details": {
+      "cache_write_tokens": 204,
+      "cached_tokens": 9314
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9596
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054d6283f66baede006aef90af193c87d283120d2406d9a764",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

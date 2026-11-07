@@ -1,0 +1,63 @@
+{
+ "key": "9224cea5ea7225acad034037410a11ea",
+ "pages": null,
+ "answered": {
+  "content": [
+   {
+    "type": "reasoning",
+    "text": "",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "rs_0190613668109b76006aef9a95167487d2a1d52a2a098e7d6e",
+      "reasoningEncryptedContent": "gAAAAABq75qVwHk-OlZwhzC1LsLM1-oSnPnQzHgof8p19xmHFD3ThFRI6CGfjOmnoZdGCBzjMmXJYkX7ZZZjZkrqDHdBh5etcqzSYL0sBsoWUJIDVHNjkAnVYaJk1bQduL1InzkFzu0-Z0LwzZya-M7Z7ZIvW_I_N095Uc1BMdkhRCoyos7VlP1ykFWN5kd9AWo4b65EkDDKH8K-8DGeS7cykcfHIekIWbUaGQ5h9tLNgI_mfEoDmjHM_WPhsqA9JPYOkD5avSg3N24hySOZ4H6II1liLOZRQbee1k-CxRhtebr7GJbsf8tvrbZGGUrdSKtcuia6qFmXTGTO3TlaWtyhZzdgChQQtEnuODJ4nnywoynx5F4qwcPmAoKnhURQXIpk9CViysWvsHU7KlZwKhttCi-YgV_WGz9_ksQ-tK-6yje_QB4Yx8HNUEkkjoUcvo5-c0S7wcWOPLIt_w9n1G5u6eURutGHPnsAwMqoWDhg59-vmdyW2z2mv0eUBt8MOijyTjv5zS9f4HRBJ_LuELqmkkZfjj5ijmRGOgO_LNGfJqoLb0T7nLgnaF6Nq1C978FCrJ4UvdJy66fvEYYPHjJrRD5XrBWvM8oxGKHEp7lLPqS4zlbD8h4wOvg2udG2sFCYmtI8Nt9FM0UXxcTLnOVhngUkIwX5RacNyQh9HQ6-W90tWcBKIpOLB5MA8OVnb4a6c4rb4yW9JL-UD-EvA89MhbLJYGTUHN_1LHi9n6yqAeP1P_gpV4S2Z0strg42Yx1NIL4DAHN5M9ElEeUK5uo6x54yjbUi4UAJT-Wz7mRZPdQtwXWODtsYT7AzObWp0I9jr9i1EBy5OuasFqaTCmU67TF3Tuu2i4SyyZ8JpKsFn9iruc7MVj24nQUDdbJpaAQpRyrtZRafgAz08PNMYCkd16ib05icqaEISHwol2k0H64ovQcqa3bNUS3rtrVq3e5SGZFleltV7rkIZ4BiNK39EyLp8MtUprYyKuE-OZulwCzQOqnftyqi1CwiJdW0d4RI1vnqKHCTc9_YWlkgpxk0Vem1qNhgOw492Rzyrk4efWb7DWlyivN3PWfX6NcEMBZwFYghqUgDbYtT5C349HxRwbg96yivImb3XO2GrhmvfBIOrl_Oy4UYDSPeFsDcGdH6D0KtuhfMGKUBB2DHT-GEqsPXygAhSV81DT-q-M_lZv8ztXyiQ1q25kRUCfeIIxavaZM3K5CVL0oIet31hcI_Ty6TNWZtuE5sDro649gvl_itfW1uZ6qlXXpmBafE_NdiHaOMlqFw6eAi4nc9gjURB8DR7KxABhKIdw6incd9hhlWqmUj6L52tPVnItG8nLeM-o5FDfmp_-zknV_mMew7-7KPlgBZVAXT7VIXphcaFEm2qY4-xvFGfOznnpMAyqeXuKM8ib9kK9ij_tvilvudj8DlNYyKMBDDeT-NE4hMggu92k3KB-nFHAwb9KmWFdTQlEfQfEqQ4yIXjqCH7PblPC2kOGz4mys50YhxQW_qux8ENzwaCGv4pd0SvY3aaj6UY7Hx4mOlL-hUTp7xak4I0F76XIK5cA5Od-O8tiL4xSBoDZms_qM2cfny7FfmVGODETdSzDNvxPM1AX0C94eBxEc6Uo5Q4qIImEz1iPEQynSVwFqobvZIfsNn2_RFMN_ep16QU7QHBRNO9oVjoGEXVbpLdIYqz1yl_MoI6YWzv_cDWp-pcTJL9l5U56soz_fbqtfQusk6a_iAvjfPdebepYtkM-mSqJOZm2DxC99P3ZCUPFo0AzyGqgoIvr2vjwDl3Ej86gLdsQ49RkNXfMet6zUaQhjr19QE6wCFehP2slp4H8Yow_tKZHtXB1uR85Fj8S5MW2vURwdR7xGxHXBTUzvpEDeuoq1DAMhQyPGoTk0H2OXPgKkGcEk_RoNXXL3KTZhGRbDURq3P0b2P7IktfIkLzNZQmFMkBskB1F01yRf39mhZdNsC1byQWAV3LmZ2hqG3xh_4lBCheFIZxxaFF6nbB9kBcg=="
+     }
+    }
+   },
+   {
+    "type": "text",
+    "text": "{\"status\":\"cannot_complete_safely\",\"result\":null,\"failure\":{\"reason_code\":\"missing_source\",\"summary\":\"The supplied sources do not identify a TSI client relationship that ended in the last three years or explain why it ended.\",\"missing_inputs\":[\"The former client’s name and confirmation that the relationship ended within the last three years\",\"A verified explanation of why the relationship ended\"],\"required_human_action\":\"Provide a source approved for disclosure that confirms the former client, end date, and reason the relationship ended.\"}}",
+    "providerMetadata": {
+     "openai": {
+      "itemId": "msg_0190613668109b76006aef9a95316087d2ac7b73bb582eac64",
+      "phase": "final_answer"
+     }
+    }
+   }
+  ],
+  "finishReason": {
+   "unified": "stop"
+  },
+  "usage": {
+   "inputTokens": {
+    "total": 3989,
+    "noCache": 3,
+    "cacheRead": 2180,
+    "cacheWrite": 1806
+   },
+   "outputTokens": {
+    "total": 145,
+    "text": 113,
+    "reasoning": 32
+   },
+   "raw": {
+    "input_tokens": 3989,
+    "input_tokens_details": {
+     "cached_tokens": 2180,
+     "cache_write_tokens": 1806
+    },
+    "output_tokens": 145,
+    "output_tokens_details": {
+     "reasoning_tokens": 32
+    },
+    "total_tokens": 4134
+   }
+  },
+  "providerMetadata": {
+   "openai": {
+    "responseId": "resp_0190613668109b76006aef9a9486e087d299dd78507063c78a",
+    "serviceTier": "default",
+    "reasoningContext": "all_turns"
+   }
+  }
+ }
+}

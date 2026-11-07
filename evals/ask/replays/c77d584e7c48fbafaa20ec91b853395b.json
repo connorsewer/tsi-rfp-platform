@@ -1,0 +1,73 @@
+{
+ "key": "c77d584e7c48fbafaa20ec91b853395b",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_AboB1JnsH8Bpu8WiFFUT8amx",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_AboB1JnsH8Bpu8WiFFUT8amx",
+   "delta": "{\"words\":\"download proposal Word document export\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_AboB1JnsH8Bpu8WiFFUT8amx"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_AboB1JnsH8Bpu8WiFFUT8amx",
+   "toolName": "app_help",
+   "input": "{\"words\":\"download proposal Word document export\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0342daf8638f49fe006aef7b679afc87d28249aae172856d48"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15665,
+     "noCache": 3,
+     "cacheRead": 13084,
+     "cacheWrite": 2578
+    },
+    "outputTokens": {
+     "total": 22,
+     "text": 22,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15665,
+     "input_tokens_details": {
+      "cache_write_tokens": 2578,
+      "cached_tokens": 13084
+     },
+     "output_tokens": 22,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15687
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0342daf8638f49fe006aef7b66ee4487d2b54653d5f22f461c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

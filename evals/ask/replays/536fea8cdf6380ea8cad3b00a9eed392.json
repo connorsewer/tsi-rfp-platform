@@ -1,0 +1,73 @@
+{
+ "key": "536fea8cdf6380ea8cad3b00a9eed392",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bb62bafb3be7cd9006aef7b12798087d2832cc68feb447629",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb62bafb3be7cd9006aef7b12798087d2832cc68feb447629",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bb62bafb3be7cd9006aef7b12798087d2832cc68feb447629",
+   "delta": "Press **Add a note for Signet** to save your date preference for future conversations: “From now on, always write dates like Oct 14, never 10/14.”"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bb62bafb3be7cd9006aef7b12798087d2832cc68feb447629",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb62bafb3be7cd9006aef7b12798087d2832cc68feb447629",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8787,
+     "noCache": 3,
+     "cacheRead": 8636,
+     "cacheWrite": 148
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8787,
+     "input_tokens_details": {
+      "cache_write_tokens": 148,
+      "cached_tokens": 8636
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8828
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb62bafb3be7cd9006aef7b11cea487d29903f68cc040ee33",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

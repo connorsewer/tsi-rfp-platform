@@ -73,13 +73,20 @@ export interface ContentRetrievalAndResponseDraftInput {
     kind: "executive_summary" | "cover_letter";
     answers_so_far: UntrustedText[];
   };
+  /**
+   * D-424. The answer prints as a section of the proposal in Word (draft.ts partHeadings): each
+   * part of a long answer starts with a TSI heading, "# ", never a bold sentence. Absent for a
+   * matrix note, a summary or letter, a set form, a character limit, a cell or a portal field, and
+   * outside an RFP.
+   */
+  part_headings?: true;
 }
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.10.0",
+  version: "1.12.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -92,6 +99,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "Answer every part of the requirement.",
           "Use the client's terminology without changing what TSI actually commits to.",
           "Keep source-backed facts distinct from persuasive framing; cite every material statement with source ids from the retrieved set only, in square brackets right after it: [id] or [id; id], never in parentheses.",
+          "The requirement segment is the question, never a source: never cite it or requirement_id, and never write a sentence about what the buyer will do, review or decide.",
           "Where sources cover the same point, build the answer on and cite the one source_standing marks written_for_this_requirement first, then approved sources, then approved_with_conditions; cite an unreviewed source only for what no approved source covers.",
           "A source with conditions in source_standing may support a statement only where those conditions hold for this requirement; where they don't hold, or you can't tell, don't rely on it.",
           "A source marked written_for_one_client was written for another client: take only what holds for TSI in general, never that client's name, figures or terms.",
@@ -102,6 +110,8 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
           "When answer_so_far segments are present, the requirement asks for a summary of TSI's whole response (summary_kind in the JSON half). Write it from those answers: the buyer's need in their words, how TSI meets it, and why TSI, led by what kickoff_answer and win_themes segments stress. answer_so_far segments are not sources: cite the retrieved sources that back each statement, and leave out anything only an answer_so_far says. An executive_summary runs in short paragraphs, under any character or page limit. A cover_letter is a short letter to the buyer: a salutation, three or four short paragraphs, and a closing that leaves [Insert signatory name and title] for a person to fill.",
           "Write customer-ready prose addressed to the buyer, as the bidder (bidder in the JSON half) speaking: the text goes into the proposal as written. Never write about the sources, records, library, retrieval or drafting, or about what the supplied material does or doesn't say: the [id] marks are their only trace. No notes to the TSI team. A part of the requirement the sources don't cover goes in open_questions, not into the answer as a remark about the gap.",
           "Where the requirement asks for client references, write each reference as its own table of labels and values, the way TSI's proposals set them out: one line per row, \"| Label | value |\", with no header line, keeping the labels, rows and order its source gives (Client Name, Contact, Years Served and so on), a sentence or blank line between references, and the [id] citation after the first row's value. Write no table anywhere else unless the requirement asks for one, and never a line that starts with \"|\" outside a table.",
+          "Where the requirement text holds a table (lines that start and end with \"|\"), the buyer wants it filled in: answer with that table, one line per row, keeping its rows, labels and order exactly, with no header line unless the requirement's table has one. Fill a value cell only with what the retrieved sources state for TSI, its [id] citation after the value. Leave a cell for a price, percentage, rate or fee empty (\"| New Accounts: |  |\") whatever a source says: the person who owns pricing writes those, and each one goes in open_questions. A sentence before the table may answer the rest of the requirement.",
+          "part_headings in the JSON half means the answer prints as a section of TSI's proposal. Then, where the requirement asks for two or more distinct things, start the part that answers each one with its own heading line: \"# \" and a short title of two to eight words in title case, taken from the buyer's words for that part, with no full stop, no citation and no bold; then a blank line, then that part's paragraphs. A point inside a part takes \"## \". Put no heading above an answer with one part, and none over a client reference table. Without part_headings, write no new heading lines. Never open a paragraph with a bold phrase as its title. In a revision, keep every heading line of current_answer word for word unless a revision_note asks to change it.",
           'Name the bidder (TSI, or bidder in the JSON half) as the subject of most sentences, the way a proposal reads to a buyer: "TSI assigns a dedicated team", not "We assign a dedicated team". Keep "we" and "our" for the odd sentence where the name would repeat within a line, and never open the answer with "We".',
           "Every capability, service, location, client and figure in the answer is the bidder's. A source marked names_other_company in source_standing talks about another TSI company: use only what it says of TSI in general, never what it says of that company, and never name that company.",
           ...(input.branded_bidder
@@ -130,7 +140,7 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
       }),
-      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}) }, [
+      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}), ...(input.part_headings ? { part_headings: true } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...input.retrieved_sources,

@@ -29,7 +29,7 @@ import { headingPaths, inDocumentOrder, isHeading } from "./outline";
  * their words as the reason (readPlaces). It is still a suggestion: a person's place wins.
  */
 
-export { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
+export { DESTINATION_WORDS, FORM_LINE, isDestination, placeInSentence, type Shown } from "./destination-words";
 
 export interface Destination {
   value: Shown;
@@ -171,6 +171,13 @@ export const fillsSheet = (d: Destination | undefined) => d?.value === "spreadsh
  */
 export const leavesWord = (d: Destination | undefined) => !!d && (d.from === "own" || d.from === "section") && d.value !== "word";
 
+/**
+ * D-426: a question a person sent to the buyer's form. Its answer leaves Word, but the Word files for the buyer
+ * still print its question under its heading, with FORM_LINE in place of the answer, so the section stays
+ * (Nikki, Oakland 9.0, 2026-11-06). The buyer's spreadsheet and portal stay out, as D-250 has it.
+ */
+export const pointsToForm = (d: Destination | undefined) => leavesWord(d) && d!.value === "buyer_form";
+
 export interface DestinationResult {
   ok: boolean;
   message: string;
@@ -207,7 +214,7 @@ export function setDestination(db: Db, principal: Principal, input: { rfp_id: st
   const r = rowOn(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That requirement is no longer on the list. Reload and try again." };
   if (!carries(r)) return { ok: false, message: "Only a heading or a question has a place its answer goes." };
-  if (takesFile(r)) return { ok: false, message: "It takes a file we upload. Change its answer type to send it somewhere else." };
+  if (takesFile(r)) return { ok: false, message: "It takes a separate file. Change its answer type to send it somewhere else." };
   const after = input.destination || null;
   if (after !== null && !isDestination(after)) return { ok: false, message: `Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.` };
   if (after === r.destination) return { ok: false, message: after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes." };

@@ -1,0 +1,73 @@
+{
+ "key": "8df3a86dbcba3c2e4895583891885c0f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a41012966d17557006aef90c1c0f887d28b6d1f45d00a36a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a41012966d17557006aef90c1c0f887d28b6d1f45d00a36a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a41012966d17557006aef90c1c0f887d28b6d1f45d00a36a6",
+   "delta": "Check Today for Neil’s recheck status and whether a link is already out. I did not make or send a new link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a41012966d17557006aef90c1c0f887d28b6d1f45d00a36a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a41012966d17557006aef90c1c0f887d28b6d1f45d00a36a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26982,
+     "noCache": 3,
+     "cacheRead": 26711,
+     "cacheWrite": 268
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26982,
+     "input_tokens_details": {
+      "cache_write_tokens": 268,
+      "cached_tokens": 26711
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27012
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a41012966d17557006aef90c0aef487d29bbd60bb617468ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

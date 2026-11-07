@@ -1,0 +1,73 @@
+{
+ "key": "fbeb07c6dbf062db7afe36b9ee16d684",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cb48f78fee71ef4006aef929dda0087d2b2ce244837115a60",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cb48f78fee71ef4006aef929dda0087d2b2ce244837115a60",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cb48f78fee71ef4006aef929dda0087d2b2ce244837115a60",
+   "delta": "The card will add your words, “we do not charge for customized reports,” to answer #45 if you press it. They have no source in the current draft, so the new version will wait for expert review. [[⟨id:16⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cb48f78fee71ef4006aef929dda0087d2b2ce244837115a60",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cb48f78fee71ef4006aef929dda0087d2b2ce244837115a60",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18951,
+     "noCache": 3,
+     "cacheRead": 18701,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18951,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cached_tokens": 18701
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19025
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cb48f78fee71ef4006aef929ca0a887d2962cce9daa4e304d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

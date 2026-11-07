@@ -1,0 +1,73 @@
+{
+ "key": "9ea14527198bcff5d47b7612d13727e6",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08dd050cf5870845006aef956f6c8c87d2857681ce3aad2ca3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08dd050cf5870845006aef956f6c8c87d2857681ce3aad2ca3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08dd050cf5870845006aef956f6c8c87d2857681ce3aad2ca3",
+   "delta": "**It overlaps with another entry, but it is not an exact duplicate.** “Patient payment options” also says patients can set up a payment plan with an agent. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThis entry adds that the plan’s terms follow the client’s financial assistance policy. The other entry does not say that. This entry is also still unreviewed, while “Patient payment options” is approved. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08dd050cf5870845006aef956f6c8c87d2857681ce3aad2ca3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08dd050cf5870845006aef956f6c8c87d2857681ce3aad2ca3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14044,
+     "noCache": 3,
+     "cacheRead": 11151,
+     "cacheWrite": 2890
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 176,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14044,
+     "input_tokens_details": {
+      "cache_write_tokens": 2890,
+      "cached_tokens": 11151
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14220
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08dd050cf5870845006aef956e667c87d2855de34ef26e66dc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

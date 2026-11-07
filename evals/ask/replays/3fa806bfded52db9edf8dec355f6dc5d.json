@@ -1,0 +1,73 @@
+{
+ "key": "3fa806bfded52db9edf8dec355f6dc5d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04c8f5ec95a4353d006aef9b4e8a1087d2988a1d45a79909d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c8f5ec95a4353d006aef9b4e8a1087d2988a1d45a79909d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04c8f5ec95a4353d006aef9b4e8a1087d2988a1d45a79909d8",
+   "delta": "See **Key dates** on **Plan & assign**. The questions-due date is not listed for this RFP. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04c8f5ec95a4353d006aef9b4e8a1087d2988a1d45a79909d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c8f5ec95a4353d006aef9b4e8a1087d2988a1d45a79909d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17558,
+     "noCache": 3,
+     "cacheRead": 17345,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17558,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cached_tokens": 17345
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17621
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04c8f5ec95a4353d006aef9b4dacb087d297dee9f066d154f8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

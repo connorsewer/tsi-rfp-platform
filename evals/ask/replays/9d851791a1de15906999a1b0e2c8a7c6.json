@@ -1,0 +1,73 @@
+{
+ "key": "9d851791a1de15906999a1b0e2c8a7c6",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bd3b0fecf7be9dc006aef9cb7cc1487d286b4b7b6892647d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd3b0fecf7be9dc006aef9cb7cc1487d286b4b7b6892647d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bd3b0fecf7be9dc006aef9cb7cc1487d286b4b7b6892647d6",
+   "delta": "The pursue decision is **not recorded**. The decision package is missing. [[/rfps/⟨id:1⟩/decision]]\n\n**Do not press the no-pursue card.** It would record the opposite decision. Press **Write the decision package** first. Once it finishes, you can record your pursue decision and rationale on Decision. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bd3b0fecf7be9dc006aef9cb7cc1487d286b4b7b6892647d6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd3b0fecf7be9dc006aef9cb7cc1487d286b4b7b6892647d6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8889,
+     "noCache": 3,
+     "cacheRead": 8704,
+     "cacheWrite": 182
+    },
+    "outputTokens": {
+     "total": 128,
+     "text": 128,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8889,
+     "input_tokens_details": {
+      "cache_write_tokens": 182,
+      "cached_tokens": 8704
+     },
+     "output_tokens": 128,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9017
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bd3b0fecf7be9dc006aef9cb7301887d293eb0fb5bf71ef07",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
