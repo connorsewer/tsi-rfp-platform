@@ -14,6 +14,8 @@ function files(dir: string): string[] {
 }
 
 /** Every program the app's code starts by name: the first string given to spawn, spawnSync, execFile or a promisified execFile. */
+// The scan reads only a name written as a string in the call. A name held in a variable (spawn(cmd, ...)) is not seen,
+// so code that starts a program that way must name it in OUTSIDE_PROGRAMS by hand.
 function startedPrograms(): Map<string, string> {
   const found = new Map<string, string>();
   for (const file of files(join(ROOT, "src"))) {
