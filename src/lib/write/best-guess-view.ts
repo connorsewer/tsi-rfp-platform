@@ -68,3 +68,9 @@ export function guessView(db: Db, requirement_id: string, latestVersion: number 
     }),
   };
 }
+
+/** A version a kept best guess wrote, or one edited from it: its open parts are its blanks, marked in its words. */
+export function fromGuess(db: Db, ai_run_id: string | null): boolean {
+  if (!ai_run_id) return false;
+  return db.select({ task: ai_runs.task_id }).from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get()?.task === "AI-TASK-047";
+}

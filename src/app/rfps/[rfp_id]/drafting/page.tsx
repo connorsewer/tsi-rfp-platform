@@ -76,7 +76,7 @@ import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction } from "./actions";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
-import { guessView } from "@/lib/write/best-guess-view";
+import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
 import { EXPERTS_ONLY, NO_GUESS_CATEGORY } from "@/lib/draft/best-guess";
 import { QuestionBoxes } from "@/components/write/question-boxes";
@@ -684,7 +684,7 @@ export default async function WriteAnswersPage({
                     </Card>
 
                     {/* D-423: what the library does not cover, free on every draft; a best guess fills it, for a person to keep. */}
-                    {isLatest && (
+                    {isLatest && !fromGuess(db, item.ai_run_id) && (
                       <LibraryGap parts={detail.openQuestions}>
                         {canWrite && !guess && (noGuess ? <span className="text-meta text-muted-foreground">{noGuess}</span> : <WriteBestGuess rfpId={rfp_id} requirementId={r.requirement_id} cost={guessCost} write={writeBestGuessAction} />)}
                       </LibraryGap>
