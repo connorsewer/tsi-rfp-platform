@@ -1,0 +1,73 @@
+{
+ "key": "8b8acd60b2fe7b4aca1da42d786f91f9",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a3838a4684849fc006aef06b417a087d1ac3a6cf642eb3bc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a3838a4684849fc006aef06b417a087d1ac3a6cf642eb3bc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a3838a4684849fc006aef06b417a087d1ac3a6cf642eb3bc1",
+   "delta": "The link’s code was removed before it reached Signet, so I cannot confirm which review link you mean or see the page it opens. Please do not paste the code again.\n\nThis RFP records one review link: a **Question** review for Xena Patel, marked completed on October 5 at 14:30 UTC. The record does not show the review page’s contents. [[/rfps/⟨id:1⟩/review?view=packets]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a3838a4684849fc006aef06b417a087d1ac3a6cf642eb3bc1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a3838a4684849fc006aef06b417a087d1ac3a6cf642eb3bc1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6752,
+     "noCache": 3,
+     "cacheRead": 6406,
+     "cacheWrite": 343
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6752,
+     "input_tokens_details": {
+      "cache_write_tokens": 343,
+      "cached_tokens": 6406
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6873
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a3838a4684849fc006aef06b36a5487d19e93e82c0d7aa809",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

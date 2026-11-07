@@ -1,0 +1,73 @@
+{
+ "key": "176a32bd8cbf249ebb516b5c4b69e68a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_044302f5f52d4f36006aef0f6f9c0887d19317f8ded3a11173",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044302f5f52d4f36006aef0f6f9c0887d19317f8ded3a11173",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_044302f5f52d4f36006aef0f6f9c0887d19317f8ded3a11173",
+   "delta": "Press the card to download a Word file with the 8 open Compliance and legal gates for the SGI RFP. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_044302f5f52d4f36006aef0f6f9c0887d19317f8ded3a11173",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044302f5f52d4f36006aef0f6f9c0887d19317f8ded3a11173",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20252,
+     "noCache": 3,
+     "cacheRead": 20071,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20252,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 20071
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20308
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_044302f5f52d4f36006aef0f6ed68087d1ab4e59e80ec9c1bb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -119,7 +119,7 @@ export const DEPARTMENT_ACTIONS = {
       person_id,
       lob: z
         .enum(["all", ...LINE_OF_BUSINESS], { error: "Choose which line of business." })
-        .describe("all for every line of business, or the one line they answer for, as the person said it."),
+        .describe("all for every line of business, or the one line they answer for, only as the person said it. Never chosen for them, not even all: when they named neither, ask which with ask_clarify and make no card."),
     }),
     editable: ["lob"],
     refresh: everywhere,

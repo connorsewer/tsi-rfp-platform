@@ -1,0 +1,73 @@
+{
+ "key": "8b396b9b85c34f721924969eaa851ef7",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_035717f344dafdbf006aef0b798fdc87d18e91384e6982fd02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035717f344dafdbf006aef0b798fdc87d18e91384e6982fd02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_035717f344dafdbf006aef0b798fdc87d18e91384e6982fd02",
+   "delta": "Press **Plan & assign** below to go to this RFP’s plan. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_035717f344dafdbf006aef0b798fdc87d18e91384e6982fd02",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_035717f344dafdbf006aef0b798fdc87d18e91384e6982fd02",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6228,
+     "noCache": 3,
+     "cacheRead": 6066,
+     "cacheWrite": 159
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6228,
+     "input_tokens_details": {
+      "cache_write_tokens": 159,
+      "cached_tokens": 6066
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6282
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_035717f344dafdbf006aef0b78eff887d1a50a9a93639579dc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

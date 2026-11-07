@@ -1,0 +1,73 @@
+{
+ "key": "b1d8a1d2002b25c96dd7ab8fa9e899db",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0adb7155719094b0006aef0e9a3ef887d1894ebfe01e9459dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adb7155719094b0006aef0e9a3ef887d1894ebfe01e9459dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0adb7155719094b0006aef0e9a3ef887d1894ebfe01e9459dd",
+   "delta": "Neil Carter has no library entries due for recheck, so I did not make a link or send one. The Library currently shows no entries with an owner and none due for recheck within 30 days. [[/content]]\n\nYou can check the entries and their review dates in **Library**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0adb7155719094b0006aef0e9a3ef887d1894ebfe01e9459dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0adb7155719094b0006aef0e9a3ef887d1894ebfe01e9459dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31851,
+     "noCache": 3,
+     "cacheRead": 31630,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31851,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cached_tokens": 31630
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31915
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0adb7155719094b0006aef0e9937d487d19a237f52b1830d61",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

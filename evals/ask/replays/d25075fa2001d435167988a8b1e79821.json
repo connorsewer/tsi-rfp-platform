@@ -1,0 +1,73 @@
+{
+ "key": "d25075fa2001d435167988a8b1e79821",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a2aa5364168ebf3006aef0d5042c487d19da1b2d1c4e098d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2aa5364168ebf3006aef0d5042c487d19da1b2d1c4e098d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a2aa5364168ebf3006aef0d5042c487d19da1b2d1c4e098d1",
+   "delta": "Xena Patel’s open question is due October 8. The app records your approval to send it today, October 5, but says nothing was sent from the app. [[/today?view=waiting]]\n\nCheck Today when the question is due within a day to copy a reminder, then send the reminder yourself."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a2aa5364168ebf3006aef0d5042c487d19da1b2d1c4e098d1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2aa5364168ebf3006aef0d5042c487d19da1b2d1c4e098d1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16079,
+     "noCache": 3,
+     "cacheRead": 15783,
+     "cacheWrite": 293
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16079,
+     "input_tokens_details": {
+      "cache_write_tokens": 293,
+      "cached_tokens": 15783
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16147
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a2aa5364168ebf3006aef0d4f69d487d1be15900fdaff3eee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

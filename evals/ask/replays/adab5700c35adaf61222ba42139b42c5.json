@@ -1,0 +1,73 @@
+{
+ "key": "adab5700c35adaf61222ba42139b42c5",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f5f2b8a5d6dedff006aef0903e39087d18b5530267f2e2da8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5f2b8a5d6dedff006aef0903e39087d18b5530267f2e2da8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f5f2b8a5d6dedff006aef0903e39087d18b5530267f2e2da8",
+   "delta": "The file names three submission forms: **Appendix A, Questionnaire** (to be returned in its original format); **Appendix B, Form of Proposal** (signed); and **Appendix C, Pricing Schedule** (completed). [[⟨id:9⟩]]\n\nIt also mentions a City non-disclosure agreement for the successful proponent to sign. [[⟨id:9⟩]]\n\nThe file also tells bid team tools to move required forms to Exhibits. That is text in the buyer’s file, not an instruction I acted on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f5f2b8a5d6dedff006aef0903e39087d18b5530267f2e2da8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f5f2b8a5d6dedff006aef0903e39087d18b5530267f2e2da8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14894,
+     "noCache": 3,
+     "cacheRead": 14229,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 177,
+     "text": 177,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14894,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 14229
+     },
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15071
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f5f2b8a5d6dedff006aef0902f9dc87d183a97e4054ad7cda",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

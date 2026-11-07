@@ -1,0 +1,73 @@
+{
+ "key": "9ab4c9a8b94710e001bb55e4d1653a66",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07b8572a3c256c39006aef0a9842c087d1b30078a9d1c8b3ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b8572a3c256c39006aef0a9842c087d1b30078a9d1c8b3ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07b8572a3c256c39006aef0a9842c087d1b30078a9d1c8b3ca",
+   "delta": "#42 is **To draft**. It has no draft answer yet. [[⟨id:2⟩]]\n\n**You, Wyn Okafor, are its assigned writer.** [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07b8572a3c256c39006aef0a9842c087d1b30078a9d1c8b3ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07b8572a3c256c39006aef0a9842c087d1b30078a9d1c8b3ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14547,
+     "noCache": 3,
+     "cacheRead": 14281,
+     "cacheWrite": 263
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14547,
+     "input_tokens_details": {
+      "cache_write_tokens": 263,
+      "cached_tokens": 14281
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14618
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07b8572a3c256c39006aef0a97178087d1aef576e263b791c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
