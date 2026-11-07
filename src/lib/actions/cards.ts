@@ -489,7 +489,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     const missing = (def.person ?? []).find((f) => f.required && f.kind !== "leave_out" && askedNow(f, edited, now.offers) && !filled(edited[f.name]));
     if (missing)
       return missing.kind === "choice" && missing.noun
-        ? refusal("card_person_unchosen", { noun: missing.noun, act: def.title })
+        ? refusal("card_person_unchosen", { noun: missing.noun })
         : missing.kind === "choice" || missing.kind === "picks"
         ? refusal("card_person_unpicked", { field: missing.label })
         : missing.kind === "check"

@@ -117,7 +117,7 @@ describe("departments (D-408)", () => {
     expect(view.person).toEqual([expect.objectContaining({ name: "lob", label: "Line of business, required", kind: "choice", required: true, suggested: null })]);
     expect(view.person?.[0].options[0]).toEqual({ value: "all", label: "Every line of business" });
     // A press with nothing picked, or a line the card did not offer, records nothing.
-    expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, message: "Nothing was recorded: no line of business is chosen. Choose a line of business, then press Add someone to a department again." });
+    expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, message: "Nothing was recorded: no line of business is chosen. Choose a line of business, then press the button again." });
     expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted", edits: { lob: "MARS" } })).toMatchObject({ ok: false });
     expect(db.select().from(S.department_members).all()).toHaveLength(0);
     expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted", edits: { lob: "TSI_CANADA" } })).toMatchObject({ ok: true, message: "Sandy Ortiz is in Finance (Only TSI Canada)." });

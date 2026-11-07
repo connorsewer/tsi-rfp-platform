@@ -79,7 +79,7 @@ export interface PersonField<K extends string = string> {
   readonly fromSource?: true;
   /**
    * D-435: a required choice's thing in plain words ("line of business"), so a press with nothing chosen says "Choose a line of
-   * business, then press <the card's button> again." on the card, under the field.
+   * business, then press the button again." on the card, under the field.
    */
   readonly noun?: string;
 }
