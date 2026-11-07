@@ -21,7 +21,8 @@
     "eval:judge-pairs": "tsx scripts/sample-judge-pairs.ts",
     "eval:extraction": "tsx scripts/eval-extraction.ts",
     "eval:policy": "tsx scripts/eval-policy-lines.ts",
-    "eval:ci": "tsx scripts/eval-ci.ts"
+    "eval:ci": "tsx scripts/eval-ci.ts",
+    "after-deploy": "tsx scripts/after-deploy.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.58",
