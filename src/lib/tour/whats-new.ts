@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-06", place: "Requirements", text: "When an RFP item says Select one, check its gate rows and use Make one gate…. The expert then says which choice is true for TSI, and the gate passes only when every expert names the same one.", topic: "gate-one-choice", ...writers },
   { date: "2026-11-06", place: "Expert questions", text: "When an expert sends back a completed form, press Use this copy under the file and choose the form. Signet adds a copy to Exhibits and marks the form provided. Undo takes both back.", topic: "expert-copy", ...writers },
   { date: "2026-11-06", place: "Draft › Answers", text: "A heading that starts with a word like myTSI or eCommerce now stays a heading. When a heading must start with a capital letter, the editor marks it and says which word to change.", topic: "revise", ...writers },
   { date: "2026-11-06", place: "Draft › Proposal", text: "A question you send to the buyer's form stays in the proposal under its heading, with \"See the buyer's form.\" where the answer goes. Final check lists these sections, so you can check each form goes with the bid.", topic: "proposal", ...writers },

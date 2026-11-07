@@ -547,6 +547,13 @@
       "when": 1793915107168,
       "tag": "0080_expert_document_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1793928460016,
+      "tag": "0081_gate_choices",
+      "breakpoints": true
     }
   ]
 }

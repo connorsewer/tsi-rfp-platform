@@ -62,6 +62,8 @@ import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
 import type { Paint } from "./pdf-page";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ChoiceOfLine, GateChoicesLine, MakeOneGate, type OneGateAct, type SeparateAct } from "./one-gate";
+import { choiceWords } from "@/lib/extract/choice-words";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -93,6 +95,9 @@ export interface EditActs {
   /** D-282: a run of picked rows made one, and its toast's Undo. */
   joinRows?: Act;
   unjoinRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
+  /** D-402: picked "Select one" gates made one gate, and made separate again. */
+  oneGate?: OneGateAct;
+  separateGates?: SeparateAct;
   moveRows?: Act;
   /** D-349: a passage left off the list as a page number or header, put on it as a boilerplate row. */
   addPassage?: Act;
@@ -452,6 +457,8 @@ export function RequirementsView({
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
   const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id) }] : []));
+  // D-402: the picked open gates, in the list's order, that "Make one gate…" can take; the server checks the rest.
+  const pickedOpenGates = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition !== "not_a_gate" ? [{ id: r.id, name: r.label, text: r.text }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   // The last row picked one at a time, where a Shift press runs from.
   const anchor = useRef<string | null>(null);
@@ -775,6 +782,7 @@ export function RequirementsView({
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
+            {pickedOpenGates.length > 1 && edit.oneGate && <MakeOneGate rfpId={rfpId} rows={pickedOpenGates} make={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
             {/* Mark as and Set requirement level lead on a narrow page, where the rest of the bar scrolls sideways. */}
             <span className="order-first shrink-0 @2xl:order-last">
@@ -931,6 +939,9 @@ export function RequirementsView({
                             {r.words && <span className="whitespace-nowrap">Words changed</span>}
                           </span>
                         )}
+                        {/* D-402: a one-choice gate says how many choices it holds; a choice row says whose gate it is in. */}
+                        {r.gate?.choices && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">One of {r.gate.choices.length} choices</span>}
+                        {r.gate?.choice_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">A choice in the gate on {r.gate.choice_of.name}</span>}
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
                         {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
                           <span className="block truncate font-normal [&>span]:mr-2">
@@ -1207,6 +1218,7 @@ function Detail({
               )}
               {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
             </p>
+            {g.choice_of && <ChoiceOfLine keptName={g.choice_of.name} href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(g.choice_of.id)}`} />}
             {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
             {/* D-240: Make a gate opens this gate again and the record keeps the Not a gate decision. The link names this row, so it shows with rows picked too. */}
             {!GATEABLE_KINDS.includes(row.kind) ? null : edit?.markGate ? (
@@ -1242,6 +1254,8 @@ function Detail({
                 )}
               </div>
             )}
+            {g.choices && <GateChoicesLine rfpId={rfpId} gateId={g.gate_id} choices={g.choices} split={g.split} separate={g.disposition === "unresolved" && !g.decided_by && !g.experts.some((e) => e.via) ? edit?.separateGates : undefined} />}
+            {g.chosen && <p className="text-table text-pretty">The experts named: {choiceWords(g.chosen)}</p>}
             {g.decided_by && (
               <p className="border-l-2 border-border pl-3 text-table">
                 <b className={cn("font-semibold", GOV_TEXT[encode("gate_disposition", g.disposition).family])}>{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}

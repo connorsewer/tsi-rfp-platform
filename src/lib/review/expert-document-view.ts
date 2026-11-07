@@ -14,6 +14,7 @@ import { expertLinkByToken, linkCovers, pageLapsed } from "./expert-page";
 import type { ExpertDocumentRow } from "./expert-document";
 import { entryRef } from "./review-links";
 import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
+import { choiceLists, choiceProblem, keptChoices, sameChoices, type ChoiceList } from "./gate-choice-ask";
 import { recordAnswer } from "./sme";
 
 /**
@@ -35,6 +36,10 @@ export interface DocItem {
   verdict: Verdict | null;
   /** Withdrawn when the review was closed, or passed to someone else. */
   open: boolean;
+  /** D-402: on a gate item, each one-choice gate it asks about, with its choices; empty for any other. */
+  choices: ChoiceList[];
+  /** D-402: the choice the expert named for each list, with their "We meet this". */
+  gate_choices: Record<string, string> | null;
 }
 
 export type DocRow =
@@ -139,6 +144,8 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
       answered_at: q.answered_at,
       verdict: q.verdict ?? null,
       open: ANSWERABLE.has(q.status) && r.status !== "revoked" && !doc.closed_at,
+      choices: gates.has(q.sme_question_id) ? choiceLists(db, q) : [],
+      gate_choices: q.gate_choices ?? null,
     });
   }
   return out;
@@ -270,7 +277,7 @@ function deskFor(db: Db, token: string, expert_document_id: string, now: Date): 
  * D-271: on a gate, `verdict` is the expert's own "meets" or "cannot" (which needs a line on why); the
  * gate's state is read again from every expert asked, and settles when they all agree TSI meets it.
  */
-export function saveDocumentAnswer(db: Db, input: { token: string; expert_document_id: string; sme_question_id: string; answer: string; verdict?: Verdict | null; now?: Date }): DocActResult {
+export function saveDocumentAnswer(db: Db, input: { token: string; expert_document_id: string; sme_question_id: string; answer: string; verdict?: Verdict | null; gate_choices?: Record<string, string> | null; now?: Date }): DocActResult {
   const now = input.now ?? new Date();
   const found = deskFor(db, input.token, input.expert_document_id, now);
   if ("message" in found) return { ok: false, message: found.message };
@@ -280,6 +287,11 @@ export function saveDocumentAnswer(db: Db, input: { token: string; expert_docume
   const verdict = input.verdict ?? null;
   if (verdict && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
   if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.
+  const lists = verdict ? choiceLists(db, q) : [];
+  const unchosen = choiceProblem(lists, verdict, input.gate_choices);
+  if (unchosen) return { ok: false, message: unchosen };
+  const gate_choices = keptChoices(lists, verdict, input.gate_choices);
   const text = input.answer.trim() || (verdict === "meets" ? MEETS_WORDS : "");
   if (!text) return { ok: false, message: "Write your answer first." };
   const review = db
@@ -288,14 +300,14 @@ export function saveDocumentAnswer(db: Db, input: { token: string; expert_docume
     .where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.reviewer_person_id, found.desk.person_id), inArray(review_requests.status, ["open", "completed"])))
     .get();
   if (!review) return { ok: false, message: "That one was taken off your list." };
-  const sameVerdict = !input.verdict || q.verdict === verdict;
+  const sameVerdict = !input.verdict || (q.verdict === verdict && sameChoices(q.gate_choices, gate_choices));
   if ((q.answer_text ?? "").trim() === text && sameVerdict) return { ok: true, message: "Saved." };
   return db.transaction(() => {
     if ((q.answer_text ?? "").trim() !== text) {
       const answered = recordAnswer(db, { sme_question_id: q.sme_question_id, answer_text: text, actor_id: found.desk.person_id });
       if (!answered.ok) return { ok: false as const, message: answered.error };
     }
-    if (!sameVerdict && verdict) recordVerdict(db, { question: q, verdict, person_id: found.desk.person_id, now, expert_document_id: found.doc.expert_document_id });
+    if (!sameVerdict && verdict) recordVerdict(db, { question: q, verdict, person_id: found.desk.person_id, now, expert_document_id: found.doc.expert_document_id, gate_choices });
     if (review.status === "open") {
       const done = db.update(review_requests).set({ status: "completed", completed_at: now.toISOString(), edited_text: text }).where(eq(review_requests.review_id, review.review_id)).returning().get();
       recordEvent(db, {

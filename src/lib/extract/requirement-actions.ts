@@ -18,6 +18,7 @@ import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
+import { makeOneGate, separateGates } from "./gate-group";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
@@ -132,6 +133,48 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unmarkGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-402: a "Select one" group a person makes one gate: the first row keeps its gate and lists every choice, and the
+   * others are recorded Not a gate under the person's name. The person names the rows, so it is a card they press.
+   */
+  gate_make_one_choice: defineAction({
+    name: "gate_make_one_choice",
+    title: "Make choose-one gates one gate",
+    describe: "Makes gates that are choices of one Select one item into one gate that lists each choice, and records the others Not a gate.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z
+        .array(z.string().min(1))
+        .min(2)
+        .max(12)
+        .describe("Each choice row's id, from the RFP's Requirements page: the rows the person named or selected, all open gates under one heading. Never guess which rows are choices."),
+    }),
+    preview: (i, { db }) => P.oneGatePreview(db, i),
+    person: [],
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }) => makeOneGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-402: "Undo: make 4 gates again", on the gate and in Ask, while no expert is asked about the one gate. */
+  gate_make_one_choice_undo: defineAction({
+    name: "gate_make_one_choice_undo",
+    title: "Make a one-choice gate separate gates again",
+    describe: "Makes a gate that lists choices into separate gates again, each open, while no expert is asked about it.",
+    lasting: "The gates stay separate until someone makes them one gate again.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, gate_id }),
+    preview: (i, { db }) => P.separateGatesPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => separateGates(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-209: a gate's category, the system's or a person's. */

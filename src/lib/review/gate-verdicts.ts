@@ -1,9 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { expert_documents, people, requirement_gates, sme_questions } from "@/lib/domain/schema";
+import { expert_documents, people, requirement_gates, requirements, sme_questions } from "@/lib/domain/schema";
+import { choiceWords } from "@/lib/extract/choice-words";
 import { recordEvent } from "@/lib/domain/events";
 import type { SME_VERDICT } from "@/lib/domain/enums";
 import { decideGate, passedByExperts, reopenExpertPass } from "@/lib/extract/gates";
+import { liveChoiceIds } from "@/lib/extract/live-choices";
 import { rangeOf } from "./expert-document";
 
 /**
@@ -27,6 +29,8 @@ export interface AskedExpert {
   via: "row" | "section";
   due_at: string | null;
   answered_at: string | null;
+  /** D-402: on a one-choice gate, the choice row this expert named with "We meet this"; null when none. */
+  choice: string | null;
 }
 
 export type GateVerdictState = "waiting" | "meets" | "cannot";
@@ -67,9 +71,10 @@ export function askedByGate(db: Db, rfp_id: string): Map<string, AskedExpert[]> 
     }
     return rows;
   };
-  const add = (gate_id: string, q: (typeof qs)[number], via: AskedExpert["via"]) => {
+  const add = (row: string, gate_id: string, q: (typeof qs)[number], via: AskedExpert["via"]) => {
     const list = out.get(gate_id) ?? [];
-    list.push({ sme_question_id: q.sme_question_id, person_id: q.sme_person_id!, name: names.get(q.sme_person_id!) ?? "Someone", verdict: q.verdict ?? null, verdict_at: q.verdict_at, note: q.answer_text?.trim() || null, via, due_at: q.due_at, answered_at: q.answered_at });
+    const choice = q.gate_choices?.[row] ?? null;
+    list.push({ sme_question_id: q.sme_question_id, person_id: q.sme_person_id!, name: names.get(q.sme_person_id!) ?? "Someone", verdict: q.verdict ?? null, verdict_at: q.verdict_at, note: q.answer_text?.trim() || null, via, due_at: q.due_at, answered_at: q.answered_at, choice });
     out.set(gate_id, list);
   };
   for (const q of qs) {
@@ -78,27 +83,48 @@ export function askedByGate(db: Db, rfp_id: string): Map<string, AskedExpert[]> 
     if (doc) {
       for (const row of rowsOf(doc)) {
         const g = gateByRow.get(row);
-        if (g) add(g, q, "section");
+        if (g) add(row, g, q, "section");
       }
       continue;
     }
     const g = q.requirement_id ? gateByRow.get(q.requirement_id) : undefined;
-    if (g) add(g, q, "row");
+    if (g) add(q.requirement_id!, g, q, "row");
   }
   return out;
 }
 
-/** What the experts asked about a gate say together: null when nobody was asked. */
-export function verdictState(asked: AskedExpert[] | undefined): GateVerdictState | null {
+/**
+ * What the experts asked about a gate say together: null when nobody was asked. D-402: a one-choice gate (`choices`)
+ * passes only when every expert says TSI meets it and they all name the same choice; a "meets" with no choice, or
+ * experts who name different choices, leave it waiting for a person (`choiceSplit` says which).
+ */
+export function verdictState(asked: AskedExpert[] | undefined, choices?: readonly string[] | null): GateVerdictState | null {
   if (!asked?.length) return null;
   if (asked.some((a) => a.verdict === "cannot")) return "cannot";
-  return asked.every((a) => a.verdict === "meets") ? "meets" : "waiting";
+  if (!asked.every((a) => a.verdict === "meets")) return "waiting";
+  if (!choices?.length) return "meets";
+  const named = asked.map((a) => (a.choice && choices.includes(a.choice) ? a.choice : null));
+  return named.every((c) => c && c === named[0]) ? "meets" : "waiting";
+}
+
+/** D-402: the different choices experts named on one gate, each with who named it; empty unless they differ. */
+export function choiceSplit(asked: AskedExpert[] | undefined): Array<{ choice: string; names: string[] }> {
+  const by = new Map<string, string[]>();
+  for (const a of asked ?? []) if (a.verdict === "meets" && a.choice) by.set(a.choice, [...(by.get(a.choice) ?? []), a.name]);
+  return by.size > 1 ? [...by].map(([choice, names]) => ({ choice, names })) : [];
 }
 
 const names = (asked: AskedExpert[]) => {
   const n = [...new Set(asked.map((a) => a.name))];
   return n.length <= 1 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
 };
+
+/** D-402: ", with <choice>" on a one-choice gate's pass, in the choice row's words. */
+function chosen(db: Db, live: readonly string[], list: AskedExpert[]): string {
+  const id = live.length ? list[0]?.choice : null;
+  const row = id ? db.select({ text: requirements.requirement_text }).from(requirements).where(eq(requirements.requirement_id, id)).get() : undefined;
+  return row ? `, with ${choiceWords(row.text)}` : "";
+}
 
 /**
  * After a verdict changes: a gate every expert asked says TSI meets is recorded a pass, under the last of
@@ -111,14 +137,28 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
   const changed: Array<{ gate_id: string; to: "pass" | "unresolved" }> = [];
   for (const gate of db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, gate_ids)).all()) {
     const list = asked.get(gate.gate_id) ?? [];
-    const state = verdictState(list);
+    const live = liveChoiceIds(db, gate);
+    const state = verdictState(list, live);
+    const notes = state === "meets" ? `Every expert asked said TSI meets it: ${names(list)}${chosen(db, live, list)}.` : "";
+    // D-402: an experts' pass whose named choice has since changed is recorded again with the choice named now.
+    const stale = state === "meets" && live.length > 0 && gate.final_disposition === "pass" && gate.decision_notes !== notes && passedByExperts(db, gate);
+    if (stale) {
+      const re = reopenExpertPass(db, { gate_id: gate.gate_id, actor_id, reason: "The expert now names a different choice." });
+      if (re.ok) Object.assign(gate, { final_disposition: "unresolved", decided_by: null });
+    }
     if (state === "meets" && gate.final_disposition === "unresolved" && !gate.decided_by) {
       // The expert whose "meets" cleared it; else whoever said so last.
       const last = list.find((a) => a.person_id === actor_id) ?? [...list].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
-      const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes: `Every expert asked said TSI meets it: ${names(list)}.`, correlation_id: `verdicts-${gate.gate_id}`, source: "experts" });
+      const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes, correlation_id: `verdicts-${gate.gate_id}`, source: "experts" });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
     } else if ((state === "cannot" || state === "waiting") && passedByExperts(db, gate)) {
-      const why = state === "cannot" ? `${names(list.filter((a) => a.verdict === "cannot"))} now say${list.filter((a) => a.verdict === "cannot").length === 1 ? "s" : ""} TSI cannot meet it as written.` : "Someone else was asked and has not said yet.";
+      const differ = state === "waiting" && list.every((a) => a.verdict === "meets");
+      const why =
+        state === "cannot"
+          ? `${names(list.filter((a) => a.verdict === "cannot"))} now say${list.filter((a) => a.verdict === "cannot").length === 1 ? "s" : ""} TSI cannot meet it as written.`
+          : differ
+            ? "The experts now name different choices."
+            : "Someone else was asked and has not said yet.";
       const done = reopenExpertPass(db, { gate_id: gate.gate_id, actor_id, reason: why });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "unresolved" });
     }
@@ -163,10 +203,12 @@ export { MEETS_WORDS } from "./verdict-words";
  */
 export function recordVerdict(
   db: Db,
-  input: { question: typeof sme_questions.$inferSelect; verdict: Verdict; person_id: string; now: Date; expert_document_id?: string | null },
+  input: { question: typeof sme_questions.$inferSelect; verdict: Verdict; person_id: string; now: Date; expert_document_id?: string | null; gate_choices?: Record<string, string> | null },
 ): Array<{ gate_id: string; to: "pass" | "unresolved" }> {
   const q = input.question;
-  db.update(sme_questions).set({ verdict: input.verdict, verdict_at: input.now.toISOString() }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+  // D-402: the choices go with a "We meet this" only; the caller checked them against the question's lists.
+  const gate_choices = input.verdict === "meets" && input.gate_choices && Object.keys(input.gate_choices).length ? input.gate_choices : null;
+  db.update(sme_questions).set({ verdict: input.verdict, verdict_at: input.now.toISOString(), gate_choices }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
   const gates = gatesOfQuestion(db, q.sme_question_id);
   recordEvent(db, {
     correlation_id: `sme-${q.sme_question_id}`,
@@ -179,7 +221,7 @@ export function recordVerdict(
     reason: null,
     related_object_type: "sme_question",
     related_object_id: q.sme_question_id,
-    metadata: { via: "review_link", gate_ids: gates?.gate_ids ?? [], ...(input.expert_document_id ? { expert_document_id: input.expert_document_id } : {}) },
+    metadata: { via: "review_link", gate_ids: gates?.gate_ids ?? [], ...(gate_choices ? { gate_choices } : {}), ...(input.expert_document_id ? { expert_document_id: input.expert_document_id } : {}) },
   });
   return gates ? settleGates(db, q.rfp_id, gates.gate_ids, input.person_id) : [];
 }

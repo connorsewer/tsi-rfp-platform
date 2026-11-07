@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 import type { DocItem, DocRow, DocSection } from "@/lib/review/expert-document-view";
 import { ownWords, VERDICT_LABEL, type VerdictWord } from "@/lib/review/verdict-words";
 import { VerdictChoice } from "@/components/review-link/verdict-choice";
+import { allChosen, GateChoices } from "@/components/review-link/gate-choices";
 import { finishDocumentAction, saveDocumentAnswerAction } from "./actions";
 import { DocumentFiles } from "./document-files";
 
@@ -54,6 +55,10 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   // D-271: on a gate, the expert's own "We meet this" or "We cannot meet this as written".
   const [verdicts, setVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
   const [savedVerdicts, setSavedVerdicts] = useState<Record<string, VerdictWord | null>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.verdict])));
+  // D-402: on a one-choice gate, the choice the expert names for each list.
+  const [picks, setPicks] = useState<Record<string, Record<string, string>>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.gate_choices ?? {}])));
+  const [savedPicks, setSavedPicks] = useState<Record<string, Record<string, string>>>(() => Object.fromEntries(items.map((i) => [i.sme_question_id, i.gate_choices ?? {}])));
+  const listsOf = (id: string) => items.find((i) => i.sme_question_id === id)?.choices ?? [];
   const [state, setState] = useState<Record<string, Save>>({});
   const [failure, setFailure] = useState<Record<string, string>>({});
   const [, start] = useTransition();
@@ -70,7 +75,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const done = (id: string) => {
     const text = (answers[id] ?? "").trim();
     if (!gates.has(id)) return !!text;
-    return verdicts[id] === "meets" || (verdicts[id] === "cannot" && !!text);
+    return (verdicts[id] === "meets" && allChosen(listsOf(id), picks[id])) || (verdicts[id] === "cannot" && !!text);
   };
   const answeredNow = items.filter((i) => done(i.sme_question_id)).length;
   const openIds = items.filter((i) => i.open && !done(i.sme_question_id)).map((i) => i.sme_question_id);
@@ -78,18 +83,27 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const saving = Object.values(state).some((s) => s === "saving");
   const nextItem = p.sections.flatMap((s) => s.rows).find((r): r is Extract<DocRow, { type: "item" }> => r.type === "item" && openIds.includes(r.item.sme_question_id));
 
-  const save = (id: string, text: string, verdict = verdicts[id] ?? null) => {
+  const save = (id: string, text: string, verdict = verdicts[id] ?? null, chosen = picks[id] ?? {}) => {
     if (readOnly) return;
     const gate = gates.has(id);
     // A gate waits for its verdict, and a "can't" for its line on why; nothing half-said is saved.
     if (gate ? !verdict || (verdict === "cannot" && !text.trim()) : !text.trim()) return;
-    if (text.trim() === (saved[id] ?? "").trim() && (!gate || verdict === savedVerdicts[id])) return;
+    // D-402: a "We meet this" waits for a choice on every list, and says so.
+    if (gate && verdict === "meets" && !allChosen(listsOf(id), chosen)) {
+      setFailure((f) => ({ ...f, [id]: "Choose which one is true for TSI first." }));
+      setState((s) => ({ ...s, [id]: "failed" }));
+      return;
+    }
+    const was = savedPicks[id] ?? {};
+    const sameChoice = Object.keys({ ...chosen, ...was }).every((k) => chosen?.[k] === was[k]);
+    if (text.trim() === (saved[id] ?? "").trim() && (!gate || (verdict === savedVerdicts[id] && sameChoice))) return;
     setState((s) => ({ ...s, [id]: "saving" }));
     start(async () => {
-      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text, gate ? verdict : undefined).catch(() => ({ ok: false, message: "It did not save. Check your connection, then try again." }));
+      const r = await saveDocumentAnswerAction(p.token, p.documentId, id, text, gate ? verdict : undefined, gate && verdict === "meets" && listsOf(id).length ? chosen : undefined).catch(() => ({ ok: false, message: "It did not save. Check your connection, then try again." }));
       if (r.ok) {
         setSaved((s) => ({ ...s, [id]: text }));
         if (gate) setSavedVerdicts((s) => ({ ...s, [id]: verdict }));
+        if (gate) setSavedPicks((s) => ({ ...s, [id]: chosen }));
         setState((s) => ({ ...s, [id]: "saved" }));
       } else {
         setFailure((f) => ({ ...f, [id]: r.message }));
@@ -107,6 +121,13 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
     setVerdicts((v) => ({ ...v, [id]: verdict }));
     clearTimeout(timers.current[id]);
     save(id, answers[id] ?? "", verdict);
+  };
+  const choose = (id: string, gate_row: string, choice: string) => {
+    const next = { ...(picks[id] ?? {}), [gate_row]: choice };
+    setPicks((c) => ({ ...c, [id]: next }));
+    clearTimeout(timers.current[id]);
+    if (verdicts[id] === "meets") save(id, answers[id] ?? "", "meets", next);
+    else setState((s) => (s[id] === "failed" ? { ...s, [id]: undefined as never } : s));
   };
 
   const finish = () => {
@@ -217,6 +238,9 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
           value={answers[p.confirm.sme_question_id] ?? ""}
           verdict={verdicts[p.confirm.sme_question_id] ?? null}
           onVerdict={(v) => pick(p.confirm!.sme_question_id, v)}
+          picks={picks[p.confirm.sme_question_id] ?? {}}
+          onChoose={(row, c) => choose(p.confirm!.sme_question_id, row, c)}
+          name={me}
           state={state[p.confirm.sme_question_id]}
           failure={failure[p.confirm.sme_question_id]}
           readOnly={readOnly || !p.confirm.open}
@@ -253,6 +277,9 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
                         value={answers[r.item.sme_question_id] ?? ""}
                         verdict={verdicts[r.item.sme_question_id] ?? null}
                         onVerdict={(v) => pick(r.item.sme_question_id, v)}
+                        picks={picks[r.item.sme_question_id] ?? {}}
+                        onChoose={(row, c) => choose(r.item.sme_question_id, row, c)}
+                        name={me}
                         state={state[r.item.sme_question_id]}
                         failure={failure[r.item.sme_question_id]}
                         readOnly={readOnly || !r.item.open}
@@ -337,6 +364,9 @@ function ItemCard({
   placeholder,
   bare = false,
   extra,
+  picks = {},
+  onChoose,
+  name = "",
 }: {
   item: DocItem;
   label: string | null;
@@ -354,6 +384,10 @@ function ItemCard({
   bare?: boolean;
   /** D-399: under the answer of an "only confirm" item, its files. */
   extra?: React.ReactNode;
+  /** D-402: the choices named on the item's one-choice gates. */
+  picks?: Record<string, string>;
+  onChoose?: (gate_row: string, choice: string) => void;
+  name?: string;
 }) {
   const id = `answer-${item.sme_question_id}`;
   if (item.kind === "gate") {
@@ -365,6 +399,7 @@ function ItemCard({
           <span className="font-semibold">{ask}</span>
         </p>
         {text && <p className="font-reading text-table text-pretty">{text}</p>}
+        <GateChoices lists={item.choices} value={picks} onChange={(row, c) => onChoose?.(row, c)} name={name} readOnly={readOnly} />
         {readOnly ? (
           <p className={cn("text-table text-pretty whitespace-pre-wrap", !verdict && "text-tertiary")}>
             {verdict ? <b className="font-semibold">{VERDICT_LABEL[verdict]}.</b> : item.open ? "Not answered" : "Removed from your list"}
