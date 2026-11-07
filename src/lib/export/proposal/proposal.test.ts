@@ -38,6 +38,7 @@ const full: ProposalFields = {
   closing_headline: "Let's talk",
   signer_name: "",
   signer_title: "",
+  letter_body: "",
 };
 
 const input = (template: (typeof TEMPLATE_IDS)[number], o: Partial<ProposalInput> = {}): ProposalInput => ({

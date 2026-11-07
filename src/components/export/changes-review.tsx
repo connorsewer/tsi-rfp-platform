@@ -268,6 +268,13 @@ function ChangeCard({
         return r;
       },
     });
+  // D-414: the letter typed outside its box replaces the whole body, so its press waits with Undo before anything is written.
+  const takeAsLetter = () =>
+    hold({
+      key: heldKey,
+      message: "Used as the letter body",
+      commit: () => decide({ change_id: row.change_id, decision: "accepted", seen_version: row.current_version }),
+    });
   const line = row.target_type === "proposal_field";
   const from = line ? "the downloaded copy" : row.base_version ? `version ${row.base_version}` : "a blank answer";
   const meta =
@@ -298,6 +305,7 @@ function ChangeCard({
       </div>
       {row.marked && <p className="text-meta text-pretty text-tertiary">Proposed in a conversation that read text from outside TSI. Read it closely before accepting.</p>}
       {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
+      {row.over && row.decision === "pending" && <p className="text-table text-pretty font-semibold">Longer than the Letter box holds: only the first {row.over.toLocaleString()} characters are kept. Edit it to fit before you choose.</p>}
       {editing ? (
         <Textarea aria-label={`Your version of ${line ? row.question : row.label}`} value={text} onChange={(e) => setText(e.target.value)} rows={Math.min(14, Math.max(4, text.split("\n").length + 2))} className="font-reading text-reading leading-6" autoFocus />
       ) : (
@@ -343,12 +351,12 @@ function ChangeCard({
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
       ) : row.decision === "pending" && held ? (
         // The buttons' height, so the card doesn't jump while Undo is offered.
-        <p className="flex min-h-8 items-center text-table text-muted-foreground">Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</p>
+        <p className="flex min-h-8 items-center text-table text-muted-foreground">{row.outside ? "Using these words as the letter body. Undo keeps the letter as it was." : <>Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</>}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => act("accepted")}>
+          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
-            {editing ? "Accept with my edits" : "Accept"}
+            {editing ? "Accept with my edits" : row.outside ? "Use as the letter body" : "Accept"}
           </Button>
           {/* D-250: only on a change to approved words, so they aren't approved twice; the edit box offers plain Accept. */}
           {acceptApprove && row.approved && !editing && (
@@ -463,12 +471,15 @@ export function ChangesReview({
   };
   const open = rows.filter((r) => r.decision === "pending");
   // A change whose answer moved on since is read on its own, and one that adds a blocked claim (D-086) is never kept: Accept all leaves both.
-  const ready = open.filter((r) => r.current_text === null && r.blocked.length === 0);
+  // D-414: a letter typed outside its box in Word is a person's choice, one at a time.
+  const ready = open.filter((r) => r.current_text === null && r.blocked.length === 0 && !r.outside);
   const movedOn = open.filter((r) => r.current_text !== null).length;
   const blockedCount = open.filter((r) => r.blocked.length > 0).length;
+  const outsideCount = open.filter((r) => r.outside).length;
   const left = [
     movedOn ? `the ${movedOn} that moved on since; read ${movedOn === 1 ? "it" : "each"} first` : null,
     blockedCount ? `the ${blockedCount} that would add a claim TSI cannot make; edit ${blockedCount === 1 ? "it" : "each"} out or reject ${blockedCount === 1 ? "it" : "them"}` : null,
+    outsideCount ? "the letter typed outside the Letter box; choose it yourself" : null,
   ].filter(Boolean);
 
   const onDecide = (id: string, run: () => Promise<void>) => {
@@ -524,7 +535,7 @@ export function ChangesReview({
         )}
         {canWrite && ready.length + (also?.count ?? 0) > 1 && editing.size > 0 && <span className="text-table text-muted-foreground">Finish or discard your edit first.</span>}
         <span className="text-table text-muted-foreground">
-          {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide. Nothing changes until it is accepted.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
+          {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>
       </div>
       {notAccepted.length > 0 && (

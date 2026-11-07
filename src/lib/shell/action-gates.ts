@@ -201,9 +201,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
     checkAsksAction: ["writer"],
+    confirmLetterWordsAction: ["writer"],
     confirmSummaryWordsAction: ["writer"],
     editAsksAction: ["writer"],
     markAskAction: ["writer"],
+    redraftLetterAct: ["writer"],
     redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
     undoAsksEditAction: ["writer"],

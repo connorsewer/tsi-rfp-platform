@@ -10,6 +10,7 @@ import { isJobLive, withExpiry } from "@/lib/extract/jobs";
 import { log } from "@/lib/log/logger";
 import { COMPANY } from "@/lib/rfp/entity";
 import { isClosed } from "@/lib/rfp/lifecycle";
+import { ABBREVIATIONS } from "@/lib/text/rich";
 import { summaryCovers } from "@/lib/export/proposal/asks";
 import { bidSoFar, SUMMARY_MIN_ANSWERS } from "./summary";
 
@@ -69,6 +70,14 @@ const NAME = /\b[A-Z][A-Za-z'’&-]*\b/g;
 const OPENERS = new Set(["a", "an", "the", "this", "that", "these", "those", "we", "our", "us", "it", "its", "each", "every", "with", "in", "on", "as", "for", "by", "from", "to", "and", "but", "so", "when", "while", "where", "today", "together", "through", "across", "over", "since", "beyond", "all", "both", "no", "your", "you", "i"]);
 
 /**
+ * A sentence: up to a stop followed by a space or the end. A stop inside a word ("U.S", "3.5") or
+ * after a short form ("Inc.", "St.", "No.") does not end it, so "Transworld Systems Inc., thank you"
+ * stays one sentence (the short forms are the heading rule's ABBREVIATIONS; D-414: the letter names the company that way). A sentence that ends on "Inc." or "LLC." runs on into the next, which can only drop more.
+ */
+const SHORT_FORMS = [...ABBREVIATIONS].flatMap((w) => [w, w[0].toUpperCase() + w.slice(1), w.toUpperCase()]).concat("U\\.S").join("|");
+const SENTENCE = new RegExp(`(?:[^.!?]|(?<=\\b(?:${SHORT_FORMS}))\\.|[.!?](?!\\s|$))+(?:[.!?]+(?=\\s|$)|$)`, "g");
+
+/**
  * Sentences carrying a figure or a name that the answers (or the RFP's own record) don't have are
  * dropped: the page says only what the bid already says, to a buyer who reads it first.
  */
@@ -80,7 +89,7 @@ export function keepAnswersWords(text: string, known: string): string {
   return text
     .split(/\n\s*\n/)
     .map((para) =>
-      (para.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) ?? [para])
+      (para.match(SENTENCE) ?? [para])
         .filter(said)
         .join("")
         .trim(),

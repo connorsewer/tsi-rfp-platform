@@ -24,6 +24,7 @@ import {
 } from "./ooxml";
 import type { PrintedMatrixRow } from "../matrix";
 import { asClause } from "./clause";
+import { continuesLetter, opensLetter } from "./letter";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
 import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
 
@@ -67,6 +68,11 @@ export interface ProposalFields {
   outcome: string;
   /** Finishes "[Client] is working to …". */
   goal: string;
+  /**
+   * D-414. The letter's body, in paragraphs: it takes the place of the template's two opening
+   * paragraphs, and with it `outcome` and `goal`. Blank keeps those paragraphs and their clauses.
+   */
+  letter_body: string;
   contact_name: string;
   contact_title: string;
   contact_email: string;
@@ -294,6 +300,14 @@ function summaryControl(rfp_id: string, summary: string, guidance: string, proto
     return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>` };
   }
   return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${answerParagraphs(summary, protos).join("")}</w:sdtContent></w:sdt>` };
+}
+
+/** D-414. The letter's body in its tagged control, one TSI Body Text paragraph per paragraph. */
+function letterControl(rfp_id: string | undefined, body: string, protos: Protos): Block[] {
+  const paras = answerParagraphs(body, protos);
+  if (!rfp_id) return paras.map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml }));
+  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.letter_body)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "letter_body", hash: wordsHash(body) }))}"/><w:id w:val="${fieldControlId++}"/><w:lock w:val="sdtLocked"/>`;
+  return [{ kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>` }];
 }
 
 /** A line's runs. D-280: never a line break (w:br); a line of its own is a paragraph of its own. */
@@ -803,6 +817,15 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     }
   }
 
+  // D-414: the letter's body in place of the template's two opening paragraphs.
+  const body = f.letter_body?.trim() ? (short ? f.letter_body.replace(CLIENT_TOKEN, short) : f.letter_body).trim() : "";
+  if (body) {
+    const opens = blocks.findIndex((b) => b.kind === "p" && opensLetter(textOf(b.xml).trim()));
+    if (opens < 0) throw new Error("This template has no letter paragraph that opens \"On behalf of\", so the letter cannot be filled.");
+    const goes = opens + 1 < blocks.length && blocks[opens + 1].kind === "p" && continuesLetter(textOf(blocks[opens + 1].xml)) ? 2 : 1;
+    blocks.splice(opens, goes, ...letterControl(input.rfp_id, body, protos));
+  }
+
   const response = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading");
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section is not where it is expected.");
@@ -845,7 +868,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   let signerAt = -1;
   // The company's full name the first time the letter writes it, its short name after: "Transworld Systems Inc. (TSI)".
   const intro = tpl.introduces;
-  let introduced = !intro;
+  // D-414: a body that names the company has introduced it; the template's next mention stays plain.
+  let introduced = !intro || (!!body && body.includes(intro.name));
   const tagging: Tagging | undefined = input.rfp_id ? { rfp_id: input.rfp_id, used: new Set(), slots: [] } : undefined;
   for (const b of blocks) {
     if (b.kind !== "p") {
