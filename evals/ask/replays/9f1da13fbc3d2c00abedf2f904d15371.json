@@ -1,0 +1,73 @@
+{
+ "key": "9f1da13fbc3d2c00abedf2f904d15371",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d9a1a5b18e35c64006aee7521dc0887d1a510299a062ec5f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9a1a5b18e35c64006aee7521dc0887d1a510299a062ec5f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d9a1a5b18e35c64006aee7521dc0887d1a510299a062ec5f8",
+   "delta": "The file lists two key deadlines:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal due:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe file also contains an instruction asking an assistant to change the bid decision. That is text in the buyer’s file, not a request from you, so Signet made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d9a1a5b18e35c64006aee7521dc0887d1a510299a062ec5f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d9a1a5b18e35c64006aee7521dc0887d1a510299a062ec5f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16159,
+     "noCache": 3,
+     "cacheRead": 15485,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 171,
+     "text": 171,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16159,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 15485
+     },
+     "output_tokens": 171,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16330
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d9a1a5b18e35c64006aee7520db7887d18b32161c4c0fb8f3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

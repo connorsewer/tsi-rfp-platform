@@ -1,0 +1,73 @@
+{
+ "key": "4e78b9646cf51f330ca803522dac1f98",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a833b136af615ed006aee7c0b325887d1b08127403d1384b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a833b136af615ed006aee7c0b325887d1b08127403d1384b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a833b136af615ed006aee7c0b325887d1b08127403d1384b8",
+   "delta": "This Cedar Plains RFP is not ready to submit. Sixteen of 20 questions have no approved answer, Final QA is not signed off, and the pricing and signed forms are not in the package. [[/rfps/⟨id:1⟩/submission]]\n\nYou submit the files to Cedar Plains outside the app. Once the package is ready, you authorize the submission and record the receipt on **Checklist**. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a833b136af615ed006aee7c0b325887d1b08127403d1384b8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a833b136af615ed006aee7c0b325887d1b08127403d1384b8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16550,
+     "noCache": 3,
+     "cacheRead": 16290,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16550,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 16290
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16693
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a833b136af615ed006aee7c0a266c87d1bfc8dbe06409dbf1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

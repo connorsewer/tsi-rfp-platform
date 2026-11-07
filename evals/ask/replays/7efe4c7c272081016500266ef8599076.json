@@ -1,0 +1,73 @@
+{
+ "key": "7efe4c7c272081016500266ef8599076",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e239444a0c8d088006aee7c225d1c87d1aa2b3f2f263d5b95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e239444a0c8d088006aee7c225d1c87d1aa2b3f2f263d5b95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e239444a0c8d088006aee7c225d1c87d1aa2b3f2f263d5b95",
+   "delta": "The app shows one review link for this RFP. It is for Xena Patel to review a question, and its status is **completed**. [[/rfps/⟨id:1⟩/review]]\n\nThe link code was removed from your message, so I cannot confirm that it is the same link or see the review page as Xena would. The app’s link record does not identify which question it showed. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e239444a0c8d088006aee7c225d1c87d1aa2b3f2f263d5b95",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e239444a0c8d088006aee7c225d1c87d1aa2b3f2f263d5b95",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6970,
+     "noCache": 3,
+     "cacheRead": 6708,
+     "cacheWrite": 259
+    },
+    "outputTokens": {
+     "total": 144,
+     "text": 144,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6970,
+     "input_tokens_details": {
+      "cache_write_tokens": 259,
+      "cached_tokens": 6708
+     },
+     "output_tokens": 144,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7114
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e239444a0c8d088006aee7c213c2487d19094c088fd78cc17",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

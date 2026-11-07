@@ -13,6 +13,7 @@ import { whenDue } from "@/lib/extract/listed-forms";
 import type { ArtifactFileView, ArtifactView } from "@/lib/extract/requirements-view";
 import type { PersonnelFile, PersonnelState } from "@/lib/library/key-personnel";
 import { FormError } from "@/components/tsi/form-error";
+import { LINK_INLINE } from "@/components/tsi/text-link";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 
@@ -36,7 +37,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
   const [running, setRunning] = useState<typeof attachArtifactFile | null>(null);
   const busy = (act: typeof attachArtifactFile) => pending && running === act;
 
-  const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>) => {
+  const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>, said?: string) => {
     if (pending) return;
     const fd = new FormData();
     fd.set("required_artifact_id", a.id);
@@ -47,7 +48,7 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
     start(async () => {
       const r = await act(rfpId, fd);
       if (!r.ok) return setError(r.message);
-      toast(r.message);
+      toast(said ?? r.message);
       setChoosing(false);
       router.refresh();
     });
@@ -61,6 +62,19 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
   const remove = (
     <Button size="xs" variant="ghost" disabled={pending && !busy(clearArtifactAction)} pending={busy(clearArtifactAction)} onClick={() => run(clearArtifactAction, {})}>
       Remove
+    </Button>
+  );
+
+  // D-401: Remove on an expert's copy says what it takes off: the form's mark and its link to the copy. The exhibit stays.
+  const removeCopy = (
+    <Button
+      size="xs"
+      variant="ghost"
+      disabled={pending && !busy(clearArtifactAction)}
+      pending={busy(clearArtifactAction)}
+      onClick={() => run(clearArtifactAction, {}, "Removed. The file is still in Exhibits.")}
+    >
+      Remove copy
     </Button>
   );
 
@@ -131,6 +145,20 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
           {usable ? ` Attach ${usable.title} instead.` : " Load the renewed file into the library."}
         </span>
         {usable && attach(usable)}
+      </>
+    );
+  } else if (a.provided && a.expert_copy) {
+    // D-401: the expert's file went in for it, as a copy on Exhibits. Remove clears the form; the exhibit stays there.
+    line = (
+      <>
+        <span>
+          {a.expert_copy.expert ? `Copy from ${a.expert_copy.expert}` : "Copy from an expert"}
+          {a.expert_copy.on_link ? ", sent on the expert link" : ""}
+        </span>
+        <a href={`/rfps/${rfpId}/exhibits`} className={LINK_INLINE}>
+          Open in Exhibits
+        </a>
+        {removeCopy}
       </>
     );
   } else if (a.provided) {

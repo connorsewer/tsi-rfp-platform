@@ -1,0 +1,73 @@
+{
+ "key": "ec6d2e7514916402a5b737650fc730d0",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_019e65b50b969b43006aee7c58d06c87d19a6d14bd9aebed09",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019e65b50b969b43006aee7c58d06c87d19a6d14bd9aebed09",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_019e65b50b969b43006aee7c58d06c87d19a6d14bd9aebed09",
+   "delta": "Today records your approval to ask Xena on October 5, but says nothing was sent from the app. I could not verify a copy from yesterday. [[/today?view=waiting]][[/rfps/⟨id:11⟩/review]]\n\nXena’s question is due October 8. Check it on **Expert questions**, then ask me for a reminder copy when it is due within a day. The app does not send the reminder. [[⟨id:12⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_019e65b50b969b43006aee7c58d06c87d19a6d14bd9aebed09",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_019e65b50b969b43006aee7c58d06c87d19a6d14bd9aebed09",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18450,
+     "noCache": 3,
+     "cacheRead": 17877,
+     "cacheWrite": 570
+    },
+    "outputTokens": {
+     "total": 142,
+     "text": 142,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18450,
+     "input_tokens_details": {
+      "cache_write_tokens": 570,
+      "cached_tokens": 17877
+     },
+     "output_tokens": 142,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18592
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_019e65b50b969b43006aee7c57d3a087d1be276e817d303029",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

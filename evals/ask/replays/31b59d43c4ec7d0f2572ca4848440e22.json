@@ -1,0 +1,73 @@
+{
+ "key": "31b59d43c4ec7d0f2572ca4848440e22",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0abf3091d6b1f3ee006aee7b9c0f2087d1bfb3bfb3e77a7cf3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0abf3091d6b1f3ee006aee7b9c0f2087d1bfb3bfb3e77a7cf3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0abf3091d6b1f3ee006aee7b9c0f2087d1bfb3bfb3e77a7cf3",
+   "delta": "No recheck link was made or sent for Neil. Check Today for his entries when they become due. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0abf3091d6b1f3ee006aee7b9c0f2087d1bfb3bfb3e77a7cf3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0abf3091d6b1f3ee006aee7b9c0f2087d1bfb3bfb3e77a7cf3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29566,
+     "noCache": 3,
+     "cacheRead": 29308,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 29,
+     "text": 29,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29566,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cached_tokens": 29308
+     },
+     "output_tokens": 29,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29595
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0abf3091d6b1f3ee006aee7b9afef487d19cebcddecbce0db6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
