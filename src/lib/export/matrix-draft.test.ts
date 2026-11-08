@@ -55,6 +55,20 @@ describe("drafting matrix notes in the background (D-298)", () => {
     expect(notesDraftRefusal(db, rfp_id)).toBeNull();
   });
 
+  it("drafts a run put back in line after a passing failure, even across a restart", async () => {
+    drafted.length = 0;
+    const { db, rfp_id } = setup();
+    const rows = notesToDraft(db, rfp_id);
+    const before = new Date(Date.now() - process.uptime() * 1000 - 60_000);
+    const retry = queued(db, rfp_id, rows, before);
+    // It ran once and the AI service did not answer, so it waited its backoff when the site restarted.
+    db.update(jobs).set({ attempts: 1, started_at: before.toISOString() }).where(eq(jobs.job_id, retry.job_id)).run();
+    startWorker(db, {} as AiGateway, { recover: true });
+    await drain(db);
+    expect(db.select().from(jobs).where(eq(jobs.job_id, retry.job_id)).get()).toMatchObject({ status: "succeeded", attempts: 2 });
+    expect(drafted.sort()).toEqual([...rows].sort());
+  });
+
   it("drafts each row once when a stuck older run and a newer press are both in line", async () => {
     drafted.length = 0;
     const { db, rfp_id } = setup();
