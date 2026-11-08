@@ -32,6 +32,7 @@ import { rowsFromFile } from "./sources";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
+import { isTitlePair } from "./title-split";
 import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
 import { holdsCopy } from "@/lib/library/artifacts";
@@ -232,6 +233,8 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   const next = i.next_id !== i.requirement_id ? rowOf(db, i.rfp_id, i.next_id) : undefined;
   if (!r || !next) return nope(NO_ROW);
+  // D-427: a heading cut from this question joins back into the question, as the page does.
+  if (isTitlePair(r, next)) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
   if (r.kind === "heading" || next.kind === "heading") return nope("Headings are not joined. Correct the heading's words instead.");
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);

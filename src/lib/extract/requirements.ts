@@ -246,6 +246,7 @@ export async function decomposeRequirements(
     }
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
+    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number; title?: { requirement_id: string; at: number; words: string; rest: string } }> = [];
     for (const [start, ids] of groups) {
       const passage_ids = ids.map((id) => byShort.get(id)!.passage_id);
@@ -269,15 +270,18 @@ export async function decomposeRequirements(
       for (const id of ids) rowOf.set(id, requirement_id);
       for (const p of passage_ids) owner.set(p, requirement_id);
       // D-427: a bold title in front of a question both reads call a question becomes its own heading row, above it,
-      // with its own place in the order. Not where a person already set the kind for these words.
+      // with its own place in the order. Not where a person already set the kind for these words, and not on a row with
+      // a cell to answer in.
       const head = byShort.get(start)!;
-      const cut = ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" ? titleSplit(head.style?.lead, bodyOf([head])) : null;
+      const cut =
+        ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head.locator, head.label ?? ""], layouts)
+          ? titleSplit(head.style?.lead, bodyOf([head]))
+          : null;
       const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
       if (title) headingWords.add(sameTitle(title.words));
       plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++, title });
     }
 
-    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     let fileDisagreements = 0;
     let readOnce = 0;
     // The rows of this file in reading order, as written: a lead-in is told by the row after it.
@@ -298,8 +302,8 @@ export async function decomposeRequirements(
       // off Draft costs more than one a writer skips.
       const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts);
       if (answer_slot) answer_slots_set++;
-      // D-427: the title row goes in unless the row has a cell to answer in.
-      const title = planned && !answer_slot ? planned : undefined;
+      // D-427: a row with a cell to answer in was never planned a title.
+      const title = planned;
       const text = title ? title.rest : bodyOf(ps);
       // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
       // with a cell to answer in stays a question.
@@ -360,7 +364,9 @@ export async function decomposeRequirements(
         .values({
           requirement_id,
           rfp_id,
-          parent_requirement_id: title ? title.requirement_id : parent_requirement_id,
+          // D-427: the question keeps its section, as a person's Split does: scoring weight and the drafter's context
+          // read the parent.
+          parent_requirement_id,
           ordinal: at,
           requirement_text: text,
           normalized_requirement: text,

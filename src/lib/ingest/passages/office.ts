@@ -35,10 +35,12 @@ export function xmlLead(paragraph: string): string | undefined {
   const lead: string[] = [];
   let i = 0;
   for (; i < runs.length; i++) {
-    const props = /<w:rPr\b[\s\S]*?<\/w:rPr>/.exec(runs[i].inner)?.[0] ?? "";
+    // A run's properties come first in it; reading only its start keeps a hostile run from taking long.
+    const props = /^\s*<w:r\b[^>]*>\s*(<w:rPr\b[\s\S]{0,2000}?<\/w:rPr>)/.exec(runs[i].inner.slice(0, 4000))?.[1] ?? "";
     const bold = /<w:b(?:\s[^>]*)?\/>/.exec(props);
     if (!bold || /w:val="(?:0|false)"/.test(bold[0])) break;
     lead.push(wordRunsToText(runs[i].inner));
+    if (lead.join("").length > 200) return undefined;
   }
   const title = clean(lead.join(""));
   const rest = clean(runs.slice(i).map((r) => wordRunsToText(r.inner)).join(""));

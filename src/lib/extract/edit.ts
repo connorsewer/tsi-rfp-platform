@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
@@ -470,7 +470,10 @@ type Row = typeof requirements.$inferSelect;
  * in one file, in list order, none a heading, and nothing hangs off a row that goes. The top row keeps
  * its id and its work; the others' words go on its end, in order.
  */
-export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: readonly string[] }): string | { into: Row; joined: Row[]; text: string; source_label?: string | null } {
+export function planJoin(
+  db: Db,
+  input: { rfp_id: string; requirement_ids: readonly string[] },
+): string | { into: Row; joined: Row[]; text: string; source_label?: string | null; parent_requirement_id?: string | null } {
   const ids = [...new Set(input.requirement_ids)];
   if (ids.length < 2) return "Pick two or more rows to join.";
   if (ids.length > JOIN_MOST) return `Join up to ${JOIN_MOST} rows at a time.`;
@@ -492,10 +495,14 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
     const [heading, question] = rows;
     const why = hangsOff(requirementDependents(db, heading.requirement_id));
     if (why) return `${name(heading)} cannot be joined in. ${why} that depend on it.`;
+    const sent = db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
+    if (sent) return `${name(heading)} cannot be joined in. Its section was sent to an expert.`;
     const title = heading.requirement_text.trim();
     const text = `${title}${/[:.?!]$/.test(title) ? "" : ":"} ${question.requirement_text.trim()}`;
     if (text.length > 8000) return "Together they are too long for one question.";
-    return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label };
+    // A question a person moved under the heading goes back to the heading's own section.
+    const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
+    return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
   }
   if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
   const [into, ...joined] = rows;
@@ -524,10 +531,13 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+  // D-427: the parent changes only when the kept row hung under the heading that goes; Undo puts it back.
+  const reparent = plan.parent_requirement_id === undefined ? {} : { parent_requirement_id: plan.parent_requirement_id };
+  const parentBefore = plan.parent_requirement_id === undefined ? {} : { parent_requirement_id: r.parent_requirement_id };
   const source_reference_ids = [...new Set([r, ...joined].flatMap((x) => x.source_reference_ids))];
   const passage_ids = [...new Set([r, ...joined].flatMap((x) => x.passage_ids))];
   db.transaction((tx) => {
-    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids, source_label }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids, source_label, ...reparent }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     for (const j of joined) tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
     recordEvent(tx, {
       rfp_id: input.rfp_id,
@@ -540,8 +550,8 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
       metadata: {
         changed: ["requirement_text"],
         joined: joined.map((j) => j.requirement_id),
-        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids },
-        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids, source_label },
+        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids, ...parentBefore },
+        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids, source_label, ...reparent },
       },
     });
     for (const j of joined) {

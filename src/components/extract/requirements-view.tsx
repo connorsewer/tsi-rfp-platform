@@ -1437,8 +1437,9 @@ const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity
 export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
   const pair = (h: RequirementView, q: RequirementView) => isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
   if (below && pair(row, below)) return { first: row, next: below, heading: true };
-  if (above && pair(above, row)) return { first: above, next: row, heading: true };
+  // A question with a question below keeps Join with next; its heading joins from the heading's own menu.
   if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
+  if (above && pair(above, row)) return { first: above, next: row, heading: true };
   return null;
 }
 

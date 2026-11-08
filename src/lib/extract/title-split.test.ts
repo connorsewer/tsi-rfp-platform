@@ -5,13 +5,14 @@ import { asc, eq } from "drizzle-orm";
 import { Document, Packer, Paragraph, TextRun } from "docx";
 import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { package_items, portal_checklists, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { expert_documents, package_items, people, portal_checklists, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { htmlLead, xmlLead } from "@/lib/ingest/passages/office";
 import type { Principal } from "@/lib/actions/principal";
 import { decomposeRequirements } from "./requirements";
 import { rereadRequirements } from "./reread";
 import { editRequirement, joinRows, joinWithNext, planJoin, splitRow } from "./edit";
 import { unjoinRows } from "./requirement-undo";
+import { joinPreview } from "./requirement-previews";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 import { isTitlePair, titleSplit } from "./title-split";
 
@@ -121,7 +122,9 @@ describe("the read (D-427)", () => {
     expect(r.by_kind).toEqual({ heading: 1, question: 2 });
     const [h, q, s] = rowsOf(db, rfp_id);
     expect([h.kind, h.requirement_text, h.heading_level, h.mandatory_level]).toEqual(["heading", "Service Availability", 1, "informational"]);
-    expect([q.kind, q.requirement_text, q.mandatory_level, q.parent_requirement_id]).toEqual(["question", "Is there a required timeframe and any pre-work? Please explain.", "mandatory", h.requirement_id]);
+    expect([q.kind, q.requirement_text, q.mandatory_level, q.parent_requirement_id]).toEqual(["question", "Is there a required timeframe and any pre-work? Please explain.", "mandatory", null]);
+    // The question keeps the heading's section, as a person's Split does (scoring weight and the drafter read the parent).
+    expect(q.parent_requirement_id).toBe(h.parent_requirement_id);
     expect(h.passage_ids).toEqual(q.passage_ids);
     expect(s.requirement_text).toBe("Describe your staffing.");
     // Not a person's Split: nobody confirmed it, and both reads agreed.
@@ -221,6 +224,30 @@ describe("Join puts the heading back (D-427)", () => {
       ["heading", "Service Availability"],
       ["question", "Is there a required timeframe?"],
     ]);
+  });
+
+  it("puts a question a person moved under the heading back in the heading's section, and Undo puts it back under", async () => {
+    const { db, rfp_id } = await setup(["SCOPE", SERVICE]);
+    await decomposeRequirements(db, reads({ P1: "heading", P2: { kind: "question", parent: "P1" } }), rfp_id, "c1");
+    const [scope, h, q] = live(db, rfp_id);
+    expect(h.parent_requirement_id).toBe(scope.requirement_id);
+    db.update(requirements).set({ parent_requirement_id: h.requirement_id }).where(eq(requirements.requirement_id, q.requirement_id)).run();
+    const j = joinRows(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id], actor_id: "nikki.parker" });
+    expect(j.ok).toBe(true);
+    expect(live(db, rfp_id).find((r) => r.requirement_id === q.requirement_id)?.parent_requirement_id).toBe(scope.requirement_id);
+    expect(unjoinRows(db, nikki, { rfp_id, batch: j.batch! }).ok).toBe(true);
+    expect(live(db, rfp_id).find((r) => r.requirement_id === q.requirement_id)?.parent_requirement_id).toBe(h.requirement_id);
+  });
+
+  it("is offered by Ask's preview as the page does it, and refused for a heading whose section went to an expert", async () => {
+    const { db, rfp_id } = await setup([SERVICE]);
+    await decomposeRequirements(db, reads({ P1: "question" }), rfp_id, "c1");
+    const [h, q] = live(db, rfp_id);
+    expect(JSON.stringify(joinPreview(db, { rfp_id, requirement_id: h.requirement_id, next_id: q.requirement_id }))).toContain("Service Availability: Is there a required timeframe");
+    const person = db.insert(people).values({ name: "Lisa Reese" }).returning().get();
+    db.insert(expert_documents).values({ rfp_id, person_id: person.person_id, heading_requirement_id: h.requirement_id, title: "Service Availability", mode: "items", created_by: "nikki.parker" }).run();
+    const j = joinWithNext(db, { rfp_id, requirement_id: h.requirement_id, next_id: q.requirement_id, actor_id: "nikki.parker" });
+    expect(j).toMatchObject({ ok: false, message: "#1 cannot be joined in. Its section was sent to an expert." });
   });
 
   it("still refuses any other heading", async () => {
