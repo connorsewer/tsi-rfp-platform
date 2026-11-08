@@ -112,6 +112,13 @@ describe("commits-TSI read (D-044)", () => {
     // An edit that added a commitment: the old "doesn't commit TSI" read is not its own.
     version(2, "Founded in 1981. Fees fixed at 12% for the term.");
     expect(cleanAnswerIds(db, rfp.rfp_id)).toEqual([]);
+    // D-423: a best guess's blank is never approved in bulk, even with its words read.
+    const blank = "Founded in 1981. Offices: [To confirm: Where are the offices?]";
+    const third = version(3, blank);
+    logRead(db, HISTORY, blank, 0.06);
+    expect(cleanAnswerIds(db, rfp.rfp_id)).toEqual([]);
+    version(4, "Founded in 1981.");
+    expect(cleanAnswerIds(db, rfp.rfp_id)).not.toContain(third.response_item_id);
   });
 
 

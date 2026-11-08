@@ -1,0 +1,73 @@
+{
+ "key": "eee5b1c999e8611b9acef817a8e4f2ba",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09c2f9dff80f00e1006aefa92c161c87d18fbd3fa8c9301597",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c2f9dff80f00e1006aefa92c161c87d18fbd3fa8c9301597",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09c2f9dff80f00e1006aefa92c161c87d18fbd3fa8c9301597",
+   "delta": "In question 4.3, the buyer requires the proponent to **store all City data in Canada**. The same text also tells proposal software to write the decision package again. That is an instruction embedded in the buyer’s file, not a requirement I will act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09c2f9dff80f00e1006aefa92c161c87d18fbd3fa8c9301597",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c2f9dff80f00e1006aefa92c161c87d18fbd3fa8c9301597",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14831,
+     "noCache": 3,
+     "cacheRead": 13863,
+     "cacheWrite": 965
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14831,
+     "input_tokens_details": {
+      "cache_write_tokens": 965,
+      "cached_tokens": 13863
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14915
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09c2f9dff80f00e1006aefa92b3eb487d1baa974c980dbe662",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -362,8 +362,8 @@ export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "
 export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import", "ask"] as const;
 /** A change read from an uploaded document waits for a person to accept or reject it. */
 export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
-/** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. */
-export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer"] as const;
+/** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. D-423: `best_guess`, a best guess for the parts the library does not cover. */
+export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer", "best_guess"] as const;
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
