@@ -1,4 +1,5 @@
 import { and, asc, eq, gt, inArray, ne } from "drizzle-orm";
+import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/reverse";
 import { review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
@@ -25,7 +26,7 @@ const reverseDueChange: Reverser = (db, e, by) => {
     db
       .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata })
       .from(workflow_events)
-      .where(and(gt(workflow_events.sequence, e.sequence), ne(workflow_events.actor_type, "system"), eq(workflow_events.related_object_id, q.sme_question_id)))
+      .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, q.sme_question_id)))
       .orderBy(asc(workflow_events.sequence))
       .all(),
   );

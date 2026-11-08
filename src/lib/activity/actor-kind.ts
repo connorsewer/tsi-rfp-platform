@@ -1,36 +1,10 @@
 import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { accounts, jobs, people, type workflow_events } from "@/lib/domain/schema";
+import { jobs, type workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
+import { kindOf, type ActorKind } from "@/lib/domain/actor-kind";
 
-/**
- * D-447. Who acted, worked out from the actor id and never from the label a caller wrote. A person is an
- * account's id, a person's id (an outside expert on a review link), an erased colleague (`former.`), or
- * the one id from before sign-in ids existed. Everything else that is not an agent or the CRM is Signet.
- */
-export type ActorKind = "person" | "agent" | "integration" | "system";
-
-/** Ids people acted under before sign-in ids existed. Closed: a test fails if one is added. */
-export const LEGACY_PERSON_IDS: ReadonlySet<string> = new Set(["Connor Laughlin"]);
-
-/** Every id that is a person, read once for a page or a read, never once per row. */
-export function actorKinds(db: Db): ReadonlySet<string> {
-  return new Set([
-    ...db.select({ id: accounts.actor_id }).from(accounts).all().map((r) => r.id),
-    ...db.select({ id: people.person_id }).from(people).all().map((r) => r.id),
-    ...LEGACY_PERSON_IDS,
-  ]);
-}
-
-export function kindOf(actor_id: string, persons: ReadonlySet<string>): ActorKind {
-  if (actor_id.startsWith("agent.")) return "agent";
-  if (persons.has(actor_id) || actor_id.startsWith("former.")) return "person";
-  if (actor_id.startsWith("crm.")) return "integration";
-  return "system";
-}
-
-/** The stored words for a kind, so `?actor_type=` links and the CSV keep the words they had. */
-export const KIND_TYPE: Record<ActorKind, "user" | "integration" | "system"> = { person: "user", agent: "integration", integration: "integration", system: "system" };
+export { type ActorKind, LEGACY_PERSON_IDS, KIND_TYPE, actorKinds, kindOf } from "@/lib/domain/actor-kind";
 
 type Ev = Pick<typeof workflow_events.$inferSelect, "sequence" | "event_type" | "actor_id" | "correlation_id" | "metadata">;
 

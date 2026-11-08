@@ -1,3 +1,4 @@
+import { clearFixturePeople, seedAccounts } from "@/test/people";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { policy } from "@/config/policy";
@@ -43,6 +44,9 @@ function setup(lifecycle_state: RfpLifecycleState = "decision_pending", opts: { 
       { person_id: "p-neil", name: "Neil Brooks", title: null },
     ])
     .run();
+  // D-447: the two who act here sign in, as live; nobody else is on People.
+  clearFixturePeople(db);
+  seedAccounts(db, joanna, nikki);
   const rfp = db
     .insert(S.rfp_opportunities)
     .values({ rfp_name: "SGI Benefits Admin", issuer_name: "SGI", lifecycle_state, opportunity_owner_id: "nikki.parker", submission_deadline: "2026-11-20T22:00:00.000Z" })
@@ -126,6 +130,8 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(p.offers?.decision_owner_id?.options).toEqual([
       { value: "p-dana", label: "Dana Whitfield, Chief Revenue Officer" },
       { value: "p-neil", label: "Neil Brooks" },
+      { value: "p-joanna", label: "Joanna Neal" },
+      { value: "p-nikki", label: "Nikki Parker" },
     ]);
     expect(p.offers?.evidence_reference_ids?.options?.map((o) => o.label)).toEqual(["Blockers and conditions", "Attractiveness", "Feasibility", "Risk", "Support tier", "Missing information"]);
     // The card's form is the page's, drawn from the page's own read: the props it passes DecisionForm but the person and the submit.

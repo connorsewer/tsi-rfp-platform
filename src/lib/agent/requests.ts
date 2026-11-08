@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { isAgentActor } from "@/lib/domain/actor-kind";
 import { landsOnPath } from "@/lib/actions/cards";
 import { ACT_PAGE, actPageName, actPagePath } from "@/lib/actions/act-page";
 import { checkAction, type ActionDef } from "@/lib/actions/define";
@@ -283,7 +284,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
   if (!row) return { ok: false, error: "That request is gone." };
   if (row.status !== "open") return { ok: false, error: "That request is already closed." };
   const actor_id = input.actor_id.trim();
-  if (!actor_id || actor_id.startsWith("agent.")) return { ok: false, error: "Only a person can close an agent's request." };
+  if (!actor_id || isAgentActor(actor_id)) return { ok: false, error: "Only a person can close an agent's request." };
   if (input.decision === "approve" && row.kind === "act") return { ok: false, error: row.act ? "Do this on its page, then mark it done." : "Press it on its card in Today, or decline it." };
   if (input.decision === "approve" && row.kind !== "approve_answers") return { ok: false, error: "Do this one on its page, then mark it done." };
 

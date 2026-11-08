@@ -34,15 +34,19 @@ describe("recordEvent", () => {
     expect(recordEvents(db, [])).toEqual([]);
   });
 
-  it("records an outside agent as an integration whoever writes its event, and changes no other actor (D-189, H6)", () => {
+  it("stores the type the actor id gives, whatever the caller passed: an agent is an integration (D-447, D-189)", () => {
     const db = openDb(":memory:");
-    const write = (actor_type: "user" | "system" | "integration", actor_id: string) => recordEvent(db, { correlation_id: "c1", event_type: "rfp.created", actor_type, actor_id, rfp_id: null }).actor_type;
-    expect(write("user", "agent.bid-assistant")).toBe("integration");
-    expect(write("system", "agent.bid-assistant")).toBe("integration");
-    expect(write("user", "nikki.parker")).toBe("user");
-    expect(write("user", "agentsmith")).toBe("user");
-    expect(write("system", "jobs.ticker")).toBe("system");
-    expect(write("integration", "zoho")).toBe("integration");
+    const write = (actor_id: string) => recordEvent(db, { correlation_id: "c1", event_type: "rfp.created", actor_id, rfp_id: null }).actor_type;
+    expect(write("agent.bid-assistant")).toBe("integration");
+    expect(write("crm.sync")).toBe("integration");
+    expect(write("nikki.parker")).toBe("user");
+    expect(write("former.0d26f028")).toBe("user");
+    expect(write("Connor Laughlin")).toBe("user");
+    expect(write("agentsmith")).toBe("system");
+    expect(write("jobs.ticker")).toBe("system");
+    // A caller's word that disagrees is a bug: under test it fails, live it is logged and the rule's word stored.
+    expect(() => recordEvent(db, { correlation_id: "c1", event_type: "rfp.created", actor_type: "user", actor_id: "agent.bid-assistant", rfp_id: null })).toThrow(/Actor type mismatch/);
+    expect(() => recordEvent(db, { correlation_id: "c1", event_type: "rfp.created", actor_type: "system", actor_id: "nikki.parker", rfp_id: null })).toThrow(/Actor type mismatch/);
   });
 
   // src and scripts both: a script opens the same database. Aliased references (`schema.workflow_events`) and raw SQL count too.

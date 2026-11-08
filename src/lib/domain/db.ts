@@ -44,8 +44,15 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   // Events written before the chain get their hashes once, oldest first (new columns only).
   fillChain(db as unknown as Parameters<typeof fillChain>[0]);
   if (file === ":memory:" && !snapshot) migratedMemory = sqlite.serialize();
+  if (file === ":memory:") memoryDb.opened?.(db);
   return db;
 }
+
+/**
+ * Called on each new in-memory database, after the snapshot is taken. Only the test setup sets it: it gives
+ * the fixture people their `people` rows, so the writer reads them as people (D-447, src/test/setup.ts).
+ */
+export const memoryDb: { opened?: (db: Db) => void } = {};
 
 /**
  * The first ":memory:" database a process opens, serialized right after migrations. Every later one

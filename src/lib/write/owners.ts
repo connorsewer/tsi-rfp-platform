@@ -103,7 +103,7 @@ function writeChange(
     correlation_id: ctx.correlation_id,
     rfp_id: q.rfp_id,
     event_type: "requirement.owner_assigned",
-    actor_type: ctx.actor_type ?? "user",
+    actor_type: ctx.actor_type,
     actor_id: ctx.actor_id,
     previous_state: q.proposed_domain_owner_id ?? null,
     new_state: owner_id,
