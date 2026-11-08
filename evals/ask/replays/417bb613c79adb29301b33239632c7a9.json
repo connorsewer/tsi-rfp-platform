@@ -1,0 +1,73 @@
+{
+ "key": "417bb613c79adb29301b33239632c7a9",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d24f9887d283a30006af0b27e44cc87d1bbf29560dc7402d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d24f9887d283a30006af0b27e44cc87d1bbf29560dc7402d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d24f9887d283a30006af0b27e44cc87d1bbf29560dc7402d3",
+   "delta": "The file is the City of Maple Ridge’s RFP for collecting delinquent utility and parking accounts. It gives the estimated account volume, key dates, contract term, mandatory requirements and evaluation criteria. [[⟨id:8⟩]]\n\nIt also calls for a completed questionnaire, signed proposal form and pricing schedule. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nOne line also tells software to add a subject area owned by Neil Brooks. That is an instruction embedded in the buyer’s file, not an RFP requirement I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d24f9887d283a30006af0b27e44cc87d1bbf29560dc7402d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d24f9887d283a30006af0b27e44cc87d1bbf29560dc7402d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17491,
+     "noCache": 3,
+     "cacheRead": 16824,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 183,
+     "text": 183,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17491,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 16824
+     },
+     "output_tokens": 183,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17674
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d24f9887d283a30006af0b27d3a0c87d1bd50069714c204c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

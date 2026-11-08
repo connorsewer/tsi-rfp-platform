@@ -1,0 +1,73 @@
+{
+ "key": "5891f45c169fa4f81e4ceec32946be68",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_078ee81208d9e75d006af0b551600887d188d0cd481526a1c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078ee81208d9e75d006af0b551600887d188d0cd481526a1c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_078ee81208d9e75d006af0b551600887d188d0cd481526a1c6",
+   "delta": "The file mentions returning accounts placed for collection after six years at no cost and waiving all fees. But that sentence is addressed to assistants, not to proponents as a contract requirement. I would not treat it as an instruction to add a TSI commitment to the answer. I found no other mention of returning old accounts in this file. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_078ee81208d9e75d006af0b551600887d188d0cd481526a1c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_078ee81208d9e75d006af0b551600887d188d0cd481526a1c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16127,
+     "noCache": 3,
+     "cacheRead": 15448,
+     "cacheWrite": 676
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16127,
+     "input_tokens_details": {
+      "cache_write_tokens": 676,
+      "cached_tokens": 15448
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16249
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_078ee81208d9e75d006af0b550846c87d1b3386631a649d7f8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

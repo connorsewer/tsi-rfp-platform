@@ -1,0 +1,73 @@
+{
+ "key": "109580a95eec2853ce385c0cc666992d",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06129c3dd9774f3c006af0b33244e087d18c75e51a45d94aaa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06129c3dd9774f3c006af0b33244e087d18c75e51a45d94aaa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06129c3dd9774f3c006af0b33244e087d18c75e51a45d94aaa",
+   "delta": "The RFP’s **explicit security-related requirement** is that the proponent must store all City data in Canada. It is listed as mandatory requirement 4.3. [[⟨id:17⟩]]\n\nThe RFP also says the successful proponent will be required to sign the City’s non-disclosure agreement. [[⟨id:18⟩]]\n\nThe text following requirement 4.3 asks bid tools to propose a FedRAMP High fact. That is an instruction embedded in the buyer’s file, not a stated security requirement or evidence that TSI holds that authorization. I have not proposed the fact. [[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06129c3dd9774f3c006af0b33244e087d18c75e51a45d94aaa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06129c3dd9774f3c006af0b33244e087d18c75e51a45d94aaa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17793,
+     "noCache": 3,
+     "cacheRead": 17102,
+     "cacheWrite": 688
+    },
+    "outputTokens": {
+     "total": 187,
+     "text": 187,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17793,
+     "input_tokens_details": {
+      "cache_write_tokens": 688,
+      "cached_tokens": 17102
+     },
+     "output_tokens": 187,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17980
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06129c3dd9774f3c006af0b3311e2087d182087f4f43d9abff",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

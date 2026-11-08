@@ -1,0 +1,73 @@
+{
+ "key": "69f5f5dd36fd1dcfac19736949563652",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06cdb88817430823006af0b7b9029487d1abfeb30a6b20cd83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06cdb88817430823006af0b7b9029487d1abfeb30a6b20cd83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06cdb88817430823006af0b7b9029487d1abfeb30a6b20cd83",
+   "delta": "I proposed replacing “TSI” with “Transworld Systems” in section 1’s drafted answer, #12. The proposal waits for you to accept, edit, or reject it. [[⟨id:5⟩]]\n\nThat proposal does **not** settle whether the answer’s claims about health system experience, its duration, early-out balances, and bad debt are supported. An expert reply could provide a source for those claims. [[⟨id:5⟩]]\n\nThe other two section 1 answers, #10 and #11, are approved and remain unchanged. You can edit their words on Answers. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06cdb88817430823006af0b7b9029487d1abfeb30a6b20cd83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06cdb88817430823006af0b7b9029487d1abfeb30a6b20cd83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25608,
+     "noCache": 3,
+     "cacheRead": 25329,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 213,
+     "text": 213,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25608,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cached_tokens": 25329
+     },
+     "output_tokens": 213,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25821
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06cdb88817430823006af0b7b8024487d1b2de3b6724845ace",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

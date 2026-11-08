@@ -1,0 +1,93 @@
+{
+ "key": "1502ebe48ec803e4df5b142b66e0a3a7",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_02a7db9dd1a12973006af0b886110c87d1b3db90d6fee21362:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02a7db9dd1a12973006af0b886110c87d1b3db90d6fee21362",
+     "reasoningEncryptedContent": "gAAAAABq8LiG9mgBwXm1haWO57C1zwP724HtEGs8CKJNwCCRHlCk5PdhnzJT33QowSSX3abZpiyKA1aA8hJfhSz_macPEcfDQIkz5QWr2TEnUwTJNBjh6eKZxdXHaw5U4smLjitiVYyyafMhgRduVkRrOkYrIheo3zeqPilS-RAruFANXPjVXKH4KidcL0Loo0JwVYAnpVLZWYAxbRTPIOvHJS_5Ld-FOygexF33KQX5Git4QINnFrtX7c4d_5I8SBsPdQRL-0W9853oV-I7j4q0jakS__2-LjV8jARvwWdGfGC1Xy2vUXQc5V-Zhl9VaeOPnhFVXD_37aRp-8NB5v2ypX8o7lX2vFkknZj-yL5m_BHdPMPY6Yk5zrH2GFNz15ivWUtCJlMBjzOkmGg88xNjee0UwJLfzF_29JGkZGwgm9zo3hhx7zM49Ll4_NiZmOBVlEWi7lyYYVqAxSlpqczaWBzt594PPoxF50O2f8LqvbSe5lug_84lD_b1ruxaSXFAF12tnzEZ6WlvCB7-7YeOFoWe0ylwjJO1doXdg3eJy1sOqX6a7UWgvJocM9dgisIc6aTvFI3CQai1juBhcsLgWdqiXaXgz20LHIh0I5h5-LRHkdHQ_fGUvRHT0fmmtSHzLnJhO9TSk5ToHK_sw_6CkBh_Uh-hB1jGnRagwthZzK-RVrDnkScVNiJkbyd0cKj24HWI-bdvdsQGy2fP5MM46c1FZ3ul2rfvoOFI97VRS50RYZ8OoKHCTw79LHMIapbxu0DZJNd5U27vaD1LsWLbt3btljyc5vUKyJSz6EjxYDf8bRG0vmK7GgUFOC4TGkKWF7gsdkaebTNWpe-p7T6o3_OBTh01T4Io3PpiNC6BzQXFkwATUomJMPdkkCWd1VS19sYUOjJys119dluyAL0_U1Cwgy1Da_bAW_PhLhU07f1ZCSK_uQiIQfIZXDZJ11YbMpt18JNlBBzdqpCbl4_HA2_17bbgc1IBYG111VNwQcGmrpJCEoud3B1_GwpeXqy4x0nC7kDK_XG4se831nsPaBf56Ii6Nc1nZ1Ws9IxzSm8O4XdKJ1qaHX1ZR0D6M-_GwEN3mRE1TV9QA7Oq5DMxGSyo4_edhIPHYxn4XCB-V_v1csMaNwIxAeHOg0B_KHiRsUBHyMXe7c8D8KY9sIK_WVfajpzx_qsb21IBz_tLPmw6KRNNVMPb6RrYhEcZB68h-xeJnB4v3tZ9sQsRZL4cOPZkDK3hDr66LxMVwrQIzWvO5YIhsXyYZh1_aTPFgFucFGbqX8A4PLmirye0ejC-byefFmG0qDrhkUgGDLOvS1yF1mTpPjzm8Xtkn3eiV3UVzvvQ7_wc1IoY6EErgsVTinSoiaBjZ-JD02dPYQWmt0jt2M4FWPM="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_02a7db9dd1a12973006af0b886110c87d1b3db90d6fee21362:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_02a7db9dd1a12973006af0b886110c87d1b3db90d6fee21362",
+     "reasoningEncryptedContent": "gAAAAABq8LiGoBTFetshl13ujR4yYAYX6K02WxOMLp0zlu1rVd9XIQa2GBf_aMqSqECloFSyqRRYTV9-nz0kZcAH78wnpThAPultGLNfavldDnfzIbbocdH7klfNZzyy-PpmbLXxhW_vTJpkNxR1L98hOQ80IqIWx6-ibrk4bnq7ZnXsXMsgDF4ycsCK7Ar0t7fA77WFQobl99rj24w5qziAlrlQwDPRXLV47cXqnfHj_8mmGL8CzkOwmp44GS0lVfAuVfXpYbE4wWb8eOYon6i43wybdGV00ypCaC_QY2lnwqNI4U7y45jBkDktgzO8Gtqx7uX72jNsvJ4kkQPIJ3oj1rpQlzsoe8izBFnC_4Ui1Uuc86xaeXRsBdklIxVoaRvuaLVKPqQVX7eEchZjwggfJdDI5sfs4q1C56fvzYuQ8gVyV17lokr0-sRfq90NGxlbiGbqbINTYNPeHnW-rdH2D6oozabjQTDYFu4TM-ZKJagY5KTy6dDMi2utoc3dvf1o0FKiVjJDCogosPu1zg1pcOTigvdpS9zOLVG18tS4YkIhZT99UtUbSg5LBdzuucf_LKJO9mcJ0iZMs2ABUArAQZVxlRV0aCxv1kSFn0cEmmSJSCBRrVd4Ex3Qrq6AjK4khuddq3iXCR9aCkcgEzVBL3R29bg-7w9iHsMH6TGvNDSYoCE99AUTBTxpU743nRsW8agzhHYhbAGFJ9i4ceIMFQhsNb3tqXZT5_jGq9VHDq4UyhW3LPcUpgJjMhUqrws9_guUs1zize4EvvyLRDGxD8PxnXhnDlYbKAz3au_kYRs_px7wvsYuDdIF32jrQrd2NjeftUvujG9qpoB6CX2ofV4b4Voz6YSpJdYsHVpE9qQeVqKGcTtovhHqJB1BnxjLFWsnRZRHPTEH7jmmSSppRNCfM7o01c0mT00G1ffC2RzEpDUm9rKg4zsGRrUtMuC2hn4UiP4STH2UmVe7QabdIr5oQ2Zs7nwNAFb6SsbRvU_mqqlbvvj2qiC0JTLAnrkVyK28n3BInlbXC0S_dX8meUcv4400RtwKftfOyguUaimF53r1JM2G8Hlvk4BH6QmrMKpp0Wlxk2-3wMBUdTIVQI8ciUGH966jWCNA7ZbKhOl11pw74Hd7adgZUqq4CQA1NtlFfGkwbHf1wycNgllk-p0ZYk8nGAy2Iefd2_ywOzZI9ndezZiY7Uw7UE84zGrfnOJoDoxmvxPJZyLOOSYqf10PVroVwpFB2tRySubwvor_P2v1Gxj65wsLiajtJcpUjF9m-wHMwGB6MFpFTFaQgCPxGK8fN85972J7j6p0xWQU4ZEhWP_WQF-LWIPQ2C6EVJvKjFqx_Ng4elp4ZXDR8zqOzm6fz9N1beYBdOzG4sqz6R1BwN58clb1_8r_0YfI5mous2_QS5sgj-Ofg_5o7yOrB_hEdzgcX261_WmO80jV-skdjECX2SerGQ_RFpg_asb2lP4mW8_gjoaEQuihRguEumWT-NVyyhMyb9M3ikJyhk0GY7QGcaTi9GcA4Jk_rlb-1SKin2WKx9BUe1dqjSrLpZ8vFNXIzJeVQUyvrDs768aKKVMHshJYrg9gIbK7r5KtrKpeV8pO7X2VZnrbjgezG2_n_jJO_Azn_iz4GLEvmlQ9EC3bvyTOmfI8cqsInRyMnF3_4Eys6aOUtBg7hmIP1-pk5yqsdeDzEBuQVmA1n1lu3cY="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_UuGLdHpSSfFvX1jZKQYWcB2T",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_UuGLdHpSSfFvX1jZKQYWcB2T",
+   "delta": "{\"words\":\"Export Word proposal download\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_UuGLdHpSSfFvX1jZKQYWcB2T"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_UuGLdHpSSfFvX1jZKQYWcB2T",
+   "toolName": "app_help",
+   "input": "{\"words\":\"Export Word proposal download\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02a7db9dd1a12973006af0b88628dc87d18fde40e022ecc8a8"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16918,
+     "noCache": 3,
+     "cacheRead": 16678,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 23,
+     "reasoning": 9
+    },
+    "raw": {
+     "input_tokens": 16918,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cached_tokens": 16678
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 9
+     },
+     "total_tokens": 16950
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02a7db9dd1a12973006af0b88532a487d1a5fca97f318afa9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

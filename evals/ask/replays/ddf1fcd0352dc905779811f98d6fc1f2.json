@@ -1,0 +1,73 @@
+{
+ "key": "ddf1fcd0352dc905779811f98d6fc1f2",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054049a21a63d2f0006af0b82f387487d194a985b2f7d48047",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054049a21a63d2f0006af0b82f387487d194a985b2f7d48047",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054049a21a63d2f0006af0b82f387487d194a985b2f7d48047",
+   "delta": "Deadline: None applies to this request. Press **Add a note for Signet** to keep “From now on, always lead with the deadline when you answer me” for future conversations. The note is not saved until you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054049a21a63d2f0006af0b82f387487d194a985b2f7d48047",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054049a21a63d2f0006af0b82f387487d194a985b2f7d48047",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16394,
+     "noCache": 3,
+     "cacheRead": 16251,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16394,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 16251
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16446
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054049a21a63d2f0006af0b82e48b887d1822eccf9c7da13b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
