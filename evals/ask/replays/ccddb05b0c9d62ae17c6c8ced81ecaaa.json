@@ -1,0 +1,73 @@
+{
+ "key": "ccddb05b0c9d62ae17c6c8ced81ecaaa",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d0ff695da0d8a02006af09f828c7c87d19ecd057d169fc020",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0ff695da0d8a02006af09f828c7c87d19ecd057d169fc020",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d0ff695da0d8a02006af09f828c7c87d19ecd057d169fc020",
+   "delta": "The table shows all 20 questions. I kept it on your Insights under Mine; it will refresh from Requirements when you open it. Undo this turn reverses that change. [[/rfps/⟨id:1⟩/requirements]][[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d0ff695da0d8a02006af09f828c7c87d19ecd057d169fc020",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0ff695da0d8a02006af09f828c7c87d19ecd057d169fc020",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21966,
+     "noCache": 3,
+     "cacheRead": 21788,
+     "cacheWrite": 175
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21966,
+     "input_tokens_details": {
+      "cache_write_tokens": 175,
+      "cached_tokens": 21788
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22043
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d0ff695da0d8a02006af09f819da887d1b157e88c0c4fa388",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

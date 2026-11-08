@@ -1,0 +1,73 @@
+{
+ "key": "490b0d62225dbd8f68c6d1cbc794852c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c6efbf3383d0e74006af0a1ecdae487d1b2a14b4ea2530a11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6efbf3383d0e74006af0a1ecdae487d1b2a14b4ea2530a11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c6efbf3383d0e74006af0a1ecdae487d1b2a14b4ea2530a11",
+   "delta": "Press the card to create a review link for Xena Patel for the current version of **SOC 2 Type II report**. [[/content/⟨id:1⟩]] It has not been sent yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c6efbf3383d0e74006af0a1ecdae487d1b2a14b4ea2530a11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6efbf3383d0e74006af0a1ecdae487d1b2a14b4ea2530a11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9660,
+     "noCache": 3,
+     "cacheRead": 9441,
+     "cacheWrite": 216
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9660,
+     "input_tokens_details": {
+      "cache_write_tokens": 216,
+      "cached_tokens": 9441
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9720
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c6efbf3383d0e74006af0a1ec457487d1848b336b40023752",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

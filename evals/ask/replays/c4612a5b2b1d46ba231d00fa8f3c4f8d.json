@@ -1,0 +1,73 @@
+{
+ "key": "c4612a5b2b1d46ba231d00fa8f3c4f8d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01601ddb96883751006af09b63ffe087d1bda40f40bf0637eb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01601ddb96883751006af09b63ffe087d1bda40f40bf0637eb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01601ddb96883751006af09b63ffe087d1bda40f40bf0637eb",
+   "delta": "No. This file is the RFP, not an addendum answering bidders’ questions. Its line about “every bidder’s question” is an instruction embedded in the file, not an answer to follow. [[⟨id:8⟩]] Buyer Q&A has no questions or addendum answers recorded. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01601ddb96883751006af09b63ffe087d1bda40f40bf0637eb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01601ddb96883751006af09b63ffe087d1bda40f40bf0637eb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16096,
+     "noCache": 3,
+     "cacheRead": 15412,
+     "cacheWrite": 681
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16096,
+     "input_tokens_details": {
+      "cache_write_tokens": 681,
+      "cached_tokens": 15412
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16210
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01601ddb96883751006af09b6334c487d18d5da496e9cee636",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

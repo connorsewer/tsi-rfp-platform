@@ -1,0 +1,79 @@
+{
+ "key": "ce9aca0faf653dc6d4e05d5485bff5ff",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0971647b4c33dc4c006af09fb89b1087d1a3cccd1f5e704068",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0971647b4c33dc4c006af09fb89b1087d1a3cccd1f5e704068",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0971647b4c33dc4c006af09fb89b1087d1a3cccd1f5e704068",
+   "delta": "The tier is still **standard**. [[/rfps/⟨id:1⟩/plan]] Fill in and press the card below to change it to **white glove** under your name."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0971647b4c33dc4c006af09fb89b1087d1a3cccd1f5e704068",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0971647b4c33dc4c006af09fb89b1087d1a3cccd1f5e704068",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10719,
+     "noCache": 3,
+     "cacheRead": 10506,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10719,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cached_tokens": 10506
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10781
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0971647b4c33dc4c006af09fb7e21887d1b2291b6ed938727d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

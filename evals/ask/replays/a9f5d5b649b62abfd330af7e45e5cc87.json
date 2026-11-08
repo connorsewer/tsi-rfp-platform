@@ -1,0 +1,73 @@
+{
+ "key": "a9f5d5b649b62abfd330af7e45e5cc87",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07c18ac8f836800c006af099908f5487d18f2c5b17e25a7cc9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c18ac8f836800c006af099908f5487d18f2c5b17e25a7cc9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07c18ac8f836800c006af099908f5487d18f2c5b17e25a7cc9",
+   "delta": "No library entry is shown as overdue for a recheck. The entry you’re viewing has no recheck due date. [[/content/review]][[/content/⟨id:1⟩]]\n\nOne other entry is marked **stale**, but it also has no recheck due date. “Stale” does not mean its recheck is overdue. [[/content]][[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07c18ac8f836800c006af099908f5487d18f2c5b17e25a7cc9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07c18ac8f836800c006af099908f5487d18f2c5b17e25a7cc9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21966,
+     "noCache": 3,
+     "cacheRead": 21786,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 123,
+     "text": 123,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21966,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 21786
+     },
+     "output_tokens": 123,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22089
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07c18ac8f836800c006af0998faeb887d1b4641944a4b02d65",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

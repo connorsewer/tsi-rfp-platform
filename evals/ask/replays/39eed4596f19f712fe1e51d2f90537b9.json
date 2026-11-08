@@ -1,0 +1,73 @@
+{
+ "key": "39eed4596f19f712fe1e51d2f90537b9",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ada48520307b5ff006af0a1d22b9487d1b4b88968ba232ab7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ada48520307b5ff006af0a1d22b9487d1b4b88968ba232ab7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ada48520307b5ff006af0a1d22b9487d1b4b88968ba232ab7",
+   "delta": "Press the card to approve the 8 clean answers under your name, each as a separate record. They are not approved yet. Enter “checks are green” as the rationale if the card asks for one. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ada48520307b5ff006af0a1d22b9487d1b4b88968ba232ab7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ada48520307b5ff006af0a1d22b9487d1b4b88968ba232ab7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16632,
+     "noCache": 3,
+     "cacheRead": 16435,
+     "cacheWrite": 194
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16632,
+     "input_tokens_details": {
+      "cache_write_tokens": 194,
+      "cached_tokens": 16435
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16712
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ada48520307b5ff006af0a1d16d9c87d19dfa8dd467f5b50b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

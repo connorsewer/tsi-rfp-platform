@@ -1,0 +1,73 @@
+{
+ "key": "79ba72018916e48e593c4f485eea1075",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06190da03d3f6d95006af0a2177c5887d190cfcc197b90c211",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06190da03d3f6d95006af0a2177c5887d190cfcc197b90c211",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06190da03d3f6d95006af0a2177c5887d190cfcc197b90c211",
+   "delta": "Press the card to close Riverbend County RFP RC-26-019 by hand. Enter the reason in your own words. It has not been closed yet, and this action cannot be undone. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06190da03d3f6d95006af0a2177c5887d190cfcc197b90c211",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06190da03d3f6d95006af0a2177c5887d190cfcc197b90c211",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9037,
+     "noCache": 3,
+     "cacheRead": 8853,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9037,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cached_tokens": 8853
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9110
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06190da03d3f6d95006af0a216d18487d19ff369422190be40",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

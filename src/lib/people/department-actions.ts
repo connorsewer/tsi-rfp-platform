@@ -6,6 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { department_members, people } from "@/lib/domain/schema";
+import { label } from "@/lib/rfp/labels";
 import {
   addMember,
   addMemberProblem,
@@ -49,6 +50,8 @@ const deptVersion = (db: Db, id: string) => {
   const d = departmentRow(db, id);
   return { [`department:${id}`]: digest([d?.name ?? "", d?.archived_at ?? ""]) };
 };
+/** The card's choices for the line of business, in the words of the Edit members dialog. */
+const LOB_OPTIONS = [{ value: "all", label: "Every line of business" }, ...LINE_OF_BUSINESS.map((l) => ({ value: l, label: label(l) }))];
 const nameOf = (db: Db, id: string) => db.select({ name: people.name }).from(people).where(eq(people.person_id, id)).get()?.name ?? "them";
 
 export const DEPARTMENT_ACTIONS = {
@@ -110,25 +113,26 @@ export const DEPARTMENT_ACTIONS = {
   department_member_add: defineAction({
     name: "department_member_add",
     title: "Add someone to a department",
-    describe: "Adds a person from People to a department, for every line of business or for one named line only.",
-    class: "do",
+    describe: "Adds a person from People to a department, for every line of business or one line, which the person chooses on the card.",
+    // D-435: the line of business is the person's own field on the card, so Ask never fills it, not even with every line (R-319).
+    class: "confirm",
     who: "writer",
     undo: "none",
     input: z.object({
       department_id,
       person_id,
-      lob: z
-        .enum(["all", ...LINE_OF_BUSINESS], { error: "Choose which line of business." })
-        .describe("all for every line of business, or the one line they answer for, only as the person said it. Never chosen for them, not even all: when they named neither, ask which with ask_clarify and make no card."),
+      lob: z.enum(["all", ...LINE_OF_BUSINESS], { error: "Choose which line of business." }).describe("Every line of business (all), or the one line they answer for. Only the person chooses it, on the card."),
     }),
-    editable: ["lob"],
+    person: [{ name: "lob", label: "Line of business, required", kind: "choice", required: true, options: LOB_OPTIONS, noun: "line of business" }],
     refresh: everywhere,
     preview: (i, { db }): Preview => {
-      const bad = addMemberProblem(db, i);
+      const bad = addMemberProblem(db, { ...i, lob: i.lob ?? "all" });
       if (bad) return nope(bad);
       const lob = parseLob(i.lob);
+      const who = `${nameOf(db, i.person_id)} to ${departmentRow(db, i.department_id)!.name}`;
       return {
-        says: `Add ${nameOf(db, i.person_id)} to ${departmentRow(db, i.department_id)!.name} (${lob ? onlyFor(lob) : "every line of business"})`,
+        // The card is drawn before the person picks, so it names the line only once there is one.
+        says: i.lob === undefined ? `Add ${who}` : `Add ${who} (${lob ? onlyFor(lob) : "every line of business"})`,
         versions: membersVersion(db, i.department_id),
       };
     },

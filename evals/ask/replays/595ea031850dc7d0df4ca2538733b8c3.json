@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_1LfKr9jKsZeJxWukkro2W5fn",
+   "id": "call_CrS2Y0MUaxLXFvqNOlsAGWqc",
    "toolName": "spend_mine"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_1LfKr9jKsZeJxWukkro2W5fn",
+   "id": "call_CrS2Y0MUaxLXFvqNOlsAGWqc",
    "delta": "{}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_1LfKr9jKsZeJxWukkro2W5fn"
+   "id": "call_CrS2Y0MUaxLXFvqNOlsAGWqc"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_1LfKr9jKsZeJxWukkro2W5fn",
+   "toolCallId": "call_CrS2Y0MUaxLXFvqNOlsAGWqc",
    "toolName": "spend_mine",
    "input": "{}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_04c41ec76e3c8958006aefaac7bf3087d1bb2170a3cd9bbd22"
+     "itemId": "fc_0c9b72a21e895fb3006af09b8988b487d1b11d2c9ab865baef"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_04c41ec76e3c8958006aefaac6c1bc87d1a645c933276ef506",
+     "responseId": "resp_0c9b72a21e895fb3006af09b88a30087d1bbd2858252374fe1",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

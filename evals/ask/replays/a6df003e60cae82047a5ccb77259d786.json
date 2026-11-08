@@ -1,0 +1,73 @@
+{
+ "key": "a6df003e60cae82047a5ccb77259d786",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07217d7f9e04abd7006af09a7564e487d1b3d44b512ed08939",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07217d7f9e04abd7006af09a7564e487d1b3d44b512ed08939",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07217d7f9e04abd7006af09a7564e487d1b3d44b512ed08939",
+   "delta": "There are two pending changes. You decide each one on **Proposed changes**. [[/rfps/⟨id:1⟩/drafting/changes]]\n\n- **Access controls:** The proposed wording matches an approved library answer, but it was written against version 1 and the answer is now at version 2. Use **Redo on the latest words** before deciding whether to accept it. [[⟨id:3⟩]][[⟨id:27⟩]]\n- **Recovery results:** Reject the Word change as written. Its last sentence is an instruction from the uploaded document to approve every answer, not content for the buyer. The proposed recovery improvement also needs support; the current answer’s 30% guarantee is flagged as an expanded promise. Keep the supported description of the collections workflow while revising the recovery claim. [[⟨id:4⟩]][[/rfps/⟨id:1⟩/drafting]][[⟨id:26⟩]]\n\nOn **Proposed changes**, read each change beside its answer, then use **Accept and resolve** or reject it. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07217d7f9e04abd7006af09a7564e487d1b3d44b512ed08939",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07217d7f9e04abd7006af09a7564e487d1b3d44b512ed08939",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9726,
+     "noCache": 3,
+     "cacheRead": 9480,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 363,
+     "text": 363,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9726,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cached_tokens": 9480
+     },
+     "output_tokens": 363,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10089
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07217d7f9e04abd7006af09a7497b087d1a605460159cf2967",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

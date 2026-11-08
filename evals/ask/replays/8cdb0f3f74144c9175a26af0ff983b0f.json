@@ -1,0 +1,73 @@
+{
+ "key": "8cdb0f3f74144c9175a26af0ff983b0f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00812ac47b980bd9006af09f53681087d1aa41d3a9699c82a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00812ac47b980bd9006af09f53681087d1aa41d3a9699c82a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00812ac47b980bd9006af09f53681087d1aa41d3a9699c82a6",
+   "delta": "There are five questions without drafts. Draft all will draft them from the library in one run when you press the card. The estimated cost is $0.20, within your remaining weekly AI allowance of $19.64. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00812ac47b980bd9006af09f53681087d1aa41d3a9699c82a6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00812ac47b980bd9006af09f53681087d1aa41d3a9699c82a6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12345,
+     "noCache": 3,
+     "cacheRead": 12172,
+     "cacheWrite": 170
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12345,
+     "input_tokens_details": {
+      "cache_write_tokens": 170,
+      "cached_tokens": 12172
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12428
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00812ac47b980bd9006af09f5279fc87d180f9597777fdd618",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
