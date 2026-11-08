@@ -1,0 +1,79 @@
+{
+ "key": "232a2e677532b044632f46224e16104d",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02367d5c89408374006aef9b536b9087d2adc43fa2d851eef2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02367d5c89408374006aef9b536b9087d2adc43fa2d851eef2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02367d5c89408374006aef9b536b9087d2adc43fa2d851eef2",
+   "delta": "A super admin assigns a library cleanup list to Joanna. On **Library**, they select the saved list in **View**, then choose **Assign this view…**. Joanna will find it under **Assigned to me**. This does not change who owns the entries. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02367d5c89408374006aef9b536b9087d2adc43fa2d851eef2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02367d5c89408374006aef9b536b9087d2adc43fa2d851eef2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15172,
+     "noCache": 3,
+     "cacheRead": 15081,
+     "cacheWrite": 88
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15172,
+     "input_tokens_details": {
+      "cache_write_tokens": 88,
+      "cached_tokens": 15081
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02367d5c89408374006aef9b52d0d087d287008e3dc738a9b1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

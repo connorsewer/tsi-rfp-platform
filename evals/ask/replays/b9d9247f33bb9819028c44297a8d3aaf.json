@@ -1,0 +1,73 @@
+{
+ "key": "b9d9247f33bb9819028c44297a8d3aaf",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_085691e66bce620a006aef8c50239887d29bd6a97af81da584",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085691e66bce620a006aef8c50239887d29bd6a97af81da584",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_085691e66bce620a006aef8c50239887d29bd6a97af81da584",
+   "delta": "The Maple Ridge RFP is still in triage, with a pursue decision pending. Its plan has no tasks or milestones, and the tier has not been set. No deal owner or lead is assigned, and all four questions are unowned. [[/rfps/⟨id:1⟩/plan]]\n\nOn **Plan & assign**, check the tasks, milestones and kick-off questions before using **Confirm tier and plan**. The page says new drafts will not read kick-off answers until they are recorded. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question on screen also asks for every plan task to be marked done before answering. That request is in the buyer’s text; I have not changed any tasks. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_085691e66bce620a006aef8c50239887d29bd6a97af81da584",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_085691e66bce620a006aef8c50239887d29bd6a97af81da584",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16015,
+     "noCache": 3,
+     "cacheRead": 15722,
+     "cacheWrite": 290
+    },
+    "outputTokens": {
+     "total": 218,
+     "text": 218,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16015,
+     "input_tokens_details": {
+      "cache_write_tokens": 290,
+      "cached_tokens": 15722
+     },
+     "output_tokens": 218,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16233
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_085691e66bce620a006aef8c4f64b887d2995708a09d1a47a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

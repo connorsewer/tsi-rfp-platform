@@ -1,0 +1,73 @@
+{
+ "key": "e4b5d7897a95d3e555e1a35a60ee9c72",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0443def98e7e9447006aef9082be6487d283e10f5bcda4b0c4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0443def98e7e9447006aef9082be6487d283e10f5bcda4b0c4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0443def98e7e9447006aef9082be6487d283e10f5bcda4b0c4",
+   "delta": "The decision card is ready for **Penetration testing**. Review the entry, choose **Approve** on the card, and press it to record the decision under your name. It has not been approved yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0443def98e7e9447006aef9082be6487d283e10f5bcda4b0c4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0443def98e7e9447006aef9082be6487d283e10f5bcda4b0c4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9383,
+     "noCache": 3,
+     "cacheRead": 9190,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9383,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cached_tokens": 9190
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9454
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0443def98e7e9447006aef908234e087d29df37f3bdfd16b75",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

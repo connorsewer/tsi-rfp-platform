@@ -1,0 +1,73 @@
+{
+ "key": "c790af075547fc766acfbefc2a2497ac",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e5ed2468c2be41f006aef9ae6557887d29e6c95a35b793394",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5ed2468c2be41f006aef9ae6557887d29e6c95a35b793394",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e5ed2468c2be41f006aef9ae6557887d29e6c95a35b793394",
+   "delta": "Press the card to change **Average speed to answer** from 28 seconds to **24 seconds for July through September 2026**. It will also check library answers that state the fact. The change has not been made yet. [[app-average-speed-to-answer]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e5ed2468c2be41f006aef9ae6557887d29e6c95a35b793394",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5ed2468c2be41f006aef9ae6557887d29e6c95a35b793394",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13415,
+     "noCache": 3,
+     "cacheRead": 13231,
+     "cacheWrite": 181
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13415,
+     "input_tokens_details": {
+      "cache_write_tokens": 181,
+      "cached_tokens": 13231
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13473
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e5ed2468c2be41f006aef9ae5a74087d2919b53d5a31bf219",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

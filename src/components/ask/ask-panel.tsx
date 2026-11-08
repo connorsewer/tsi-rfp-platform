@@ -23,6 +23,7 @@ import { heard, unsaid } from "./announce";
 import { Landing } from "./land";
 import { NEW_CONVERSATION, toSend, type AskOpening, type Pin } from "./open-ask";
 import { TurnView, type TurnActions } from "./turn-view";
+import { RecordsAsProvider } from "@/components/export/changes-review";
 import { UndoTurn } from "./undo-turn";
 import { carriesFiles, filesToSend, shownFiles, takeFiles, uploadFile, uploading, type ComposerFile, type Outgoing } from "./attach";
 import { Composer, type Attached } from "./composer";
@@ -659,6 +660,7 @@ export function AskPanel({
                       ) : (
                         <Lands key={t.key ?? t.turn_id} turn={t}>
                           <Markers before={ask.turns[i - 1] ?? null} turn={t} zone={zone} />
+                          <RecordsAsProvider name={personName ?? null}>
                           <TurnView
                             turn={t}
                             latest={t === last}
@@ -675,6 +677,7 @@ export function AskPanel({
                             actions={actions}
                             sharedBy={ask.shared?.by}
                           />
+                          </RecordsAsProvider>
                         </Lands>
                       ),
                     )

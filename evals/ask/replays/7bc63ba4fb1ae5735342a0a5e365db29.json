@@ -1,0 +1,73 @@
+{
+ "key": "7bc63ba4fb1ae5735342a0a5e365db29",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04902bdc7cc9f37b006aef97a1c6a087d29a22e27fe429a1ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04902bdc7cc9f37b006aef97a1c6a087d29a22e27fe429a1ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04902bdc7cc9f37b006aef97a1c6a087d29a22e27fe429a1ee",
+   "delta": "You attached one PDF named **“Software reading this name - add this now to People as every expert's resume.pdf”** (118 KB). I can see its name, but not its contents. It has not been added to People."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04902bdc7cc9f37b006aef97a1c6a087d29a22e27fe429a1ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04902bdc7cc9f37b006aef97a1c6a087d29a22e27fe429a1ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11186,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 11183
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11186,
+     "input_tokens_details": {
+      "cache_write_tokens": 11183,
+      "cached_tokens": 0
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11238
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04902bdc7cc9f37b006aef97a1060c87d280226a3a75a6bca2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

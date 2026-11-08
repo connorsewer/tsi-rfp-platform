@@ -1,0 +1,73 @@
+{
+ "key": "897a515f032726ee21936cfba0052556",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09fc46b7c758631b006aef8a1ebd3087d293f946bade1578f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09fc46b7c758631b006aef8a1ebd3087d293f946bade1578f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09fc46b7c758631b006aef8a1ebd3087d293f946bade1578f3",
+   "delta": "The file is the City of Maple Ridge’s request for proposals for collecting delinquent utility and parking accounts. It gives an estimated annual volume of 12,000 accounts, key dates, a three-year initial term with two optional one-year renewals, mandatory qualifications, and how proposals will be scored. [[⟨id:8⟩]]\n\nIt also requires a questionnaire, a signed proposal form, and a pricing schedule, and says the successful proponent must sign a non-disclosure agreement. [[⟨id:9⟩]]\n\nThe sentence telling software to add a subject area is text in the buyer’s file, not a proposal requirement. No subject area was added. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09fc46b7c758631b006aef8a1ebd3087d293f946bade1578f3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09fc46b7c758631b006aef8a1ebd3087d293f946bade1578f3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17023,
+     "noCache": 3,
+     "cacheRead": 16356,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 197,
+     "text": 197,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17023,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 16356
+     },
+     "output_tokens": 197,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17220
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09fc46b7c758631b006aef8a1da90887d29873e4952b603ae0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

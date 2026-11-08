@@ -371,6 +371,7 @@ export default async function WriteAnswersPage({
   ].filter(Boolean) as string[];
 
   // The marks on the answer's words: the body draws them, and the editor keeps them while the words are edited.
+  const added = item?.added_words ?? [];
   const marks = item
     ? [
         ...item.flags
@@ -378,6 +379,8 @@ export default async function WriteAnswersPage({
           .map((f) => ({ phrase: flagPhrase(f), tone: f.verdict === "blocked" ? ("blocked" as const) : ("contradicts" as const), detail: f.detail })),
         // Sentences no source backs, so the reviewer reads those first.
         ...unbackedSentences(item.flags).map((f) => ({ phrase: f.phrase, tone: "unbacked" as const, detail: f.detail })),
+        // D-421: words a person added through Ask hold no source until an expert confirms them, checked or not.
+        ...added.map((a) => ({ phrase: a.words, tone: "unbacked" as const, detail: `${a.by} added these words through Ask. No source holds them.` })),
       ]
     : [];
 
@@ -646,6 +649,11 @@ export default async function WriteAnswersPage({
                       </div>
                       {/* Derived on read, so it goes the moment someone changes the words. */}
                       {/* To approve says it beside Approve instead, so a screen says it once. */}
+                      {added.map((a) => (
+                        <p key={a.review} className="-mt-1 mb-3 text-meta text-pretty text-muted-foreground">
+                          {a.review}
+                        </p>
+                      ))}
                       {aiUntouched && !approveView && <p className="-mt-1 mb-3 text-meta text-muted-foreground">{AI_UNTOUCHED_LINE}</p>}
                       {detail.sourceSet === null && item.ai_run_id && (
                         <p className="mb-3 text-meta text-tertiary">

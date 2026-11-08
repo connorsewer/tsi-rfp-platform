@@ -84,14 +84,14 @@ function staleVersion(db: Db, item: ResponseItemRow): { ok: false; error: string
  * An edit never overwrites a draft: it writes the next version. An approved
  * answer goes back to review, because a reviewer who rewrites it has not approved the new text.
  */
-export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string } & EventActor): StateResult {
+export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string; review?: string } & EventActor): StateResult {
   const previous = load(db, input.response_item_id);
   if (!previous) return { ok: false, error: "No such answer." };
   if (!input.response_text.trim()) return { ok: false, error: "An edit needs text. Use Send back to return it to drafting." };
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
   if (stale) return stale;
-  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
+  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.review ? { review: input.review } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /**
@@ -169,7 +169,8 @@ function figureUndo(db: Db, row: ResponseItemRow) {
  */
 function nextVersion(
   db: Db,
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; by?: EventActor },
+  /** `review`: D-421, words a person added with no source wait for an expert, so the version names the review and waits for it. */
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; review?: string; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
@@ -180,7 +181,8 @@ function nextVersion(
       .values({
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
-        status: latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
+        status: input.review || latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
+        ...(input.review ? { required_domain_reviews: [...new Set([...from.required_domain_reviews, input.review])] } : {}),
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
@@ -213,6 +215,7 @@ function nextVersion(
       characters: row.response_text.length,
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
+      ...(input.review ? { added_words: true } : {}),
     }, input.by);
     if (input.figure && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;

@@ -121,7 +121,7 @@ describe("Ask's wording goes on the card only beside its source (H2a)", () => {
     const id = await minted(db, { rfp_id, words: "Proposals are due October 30." }, line);
     expect(card(id).preview).toMatchObject({ source: line, quotes: [{ words: "Proposals are due October 30 at 2 p.m. Central.", label: "Addendum 2.pdf", outside: "buyer_file" }] });
     const view = (await cardViews(db, joanna, [TURN], lookup))[id];
-    expect(view.wording).toEqual([{ name: "words", label: "The words", kind: "words", value: "Proposals are due October 30." }]);
+    expect(view.wording).toEqual([{ name: "words", label: "The words", kind: "words", value: "Proposals are due October 30.", theirs: false }]);
     expect(view.quotes).toHaveLength(1);
     // The person's own field stays empty; the source's name is only suggested beside it.
     expect(view.person).toEqual([expect.objectContaining({ name: "where", suggested: "Addendum 2.pdf, page 3" })]);

@@ -4,7 +4,7 @@ import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
-import { content_items, package_items, required_artifacts, requirement_gates, requirements } from "@/lib/domain/schema";
+import { content_items, exhibit_versions, package_items, required_artifacts, requirement_gates, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { HEADING_PRINT } from "@/lib/domain/enums";
 import { isHeadingPrint, PRINT_WORDS } from "./heading-print-words";
@@ -34,6 +34,7 @@ import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
 import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
+import { holdsCopy } from "@/lib/library/artifacts";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -366,6 +367,25 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
   };
 }
 
+/** D-419: the RFP exhibit a person chose as a buyer's exhibit's file. Refuses what the act refuses, in its words. */
+export function chooseFilePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; exhibit_id: string }): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  if (a.kind !== "document") return nope(`${a.name} is not an exhibit. Move it to Exhibits first.`);
+  const held = holdsCopy(db, a);
+  if (held) return nope(held);
+  const ex = db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, i.exhibit_id)).get();
+  if (!ex || ex.rfp_id !== i.rfp_id || ex.taken_off_at) return nope("That file is not on this RFP's Exhibits. Read the RFP's Exhibits for the files it has, and ask which one.");
+  const file = db.select({ name: exhibit_versions.name }).from(exhibit_versions).where(eq(exhibit_versions.version_id, ex.version_id)).get()?.name ?? "the file";
+  if (a.provided && a.exhibit_id === ex.exhibit_id) return nope(`Nothing changed: ${file} already goes out for ${a.name}.`);
+  return {
+    says: `Send ${file} as the file for ${quoted(a.name)}${a.provided ? ", in place of what is there now" : ""}`,
+    shows: { exhibit: a.name, file, replaces: a.provided ? (a.exhibit_id ?? a.content_item_id ?? "marked provided") : null },
+    versions: { ...formVersion(a), [`rfp_exhibits:${ex.exhibit_id}`]: digest(ex.version_id, ex.taken_off_at) },
+    from: "buyer_file",
+  };
+}
+
 export function clearPreview(db: Db, i: { rfp_id: string; required_artifact_id: string }): Preview {
   const a = formOf(db, i.rfp_id, i.required_artifact_id);
   if (!a) return nope(NO_FORM);
@@ -522,7 +542,7 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
   if (r.kind !== "heading" && r.kind !== "question") return nope("Only a heading or a question has a place its answer goes.");
-  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a file we upload. Change its answer type to send it somewhere else.");
+  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a separate file. Change its answer type to send it somewhere else.");
   const after = i.destination || null;
   if (after !== null && !isDestination(after)) return nope(`Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
   if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes.");

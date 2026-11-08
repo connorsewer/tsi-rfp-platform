@@ -1,0 +1,73 @@
+{
+ "key": "98214f84a91ab25548d35e06f1db022c",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e2d2e420341cede006aef9c72409487d2ae09b8e9f74e8aa0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2d2e420341cede006aef9c72409487d2ae09b8e9f74e8aa0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e2d2e420341cede006aef9c72409487d2ae09b8e9f74e8aa0",
+   "delta": "I drafted a fresh version from the library for #12, the health system patient accounts question. The checks are reading it against its sources now. [[⟨id:5⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e2d2e420341cede006aef9c72409487d2ae09b8e9f74e8aa0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2d2e420341cede006aef9c72409487d2ae09b8e9f74e8aa0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16537,
+     "noCache": 3,
+     "cacheRead": 16285,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16537,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cached_tokens": 16285
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16607
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e2d2e420341cede006aef9c71640887d2965f1131dcb56781",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

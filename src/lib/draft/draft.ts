@@ -34,6 +34,8 @@ import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
 import { metaTalkIn } from "./voice";
+import { boldTitlesToHeadings, hasBoldTitles } from "./part-headings";
+import { destinations } from "@/lib/extract/destinations";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
 import { recordEvent } from "@/lib/domain/events";
@@ -204,6 +206,19 @@ export function formatConstraints(r: typeof requirements.$inferSelect): string |
 }
 
 /**
+ * D-424: whether the drafter starts each part of a long answer with a heading. Only a written answer
+ * that prints as a section of the proposal in Word: never a matrix note, an executive summary or
+ * cover letter, a yes/no or other set form, an answer under a character limit, or one that is
+ * pasted into a spreadsheet cell or a portal field, where a heading would print as a bare line.
+ */
+export function partHeadings(
+  r: { response_type: string; character_limit: number | null; answer_slot: unknown },
+  o: { note: boolean; summary: boolean; destination: string | undefined },
+): boolean {
+  return r.response_type === "narrative" && !r.character_limit && !r.answer_slot && !o.note && !o.summary && (o.destination === undefined || o.destination === "word");
+}
+
+/**
  * A yes/no answer carries its one line of support in the words, not only in the claims: the
  * reviewer and the export read the words. When the drafter wrote a bare "Yes.", the first
  * supported claim follows it, with its citation.
@@ -331,6 +346,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const bid = bidContext(db, input.rfp_id, requirement.requirement_id);
   // Gaps item 1: a reply frozen as a source is read (and cited) there, not twice.
   const context = { ...bid, expert_replies: bid.expert_replies.filter((r) => !frozen.ids.includes(expertReplyId(r.source_object_id))) };
+  // D-424: an answer that prints as a section of the proposal starts each part with a TSI heading.
+  const headings = partHeadings(requirement, { note: !!input.note, summary: !!kind, destination: destinations(db, input.rfp_id).get(requirement.requirement_id)?.value });
   const run = await gateway.generate(
     contentRetrievalAndResponseDraftTask,
     {
@@ -347,6 +364,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       ...(hasBidContext(context) ? { bid_context: context } : {}),
       ...(basis ? { summary: { kind: basis.kind, answers_so_far: basis.answers } } : {}),
       ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
+      ...(headings ? { part_headings: true as const } : {}),
     },
     {
       rfp_id: input.rfp_id,
@@ -376,7 +394,10 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const { claims, rejected, unsupported } = enforceFrozenCitations(result.claims, frozen.ids);
   // D-045: library answers carry a client merge field and, now and then, a blank nobody filled.
   // The draft gets the buyer's name; a blank that survives is listed for the reviewer.
-  const drafted = withoutFigures(fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name));
+  const filled = withoutFigures(fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name));
+  // D-424: bold titles the model still wrote become headings, unless the answer being revised already had one (a person chose it).
+  const titled = headings && !(revising && hasBoldTitles(revising.response_text)) ? boldTitlesToHeadings(filled) : { text: filled, made: 0 };
+  const drafted = titled.text;
   // D-233: the drafter never adds or drops a graphic; each one the answer has stays after the same paragraph.
   const standing = currentResponse(db, input.requirement_id);
   const response_text = standing ? keepFigures(standing.response_text, drafted) : drafted;
@@ -491,6 +512,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         rejected_source_ids: rejected,
         stale_source_ids,
         required_reviews: routing.required_reviews,
+        ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
         ...(by ? turnDrafted(db, input.requirement_id, response_text) : {}),
       },

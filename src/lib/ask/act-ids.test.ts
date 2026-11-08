@@ -20,7 +20,7 @@ const SEARCH = "src/lib/ask/tools.ts";
 
 const SOURCES: Record<string, Source[]> = {
   required_artifact_id: [
-    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{ id: f\.id,/ },
+    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{\s+id: f\.id,/ },
     { file: `${VIEW}/requirements.ts`, returns: /const form = \(a: ArtifactView\) => \(\{\n  id: a\.id,/ },
   ],
   task_id: [
@@ -103,6 +103,8 @@ const SOURCES: Record<string, Source[]> = {
     // The expert map's suggested owners, on Suggested owners.
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
+  // D-408. People's departments.
+  department_id: [{ file: `${VIEW}/people.ts`, returns: /departments: departmentsView\(db\)\.map\(\(d\) => \(\{\n        department_id: d\.department_id,/ }],
   intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],
   // The always-human card: who a link goes to comes from the People list, as an owner does.
   reviewer_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],

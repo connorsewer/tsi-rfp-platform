@@ -1,0 +1,73 @@
+{
+ "key": "e3076634ec02dccfcb923a496604de52",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06a88201a8f539a7006aef9b1fd07c87d29e0f3d312118169d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a88201a8f539a7006aef9b1fd07c87d29e0f3d312118169d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06a88201a8f539a7006aef9b1fd07c87d29e0f3d312118169d",
+   "delta": "Press the card to add the attached file to Xena Patel’s page as an unreviewed résumé. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06a88201a8f539a7006aef9b1fd07c87d29e0f3d312118169d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06a88201a8f539a7006aef9b1fd07c87d29e0f3d312118169d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11438,
+     "noCache": 3,
+     "cacheRead": 11185,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11438,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cached_tokens": 11185
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11470
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06a88201a8f539a7006aef9b1f158087d2aa81e2b34ae3a4fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

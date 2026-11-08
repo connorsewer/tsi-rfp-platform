@@ -1,0 +1,73 @@
+{
+ "key": "ca013e9ac8cc44e21ba1a6900a9fa510",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cfbf1b4fd235094006aef9294a1a087d287db9caa2eb3131f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfbf1b4fd235094006aef9294a1a087d287db9caa2eb3131f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cfbf1b4fd235094006aef9294a1a087d287db9caa2eb3131f",
+   "delta": "Press the new card to add “TSI does not charge a fee for customized reports.” to answer #45 as a new version. It has not been added yet. [[⟨id:16⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cfbf1b4fd235094006aef9294a1a087d287db9caa2eb3131f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfbf1b4fd235094006aef9294a1a087d287db9caa2eb3131f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19422,
+     "noCache": 3,
+     "cacheRead": 19181,
+     "cacheWrite": 238
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19422,
+     "input_tokens_details": {
+      "cache_write_tokens": 238,
+      "cached_tokens": 19181
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19486
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cfbf1b4fd235094006aef9293cf2087d2a7d6ce82afdc1b70",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

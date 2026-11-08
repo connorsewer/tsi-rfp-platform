@@ -1,0 +1,38 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "58fa3267fad05e567212b47b26fc1214084615de5383c256320fd693a9e195d3",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:14.568Z",
+  "cost_usd": 0.009457499999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada provides third-party accounts receivable management services for government and other sectors. [1a1ac97e-ec63-422f-86f6-83c9c024ea93]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada provides third-party accounts receivable management services for government and other sectors.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.9,
+        "requirement_coverage": 0.1,
+        "freshness": 0.3,
+        "promise_risk": 0.1,
+        "overall": 0.2
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Canadian licensing and regulatory compliance"
+      ],
+      "open_questions": [
+        "Confirm whether TSI Canada holds every licence required for debt collection in all Canadian jurisdictions, and provide current supporting licence or registration records."
+      ]
+    },
+    "failure": null
+  }
+}

@@ -1,0 +1,73 @@
+{
+ "key": "8034da79a426d0f986b7fea314f2213f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f1b78c925bcae35006aef9d250ea087d29ad2f77b658272b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1b78c925bcae35006aef9d250ea087d29ad2f77b658272b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f1b78c925bcae35006aef9d250ea087d29ad2f77b658272b5",
+   "delta": "The card lets you choose the pursue decision and enter your rationale. Pressing it will record the decision under your name for Denver Health RFP No. 1190 AR Outsourcing. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f1b78c925bcae35006aef9d250ea087d29ad2f77b658272b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f1b78c925bcae35006aef9d250ea087d29ad2f77b658272b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8891,
+     "noCache": 3,
+     "cacheRead": 8661,
+     "cacheWrite": 227
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8891,
+     "input_tokens_details": {
+      "cache_write_tokens": 227,
+      "cached_tokens": 8661
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8969
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f1b78c925bcae35006aef9d246e4c87d288ebb32c49d9acb2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

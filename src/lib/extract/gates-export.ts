@@ -3,9 +3,10 @@ import ExcelJS from "exceljs";
 import { AlignmentType, Document, Packer, Paragraph, TextRun } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { cellSafe, EXPERT_GROUPS, gatesOf, GROUP_WORDS, pickGates, type ExpertGroup, type ExportChoice, type ExportGate } from "./expert-groups";
+import { cellSafe, EXPERT_GROUPS, gatesOf, pickGates, type ExpertGroup, type ExportChoice, type ExportGate, type GroupWords } from "./expert-groups";
+import { departmentWords } from "@/lib/people/departments";
 
-export { cellSafe, EXPERT_GROUPS, expertGroup, gatesOf, groupCounts, GROUP_WORDS, pickGates, sameWords, type ExpertGroup, type ExportChoice, type ExportGate } from "./expert-groups";
+export { cellSafe, EXPERT_GROUPS, expertGroup, gatesOf, groupCounts, GROUP_WORDS, pickGates, sameWords, type ExpertGroup, type ExportChoice, type ExportGate, type GroupWords } from "./expert-groups";
 import { requirementsView, type RequirementView } from "./requirements-view";
 import { exportKey, lastEvent, recordEvent } from "@/lib/export/paths";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -40,7 +41,7 @@ interface Built {
   text?: string;
 }
 
-const what = (choice: ExportChoice, n: number) => `${n} ${choice.open ? "open " : ""}${choice.group ? `${GROUP_WORDS[choice.group]} ` : ""}${n === 1 ? "gate" : "gates"}`;
+const what = (choice: ExportChoice, n: number, words: GroupWords) => `${n} ${choice.open ? "open " : ""}${choice.group ? `${words[choice.group]} ` : ""}${n === 1 ? "gate" : "gates"}`;
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
 const ASK = "For each gate, please say We meet this or We cannot meet this as written. If you cannot meet it, say what you cannot meet. Add a note if needed.";
 const SAME = '"Same words as" names gates with exactly the same words in another place, often the same term in two files. One answer can cover both.';
@@ -66,9 +67,10 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
   if (!rfp || hiddenRfp(db, rfp_id, actor_id)) throw new Error(RFP_NOT_FOUND);
   const gates = pickGates(exportGates(db, rfp_id), choice);
   const rfpName = rfpShortName(rfp);
-  const title = `${rfpName} · ${choice.group ? `${GROUP_WORDS[choice.group]} gates` : "Gates"}`;
+  const words = departmentWords(db);
+  const title = `${rfpName} · ${choice.group ? `${words[choice.group]} gates` : "Gates"}`;
   const day = dayName(dayInZone(new Date(), teamZone()));
-  const base = safeName(`${rfpName} gates${choice.group ? `, ${GROUP_WORDS[choice.group]}` : ""}`);
+  const base = safeName(`${rfpName} gates${choice.group ? `, ${words[choice.group]}` : ""}`);
   const from = `From ${by}, ${day}.`;
 
   if (format === "text") {
@@ -98,13 +100,13 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
       { header: "Signet row", width: 11 },
     ];
     for (const g of gates)
-      ws.addRow([GROUP_WORDS[g.group], g.reference ?? "", g.source ?? "", g.section ?? "", g.text, g.same.join("; "), "", "", "", "", "", g.label].map((v) => cellSafe(v)));
+      ws.addRow([words[g.group], g.reference ?? "", g.source ?? "", g.section ?? "", g.text, g.same.join("; "), "", "", "", "", "", g.label].map((v) => cellSafe(v)));
     ws.getRow(1).font = { bold: true };
     ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EDFC" } };
     ws.eachRow((row) => row.eachCell((c) => (c.alignment = { wrapText: true, vertical: "top" })));
     const about = wb.addWorksheet("About this file");
     about.getColumn(1).width = 110;
-    for (const line of [title, from, `${what(choice, gates.length)}.`, ASK, SAME, "The Group column is Signet's suggestion from each gate's category.", "Please send the file back to the person who sent it. That person records the answers in Signet."])
+    for (const line of [title, from, `${what(choice, gates.length, words)}.`, ASK, SAME, "The Group column is Signet's suggestion from each gate's category: the department on People that answers it.", "Please send the file back to the person who sent it. That person records the answers in Signet."])
       about.addRow([cellSafe(line)]);
     return { name: `${base}.xlsx`, count: gates.length, ids: gates.map((g) => g.id), buffer: Buffer.from(await wb.xlsx.writeBuffer()) };
   }
@@ -137,6 +139,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
 /** One event per export: who, what and when. The words name the group and format, so Activity reads it plainly. */
 export function recordGatesExport(db: Db, rfp_id: string, actor_id: string, choice: ExportChoice, format: ExportFormat, ids: string[], via: "page" | "ask" = "page") {
   const count = ids.length;
+  const words = departmentWords(db);
   // The same file again within a minute (a second click, a refresh) records once.
   const key = exportKey([format, choice.group ?? "all", choice.open ? "open" : "every", choice.file ?? "", actor_id, ...ids]);
   const last = lastEvent(db, rfp_id, "export.gates_exported");
@@ -148,7 +151,7 @@ export function recordGatesExport(db: Db, rfp_id: string, actor_id: string, choi
     actor_type: "user",
     correlation_id: `gates-export-${rfp_id}`,
     // Ask hands the words over for the person to copy; only the page's own press copies them (D-398).
-    reason: format === "text" ? (via === "ask" ? `Made ${what(choice, count)} as text to copy` : `Copied ${what(choice, count)} as text`) : `Downloaded ${what(choice, count)} as ${FORMAT_WORDS[format]}`,
+    reason: format === "text" ? (via === "ask" ? `Made ${what(choice, count, words)} as text to copy` : `Copied ${what(choice, count, words)} as text`) : `Downloaded ${what(choice, count, words)} as ${FORMAT_WORDS[format]}`,
     related_object_type: "rfp",
     related_object_id: rfp_id,
     metadata: { group: choice.group, open_only: choice.open, file: choice.file, format, gates: count, gate_ids: ids, key },

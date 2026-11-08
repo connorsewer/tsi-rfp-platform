@@ -5,8 +5,9 @@ import { serverAction } from "@/lib/actions/server";
 import { getDb } from "@/lib/domain/db";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { ASK_PARTS, editAsks, markAsk, startAsksCheck, undoAsksEdit, type AskPart } from "@/lib/export/proposal/asks";
-import { confirmSummaryWords } from "@/lib/export/proposal/build";
+import { confirmLetterWords, confirmSummaryWords } from "@/lib/export/proposal/build";
 import { writer } from "@/lib/shell/me";
+import { hiddenRfp } from "@/lib/shell/missing";
 import type { ChangedChoices } from "@/lib/export/proposal/changed";
 
 /** D-177. Keeps what a person changed on Draft › Proposal, and only that (D-265); the next download uses it. Defined once in `lib/export/proposal/proposal-actions.ts`. */
@@ -19,7 +20,23 @@ export const redraftSummaryAct = serverAction("proposal_summary_redraft", (rfp_i
 export async function confirmSummaryWordsAction(rfp_id: string): Promise<{ ok: boolean; message: string }> {
   const gate = await writer();
   if (!gate.ok) return { ok: false, message: gate.message };
-  const r = confirmSummaryWords(getDb(), { rfp_id, actor_id: gate.me.actorId });
+  const db = getDb();
+  if (hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP cannot be found." };
+  const r = confirmSummaryWords(db, { rfp_id, actor_id: gate.me.actorId });
+  if (r.ok) revalidatePath(`/rfps/${rfp_id}/drafting/proposal`);
+  return r;
+}
+
+/** D-414. The letter's body drafted again from the answers, charged to the person. Defined once in `lib/export/proposal/proposal-actions.ts`. */
+export const redraftLetterAct = serverAction("proposal_letter_redraft", (rfp_id: string) => ({ rfp_id }));
+
+/** D-414. A person keeps Signet's letter as it stands, so it is theirs. A person's word, so Ask has no way to it. */
+export async function confirmLetterWordsAction(rfp_id: string): Promise<{ ok: boolean; message: string }> {
+  const gate = await writer();
+  if (!gate.ok) return { ok: false, message: gate.message };
+  const db = getDb();
+  if (hiddenRfp(db, rfp_id, gate.me.actorId)) return { ok: false, message: "That RFP cannot be found." };
+  const r = confirmLetterWords(db, { rfp_id, actor_id: gate.me.actorId });
   if (r.ok) revalidatePath(`/rfps/${rfp_id}/drafting/proposal`);
   return r;
 }

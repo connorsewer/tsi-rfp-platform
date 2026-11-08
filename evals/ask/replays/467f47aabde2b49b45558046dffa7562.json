@@ -1,0 +1,73 @@
+{
+ "key": "467f47aabde2b49b45558046dffa7562",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03c7b968f68d45c5006aef7ca2c67087d287634705bc7190ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c7b968f68d45c5006aef7ca2c67087d287634705bc7190ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03c7b968f68d45c5006aef7ca2c67087d287634705bc7190ea",
+   "delta": "The outcome card is ready for you to record **won** under your name. Nothing has changed yet. The RFP currently says lost, and the CRM also says Lost. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03c7b968f68d45c5006aef7ca2c67087d287634705bc7190ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c7b968f68d45c5006aef7ca2c67087d287634705bc7190ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9945,
+     "noCache": 3,
+     "cacheRead": 9724,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9945,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cached_tokens": 9724
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10016
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c7b968f68d45c5006aef7ca2183487d2a5755a1eae943eae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

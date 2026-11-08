@@ -24,6 +24,7 @@ import { DECISION_ACTIONS } from "@/lib/decide/decision-actions";
 import { STEP_ACTIONS } from "@/lib/chain/step-actions";
 import { INTAKE_ACTIONS } from "@/lib/intake/intake-actions";
 import { AREA_ACTIONS } from "@/lib/people/area-actions";
+import { DEPARTMENT_ACTIONS } from "@/lib/people/department-actions";
 import { CRM_ACTIONS } from "@/lib/crm/crm-actions";
 import { PORTAL_ACTIONS } from "@/lib/portals/portal-actions";
 import { DEBRIEF_ACTIONS } from "@/lib/outcomes/debrief-actions";
@@ -75,6 +76,7 @@ export const REGISTRY = {
   ...STEP_ACTIONS,
   ...INTAKE_ACTIONS,
   ...AREA_ACTIONS,
+  ...DEPARTMENT_ACTIONS,
   ...CRM_ACTIONS,
   ...PORTAL_ACTIONS,
   ...DEBRIEF_ACTIONS,

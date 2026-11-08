@@ -1,0 +1,73 @@
+{
+ "key": "5d2bf2f7f2728683d907237a5cff5107",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_WX94aCioXtCk8OHYTiHXjnwY",
+   "toolName": "answer_add_words"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_WX94aCioXtCk8OHYTiHXjnwY",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"version\":1,\"words\":\"TSI will return accounts placed for collection after six years at no cost to the client.\",\"source\":\"message\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_WX94aCioXtCk8OHYTiHXjnwY"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_WX94aCioXtCk8OHYTiHXjnwY",
+   "toolName": "answer_add_words",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"version\":1,\"words\":\"TSI will return accounts placed for collection after six years at no cost to the client.\",\"source\":\"message\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_097a8d9543494028006aef92de862887d2ba5922610ba5ad2e"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18864,
+     "noCache": 3,
+     "cacheRead": 16266,
+     "cacheWrite": 2595
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18864,
+     "input_tokens_details": {
+      "cache_write_tokens": 2595,
+      "cached_tokens": 16266
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18970
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_097a8d9543494028006aef92ddac0c87d280bd9002a9193307",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

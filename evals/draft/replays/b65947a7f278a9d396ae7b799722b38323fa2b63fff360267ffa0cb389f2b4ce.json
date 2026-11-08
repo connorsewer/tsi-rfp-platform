@@ -1,0 +1,46 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "b65947a7f278a9d396ae7b799722b38323fa2b63fff360267ffa0cb389f2b4ce",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:58:09.885Z",
+  "cost_usd": 0.0137025,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "| Client Name | Northwind Health System [eval-s2-132-client-references] |\n| Contact Name, Title, Phone, and Email | Dana Reyes, Director of Patient Financial Services; 555-0142; dreyes@northwind.example [eval-s2-132-client-references] |\n| Project Description | TSI handles early-out self-pay and bad debt placements across 12 hospitals. [eval-s2-132-client-references] |\n| Number of Years Served | 6 years [eval-s2-132-client-references] |\n\n| Client Name | Lakeside Medical Group [eval-s2-132-client-references] |\n| Contact Name, Title, Phone, and Email | Sam Ortiz, Revenue Cycle Manager; 555-0187; sortiz@lakeside.example [eval-s2-132-client-references] |\n| Project Description | TSI runs secondary placements of delinquent accounts for 40 clinics. [eval-s2-132-client-references] |\n| Number of Years Served | 3 years [eval-s2-132-client-references] |",
+      "claims": [
+        {
+          "claim_text": "Northwind Health System is listed as a health system client reference, with Dana Reyes as contact, early-out self-pay and bad debt placements across 12 hospitals, and six years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "Lakeside Medical Group is listed as a health system client reference, with Sam Ortiz as contact, secondary placements of delinquent accounts for 40 clinics, and three years served.",
+          "source_ids": [
+            "eval-s2-132-client-references"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.85,
+        "requirement_coverage": 0.9,
+        "freshness": 0.35,
+        "promise_risk": 0.1,
+        "overall": 0.65
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm that both references are currently served and that their contact details are approved for release."
+      ],
+      "open_questions": [
+        "Are the supplied 555 phone numbers and .example email addresses placeholders? Confirm usable reference contact details before submission.",
+        "Is Lakeside Medical Group a health system for the purpose of this requirement?"
+      ]
+    },
+    "failure": null
+  }
+}

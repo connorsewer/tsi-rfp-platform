@@ -1,0 +1,73 @@
+{
+ "key": "8298856afd649c048784ca1af22f468a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ecb0b6156ed310d006aef908b477087d2b3b02ca8c59d9985",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ecb0b6156ed310d006aef908b477087d2b3b02ca8c59d9985",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ecb0b6156ed310d006aef908b477087d2b3b02ca8c59d9985",
+   "delta": "The decision package is needed before you can record a decision to pursue. [[/rfps/⟨id:1⟩/decision]] Press the card to write it from the RFP’s requirements, gates and library read. Once it is ready, you can record your pursue decision and rationale on Decision. Nothing has been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ecb0b6156ed310d006aef908b477087d2b3b02ca8c59d9985",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ecb0b6156ed310d006aef908b477087d2b3b02ca8c59d9985",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8687,
+     "noCache": 3,
+     "cacheRead": 8303,
+     "cacheWrite": 381
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8687,
+     "input_tokens_details": {
+      "cache_write_tokens": 381,
+      "cached_tokens": 8303
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8778
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ecb0b6156ed310d006aef908a9c1887d2954b9cc6613dc86e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
