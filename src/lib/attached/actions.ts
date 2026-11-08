@@ -360,7 +360,6 @@ export const ASK_FILE_ACTIONS = {
     }),
     preview: (i, { db, principal }) => packagePreview(db, principal.actor_id, i),
     lasting: "The files stay on the RFP's Files and checks, and a file named like one already there replaces it as the newer copy.",
-    rfp: (i) => i.rfp_id,
     run: async (i, { db, principal, gateway }) => {
       const p = packagePreview(db, principal.actor_id, i);
       if ("ok" in p) return p;
@@ -415,7 +414,6 @@ export const ASK_FILE_ACTIONS = {
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), file_id }),
     preview: (i, { db, principal }) => rfpCopyPreview(db, principal.actor_id, i),
     lasting: "The copy is kept, each answer's change waits on the RFP's changes for a person to accept or dismiss it, and its comments stay on their threads.",
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/export`, `/rfps/${i.rfp_id}/drafting/document`],
     run: async (i, { db, principal }) => {
       const p = await rfpCopyPreview(db, principal.actor_id, i);
@@ -507,7 +505,6 @@ export const ASK_FILE_ACTIONS = {
       file_id,
     }),
     preview: (i, { db, principal }) => expertFilePreview(db, principal.actor_id, i),
-    rfp: (i) => i.rfp_id,
     lasting: "The file stays with the expert's open questions until a writer removes it on Expert questions.",
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     run: async (i, { db, principal, gateway }) => {

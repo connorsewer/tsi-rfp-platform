@@ -174,7 +174,10 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
   readonly toastOnly?: true;
   readonly undo: UndoKind;
   readonly input: S;
-  /** The RFP the act changes, for the closed check. Left out for an act that belongs to no one RFP. */
+  /**
+   * The RFP the act changes, for the closed check and the practice check (D-181, D-132). An input with an `rfp_id`
+   * names it without this; write it only when the RFP comes from another field.
+   */
   rfp?(input: z.output<S>): string;
   /** The pages the act changes, refreshed after it runs. Defaults to the RFP's pages. */
   refresh?(input: z.output<S>): string[];
@@ -273,9 +276,10 @@ export type PersonForm = (typeof PERSON_FORMS)[number];
 /**
  * D-181: Reopen, debrief and outcome are the acts that work on a closed RFP, and each says so with
  * `closedOk`. So do making the go/no-go summary and sharing or withdrawing its link: a no pursue closes the RFP, and
- * the summary of that call is still worth reading (D-181).
+ * the summary of that call is still worth reading (D-181). Confirming approvals from an RFP into the library does too: D-226 carries
+ * them after a receipt is recorded and in the weekly sweep, when the RFP may be closed.
  */
-export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "go_no_go_make" || name === "go_no_go_link" || name === "go_no_go_unlink" || name.startsWith("debrief_") || name.startsWith("outcome_");
+export const closedOkAllowed = (name: string) => name === "rfp_reopen" || name === "library_carry_confirm" || name === "go_no_go_make" || name === "go_no_go_link" || name === "go_no_go_unlink" || name.startsWith("debrief_") || name.startsWith("outcome_");
 
 export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): ActionDef<S, R> {
   if (!/^[a-z][a-z0-9_]*$/.test(def.name)) throw new Error(`An action's name is lower case, digits and underscores: "${def.name}".`);
@@ -305,6 +309,8 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   if (def.ownSource && !def.wording) throw new Error(`${def.name} holds its wording's source, so it names wording.`);
   if (def.messageOnly && (!def.wording || def.ownSource)) throw new Error(`${def.name} takes its wording from the person's message, so it names wording and holds no source of its own.`);
   if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} cannot draw a page's form: only a confirm act with person fields has an always-human card.`);
+  const hasRfpId = def.input instanceof z.ZodObject && Object.hasOwn(def.input.shape as Record<string, unknown>, "rfp_id");
+  if (!def.rfp && hasRfpId) return Object.freeze({ ...def, rfp: (input: z.output<S>) => (input as { rfp_id: string }).rfp_id });
   return Object.freeze(def);
 }
 

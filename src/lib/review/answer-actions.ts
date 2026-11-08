@@ -30,7 +30,6 @@ type Said = { ok: boolean; message: string };
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 // A button whose answer is gone since hands over no question; it is refused in a sentence, not a schema's words.
 const requirement_id = z.string().min(1, NO_QUESTION).describe("The question's id, from the RFP's Answers or Draft page.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 /** The RFP's pages and Today, which lists the answers waiting on someone. */
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -116,7 +115,6 @@ export const REVIEW_ANSWER_ACTIONS = {
       version: z.number().int().positive().describe("The earlier version whose words come back, from the answer's versions on the Answers page."),
     }),
     preview: (i, { db }) => restorePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const shown = restorePreview(db, i);
@@ -149,7 +147,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     }),
     preview: (i, { db }) => sendBackPreview(db, i),
     editable: ["reason"],
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const found = newestOf(db, i);
@@ -177,7 +174,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
     person: [{ name: "override_reason", label: "Why this can go to the buyer as written", required: true }],
     preview: (i, { db }) => approvePreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
@@ -198,7 +194,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id, version: z.number().int().positive(), response_text: z.string() }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
@@ -233,7 +228,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     person: [{ name: "place", label: "Where the words go", kind: "choice", required: true }],
     wording: [{ name: "words", label: "Your words", heading: true }],
     messageOnly: true,
-    rfp: onRfp,
     refresh: rfpAndToday,
     preview: (i, { db }) => addWordsPreview(db, { ...i, place: i.place ?? AT_END }),
     lasting: "This sentence has no source, so it stays marked and the expert reviews stay open.",
@@ -256,7 +250,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id, response_text: z.string() }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = writeResponse(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, response_text: i.response_text, actor_id: principal.actor_id });

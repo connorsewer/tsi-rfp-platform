@@ -31,7 +31,6 @@ type Said = { ok: boolean; message: string };
 type Preview = ActionPreview | ActionRefusal;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const nope = (message: string) => refuse("invalid_input", message);
 /** Every page lists RFPs by name, owner and state, so an RFP's act refreshes them all. */
 const everywhere = () => ["/"];
@@ -203,7 +202,6 @@ export const WORK_ACTIONS = {
       text: z.string().nullable().describe("The next step as one line, or null to take the person's line off."),
       due: z.string().nullish().describe('The day it is due as YYYY-MM-DD, "none" for no due day, or null to keep the one it has.'),
     }),
-    rfp: onRfp,
     refresh: () => ["/rfps", "/today"],
     preview: (i, { db }) => nextStepPreview(db, i),
     run: (i, { db, principal }): Said => setNextStep(db, { rfp_id: i.rfp_id, text: i.text, due: dueOf(i.due), actor_id: principal.actor_id }),
@@ -245,7 +243,6 @@ export const WORK_ACTIONS = {
     who: "writer",
     undo: "reversed",
     input: z.object({ rfp_id, owner_id: choice("owner"), lead_id: choice("lead"), writer_id: choice("writer") }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today", "/rfps"],
     preview: (i, { db }) => ownerPreview(db, i),
     run: (i, { db, principal }) => {
@@ -264,7 +261,6 @@ export const WORK_ACTIONS = {
     who: "super_admin",
     undo: "reversed",
     input: DetailsInput,
-    rfp: onRfp,
     refresh: everywhere,
     preview: (i, { db }) => detailsPreview(db, i),
     run: (i, { db, principal }): Said | ActionRefusal => {
@@ -302,7 +298,6 @@ export const WORK_ACTIONS = {
       { name: "note", label: "Why, for the record", kind: "line" },
       { name: "keep_rfp_id", label: "Keep this one instead", kind: "choice", required: true, when: { field: "reason", is: ["duplicate"] } },
     ],
-    rfp: onRfp,
     refresh: everywhere,
     preview: (i, { db }) => closePreview(db, i),
     lasting: "It leaves the live list and Today until a super admin reopens it, and a duplicate hands its CRM link to the RFP it copies.",
@@ -324,7 +319,6 @@ export const WORK_ACTIONS = {
     closedOk: true,
     undo: "none",
     input: z.object({ rfp_id }),
-    rfp: onRfp,
     refresh: everywhere,
     person: [],
     preview: (i, { db }): Preview => {
@@ -355,7 +349,6 @@ export const WORK_ACTIONS = {
       { name: "choice", label: "What happened", kind: "choice", required: true, options: (Object.keys(PAST_DEADLINE_CHOICES) as PastDeadlineChoice[]).map((c) => ({ value: c, label: PAST_DEADLINE_CHOICES[c], hint: PAST_DEADLINE_HINTS[c] })) },
       { name: "note", label: "Note", kind: "line" },
     ],
-    rfp: onRfp,
     refresh: everywhere,
     preview: (i, { db }) => settlePreview(db, i),
     lasting: "The RFP moves on for good: sent waits on its outcome, withdrawn and not bid close it.",
@@ -375,7 +368,6 @@ export const WORK_ACTIONS = {
       zoho_record_id: z.string().nullish().describe("The CRM record's id, as Today's question sends it, or null for the RFP's one open \"same RFP?\" question."),
       same: z.boolean({ error: "Pick whether they are the same RFP." }).describe("true when they are the same bid."),
     }),
-    rfp: onRfp,
     refresh: everywhere,
     preview: (i, { db }): Preview => {
       const open = openMatch(db, i);

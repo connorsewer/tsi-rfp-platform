@@ -32,7 +32,6 @@ type Preview = ActionPreview | ActionRefusal;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const requirement_id = z.string().min(1).describe("The row's id: a question or instruction, from the RFP's compliance matrix (get_compliance_matrix).");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 const matrixPage = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, `/rfps/${i.rfp_id}/drafting/matrix`];
 const nope = (message: string) => refuse("invalid_input", message);
 const gatewayOf = async (g: AiGateway | undefined) => g ?? (await import("@/lib/ai-gateway/index")).gateway;
@@ -154,7 +153,6 @@ export const MATRIX_ACTIONS = {
       after_requirement_id: z.string().min(1).nullish().describe("The heading the matrix goes after, from the RFP's Requirements page, or null for the end of the response; left out keeps the place it has."),
     }),
     preview: (i, { db }) => switchPreview(db, i),
-    rfp: onRfp,
     refresh: matrixPage,
     run: (i, { db, principal }): Said => switchMatrix(db, principal, { rfp_id: i.rfp_id, on: i.on, ...(i.after_requirement_id !== undefined ? { after_requirement_id: i.after_requirement_id } : {}) }),
   }),
@@ -168,7 +166,6 @@ export const MATRIX_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, requirement_id, print: z.boolean() }),
     preview: (i, { db }) => printPreview(db, i),
-    rfp: onRfp,
     refresh: matrixPage,
     run: (i, { db, principal }): Said => setMatrixPrint(db, principal, i),
   }),
@@ -191,7 +188,6 @@ export const MATRIX_ACTIONS = {
     // The press alone is the person's word on what the buyer reads.
     person: [],
     preview: (i, { db }) => complyPreview(db, i),
-    rfp: onRfp,
     refresh: matrixPage,
     run: (i, { db, principal }): Said => setMatrixComply(db, principal, i),
   }),
@@ -206,7 +202,6 @@ export const MATRIX_ACTIONS = {
     input: z.object({ rfp_id, requirement_id, answered_by: z.string().min(1).describe("The answering question's or heading's id, from the RFP's Requirements page.") }),
     person: [],
     preview: (i, { db }) => linkPreview(db, i),
-    rfp: onRfp,
     refresh: matrixPage,
     run: (i, { db, principal }): Said => linkMatrixRow(db, principal, i),
   }),
@@ -220,7 +215,6 @@ export const MATRIX_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, link_id: z.string().min(1).describe("The link's id, from the row's links on the compliance matrix.") }),
     preview: (i, { db }) => unlinkPreview(db, i),
-    rfp: onRfp,
     refresh: matrixPage,
     run: (i, { db, principal }): Said => unlinkMatrixRow(db, principal, i),
   }),
@@ -234,7 +228,6 @@ export const MATRIX_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id }),
     preview: (i, { db }) => draftPreview(db, i),
-    rfp: onRfp,
     refresh: matrixPage,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
@@ -252,7 +245,6 @@ export const MATRIX_ACTIONS = {
     lasting: "The words are saved as the next version of the notes, waiting for approval.",
     input: z.object({ rfp_id, requirement_id, note_text: z.string(), open: z.number().int().positive().nullish().describe("The notes version the person has open, so a newer save is not written over, or null when the row has no notes yet.") }),
     preview: (i, { db }) => editPreview(db, i),
-    rfp: onRfp,
     refresh: matrixPage,
     run: (i, { db, principal }): Said => editNote(db, principal, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, note_text: i.note_text, ...(i.open ? { open: i.open } : {}) }),
   }),
@@ -265,7 +257,6 @@ export const MATRIX_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id, requirement_id, version: z.number().int().positive() }),
-    rfp: onRfp,
     refresh: matrixPage,
     run: (i, { db, principal }): Said => approveNote(db, principal, i),
   }),

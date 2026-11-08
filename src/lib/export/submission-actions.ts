@@ -57,7 +57,6 @@ type Said = { ok: boolean; message: string };
 type Preview = ActionPreview | ActionRefusal;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // "Mine" counts and the Today queue read the submission, so Today refreshes with the RFP.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -228,7 +227,6 @@ export const SUBMISSION_ACTIONS = {
       conditions: z.array(z.string()),
       package_version: z.string(),
     }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = authorizeSubmission(db, { ...i, package_version: i.package_version || "v1", authorized_by: principal.actor_id });
@@ -251,7 +249,6 @@ export const SUBMISSION_ACTIONS = {
       confirmation_identifier: z.string(),
       evidence_references: z.array(z.string()),
     }),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = recordReceipt(db, { ...i, submitted_by: principal.actor_id });
@@ -274,7 +271,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id, note: z.string().describe("A note for the record, or an empty string.") }),
     preview: (i, { db }) => startPreview(db, i.rfp_id),
     lasting: "The RFP moves to Final QA, and the two background reads it starts run on the app's own allowance, not yours.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = startFinalQa(db, { rfp_id: i.rfp_id, started_by: principal.actor_id, note: i.note });
@@ -298,7 +294,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => readPreview(db, i.rfp_id),
     lasting: "The read runs a model, charged to you, and its findings replace the last read's on Final QA.",
-    rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
       startResponseRead(db, await gatewayOf(gateway), i.rfp_id, principal.actor_id, chargedToStarter(principal.actor_id));
@@ -317,7 +312,6 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => placementsPreview(db, i.rfp_id),
     lasting: "The search runs a model, charged to you, and its suggestions replace the last ones on the Checklist.",
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/submission`],
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
@@ -337,7 +331,6 @@ export const SUBMISSION_ACTIONS = {
     // The note is the record of what was checked, the sign-off form's one field.
     person: [{ name: "note", label: "What you checked", required: true }],
     preview: (i, { db }) => signOffPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = signOffFinalQa(db, { rfp_id: i.rfp_id, signed_off_by: principal.actor_id, note: i.note });
@@ -361,7 +354,6 @@ export const SUBMISSION_ACTIONS = {
     // Where the response meets it is the person's words, the matrix's Confirm field.
     person: [{ name: "how", label: "Where the response meets it", kind: "line", required: true }],
     preview: (i, { db }) => instructionPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => confirmInstruction(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, how: i.how, actor_id: principal.actor_id }),
   }),
@@ -378,7 +370,6 @@ export const SUBMISSION_ACTIONS = {
     // What they checked is the record; confirmNoArtifacts refuses it empty.
     person: [{ name: "note", label: "What you checked", required: true }],
     preview: (i, { db }) => noArtifactsPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => said(confirmNoArtifacts(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id, note: i.note }), () => "Recorded: no forms or exhibits are required."),
   }),
@@ -401,7 +392,6 @@ export const SUBMISSION_ACTIONS = {
       { name: "client_feedback", label: "Client feedback", kind: "words" },
     ],
     preview: (i, { db }) => outcomePreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = recordOutcome(db, { rfp_id: i.rfp_id, deal_status: i.deal_status || null, final_outcome: i.final_outcome, outcome_reason: i.outcome_reason, confirmed_by: principal.actor_id, client_feedback: i.client_feedback });
@@ -436,7 +426,6 @@ export const SUBMISSION_ACTIONS = {
       { name: "rationale", label: "Why", required: true },
     ],
     preview: (i, { db }) => mismatchPreview(db, i.rfp_id),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = resolveOutcomeMismatch(db, { rfp_id: i.rfp_id, final_outcome: i.final_outcome, reason: i.rationale, resolved_by: principal.actor_id });

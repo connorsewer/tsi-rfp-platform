@@ -100,7 +100,6 @@ export const EXPERT_DOCUMENT_ACTIONS = {
         versions: { [`expert_documents:${i.rfp_id}:${i.sme_person_id}`]: digest(planned.plan.items.length, planned.plan.owned_elsewhere.length, planned.plan.already.length) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
       const target = targetOf(i);
@@ -151,7 +150,6 @@ export const EXPERT_DOCUMENT_ACTIONS = {
         versions: { [`expert_documents:${doc.expert_document_id}`]: digest(doc.closed_at, doc.finished_at) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: (i, { db, principal }) => {
       const r = closeDocument(db, { rfp_id: i.rfp_id, expert_document_id: i.expert_document_id, actor_id: principal.actor_id });
@@ -175,7 +173,6 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       if (!anyOpen(db, doc.expert_document_id, doc.person_id)) return refuse("invalid_input", "Nothing on it is waiting, so it needs no link.");
       return { says: `Make a new link for ${doc.title}. Their earlier link stops working, for everything on it, on every RFP.`, shows: { document: doc.title }, versions: { [`expert_documents:${doc.expert_document_id}`]: digest(doc.closed_at) } };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     run: async (i, { db, principal }) => {
       const doc = docOn(db, i);

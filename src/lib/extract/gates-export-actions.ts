@@ -70,7 +70,6 @@ export const GATES_EXPORT_ACTIONS = {
     who: "writer",
     undo: "none",
     input,
-    rfp: (i) => i.rfp_id,
     pressRecordsNothing: (i) => i.format !== "text",
     preview: (i, { db, principal }) => {
       const p = picked(db, i, principal.actor_id);

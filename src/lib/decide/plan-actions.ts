@@ -28,7 +28,6 @@ const rfp_id = z.string().min(1).describe("The RFP's id.");
 const task_id = z.string().min(1).describe("The task's id, from the RFP's Plan & assign page.");
 const milestone_id = z.string().min(1).describe("The milestone's id, from the RFP's Plan & assign page.");
 const day = (what: string) => z.string().describe(`${what}, as YYYY-MM-DD.`);
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 
 export const PLAN_ACTIONS = {
   /** D-067: the plan runs as a background job; the stage bar carries its progress. */
@@ -42,7 +41,6 @@ export const PLAN_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.drawPreview(db, i),
     lasting: "Drafting runs a model, charged to you, and replaces the tasks and milestones already on the plan, with their owners and dates.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const r = startStep(db, gateway, i.rfp_id, "plan", { actor_id: principal.actor_id });
       return { ok: r.ok, message: r.message };
@@ -60,7 +58,6 @@ export const PLAN_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => P.sortPreview(db, i),
     lasting: "Sorting runs a model, charged to you, and each document stays where it is sorted until someone moves it.",
-    rfp: onRfp,
     run: async (i, { db, principal }): Promise<Said> => {
       const r = await sortRequiredForms(db, gateway, i.rfp_id, `forms-${i.rfp_id}-${Date.now()}`, { type: "user", id: principal.actor_id });
       return { ok: r.status !== "failed", message: r.message };
@@ -78,7 +75,6 @@ export const PLAN_ACTIONS = {
     input: z.object({ rfp_id, required_artifact_id: z.string().min(1).describe("The required document's id, from Plan & assign."), kind: z.enum(["form", "document"]).describe("form for Forms, document for Exhibits.") }),
     preview: (i, { db }) => P.movePreview(db, i),
     lasting: "The document stays where it is moved: no later sort moves it back.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -96,7 +92,6 @@ export const PLAN_ACTIONS = {
       goes_in: z.enum(EXHIBIT_PLACE).nullable().describe("upload for a separate file, appendix for inside the Word file, or null for the suggested place (a separate file)."),
     }),
     preview: (i, { db }) => P.exhibitPlacePreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => setExhibitPlace(db, principal, i),
   }),
 
@@ -116,7 +111,6 @@ export const PLAN_ACTIONS = {
       condition: z.string().max(FORM_CONDITION_MAX).nullish().describe("For only_if, the case in plain words, like \"if bidding an alternate brand\", or null to keep the one it has."),
     }),
     preview: (i, { db }) => P.formEditPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => editForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -130,7 +124,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, required_artifact_id: z.string().min(1).describe("The folded document's id, from its form's repeats on Plan & assign (merged[].id).") }),
     preview: (i, { db }) => P.formUnmergePreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => unmergeForm(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -156,7 +149,6 @@ export const PLAN_ACTIONS = {
       { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line" },
     ],
     preview: (i, { db }) => P.confirmPreview(db, i),
-    rfp: onRfp,
     run: async (i, { db, principal }): Promise<Said> => {
       try {
         const result = confirmTierAndPlan(db, {
@@ -202,7 +194,6 @@ export const PLAN_ACTIONS = {
       { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, when: { field: "tier", differs: true } },
     ],
     preview: (i, { db }) => P.setTierPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       try {
         const r = setTier(db, { rfp_id: i.rfp_id, tier: i.tier, set_by: principal.actor_id, override_reason: i.override_reason, correlation_id: `decide-${i.rfp_id}-${Date.now()}` });
@@ -225,7 +216,6 @@ export const PLAN_ACTIONS = {
     input: z.object({ rfp_id, answers: z.record(z.string(), z.string()).describe("Each answer, keyed by its kick-off question's id."), asked: z.array(z.object({ id: z.string(), text: z.string().max(300) })).describe("The kick-off questions as Plan & assign shows them.") }),
     preview: (i, { db }) => P.kickoffAnswersPreview(db, i),
     lasting: "The answers saved now are replaced for everyone planning this RFP; the record keeps the earlier ones.",
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = recordKickoffAnswers(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
@@ -265,7 +255,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, task_id, owner_id: z.string().nullable().describe("The person's id, from who.team on Plan & assign, or null to give the task back to its role.") }),
     preview: (i, { db, principal }) => P.assignPreview(db, i, principal),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = assignTaskOwner(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
@@ -282,7 +271,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, task_id, status: z.string().describe(`One of ${TASK_STATUS.join(", ")}.`) }),
     preview: (i, { db }) => P.taskStatusPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setTaskStatus(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
@@ -300,7 +288,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, title: z.string(), due: day("When it is due") }),
     preview: (i, { db }) => P.addTaskPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = addTask(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
@@ -318,7 +305,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, task_id, title: z.string(), due: day("When it is due") }),
     preview: (i, { db }) => P.editTaskPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editTask(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
@@ -336,7 +322,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, task_id }),
     preview: (i, { db }) => P.removeTaskPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = removeTask(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
@@ -354,7 +339,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, milestone_id, title: z.string(), date: day("The milestone's date") }),
     preview: (i, { db }) => P.editMilestonePreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = editMilestone(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };
@@ -371,7 +355,6 @@ export const PLAN_ACTIONS = {
     undo: "reversed",
     input: z.object({ rfp_id, milestone_id, status: z.string().describe(`One of ${MILESTONE_STATUS.join(", ")}.`) }),
     preview: (i, { db }) => P.milestoneStatusPreview(db, i),
-    rfp: onRfp,
     run: (i, { db, principal }): Said => {
       const result = setMilestoneStatus(db, { ...i, actor_id: principal.actor_id });
       if (!result.ok) return { ok: false, message: result.error };

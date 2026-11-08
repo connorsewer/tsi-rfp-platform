@@ -1014,6 +1014,7 @@ export const LIBRARY_ACTIONS = {
       rfp_id: z.string().min(1).describe("The RFP's id, from the same page."),
       response_item_ids: z.array(z.string().min(1)).max(1000).nullish().describe("The answers the person was shown, so none approved since is taken; null for the batch as it stands."),
     }),
+    closedOk: true,
     refresh: () => ["/content", "/content/inbox"],
     preview: (i, { db, principal }) => carryConfirmPreview(db, i, principal.actor_id),
     lasting: "The library keeps the versions and entries it took; each can be taken back from the From RFPs page.",

@@ -94,7 +94,6 @@ export const CHECKBOX_ACTIONS = {
     // The press alone is the person's word on what the buyer reads.
     person: [],
     preview: (i, { db }) => markPreview(db, i),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/drafting`, `/rfps/${i.rfp_id}/drafting/document`],
     run: (i, { db, principal }): Said => markOptions(db, principal, i),
   }),

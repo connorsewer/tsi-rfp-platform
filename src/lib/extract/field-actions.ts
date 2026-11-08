@@ -88,7 +88,6 @@ export const FIELD_ACTIONS = {
     wording: [{ name: "human_value", label: "Value", kind: "line" }],
     ownSource: true,
     preview: (i, { db, principal }) => confirmPreview(db, principal.actor_id, i),
-    rfp: (i) => i.rfp_id,
     run: (i, { db, principal }): Said => {
       // The closed check reads the RFP the input names, so the field has to be that RFP's.
       if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone." };
@@ -135,7 +134,6 @@ export const FIELD_ACTIONS = {
         versions: { [`extracted_fields:${row.extracted_field_id}`]: digest(row.status, row.human_value, row.normalized_value ?? row.extracted_value) },
       };
     },
-    rfp: (i) => i.rfp_id,
     run: (i, { db, principal }): Said => {
       if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone." };
       const r = (i.undo ? undoNotStated : markNotStated)(db, { extracted_field_id: i.extracted_field_id, confirmed_by: principal.actor_id });

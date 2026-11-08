@@ -31,7 +31,6 @@ import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
 type Said = { ok: boolean; message: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // The header, stage bar and every Decide page read these rows, and Today lists the decision waiting.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -152,7 +151,6 @@ export const DECISION_ACTIONS = {
       shows: { note: i.note },
       versions: { [`decision:${i.rfp_id}`]: digest(latestPackage(db, i.rfp_id)?.decision_package_id ?? null) },
     }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision`],
     run: (i, { db, principal }): Said =>
       attempt(() => {
@@ -173,7 +171,6 @@ export const DECISION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => stepPreview(db, i.rfp_id, "decision_package"),
     lasting: "Writing the package runs a model, charged to you, and the bid decision reads the new package from then on.",
-    rfp: onRfp,
     run: runStep("decision_package"),
   }),
 
@@ -187,7 +184,6 @@ export const DECISION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => stepPreview(db, i.rfp_id, "tier_recommendation"),
     lasting: "The suggestion runs a model, charged to you, and replaces the tier suggestion the Decision page shows.",
-    rfp: onRfp,
     run: runStep("tier_recommendation"),
   }),
 
@@ -203,7 +199,6 @@ export const DECISION_ACTIONS = {
     person: decisionPerson,
     form: "pursue",
     preview: (i, { db }) => decisionPreview(db, i, false),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: decide(false),
   }),
@@ -220,7 +215,6 @@ export const DECISION_ACTIONS = {
     person: decisionPerson,
     form: "pursue",
     preview: (i, { db }) => decisionPreview(db, i, true),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: decide(true),
   }),
@@ -247,7 +241,6 @@ export const DECISION_ACTIONS = {
       { name: "rationale", label: "Rationale", required: true },
     ],
     preview: (i, { db }) => preDecisionPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said =>
       attempt(() => {

@@ -281,7 +281,6 @@ export const INTAKE_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ intake_event_id, rfp_id: z.string().min(1, { error: "Choose the RFP this belongs to." }).describe("The RFP's id."), reason: optional("Why it belongs there") }),
-    rfp: (i) => i.rfp_id,
     refresh: everywhere,
     preview: (i, { db }): Preview => {
       const row = openItem(db, i.intake_event_id);

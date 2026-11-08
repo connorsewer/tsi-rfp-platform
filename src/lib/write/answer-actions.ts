@@ -30,7 +30,6 @@ export const ANSWER_ACTIONS = {
       requirement_id: z.string().min(1).describe("The question's id, from the RFP's requirements or Document page."),
       note: z.string().trim().min(1).max(NOTE_CHARS).describe("What to change, in the person's words: shorter, lead with the 24/7 desk, answer the second part."),
     }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     // The gateway is the app's unless an eval run stores or replays the drafter's call; it is loaded only when the act runs.
     run: async (i, { db, principal, gateway }) => {
@@ -56,7 +55,6 @@ export const ANSWER_ACTIONS = {
       rfp_id,
       change_id: z.string().min(1).describe("The waiting rewrite's id, from the conversation or Draft › Changes."),
     }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     run: async (i, { db, principal, gateway }) => {
       const change = db
@@ -93,7 +91,6 @@ export const ANSWER_ACTIONS = {
       rfp_id,
       requirement_id: z.string().min(1).describe("The question's id, from the RFP's Draft page (sections[].questions[].requirement_id)."),
     }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     run: async (i, { db, principal, gateway }) => {
       const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;

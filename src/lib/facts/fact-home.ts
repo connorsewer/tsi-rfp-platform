@@ -410,7 +410,6 @@ export const FACT_HOME_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), fact_id: z.string().min(1).describe("The fact's id, from Facts."), home: z.enum(["keep", "scoped", "update"]).describe("keep for this RFP only, scoped to add a scoped fact, update to make it the fact's value.") }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content/facts"],
     preview: (i, { db, principal }) => placeFactPreview(db, i, { ids: ids(principal), role: principal.role }),
     lasting: "Answers are read against the figure where it is placed, until someone changes it on Facts.",
@@ -452,7 +451,6 @@ export const FACT_HOME_ACTIONS = {
       said_by: z.string().trim().max(SAID_BY_MAX).nullish().describe("Who said so and when, or null when the person did not say."),
     }),
     editable: ["statement", "said_by"],
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, "/content/facts"],
     preview: (i, { db }) => {
       const why = proposeRefusal(db, i);

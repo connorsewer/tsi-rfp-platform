@@ -142,7 +142,6 @@ export const SME_ACTIONS = {
     input: Input,
     // The page's sheet goes straight on to the question's link; Ask never reads the drafter's words.
     buttonResult: ["question"],
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/review`],
     // A marked conversation may put it on a card (ASK_ACTS_MARKED=cards): the card says who it goes to, read as the press will.
     preview: (i, { db, principal }) => {
@@ -226,7 +225,6 @@ export const SME_ACTIONS = {
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.due_at) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: (i, { db, principal }) => {
       if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
@@ -276,7 +274,6 @@ export const SME_ACTIONS = {
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.subject, q.body) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: (i, { db, principal }) => {
       if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
@@ -335,7 +332,6 @@ export const SME_ACTIONS = {
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, before.map((s) => s.text).join("\n")) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/review`],
     run: async (i, { db, principal, gateway }) => {
       if (i.statements != null) {
@@ -387,7 +383,6 @@ export const SME_ACTIONS = {
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.sme_person_id) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: (i, { db, principal }) => {
       if (!questionOn(db, i)) return { ok: false, message: NO_SME_QUESTION };
@@ -447,7 +442,6 @@ export const SME_ACTIONS = {
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.sme_person_id) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
       const existing = questionOn(db, i);
@@ -534,7 +528,6 @@ export const SME_ACTIONS = {
         versions: Object.fromEntries(plan.items.map((it) => [`requirement_gates:${it.gate.gate_id}`, digest(it.gate.final_disposition, it.person.person_id)])),
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal }) => {
       const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id, suggested_only: principal.via !== "button", due: i.due, actor_id: principal.actor_id });
@@ -603,7 +596,6 @@ export const SME_ACTIONS = {
         versions: { [`sme_questions:${q.sme_question_id}`]: digest(q.status, q.answer_text) },
       };
     },
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
     run: async (i, { db, principal, gateway }) => {
       const question = questionOn(db, i);
