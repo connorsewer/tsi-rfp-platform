@@ -2,10 +2,10 @@
  * `npx tsx scripts/count-matrix-notes.ts` (on the live site:
  * `railway ssh -- env HOME=/home/node setpriv --reuid=node --regid=node --init-groups npx tsx scripts/count-matrix-notes.ts`)
  *
- * Before the boot worker learns the `matrix_notes` kind, counts the Draft notes runs still waiting or
- * running, so none starts without a person seeing it first. Opens the database DATABASE_PATH names
- * read-only, so it runs no migration and writes nothing. One line per open run: its RFP, its state,
- * when it was made and when anything last vouched for it.
+ * Counts the Draft notes runs still waiting or running. A run made before the site last started never
+ * drafts: the worker closes it as stopped, as the page already shows it (`export/matrix-draft.ts`).
+ * Opens the database DATABASE_PATH names read-only, so it runs no migration and writes nothing. One
+ * line per open run: its RFP, its state, when it was made and when anything last vouched for it.
  */
 try {
   process.loadEnvFile?.(".env");
