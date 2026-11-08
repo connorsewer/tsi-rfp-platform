@@ -7,7 +7,7 @@ import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { practiceIds } from "@/lib/tour/practice-scope";
-import { actOpFor, actOps, agentRole, askable, askPersonOp, KEPT_OPS, RETIRED_OPS } from "./acts";
+import { actOpFor, actOps, agentRole, askable, askPersonOp, KEPT_OPS, PERSON_ONLY_OPS, RETIRED_OPS } from "./acts";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
@@ -65,6 +65,7 @@ function retiredFor(name: string, instead: readonly string[]): string {
  * tool for the key's lanes. Throws when there is none, or when it sits in a lane the key hasn't.
  */
 function opFor(agent: AgentIdentity, name: string): Op {
+  if (Object.hasOwn(PERSON_ONLY_OPS, name)) throw new Error(`${name} is not available to agents. ${PERSON_ONLY_OPS[name]}`);
   if (!agentActsOn()) {
     const op = findOp(name);
     if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.filter(live).map((o) => o.name).join(", ")}.`);

@@ -106,12 +106,37 @@ export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   run_checks: ["answer_run_checks"],
   draft_sme_question: ["sme_question_draft"],
   set_question_owner: ["owner_assign", "owner_assign_scope"],
-  // A person's word: an agent asks its person for it with ask_person, naming the act.
-  confirm_field: ["extracted_field_confirm"],
-  // A person's own words are theirs (line acts), so an agent proposes words instead, and asks its person to record an expert's reply on its page.
-  edit_answer: ["answer_revise"],
-  write_answer: ["answer_draft"],
-  record_sme_reply: ["sme_answer_record"],
+  // confirm_field, record_sme_reply, edit_answer and write_answer did a person's own act, so they are gone in both modes (PERSON_ONLY_OPS).
+};
+
+/**
+ * D-440. The ops D-079 served that did a person's own act: confirming a field and recording an expert's reply are
+ * always-human (confirm acts), and an answer's own words are a person's (line acts). An agent never does them,
+ * with AGENT_ACTS on or off. A call to one, in either mode, gets these words: what to do instead.
+ */
+export const PERSON_ONLY_OPS: Readonly<Record<string, string>> = {
+  confirm_field: "Only a person confirms a field. Ask your person with ask_person, and they confirm it on the RFP's page.",
+  record_sme_reply: "Only a person records what an expert said. Ask your person with ask_person, and they record it on the RFP's page.",
+  edit_answer: "Only a person writes an answer's words. Use revise_answer: your words wait as a proposed change that a writer accepts or rejects.",
+  write_answer: "Only a person writes an answer's words. Use draft_answer to draft it from the library, or ask your person with ask_person.",
+};
+
+/**
+ * D-440. The act each op that changes something does, as the app defines it, or null for an op that is not an act
+ * (a request to a person, a library search that spends, an answer to feedback). Every op that is not a read is
+ * here, so a new op says what it does; `acts.test.ts` holds each to an act Ask may take without the always-human card.
+ */
+export const OP_ACT: Readonly<Record<string, string | null>> = {
+  draft_answer: "answer_draft",
+  revise_answer: "answer_revise",
+  draft_all: "draft_all",
+  stop_drafting: "draft_all_stop",
+  run_checks: "answer_run_checks",
+  draft_sme_question: "sme_question_draft",
+  set_question_owner: "owner_assign",
+  ask_library: null,
+  ask_person: null,
+  feedback_reply: null,
 };
 
 /** What every act tool takes beside the act's own input. */

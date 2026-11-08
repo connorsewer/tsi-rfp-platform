@@ -1,22 +1,19 @@
 import { eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
-import { label } from "@/lib/rfp/labels";
+import { requirements, response_items } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
+import { checkAnswer } from "@/lib/draft/check-answer";
 import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { closedRefusal, currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
 import { personNote, revisionNotes } from "@/lib/draft/revise";
-import { confirmField } from "@/lib/extract/confirm";
 import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { askLibrary } from "@/lib/library/ask";
-import { editResponse, writeResponse } from "@/lib/review/states";
-import { draftSmeQuestion, recordAnswer } from "@/lib/review/sme";
+import { draftSmeQuestion } from "@/lib/review/sme";
 import { assignQuestionOwners } from "@/lib/write/owners";
 import { define, untrusted, type Op } from "./ops";
 import { agentSpendToday } from "./spend";
 import { fileRequest, requestsFor } from "./requests";
-import { AGENT_REQUEST_KIND, type SME_QUESTION_STATUS } from "@/lib/domain/enums";
+import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { chargeFields, currentCharge } from "@/lib/domain/charge";
 import { listHold } from "@/lib/extract/list-gate";
 
@@ -27,9 +24,6 @@ import { listHold } from "@/lib/extract/list-gate";
  */
 
 const dryRun = z.boolean().optional().describe("Say what would happen without doing it.");
-
-/** A reply is recorded only on a question a person approved and sent: it is awaiting the expert, or overdue. */
-const TAKES_A_REPLY: ReadonlySet<(typeof SME_QUESTION_STATUS)[number]> = new Set(["approved_for_dispatch", "awaiting_response", "overdue"]);
 
 /**
  * How an agent's own write is logged: not as a person, and under the call's correlation id. The
@@ -198,62 +192,6 @@ export const WORK_OPS: Op[] = [
 
 export const PROPOSE_OPS: Op[] = [
   define({
-    name: "edit_answer",
-    title: "Edit an answer",
-    description:
-      "Writes a new version of an answer; the old one stays. An approved answer goes back to review. Pass base_version so an edit made on stale text is refused.",
-    kind: "propose",
-    input: { response_item_id: z.string(), text: z.string().min(1), base_version: z.number().int().optional(), dry_run: dryRun },
-    run: ({ db, gateway, agent, correlation_id }, { response_item_id, text, base_version, dry_run }) => {
-      const item = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
-      if (!item) return { error: `No answer ${response_item_id}.` };
-      const latest = currentDraft(db, item.requirement_id);
-      if (base_version !== undefined && latest && latest.version !== base_version) {
-        return { error: `The answer is at version ${latest.version} now, not ${base_version}. Read it again with get_answer.` };
-      }
-      if (dry_run) return { would: "edit", from_version: item.version, status_after: item.status === "approved" ? "back to review" : item.status };
-      const r = editResponse(db, { response_item_id, response_text: text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
-      // An agent's words are checked like a person's, in the background.
-      if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);
-      return r.ok ? { response_item_id: r.response_item.response_item_id, version: r.response_item.version, status: r.response_item.status } : { error: r.error };
-    },
-  }),
-  define({
-    name: "write_answer",
-    title: "Write an answer by hand",
-    description: "Writes an answer to a question that has no draft, as its first version. It waits for a person to approve it.",
-    kind: "propose",
-    input: { requirement_id: z.string(), text: z.string().min(1), dry_run: dryRun },
-    run: ({ db, gateway, agent, correlation_id }, { requirement_id, text, dry_run }) => {
-      const req = requirementRow(db, requirement_id);
-      if (!req) return { error: `No question ${requirement_id}.` };
-      const closed = closedRefusal(db, req.rfp_id, "written");
-      if (closed) return { error: closed };
-      if (dry_run) return { would: "write", requirement_id, existing_version: currentDraft(db, requirement_id)?.version ?? null };
-      const r = writeResponse(db, { rfp_id: req.rfp_id, requirement_id, response_text: text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
-      if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);
-      return r.ok ? { response_item_id: r.response_item.response_item_id, version: r.response_item.version, status: r.response_item.status } : { error: r.error };
-    },
-  }),
-  define({
-    name: "record_sme_reply",
-    title: "Record an expert's reply",
-    description: "Records what a subject expert answered to an approved question, so the answer can be redrafted from it.",
-    kind: "propose",
-    input: { sme_question_id: z.string(), answer_text: z.string().min(1), dry_run: dryRun },
-    run: ({ db, agent, correlation_id }, { sme_question_id, answer_text, dry_run }) => {
-      const q = db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
-      if (!q) return { error: `No SME question ${sme_question_id}.` };
-      const closed = closedRefusal(db, q.rfp_id, "recorded");
-      if (closed) return { error: closed };
-      if (q.status === "answered" || q.answer_text?.trim()) return { error: "This question already has the expert's reply. It isn't overwritten." };
-      if (!TAKES_A_REPLY.has(q.status)) return { error: `This question is ${label(q.status).toLowerCase()}. Only a question a person approved and sent can take a reply.` };
-      if (dry_run) return { would: "record_reply", status_before: q.status };
-      const r = recordAnswer(db, { sme_question_id, answer_text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
-      return r.ok ? { sme_question_id, status: r.question.status } : { error: r.error };
-    },
-  }),
-  define({
     name: "set_question_owner",
     title: "Set who owns questions",
     description: "Assigns questions on an RFP to a person in the roster, or clears the owner with owner_id null.",
@@ -262,23 +200,6 @@ export const PROPOSE_OPS: Op[] = [
     run: ({ db, agent, correlation_id }, { rfp_id, requirement_ids, owner_id, dry_run }) => {
       if (dry_run) return { would: "assign", questions: requirement_ids.length, owner_id };
       return assignQuestionOwners(db, { rfp_id, scope: { kind: "questions", requirement_ids }, owner_id, actor_id: agent.actor_id, reason: `Set by the agent key ${agent.name} for ${actorName(agent.on_behalf_of)}`, ...asAgent(correlation_id) });
-    },
-  }),
-  define({
-    name: "confirm_field",
-    title: "Confirm an RFP fact",
-    description:
-      "Settles a field extraction left missing, ambiguous or conflicting (see list_open_fields). A date the schedule hangs on must read as a date. The change is recorded against the agent.",
-    kind: "propose",
-    input: { extracted_field_id: z.string(), value: z.string().min(1), dry_run: dryRun },
-    run: ({ db, agent, correlation_id }, { extracted_field_id, value, dry_run }) => {
-      const f = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, extracted_field_id)).get();
-      if (!f) return { error: `No field ${extracted_field_id}.` };
-      const closed = closedRefusal(db, f.rfp_id, "confirmed");
-      if (closed) return { error: closed };
-      if (f.status === "human_confirmed") return { error: `${f.field_name} is already confirmed, by ${f.confirmed_by ?? "a person"}. Only a missing, ambiguous or conflicting field is settled here.` };
-      if (dry_run) return { would: "confirm", field: f.field_name, from: untrusted(f.extracted_value), to: value };
-      return confirmField(db, { extracted_field_id, human_value: value, confirmed_by: agent.actor_id, ...asAgent(correlation_id) });
     },
   }),
 ];

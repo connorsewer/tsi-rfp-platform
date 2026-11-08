@@ -82,7 +82,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-076 | 2026-09-24 | PDFs are read in a worker thread with a memory and time ceiling (adversarial review) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-077 | 2026-09-24 | Trusted answers first, and an expert's answer to this exact question above all | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-078 | 2026-09-24 | A place named beside a deadline settles its zone | [archive](DECISIONS-ARCHIVE.md) |  |
-| D-079 | 2026-09-24 | Agents work the platform through MCP, and only people do the always-human acts | [archive](DECISIONS-ARCHIVE.md) | Amended by D-189 |
+| D-079 | 2026-09-24 | Agents work the platform through MCP, and only people do the always-human acts | [archive](DECISIONS-ARCHIVE.md) | Amended by D-189, D-440 |
 | D-080 | 2026-09-24 | Retrieval finds answers worded differently, and a test measures it (knowledge base review, phases 0 and 1) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-081 | 2026-09-24 | First drafts start on their own once the plan is approved (AI plan phase 3) | [archive](DECISIONS-ARCHIVE.md) |  |
 | D-082 | 2026-09-24 | Zoho's RFP module comes in as pipeline and history, and the pipeline lives in Insights and the RFPs list | [archive](DECISIONS-ARCHIVE.md) | Amended by D-135 |
@@ -192,7 +192,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-186 | 2026-10-09 | The prompt behind each AI run is kept, as plain text, with the spend ledger | here |  |
 | D-187 | 2026-10-09 | One replay rule for every eval; a PR that moves keys merges with its recordings (G-26) | here |  |
 | D-188 | 2026-10-10 | Ask's conversations: a list of your own, RFPs they touched, and Delete that keeps the record of work (R8) | here |  |
-| D-189 | 2026-10-10 | An agent's key is served the act definitions: it runs what can be taken back and puts the rest on its person's Today (S2f, amends D-079) | here |  |
+| D-189 | 2026-10-10 | An agent's key is served the act definitions: it runs what can be taken back and puts the rest on its person's Today (S2f, amends D-079) | here | Amended by D-440 |
 | D-190 | 2026-10-10 | Sharing an Ask conversation: a link teammates open read only, if they could see everything it read (R8b) | here |  |
 | D-191 | 2026-10-10 | Ask's tables kept on Insights: the question, filled again for its person (gen-UI pin) | here | Amended by D-217 |
 | D-192 | 2026-10-10 | An agent's table: Ask's fill for a person's agent, drawn in Claude as the app's table (MCP Apps) | here |  |
@@ -371,6 +371,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-421 | 2026-11-06 | Add these words: a writer's own words from their message go into an answer on Ask's card, marked and waiting for an expert | here | Follows D-420, D-181 |
 | D-422 | 2026-11-06 | A rewrite proposed on an older version is redone on the latest words, never accepted on top; a rewrite that reads the same says why; a writer's words may carry one short heading | here | Follows D-421, D-086 |
 | D-424 | 2026-11-06 | A draft starts each part of a long answer with a TSI heading, never a bold sentence | here | Follows D-276, D-334, D-279 |
+| D-440 | 2026-11-08 | An agent never confirms a field, records an expert's reply or writes an answer's words: those four ops are gone in both modes, and `confirmField` refuses an agent | here | Amends D-079, D-189 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -900,6 +901,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 - `src/lib/ask/{conversations,conversation-rfps}.ts`, `src/app/api/ask/conversations/route.ts`, `src/components/ask/conversations.tsx`, `drizzle/0043_ask_conversation_rfps.sql`.
 
 ## D-189 · 2026-10-10 · An agent's key is served the act definitions: it runs what can be taken back and puts the rest on its person's Today (S2f, amends D-079)
+- **Amended by D-440:** edit_answer, write_answer, record_sme_reply and confirm_field no longer stay. They are gone with the switch on or off, and a call to one names `ask_person` or the act to use (`PERSON_ONLY_OPS`).
 - **Why.** WO-ask step 2 ends with MCP serving the same act definitions as the pages' buttons and Ask, so an agent and Ask can't drift apart. The overnight review passed the S2f note with holds on 10 Oct.
 - **The switch.** `AGENT_ACTS=on` serves them (`lib/agent/switch.ts`). Off, as it ships, `/api/mcp` serves D-079's 37 ops exactly, and a test holds their names; deleting the variable is the rollback.
 - **Doors.** A key's lanes decide each act's door, from the act's class and undo, never from what a call says:
@@ -2809,3 +2811,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not here.** A Word copy's changes still accept on top, since the person edited that copy. The library's own proposed changes keep their check.
 - - **Their words, in order.** `theirWords` now reads the card's words in the message's order, and skips a message word only where a corrected word stands in its place, so dropping "not" is a rewording, never a typo fix (Code review).
 - Ask scenarios S2-170, S2-171, R-327; R-324 targets `answer_redo`. No migration or enum.
+
+## D-440 · 2026-11-08 · An agent never confirms a field, records an expert's reply or writes an answer's words
+- **Why.** The unenforced-rules audit (8 Nov, https://claude.ai/artifact/NEJ6ye9vr3iH95kv226u2y, finding 1). D-079 says only people do the always-human acts, and D-189 gives confirm and line acts no door for an agent. But with `AGENT_ACTS` off, as live runs, `/api/mcp` still served D-079's `confirm_field`, which wrote `human_confirmed` with an `agent.` actor. `edit_answer`, `write_answer` and `record_sme_reply` did a person's line or confirm act the same way. Live had no such event (all 58 field confirmations were made by people), so no data changes. Connor said yes to building it on 8 Nov.
+- **What.** The four ops are gone from the registry in both modes. A call to one throws "`<op>` is not available to agents." with what to do instead: `ask_person` for a confirmed field or an expert's reply, `revise_answer` or `draft_answer` for an answer's words (`PERSON_ONLY_OPS`, `lib/agent/acts.ts`). `RETIRED_OPS` no longer holds them.
+- **At the write.** `confirmField` refuses any `agent.` actor, whoever calls it, with "Only a person confirms a field." Refusing system ids too waits for one shared rule for what kind of actor an id is; today one caller passes a system id (`decide.selfcheck`, `lib/decide/selfcheck.ts`).
+- **Held by a test.** With the switch on and off, every op the key is served that is not a read maps to an act in `OP_ACT` (or to its own definition), and none of those acts is of class confirm or line.
+- Only agents see the change, so no What is new line. No migration, enum or Ask key moves.

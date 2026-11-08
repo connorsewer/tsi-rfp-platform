@@ -22,7 +22,7 @@ describe("agent ops", () => {
   it("gives a read-only agent only the read lane", async () => {
     const agent = localAgent({ write: false, env: {} });
     expect(opsFor(agent).every((o) => o.kind === "read")).toBe(true);
-    await expect(runOp({ db: openReadOnly(":memory:"), gateway: noGateway, agent }, "edit_answer", { response_item_id: "x", text: "t" })).rejects.toThrow(/propose tool/);
+    await expect(runOp({ db: openReadOnly(":memory:"), gateway: noGateway, agent }, "set_question_owner", { rfp_id: "x", requirement_ids: ["y"], owner_id: null })).rejects.toThrow(/propose tool/);
   });
 
   it("records the agent as itself, for a named person", () => {
@@ -63,7 +63,7 @@ describe("agent ops", () => {
     const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Practice: City of Fairview", issuer_name: "City of Fairview (practice)" }).returning().get();
     db.insert(practice_rfps).values({ rfp_id: rfp.rfp_id, actor_id: "nikki.parker" }).run();
     const req = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 0, requirement_text: "Describe your hours.", normalized_requirement: "describe your hours.", category: "service" }).returning().get();
-    const answer = db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Eight to eight.", status: "drafted" }).returning().get();
+    db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: req.requirement_id, response_text: "Eight to eight.", status: "drafted" }).run();
     for (const id of [real.rfp_id, rfp.rfp_id]) recordEvent(db, { correlation_id: id, rfp_id: id, event_type: "rfp.created", actor_type: "user", actor_id: "nikki.parker" });
     const ctx = { db, gateway: noGateway, agent: localAgent({ write: true, env: {} }) };
 
@@ -71,7 +71,7 @@ describe("agent ops", () => {
     expect(await runOp(ctx, "get_rfp", { rfp_id: rfp.rfp_id })).toEqual({ error: `No RFP ${rfp.rfp_id}.` });
     expect(await runOp(ctx, "list_questions", { rfp_id: rfp.rfp_id })).toEqual({ error: `No RFP ${rfp.rfp_id}.` });
     expect(await runOp(ctx, "get_answer", { requirement_id: req.requirement_id })).toEqual({ error: `No question ${req.requirement_id}.` });
-    expect(await runOp(ctx, "edit_answer", { response_item_id: answer.response_item_id, text: "New.", dry_run: true })).toEqual({ error: `No answer ${answer.response_item_id}.` });
+    expect(await runOp(ctx, "draft_answer", { requirement_id: req.requirement_id, dry_run: true })).toEqual({ error: `No question ${req.requirement_id}.` });
     const events = (await runOp(ctx, "activity_since", {})) as { events: Array<{ rfp_id: string | null }> };
     expect(events.events.map((e) => e.rfp_id)).toEqual([real.rfp_id]);
     // What TSI shipped from a practice RFP stays out of past bids and what we told a buyer, too.
@@ -99,12 +99,12 @@ describe("agent ops", () => {
   });
 });
 
-/** The 37 ops of D-079 plus D-231's usage_summary, D-392's requirements_hand_work and D-239's feedback ops, as /api/mcp serves them while AGENT_ACTS is off: rolling the switch back serves exactly these (D-189). */
+/** The 37 ops of D-079, less the four only a person does (D-440), plus D-231's usage_summary, D-392's requirements_hand_work and D-239's feedback ops, as /api/mcp serves them while AGENT_ACTS is off: rolling the switch back serves exactly these (D-189). */
 const D079 = [
   "whats_on_my_plate", "list_rfps", "get_rfp", "list_questions", "get_answer", "search_library", "get_library_entry", "fact_wording", "count_past_bids", "what_we_told_buyer",
   "activity_since", "list_jobs", "list_sme_questions", "list_open_fields", "spend_status", "my_routines", "list_intake", "get_intake", "get_buyer_qa", "get_addenda",
   "get_decision_package", "get_contract_terms", "get_compliance_matrix", "get_final_qa", "usage_summary", "requirements_hand_work", "feedback_list", "feedback_picture", "feedback_reply", "draft_answer", "revise_answer", "draft_all", "stop_drafting", "run_checks",
-  "ask_library", "draft_sme_question", "edit_answer", "write_answer", "record_sme_reply", "set_question_owner", "confirm_field", "ask_person", "my_requests",
+  "ask_library", "draft_sme_question", "set_question_owner", "ask_person", "my_requests",
 ];
 
 describe("agent ops beside the act definitions (D-189)", () => {

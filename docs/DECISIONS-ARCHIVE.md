@@ -473,6 +473,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - `lib/time/zone.ts` (`placeZone`), `lib/extract/metadata.ts` (`isoOrNull`). No schema or event change.
 
 ## D-079 · 2026-09-24 · Agents work the platform through MCP, and only people do the always-human acts
+- **Amended by D-440:** confirm_field, record_sme_reply, write_answer and edit_answer are gone in both modes; a call names `ask_person` or the act to use.
 - **Amended by D-189:** with `AGENT_ACTS=on` a key is served the act definitions in place of the 37 ops (retired ones in `RETIRED_OPS`, `lib/agent/acts.ts`). Off, as live runs, the 37 ops stand.
 - **Why.** Connor wants his agents to run most of the RFX work, so he rarely opens the app. He approved the agent plan and the hosted endpoint on 2026-09-24 ("yes, open the agent endpoint", 15:07Z). Design: https://claude.ai/artifact/3hETEf4xmxxqw3hqhj9ha6
 - **What.** One operations registry (`lib/agent/registry.ts`) has four lanes. Read makes no model call and no write, and buyer text comes back fenced as untrusted with planted lines removed. Work drafts, runs the checks, asks the library and drafts SME questions within the agent's daily cap. Propose writes new answer versions (a stale `base_version` is refused), records expert replies, and sets owners and fields. Ask files a request for a person. No op approves, decides, promotes, dispatches or submits. Every write takes `dry_run`. Each op wraps the same library function the app's own action calls.

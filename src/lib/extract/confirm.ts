@@ -55,6 +55,8 @@ export interface ConfirmFieldResult {
 export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResult {
   const confirmed_by = input.confirmed_by.trim();
   if (!confirmed_by) return { ok: false, error: "Confirming needs an actor." };
+  // D-440: a confirmed field is a person's word, whoever calls this. An outside agent never confirms one.
+  if (confirmed_by.startsWith("agent.")) return { ok: false, error: "Only a person confirms a field." };
 
   const row = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, input.extracted_field_id)).get();
   if (!row) return { ok: false, error: "That extracted field is gone." };

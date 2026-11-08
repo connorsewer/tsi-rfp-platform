@@ -14,7 +14,7 @@ import { checkInBackground } from "@/lib/draft/check-answer";
 import { draftResponse } from "@/lib/draft/draft";
 import { openActs } from "@/lib/today/acts";
 import { assignQuestionOwners } from "@/lib/write/owners";
-import { agentDoor, askable, KEPT_OPS, pressActRequest, RETIRED_OPS } from "./acts";
+import { agentDoor, askable, KEPT_OPS, OP_ACT, PERSON_ONLY_OPS, pressActRequest, RETIRED_OPS } from "./acts";
 import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
@@ -148,14 +148,35 @@ describe("the tools a key is served (D-189)", () => {
     for (const def of definitions().filter((d) => d.class === "confirm" || d.class === "line" || d.who === "super_admin")) expect(lane.has(def.name), def.name).toBe(false);
   });
 
-  // A person's own words are theirs, and an expert's reply is recorded by a person on Expert questions.
-  it("tells an agent calling a retired op what it is now, and how to ask for one only a person does", async () => {
-    const { db } = seed();
-    const agent = key(db, [...LANES]);
-    await expect(call(db, agent, "edit_answer", { response_item_id: "x", text: "t" })).rejects.toThrow(/^edit_answer is answer_revise now\.$/);
-    await expect(call(db, agent, "write_answer", { requirement_id: "x", text: "t" })).rejects.toThrow(/^write_answer is answer_draft now\.$/);
-    await expect(call(db, agent, "record_sme_reply", { sme_question_id: "x", answer_text: "t" })).rejects.toThrow('record_sme_reply is sme_answer_record now. A person does it on its page: ask them for it with ask_person, kind "act".');
-    expect(askable(byName("sme_answer_record"))).toBe(true);
+  // D-440: a person's own words are theirs, and an expert's reply and a field's value are a person's word.
+  it("tells an agent calling an op only a person does what to do instead, with AGENT_ACTS on or off", async () => {
+    for (const mode of ["on", "off"]) {
+      vi.stubEnv("AGENT_ACTS", mode);
+      const { db } = seed();
+      const agent = key(db, [...LANES]);
+      for (const [name, says] of Object.entries(PERSON_ONLY_OPS)) {
+        expect(servedOps(db, agent).map((o) => o.name), `${mode}: ${name}`).not.toContain(name);
+        await expect(call(db, agent, name, {}), `${mode}: ${name}`).rejects.toThrow(`${name} is not available to agents. ${says}`);
+      }
+    }
+  });
+
+  it("serves no op that does a confirm or line act, with AGENT_ACTS on or off (D-181, D-440)", () => {
+    const byDef = new Map(definitions().map((d) => [d.name, d] as const));
+    for (const mode of ["on", "off"]) {
+      vi.stubEnv("AGENT_ACTS", mode);
+      const { db } = seed();
+      for (const op of servedOps(db, key(db, [...LANES]))) {
+        if (op.kind === "read") continue;
+        // An act tool is the definition itself; one of the surface's own ops names the act it does.
+        const act = byDef.has(op.name) ? op.name : OP_ACT[op.name];
+        expect(act, `${mode}: ${op.name} says which act it does, in OP_ACT`).not.toBeUndefined();
+        if (act === null) continue;
+        const def = byDef.get(act!);
+        expect(def, `${mode}: ${op.name} does ${act}, which is defined`).toBeDefined();
+        expect(["confirm", "line"], `${mode}: ${op.name} does ${act}, a ${def!.class} act`).not.toContain(def!.class);
+      }
+    }
   });
 
   it("puts on a card what a key without the work lane may not run, and asks the agent why", () => {
