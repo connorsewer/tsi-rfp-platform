@@ -31,14 +31,20 @@ import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { DAY_MS } from "@/lib/time/day";
 
-const LANE_CHOICES = [
-  { lane: "propose", label: "Propose", hint: "Edit and write answers as new versions, record expert replies, set owners, confirm fields." },
-  { lane: "ask", label: "Request a decision", hint: "File requests in Today for approvals and decisions a person makes." },
-  { lane: "work", label: "Work", hint: "Draft, run checks and ask the library. Spends AI money within the daily cap." },
-] as const;
+/** The lanes a super admin ticks. What Propose gives depends on whether agents are served the acts (AGENT_ACTS, D-189); an agent never writes an answer's words or confirms a field (D-440). */
+const laneChoices = (actsOn: boolean) =>
+  [
+    {
+      lane: "propose",
+      label: "Propose",
+      hint: actsOn ? "Set question owners, propose rewrites that a writer accepts or rejects, and put cards in Today for a person to press." : "Set question owners.",
+    },
+    { lane: "ask", label: "Request a decision", hint: "File requests in Today for approvals and decisions a person makes." },
+    { lane: "work", label: "Work", hint: "Draft, run checks and ask the library. Spends AI money within the daily cap." },
+  ] as const;
 
 /** Makes a key and shows it once. Read is always on; a super admin ticks the rest here. */
-export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
+export function NewKeyForm({ canGrant, actsOn }: { canGrant: boolean; actsOn: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [made, setMade] = useState<{ key: string; name: string } | null>(null);
@@ -109,7 +115,7 @@ export function NewKeyForm({ canGrant }: { canGrant: boolean }) {
               <input type="checkbox" checked disabled className={CHECKBOX} />
               Read
             </label>
-            {LANE_CHOICES.map((c) => (
+            {laneChoices(actsOn).map((c) => (
               <Tip key={c.lane} plain text={c.hint}>
                 <label className="flex items-center gap-2 text-table">
                   <input type="checkbox" name="lanes" value={c.lane} defaultChecked={c.lane !== "work"} className={CHECKBOX} />
@@ -199,7 +205,7 @@ const dayWord = (ms: number) => monthDay(new Date(ms).toISOString());
  * expiry in place: the row menu opens the row as a form, Save keeps it, Esc puts it back. The secret
  * never comes back to the page. A super admin revokes from the same menu; anyone else sees Revoke on their own keys only.
  */
-export function KeyRow({ k, canEdit, canRevoke }: { k: KeyRowView; canEdit: boolean; canRevoke: boolean }) {
+export function KeyRow({ k, canEdit, canRevoke, actsOn }: { k: KeyRowView; canEdit: boolean; canRevoke: boolean; actsOn: boolean }) {
   const [editing, setEditing] = useState(false);
   const [revoking, setRevoking] = useState(false);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -207,6 +213,7 @@ export function KeyRow({ k, canEdit, canRevoke }: { k: KeyRowView; canEdit: bool
     return (
       <KeyEditRow
         k={k}
+        actsOn={actsOn}
         close={() => {
           setEditing(false);
           // Focus goes back to the row's menu, which opened the edit (interaction.md, Focus 4).
@@ -257,7 +264,7 @@ export function KeyRow({ k, canEdit, canRevoke }: { k: KeyRowView; canEdit: bool
   );
 }
 
-function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
+function KeyEditRow({ k, actsOn, close }: { k: KeyRowView; actsOn: boolean; close: () => void }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -321,7 +328,7 @@ function KeyEditRow({ k, close }: { k: KeyRowView; close: () => void }) {
               <input type="checkbox" checked disabled className={CHECKBOX} />
               Read
             </label>
-            {LANE_CHOICES.map((c) => (
+            {laneChoices(actsOn).map((c) => (
               <Tip key={c.lane} plain text={c.hint}><label className="flex items-center gap-2 text-table">
                 <input
                   type="checkbox"

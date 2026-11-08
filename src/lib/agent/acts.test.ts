@@ -14,7 +14,7 @@ import { checkInBackground } from "@/lib/draft/check-answer";
 import { draftResponse } from "@/lib/draft/draft";
 import { openActs } from "@/lib/today/acts";
 import { assignQuestionOwners } from "@/lib/write/owners";
-import { agentDoor, askable, KEPT_OPS, OP_ACT, PERSON_ONLY_OPS, pressActRequest, RETIRED_OPS } from "./acts";
+import { agentDoor, askable, KEPT_OPS, PERSON_ONLY_OPS, pressActRequest, RETIRED_OPS } from "./acts";
 import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
@@ -149,14 +149,27 @@ describe("the tools a key is served (D-189)", () => {
   });
 
   // D-440: a person's own words are theirs, and an expert's reply and a field's value are a person's word.
-  it("tells an agent calling an op only a person does what to do instead, with AGENT_ACTS on or off", async () => {
-    for (const mode of ["on", "off"]) {
+  it("tells an agent calling an op only a person does what to do instead, in the words of the mode it is served in", async () => {
+    const byDef = new Map(definitions().map((d) => [d.name, d] as const));
+    for (const mode of ["on", "off"] as const) {
       vi.stubEnv("AGENT_ACTS", mode);
       const { db } = seed();
       const agent = key(db, [...LANES]);
-      for (const [name, says] of Object.entries(PERSON_ONLY_OPS)) {
-        expect(servedOps(db, agent).map((o) => o.name), `${mode}: ${name}`).not.toContain(name);
+      const served = new Set(servedOps(db, agent).map((o) => o.name));
+      for (const [name, advice] of Object.entries(PERSON_ONLY_OPS)) {
+        const { says, use, asks } = advice[mode];
+        expect(served.has(name), `${mode}: ${name} is not served`).toBe(false);
         await expect(call(db, agent, name, {}), `${mode}: ${name}`).rejects.toThrow(`${name} is not available to agents. ${says}`);
+        // What it names is there to call in this mode, and an act it says to ask for is one a person does on its page.
+        for (const op of use) {
+          expect(served.has(op), `${mode}: ${name} names ${op}, which is served`).toBe(true);
+          expect(says, `${mode}: ${name} names ${op}`).toContain(op);
+        }
+        if (asks) {
+          expect(mode, `${name} asks for ${asks} by name only where ask_person takes an act`).toBe("on");
+          expect(byDef.has(asks) && askable(byDef.get(asks)!), `${name}: ${asks} is a person's act with a page`).toBe(true);
+          expect(says).toContain(asks);
+        }
       }
     }
   });
@@ -166,15 +179,17 @@ describe("the tools a key is served (D-189)", () => {
     for (const mode of ["on", "off"]) {
       vi.stubEnv("AGENT_ACTS", mode);
       const { db } = seed();
-      for (const op of servedOps(db, key(db, [...LANES]))) {
-        if (op.kind === "read") continue;
-        // An act tool is the definition itself; one of the surface's own ops names the act it does.
-        const act = byDef.has(op.name) ? op.name : OP_ACT[op.name];
-        expect(act, `${mode}: ${op.name} says which act it does, in OP_ACT`).not.toBeUndefined();
-        if (act === null) continue;
-        const def = byDef.get(act!);
-        expect(def, `${mode}: ${op.name} does ${act}, which is defined`).toBeDefined();
-        expect(["confirm", "line"], `${mode}: ${op.name} does ${act}, a ${def!.class} act`).not.toContain(def!.class);
+      const served = servedOps(db, key(db, [...LANES])).filter((o) => o.kind !== "read");
+      expect(served.length, `${mode}: the key is served ops that change things`).toBeGreaterThan(0);
+      for (const op of served) {
+        // An act tool is the definition itself; one of the surface's own ops is kept (not an act) or names the acts that replace it.
+        const acts = byDef.has(op.name) ? [op.name] : Object.hasOwn(RETIRED_OPS, op.name) ? RETIRED_OPS[op.name] : Object.hasOwn(KEPT_OPS, op.name) ? [] : undefined;
+        expect(acts, `${mode}: ${op.name} is a definition, in RETIRED_OPS or in KEPT_OPS`).toBeDefined();
+        for (const act of acts!) {
+          const def = byDef.get(act);
+          expect(def, `${mode}: ${op.name} does ${act}, which is defined`).toBeDefined();
+          expect(["confirm", "line"], `${mode}: ${op.name} does ${act}, a ${def!.class} act`).not.toContain(def!.class);
+        }
       }
     }
   });

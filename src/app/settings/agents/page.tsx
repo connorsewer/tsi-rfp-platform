@@ -18,6 +18,7 @@ import { AGENT_PATH } from "@/lib/shell/site-gate";
 import { CopyText, KeyRow, NewKeyForm } from "./key-forms";
 import { CopyBlock, RoutineList, WakeAddressForm, type RoutineRowView, type WakeAddressView } from "./routine-forms";
 import { PLAYBOOKS } from "@/lib/agent/playbooks";
+import { agentActsOn } from "@/lib/agent/switch";
 import { hookFor, hookSecrets, routinesFor } from "@/lib/agent/routines";
 import { secretsKeyState } from "@/lib/shell/secrets";
 import type { AgentKeyRow } from "@/lib/agent/keys";
@@ -171,7 +172,7 @@ export default async function AgentsPage() {
 
         {canMake && (
           <SettingsGroup id="new-key" title="New key" state="A key acts for you, within its areas and daily cap, until it expires or you can no longer sign in. Everything it changes is recorded under its name.">
-            <NewKeyForm canGrant={operates} />
+            <NewKeyForm canGrant={operates} actsOn={agentActsOn()} />
           </SettingsGroup>
         )}
 
@@ -201,6 +202,7 @@ export default async function AgentsPage() {
                     return (
                       <KeyRow
                         key={k.key_id}
+                        actsOn={agentActsOn()}
                         canEdit={operates}
                         canRevoke={mayRevoke(k, { actor_id: myId, super_admin: canEdit })}
                         k={{

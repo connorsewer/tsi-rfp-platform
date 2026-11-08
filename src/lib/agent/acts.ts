@@ -97,7 +97,10 @@ export const KEPT_OPS: Readonly<Record<string, string>> = {
   feedback_reply: "Answers a person's feedback note as Signet (D-239): a note to the sender about the app, not an act on a record.",
 };
 
-/** The ops a definition serves in place of while the switch is on, and what an agent calls instead. */
+/**
+ * The ops a definition serves in place of while the switch is on, and what an agent calls instead. With the switch
+ * off the op is served and does these acts, so `acts.test.ts` holds each to an act an agent may take (D-440).
+ */
 export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   draft_answer: ["answer_draft"],
   revise_answer: ["answer_revise"],
@@ -109,34 +112,42 @@ export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   // confirm_field, record_sme_reply, edit_answer and write_answer did a person's own act, so they are gone in both modes (PERSON_ONLY_OPS).
 };
 
+/** What a call to a person-only op is told: the words, the ops it names, and the act it may ask a person for by name. */
+export type PersonOnlyAdvice = { says: string; use: readonly string[]; asks?: string };
+
 /**
  * D-440. The ops D-079 served that did a person's own act: confirming a field and recording an expert's reply are
  * always-human (confirm acts), and an answer's own words are a person's (line acts). An agent never does them,
- * with AGENT_ACTS on or off. A call to one, in either mode, gets these words: what to do instead.
+ * with AGENT_ACTS on or off. A call to one gets the words for the mode it is served in: what to do instead.
  */
-export const PERSON_ONLY_OPS: Readonly<Record<string, string>> = {
-  confirm_field: "Only a person confirms a field. Ask your person with ask_person, and they confirm it on the RFP's page.",
-  record_sme_reply: "Only a person records what an expert said. Ask your person with ask_person, and they record it on the RFP's page.",
-  edit_answer: "Only a person writes an answer's words. Use revise_answer: your words wait as a proposed change that a writer accepts or rejects.",
-  write_answer: "Only a person writes an answer's words. Use draft_answer to draft it from the library, or ask your person with ask_person.",
-};
-
-/**
- * D-440. The act each op that changes something does, as the app defines it, or null for an op that is not an act
- * (a request to a person, a library search that spends, an answer to feedback). Every op that is not a read is
- * here, so a new op says what it does; `acts.test.ts` holds each to an act Ask may take without the always-human card.
- */
-export const OP_ACT: Readonly<Record<string, string | null>> = {
-  draft_answer: "answer_draft",
-  revise_answer: "answer_revise",
-  draft_all: "draft_all",
-  stop_drafting: "draft_all_stop",
-  run_checks: "answer_run_checks",
-  draft_sme_question: "sme_question_draft",
-  set_question_owner: "owner_assign",
-  ask_library: null,
-  ask_person: null,
-  feedback_reply: null,
+export const PERSON_ONLY_OPS: Readonly<Record<string, { off: PersonOnlyAdvice; on: PersonOnlyAdvice }>> = {
+  confirm_field: {
+    off: { says: "Only a person confirms a field. Ask your person with ask_person, and they confirm it on the RFP's page.", use: ["ask_person"] },
+    on: {
+      says: 'Only a person confirms a field. Ask your person for it with ask_person, kind "act", act "extracted_field_confirm". They confirm it on the RFP\'s page.',
+      use: ["ask_person"],
+      asks: "extracted_field_confirm",
+    },
+  },
+  record_sme_reply: {
+    off: { says: "Only a person records what an expert said. Ask your person with ask_person, and they record it on the RFP's page.", use: ["ask_person"] },
+    on: {
+      says: 'Only a person records what an expert said. Ask your person for it with ask_person, kind "act", act "sme_answer_record". They record it on the RFP\'s page.',
+      use: ["ask_person"],
+      asks: "sme_answer_record",
+    },
+  },
+  edit_answer: {
+    off: {
+      says: "Only a person writes an answer's words. Use revise_answer with your note: it drafts the next version, which waits for a person to approve it.",
+      use: ["revise_answer"],
+    },
+    on: { says: "Only a person writes an answer's words. Use answer_revise: your words wait as a proposed change that a writer accepts or rejects.", use: ["answer_revise"] },
+  },
+  write_answer: {
+    off: { says: "Only a person writes an answer's words. Use draft_answer to draft it from the library, or ask your person with ask_person.", use: ["draft_answer", "ask_person"] },
+    on: { says: "Only a person writes an answer's words. Use answer_draft to draft it from the library, or ask your person with ask_person.", use: ["answer_draft", "ask_person"] },
+  },
 };
 
 /** What every act tool takes beside the act's own input. */
