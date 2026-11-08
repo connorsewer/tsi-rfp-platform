@@ -20,7 +20,7 @@ vi.mock("@/lib/draft/draft", async (original) => ({
   }),
 }));
 
-const { NOTES_KIND, notesToDraft, startNotesDraft } = await import("./matrix-draft");
+const { NOTES_KIND, notesDraftRefusal, notesToDraft, startNotesDraft } = await import("./matrix-draft");
 // Loaded once here, as on the live site, so a run picked up without its own gateway starts at once.
 await import("@/lib/ai-gateway/index");
 
@@ -51,6 +51,8 @@ describe("drafting matrix notes in the background (D-298)", () => {
     expect(drafted).toEqual([]);
     expect(db.select().from(jobs).where(eq(jobs.job_id, old.job_id)).get()).toMatchObject({ status: "failed", progress_message: "The site restarted while this ran. Run it again." });
     expect(notesToDraft(db, rfp_id)).toHaveLength(2);
+    // Draft notes stays a normal act: a person presses it again.
+    expect(notesDraftRefusal(db, rfp_id)).toBeNull();
   });
 
   it("drafts each row once when a stuck older run and a newer press are both in line", async () => {
