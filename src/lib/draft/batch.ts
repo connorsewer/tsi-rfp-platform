@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
+import { estimateCostUsd } from "@/lib/ai-gateway/spend";
 import { ai_runs, jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
 import type { Via } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
@@ -450,5 +451,5 @@ export async function estimatedTaskCostUsd(db: Db, task_id: string, assumed: { i
   const tiers = await getTiers(db);
   const price = (await getPrices(db))[tiers.reasoning.model_id];
   if (!price) return null;
-  return (assumed.input * price.input_per_million_usd + assumed.output * price.output_per_million_usd) / 1_000_000;
+  return estimateCostUsd(assumed.input, assumed.output, price);
 }

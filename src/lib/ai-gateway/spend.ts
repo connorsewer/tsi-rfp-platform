@@ -77,9 +77,11 @@ export function ceilingSource(provider: AiProvider): "env" | "per_user" | "polic
 
 /** Rough estimate: input chars / 4, plus a flat rough max-output-token allowance. */
 export const ROUGH_MAX_OUTPUT_TOKENS = 2000;
+/** About this many characters of English make one token, for every estimate made before a call. */
+export const CHARS_PER_TOKEN = 4;
 
 export function estimateInputTokens(promptText: string): number {
-  return Math.ceil(promptText.length / 4);
+  return Math.ceil(promptText.length / CHARS_PER_TOKEN);
 }
 
 interface Price {
