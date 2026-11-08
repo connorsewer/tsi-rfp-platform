@@ -1,0 +1,73 @@
+{
+ "key": "4d82068a39c629ee76c8f85c4f1d12da",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0897a20c955a49c2006aefb08b25e087d29b6e8f06f18c97e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0897a20c955a49c2006aefb08b25e087d29b6e8f06f18c97e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0897a20c955a49c2006aefb08b25e087d29b6e8f06f18c97e7",
+   "delta": "The decision package is not ready yet. [[/rfps/⟨id:1⟩/decision]] Press the card to write it from the RFP’s requirements, gates and library read. Once it is ready, you can record your decision to pursue on Decision. Nothing has been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0897a20c955a49c2006aefb08b25e087d29b6e8f06f18c97e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0897a20c955a49c2006aefb08b25e087d29b6e8f06f18c97e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8714,
+     "noCache": 3,
+     "cacheRead": 8381,
+     "cacheWrite": 330
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8714,
+     "input_tokens_details": {
+      "cache_write_tokens": 330,
+      "cached_tokens": 8381
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8798
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0897a20c955a49c2006aefb08a952487d2a218e4450b2af1cd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

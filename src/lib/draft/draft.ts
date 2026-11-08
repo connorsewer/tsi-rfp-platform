@@ -547,8 +547,10 @@ export function openQuestionsFor(db: Db, ai_run_id: string | null): string[] {
   if (!ai_run_id) return [];
   const run = db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get();
   // The gateway wraps the task output: ai_runs.output = { result: <task output>, injection_hints }.
-  const output = run?.output as { result?: { result?: { open_questions?: string[] } } } | null;
-  return output?.result?.result?.open_questions ?? [];
+  const output = run?.output as { result?: { result?: { open_questions?: string[]; gaps?: Array<{ blanks: Array<{ question: string }> }> } } } | null;
+  const result = output?.result?.result;
+  // D-423: a kept best guess carries its run; what it leaves open is its blanks.
+  return result?.open_questions ?? result?.gaps?.flatMap((g) => g.blanks.map((b) => b.question)) ?? [];
 }
 
 /** Current draft for a requirement: highest version. */
