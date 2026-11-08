@@ -1,3 +1,5 @@
+import { tsiDay } from "@/lib/time/days";
+
 /**
  * D-345. The day this browser last opened What is new, kept in the browser like the rail's own
  * choices: no column, so a new device starts fresh. Nothing stored shows the dot once with no "New"
@@ -32,4 +34,4 @@ export const hasNew = (seen: string | null, latest: string) => !seen || latest >
 export const isNew = (seen: string | null, date: string) => !!seen && date > seen;
 
 /** Today in Eastern time, as YYYY-MM-DD: due days and What is new dates are Eastern. */
-export const todayEastern = (now = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(now);
+export const todayEastern = tsiDay;

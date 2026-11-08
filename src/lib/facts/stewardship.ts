@@ -8,6 +8,7 @@ import { factEdits } from "./edits";
 import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -172,7 +173,7 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   const parsed = numericValue(value_text);
   let fact_id = `${APP_SOURCE}-${slug(label)}`;
   for (let n = 2; factRow(db, fact_id); n++) fact_id = `${APP_SOURCE}-${slug(label)}-${n}`;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = tsiDay();
   db.insert(facts_registry)
     .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: "verified", as_of: today, note: where })
     .run();
@@ -197,7 +198,7 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   const before = db.select().from(facts_registry).all();
   const parsed = numericValue(value_text);
   db.update(facts_registry)
-    .set({ value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: new Date().toISOString().slice(0, 10), note: input.where.trim() })
+    .set({ value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() })
     .where(eq(facts_registry.fact_id, fact.fact_id))
     .run();
   upsertSteward(db, fact.fact_id, { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });

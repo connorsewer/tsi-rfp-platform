@@ -21,6 +21,7 @@ import { figureFiles } from "@/lib/exhibits/figure-files";
 import { figureIds } from "@/lib/exhibits/figures";
 import { packageExhibits } from "@/lib/exhibits/package";
 import { appendixLines, seeLabels, separateFiles } from "@/lib/exhibits/separate-files";
+import { teamDay } from "@/lib/time/days";
 
 /**
  * WO-export item 1. A TSI-branded Word document of the approved answers, in
@@ -177,7 +178,7 @@ export async function exportApprovedDocx(db: Db, rfp_id: string, actor_id = "exp
       title: rfp.rfp_name,
       subtitle: rfp.issuer_name,
       lines: [
-        `Generated ${new Date().toLocaleDateString("en-CA")}`,
+        `Generated ${teamDay()}`,
         "Draft responses, approved items only.",
         ...(aiUnedited > 0 ? [`${aiUnedited} of ${rows.length} answers are AI-drafted and unchanged.`] : []),
       ],

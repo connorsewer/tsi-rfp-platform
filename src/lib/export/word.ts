@@ -19,6 +19,7 @@ import { initialsOf, threadsForWord } from "@/lib/comments/word";
 import { APP_AUTHOR } from "./word-extras";
 import { figureOf } from "@/lib/exhibits/figures";
 import { figureAlt, figureFiles, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
+import { teamDay } from "@/lib/time/days";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -307,7 +308,7 @@ const STATUS_WORDS: Record<string, string> = {
 export const COMMENTS_LINE = "Comments from the team are on the words they are about; reply, add or resolve them in Word and they come back when the file is uploaded to the RFP.";
 
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
-const day = () => new Date().toISOString().slice(0, 10);
+const day = () => teamDay();
 
 /**
  * A working copy of an RFP's answers for editing outside the app: every question in order,
