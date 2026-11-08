@@ -7,6 +7,9 @@ import type { Evidence } from "@/lib/evidence/load";
  * turn, and the editors that save without a toast. What was showing stays on screen for its own reference
  * while the panel reads it again, so the panel never empties and never shows another reference's evidence.
  */
+/** The panel's one sentence for any read that fails, the first or one after a write. */
+export const EVIDENCE_NOT_LOADED = "The evidence did not load.";
+
 let fresh = new Map<string, Evidence>();
 /** Read before the last write: shown only for the same reference, until its new read arrives. */
 let kept = new Map<string, Evidence>();

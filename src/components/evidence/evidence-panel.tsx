@@ -13,7 +13,7 @@ import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { markSearch } from "@/components/tsi/search-marks";
 import { searchPattern, searchWords } from "@/lib/text/search-words";
 import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
-import { clearEvidenceCache, dropKept, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
+import { clearEvidenceCache, dropKept, EVIDENCE_NOT_LOADED, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
@@ -58,7 +58,7 @@ function useEvidence(ev: string | null) {
       .catch((e: unknown) => {
         if ((e as Error).name === "AbortError") return;
         dropKept(ev);
-        setState({ ev, gen, data: null, error: "The evidence did not load." });
+        setState({ ev, gen, data: null, error: EVIDENCE_NOT_LOADED });
       });
     return () => ctrl.abort();
   }, [ev, gen, attempt]);

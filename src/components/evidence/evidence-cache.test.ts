@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Evidence } from "@/lib/evidence/load";
-import { clearEvidenceCache, dropKept, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
+import { clearEvidenceCache, dropKept, EVIDENCE_NOT_LOADED, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
 
 const said = (message: string): Evidence => ({ kind: "missing", message });
 
@@ -35,6 +35,10 @@ describe("the evidence panel's memory", () => {
     clearEvidenceCache();
     expect(keptEvidence("fact:f1")).toBeUndefined();
     expect(freshEvidence("fact:f1")).toBeUndefined();
+  });
+
+  it("says a failed read in one sentence", () => {
+    expect(EVIDENCE_NOT_LOADED).toBe("The evidence did not load.");
   });
 
   it("drops what a reference kept when its read again fails, so the panel shows the failure", () => {
