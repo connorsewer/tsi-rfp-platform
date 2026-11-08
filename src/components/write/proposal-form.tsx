@@ -641,7 +641,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
             <Text k="client" label="Client name" {...field} />
             {/* D-415: a writer sets the short name here; it is the RFP's, so the drafts use it too. */}
             {saveShort ? (
-              <Text k="client_short" label="Short name" optional placeholder="the City" hint="As it reads in a sentence, such as “the City” or “FAU”. The proposal names the client in full first, then uses this." {...shortField} />
+              <Text k="client_short" label="Short name" optional placeholder="the City" hint="As it reads in a sentence, such as “the City” or “FAU”." {...shortField} />
             ) : (
               clientShort?.trim() && <p className="text-meta text-pretty text-muted-foreground">Short name: “{clientShort.trim()}”.</p>
             )}
