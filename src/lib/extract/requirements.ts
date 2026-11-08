@@ -20,6 +20,8 @@ import { rowWords, withoutStrayBullets, type RowPassage } from "./row-words";
 import { rowsAsWords } from "@/lib/text/rich";
 import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
+import { sameTitle, titleSplit } from "./title-split";
+import { REMOVED_STATUS } from "./outline";
 
 /**
  * WO-extract item 4, parsing step 2 ("the app owns the words"). Each file
@@ -116,6 +118,17 @@ export async function decomposeRequirements(
   for (const r of [...replacedWordings(db, rfp_id), ...rows.filter((r) => r.passage_ids.length === 0)])
     for (const k of [sameKey(r.requirement_text), r.normalized_requirement ? sameKey(r.normalized_requirement) : ""]) if (k && !byWords.has(k)) byWords.set(k, r.requirement_id);
 
+  // D-427: a heading already on the list with a bold title's words (a person's, or one a Read again keeps) means
+  // that title is not cut into a second one.
+  const headingWords = new Set(
+    db
+      .select({ requirement_id: requirements.requirement_id, text: requirements.requirement_text, kind: requirements.kind, status: requirements.status })
+      .from(requirements)
+      .where(eq(requirements.rfp_id, rfp_id))
+      .all()
+      .filter((r) => r.kind === "heading" && r.status !== REMOVED_STATUS && !opts.replacing?.has(r.requirement_id))
+      .map((r) => sameTitle(r.text)),
+  );
   const removedArtifacts = removedArtifactNames(db, rfp_id);
   const lessons = lessonsFor(db, rfp_id);
   const ai_run_ids: string[] = [];
@@ -233,7 +246,7 @@ export async function decomposeRequirements(
     }
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
-    const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number }> = [];
+    const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number; title?: { requirement_id: string; at: number; words: string; rest: string } }> = [];
     for (const [start, ids] of groups) {
       const passage_ids = ids.map((id) => byShort.get(id)!.passage_id);
       const held = passage_ids.map((p) => owner.get(p)).find(Boolean);
@@ -255,7 +268,13 @@ export async function decomposeRequirements(
       const requirement_id = crypto.randomUUID();
       for (const id of ids) rowOf.set(id, requirement_id);
       for (const p of passage_ids) owner.set(p, requirement_id);
-      plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++ });
+      // D-427: a bold title in front of a question both reads call a question becomes its own heading row, above it,
+      // with its own place in the order. Not where a person already set the kind for these words.
+      const head = byShort.get(start)!;
+      const cut = ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" ? titleSplit(head.style?.lead, bodyOf([head])) : null;
+      const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
+      if (title) headingWords.add(sameTitle(title.words));
+      plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++, title });
     }
 
     const layouts = await layoutsFor(db, item.package_item_id, item.name);
@@ -263,7 +282,7 @@ export async function decomposeRequirements(
     let readOnce = 0;
     // The rows of this file in reading order, as written: a lead-in is told by the row after it.
     const written: Array<{ requirement_id: string; kind: string; text: string; taught: boolean } | null> = [];
-    for (const { start, ids, requirement_id, fresh, at } of plan) {
+    for (const { start, ids, requirement_id, fresh, at, title: planned } of plan) {
       if (!fresh) {
         written.push(null);
         continue;
@@ -279,7 +298,9 @@ export async function decomposeRequirements(
       // off Draft costs more than one a writer skips.
       const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts);
       if (answer_slot) answer_slots_set++;
-      const text = bodyOf(ps);
+      // D-427: the title row goes in unless the row has a cell to answer in.
+      const title = planned && !answer_slot ? planned : undefined;
+      const text = title ? title.rest : bodyOf(ps);
       // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
       // with a cell to answer in stays a question.
       const taught = answer_slot ? undefined : lessons.kinds.get(sameKey(text));
@@ -290,11 +311,56 @@ export async function decomposeRequirements(
       const held = taught && kind === "boilerplate" && (read === "question" || read === "instruction") ? read : null;
       // D-208: background that tells the bidder what to do waits for a person to say what it is.
       const obligation = !taught && kind === "boilerplate" && !split && obligationPhrase(text) !== null;
+      const parent_requirement_id = c.parent ? (rowOf.get(c.parent) ?? null) : null;
+      if (title) {
+        // Its level: one below the heading above it, the same at the deepest level, top level with none.
+        const above = c.parent ? classes.get(c.parent) : undefined;
+        const heading_level = above?.kind === "heading" && above.heading_level ? Math.min(above.heading_level + 1, 4) : 1;
+        db.insert(requirements)
+          .values({
+            requirement_id: title.requirement_id,
+            rfp_id,
+            parent_requirement_id,
+            ordinal: title.at,
+            requirement_text: title.words,
+            normalized_requirement: title.words,
+            category: c.category,
+            kind: "heading",
+            heading_level,
+            mandatory_level: "informational",
+            response_type: c.response_type,
+            character_limit: null,
+            page_limit: null,
+            evaluation_weight: null,
+            source_label: head.label,
+            source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
+            ai_run_id: runOf.get(start) ?? null,
+            passage_ids: ps.map((p) => p.passage_id),
+            second_read_kind: null,
+          })
+          .run();
+        // The row's history says the read cut it, in plain words, under its own correlation id.
+        recordEvent(db, {
+          rfp_id,
+          event_type: "requirement.added",
+          actor_type: "system",
+          actor_id: CAPTURED_BY,
+          correlation_id: crypto.randomUUID(),
+          new_state: "heading",
+          reason: "Signet cut the bold title into its own row.",
+          related_object_type: "requirement",
+          related_object_id: title.requirement_id,
+          metadata: { cut_title: true, from_requirement_id: requirement_id, text: title.words },
+        });
+        requirements_written++;
+        by_kind.heading = (by_kind.heading ?? 0) + 1;
+        written.push({ requirement_id: title.requirement_id, kind: "heading", text: title.words, taught: false });
+      }
       db.insert(requirements)
         .values({
           requirement_id,
           rfp_id,
-          parent_requirement_id: c.parent ? (rowOf.get(c.parent) ?? null) : null,
+          parent_requirement_id: title ? title.requirement_id : parent_requirement_id,
           ordinal: at,
           requirement_text: text,
           normalized_requirement: text,
@@ -306,7 +372,7 @@ export async function decomposeRequirements(
           character_limit: c.character_limit,
           page_limit: c.page_limit,
           evaluation_weight: c.evaluation_weight,
-          source_label: head.label,
+          source_label: title ? null : head.label,
           answer_slot,
           source_reference_ids: writeSourceReferences(db, ps.map((p) => citation(item.package_item_id, p)), CAPTURED_BY),
           ai_run_id: runOf.get(start) ?? null,

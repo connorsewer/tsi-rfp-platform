@@ -82,7 +82,9 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
         .from(workflow_events)
         .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.added", "requirement.edited", "requirement.removed"])))
         .orderBy(asc(workflow_events.sequence))
-        .all(),
+        .all()
+        // D-427: the read's own title row is not a person's.
+        .filter((e) => !(e.metadata as { cut_title?: boolean } | null)?.cut_title),
     ),
   );
   add(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all());
@@ -150,7 +152,10 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   const old = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal), sql`rowid`).all();
   const before = old.map((r) => r.requirement_id);
   const ofFile = opts.file ? new Set(rowsFromFile(db, rfp_id, opts.file)) : null;
-  const replacing = new Set(before.filter((id) => !touched.has(id) && (!ofFile || ofFile.has(id))));
+  // D-427: a row that shares its passage with a row a person touched stays too, so a heading and the question cut
+  // from one passage stay or go together (the person's Split, or the read's title row).
+  const touchedPassages = new Set(old.filter((r) => touched.has(r.requirement_id)).flatMap((r) => r.passage_ids));
+  const replacing = new Set(old.filter((r) => !touched.has(r.requirement_id) && !r.passage_ids.some((p) => touchedPassages.has(p)) && (!ofFile || ofFile.has(r.requirement_id))).map((r) => r.requirement_id));
 
   let written: number;
   let seenAgain: Map<string, number>;

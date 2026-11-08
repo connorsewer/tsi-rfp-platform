@@ -335,7 +335,11 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
  * confirmation shows the words that move; the server refuses, in a sentence, when something
  * hangs off the row below.
  */
-export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen = false }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean }) {
+/**
+ * `heading`: D-427, the row is a heading cut from the question below it (one passage), so Join puts the heading's
+ * words back in front of the question, and the heading leaves the list.
+ */
+export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen = false, heading }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean; heading?: string }) {
   const [open, setOpen] = useState(startOpen);
   const { pending, error, setError, run } = useAct(rfpId);
   return (
@@ -349,19 +353,19 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen
           setOpen(true);
         }}
       >
-        Join {next.name}
+        {heading === undefined ? `Join ${next.name}` : `Join ${name} into ${next.name}`}
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Join {next.name} into {name}?
+              {heading === undefined ? `Join ${next.name} into ${name}?` : `Join ${name} into ${next.name}?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              These words go on the end of {name}, and {next.name} leaves the list.
+              {heading === undefined ? `These words go on the end of ${name}, and ${next.name} leaves the list.` : `These words go in front of ${next.name}, and ${name} leaves the list.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <blockquote className="max-w-measure border-l-2 border-border pl-3 text-table text-pretty text-muted-foreground">{next.text}</blockquote>
+          <blockquote className="max-w-measure border-l-2 border-border pl-3 text-table text-pretty text-muted-foreground">{heading ?? next.text}</blockquote>
           {error && (
             <FormError>
               {error}

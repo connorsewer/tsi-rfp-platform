@@ -1,5 +1,6 @@
 "use client";
 
+import { isTitlePair } from "@/lib/extract/title-split";
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
@@ -998,7 +999,7 @@ export function RequirementsView({
                   </TableCell>
                   {edit && (
                     <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
-                      <RowMore row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
+                      <RowMore row={r} above={data.rows[data.rows.findIndex((x) => x.id === r.id) - 1] ?? null} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
                     </TableCell>
                   )}
                 </TableRow>
@@ -1009,7 +1010,7 @@ export function RequirementsView({
       )}
 
       {open && rowsView && (
-        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} picked={picked.size} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} above={data.rows[data.rows.findIndex((r) => r.id === open.id) - 1] ?? null} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} picked={picked.size} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -1034,6 +1035,7 @@ function Detail({
   step,
   act,
   row,
+  above,
   below,
   rfpId,
   actorId,
@@ -1057,6 +1059,7 @@ function Detail({
   act?: "split" | "join" | null;
   row: RequirementView;
   /** The row under this one in the list, for Join. */
+  above: RequirementView | null;
   below: RequirementView | null;
   rfpId: string;
   actorId: string;
@@ -1188,7 +1191,10 @@ function Detail({
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
               {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
-              {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} startOpen={act === "join"} />}
+              {(() => {
+                const j = joinPair(row, above, below);
+                return j && <JoinWithNext rfpId={rfpId} requirementId={j.first.id} name={j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} />;
+              })()}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} words={row.text} remove={edit.remove} restore={edit.restore} onRemoved={onClose} />
             </div>
@@ -1424,9 +1430,22 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
 /** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
 const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity-0 focus-visible:opacity-100 data-popup-open:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-selected/row:opacity-100 pointer-coarse:opacity-100";
 
-function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void }) {
+/**
+ * The pair Join with next acts on for a row: the row and the row below, neither a heading; or (D-427) a heading and
+ * the question cut from the same passage, from either row of the pair.
+ */
+export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
+  const pair = (h: RequirementView, q: RequirementView) => isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
+  if (below && pair(row, below)) return { first: row, next: below, heading: true };
+  if (above && pair(above, row)) return { first: above, next: row, heading: true };
+  if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
+  return null;
+}
+
+function RowMore({ row, above, below, edit, onPick, onSend }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void }) {
   const canSplit = !!edit.split && /\S\s+\S/.test(row.text);
-  const canJoin = row.kind !== "heading" && !!below && below.kind !== "heading";
+  const join = joinPair(row, above, below);
+  const canJoin = !!join;
   const prints = (row.kind === "heading" && !!row.prints) || (row.kind === "question" && !!edit.printQuestion);
   if (!canSplit && !canJoin && !prints && !onSend) return null;
   return (
@@ -1436,7 +1455,7 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
-        {canJoin && <DropdownMenuItem onClick={() => onPick("join")}>Join with next…</DropdownMenuItem>}
+        {join && <DropdownMenuItem onClick={() => onPick("join")}>{join.heading && join.next.id === row.id ? "Join with heading above…" : "Join with next…"}</DropdownMenuItem>}
         {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the response…</DropdownMenuItem>}
         {/* D-270: the heading's whole section, as its detail's link sends it. */}
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}

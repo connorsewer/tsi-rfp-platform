@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-07", place: "Requirements", text: "When the RFP puts a bold title in front of a question, such as Service Availability, a new read makes the title its own heading row above the question. To put them back in one row, choose Join with heading above.", topic: "requirements", ...writers },
   { date: "2026-11-07", place: "Draft › Proposal", text: "The letter is one Letter box with real paragraphs, and Signet drafts it from the answers. Edited in Word? Upload the copy is in the side panel.", topic: "proposal", ...writers },
   { date: "2026-11-07", place: "Changes from Word", text: "Words typed outside the Letter box come back as one letter to choose. Comments on the cover and letter have a card of their own and never land on an answer.", topic: "word-changes", ...writers },
   { date: "2026-11-07", place: "Export", text: "Exhibits now go to the buyer as separate files. The branded proposal lists each one in the buyer's words and order, and the .zip uses the same names, such as Appendix A - Work plan.pdf.", topic: "separate-files", ...writers },

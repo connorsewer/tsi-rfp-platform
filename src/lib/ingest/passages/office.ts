@@ -16,6 +16,35 @@ import { countChars, type LayoutReader, type Passage, type PassageRead, type Pas
 
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
 
+/**
+ * D-427: a bold run-in title at the start of a Word paragraph ("<strong>Service Availability:</strong> Is there…"),
+ * as the PDF reader keeps one (`pdf-layout.ts`). Only when words that are not bold follow it.
+ */
+export function htmlLead(inner: string): string | undefined {
+  // A block's html keeps its own open tag ("<p>", "<li>").
+  const m = /^\s*(?:<(?:p|li)\b[^>]*>\s*)?((?:<strong>[\s\S]*?<\/strong>\s*)+)/.exec(inner);
+  if (!m) return undefined;
+  const lead = clean(stripHtml(m[1]));
+  const rest = clean(stripHtml(inner.slice(m[0].length)));
+  return lead && rest ? lead.slice(0, 200) : undefined;
+}
+
+/** The same for `word/document.xml`: the paragraph's first runs, while each is bold (`<w:b/>`, not `w:val="0"`). */
+export function xmlLead(paragraph: string): string | undefined {
+  const runs = topLevelBlocks(paragraph, /^w:r$/);
+  const lead: string[] = [];
+  let i = 0;
+  for (; i < runs.length; i++) {
+    const props = /<w:rPr\b[\s\S]*?<\/w:rPr>/.exec(runs[i].inner)?.[0] ?? "";
+    const bold = /<w:b(?:\s[^>]*)?\/>/.exec(props);
+    if (!bold || /w:val="(?:0|false)"/.test(bold[0])) break;
+    lead.push(wordRunsToText(runs[i].inner));
+  }
+  const title = clean(lead.join(""));
+  const rest = clean(runs.slice(i).map((r) => wordRunsToText(r.inner)).join(""));
+  return title && rest ? title.slice(0, 200) : undefined;
+}
+
 function passage(shape: PassageShape, text: string, locator: string, anchor: PassageSpan, style: PassageStyle = {}): Passage {
   let label: string | null = null;
   let body_start = 0;
@@ -100,7 +129,8 @@ export function docxHtmlPassages(html: string): PassageRead {
     const text = clean(stripHtml(block.inner));
     if (!text) return;
     const level = /^h([1-6])$/.exec(block.tag);
-    out.push(passage(level ? "heading" : "paragraph", text, `paragraph ${paragraphN}`, { block: n }, level ? { level: Number(level[1]) } : {}));
+    const lead = level ? undefined : htmlLead(block.inner);
+    out.push(passage(level ? "heading" : "paragraph", text, `paragraph ${paragraphN}`, { block: n }, level ? { level: Number(level[1]) } : lead ? { lead } : {}));
   });
   return read(out, countChars(stripHtml(html)), DOCX_READER);
 }
@@ -121,7 +151,8 @@ function listItems(listHtml: string, level: number, locator: string, block: numb
     const body = innerOf(li.inner);
     const nested = topLevelBlocks(body, /^(ul|ol)$/);
     const own = clean(stripHtml(nested.reduce((rest, x) => rest.replace(x.inner, " "), body)));
-    if (own) out.push(passage("list_item", own, locator, { block, item: out.length + 1 }, { list: { ordered, level, index: i + 1 }, ...(ordered ? {} : { bullet: true }) }));
+    const lead = own ? htmlLead(nested.reduce((rest, x) => rest.replace(x.inner, " "), body)) : undefined;
+    if (own) out.push(passage("list_item", own, locator, { block, item: out.length + 1 }, { list: { ordered, level, index: i + 1 }, ...(ordered ? {} : { bullet: true }), ...(lead ? { lead } : {}) }));
     for (const x of nested) listItems(x.inner, level + 1, locator, block, out);
   });
 }
@@ -147,7 +178,8 @@ export function docxXmlPassages(xml: string): PassageRead {
     }
     paragraphN++;
     const text = clean(wordRunsToText(block.inner));
-    if (text) out.push(passage("paragraph", text, `paragraph ${paragraphN}`, { block: n }));
+    const lead = text ? xmlLead(block.inner) : undefined;
+    if (text) out.push(passage("paragraph", text, `paragraph ${paragraphN}`, { block: n }, lead ? { lead } : {}));
   });
   return read(out, countChars(wordRunsToText(body)), DOCX_READER);
 }
