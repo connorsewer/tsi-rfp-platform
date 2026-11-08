@@ -1,4 +1,4 @@
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
 import { policy } from "@/config/policy";
 import { createHash, randomUUID } from "node:crypto";
@@ -300,7 +300,8 @@ export function maybeLinkReworded(db: Db, gateway: AiGateway, rfp_id: string): v
     .then((r) => {
       // Stopping at the cap is the budget working; a judge that never answers is a failure.
       const noJudge = r.stopped?.startsWith("no judge") ?? false;
-      recordBackgroundRun(db, "reworded", !noJudge, noJudge ? r.stopped : undefined);
+      if (noJudge) backgroundRunFailed(db, "reworded", r.stopped);
+      else backgroundRunWorked(db, "reworded");
       if (!r.stopped) return stoppedAt.delete(rfp_id);
       stoppedAt.set(rfp_id, Date.now());
       log.warn("reworded", "stopped early", { rfp_id, judged: r.judged, candidates: r.candidates, stopped: r.stopped });
@@ -308,7 +309,7 @@ export function maybeLinkReworded(db: Db, gateway: AiGateway, rfp_id: string): v
     .catch((err) => {
       stoppedAt.set(rfp_id, Date.now());
       log.error("reworded", "stopped", { rfp_id, err });
-      recordBackgroundRun(db, "reworded", false, err);
+      backgroundRunFailed(db, "reworded", err);
     })
     .finally(() => running.delete(rfp_id));
 }

@@ -4,7 +4,7 @@ import { log } from "@/lib/log/logger";
 import { revalidatePath } from "next/cache";
 import { backupNow, backupProblem, checkBackup, type BackupBy } from "@/lib/backup/backup";
 import { getDb } from "@/lib/domain/db";
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { operator } from "@/lib/shell/me";
 
 function plain(error: unknown): string {
@@ -22,11 +22,11 @@ export async function backupNowAction(): Promise<{ ok: boolean; message: string 
   const by: BackupBy = { actor_type: "user", actor_id: gate.me.actorId };
   try {
     const r = await backupNow(db, by);
-    recordBackgroundRun(db, "backup", true);
+    backgroundRunWorked(db, "backup");
     revalidatePath("/settings/system");
     return { ok: true, message: `Backed up (${size(r.bytes)}). The bucket holds ${r.kept}.` };
   } catch (error) {
-    recordBackgroundRun(db, "backup", false, error);
+    backgroundRunFailed(db, "backup", error);
     revalidatePath("/settings/system");
     return { ok: false, message: plain(error) };
   }

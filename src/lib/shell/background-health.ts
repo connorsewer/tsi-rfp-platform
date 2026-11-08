@@ -71,8 +71,19 @@ export function taskHealth(db: Db, task: BackgroundTask): TaskHealth | undefined
   return read(db)[task];
 }
 
-/** Record one run of a timer. Never throws: a broken record must not stop the timer it watches. */
-export function recordBackgroundRun(db: Db, task: BackgroundTask, ok: boolean, error: unknown = null, now = new Date()): void {
+/** Record a run of a timer that worked. Never throws: a broken record must not stop the timer it watches. */
+export function backgroundRunWorked(db: Db, task: BackgroundTask, now = new Date()): void {
+  recordRun(db, task, { worked: true }, now);
+}
+
+/** Record a run of a timer that failed. An error with no words leaves `last_error` null. Never throws. */
+export function backgroundRunFailed(db: Db, task: BackgroundTask, error: unknown, now = new Date()): void {
+  recordRun(db, task, { worked: false, error }, now);
+}
+
+function recordRun(db: Db, task: BackgroundTask, run: { worked: true } | { worked: false; error: unknown }, now: Date): void {
+  const ok = run.worked;
+  const error = run.worked ? null : run.error;
   try {
     const all = read(db);
     const was = all[task];

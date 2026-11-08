@@ -9,7 +9,7 @@ import { reviewIntake } from "@/lib/intake/intake";
 import { handClose } from "@/lib/rfp/close";
 import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed } from "@/lib/shell/background-health";
 import { markSectionReady, reopenSection } from "@/lib/write/sections";
 
 const NIKKI = "nikki.parker";
@@ -182,7 +182,7 @@ describe("openActs", () => {
     // crm_match needs a CRM record the sync held back as looking like an RFP here (D-148).
     db.insert(S.workflow_events).values({ correlation_id: overdue.rfp_id, rfp_id: overdue.rfp_id, event_type: "crm.match_suggested", actor_type: "system", actor_id: "crm.sync", metadata: { zoho_record_id: "z9", crm_name: "Overdue bid", crm_issuer: "Issuer" } }).run();
     // background_stalled needs a timer that keeps failing (D-162).
-    recordBackgroundRun(db, "portal_watch", false, new Error("SAM.gov: request failed with status code 401"));
+    backgroundRunFailed(db, "portal_watch", new Error("SAM.gov: request failed with status code 401"));
     // routed_intake needs an intake item someone routed to Nikki (D-175).
     db.insert(S.people).values({ person_id: NIKKI, name: "Nikki Parker" }).run();
     const routed = db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1) }).returning().get();
@@ -217,7 +217,7 @@ describe("openActs", () => {
       expect(ids(true)).toEqual(["background_stalled:backups_off"]);
       expect(ids(false)).toEqual([]);
       // A backup that ran and failed is the stalled act's to tell, so it isn't said twice.
-      recordBackgroundRun(db, "backup", false, new Error("The database copy failed its integrity check."));
+      backgroundRunFailed(db, "backup", new Error("The database copy failed its integrity check."));
       expect(ids(true)).toEqual(["background_stalled:app"]);
     } finally {
       delete process.env.RAILWAY_ENVIRONMENT_NAME;

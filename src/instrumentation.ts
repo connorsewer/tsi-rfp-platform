@@ -73,13 +73,13 @@ function every(area: string, firstMs: number, everyMs: number, tick: () => unkno
 function scheduleBackup({ backupOn, maybeBackup }: typeof import("@/lib/backup/backup"), getDb: () => import("@/lib/domain/db").Db) {
   const tick = async () => {
     if (!backupOn()) return;
-    const { recordBackgroundRun } = await import("@/lib/shell/background-health");
+    const { backgroundRunFailed, backgroundRunWorked } = await import("@/lib/shell/background-health");
     try {
       const r = await maybeBackup(getDb());
-      if (r) recordBackgroundRun(getDb(), "backup", true);
+      if (r) backgroundRunWorked(getDb(), "backup");
     } catch (err) {
       log.error("backup", "nightly backup failed", { err });
-      recordBackgroundRun(getDb(), "backup", false, err);
+      backgroundRunFailed(getDb(), "backup", err);
     }
   };
   every("backup", 120_000, 30 * 60_000, tick);
@@ -100,15 +100,15 @@ function scheduleRetention({ maybeQueuePurge }: typeof import("@/lib/retention/p
 /** D-142. Reminds a person once when a link the app emailed them is overdue and still open. */
 function scheduleEmailReminders(getDb: () => import("@/lib/domain/db").Db) {
   const tick = async () => {
-    const { recordBackgroundRun } = await import("@/lib/shell/background-health");
+    const { backgroundRunFailed, backgroundRunWorked } = await import("@/lib/shell/background-health");
     try {
       const { sendReminders } = await import("@/lib/email/send");
       const n = await sendReminders(getDb());
       if (n) log.info("email", "reminders sent", { sent: n });
-      recordBackgroundRun(getDb(), "email_reminders", true);
+      backgroundRunWorked(getDb(), "email_reminders");
     } catch (err) {
       log.error("email", "reminders failed", { err });
-      recordBackgroundRun(getDb(), "email_reminders", false, err);
+      backgroundRunFailed(getDb(), "email_reminders", err);
     }
   };
   every("email", 60_000, 3_600_000, tick);
@@ -116,13 +116,14 @@ function scheduleEmailReminders(getDb: () => import("@/lib/domain/db").Db) {
 
 /** D-136. Reads the CRM every five minutes; each run writes only when the CRM changed something. */
 async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
-  const [{ crm }, { autoCrmSync, SYNC_EVERY_MS }, { recordBackgroundRun }] = await Promise.all([import("@/lib/crm/zoho"), import("@/lib/crm/sync"), import("@/lib/shell/background-health")]);
+  const [{ crm }, { autoCrmSync, SYNC_EVERY_MS }, { backgroundRunFailed, backgroundRunWorked }] = await Promise.all([import("@/lib/crm/zoho"), import("@/lib/crm/sync"), import("@/lib/shell/background-health")]);
   if (!crm().configured()) return;
   const tick = async () => {
     const r = await autoCrmSync(getDb(), crm());
     if (r && !r.ok) log.error("crm", "sync failed", { reason: r.message });
     // D-162. A run that didn't start (not set up, already running) says nothing either way.
-    if (r) recordBackgroundRun(getDb(), "crm_sync", r.ok, r.ok ? null : r.message);
+    if (r?.ok) backgroundRunWorked(getDb(), "crm_sync");
+    else if (r) backgroundRunFailed(getDb(), "crm_sync", r.message);
   };
   every("crm", 30_000, SYNC_EVERY_MS, tick);
 }
@@ -130,28 +131,26 @@ async function scheduleCrmSync(getDb: () => import("@/lib/domain/db").Db) {
 /** D-101. The weekly library sweep: checked at boot and every six hours, run when a week has passed. */
 function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").SweepReport | null>, getDb: () => import("@/lib/domain/db").Db) {
   if (process.env.LIBRARY_SWEEP === "off") return;
-  const record = async (ok: boolean, err: unknown = null) => {
-    const { recordBackgroundRun } = await import("@/lib/shell/background-health");
-    recordBackgroundRun(getDb(), "library_sweep", ok, err);
-  };
+  const worked = async () => (await import("@/lib/shell/background-health")).backgroundRunWorked(getDb(), "library_sweep");
+  const failed = async (err: unknown) => (await import("@/lib/shell/background-health")).backgroundRunFailed(getDb(), "library_sweep", err);
   const tick = async () => {
     try {
       const r = await maybeSweep();
-      if (r) await record(true);
+      if (r) await worked();
       if (r) log.info("sweep", "weekly sweep ran", { fixed: r.fixed.word_index + r.fixed.vectors + r.fixed.fact_links, facts_due: r.facts.due, facts_proposed: r.facts.proposed, repeated_edits: r.edits?.proposals ?? 0 });
       // Once a week with the sweep: walk the event chain, and put its head in the log.
       if (r) {
         const { checkChain } = await import("@/lib/domain/event-chain");
-        const { recordBackgroundRun } = await import("@/lib/shell/background-health");
+        const { backgroundRunFailed, backgroundRunWorked } = await import("@/lib/shell/background-health");
         checkChain(
           getDb(),
-          (ok, err) => recordBackgroundRun(getDb(), "event_chain", ok, err),
+          (ok, err) => (ok ? backgroundRunWorked(getDb(), "event_chain") : backgroundRunFailed(getDb(), "event_chain", err)),
           (ok, fields) => (ok ? log.info("events", "chain verified", fields) : log.error("events", "chain broken", fields)),
         );
       }
     } catch (err) {
       log.error("sweep", "weekly sweep failed", { err });
-      await record(false, err).catch(() => {});
+      await failed(err).catch(() => {});
     }
   };
   every("sweep", 5_000, 6 * 3_600_000, tick);

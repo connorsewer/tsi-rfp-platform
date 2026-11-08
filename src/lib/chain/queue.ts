@@ -1,4 +1,4 @@
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
 import { and, asc, eq, gte, inArray, isNull, lt, lte, or, sql } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -219,10 +219,10 @@ function claimable(w: Worker, kinds: readonly string[]): string[] {
 function safeTick(w: Worker): void {
   try {
     tick(w);
-    recordBackgroundRun(w.db, "job_queue", true);
+    backgroundRunWorked(w.db, "job_queue");
   } catch (err) {
     log.error("queue", "tick failed", { err });
-    recordBackgroundRun(w.db, "job_queue", false, err);
+    backgroundRunFailed(w.db, "job_queue", err);
   }
 }
 

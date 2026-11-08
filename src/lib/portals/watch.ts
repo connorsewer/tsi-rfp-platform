@@ -14,7 +14,7 @@ import { samSource } from "./sources/sam";
 import { seaoSource } from "./sources/seao";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { PortalMatch, PortalNotice, PortalPackage, PortalSource, PortalSourceId } from "./types";
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
 
@@ -230,11 +230,12 @@ export async function tickPortalWatch(db: Db, gateway: AiGateway, now = new Date
     log.info("portals", watchSummary(plan.sources, ids.length), { added: ids.length });
     // D-162. A portal that couldn't be read is a failed morning for that portal, though the others came in.
     const failed = plan.sources.filter((s) => s.error);
-    recordBackgroundRun(db, "portal_watch", failed.length === 0, failed.length ? failed.map((s) => `${s.name}: ${s.error}`).join("; ") : null, now);
+    if (failed.length) backgroundRunFailed(db, "portal_watch", failed.map((s) => `${s.name}: ${s.error}`).join("; "), now);
+    else backgroundRunWorked(db, "portal_watch", now);
     return ids;
   } catch (err) {
     log.error("portals", "watch failed", { err });
-    recordBackgroundRun(db, "portal_watch", false, err, now);
+    backgroundRunFailed(db, "portal_watch", err, now);
     return null;
   } finally {
     ticking = false;

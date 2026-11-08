@@ -1,4 +1,4 @@
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
 import type { Db } from "@/lib/domain/db";
 import { EMBEDDING, MAX_EMBED_CHARS, type Embedder } from "@/lib/ai-gateway/embedding-model";
@@ -226,11 +226,11 @@ export function maybeRefresh(db: Db, embed: Embedder): Promise<unknown> | null {
   running = refreshEmbeddings(db, embed, { correlation_id: `embed-refresh-${lastStart}` })
     .then((r) => {
       log.info("embeddings", "refreshed", { embedded: r.embedded });
-      recordBackgroundRun(db, "embeddings", true);
+      backgroundRunWorked(db, "embeddings");
     })
     .catch((err) => {
       log.error("embeddings", "refresh stopped", { err });
-      recordBackgroundRun(db, "embeddings", false, err);
+      backgroundRunFailed(db, "embeddings", err);
     })
     .finally(() => {
       running = null;
