@@ -42,3 +42,25 @@ export const endedWord = (state: string): string => closedHow(state) ?? label(st
 
 /** The state pill's word as plain text: the stage, or how a closed RFP ended. */
 export const lifecycleWord = (state: string): string => (state.endsWith("_closed") ? endedWord(state) : stageLabel(stageOfState(state)));
+
+/**
+ * D-437: a stage as the RFP header names it, standing alone ("Draft", "Plan & assign", "Submitted",
+ * "Closed (won)"). Activity's stage sub-line and the stage refusals use it.
+ */
+export function stageWord(state: string | null | undefined): string {
+  if (!state) return "Unknown";
+  if (CLOSED_HOW[state]) return `Closed (${CLOSED_HOW[state]})`;
+  if (state === "submitted" || state === "awaiting_outcome") return "Submitted";
+  return stageLabel(stageOfState(state));
+}
+
+/**
+ * The two ends of a stage move in the header's words. Two steps inside one stage ("Plan & assign" both
+ * times) read by their own labels instead, so the line never says the same word twice. Null when the
+ * stage did not change (a re-authorization from Submit to Submit prints no line).
+ */
+export function stageMoveWords(from: string | null | undefined, to: string | null | undefined): { from: string; to: string } | null {
+  if (!from || !to || from === to) return null;
+  const [a, b] = [stageWord(from), stageWord(to)];
+  return a === b ? { from: label(from), to: label(to) } : { from: a, to: b };
+}

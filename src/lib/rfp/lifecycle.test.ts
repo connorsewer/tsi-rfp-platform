@@ -6,7 +6,8 @@ import { AWAITING_STATES, CLOSED_STATES, DONE_STATES, isClosed, isDone, isLive, 
 
 const SRC = join(__dirname, "../..");
 /** The rule's home and the enum itself. */
-const ALLOWED = new Set(["lib/rfp/lifecycle.ts", "lib/domain/enums.ts"]);
+// D-437: the list of moves names the stages each move lands in, which is not a copy of a group.
+const ALLOWED = new Set(["lib/rfp/lifecycle.ts", "lib/domain/enums.ts", "lib/rfp/moves.ts"]);
 const STATE = new Set<string>(RFP_LIFECYCLE_STATE);
 
 function files(dir: string): string[] {

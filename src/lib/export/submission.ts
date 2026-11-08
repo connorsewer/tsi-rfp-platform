@@ -27,6 +27,8 @@ import { actorName } from "@/lib/shell/people";
 import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { lastEvent, recordEvent } from "./paths";
+import { MoveRefused, transition } from "@/lib/decide/context";
+import { txDb } from "@/lib/domain/tx";
 import { placeholderField } from "./proposal/build";
 import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
 import { versionBytes } from "@/lib/exhibits/store";
@@ -527,34 +529,35 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
   }
 
   const { checksum, files } = packageChecksum(db, input.rfp_id);
-  const row = db
-    .insert(submission_authorizations)
-    .values({
+  // D-437: the row, the stage move and its event in one transaction, so a refused move leaves no authorization behind.
+  return inOneAct(db, (tx) => {
+    const row = tx
+      .insert(submission_authorizations)
+      .values({
+        rfp_id: input.rfp_id,
+        package_version: input.package_version,
+        package_checksum: checksum,
+        submission_method: input.submission_method,
+        authorized_by: input.authorized_by.trim(),
+        conditions,
+      })
+      .returning()
+      .get();
+    transition(tx, {
+      move: "authorize",
       rfp_id: input.rfp_id,
-      package_version: input.package_version,
-      package_checksum: checksum,
-      submission_method: input.submission_method,
-      authorized_by: input.authorized_by.trim(),
-      conditions,
-    })
-    .returning()
-    .get();
-
-  db.update(rfp_opportunities).set({ lifecycle_state: "submission_ready", submission_state: "authorized" }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "submission.authorized",
-    actor_id: row.authorized_by,
-    actor_type: "user",
-    correlation_id: `submission-${input.rfp_id}`,
-    previous_state: rfp.lifecycle_state,
-    new_state: "submission_ready",
-    reason: rationale ?? (conditions.join("; ") || null),
-    related_object_type: "submission_authorization",
-    related_object_id: row.submission_authorization_id,
-    metadata: { package_checksum: checksum, export_files: files, submission_method: row.submission_method, unmet_items: unmet.map((i) => i.key), conditions, rationale },
+      from: rfp.lifecycle_state,
+      to: "submission_ready",
+      correlation_id: `submission-${input.rfp_id}`,
+      actor_id: row.authorized_by,
+      actor_type: "user",
+      reason: rationale ?? (conditions.join("; ") || null),
+      metadata: { package_checksum: checksum, export_files: files, submission_method: row.submission_method, unmet_items: unmet.map((i) => i.key), conditions, rationale },
+      patch: { submission_state: "authorized" },
+      event: { event_type: "submission.authorized", related_object_type: "submission_authorization", related_object_id: row.submission_authorization_id },
+    });
+    return row;
   });
-  return { ok: true, value: row };
 }
 
 export interface ReceiptInput {
@@ -578,40 +581,42 @@ export function recordReceipt(db: Db, input: ReceiptInput): Result<typeof submis
   // What went out: each question's latest approved answer, the set the Word export ships. The
   // next bid to this client starts from these, not from whatever was approved after.
   const shipped = [...latestResponses(db, input.rfp_id, { approvedOnly: true }).values()].map((r) => r.response_item_id);
-  const row = db
-    .insert(submission_receipts)
-    .values({
+  // D-437: the receipt, the stage move and its event in one transaction.
+  const recorded = inOneAct(db, (tx) => {
+    const row = tx
+      .insert(submission_receipts)
+      .values({
+        rfp_id: input.rfp_id,
+        submitted_at: input.submitted_at ?? new Date().toISOString(),
+        submission_method: input.submission_method,
+        submitted_by: input.submitted_by.trim(),
+        confirmation_type: input.confirmation_type,
+        confirmation_identifier: identifier,
+        evidence_references: input.evidence_references.map((e) => e.trim()).filter(Boolean),
+        shipped_response_item_ids: shipped,
+        delivery_status: identifier ? "submitted" : "unknown",
+      })
+      .returning()
+      .get();
+    // submission_ready -> submitted -> awaiting_outcome, in one write. The event keeps both ends.
+    transition(tx, {
+      move: "receipt",
       rfp_id: input.rfp_id,
-      submitted_at: input.submitted_at ?? new Date().toISOString(),
-      submission_method: input.submission_method,
-      submitted_by: input.submitted_by.trim(),
-      confirmation_type: input.confirmation_type,
-      confirmation_identifier: identifier,
-      evidence_references: input.evidence_references.map((e) => e.trim()).filter(Boolean),
-      shipped_response_item_ids: shipped,
-      delivery_status: identifier ? "submitted" : "unknown",
-    })
-    .returning()
-    .get();
-
-  // submission_ready -> submitted -> awaiting_outcome, in one write. The event keeps both ends.
-  db.update(rfp_opportunities)
-    // The stored next step and blocker were about getting it out; once it is out they only mislead.
-    .set({ lifecycle_state: "awaiting_outcome", submission_state: identifier ? "confirmed" : "submitted_unconfirmed", next_action: null, blocker: null, updated_at: new Date().toISOString() })
-    .where(eq(rfp_opportunities.rfp_id, input.rfp_id))
-    .run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "submission.receipt_recorded",
-    actor_id: row.submitted_by,
-    actor_type: "user",
-    correlation_id: `submission-${input.rfp_id}`,
-    previous_state: rfp.lifecycle_state,
-    new_state: "awaiting_outcome",
-    related_object_type: "submission_receipt",
-    related_object_id: row.submission_receipt_id,
-    metadata: { through_state: "submitted", confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length },
+      from: rfp.lifecycle_state,
+      to: "awaiting_outcome",
+      correlation_id: `submission-${input.rfp_id}`,
+      actor_id: row.submitted_by,
+      actor_type: "user",
+      reason: null,
+      metadata: { through_state: "submitted", confirmation_type: row.confirmation_type, confirmation_identifier: identifier, evidence_references: row.evidence_references, shipped_answers: shipped.length },
+      // The stored next step and blocker were about getting it out; once it is out they only mislead.
+      patch: { submission_state: identifier ? "confirmed" : "submitted_unconfirmed", next_action: null, blocker: null },
+      event: { event_type: "submission.receipt_recorded", related_object_type: "submission_receipt", related_object_id: row.submission_receipt_id },
+    });
+    return row;
   });
+  if (!recorded.ok) return recorded;
+  const row = recorded.value;
   // D-226: the approvals that went out reach the library.
   carryQuietly(db, { rfp_id: input.rfp_id }, (err) => log.error("library", "carrying a package's approvals failed", { err }));
   return { ok: true, value: row };
@@ -671,38 +676,85 @@ export function recordOutcome(db: Db, input: OutcomeInput): Result<typeof outcom
     deal && ours ? (deal === ours ? "aligned" : "mismatch") : "pending_confirmation";
   const final_outcome = input.final_outcome ?? (reconciliation_status === "aligned" ? deal! : "unknown");
 
-  const row = db
-    .insert(outcome_records)
-    .values({
-      rfp_id: input.rfp_id,
-      deal_status: input.deal_status,
-      rfp_disposition: input.rfp_disposition ?? null,
-      reconciliation_status,
-      final_outcome,
-      outcome_reason: input.outcome_reason ?? null,
-      confirmed_by: input.confirmed_by.trim(),
-      confirmed_at: new Date().toISOString(),
-      client_feedback: input.client_feedback ?? null,
-    })
-    .returning()
-    .get();
+  // D-437: the record, the stage move and its event in one transaction.
+  return inOneAct(db, (tx) => {
+    const row = tx
+      .insert(outcome_records)
+      .values({
+        rfp_id: input.rfp_id,
+        deal_status: input.deal_status,
+        rfp_disposition: input.rfp_disposition ?? null,
+        reconciliation_status,
+        final_outcome,
+        outcome_reason: input.outcome_reason ?? null,
+        confirmed_by: input.confirmed_by.trim(),
+        confirmed_at: new Date().toISOString(),
+        client_feedback: input.client_feedback ?? null,
+      })
+      .returning()
+      .get();
 
-  const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "outcome.recorded",
-    actor_id: input.confirmed_by.trim(),
-    actor_type: "user",
-    correlation_id: `submission-${input.rfp_id}`,
-    previous_state: rfp.lifecycle_state,
-    new_state: closed ?? rfp.lifecycle_state,
-    reason: input.outcome_reason ?? null,
-    related_object_type: "outcome_record",
-    related_object_id: row.outcome_record_id,
-    metadata: { deal_status: input.deal_status, rfp_disposition: input.rfp_disposition ?? null, reconciliation_status, final_outcome },
+    const closed = reconciliation_status === "aligned" ? CLOSED_STATE[final_outcome] : undefined;
+    outcomeEvent(tx, {
+      rfp,
+      closed,
+      actor_id: input.confirmed_by.trim(),
+      reason: input.outcome_reason ?? null,
+      outcome_record_id: row.outcome_record_id,
+      metadata: { deal_status: input.deal_status, rfp_disposition: input.rfp_disposition ?? null, reconciliation_status, final_outcome },
+    });
+    return row;
   });
-  return { ok: true, value: row };
+}
+
+/** D-437: runs `work` in one transaction. A refused stage move rolls all of it back and comes back as the act's refusal. */
+function inOneAct<T>(db: Db, work: (tx: Db) => T): Result<T> {
+  try {
+    return { ok: true, value: db.transaction((txn) => work(txDb(txn))) };
+  } catch (e) {
+    if (e instanceof MoveRefused) return { ok: false, error: e.message };
+    throw e;
+  }
+}
+
+/**
+ * The outcome's own event. When it closes the RFP, the event carries the stage move (D-437: one press, one line);
+ * otherwise the RFP stays where it is and the event says so with the same stage at both ends.
+ */
+function outcomeEvent(
+  db: Db,
+  o: { rfp: typeof rfp_opportunities.$inferSelect; closed: E.RfpLifecycleState | undefined; actor_id: string; reason: string | null; outcome_record_id: string; metadata: Record<string, unknown> },
+): void {
+  const correlation_id = `submission-${o.rfp.rfp_id}`;
+  if (o.closed && o.closed !== o.rfp.lifecycle_state) {
+    transition(db, {
+      move: "outcome",
+      rfp_id: o.rfp.rfp_id,
+      from: o.rfp.lifecycle_state,
+      to: o.closed,
+      correlation_id,
+      actor_id: o.actor_id,
+      actor_type: "user",
+      reason: o.reason,
+      metadata: o.metadata,
+      patch: { next_action: null, blocker: null },
+      event: { event_type: "outcome.recorded", related_object_type: "outcome_record", related_object_id: o.outcome_record_id },
+    });
+    return;
+  }
+  recordEvent(db, {
+    rfp_id: o.rfp.rfp_id,
+    event_type: "outcome.recorded",
+    actor_id: o.actor_id,
+    actor_type: "user",
+    correlation_id,
+    previous_state: o.rfp.lifecycle_state,
+    new_state: o.rfp.lifecycle_state,
+    reason: o.reason,
+    related_object_type: "outcome_record",
+    related_object_id: o.outcome_record_id,
+    metadata: o.metadata,
+  });
 }
 
 export interface ResolveMismatchInput {
@@ -728,28 +780,24 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
   if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown does not resolve anything." };
 
-  const row = db
-    .update(outcome_records)
-    .set({ final_outcome: input.final_outcome, outcome_reason: reason, confirmed_by: input.resolved_by.trim(), confirmed_at: new Date().toISOString() })
-    .where(eq(outcome_records.outcome_record_id, current.outcome_record_id))
-    .returning()
-    .get();
-  const closed = CLOSED_STATE[input.final_outcome];
-  if (closed) db.update(rfp_opportunities).set({ lifecycle_state: closed, next_action: null, blocker: null, updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "outcome.recorded",
-    actor_id: row.confirmed_by ?? input.resolved_by.trim(),
-    actor_type: "user",
-    correlation_id: `submission-${input.rfp_id}`,
-    previous_state: rfp.lifecycle_state,
-    new_state: closed ?? rfp.lifecycle_state,
-    reason,
-    related_object_type: "outcome_record",
-    related_object_id: row.outcome_record_id,
-    metadata: { resolution: "mismatch_resolved", deal_status: row.deal_status, rfp_disposition: row.rfp_disposition, previous_final_outcome: current.final_outcome, final_outcome: row.final_outcome },
+  return inOneAct(db, (tx) => {
+    const row = tx
+      .update(outcome_records)
+      .set({ final_outcome: input.final_outcome, outcome_reason: reason, confirmed_by: input.resolved_by.trim(), confirmed_at: new Date().toISOString() })
+      .where(eq(outcome_records.outcome_record_id, current.outcome_record_id))
+      .returning()
+      .get();
+    const closed = CLOSED_STATE[input.final_outcome];
+    outcomeEvent(tx, {
+      rfp,
+      closed,
+      actor_id: row.confirmed_by ?? input.resolved_by.trim(),
+      reason,
+      outcome_record_id: row.outcome_record_id,
+      metadata: { resolution: "mismatch_resolved", deal_status: row.deal_status, rfp_disposition: row.rfp_disposition, previous_final_outcome: current.final_outcome, final_outcome: row.final_outcome },
+    });
+    return row;
   });
-  return { ok: true, value: row };
 }
 
 /** The resolution event on the latest outcome record, when a person resolved its mismatch. */

@@ -189,9 +189,12 @@ describe("what was sent last time", () => {
     // Without v2, v1 is the latest approved answer when the receipt is recorded, as in the export.
     db.delete(S.response_items).where(eq(S.response_items.response_item_id, v2.response_item_id)).run();
     db.insert(S.submission_authorizations).values({ rfp_id: old.rfp_id, package_version: "v1", package_checksum: "abc", submission_method: "portal", authorized_by: NIKKI }).run();
+    // The 2023 bid as it stood when it went out: D-437 never moves a closed RFP back to Submitted for a receipt.
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "submission_ready" }).where(eq(S.rfp_opportunities.rfp_id, old.rfp_id)).run();
     const receipt = recordReceipt(db, { rfp_id: old.rfp_id, submitted_by: NIKKI, submission_method: "portal", confirmation_type: "portal_screen", evidence_references: [], submitted_at: "2023-05-01T17:00:00.000Z" });
     expect(receipt.ok).toBe(true);
     if (!receipt.ok) return;
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(S.rfp_opportunities.rfp_id, old.rfp_id)).run();
     const oldRates = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, old.rfp_id)).all().find((r) => r.response_text === "18% contingency.")!;
     expect(new Set(receipt.value.shipped_response_item_ids)).toEqual(new Set([v1.response_item_id, oldRates.response_item_id]));
     const event = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "submission.receipt_recorded")).get()!;

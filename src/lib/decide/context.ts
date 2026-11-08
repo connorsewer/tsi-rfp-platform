@@ -15,6 +15,8 @@ import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { stageLabel, stageOfState } from "@/lib/rfp/stages";
+import { stageWord } from "@/lib/rfp/state-words";
+import { canMove, fromCrm, lastStageMove, type MoveName, type StageEvent } from "@/lib/rfp/moves";
 
 /**
  * Shared plumbing for the decide module: read the RFP, guard its state, move it,
@@ -23,7 +25,7 @@ import { stageLabel, stageOfState } from "@/lib/rfp/stages";
  * Conventions come from `src/lib/intake/` and `src/lib/extract/`: events are
  * inserted directly (there is no events helper in domain/), `actor_id` is
  * `first.last` for a person and `<module>.<function>` for the system, and a
- * lifecycle move always writes `rfp.state_changed` next to its own event.
+ * lifecycle move writes `rfp.state_changed`, or the press's own event when it has one (D-437).
  */
 
 export type RfpRow = typeof rfp_opportunities.$inferSelect;
@@ -87,18 +89,45 @@ export interface TransitionInput {
   correlation_id: string;
   actor_id: string;
   actor_type?: (typeof E.ACTOR_TYPE)[number];
-  reason: string;
+  reason: string | null;
   metadata?: Record<string, unknown>;
   /** Written in the same statement as the state, e.g. next_action for the command center. */
   patch?: Partial<typeof rfp_opportunities.$inferInsert>;
+  /** D-437: the caller's own move on the list of moves (rfp/moves.ts). Only that move's stages are allowed. */
+  move: MoveName;
+  /**
+   * D-437: one press, one Activity line. A press with its own event (final QA started, authorized, receipt,
+   * outcome) names it here, and that event carries the stage before and after in place of `rfp.state_changed`.
+   */
+  event?: { event_type: Exclude<StageEvent, "rfp.state_changed">; related_object_type: string; related_object_id: string };
+}
+
+/** D-437: a stage move the list of moves or the compare-and-set refused. Its message is the person's sentence. */
+export class MoveRefused extends Error {}
+
+/** "This RFP is in Review now, not in Draft." The steps inside one stage read by their own labels. */
+function nowNot(now: string, was: string): string {
+  const [is, wasIs] = rfpIs(now) === rfpIs(was) ? [step(now), step(was)] : [rfpIs(now), rfpIs(was)];
+  return `This RFP is ${is} now, not ${wasIs}.`;
+}
+
+/** Who made the last stage move on record: the CRM, or someone in the app. */
+function lastMoveByCrm(db: Db, rfp_id: string): boolean {
+  const last = lastStageMove(db, rfp_id);
+  return !!last && fromCrm(last);
 }
 
 /**
- * One lifecycle move: the row, then its `rfp.state_changed` event. The update
- * only lands if the RFP is still in `from`, so a second tab that read the same
- * state loses cleanly instead of writing a duplicate move.
+ * One lifecycle move: the row, then its event, on the caller's transaction (a refusal throws, so the
+ * caller's own rows roll back with it). The move has to be on the list of moves (rfp/moves.ts), and the
+ * update only lands if the RFP is still in `from`, so a second tab that read the same state loses
+ * cleanly instead of writing a duplicate move. This is the only writer of `lifecycle_state`.
  */
 export function transition(db: Db, input: TransitionInput): void {
+  if (!canMove(input.from, input.to, input.move)) {
+    const target = stageWord(input.to) === stageWord(input.from) ? step(input.to) : stageWord(input.to);
+    throw new MoveRefused(`This RFP is ${rfpIs(input.from)}, so it cannot move to ${target} from here. Ask a super admin.`);
+  }
   const { changes } = db
     .update(rfp_opportunities)
     .set({ ...input.patch, lifecycle_state: input.to, updated_at: new Date().toISOString() })
@@ -106,20 +135,19 @@ export function transition(db: Db, input: TransitionInput): void {
     .run();
   if (changes === 0) {
     const now = loadRfp(db, input.rfp_id).lifecycle_state;
-    const [is, was] = rfpIs(now) === rfpIs(input.from) ? [step(now), step(input.from)] : [rfpIs(now), rfpIs(input.from)];
-    throw new Error(`This RFP is ${is} now, not ${was}. Someone else moved it. Reload the page and check before trying again.`);
+    throw new MoveRefused(`${nowNot(now, input.from)} ${lastMoveByCrm(db, input.rfp_id) ? "The CRM moved it." : "Someone else moved it."} Open the RFP again to see where it is now.`);
   }
   emit(db, {
     rfp_id: input.rfp_id,
     correlation_id: input.correlation_id,
-    event_type: "rfp.state_changed",
+    event_type: input.event?.event_type ?? "rfp.state_changed",
     actor_id: input.actor_id,
     actor_type: input.actor_type ?? "system",
     previous_state: input.from,
     new_state: input.to,
     reason: input.reason,
-    related_object_type: "rfp_opportunity",
-    related_object_id: input.rfp_id,
+    related_object_type: input.event?.related_object_type ?? "rfp_opportunity",
+    related_object_id: input.event?.related_object_id ?? input.rfp_id,
     metadata: input.metadata ?? {},
   });
 }

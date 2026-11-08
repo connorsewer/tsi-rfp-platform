@@ -210,7 +210,8 @@ describe("recordBidDecision", () => {
     expect(after.blocker).toBeNull();
 
     // Once the plan starts, it's close or reopen instead.
-    transition(db, { rfp_id, from: "pursue_approved", to: "planning", correlation_id: "t", actor_id: "test", reason: "Plan started." });
+    // Straight to planning, as a fixture: the real path runs through the tier and the plan (D-437 refuses a jump).
+    db.update(rfp_opportunities).set({ lifecycle_state: "planning" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
     expect(() => recordBidDecision(db, { ...base, decision: "no_pursue", rationale: "Late change.", override_reason: "x", revises: true })).toThrow(/plan has started/);
   });
 
@@ -566,7 +567,7 @@ describe("lifecycle guards", () => {
     const { db, rfp_id } = setup("decision_pending");
     const before = events(db, rfp_id).length;
     expect(() =>
-      transition(db, { rfp_id, from: "analysis_in_progress", to: "decision_package_ready", correlation_id: "c1", actor_id: "test", reason: "second tab" }),
+      transition(db, { rfp_id, move: "decision_package", from: "analysis_in_progress", to: "decision_package_ready", correlation_id: "c1", actor_id: "test", reason: "second tab" }),
     ).toThrow(/decision pending now/);
     expect(state(db, rfp_id)).toBe("decision_pending");
     expect(events(db, rfp_id)).toHaveLength(before);

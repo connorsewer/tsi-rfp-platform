@@ -10,7 +10,7 @@ import { sortRequiredForms, unsortedForms, type SortResult } from "./required-fo
 import { readPlaces } from "./destinations";
 import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { recordEvent } from "@/lib/domain/events";
+import { MoveRefused, transition } from "@/lib/decide/context";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { count } from "@/lib/format/count";
 
@@ -97,18 +97,23 @@ function extractionRan(db: Db, rfp_id: string): boolean {
 export function markPackageReady(db: Db, rfp_id: string, correlation_id: string, actor_id: string): boolean {
   const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (rfp?.s !== "package_acquisition" || !hasReadFiles(db, rfp_id)) return false;
-  db.update(rfp_opportunities).set({ lifecycle_state: "package_ready", next_action: "Read the package", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-  recordEvent(db, {
-    correlation_id,
-    rfp_id,
-    event_type: "rfp.state_changed",
-    actor_type: "system",
-    actor_id,
-    previous_state: "package_acquisition",
-    new_state: "package_ready",
-    reason: "The package files are in and read",
-    metadata: {},
-  });
+  try {
+    transition(db, {
+      move: "package_ready",
+      rfp_id,
+      from: "package_acquisition",
+      to: "package_ready",
+      correlation_id,
+      actor_id,
+      actor_type: "system",
+      reason: "The package files are in and read",
+      patch: { next_action: "Read the package" },
+    });
+  } catch (e) {
+    // D-437: someone moved it meanwhile, so the package read leaves the stage where it is.
+    if (e instanceof MoveRefused) return false;
+    throw e;
+  }
   return true;
 }
 
@@ -152,7 +157,8 @@ export async function runExtraction(
       finish({ status: "failed", progress: 0, progress_message: refusal, error: refusal });
       return { ok: false, job_id: job.job_id, reason: refusal, cost_usd: 0 };
     }
-    const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
+    // The stage before the reads, after markPackageReady: the only thing the move after them compares against.
+    const startedAt = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.s;
 
     const metadata = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
     if (metadata.status === "skipped") {
@@ -178,23 +184,24 @@ export async function runExtraction(
 
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
 
-    if (rfp.lifecycle_state === "package_ready") {
-      const now = new Date().toISOString();
-      db.update(rfp_opportunities)
-        .set({ lifecycle_state: "analysis_in_progress", updated_at: now })
-        .where(eq(rfp_opportunities.rfp_id, rfp_id))
-        .run();
-      recordEvent(db, {
-        correlation_id,
-        rfp_id,
-        event_type: "rfp.state_changed",
-        actor_type: "system",
-        actor_id: "extract.runExtraction",
-        previous_state: "package_ready",
-        new_state: "analysis_in_progress",
-        reason: "Extraction started",
-        metadata: {},
-      });
+    // D-437: the move compares against package_ready, the stage this job set or found before the reads, never
+    // the row read then. An RFP moved while the model read (closed, decided, anything) stays where it is, and the
+    // job still succeeds with what it read.
+    if (startedAt === "package_ready") {
+      try {
+        transition(db, {
+          move: "analysis",
+          rfp_id,
+          from: "package_ready",
+          to: "analysis_in_progress",
+          correlation_id,
+          actor_id: "extract.runExtraction",
+          actor_type: "system",
+          reason: "Extraction started",
+        });
+      } catch (e) {
+        if (!(e instanceof MoveRefused)) throw e;
+      }
     }
 
     const cost_usd = (metadata.cost_usd ?? 0) + requirementsResult.cost_usd + (gates.cost_usd ?? 0);

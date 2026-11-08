@@ -277,6 +277,7 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
   const waiver = held ? null : input.kickoff_waiver_reason?.trim() || NO_WAIVER_REASON;
 
   transition(db, {
+    move: "kickoff",
     rfp_id: input.rfp_id,
     from: "tier_assigned",
     to: "kickoff_pending",
@@ -298,6 +299,7 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     });
   }
   transition(db, {
+    move: "planning",
     rfp_id: input.rfp_id,
     from: "kickoff_pending",
     to: "planning",
@@ -307,6 +309,7 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     metadata: waiver ? { kickoff_waived: true, kickoff_waiver_reason: waiver, waived_by: approved_by } : { kickoff_waived: false },
   });
   transition(db, {
+    move: "drafting",
     rfp_id: input.rfp_id,
     from: "planning",
     to: "drafting",
@@ -404,6 +407,7 @@ export function setTier(db: Db, input: SetTierInput): SetTierResult {
     const to_drafting = rfp.lifecycle_state === "planning";
     if (to_drafting) {
       transition(db, {
+        move: "drafting",
         rfp_id: input.rfp_id,
         from: "planning",
         to: "drafting",

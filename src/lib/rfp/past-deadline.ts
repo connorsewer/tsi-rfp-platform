@@ -37,6 +37,7 @@ export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: stri
   const to: RfpLifecycleState = choice === "sent" ? "awaiting_outcome" : "no_pursue_closed";
   try {
     transition(db, {
+      move: "past_deadline",
       rfp_id: rfp.rfp_id,
       from: rfp.lifecycle_state,
       to,

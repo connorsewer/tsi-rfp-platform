@@ -13,6 +13,9 @@ import { txDb } from "@/lib/domain/tx";
 import { sameBidScore, matchDecisions, suggestedPairs } from "@/lib/crm/match";
 import { linkDisagreements } from "@/lib/crm/write-back";
 import { recordEvent } from "@/lib/domain/events";
+import { MoveRefused, transition } from "@/lib/decide/context";
+import { fromCrm, isPersonActor, STAGE_EVENTS, type MoveName } from "./moves";
+import { log } from "@/lib/log/logger";
 
 /**
  * Settings › CRM, the Zoho side (D-135). The app says "CRM" everywhere a person reads it; this
@@ -480,13 +483,26 @@ function sameRow(a: Record<string, string> | null | undefined, b: Record<string,
 const NOT_A_PERSON = /devteam|admin|integration|zoho/i;
 
 /** Read-only. What importing these rows would do, row by row. */
-/** RFPs someone worked in the app: files, requirements, or a stage or detail set by hand. The app owns these. */
+/**
+ * RFPs someone worked in the app: files, requirements, details edited, or any stage move a person made. The app
+ * owns these. D-437: a person's stage move counts whatever it was (a bid decision, a tier, a plan approval, final
+ * QA, a close), read from the actor id itself (moves.ts isPersonActor), never from the stored actor_type. A move
+ * the CRM import made never counts, even when a person ran the import.
+ */
 export function workedRfpIds(db: Db): Set<string> {
-  return new Set(
+  const worked = new Set(
     db
       .all<{ rfp_id: string }>(sql`select rfp_id from package_items union select rfp_id from requirements union select rfp_id from workflow_events where event_type = 'rfp.details_edited' or (event_type = 'rfp.state_changed' and json_extract(metadata, '$.by_hand') = 1)`)
       .map((r) => r.rfp_id),
   );
+  const moves = db.all<{ rfp_id: string; actor_id: string; metadata: string | null }>(
+    sql`select rfp_id, actor_id, metadata from workflow_events where rfp_id is not null and event_type in (${sql.join(STAGE_EVENTS.map((t) => sql`${t}`), sql`, `)})`,
+  );
+  for (const m of moves) {
+    if (worked.has(m.rfp_id) || !isPersonActor(m.actor_id)) continue;
+    if (!fromCrm({ actor_id: m.actor_id, metadata: m.metadata ? JSON.parse(m.metadata) : null })) worked.add(m.rfp_id);
+  }
+  return worked;
 }
 
 export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readonly string[] = []): CrmImportPlan {
@@ -758,21 +774,24 @@ export function applyZohoImport(
         }
         // D-148: a record newly tied to an RFP worked here. Dates the two disagree on wait for a person.
         if (row.app_owned && current.zoho_rfp_record_id !== r.record_id) recordCrmLink(txDb(tx), current, r.record_id, r.row, actor_id, opts.actor_type ?? "user");
-        if (!row.app_owned) Object.assign(patch, state);
+        // D-437: the stage moves through transition(), below, never in this patch.
+        const { lifecycle_state: _stage, ...fields } = state;
+        if (!row.app_owned) Object.assign(patch, fields);
         // D-087: the bid went out, won or lost in Zoho. The stored next step was about getting it out.
-        if (row.moves_forward) Object.assign(patch, { lifecycle_state: p.lifecycle_state, submission_state: p.submission_state, next_action: null, blocker: null });
+        if (row.moves_forward) Object.assign(patch, { submission_state: p.submission_state, next_action: null, blocker: null });
         if (row.duplicate_rfp_id) closeDuplicate(txDb(tx), row.duplicate_rfp_id, rfp_id, actor_id, at, opts.actor_type ?? "user");
         tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-        if (row.moves_forward) {
-          recordEvent(tx, {
-            correlation_id: rfp_id,
+        // D-437: the CRM's stage, on an RFP no person worked on here, or forward on one a person did (D-087).
+        // One Activity line for a real change, none when the CRM's stage is where the RFP already is.
+        if ((!row.app_owned || row.moves_forward) && p.lifecycle_state !== current.lifecycle_state) {
+          crmMove(txDb(tx), {
             rfp_id,
-            event_type: "rfp.state_changed",
-            actor_type: opts.actor_type ?? "user",
+            from: current.lifecycle_state,
+            to: p.lifecycle_state,
+            move: row.app_owned ? "crm_forward" : "crm",
             actor_id,
-            previous_state: current.lifecycle_state,
-            new_state: p.lifecycle_state,
-            reason: `The CRM says ${row.crm_status}`,
+            actor_type: opts.actor_type ?? "user",
+            reason: crmStatusWords(r),
             metadata: { via: "zoho_import", zoho_record_id: r.record_id },
           });
         }
@@ -825,21 +844,45 @@ function closeDuplicate(db: Db, dup_id: string, kept_id: string, actor_id: strin
   if (!dup) return;
   db.delete(bid_decisions).where(and(eq(bid_decisions.rfp_id, dup_id), inArray(bid_decisions.next_action, IMPORTED_DECISIONS))).run();
   db.delete(outcome_records).where(sql`${outcome_records.rfp_id} = ${dup_id} and ${outcome_records.confirmed_by} = ${ZOHO_IMPORT_ACTOR}`).run();
-  db.update(rfp_opportunities)
-    .set({ lifecycle_state: "cancelled_closed", zoho_rfp_record_id: null, next_action: null, blocker: null, updated_at: at })
-    .where(eq(rfp_opportunities.rfp_id, dup_id))
-    .run();
-  recordEvent(db, {
-    correlation_id: dup_id,
+  db.update(rfp_opportunities).set({ zoho_rfp_record_id: null, updated_at: at }).where(eq(rfp_opportunities.rfp_id, dup_id)).run();
+  if (dup.lifecycle_state === "cancelled_closed") return;
+  crmMove(db, {
     rfp_id: dup_id,
-    event_type: "rfp.state_changed",
-    actor_type,
+    from: dup.lifecycle_state,
+    to: "cancelled_closed",
+    move: "crm_duplicate",
     actor_id,
-    previous_state: dup.lifecycle_state,
-    new_state: "cancelled_closed",
+    actor_type,
     reason: "It is a duplicate: the CRM record belongs to the RFP worked in the app",
     metadata: { via: "zoho_import", close_reason: "duplicate", duplicate_of: kept_id },
+    patch: { next_action: null, blocker: null },
   });
+}
+
+/** "The CRM's Status is In Progress - Analyst Assigned.", in the CRM's own words, for the Reason column. */
+function crmStatusWords(r: Pick<ZohoRecord, "status" | "disposition">): string {
+  const status = r.status?.trim();
+  const disposition = r.disposition?.trim();
+  if (status && disposition) return `The CRM's Status is ${status}, and its Disposition (Won / Lost) is ${disposition}.`;
+  if (status) return `The CRM's Status is ${status}.`;
+  if (disposition) return `The CRM's Disposition (Won / Lost) is ${disposition}.`;
+  return "The CRM has no Status for it yet.";
+}
+
+/**
+ * D-437: a CRM stage move, through the one writer. A move the list refuses is left out and logged, so one
+ * odd record never rolls back the rest of the import.
+ */
+function crmMove(
+  db: Db,
+  m: { rfp_id: string; from: RfpLifecycleState; to: RfpLifecycleState; move: MoveName; actor_id: string; actor_type: "user" | "integration"; reason: string; metadata: Record<string, unknown>; patch?: Partial<typeof rfp_opportunities.$inferInsert> },
+): void {
+  try {
+    transition(db, { rfp_id: m.rfp_id, from: m.from, to: m.to, move: m.move, correlation_id: m.rfp_id, actor_id: m.actor_id, actor_type: m.actor_type, reason: m.reason, metadata: m.metadata, patch: m.patch });
+  } catch (e) {
+    if (!(e instanceof MoveRefused)) throw e;
+    log.warn("crm", "the CRM import left a stage move out", { rfp_id: m.rfp_id, from: m.from, to: m.to, reason: e.message });
+  }
 }
 
 /**

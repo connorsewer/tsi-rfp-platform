@@ -8,6 +8,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { complianceMatrix } from "./compliance-matrix";
 import { recordEvent } from "./paths";
+import { MoveRefused, transition } from "@/lib/decide/context";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 import { rfpIs } from "@/lib/rfp/state-words";
 
@@ -122,20 +123,24 @@ export function startFinalQa(db: Db, input: { rfp_id: string; started_by: string
   const draftChecks = stageRefusal(stageStatus(db, input.rfp_id, "draft"));
   if (draftChecks) return { ok: false, error: draftChecks };
 
-  db.update(rfp_opportunities).set({ lifecycle_state: "final_qa", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "final_qa.started",
-    actor_id: started_by,
-    actor_type: "user",
-    correlation_id: `final-qa-${input.rfp_id}`,
-    previous_state: rfp.lifecycle_state,
-    new_state: "final_qa",
-    reason: input.note?.trim() || null,
-    related_object_type: "rfp_opportunity",
-    related_object_id: input.rfp_id,
-    metadata: { questions: status.questions },
-  });
+  // D-437: the stage move and its own event in one write, so one press makes one Activity line.
+  try {
+    transition(db, {
+      move: "final_qa",
+      rfp_id: input.rfp_id,
+      from: rfp.lifecycle_state,
+      to: "final_qa",
+      correlation_id: `final-qa-${input.rfp_id}`,
+      actor_id: started_by,
+      actor_type: "user",
+      reason: input.note?.trim() || null,
+      metadata: { questions: status.questions },
+      event: { event_type: "final_qa.started", related_object_type: "rfp_opportunity", related_object_id: input.rfp_id },
+    });
+  } catch (e) {
+    if (e instanceof MoveRefused) return { ok: false, error: e.message };
+    throw e;
+  }
   return { ok: true, status: finalQaStatus(db, input.rfp_id) };
 }
 

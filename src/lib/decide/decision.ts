@@ -205,6 +205,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
 
   if (landing) {
     transition(db, {
+      move: revised ? "decision_revision" : input.decision === "no_pursue" ? "no_pursue" : "pursue",
       rfp_id: input.rfp_id,
       from: rfp.lifecycle_state,
       to: landing,

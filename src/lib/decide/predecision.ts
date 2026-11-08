@@ -86,6 +86,7 @@ export function authorizePreDecisionWork(db: Db, input: AuthorizePreDecisionWork
   });
 
   transition(db, {
+    move: "pre_decision",
     rfp_id: input.rfp_id,
     from: "decision_pending",
     to: "work_started_decision_pending",

@@ -13,7 +13,9 @@ import { closeRfp } from "./close";
 import { deleteRfp, deletedCrmRecordsNamed, releaseDeletedCrmRecord } from "./delete";
 import { assignRfpOwners } from "./owner";
 import { updateRfpDetails, wallInput } from "./details";
-import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, zohoInstant } from "./zoho-import";
+import { applyZohoImport, placeZohoRecord, planZohoImport, readZohoExport, workedRfpIds, zohoInstant } from "./zoho-import";
+import { transition } from "@/lib/decide/context";
+import { CRM_SYNC_ACTOR } from "@/lib/crm/adapter";
 import { trackedOnlyRfpIds } from "./crm-tracked";
 
 const NOW = new Date("2026-09-24T12:00:00Z");
@@ -538,4 +540,70 @@ describe("Zoho import", () => {
       { name: "Avery Q. Analyst", live: 0, due_soon: 0, submitted_12m: 3 },
     ]);
   });
+
+  describe("D-437: the CRM sync moves a stage only through the list of moves, with one line", () => {
+    const coastal = { "Record Id": "900006", "Zoho RFP Number": "RFPS - 06", "RFP Name": "Coastal Water Billing", "Client / Prospect Name": "Coastal Water", Status: "Determining Whether to Respond", "Due Date": "2027-04-01T17:00:00-05:00" } satisfies Row;
+    async function start() {
+      const { db, file } = await imported([coastal]);
+      applyZohoImport(db, file.rows, "nikki.parker", file.headers);
+      const rfp = db.select().from(rfp_opportunities).get()!;
+      const sync = async (row: Row) => {
+        const f = await readZohoExport(await exportFile([row]));
+        applyZohoImport(db, f.rows, CRM_SYNC_ACTOR, f.headers, { actor_type: "integration", source: "crm" });
+      };
+      const now = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!;
+      const stageLines = () => db.select().from(workflow_events).where(eq(workflow_events.rfp_id, rfp.rfp_id)).all().filter((e) => e.event_type === "rfp.state_changed");
+      return { db, rfp, sync, now, stageLines };
+    }
+
+    it("keeps a person's bid decision when the CRM changes a field (the reset found by the state map)", async () => {
+      const { db, rfp, sync, now } = await start();
+      expect(rfp.lifecycle_state).toBe("decision_pending");
+      transition(db, { rfp_id: rfp.rfp_id, move: "pursue", from: "decision_pending", to: "pursue_approved", correlation_id: "c", actor_id: "pat.lead", actor_type: "user", reason: "We bid", patch: { decision_state: "pursue" } });
+      await sync({ ...coastal, TCV: 250000 });
+      expect(now()).toMatchObject({ lifecycle_state: "pursue_approved", decision_state: "pursue" });
+    });
+
+    it("does not count an agent's stage move, or a stored actor_type of user on an id that is not a person, as worked", async () => {
+      const { db, rfp, sync, now } = await start();
+      transition(db, { rfp_id: rfp.rfp_id, move: "pre_decision", from: "decision_pending", to: "work_started_decision_pending", correlation_id: "c", actor_id: "agent.helper", actor_type: "user", reason: "Agent" });
+      expect(workedRfpIds(db).has(rfp.rfp_id)).toBe(false);
+      transition(db, { rfp_id: rfp.rfp_id, move: "pursue", from: "work_started_decision_pending", to: "pursue_approved", correlation_id: "c", actor_id: "decide.recordBidDecision", actor_type: "user", reason: "Module" });
+      expect(workedRfpIds(db).has(rfp.rfp_id)).toBe(false);
+      // Not worked, so the CRM's stage still lands, now with its line.
+      await sync({ ...coastal, Status: "In Progress - Analyst Assigned" });
+      expect(now().lifecycle_state).toBe("planning");
+    });
+
+    it("never counts a stage the CRM import set as worked, even when a person ran the import", async () => {
+      const { db, rfp } = await start();
+      const f = await readZohoExport(await exportFile([{ ...coastal, Status: "Submitted" }]));
+      applyZohoImport(db, f.rows, "nikki.parker", f.headers);
+      expect(db.select().from(rfp_opportunities).get()!.lifecycle_state).toBe("awaiting_outcome");
+      expect(workedRfpIds(db).has(rfp.rfp_id)).toBe(false);
+    });
+
+    it("writes one line for a real stage change on an RFP no person worked on, and none for a field-only change", async () => {
+      const { sync, now, stageLines } = await start();
+      await sync({ ...coastal, TCV: 250000 });
+      expect(stageLines()).toHaveLength(0);
+      await sync({ ...coastal, TCV: 250000, Status: "In Progress - Analyst Assigned" });
+      expect(now().lifecycle_state).toBe("planning");
+      const [line] = stageLines();
+      expect(stageLines()).toHaveLength(1);
+      expect(line).toMatchObject({ previous_state: "decision_pending", new_state: "planning", actor_id: CRM_SYNC_ACTOR, reason: "The CRM's Status is In Progress - Analyst Assigned." });
+      expect(line.metadata).toMatchObject({ via: "zoho_import" });
+      await sync({ ...coastal, TCV: 300000, Status: "In Progress - Analyst Assigned" });
+      expect(stageLines()).toHaveLength(1);
+    });
+
+    it("refuses a person's stale move with the CRM's sentence when the CRM moved it last", async () => {
+      const { db, rfp, sync } = await start();
+      await sync({ ...coastal, Status: "In Progress - Analyst Assigned" });
+      expect(() => transition(db, { rfp_id: rfp.rfp_id, move: "pursue", from: "decision_pending", to: "pursue_approved", correlation_id: "c", actor_id: "pat.lead", actor_type: "user", reason: "We bid" })).toThrow(
+        "This RFP is in Plan & assign now, not in Triage. The CRM moved it. Open the RFP again to see where it is now.",
+      );
+    });
+  });
 });
+

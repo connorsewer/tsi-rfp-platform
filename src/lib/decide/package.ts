@@ -227,6 +227,7 @@ export async function generateDecisionPackage(
   // recorded, because the board shows "ready" and "pending" differently.
   if (inputs.rfp.lifecycle_state === "analysis_in_progress") {
     transition(db, {
+      move: "decision_package",
       rfp_id,
       from: "analysis_in_progress",
       to: "decision_package_ready",
@@ -236,6 +237,7 @@ export async function generateDecisionPackage(
       metadata: { decision_package_id: row.decision_package_id },
     });
     transition(db, {
+      move: "decision_ready",
       rfp_id,
       from: "decision_package_ready",
       to: "decision_pending",

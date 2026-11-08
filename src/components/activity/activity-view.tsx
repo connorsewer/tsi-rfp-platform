@@ -41,6 +41,9 @@ function dayLabel(iso: string, zone: string): string {
 }
 const whenFull = (iso: string, zone: string) => new Date(iso).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "long", timeZone: zone });
 
+/** Who, for a row with no person: the CRM, an agent for someone, or the kind of actor. */
+const who = (r: ActivityRow) => (r.crm ? "CRM" : r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type)));
+
 function toExport(r: ActivityRow): ExportRow {
   return {
     sequence: r.sequence, event_at: r.event_at, event_type: r.event_type, actor_type: r.actor_type, actor_id: r.actor_id,
@@ -272,7 +275,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                         <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full bg-track">
                           <Cpu className="size-3" />
                         </span>
-                        <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}</span>
+                        <span className={cn("truncate", !ai && "@max-2xl:sr-only")}>{who(r)}</span>
                       </span>
                     )}
                   </TableCell>
@@ -281,17 +284,17 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     <button type="button" onClick={() => open(r.sequence)} title={r.label} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                       {r.label}
                     </button>
-                    {(r.previous_state || r.new_state) && (
+                    {r.states && (
                       <span className="block truncate text-meta text-muted-foreground">
-                        {r.previous_state && r.new_state ? (
+                        {r.states.from && r.states.to ? (
                           <>
-                            {label(r.previous_state)} <span aria-hidden>→</span>
-                            <span className="sr-only">to</span> {label(r.new_state)}
+                            {r.states.from} <span aria-hidden>→</span>
+                            <span className="sr-only">to</span> {r.states.to}
                           </>
-                        ) : r.previous_state ? (
-                          `Was ${label(r.previous_state).toLowerCase()}`
+                        ) : r.states.from ? (
+                          `Was ${r.states.from.toLowerCase()}`
                         ) : (
-                          `Now ${label(r.new_state).toLowerCase()}`
+                          `Now ${(r.states.to ?? "").toLowerCase()}`
                         )}
                       </span>
                     )}
@@ -300,7 +303,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     {/* Below 42rem Who shows only the avatar and Opens drops: the name and where it opens read here (rule 19, names never initials). */}
                     {!ai && (
                       <span className="mt-0.5 block text-meta text-muted-foreground @2xl:hidden">
-                        {r.person ? (r.via === "ask" ? `${r.person} via Ask` : r.person) : r.for_person ? `Agent for ${r.for_person}` : (ACTOR_KIND_LABEL[r.actor_type] ?? label(r.actor_type))}
+                        {r.person ? (r.via === "ask" ? `${r.person} via Ask` : r.person) : who(r)}
                         {r.home && (
                           <>
                             {" · "}

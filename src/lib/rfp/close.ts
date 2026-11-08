@@ -1,11 +1,12 @@
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
-import { people, rfp_opportunities, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
+import { people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { blanksFrom, crmFields, personMatcher, recordCrmLink, sameIssuer, toRecord } from "./zoho-import";
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
+import { lastStageMove } from "./moves";
 import { txDb } from "@/lib/domain/tx";
 import type { CrmAdapter } from "@/lib/crm/adapter";
 import { log } from "@/lib/log/logger";
@@ -124,6 +125,7 @@ export function closeRfp(
         }
       }
       transition(tx, {
+        move: "close",
         rfp_id: rfp.rfp_id,
         from: rfp.lifecycle_state,
         to,
@@ -146,12 +148,8 @@ export function closeRfp(
 export function handClose(db: Db, rfp_id: string) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp || !isClosed(rfp.lifecycle_state)) return null;
-  const last = db
-    .select()
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "rfp.state_changed")))
-    .orderBy(desc(workflow_events.sequence))
-    .get();
+  // D-437: the last stage move of any kind (an outcome or a receipt is one too), not only rfp.state_changed.
+  const last = lastStageMove(db, rfp_id);
   const meta = (last?.metadata ?? {}) as { by_hand?: boolean; close_reason?: CloseReason };
   if (!last || !meta.by_hand || last.new_state !== rfp.lifecycle_state || !last.previous_state) return null;
   return { from: last.previous_state as RfpLifecycleState, reason: meta.close_reason ?? null, at: last.event_at };
@@ -165,6 +163,7 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): 
   if (!closed) return { ok: false, message: "Only an RFP closed by hand can be reopened here. An outcome is changed from Debrief." };
   try {
     transition(db, {
+      move: "reopen",
       rfp_id: rfp.rfp_id,
       from: rfp.lifecycle_state,
       to: closed.from,

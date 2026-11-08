@@ -224,6 +224,7 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
 
   if (rfp.lifecycle_state === "pursue_approved") {
     transition(db, {
+      move: "tier",
       rfp_id: input.rfp_id,
       from: "pursue_approved",
       to: "tier_assigned",
