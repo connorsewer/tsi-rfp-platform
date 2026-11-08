@@ -5,9 +5,8 @@ import { PICTURE_READ_KIND } from "@/lib/media/picture-job";
 import { BEAT_MS } from "@/lib/ask/turn";
 import { TURN_STALE_MS } from "@/lib/ask/store";
 import { KEEPALIVE_MS } from "@/lib/ask/keepalive";
+import { EXPERT_FILE_POLL_FOR_MS, EXPERT_FILE_READ_MS } from "@/lib/review/expert-file-limits";
 import { REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "@/lib/facts/terms";
-import { EXPIRING_DAYS as LIBRARY_EXPIRING } from "@/lib/library/facets";
-import { EXPIRING_DAYS as FORM_EXPIRING } from "@/lib/library/artifact-match";
 
 describe("values that must agree across files", () => {
   it("keeps quiet only job kinds that exist, by their own names", () => {
@@ -20,13 +19,12 @@ describe("values that must agree across files", () => {
     expect(KEEPALIVE_MS).toBeLessThan(TURN_STALE_MS);
   });
 
+  it("keeps asking for a file's reading longer than the server may spend on it", () => {
+    expect(EXPERT_FILE_POLL_FOR_MS).toBeGreaterThan(EXPERT_FILE_READ_MS);
+  });
+
   it("says the fact check range the checks hold", () => {
     expect([REVIEW_DAYS_MIN, REVIEW_DAYS_MAX]).toEqual([7, 730]);
     expect(REVIEW_RANGE_WORDS).toBe("Check it every 7 to 730 days.");
-  });
-
-  it("uses one review window for the Library and its forms", () => {
-    expect(FORM_EXPIRING).toBe(LIBRARY_EXPIRING);
-    expect(LIBRARY_EXPIRING).toBe(30);
   });
 });

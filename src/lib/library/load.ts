@@ -5,7 +5,7 @@ import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
 import { cleanupReason, listFlag } from "./cleanup-reason";
 import { cleanupListOf } from "./cleanup-lists";
 import { openCleanupFlags } from "./cleanup-record";
-import { EXPIRING_DAYS, type LibraryRow } from "./facets";
+import { REVIEW_DUE_DAYS, type LibraryRow } from "./facets";
 import { libraryListFingerprint } from "./fingerprint";
 import { shelfOf } from "./shelves";
 import { sentSinceCached, usedOf } from "./used";
@@ -155,7 +155,7 @@ const IN_CIRCULATION = sql`${content_items.trust_status} NOT IN (${sql.join(
 )}) AND json_extract(${content_items.metadata}, '$.refine.duplicate_of') IS NULL`;
 
 export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
-  const horizon = new Date(now.getTime() + EXPIRING_DAYS * 86_400_000).toISOString();
+  const horizon = new Date(now.getTime() + REVIEW_DUE_DAYS * 86_400_000).toISOString();
   // One pass over the entries in circulation; each count is a CASE over the same rows.
   const tally = (cond: SQL) => sql<number>`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`;
   const counts = db

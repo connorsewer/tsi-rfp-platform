@@ -5,15 +5,15 @@ import { KEEP_DAYS } from "@/lib/ask/keep";
 import { INVITE_DAYS } from "@/lib/auth/invite";
 import { PICTURE_MAX_BYTES, PICTURE_MAX_MB } from "@/lib/feedback/limits";
 import { refusal } from "@/lib/actions/refusals";
-import { EXPIRING_DAYS } from "@/lib/library/facets";
-import { EXPIRING_DAYS as DOCUMENT_EXPIRING_DAYS } from "@/lib/library/artifact-match";
+import { REVIEW_DUE_DAYS } from "@/lib/library/facets";
+import { EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { ADMIN_HOURS } from "@/lib/shell/admin-hours";
 import { PINNED_EMPTY } from "@/components/ask/conversations";
 import { PICTURE_REFUSED } from "@/components/feedback/send-feedback";
 import { QUEUE_WORDS } from "@/components/library/library-view";
 
-const LIMITS: Record<string, number> = { KEEP_DAYS, INVITE_DAYS, ADMIN_HOURS, EXPIRING_DAYS, UPLOAD_LIMIT_MB, PICTURE_MAX_MB };
+const LIMITS: Record<string, number> = { KEEP_DAYS, INVITE_DAYS, ADMIN_HOURS, REVIEW_DUE_DAYS, EXPIRING_DAYS, UPLOAD_LIMIT_MB, PICTURE_MAX_MB };
 
 /**
  * Words written in JSX or a template in a file, with each limit put in by name as a page would:
@@ -39,7 +39,7 @@ const SENTENCES: Record<string, string> = {
   unlock: shown("components/shell/admin-prompt.tsx", "Only a super admin can change this. The password unlocks admin edits in this browser for {ADMIN_HOURS} hours."),
   admin_on: shown("app/settings/page.tsx", "`On. Those edits ask for the admin password, once per browser for ${ADMIN_HOURS} hours.`"),
   exhibit: shown("components/exhibits/exhibits-view.tsx", "PDF, Word, Excel, PowerPoint or an image, up to {UPLOAD_LIMIT_MB} MB."),
-  saved_view: shown("components/library/saved-views.tsx", "`Review due in ${EXPIRING_DAYS} days`"),
+  saved_view: shown("components/library/saved-views.tsx", "`Review due in ${REVIEW_DUE_DAYS} days`"),
   renew: shown("lib/today/acts.ts", '"expire"} within ${EXPIRING_DAYS} days`'),
 };
 
@@ -62,7 +62,6 @@ describe("screen words that name a limit", () => {
       renew: '"expire"} within 30 days`',
     });
     expect(PICTURE_MAX_BYTES).toBe(10 * 1024 * 1024);
-    expect(DOCUMENT_EXPIRING_DAYS).toBe(EXPIRING_DAYS);
   });
 
   it("never say a count of one with a plural unit, so a limit set to 1 needs its words rewritten", () => {
