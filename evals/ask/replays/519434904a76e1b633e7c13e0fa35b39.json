@@ -1,0 +1,73 @@
+{
+ "key": "519434904a76e1b633e7c13e0fa35b39",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0125540a7071de6f006aefb0ec8c3487d28674e11fb2898db4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0125540a7071de6f006aefb0ec8c3487d28674e11fb2898db4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0125540a7071de6f006aefb0ec8c3487d28674e11fb2898db4",
+   "delta": "The card lets you record the trust decision under your name when you fill it in and press it. Nothing has been approved yet.\n\nThe entry says findings are **tracked to closure**. It does not say that last year’s findings are **all closed**, so please check that claim before putting it in the note. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0125540a7071de6f006aefb0ec8c3487d28674e11fb2898db4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0125540a7071de6f006aefb0ec8c3487d28674e11fb2898db4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9514,
+     "noCache": 3,
+     "cacheRead": 9280,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9514,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 9280
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9605
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0125540a7071de6f006aefb0ebdce087d2b5b778aee8b2be81",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

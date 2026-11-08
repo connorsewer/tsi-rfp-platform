@@ -7,10 +7,10 @@ import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/tsi/form-error";
 import { FILE_ACCEPT, FILES_PER_REPLY, uploadTo } from "@/components/review-link/expert-file-reply";
 import { removeDocumentFileAction } from "./actions";
+import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB } from "@/lib/review/expert-file-limits";
 
-const MAX_MB = 15;
 /** Said under the button: what happens to a file, and the limits the server holds too. */
-export const DOCUMENT_FILE_HELP = `Signet keeps it for TSI and does not read it. Up to ${FILES_PER_REPLY} files, ${MAX_MB} MB each.`;
+export const DOCUMENT_FILE_HELP = `Signet keeps it for TSI and does not read it. Up to ${FILES_PER_REPLY} files, ${EXPERT_FILE_MAX_MB} MB each.`;
 
 /**
  * D-399. Files beside the one answer of a section sent "only confirm", most often the buyer's form,
@@ -31,7 +31,7 @@ export function DocumentFiles({ token, documentId, files, readOnly, sender }: { 
     if (!file) return;
     setError(null);
     setNote(null);
-    if (file.size > MAX_MB * 1024 * 1024) return setError(`This file is over ${MAX_MB} MB. Save a smaller copy, or send it to ${sender}.`);
+    if (file.size > EXPERT_FILE_MAX_BYTES) return setError(`This file is over ${EXPERT_FILE_MAX_MB} MB. Save a smaller copy, or send it to ${sender}.`);
     if (files.length >= FILES_PER_REPLY) return setError(`You can add up to ${FILES_PER_REPLY} files. Remove one to add another.`);
     setBusy(true);
     const form = new FormData();

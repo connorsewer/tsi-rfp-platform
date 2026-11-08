@@ -20,6 +20,7 @@ import { finalQaStatus, questionApproval } from "./final-qa";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
+import { BLANK, blanksOf } from "@/lib/draft/blanks";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
@@ -104,7 +105,14 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
   const leftovers = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
     const r = reqs.get(id);
-    return leftoversIn(a.response_text).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
+    // A best guess's blanks have their own line below, which stops the bid.
+    return leftoversIn(a.response_text.replace(BLANK, " ")).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
+  });
+  // D-423 (Connor, 11-06): a best guess's blank stops the bid. A person fills it or takes it out.
+  const guessBlanks = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
+    const n = blanksOf(a.response_text).length;
+    const r = reqs.get(id);
+    return n ? [`${r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"} (${n === 1 ? "1 blank" : `${n} blanks`})`] : [];
   });
   // The words that ship are the words the checks read. An answer approved before
   // checks were required, or whose checks never came back, is named here until someone runs them.
@@ -168,6 +176,14 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       vacuous: latestResponses(db, rfp_id).size === 0,
       blocking: false,
       detail: leftovers.length === 0 ? "No blank or unfilled client name in any answer." : `Fill before it goes out: ${refList(leftovers)}.`,
+    },
+    {
+      key: "no_guess_blanks",
+      label: "No answer has a blank to confirm",
+      ok: guessBlanks.length === 0,
+      vacuous: latestResponses(db, rfp_id).size === 0,
+      blocking: true,
+      detail: guessBlanks.length === 0 ? "Every blank to confirm is filled or removed." : `Fill or remove these blanks before the bid goes out: ${refList(guessBlanks)}.`,
     },
     {
       key: "final_qa",

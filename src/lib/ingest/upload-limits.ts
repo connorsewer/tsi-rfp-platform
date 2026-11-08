@@ -3,7 +3,8 @@
  *
  * Intake and Package › Files take any file type. The ceiling is the server-action body limit
  * in next.config.ts (`serverActions.bodySizeLimit`, `proxyClientMaxBodySize`), shared by every
- * file in one submission. Keep the two numbers equal.
+ * file in one submission. next.config.ts and `shell/request-guard.ts` read the number from here, so
+ * this file must stay free of imports.
  */
 export const UPLOAD_LIMIT_MB = 50;
 export const UPLOAD_LIMIT_BYTES = UPLOAD_LIMIT_MB * 1024 * 1024;

@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_rK2tZOvvHgE3qPSBut2H8j8E",
+   "id": "call_ZZGRlNMJyZhZtSXaLWjvuQDq",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_rK2tZOvvHgE3qPSBut2H8j8E",
+   "id": "call_ZZGRlNMJyZhZtSXaLWjvuQDq",
    "delta": "{\"words\":\"set my personal time zone\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_rK2tZOvvHgE3qPSBut2H8j8E"
+   "id": "call_ZZGRlNMJyZhZtSXaLWjvuQDq"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_rK2tZOvvHgE3qPSBut2H8j8E",
+   "toolCallId": "call_ZZGRlNMJyZhZtSXaLWjvuQDq",
    "toolName": "app_help",
    "input": "{\"words\":\"set my personal time zone\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_08f00c8749f3436e006aef99d833e087d2b78fa38da3595f35"
+     "itemId": "fc_02df253eec9f5e88006aefad61d69887d1bd8aa3d4ea974164"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_08f00c8749f3436e006aef99d78f0487d2bf641a87ecb2fcb0",
+     "responseId": "resp_02df253eec9f5e88006aefad6120c487d1a326702908a009c9",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
