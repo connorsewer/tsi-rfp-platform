@@ -102,6 +102,7 @@ import { libraryScopeLine } from "@/lib/draft/library-scope";
 import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { notDrafted } from "@/lib/write/not-drafted";
+import { teamDay } from "@/lib/time/days";
 
 
 export const metadata = { title: "Answers · Signet" };
@@ -211,7 +212,7 @@ export default async function WriteAnswersPage({
   const figures = figuresOf(db, rfp_id);
   const reqOption = { requirement_id: r.requirement_id, label: r.label, text: r.text };
   const threads = threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId], { requirement_ids: [r.requirement_id] }).get(r.requirement_id) ?? [];
-  const today = now.toISOString().slice(0, 10);
+  const today = teamDay(now);
   const day = (iso: string | null) => (iso ? weekdayMonthDay(iso) : "");
   const declinedLine = decline ? declineWords(decline) : null;
   // D-423: a best guess waiting for a person, and whether this question may take one at all.
