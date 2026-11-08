@@ -1,3 +1,4 @@
+import { actorKinds, KIND_TYPE, kindOf, pressedProposals, whoActed } from "./actor-kind";
 import { and, desc, eq, gte, inArray, like, lt, sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -37,8 +38,10 @@ export interface OrgActivityRow {
   family: string;
   actor_type: string;
   actor_id: string;
-  /** A person's name; a system or agent actor shows its id. */
+  /** A person's name; a system or agent actor shows its id; Signet's proposal under a person's id says Signet (D-447). */
   who: string;
+  /** "started by <name>" under the event, when a person's press started Signet's work (D-447). */
+  sub: string | null;
   rfp_id: string | null;
   rfp_name: string | null;
   previous_state: string | null;
@@ -111,19 +114,23 @@ function where(f: OrgActivityFilters, zone: string): SQL | undefined {
 
 function rowsOf(db: Db, events: Array<typeof workflow_events.$inferSelect>): OrgActivityRow[] {
   const roster = peopleNames(db);
+  const persons = actorKinds(db);
+  const pressed = pressedProposals(db, events, persons);
   const ids = [...new Set(events.map((e) => e.rfp_id).filter((x): x is string => !!x))];
   const names = new Map(ids.length ? db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, ids)).all().map((r) => [r.id, r.name] as const) : []);
   return events.map((e) => {
     const meta = (e.metadata ?? {}) as Record<string, unknown>;
+    const w = whoActed(e, persons, pressed, roster);
     return {
       sequence: e.sequence,
       event_at: e.event_at,
       event_type: e.event_type,
-      label: shownLabel(e),
+      label: w.line ?? shownLabel(e),
       family: familyOf(e.event_type),
-      actor_type: e.actor_type,
+      actor_type: KIND_TYPE[w.kind],
       actor_id: e.actor_id,
-      who: e.actor_type === "user" ? actorName(e.actor_id, roster) : e.actor_id,
+      who: w.person ?? (w.kind !== kindOf(e.actor_id, persons) ? "Signet" : e.actor_id),
+      sub: w.sub,
       rfp_id: e.rfp_id,
       rfp_name: e.rfp_id ? (names.get(e.rfp_id) ?? null) : null,
       previous_state: e.previous_state,
@@ -149,11 +156,12 @@ export function orgActivity(db: Db, filters: OrgActivityFilters, zone = teamZone
     .all();
   const matching = db.select({ n: sql<number>`count(*)` }).from(workflow_events).where(w).get()?.n ?? 0;
   const roster = peopleNames(db);
+  const persons = actorKinds(db);
   const actors = db
     .selectDistinct({ id: workflow_events.actor_id, type: workflow_events.actor_type })
     .from(workflow_events)
     .all()
-    .map((a) => ({ id: a.id, name: a.type === "user" ? actorName(a.id, roster) : a.id }));
+    .map((a) => ({ id: a.id, name: kindOf(a.id, persons) === "person" ? actorName(a.id, roster) : a.id }));
   const byId = new Map(actors.map((a) => [a.id, a] as const));
   const families = db
     .selectDistinct({ type: workflow_events.event_type })
