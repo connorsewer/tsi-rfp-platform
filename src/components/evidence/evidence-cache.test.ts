@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Evidence } from "@/lib/evidence/load";
-import { clearEvidenceCache, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
+import { clearEvidenceCache, dropKept, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
 
 const said = (message: string): Evidence => ({ kind: "missing", message });
 
@@ -27,33 +27,43 @@ describe("the evidence panel's memory", () => {
     expect(keptEvidence("item:b:r2")).toEqual(said("other answer"));
   });
 
-  it("keeps the last reading across two writes in a row", () => {
+  it("keeps nothing more than one write old", () => {
     storeEvidence("fact:f1", said("12 years"));
     clearEvidenceCache();
-    clearEvidenceCache();
     expect(keptEvidence("fact:f1")).toEqual(said("12 years"));
+    // A second write before the read again lands: the reading from two writes ago is not shown.
+    clearEvidenceCache();
+    expect(keptEvidence("fact:f1")).toBeUndefined();
+    expect(freshEvidence("fact:f1")).toBeUndefined();
+  });
+
+  it("drops what a reference kept when its read again fails, so the panel shows the failure", () => {
+    storeEvidence("fact:f2", said("before"));
+    clearEvidenceCache();
+    dropKept("fact:f2");
+    expect(keptEvidence("fact:f2")).toBeUndefined();
   });
 });
 
 /** Every write a person or Ask makes reaches the shared clear, so a new act cannot forget it. */
-describe("where the panel's memory is cleared", () => {
+describe("tripwire: where the panel's memory is cleared, read from the source", () => {
   const read = (file: string) => fs.readFileSync(file, "utf8");
   const between = (text: string, from: string, to: string) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
 
-  it("after an act's Undo toast commits, an act that offers Undo, and either Undo", () => {
+  it("tripwire: after an act's Undo toast commits, an act that offers Undo, and either Undo", () => {
     const undo = read("src/components/shell/undo.tsx");
     expect(between(undo, "const write = useCallback", "const flush")).toContain("clearEvidenceCache()");
     const offer = between(undo, "const offer = useCallback", "const api");
     expect(offer.match(/clearEvidenceCache\(\)/g)).toHaveLength(2);
   });
 
-  it("after an Ask card press and Undo this turn", () => {
+  it("tripwire: after an Ask card press and Undo this turn", () => {
     const panel = read("src/components/ask/ask-panel.tsx");
     expect(between(panel, "const pressCard = useCallback", "const takeBack")).toContain("clearEvidenceCache()");
     expect(between(panel, "const takeBack = useCallback", "[undoTurn, router]")).toContain("clearEvidenceCache()");
   });
 
-  it("when an Ask turn seen running settles", () => {
+  it("tripwire: when an Ask turn seen running settles", () => {
     expect(between(read("src/components/ask/land.ts"), "export function Landing", "useEffect(() => arrive(pathname)")).toContain("if (settled) clearEvidenceCache()");
   });
 });

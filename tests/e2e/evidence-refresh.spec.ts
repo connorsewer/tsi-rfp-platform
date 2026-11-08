@@ -48,3 +48,26 @@ test("a save on the page shows the new evidence in the open panel, read once, wi
   await expect(panel.getByText(`${NAME} (renamed)`)).toHaveCount(0);
   await expect(panel.getByText(NAME).first()).toBeVisible();
 });
+
+test("when the read again after a save fails, the panel says so with Retry and does not show the old evidence", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/rfps/${SGI}/drafting?ev=${encodeURIComponent(`fact:${FACT}`)}`);
+  const panel = page.getByRole("complementary", { name: "Evidence" });
+  await expect(panel.getByText(NAME).first()).toBeVisible();
+
+  // Every read of the evidence fails from here, as when the server is restarting.
+  await page.route("**/api/evidence?*", (route) => route.fulfill({ status: 503, body: "" }));
+  await rename(page, `${NAME} (failed read)`);
+  await expect(panel.getByText("The evidence did not load.")).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Retry" })).toBeVisible();
+  await expect(panel.getByText(NAME)).toHaveCount(0);
+
+  // The server answers again: Retry shows the saved name.
+  await page.unroute("**/api/evidence?*");
+  await panel.getByRole("button", { name: "Retry" }).click();
+  await expect(panel.getByText(`${NAME} (failed read)`).first()).toBeVisible();
+
+  await rename(page, NAME);
+  await expect(panel.getByText(`${NAME} (failed read)`)).toHaveCount(0);
+  await expect(panel.getByText(NAME).first()).toBeVisible();
+});

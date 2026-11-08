@@ -13,7 +13,7 @@ import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { markSearch } from "@/components/tsi/search-marks";
 import { searchPattern, searchWords } from "@/lib/text/search-words";
 import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
-import { clearEvidenceCache, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
+import { clearEvidenceCache, dropKept, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
@@ -56,7 +56,9 @@ function useEvidence(ev: string | null) {
         setState({ ev, gen, data, error: null });
       })
       .catch((e: unknown) => {
-        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence did not load." });
+        if ((e as Error).name === "AbortError") return;
+        dropKept(ev);
+        setState({ ev, gen, data: null, error: "The evidence did not load." });
       });
     return () => ctrl.abort();
   }, [ev, gen, attempt]);
@@ -64,10 +66,12 @@ function useEvidence(ev: string | null) {
     setState({ ev: null, gen: 0, data: null, error: null });
     setAttempt((n) => n + 1);
   };
+  const current = state.ev === ev && state.gen === gen;
+  // A read again that failed shows its failure and Retry, never the evidence from before the write.
+  if (current && state.error) return { data: null, error: state.error, loading: false, retry };
   // A ref read since the last write renders straight from the cache; one read before it stays on screen while it is read again.
   const hit = ev ? (freshEvidence(ev) ?? keptEvidence(ev)) : undefined;
   if (hit) return { data: hit, error: null, loading: false, retry };
-  const current = state.ev === ev && state.gen === gen;
   return { data: current ? state.data : null, error: current ? state.error : null, loading: !!ev && !current, retry };
 }
 

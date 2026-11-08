@@ -26,9 +26,14 @@ export function storeEvidence(ev: string, data: Evidence): void {
   kept.delete(ev);
 }
 
-/** Called after every write, so the panel reads again what it shows. */
+/** A read again after a write failed: the panel shows the failure, not the old evidence as if current. */
+export function dropKept(ev: string): void {
+  kept.delete(ev);
+}
+
+/** Called after every write, so the panel reads again what it shows. Only what was read since the write before is kept, so nothing kept is more than one write old. */
 export function clearEvidenceCache(): void {
-  kept = new Map([...kept, ...fresh]);
+  kept = fresh;
   fresh = new Map();
   generation += 1;
   for (const fn of listeners) fn();
