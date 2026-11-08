@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, gt, inArray } from "drizzle-orm";
 import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/reverse";

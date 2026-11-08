@@ -1,5 +1,5 @@
 import type BetterSqlite3 from "better-sqlite3";
-import { and, ne } from "drizzle-orm";
+import { and, ne, sql, type SQL } from "drizzle-orm";
 import { accounts, people, workflow_events } from "./schema";
 import type { Db } from "./db";
 import type { Tx } from "./tx";
@@ -20,6 +20,20 @@ export const LEGACY_PERSON_IDS: ReadonlySet<string> = new Set(["Connor Laughlin"
 export const KIND_TYPE: Record<ActorKind, "user" | "integration" | "system"> = { person: "user", agent: "integration", integration: "integration", system: "system" };
 
 export const isAgentActor = (actor_id: string) => actor_id.startsWith("agent.");
+
+/**
+ * The first part of Signet's own ids (`module.function`): every `src/lib` folder, plus the few that are not
+ * one. A person's sign-in id never starts with one, so it can never be read as Signet's or an agent's.
+ * `actor-kind.test.ts` holds this to the folders.
+ */
+export const MODULE_PREFIXES: ReadonlySet<string> = new Set([
+  "actions", "activity", "agent", "ai-gateway", "ask-notes", "ask", "attached", "auth", "backup", "chain", "changes", "comments", "crm",
+  "decide", "deps", "design", "domain", "draft", "email", "evals", "evidence", "exhibits", "export", "extract", "facts", "feedback",
+  "format", "freshness", "go-no-go", "governance", "ingest", "insights", "intake", "keys", "library", "log", "media", "outcomes",
+  "people", "policy", "portals", "radar", "retention", "retrieve", "review", "rfp", "settings", "shell", "text", "time", "today",
+  "tour", "tsi", "write", "scripts", "system", "former", "jobs",
+]);
+export const startsWithModule = (actor_id: string) => MODULE_PREFIXES.has(actor_id.split(".")[0]) && actor_id.includes(".");
 
 /** Every id that is a person, read once for a page or a read, never once per row. */
 export function actorKinds(db: Db | Tx): ReadonlySet<string> {
@@ -84,3 +98,17 @@ export function storedActorType(db: Db | Tx, actor_id: string, given: string | u
  * so both labels give the same answer.
  */
 export const notSignetsOwn = () => and(ne(workflow_events.actor_type, "system"), ne(workflow_events.event_type, "proposed_change.proposed"));
+
+/**
+ * The rule in SQL, giving the stored words (`KIND_TYPE`), for a reader that filters or counts in the query.
+ * Rows written before D-447 can carry another word; a reader uses this, never `actor_type`. `actor-kind.test.ts`
+ * holds it to `kindOf` on every kind of id.
+ */
+export const typeByRule = (actor_id: SQL | typeof workflow_events.actor_id = workflow_events.actor_id) =>
+  sql<"user" | "integration" | "system">`(case
+    when substr(${actor_id}, 1, 6) = 'agent.' then 'integration'
+    when substr(${actor_id}, 1, 7) = 'former.' or ${actor_id} in (${sql.join([...LEGACY_PERSON_IDS].map((id) => sql`${id}`), sql`, `)})
+      or exists (select 1 from accounts where accounts.actor_id = ${actor_id})
+      or exists (select 1 from people where people.person_id = ${actor_id}) then 'user'
+    when substr(${actor_id}, 1, 4) = 'crm.' then 'integration'
+    else 'system' end)`;

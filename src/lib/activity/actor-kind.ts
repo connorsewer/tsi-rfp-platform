@@ -2,7 +2,7 @@ import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { jobs, type workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
-import { kindOf, type ActorKind } from "@/lib/domain/actor-kind";
+import { actorKinds, kindOf, type ActorKind } from "@/lib/domain/actor-kind";
 
 export { type ActorKind, LEGACY_PERSON_IDS, KIND_TYPE, actorKinds, kindOf } from "@/lib/domain/actor-kind";
 
@@ -55,4 +55,17 @@ export function whoActed(e: Ev, persons: ReadonlySet<string>, pressed: ReadonlyS
   }
   if (kind === "system" && e.actor_id.startsWith("scripts.") && e.event_type === "content.restricted_set") return { kind, person: null, line: "Signet marked this restricted", sub: null };
   return { kind, person: kind === "person" ? actorName(e.actor_id, roster) : null, line: null, sub: null };
+}
+
+/** The name a short line shows for who acted: the person, or what acted instead. */
+export function actorLabel(w: WhoActed): string {
+  if (w.person) return w.person;
+  return w.kind === "agent" ? "An agent" : w.kind === "integration" ? "The CRM" : "Signet";
+}
+
+/** Who acted on each event of a short list, read once for the list (one query for people, one for jobs). */
+export function whoActedOn(db: Db, events: readonly Ev[], roster: Map<string, string>): (e: Ev) => WhoActed {
+  const persons = actorKinds(db);
+  const pressed = pressedProposals(db, events, persons);
+  return (e) => whoActed(e, persons, pressed, roster);
 }
