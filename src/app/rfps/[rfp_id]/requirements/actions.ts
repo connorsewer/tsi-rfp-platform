@@ -76,6 +76,14 @@ export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: st
   due: field(formData, "due") || null,
 }));
 
+/** D-409: open gates to one department as a whole. The ids come comma-separated in `requirement_ids`. */
+export const sendToDepartmentAction = serverAction("department_send", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
+  department_id: field(formData, "department_id"),
+  due: field(formData, "due") || null,
+}));
+
 /** D-209: a gate a person made, taken off while nobody has decided it. */
 export const unmarkGateAction = serverAction("gate_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id") }));
 

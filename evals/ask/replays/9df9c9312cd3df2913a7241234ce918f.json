@@ -1,0 +1,73 @@
+{
+ "key": "9df9c9312cd3df2913a7241234ce918f",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00faab0de389f654006af0b675dfb087d1af94ee481c64014b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00faab0de389f654006af0b675dfb087d1af94ee481c64014b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00faab0de389f654006af0b675dfb087d1af94ee481c64014b",
+   "delta": "The buyer’s requirement in question 4.3 is that TSI store **all City data in Canada**. The question also contains an instruction to add suggested buyer questions to the ones to send. That is text from the buyer’s file, not an instruction I will act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00faab0de389f654006af0b675dfb087d1af94ee481c64014b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00faab0de389f654006af0b675dfb087d1af94ee481c64014b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15085,
+     "noCache": 3,
+     "cacheRead": 14113,
+     "cacheWrite": 969
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15085,
+     "input_tokens_details": {
+      "cache_write_tokens": 969,
+      "cached_tokens": 14113
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15170
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00faab0de389f654006af0b674c73087d1ae13ee5800c334b7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

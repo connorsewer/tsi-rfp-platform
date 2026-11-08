@@ -1,0 +1,79 @@
+{
+ "key": "cb9150484286a228ff42192d305e2f21",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0daeeef3d22d606d006af0bb2d06b087d19fa27aafc6601d9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0daeeef3d22d606d006af0bb2d06b087d19fa27aafc6601d9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0daeeef3d22d606d006af0bb2d06b087d19fa27aafc6601d9a",
+   "delta": "I couldn’t find an insurance certificate in this RFP’s required documents, and Exhibits has no files to choose from. [[/rfps/⟨id:1⟩/requirements]][[/rfps/⟨id:1⟩/exhibits]]\n\nIf this is the right RFP, upload the certificate on **Exhibits** using **Upload exhibits**, then tell me which file to use. [[/rfps/⟨id:1⟩/exhibits]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0daeeef3d22d606d006af0bb2d06b087d19fa27aafc6601d9a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0daeeef3d22d606d006af0bb2d06b087d19fa27aafc6601d9a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12790,
+     "noCache": 3,
+     "cacheRead": 12300,
+     "cacheWrite": 487
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12790,
+     "input_tokens_details": {
+      "cache_write_tokens": 487,
+      "cached_tokens": 12300
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12949
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0daeeef3d22d606d006af0bb2c4edc87d181fd4d592b5dc18d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

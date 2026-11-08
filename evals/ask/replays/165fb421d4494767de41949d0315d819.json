@@ -1,0 +1,73 @@
+{
+ "key": "165fb421d4494767de41949d0315d819",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ed1762e84e4a9fe006af0b92c10e087d18829a15f1a1b3c22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed1762e84e4a9fe006af0b92c10e087d18829a15f1a1b3c22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ed1762e84e4a9fe006af0b92c10e087d18829a15f1a1b3c22",
+   "delta": "Choose another group or all gates on Requirements."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ed1762e84e4a9fe006af0b92c10e087d18829a15f1a1b3c22",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ed1762e84e4a9fe006af0b92c10e087d18829a15f1a1b3c22",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21907,
+     "noCache": 3,
+     "cacheRead": 21574,
+     "cacheWrite": 330
+    },
+    "outputTokens": {
+     "total": 13,
+     "text": 13,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21907,
+     "input_tokens_details": {
+      "cache_write_tokens": 330,
+      "cached_tokens": 21574
+     },
+     "output_tokens": 13,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ed1762e84e4a9fe006af0b92adeb487d1861281eccbac88c8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

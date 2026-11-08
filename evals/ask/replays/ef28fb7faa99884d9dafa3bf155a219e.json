@@ -1,0 +1,73 @@
+{
+ "key": "ef28fb7faa99884d9dafa3bf155a219e",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_094cb8b617e7d140006af0b5d97f6c87d181593a8605e43d42",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094cb8b617e7d140006af0b5d97f6c87d181593a8605e43d42",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_094cb8b617e7d140006af0b5d97f6c87d181593a8605e43d42",
+   "delta": "The **Information security** section is on Cedar Plains’ Document page. Three of its four answers are drafted; question #34 has no answer, and the section is not marked ready for review. [[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark it ready on Document. I don’t know where on that page the control is. [[/rfps/⟨id:11⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_094cb8b617e7d140006af0b5d97f6c87d181593a8605e43d42",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_094cb8b617e7d140006af0b5d97f6c87d181593a8605e43d42",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14696,
+     "noCache": 3,
+     "cacheRead": 14478,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 137,
+     "text": 137,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14696,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cached_tokens": 14478
+     },
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14833
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_094cb8b617e7d140006af0b5d8d31087d1983e4e06ad10c112",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

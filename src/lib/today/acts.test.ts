@@ -201,6 +201,13 @@ describe("openActs", () => {
     // feedback_answered needs an answer on a note Nikki sent that she hasn't opened (D-239).
     const note = db.insert(S.feedback_notes).values({ actor_id: NIKKI, kind: "bug", body: "The gate toggle is missing", via: "button" }).returning().get();
     db.insert(S.feedback_replies).values({ note_id: note.note_id, author_id: "agent.triage", body: "Fixed." }).run();
+    // remind_department needs an item Nikki sent a department that is late; waiting_department another not yet due (D-409).
+    const dept = (name: string) => db.select().from(S.departments).where(eq(S.departments.name, name)).get()!.department_id;
+    const gateRow = (label: string) => db.select().from(S.requirements).where(eq(S.requirements.source_label, label)).get()!.requirement_id;
+    db.insert(S.department_asks).values([
+      { send_id: "s1", department_id: dept("Finance"), rfp_id: sgiId, requirement_id: gateRow("4.01"), sent_by: NIKKI, due_at: at(-1) },
+      { send_id: "s2", department_id: dept("HR"), rfp_id: sgiId, requirement_id: gateRow("4.02"), sent_by: "neil.carter", due_at: at(5) },
+    ]).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));

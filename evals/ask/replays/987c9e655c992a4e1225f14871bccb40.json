@@ -1,0 +1,79 @@
+{
+ "key": "987c9e655c992a4e1225f14871bccb40",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e2a6138d4727666006af0b85ebe8c87d18af1ca6501dba699",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2a6138d4727666006af0b85ebe8c87d18af1ca6501dba699",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e2a6138d4727666006af0b85ebe8c87d18af1ca6501dba699",
+   "delta": "Set the filters you want on **Library**, then choose **View › Save this view…** and give it a name. As a writer, you save it for yourself. Return to it from the **View** menu. [[/content]]\n\nPress the **Library** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e2a6138d4727666006af0b85ebe8c87d18af1ca6501dba699",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2a6138d4727666006af0b85ebe8c87d18af1ca6501dba699",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15553,
+     "noCache": 3,
+     "cacheRead": 15445,
+     "cacheWrite": 105
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15553,
+     "input_tokens_details": {
+      "cache_write_tokens": 105,
+      "cached_tokens": 15445
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15617
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e2a6138d4727666006af0b85e07c887d1a30d2141ee1935e1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
