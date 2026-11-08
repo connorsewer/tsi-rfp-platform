@@ -14,16 +14,18 @@
 import { createHash } from "node:crypto";
 import { errorText, log } from "@/lib/log/logger";
 import type Database from "better-sqlite3";
+import { UPLOAD_LIMIT_BYTES } from "@/lib/ingest/upload-limits";
+import { EXPERT_FILE_MAX_BYTES } from "@/lib/review/expert-file-limits";
 
 export const REQUEST_LIMITS = {
   /** A post that carries no files (every server action called with plain arguments). */
   bodyBytes: 512 * 1024,
   /** Everything posted to an open review link (/r/…), which needs no password. */
   reviewBodyBytes: 256 * 1024,
-  /** D-337: one expert's file posted to a review link's upload route (15 MB), with room for the form around it. */
-  reviewUploadBytes: 16 * 1024 * 1024,
-  /** A post with files. Matches `UPLOAD_LIMIT_MB` and `serverActions.bodySizeLimit`. */
-  uploadBytes: 50 * 1024 * 1024,
+  /** D-337: one expert's file posted to a review link's upload route, with 1 MB of room for the form around it. */
+  reviewUploadBytes: EXPERT_FILE_MAX_BYTES + 1024 * 1024,
+  /** A post with files: `UPLOAD_LIMIT_BYTES`, which `next.config.ts` also sets as `serverActions.bodySizeLimit`. */
+  uploadBytes: UPLOAD_LIMIT_BYTES,
   /** One typed field inside a form post. */
   fieldChars: 250_000,
   files: 200,
