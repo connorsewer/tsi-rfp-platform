@@ -83,9 +83,9 @@ export async function cleanupStatus(db: Db): Promise<CleanupStatus> {
   // The tagging script's estimate: about 4 characters a token plus the task's fixed prompt in, about 200 tokens out.
   const tiers = await getTiers(db);
   const price = priceFor(await getPrices(db), tiers.fast.model_id);
-  // Priced entry by entry: each is its own call, so a long-prompt price never applies to the sum.
-  const tagIn = (r: (typeof share)[number]) => (Math.min(r.content_text_or_reference.length, TAG_TEXT_CHARS) + r.title.length) / CHARS_PER_TOKEN + TAG_PROMPT_TOKENS;
-  const usd = price ? share.reduce((n, r) => n + estimateCostUsd(tagIn(r), TAG_OUTPUT_TOKENS, price), 0) : null;
+  const inTok = share.reduce((n, r) => n + (Math.min(r.content_text_or_reference.length, TAG_TEXT_CHARS) + r.title.length) / CHARS_PER_TOKEN + TAG_PROMPT_TOKENS, 0);
+  // Each entry is its own short call, far under any long-prompt line, so the sum is priced at the usual price.
+  const usd = price ? estimateCostUsd(inTok, share.length * TAG_OUTPUT_TOKENS, { ...price, long_prompt: undefined }) : null;
   const j = latestCleanupJob(db);
   return {
     in_use: rows.length,

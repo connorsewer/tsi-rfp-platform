@@ -105,7 +105,8 @@ export function estimateCostUsd(
 ): number {
   if (!price) return Number.POSITIVE_INFINITY;
   const p = pricesFor(price, inputTokens);
-  return (inputTokens / 1_000_000) * p.input_per_million_usd + (outputTokens / 1_000_000) * p.output_per_million_usd;
+  // One division at the end, the order every estimate on a page used, so a figure is the same to the last digit wherever it is worked out.
+  return (inputTokens * p.input_per_million_usd + outputTokens * p.output_per_million_usd) / 1_000_000;
 }
 
 /** Tokens the provider read from or wrote to its prompt cache (D-128). Both are inside the input count. */

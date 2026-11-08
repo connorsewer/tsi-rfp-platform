@@ -16,9 +16,9 @@ describe("estimates said before a press", () => {
     { input: 4_120 / CHARS_PER_TOKEN + 600, output: 200 },
   ];
 
-  it("give the same figure as the old sum for every priced model, on every call they estimate", () => {
+  it("give exactly the figure of the old sum for every priced model, on every call they estimate", () => {
     for (const [model, price] of Object.entries(DEFAULT_PRICES))
-      for (const c of CALLS) expect(estimateCostUsd(c.input, c.output, price), model).toBeCloseTo(byHand(c.input, c.output, price), 12);
+      for (const c of CALLS) expect(estimateCostUsd(c.input, c.output, price), model).toBe(byHand(c.input, c.output, price));
   });
 
   it("price a long prompt at the long-prompt price, which the old sum missed", () => {
