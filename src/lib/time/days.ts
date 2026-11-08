@@ -14,3 +14,6 @@ export const tsiDay = (now: Date = new Date()): string => dayInZone(now, TSI_ZON
 
 /** Today on the team's clock (D-164): for days read where the team works, such as away days and the day on a file a person downloads. */
 export const teamDay = (now: Date = new Date()): string => dayInZone(now, teamZone());
+
+/** The Eastern day a stored value falls on: a bare day as it is, an instant on TSI's clock. */
+export const tsiDayOf = (stored: string): string => (/^\d{4}-\d{2}-\d{2}$/.test(stored) ? stored : tsiDay(new Date(stored)));

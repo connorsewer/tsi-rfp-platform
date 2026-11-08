@@ -8,6 +8,7 @@ import { artifactLibraryStates, documentsToRenew } from "@/lib/library/artifact-
 import { attachLibraryDocument } from "@/lib/library/artifacts";
 import { attachFilePreview } from "@/lib/extract/requirement-previews";
 import { addFact } from "@/lib/facts/stewardship";
+import { rechecksDue } from "@/lib/library/review-cadence";
 import { tsiDay, teamDay } from "./days";
 
 /**
@@ -18,7 +19,8 @@ import { tsiDay, teamDay } from "./days";
 const SERVER_ZONES = ["UTC", "Asia/Tokyo", "America/New_York"];
 const saved = process.env.TZ;
 afterEach(() => {
-  process.env.TZ = saved;
+  if (saved === undefined) delete process.env.TZ;
+  else process.env.TZ = saved;
   vi.useRealTimers();
 });
 function inEveryZone<T>(read: () => T): T[] {
@@ -101,13 +103,30 @@ describe("a fact added in the evening", () => {
   });
 });
 
+describe("a recheck due on a day", () => {
+  function overdue(now: Date) {
+    const db = openDb(":memory:");
+    const add = (title: string, next_review_due_at: string) =>
+      db.insert(S.content_items).values({ title, content_type: "fact", content_text_or_reference: title, content_hash: title, origin: "kb_wiki", trust_status: "approved_trusted", next_review_due_at }).run();
+    add("Picked day", "2026-11-07");
+    // 10 PM Eastern on Nov 6: Nov 7 in UTC.
+    add("Late instant", "2026-11-07T03:00:00.000Z");
+    return Object.fromEntries(rechecksDue(db, now).map((i) => [i.title, i.overdue]));
+  }
+
+  it("reads the due day and today on one Eastern clock", () => {
+    for (const r of inEveryZone(() => ({ evening: overdue(EASTERN_EVENING), between: overdue(BETWEEN) }))) {
+      expect(r).toEqual({ evening: { "Picked day": false, "Late instant": true }, between: { "Picked day": true, "Late instant": true } });
+    }
+  });
+});
+
 /** Files where an ISO day is arithmetic or a window back from now, never "today". */
 const ALLOWED = new Set([
   "src/lib/time/zone.ts",
   "src/lib/time/days.ts",
   "src/lib/format/calendar.ts",
   "src/lib/review/due-choice.ts",
-  "src/lib/library/artifact-match.ts",
   "src/lib/library/sent-before.ts",
   "src/lib/retrieve/search.ts",
   "src/components/help/help-page.tsx",
@@ -116,6 +135,8 @@ const TODAY_FROM_UTC = [
   /\b(?:now|new Date\(\))\.toISOString\(\)\.(?:slice|substring)\(0, ?10\)/,
   /\b(?:now|new Date\(\))\.toISOString\(\)\.split\(["']T["']\)\[0\]/,
   /=\s*\(\w+: Date\)\s*=>\s*\w+\.toISOString\(\)\.(?:slice|substring)\(0, ?10\)/,
+  /\b\w*Iso\.(?:slice|substring)\(0, ?10\)/,
+  /toLocaleDateString\(["']en-CA["']\)/,
 ];
 
 function sources(dir: string): string[] {

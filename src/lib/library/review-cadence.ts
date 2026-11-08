@@ -7,7 +7,7 @@ import { coverFor } from "@/lib/people/directory";
 import { outOfDateRead } from "./staleness";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { DAY_MS } from "@/lib/time/day";
-import { tsiDay } from "@/lib/time/days";
+import { tsiDay, tsiDayOf } from "@/lib/time/days";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -110,13 +110,15 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
     const stale = outOfDateRead(r);
     const early = flags.get(r.content_item_id)?.find((f) => f.at > reviewed) ?? (stale ? { at: stale.at, why: "The fact checker reads it as out of date" } : undefined);
     const due = early?.at ?? recheckDue(r);
-    if (!due || due.slice(0, 10) > horizon) continue;
+    // The due instant's day on the same Eastern clock as today and the horizon.
+    const dueDay = due ? tsiDayOf(due) : null;
+    if (!due || !dueDay || dueDay > horizon) continue;
     const ask = r.owner_id ? null : r.domain_tags.map((d) => cover(d).ask).find(Boolean) ?? null;
     out.push({
       content_item_id: r.content_item_id,
       title: r.title,
       due,
-      overdue: due.slice(0, 10) < today,
+      overdue: dueDay < today,
       owner_id: r.owner_id ?? ask?.person_id ?? null,
       owner_name: ask?.name ?? null,
       cadence_months: cadenceMonths(r.domain_tags, r.review_cadence),
