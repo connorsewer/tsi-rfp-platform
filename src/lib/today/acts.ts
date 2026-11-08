@@ -41,7 +41,7 @@ import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
-import { documentsToRenew } from "@/lib/library/artifact-match";
+import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
@@ -1825,7 +1825,7 @@ function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];
   const expiring = docs.length - expired;
-  const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
+  const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within ${EXPIRING_DAYS} days` : ""].filter(Boolean).join(" and ");
   return {
     id: viewer.keeper ? "renew_documents:library" : `renew_documents:${viewer.ids[0]}`,
     kind: "renew_documents",

@@ -21,7 +21,7 @@ import { useKeys } from "@/components/shell/keymap";
  */
 
 export const UNDO_MS = 6_000;
-/** How long a toast with an Undo button stays, unless the act asks for longer. */
+/** How long a toast with an Undo button stays, unless the act sets its own length. */
 export const UNDO_TOAST_MS = 10_000;
 
 export interface Result {
