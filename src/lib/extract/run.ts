@@ -139,8 +139,7 @@ export async function runExtraction(
 ): Promise<RunExtractionResult> {
   const job_id = opts.job_id ?? startJob(db, { kind: "extraction", rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
   const job = { job_id };
-  // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
-  const stopVouching = opts.job_id ? null : vouch(db, job_id);
+  let stopVouching: (() => void) | null = null;
 
   const finish = (patch: { status: "succeeded" | "failed"; progress: number; progress_message: string; result?: unknown; error?: string }) => {
     db.update(jobs).set({ ...patch, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
@@ -149,6 +148,8 @@ export async function runExtraction(
   // Fields, then requirements, save as they are read: a failure after the fields keeps what came before.
   let kept = false;
   try {
+    // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
+    if (!opts.job_id) stopVouching = vouch(db, job_id);
     const refusal = extractionRefusal(db, rfp_id);
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
