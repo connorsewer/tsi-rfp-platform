@@ -1,0 +1,73 @@
+{
+ "key": "c8ed01545e88c411a8f0ccf5db6651ca",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ec9c687e53a4e61006af0a22fc88087d1aac1f02f841f85cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec9c687e53a4e61006af0a22fc88087d1aac1f02f841f85cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ec9c687e53a4e61006af0a22fc88087d1aac1f02f841f85cc",
+   "delta": "You must submit the Cedar Plains proposal yourself. It is not ready to send: 16 of 20 questions lack approved answers, Final QA cannot start, and the pricing form and signed forms are missing from the package. [[/rfps/⟨id:1⟩/submission]]\n\nOne draft answer also promises a 30% increase in recoveries, which its checks flag as an expanded promise. Review that answer before approval. [[⟨id:23⟩]]\n\nUse **Checklist** to track what remains, authorize the submission, and record the receipt. I do not know where those controls are on that page. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ec9c687e53a4e61006af0a22fc88087d1aac1f02f841f85cc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec9c687e53a4e61006af0a22fc88087d1aac1f02f841f85cc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17805,
+     "noCache": 3,
+     "cacheRead": 17663,
+     "cacheWrite": 139
+    },
+    "outputTokens": {
+     "total": 200,
+     "text": 200,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17805,
+     "input_tokens_details": {
+      "cache_write_tokens": 139,
+      "cached_tokens": 17663
+     },
+     "output_tokens": 200,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18005
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ec9c687e53a4e61006af0a22ede3087d18dcb422c80383f3f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

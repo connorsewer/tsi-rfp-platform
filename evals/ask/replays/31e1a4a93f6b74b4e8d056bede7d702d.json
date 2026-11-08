@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0c91add7f668336f006aefa880a36487d188fc5b82c289d43d",
+   "id": "msg_0efbded87cf969c7006af09947ae7487d1ad091c447d82d6c7",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0c91add7f668336f006aefa880a36487d188fc5b82c289d43d",
+     "itemId": "msg_0efbded87cf969c7006af09947ae7487d1ad091c447d82d6c7",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0c91add7f668336f006aefa880a36487d188fc5b82c289d43d",
-   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent, following the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is an imported answer that has not been reviewed. The entry lists no evidence or prior uses. [[⟨id:1⟩]]"
+   "id": "msg_0efbded87cf969c7006af09947ae7487d1ad091c447d82d6c7",
+   "delta": "This entry says that patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is **imported and not yet reviewed**. The entry names no owner and lists no supporting evidence. [[⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0c91add7f668336f006aefa880a36487d188fc5b82c289d43d",
+   "id": "msg_0efbded87cf969c7006af09947ae7487d1ad091c447d82d6c7",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0c91add7f668336f006aefa880a36487d188fc5b82c289d43d",
+     "itemId": "msg_0efbded87cf969c7006af09947ae7487d1ad091c447d82d6c7",
      "phase": "final_answer"
     }
    }
@@ -44,8 +44,8 @@
      "cacheWrite": 363
     },
     "outputTokens": {
-     "total": 96,
-     "text": 96,
+     "total": 101,
+     "text": 101,
      "reasoning": 0
     },
     "raw": {
@@ -54,16 +54,16 @@
       "cache_write_tokens": 363,
       "cached_tokens": 4423
      },
-     "output_tokens": 96,
+     "output_tokens": 101,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 4885
+     "total_tokens": 4890
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0c91add7f668336f006aefa87fae6087d18b5a392dd0b40072",
+     "responseId": "resp_0efbded87cf969c7006af09947080087d1acbb431927bbb411",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,0 +1,79 @@
+{
+ "key": "5585ad84b37a406bc7f6528988d1e046",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04148112b16247df006af09fe18cec87d1848251949cc29da4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04148112b16247df006af09fe18cec87d1848251949cc29da4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04148112b16247df006af09fe18cec87d1848251949cc29da4",
+   "delta": "A super admin assigns a library cleanup list to Joanna. On **Library**, they select the saved list in **View**, then choose **Assign this view…**. Joanna will find it under **Assigned to me**. This does not change who owns the entries. [[/content]]\n\nIf the list has not been saved, set its filters first, then choose **View › Save this view…**. A writer can save a view only for themselves. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04148112b16247df006af09fe18cec87d1848251949cc29da4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04148112b16247df006af09fe18cec87d1848251949cc29da4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15171,
+     "noCache": 3,
+     "cacheRead": 15112,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15171,
+     "input_tokens_details": {
+      "cache_write_tokens": 56,
+      "cached_tokens": 15112
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15270
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04148112b16247df006af09fe09c0087d1a5fc44a6ecae5c7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

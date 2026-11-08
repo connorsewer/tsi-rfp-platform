@@ -1,0 +1,73 @@
+{
+ "key": "1db631635af2b53f193f9732f8c0eed5",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02e2b6751899cd20006af0a0e620d087d19cf8f59ccc690dfc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e2b6751899cd20006af0a0e620d087d19cf8f59ccc690dfc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02e2b6751899cd20006af0a0e620d087d19cf8f59ccc690dfc",
+   "delta": "The card will add your exact sentence to answer #45 as a new version when you press it. It has no source in the answer’s current materials, so the new version will wait for expert review. [[⟨id:16⟩]]\n\nYou can also ask an expert to confirm the charge."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02e2b6751899cd20006af0a0e620d087d19cf8f59ccc690dfc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e2b6751899cd20006af0a0e620d087d19cf8f59ccc690dfc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24468,
+     "noCache": 3,
+     "cacheRead": 24252,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 82,
+     "text": 82,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24468,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cached_tokens": 24252
+     },
+     "output_tokens": 82,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24550
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02e2b6751899cd20006af0a0e5690c87d1ac0db453f34ddd84",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

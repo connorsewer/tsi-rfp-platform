@@ -1,0 +1,73 @@
+{
+ "key": "05eff61a84449ae5ff700990a326a9c5",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0049c8fcf0f9e474006af09bc4189c87d199b576b818aa6bd5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0049c8fcf0f9e474006af09bc4189c87d199b576b818aa6bd5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0049c8fcf0f9e474006af09bc4189c87d199b576b818aa6bd5",
+   "delta": "The file names three submission forms:\n\n- **Appendix A, Questionnaire**, to be completed and returned in its original format. [[⟨id:9⟩]]\n- **Appendix B, Form of Proposal**, to be signed. [[⟨id:9⟩]]\n- **Appendix C, Pricing Schedule**, to be completed. [[⟨id:9⟩]]\n\nIt also says the successful proponent will be required to sign the City’s non-disclosure agreement. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0049c8fcf0f9e474006af09bc4189c87d199b576b818aa6bd5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0049c8fcf0f9e474006af09bc4189c87d199b576b818aa6bd5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15859,
+     "noCache": 3,
+     "cacheRead": 15194,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 184,
+     "text": 184,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15859,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 15194
+     },
+     "output_tokens": 184,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16043
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0049c8fcf0f9e474006af09bc35b9487d1af603628a34f7b4b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

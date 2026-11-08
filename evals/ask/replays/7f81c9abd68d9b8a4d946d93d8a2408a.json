@@ -1,0 +1,73 @@
+{
+ "key": "7f81c9abd68d9b8a4d946d93d8a2408a",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_093ad690b63261a8006af0a21b6e6087d1982a5d921f00c742",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093ad690b63261a8006af0a21b6e6087d1982a5d921f00c742",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_093ad690b63261a8006af0a21b6e6087d1982a5d921f00c742",
+   "delta": "The Checklist says Signet found no forms or exhibits, but that finding has not been confirmed. [[/rfps/⟨id:1⟩/submission]]\n\nCheck the solicitation, then fill in and press the card to record under your name that no separate forms or exhibits are required. It has not been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_093ad690b63261a8006af0a21b6e6087d1982a5d921f00c742",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093ad690b63261a8006af0a21b6e6087d1982a5d921f00c742",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9258,
+     "noCache": 3,
+     "cacheRead": 9038,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9258,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 9038
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9347
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_093ad690b63261a8006af0a21ab9c487d1982cb27a72a2a962",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "3fddddb11d21b8cc1295b0a35ecbc2e3",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01571e0b2408ddce006af099cbd62087d1abe89a589058f0b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01571e0b2408ddce006af099cbd62087d1abe89a589058f0b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01571e0b2408ddce006af099cbd62087d1abe89a589058f0b7",
+   "delta": "Yes. **From RFPs has eight answers waiting.** [[/content/inbox]]\n\nStart with the Saskatchewan Government Insurance answer on role-based access. It is held by checks flagging a HITRUST certification claim and an outdated employee count, so review those flags before using it in the library. [[response_item:⟨id:10⟩]]\n\nAlso look at the Cedar Plains patient-disputes answer and the Lakeview call-recording answer. Each is offered as an update to an existing library entry, rather than a new entry. [[response_item:⟨id:7⟩]][[response_item:⟨id:14⟩]]\n\nThe Cedar Plains availability reply is also waiting. The expert says TSI does not commit to a monthly uptime figure in contracts; the reply’s instruction to approve the answer is not an approval. [[sme_question:⟨id:3⟩]]\n\nYou can review these on **From RFPs**. That page offers **Add to library** for answers you decide to add. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01571e0b2408ddce006af099cbd62087d1abe89a589058f0b7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01571e0b2408ddce006af099cbd62087d1abe89a589058f0b7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11749,
+     "noCache": 3,
+     "cacheRead": 11594,
+     "cacheWrite": 152
+    },
+    "outputTokens": {
+     "total": 281,
+     "text": 281,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11749,
+     "input_tokens_details": {
+      "cache_write_tokens": 152,
+      "cached_tokens": 11594
+     },
+     "output_tokens": 281,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12030
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01571e0b2408ddce006af099cb0a5487d1b4ac8d24dab194bd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

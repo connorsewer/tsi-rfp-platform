@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_ebgck0yuzcvccCgbi958CIrX",
+   "id": "call_nyb7pD5BiZEbHa2gMiKjV0pn",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_ebgck0yuzcvccCgbi958CIrX",
+   "id": "call_nyb7pD5BiZEbHa2gMiKjV0pn",
    "delta": "{\"words\":\"change deal owner on RFP\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_ebgck0yuzcvccCgbi958CIrX"
+   "id": "call_nyb7pD5BiZEbHa2gMiKjV0pn"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_ebgck0yuzcvccCgbi958CIrX",
+   "toolCallId": "call_nyb7pD5BiZEbHa2gMiKjV0pn",
    "toolName": "app_help",
    "input": "{\"words\":\"change deal owner on RFP\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0122a282b66f4a99006aefaef8b6b487d1a4a48a11057e72e6"
+     "itemId": "fc_00dcfae98c27ba06006af09fcf846c87d19ece3c7eefe3b9ac"
     }
    }
   },
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0122a282b66f4a99006aefaef7cb9087d1838dd7487b0df91a",
+     "responseId": "resp_00dcfae98c27ba06006af09fce825087d19c9140bce2fc4345",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

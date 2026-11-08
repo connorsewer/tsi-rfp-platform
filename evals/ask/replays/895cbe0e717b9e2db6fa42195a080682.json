@@ -1,0 +1,73 @@
+{
+ "key": "895cbe0e717b9e2db6fa42195a080682",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd25fcf243cefa4006af0a1f9a9d487d1b5627d3208fdb1ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd25fcf243cefa4006af0a1f9a9d487d1b5627d3208fdb1ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd25fcf243cefa4006af0a1f9a9d487d1b5627d3208fdb1ee",
+   "delta": "Press the card to approve version 1 of the payment-options answer under your name. [[⟨id:2⟩]] It is **not approved yet**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd25fcf243cefa4006af0a1f9a9d487d1b5627d3208fdb1ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd25fcf243cefa4006af0a1f9a9d487d1b5627d3208fdb1ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16628,
+     "noCache": 3,
+     "cacheRead": 16407,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16628,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cached_tokens": 16407
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16684
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd25fcf243cefa4006af0a1f8e14c87d1bf16e65318b915af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

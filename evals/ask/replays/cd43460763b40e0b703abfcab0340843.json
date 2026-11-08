@@ -1,0 +1,73 @@
+{
+ "key": "cd43460763b40e0b703abfcab0340843",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_084bca280f66cf3f006af0a188425887d19442b0fab9e47706",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_084bca280f66cf3f006af0a188425887d19442b0fab9e47706",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_084bca280f66cf3f006af0a188425887d19442b0fab9e47706",
+   "delta": "Press **Write the decision package** to start a run using this RFP’s requirements, gates and library read. The package will appear on Decision when the run finishes. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_084bca280f66cf3f006af0a188425887d19442b0fab9e47706",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_084bca280f66cf3f006af0a188425887d19442b0fab9e47706",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8557,
+     "noCache": 3,
+     "cacheRead": 8376,
+     "cacheWrite": 178
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8557,
+     "input_tokens_details": {
+      "cache_write_tokens": 178,
+      "cached_tokens": 8376
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8628
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_084bca280f66cf3f006af0a187805887d18cc84ada3bfcc219",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
