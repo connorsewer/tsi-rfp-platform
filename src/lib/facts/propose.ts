@@ -7,7 +7,8 @@ import { refusal } from "@/lib/actions/refusals";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { fact_requests, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { fact_requests, requirement_gates, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rowNameOf } from "@/lib/extract/row-name-db";
 
 /**
  * D-194 3e. A fact someone heard, proposed where it bites: on a gate that reads unmet for lack of
@@ -87,8 +88,7 @@ export type ProposeResult = { ok: true; request_id: string; fact_id: string } | 
 function gateOn(db: Db, rfp_id: string, gate_id: string) {
   const g = db.select().from(requirement_gates).where(and(eq(requirement_gates.gate_id, gate_id), eq(requirement_gates.rfp_id, rfp_id))).get();
   if (!g) return null;
-  const req = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get();
-  return { gate: g, label: req?.label ?? (req ? `row ${req.ordinal + 1}` : null) };
+  return { gate: g, label: rowNameOf(db, g.requirement_id) };
 }
 
 /** Why the act refuses, in the person's words, or null when it can go ahead. Read by the run and its preview alike. */

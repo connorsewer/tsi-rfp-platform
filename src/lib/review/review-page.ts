@@ -8,6 +8,7 @@ import { reviewRequestsFor } from "./review-links";
 import { ownedDomains, routeToOwner } from "./sme";
 import { smeView } from "./sme-view";
 import { untouchedAi } from "@/lib/draft/authorship";
+import { rowNamesFor } from "@/lib/extract/row-name-db";
 
 /** What the address asks Review for: `?view=packets`, and `?person=` for whose packet. */
 export interface ReviewQuery {
@@ -54,13 +55,14 @@ export function reviewPage(db: Db, rfp_id: string, query: ReviewQuery) {
 
 /** The Ask an expert sheet's choices: the RFP's requirements, and who each subject area goes to (the same sheet as Answers). */
 function askSheet(db: Db, rfp_id: string, fix: ReturnType<typeof labelFixer>) {
+  const named = rowNamesFor(db, rfp_id);
   const reqs = db
     .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
     .from(requirements)
     .where(eq(requirements.rfp_id, rfp_id))
     .orderBy(asc(requirements.ordinal))
     .all()
-    .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
+    .map((r) => ({ id: r.id, label: `${named.get(r.id) ?? fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
   const domains = ownedDomains(db);
   const lob = rfpLob(db, rfp_id);
   const askTo: Record<string, string> = {};

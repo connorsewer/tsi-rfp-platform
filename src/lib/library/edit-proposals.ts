@@ -14,6 +14,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { applyChange, changeParts } from "./edit-diff";
 import { CANDIDATE_PREFIX, groupEdits, type EditGroup, type EditedAnswer } from "./edit-groups";
+import { lazyRowNames } from "@/lib/extract/row-name-db";
 
 export { applyChange, changeParts, editChanges, type EditChange } from "./edit-diff";
 export { groupEdits, type EditGroup, type EditedAnswer, type EntryText } from "./edit-groups";
@@ -40,6 +41,7 @@ export const EDIT_SWEEP_KIND = "library_edit_sweep";
  * and the last version a person edited after it. Answers typed from scratch have no draft.
  */
 function editedAnswers(db: Db): EditedAnswer[] {
+  const rowNameOfId = lazyRowNames(db);
   const rows = db
     .select({ r: response_items, label: requirements.source_label, ordinal: requirements.ordinal, rfp_name: rfp_opportunities.rfp_name, issuer: rfp_opportunities.issuer_name })
     .from(response_items)
@@ -62,7 +64,7 @@ function editedAnswers(db: Db): EditedAnswer[] {
       rfp_id: draft.r.rfp_id,
       rfp_name: draft.rfp_name,
       issuer: draft.issuer,
-      label: draft.label ?? `#${draft.ordinal + 1}`,
+      label: (rowNameOfId(draft.r.requirement_id) ?? draft.label ?? `#${draft.ordinal + 1}`),
       drafted: stripMarkers(draft.r.response_text),
       edited: stripMarkers(last.r.response_text),
       editor: last.r.edited_by,

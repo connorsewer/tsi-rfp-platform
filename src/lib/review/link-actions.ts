@@ -4,7 +4,7 @@ import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
-import { content_items, people, requirements, response_items, review_requests } from "@/lib/domain/schema";
+import { content_items, people, response_items, review_requests } from "@/lib/domain/schema";
 import { emailLink, linkNote, type EmailOutcome } from "@/lib/email/send";
 import { emailOn } from "@/lib/email/setting";
 import { createReviewPacket } from "@/lib/library/recheck-packets";
@@ -12,6 +12,7 @@ import { monthDay } from "@/lib/format/date";
 import { endOfDayOrNull } from "@/lib/time/zone";
 import { makeExpertRequest } from "./expert-desk";
 import { createReviewRequest, revokeReviewRequest } from "./review-links";
+import { rowNameOf } from "@/lib/extract/row-name-db";
 
 /**
  * Review links, defined once: one answer's link from the Draft page, the
@@ -70,8 +71,7 @@ const delivery = (db: Db) => (emailOn(db) ? "emailed" : "to paste");
 function answerOf(db: Db, rfp: string, response_item_id: string) {
   const a = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
   if (!a || a.rfp_id !== rfp) return undefined;
-  const q = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, a.requirement_id)).get();
-  return { answer: a, named: q ? (q.label ?? `#${q.ordinal + 1}`) : "the question" };
+  return { answer: a, named: rowNameOf(db, a.requirement_id) ?? "the question" };
 }
 
 /** The library entries named, each at its version, for a card. */

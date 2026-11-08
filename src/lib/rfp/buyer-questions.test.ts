@@ -105,8 +105,8 @@ describe("buyer questions (D-102)", () => {
     expect(
       questionsToSend(
         [
-          { label: "3.04", question_text: "Is MFA required\nfor service accounts?" },
-          { label: null, question_text: "Is a bid bond required?" },
+          { buyer_label: "3.04", question_text: "Is MFA required\nfor service accounts?" },
+          { buyer_label: null, question_text: "Is a bid bond required?" },
         ],
         "SGI Managed Services",
       ),

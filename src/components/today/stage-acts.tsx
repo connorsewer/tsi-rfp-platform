@@ -37,6 +37,7 @@ import { RichBlocks } from "@/components/tsi/rich-text";
 import { TextLink } from "@/components/tsi/text-link";
 import { ReqLabel } from "@/components/tsi/req-label";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 /**
  * The acts whose form already exists on a stage page and finishes the act in one submit.
@@ -357,12 +358,13 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     );
     const open = mine.filter((q) => !drafted.has(q.id));
     if (open.length === 0) return null;
+    const named = rowNamesOf(db, open.map((q) => q.id));
     return (
       <Context>
         <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
           {open.map((q) => (
             <li key={q.id} className="flex gap-3 px-3 py-2">
-              <span className="w-12 shrink-0 tabular-nums">{q.label ?? `#${q.ordinal + 1}`}</span>
+              <ReqLabel className="min-w-12 shrink-0 whitespace-nowrap">{named.get(q.id) ?? q.label ?? `#${q.ordinal + 1}`}</ReqLabel>
               <span className="min-w-0 flex-1 text-pretty">{q.text}</span>
             </li>
           ))}

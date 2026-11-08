@@ -16,6 +16,7 @@ import { actorName } from "@/lib/shell/people";
 import { aiWorkKey, aiWorkName } from "./events";
 import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 /**
  * One AI run, read from Activity. What ran, on what (linked), on which tier,
@@ -146,11 +147,7 @@ function resolveRuns(db: Db, runs: Run[]): Map<string, Resolved> {
     if (req) questionOf.set(r.ai_run_id, req);
   }
   const qIds = [...new Set(questionOf.values())];
-  const labels = new Map(
-    qIds.length
-      ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, qIds)).all().map((q) => [q.id, q.label ?? `#${q.ordinal + 1}`] as const)
-      : [],
-  );
+  const labels = rowNamesOf(db, qIds);
   // Every version of those answers, so an edit made on top of the run's draft counts as acting on it.
   const versions = qIds.length
     ? db.select({ id: response_items.response_item_id, req: response_items.requirement_id, at: response_items.created_at }).from(response_items).where(inArray(response_items.requirement_id, qIds)).all()

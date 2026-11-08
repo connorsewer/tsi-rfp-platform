@@ -47,8 +47,10 @@ export interface OrderOutputs {
   gates: string[];
   /** The contract exceptions table. */
   contract: string[];
-  /** Each row's name as the list shows it ("1.01", "#3", "#69a"). */
+  /** Each row's name as the list shows it ("1.01", or "1.01 · Q1" where Signet named it, D-433). */
   labels: Map<string, string>;
+  /** The rows Signet named, since the buyer gave them no number. */
+  signet: Set<string>;
 }
 
 export interface RfpOrderPlan {
@@ -60,7 +62,7 @@ export interface RfpOrderPlan {
   moved: number;
   /** Two or more rows that share an ordinal today. */
   shared: number;
-  /** Rows with no number whose "#N" name changes, as [name before, name after]. */
+  /** Rows with no number whose D-433 name ("10 · Q1") changes, as [name before, name after]. */
   renamed: Array<[string, string]>;
   before: OrderOutputs;
   after: OrderOutputs;
@@ -121,6 +123,7 @@ function outputs(db: Db, rfp_id: string): OrderOutputs {
     gates: view.filter((r) => r.gate).map((r) => r.id),
     contract: contractTerms(db, rfp_id).map((t) => t.requirement_id),
     labels: new Map(view.map((r) => [r.id, r.label] as const)),
+    signet: new Set(view.filter((r) => r.named).map((r) => r.id)),
   };
 }
 
@@ -200,10 +203,10 @@ export function planOrderFix(db: Db, opts: { include?: readonly string[] } = {})
     const names = before.labels;
     const place = new Map(rows.map((r, i) => [r.requirement_id, i] as const));
     const moved = order.filter((r, i) => place.get(r.requirement_id) !== i).length;
-    // A row with no number is named by its place ("#3", or "#69a" where two rows share one), so a new place renames it.
+    // A row with no number is named after the number above it ("1.01 · Q1", D-433), so a new place can rename it.
     const renamed = [...before.labels].flatMap(([id, was]): Array<[string, string]> => {
       const now = after.labels.get(id);
-      return now && now !== was && /^#\d/.test(was) ? [[was, now]] : [];
+      return now && now !== was && before.signet.has(id) ? [[was, now]] : [];
     });
     plan.rfps.push({ rfp_id: rfp.rfp_id, rfp_name: rfp.rfp_name, state: rfp.state, changes, moved, shared: [...seen.values()].filter((n) => n > 1).reduce((a, n) => a + n, 0), renamed, before, after, names, stamp: stampOf(rows) });
   }
@@ -225,7 +228,7 @@ export function changedOutputs(p: RfpOrderPlan): { word: boolean; list: boolean;
 }
 
 /** A few row names around the first place an order differs: "1.01, 1.02, #3". */
-export function example(p: RfpOrderPlan, key: Exclude<keyof OrderOutputs, "labels"> | "listAfterPart2" = "word"): { before: string; after: string } | null {
+export function example(p: RfpOrderPlan, key: Exclude<keyof OrderOutputs, "labels" | "signet"> | "listAfterPart2" = "word"): { before: string; after: string } | null {
   const a = key === "listAfterPart2" ? p.before.list : p.before[key];
   const b = key === "listAfterPart2" ? p.after.word : p.after[key];
   const i = a.findIndex((x, k) => x !== b[k]);

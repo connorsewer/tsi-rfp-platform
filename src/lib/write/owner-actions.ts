@@ -12,6 +12,7 @@ import { count } from "@/lib/format/count";
 import { actorName } from "@/lib/shell/people";
 import { assignQuestionOwners, questionsInScope, undoOwnerBatch, writerRefusal, type OwnerScope } from "./owners";
 import { peopleNames } from "@/lib/people/roster";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * Requirement owners, defined once: the Draft page's owner picker, Plan's bulk
@@ -104,7 +105,7 @@ export const OWNER_ACTIONS = {
     input: z.object({ rfp_id, requirement_id: z.string().min(1).describe("The question's id, from the RFP's Draft page (sections[].questions[].requirement_id)."), owner_id, reason }),
     preview: (i, { db, principal }) => {
       const q = questionsInScope(db, i.rfp_id, { kind: "questions", requirement_ids: [i.requirement_id] })[0];
-      return assignPreview(db, i, { kind: "questions", requirement_ids: [i.requirement_id] }, principal, q ? (q.source_label ?? `#${q.ordinal + 1}`) : undefined);
+      return assignPreview(db, i, { kind: "questions", requirement_ids: [i.requirement_id] }, principal, q ? rowName(db, q) : undefined);
     },
     rfp: onRfp,
     refresh: rfpAndToday,
@@ -131,7 +132,7 @@ export const OWNER_ACTIONS = {
     preview: (i, { db, principal }) => {
       const scope: OwnerScope = { kind: "rows", requirement_ids: i.requirement_ids };
       const rows = questionsInScope(db, i.rfp_id, scope);
-      const one = rows.length === 1 && i.requirement_ids.length === 1 ? (rows[0].source_label ?? `#${rows[0].ordinal + 1}`) : undefined;
+      const one = rows.length === 1 && i.requirement_ids.length === 1 ? rowName(db, rows[0]) : undefined;
       return assignPreview(db, i, scope, principal, one);
     },
     rfp: onRfp,

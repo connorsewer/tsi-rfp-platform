@@ -1,7 +1,7 @@
 import { and, eq, gt, inArray, sql } from "drizzle-orm";
 import { statementsView } from "./statements";
 import type { Db } from "@/lib/domain/db";
-import { expert_file_reads, expert_pages, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expert_file_reads, expert_pages, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { coverFor, rfpLob, type SubjectCover } from "@/lib/people/directory";
 import { routeToOwner } from "./sme";
 import { smeReplyNote, type SmeReplyRead } from "./sme-check";
@@ -11,6 +11,7 @@ import { sentWith, writerFiles } from "./writer-files";
 import { lineWhere, splitFileReply } from "./file-reply";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 import { copyChoices, copyInBid } from "./expert-copy";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 /**
  * write-sme.md (WO-UI-25). One row per expert question on the RFP with what the list
@@ -29,9 +30,7 @@ export function smeView(db: Db, rfp_id: string): SmeRow[] {
   if (rows.length === 0) return [];
   const reqIds = [...new Set(rows.map((r) => r.requirement_id).filter((x): x is string => !!x))];
   const respIds = [...new Set(rows.map((r) => r.response_item_id).filter((x): x is string => !!x))];
-  const reqs = new Map(
-    reqIds.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, reqIds)).all().map((r) => [r.id, r.label ?? `Requirement ${r.ordinal + 1}`] as const) : [],
-  );
+  const reqs = rowNamesOf(db, reqIds);
   const versions = new Map(
     respIds.length ? db.select({ id: response_items.response_item_id, version: response_items.version }).from(response_items).where(inArray(response_items.response_item_id, respIds)).all().map((r) => [r.id, r.version] as const) : [],
   );

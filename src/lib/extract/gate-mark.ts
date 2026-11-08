@@ -13,6 +13,7 @@ import { lowerLabel } from "@/lib/rfp/labels";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { REMOVED_STATUS } from "./outline";
+import { namer } from "@/lib/extract/row-name-db";
 
 /**
  * D-209. A gate a person makes. The system's gate check (`./gates`) only reads mandatory rows in a few
@@ -47,7 +48,8 @@ export const OWNER_CLEARED = "Its owner was cleared.";
 export const PERSON_MADE_RATIONALE = "A person made this a gate. The system did not suggest it.";
 
 
-const named = (r: Pick<Requirement, "source_label" | "ordinal">) => r.source_label ?? `#${r.ordinal + 1}`;
+// A name is a read, so a transaction reads it as the database does (as openProposalsByGate below).
+const named = (db: Writer, r: Pick<Requirement, "rfp_id" | "requirement_id" | "source_label" | "ordinal">) => namer(db as Db, r.rfp_id)(r);
 
 const rowOn = (db: Writer, rfp_id: string, id: string) => {
   const r = db.select().from(requirements).where(eq(requirements.requirement_id, id)).get();
@@ -154,12 +156,12 @@ export function markGate(db: Db, input: { rfp_id: string; requirement_id: string
   const had = gateOf(db, r.requirement_id);
   if (had) {
     if (had.final_disposition === "not_a_gate") return reopenGate(db, r, had, input.gate_category, input.actor_id);
-    return { ok: false, message: `${named(r)} is already a gate. Record its decision on the gate.` };
+    return { ok: false, message: `${named(db, r)} is already a gate. Record its decision on the gate.` };
   }
   const category = categoryFor(r, input.gate_category);
   if (!category) return { ok: false, message: "Choose a category from the list." };
   const gate = insertGate(db, r, category, { actor_id: input.actor_id, correlation_id: randomUUID(), via: "row" });
-  return { ok: true, message: `${named(r)} is a gate now, waiting on a decision.`, gate_id: gate.gate_id };
+  return { ok: true, message: `${named(db, r)} is a gate now, waiting on a decision.`, gate_id: gate.gate_id };
 }
 
 /** The category a reopened gate takes: the one picked, else the gate's own. */
@@ -188,7 +190,7 @@ function reopenGate(db: Db, r: Requirement, g: Gate, picked: string | null | und
     related_object_id: g.gate_id,
     metadata: { requirement_id: r.requirement_id, source_label: r.source_label, gate_category: category, via_gate: "row", reopened: g },
   });
-  return { ok: true, message: `${named(r)} is a gate again, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
+  return { ok: true, message: `${named(db, r)} is a gate again, waiting on a decision.`, gate_id: g.gate_id, reopened: true };
 }
 
 /** Takes a gate a person made off again, while nobody has decided it. The record keeps both events. */
@@ -212,7 +214,7 @@ export function unmarkGate(db: Writer, input: { rfp_id: string; gate_id: string;
     related_object_id: g.gate_id,
     metadata: { requirement_id: g.requirement_id, source_label: r?.source_label ?? null, gate_category: g.gate_category, gate: g },
   });
-  return { ok: true, message: `${r ? named(r) : "That requirement"} is off the gates.`, gate_id: g.gate_id };
+  return { ok: true, message: `${r ? named(db, r) : "That requirement"} is off the gates.`, gate_id: g.gate_id };
 }
 
 /** A gate's category, the system's or a person's, changed by a person. */

@@ -11,6 +11,7 @@ import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 import { dueRefusal } from "./due-choice";
 import { rowsAsWords } from "@/lib/text/rich";
+import { namer } from "@/lib/extract/row-name-db";
 
 /**
  * D-235. Open gates to an expert, from Triage (Nikki, 10-15 call). Each gate becomes an
@@ -60,10 +61,11 @@ function domainFor(db: Db, person_id: string, lob: string | null, fallback: stri
 }
 
 /** The question an expert reads for one gate. */
-export function gateQuestion(label: string, text: string): { subject: string; body: string } {
+export function gateQuestion(label: string | null, text: string): { subject: string; body: string } {
   const words = expertQuestionText(text);
   return {
-    subject: `${label} Can TSI meet this?`.slice(0, QUESTION_SUBJECT_MAX),
+    // A row with no buyer number gets no name here: the subject is stored and mailed, and a Signet name moves (D-433).
+    subject: (label ? `${label} Can TSI meet this?` : `Can TSI meet this? ${words.replace(/\s+/g, " ")}`).slice(0, QUESTION_SUBJECT_MAX),
     body: `The RFP says:\n\n${words}\n\nCan TSI meet this as written? If not, what would it take? Say what we would need to attach to show it, if anything.`.slice(0, QUESTION_BODY_MAX),
   };
 }
@@ -99,12 +101,12 @@ export function planGateAsk(
       .all()
       .map((g) => [g.requirement_id, g]),
   );
-  const fix = labelFixer(db, input.rfp_id);
+  const named = namer(db, input.rfp_id);
   const suggestedOf = coverLookup(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: GateAskSkipped[] = [];
   for (const r of rows) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     if (!g || g.final_disposition === "not_a_gate") {
       skipped.push({ label, why: "not_a_gate" });
@@ -141,10 +143,11 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
   if (!plan.ok) return plan;
   const lob = rfpLob(db, input.rfp_id);
   const byPerson = new Map<string, GateAskSent>();
+  const storedNumber = labelFixer(db, input.rfp_id);
   try {
     db.transaction(() => {
       for (const { requirement: r, gate: g, person, label } of plan.items) {
-        const words = gateQuestion(label, rowsAsWords(r.requirement_text));
+        const words = gateQuestion(storedNumber(r.source_label?.trim() || null), rowsAsWords(r.requirement_text));
         const domain = domainFor(db, person.person_id, lob, g.gate_category);
         const drafted = db
           .insert(sme_questions)

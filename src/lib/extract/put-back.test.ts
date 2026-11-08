@@ -33,13 +33,13 @@ describe("putBackRow", () => {
     const { db, rfp_id, leadIn } = setup();
     const before = texts(db, rfp_id);
     removeRequirement(db, { rfp_id, requirement_id: leadIn.requirement_id, actor_id: "joana.c" });
-    expect(removedRows(db, rfp_id, roster)).toMatchObject([{ id: leadIn.requirement_id, label: "#2", text: leadIn.requirement_text, was: "Lead-in", by: "Joana Chrzanowski", file: null }]);
+    expect(removedRows(db, rfp_id, roster)).toMatchObject([{ id: leadIn.requirement_id, label: "P1", text: leadIn.requirement_text, was: "Lead-in", by: "Joana Chrzanowski", file: null }]);
 
     expect(putBackRow(db, joana, { rfp_id, requirement_id: leadIn.requirement_id })).toEqual({ ok: true, message: "Put back: Submit all requested documentation, including, but not…", requirement_id: leadIn.requirement_id });
     expect(texts(db, rfp_id)).toEqual(before);
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, leadIn.requirement_id)).get()).toMatchObject({ kind: "lead_in", status: leadIn.status });
     expect(removedRows(db, rfp_id, roster)).toEqual([]);
-    expect(putBackRow(db, joana, { rfp_id, requirement_id: leadIn.requirement_id }).message).toBe("#2 is on the list already.");
+    expect(putBackRow(db, joana, { rfp_id, requirement_id: leadIn.requirement_id }).message).toBe("P1 is on the list already.");
   });
 
   it("refuses a row joined into another, a row whose words are on the list again, and a row from another RFP", () => {

@@ -1,10 +1,11 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, requirements, response_items, retrieval_snapshots, review_requests } from "@/lib/domain/schema";
+import { content_items, response_items, retrieval_snapshots, review_requests } from "@/lib/domain/schema";
 import { inLossesOnly, outcomeSignals } from "@/lib/outcomes/signals";
 import { APPROVED_TRUST, type LibraryUsedRow } from "./library-used-rows";
 import { peopleNames } from "@/lib/people/roster";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 /**
  * write-library-used.md (WO-UI-25). Every library item the RFP's current answers cite,
@@ -30,14 +31,7 @@ export function libraryUsed(db: Db, rfp_id: string): LibraryUsed {
   const answers = [...current.values()].filter((r) => r.cites.length > 0);
   if (answers.length === 0) return { rows: [], answers: 0 };
 
-  const labels = new Map(
-    db
-      .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
-      .from(requirements)
-      .where(inArray(requirements.requirement_id, answers.map((a) => a.requirement_id)))
-      .all()
-      .map((r) => [r.id, r.label ?? `Requirement ${r.ordinal + 1}`] as const),
-  );
+  const labels = rowNamesOf(db, answers.map((a) => a.requirement_id));
   const snapIds = [...new Set(answers.map((a) => a.snapshot).filter((x): x is string => !!x))];
   const pinned = new Map<string, Set<string>>();
   for (const s of snapIds.length ? db.select({ set: retrieval_snapshots.source_set }).from(retrieval_snapshots).where(inArray(retrieval_snapshots.retrieval_snapshot_id, snapIds)).all() : []) {

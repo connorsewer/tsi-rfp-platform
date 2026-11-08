@@ -29,6 +29,7 @@ import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { rowsAsWords } from "@/lib/text/rich";
+import { namer } from "@/lib/extract/row-name-db";
 
 export const metadata = { title: "Expert questions · Signet" };
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
 
   // A viewer reads the due date; the act would refuse them anyway.
   const canEdit = await seesRfpEdits(db, rfp_id);
+  const named = namer(db, rfp_id);
   // The tab's one act, the same menu on both tabs: a question, a review of an answer, or a document.
   const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
   if (!page.packets) {
@@ -81,7 +83,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
     );
   }
 
-  const { fix, reviewers, personId, packet, linkRows, untouched } = page;
+  const { reviewers, personId, packet, linkRows, untouched } = page;
 
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
@@ -112,7 +114,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                   <Card
                     key={entry.response_item.response_item_id}
                     as="div"
-                    title={fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}
+                    title={named(entry.requirement)}
                     actions={
                       <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`}>
                         Open in Answers

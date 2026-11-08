@@ -21,6 +21,7 @@ import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { lastTime, sourceWords, type LastBid } from "@/lib/write/last-time";
 import { sameAnswerSource, sameQuestions } from "@/lib/write/reworded";
 import { heldByList, listHold } from "@/lib/extract/list-gate";
+import { namer, rowName } from "@/lib/extract/row-name-db";
 
 /**
  * What each Drafting act's card says before anyone presses it, and what it
@@ -39,7 +40,8 @@ const nope = (message: string) => refuse("invalid_input", message);
 export const NO_QUESTION = "That question is not on this RFP. Read the Draft page again for its id.";
 
 /** A question as the page names it: its label, or its place in the list ("#40"). */
-export const named = (q: Pick<Question, "source_label" | "ordinal">) => q.source_label ?? `#${q.ordinal + 1}`;
+/** D-433: a question as its pages name it ("3.2 · Q1"). */
+export const named = (db: Db, q: Pick<Question, "rfp_id" | "requirement_id" | "source_label" | "ordinal">) => rowName(db, q);
 
 /** One of this RFP's questions, still on its list. */
 export function questionOf(db: Db, rfp_id: string, requirement_id: string): Question | undefined {
@@ -57,8 +59,8 @@ export const answerVersion = (q: Question, a: Answer | undefined) => ({ [`requir
  */
 export function draftHeld(db: Db, q: Question, a: Answer | undefined): string | null {
   if (!a) return null;
-  if (a.status === "approved" || a.status === "final") return `${named(q)}'s answer is ${a.status}, so a new draft is a person's call on the Draft page. To change its words, propose a revision.`;
-  if (a.status === "needs_source" && sentBackNote(db, a.response_item_id)) return `${named(q)}'s answer was sent back with notes, so a new draft is a person's call on the Draft page. To change its words, propose a revision that follows the notes.`;
+  if (a.status === "approved" || a.status === "final") return `${named(db, q)}'s answer is ${a.status}, so a new draft is a person's call on the Draft page. To change its words, propose a revision.`;
+  if (a.status === "needs_source" && sentBackNote(db, a.response_item_id)) return `${named(db, q)}'s answer was sent back with notes, so a new draft is a person's call on the Draft page. To change its words, propose a revision that follows the notes.`;
   return null;
 }
 
@@ -73,9 +75,10 @@ export async function draftPreview(db: Db, i: { rfp_id: string; requirement_id: 
   if (held) return nope(held);
   const each = await estimatedDraftCostUsd(db, i.rfp_id);
   const cost = each ? usdFine(each) : null;
+  const name = named(db, q);
   return {
-    says: `${a ? `Draft version ${a.version + 1} of ${named(q)}` : `Draft ${named(q)}`} from the library${cost ? `, about ${cost}` : ""}, charged to you`,
-    shows: { question: named(q), version: (a?.version ?? 0) + 1, replaces: a ? a.version : null, cost },
+    says: `${a ? `Draft version ${a.version + 1} of ${name}` : `Draft ${name}`} from the library${cost ? `, about ${cost}` : ""}, charged to you`,
+    shows: { question: name, version: (a?.version ?? 0) + 1, replaces: a ? a.version : null, cost },
     versions: answerVersion(q, a),
   };
 }
@@ -118,28 +121,30 @@ export function versionOf(db: Db, rfp_id: string, requirement_id: string, versio
     version == null
       ? currentResponse(db, q.requirement_id)
       : db.select().from(response_items).where(and(eq(response_items.requirement_id, q.requirement_id), eq(response_items.version, version))).get();
-  if (!a) return version == null ? `${named(q)} has no answer yet.` : `${named(q)} has no version ${version}.`;
+  if (!a) return version == null ? `${named(db, q)} has no answer yet.` : `${named(db, q)} has no version ${version}.`;
   return { q, a };
 }
 
 export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; version?: number | null }): Preview {
+  const nm = namer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return nope(found);
   const { q, a } = found;
   const from = revisedFrom(db, a.response_item_id);
-  if (!from) return nope(`Version ${a.version} of ${named(q)} is not a revision, so there is nothing to put back.`);
+  if (!from) return nope(`Version ${a.version} of ${nm(q)} is not a revision, so there is nothing to put back.`);
   const newest = currentResponse(db, q.requirement_id)!;
   const older = db.select().from(response_items).where(and(eq(response_items.requirement_id, q.requirement_id), eq(response_items.version, from.from_version))).get();
-  if (!older) return nope(`Version ${from.from_version} of ${named(q)} is gone.`);
-  if (older.response_text === newest.response_text) return nope(`Version ${newest.version} of ${named(q)} already has version ${from.from_version}'s words.`);
+  if (!older) return nope(`Version ${from.from_version} of ${nm(q)} is gone.`);
+  if (older.response_text === newest.response_text) return nope(`Version ${newest.version} of ${nm(q)} already has version ${from.from_version}'s words.`);
   return {
-    says: `Bring back version ${from.from_version}'s words for ${named(q)}, as version ${newest.version + 1}`,
-    shows: { question: named(q), from_version: from.from_version, version: newest.version + 1 },
+    says: `Bring back version ${from.from_version}'s words for ${nm(q)}, as version ${newest.version + 1}`,
+    shows: { question: nm(q), from_version: from.from_version, version: newest.version + 1 },
     versions: answerVersion(q, newest),
   };
 }
 
 export function copyPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const nm = namer(db, i.rfp_id);
   const refusal = draftingRefusal(db, i.rfp_id) ?? listHold(db, i.rfp_id, i.requirement_id);
   if (refusal) return nope(refusal);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
@@ -151,24 +156,25 @@ export function copyPreview(db: Db, i: { rfp_id: string; requirement_id: string 
   if (a && a.response_text.trim() === from.response_text.trim()) return nope("This answer already says the same.");
   const primary = questionOf(db, i.rfp_id, g.primary_id);
   return {
-    says: `Use ${primary ? named(primary) : "the linked question"}'s answer as version ${(a?.version ?? 0) + 1} of ${named(q)}`,
-    shows: { question: named(q), from: primary ? named(primary) : null, from_version: from.version, version: (a?.version ?? 0) + 1 },
+    says: `Use ${primary ? nm(primary) : "the linked question"}'s answer as version ${(a?.version ?? 0) + 1} of ${nm(q)}`,
+    shows: { question: nm(q), from: primary ? nm(primary) : null, from_version: from.version, version: (a?.version ?? 0) + 1 },
     versions: { ...answerVersion(q, a), [`response_items:${from.response_item_id}`]: from.version },
   };
 }
 
 export function unlinkPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const nm = namer(db, i.rfp_id);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return nope(NO_QUESTION);
   const g = sameQuestions(db, i.rfp_id).get(q.requirement_id);
   if (!g) return nope("This question is not linked to another.");
   const others = [g.primary_id, ...g.others].filter((id) => id !== q.requirement_id).flatMap((id) => {
     const o = questionOf(db, i.rfp_id, id);
-    return o ? [named(o)] : [];
+    return o ? [nm(o)] : [];
   });
   return {
-    says: `Unlink ${named(q)} from ${others.join(", ") || "the questions it repeats"}, so each keeps its own answer`,
-    shows: { question: named(q), others },
+    says: `Unlink ${nm(q)} from ${others.join(", ") || "the questions it repeats"}, so each keeps its own answer`,
+    shows: { question: nm(q), others },
     versions: { [`same_questions:${q.requirement_id}`]: digest(g.primary_id, g.others) },
   };
 }
@@ -218,27 +224,29 @@ export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
   const ids = cleanAnswerIds(db, i.rfp_id);
   if (!ids.length) return nope("No answer is clean right now. Each needs a read.");
   const rows = db
-    .select({ id: response_items.response_item_id, version: response_items.version, source_label: requirements.source_label, ordinal: requirements.ordinal })
+    .select({ id: response_items.response_item_id, version: response_items.version, requirement_id: requirements.requirement_id, source_label: requirements.source_label, ordinal: requirements.ordinal })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .where(inArray(response_items.response_item_id, ids))
     .all()
     .sort((a, b) => a.ordinal - b.ordinal);
+  const nm = namer(db, i.rfp_id);
   return {
     says: `Approve ${count(ids.length, "clean answer")} under your name, each as a separate record`,
-    shows: { answers: ids.length, items: rows.map((r) => ({ id: r.id, label: `${named(r)}, version ${r.version}` })) },
+    shows: { answers: ids.length, items: rows.map((r) => ({ id: r.id, label: `${nm({ requirement_id: r.requirement_id, source_label: r.source_label, ordinal: r.ordinal })}, version ${r.version}` })) },
     versions: { [`clean:${i.rfp_id}`]: digest([...ids].sort()), ...Object.fromEntries(rows.map((r) => [`response_items:${r.id}`, r.version])) },
   };
 }
 
 export function checksPreview(db: Db, i: { rfp_id: string; requirement_id: string; version?: number | null }): Preview {
+  const nm = namer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return nope(found);
   const { q, a } = found;
-  if (checkingIds(db, [a.response_item_id]).size) return nope(`The checks are already reading version ${a.version} of ${named(q)}.`);
+  if (checkingIds(db, [a.response_item_id]).size) return nope(`The checks are already reading version ${a.version} of ${nm(q)}.`);
   return {
-    says: `Run the checks on version ${a.version} of ${named(q)}: each sentence against its sources, then the numbers and promises`,
-    shows: { question: named(q), version: a.version },
+    says: `Run the checks on version ${a.version} of ${nm(q)}: each sentence against its sources, then the numbers and promises`,
+    shows: { question: nm(q), version: a.version },
     versions: { [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags) },
   };
 }
@@ -255,7 +263,7 @@ export function acceptApprovePreview(db: Db, i: { rfp_id: string; change_id: str
   const a = currentResponse(db, c.target_id);
   if (!q || !a) return refuse("invalid_input", "That answer is no longer on the RFP.");
   if (a.status !== "approved") return refuse("invalid_input", "That answer is not approved, so accept the change alone and approve it on Review.");
-  const name = q.source_label ?? `question ${q.ordinal + 1}`;
+  const name = rowName(db, q);
   return {
     says: `Accept the change to ${name} and approve the new version under your name once the checks pass`,
     shows: { question: name, version: a.version },

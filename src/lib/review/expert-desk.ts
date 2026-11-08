@@ -3,13 +3,13 @@ import { and, asc, eq, inArray, lt } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { expert_desks, people, requirements, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { expert_desks, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
 import { expertQuestionText } from "@/lib/governance/expert-text";
-import { labelFixer } from "@/lib/rfp/source-label";
 import type { PacketEntry } from "@/lib/library/recheck-packets";
 import { createReviewRequest, DESK_TARGETS, entryRef, hashToken, previewLinkState, resolveReviewLink, reviewPath, type ReviewRequestRow } from "./review-links";
 import { setQuestionExpert, type ExpertUpdate } from "./sme";
 import { hasOpenPage, routeToPage, type PageRow } from "./expert-page";
+import { rowNamesWithRemoved } from "@/lib/extract/row-name-db";
 
 /**
  * D-212. One expert link per person per RFP. The person gets a single link that lists every expert
@@ -210,15 +210,7 @@ export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = 
     )
     .orderBy(asc(review_requests.created_at))
     .all();
-  const fix = labelFixer(db, desk.rfp_id);
-  const labels = new Map(
-    db
-      .select({ id: requirements.requirement_id, label: requirements.source_label })
-      .from(requirements)
-      .where(eq(requirements.rfp_id, desk.rfp_id))
-      .all()
-      .map((r) => [r.id, fix(r.label)] as const),
-  );
+  const labels = rowNamesWithRemoved(db, desk.rfp_id);
   const answers = new Map(db.select({ id: response_items.response_item_id, requirement_id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, desk.rfp_id)).all().map((a) => [a.id, a.requirement_id] as const));
   const questions = new Map(db.select().from(sme_questions).where(eq(sme_questions.rfp_id, desk.rfp_id)).all().map((q) => [q.sme_question_id, q] as const));
   const entries = rows.flatMap((r): Omit<DeskEntry, "index">[] => {

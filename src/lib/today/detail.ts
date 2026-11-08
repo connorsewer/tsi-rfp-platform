@@ -24,6 +24,7 @@ import { REVIEWED } from "@/lib/library/review-progress";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
 import { peopleNames } from "@/lib/people/roster";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
 
@@ -255,12 +256,13 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
   const checking = checkingIds(db, inReview.map((v) => v.response_item_id));
   const binding = committingTsi(db, inReview, (id) => reqs.get(id)?.text ?? "");
   const risk = new Map<string, RiskInput>(inReview.map((v) => [v.response_item_id, { flags: v.governance_flags, binding: binding.has(v.response_item_id), risk_score: v.risk_score, checked: checked.has(v.response_item_id) }]));
+  const named = rowNamesOf(db, inReview.map((v) => v.requirement_id));
   const answers = inReview.map((v): AnswerInReview => {
     const req = reqs.get(v.requirement_id);
     return {
       id: v.response_item_id,
       requirementId: v.requirement_id,
-      label: req?.label ?? (req ? `#${req.ordinal + 1}` : "An answer"),
+      label: named.get(v.requirement_id) ?? req?.label ?? (req ? `#${req.ordinal + 1}` : "An answer"),
       ordinal: req?.ordinal ?? 0,
       question: rowsAsWords(req?.text ?? ""),
       answer: v.response_text,

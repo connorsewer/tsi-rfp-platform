@@ -10,12 +10,13 @@ import { acceptApproveRfpChange, decideRfpChange, placeChangeAction, placeFactAc
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import fs from "node:fs";
 import path from "node:path";
-import { eq, inArray } from "drizzle-orm";
-import { requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
+import { rfp_opportunities } from "@/lib/domain/schema";
 import { readWordExtras, type WordExtras } from "@/lib/export/word-extras";
 import { rfpKnownWords } from "@/lib/export/upload-lines";
 import { count } from "@/lib/format/count";
 import { fromWordLine } from "@/lib/comments/word";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 export const metadata = { title: "Changes from Word · Signet" };
 export const dynamic = "force-dynamic";
@@ -79,8 +80,7 @@ async function alsoInFile(file_path: string, rfp_id: string): Promise<(Pick<Word
   const letterComments = extras?.comments.filter((c) => c.letter) ?? [];
   if (!extras || (!extras.loose.length && !letterComments.length)) return null;
   const ids = extras.loose.map((l) => l.after).filter((x): x is string => !!x);
-  const rows = ids.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, ids)).all() : [];
-  return { loose: extras.loose, labels: new Map(rows.map((r) => [r.id, r.label ?? `#${r.ordinal + 1}`])), letterComments };
+  return { loose: extras.loose, labels: rowNamesOf(db, ids), letterComments };
 }
 
 /** Nothing a person wrote in Word is dropped: their loose paragraphs, by the answer they follow, to work in or leave. */

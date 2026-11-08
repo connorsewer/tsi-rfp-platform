@@ -13,11 +13,12 @@ import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { withCurrentProof } from "@/lib/governance/registry";
-import { byLabel, labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
 import { peopleNames } from "@/lib/people/roster";
+import { namer, rowName } from "@/lib/extract/row-name-db";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -62,7 +63,7 @@ export function sectionOf(label: string | null): string {
 /**
  * D-174. Each question's section and place, one read per RFP. Once the RFP has headings, a
  * question's section is the top heading it sits under, in the RFP's own words, and the RFP's own
- * order wins; until then, sections come from labels as before (`sectionOf`, `byLabel`).
+ * order wins; until then, sections come from labels as before (`sectionOf`, `byBuyerNumber`).
  */
 export function outlineFor(db: Db, rfpId: string): {
   headed: boolean;
@@ -108,12 +109,13 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   const fix = labelFixer(db, rfpId);
   const outline = outlineFor(db, rfpId);
   const filled = tiedRequirementIds(db, rfpId);
-  const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);
+  const named = namer(db, rfpId);
+  const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byBuyerNumber(questions, fix, named, db, rfpId);
   return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
     return {
       requirement_id: q.requirement_id,
-      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: named(q),
       text: rowsAsWords(q.requirement_text),
       section: outline.section(q),
       subsection: outline.subsection(q),
@@ -169,7 +171,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
   return {
     requirement: {
       requirement_id: q.requirement_id,
-      label: labelFixer(db, rfpId)(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: rowName(db, q),
       text: rowsAsWords(q.requirement_text),
       response_type: q.response_type,
       // D-333: on a Checkbox question, its boxes and which TSI marks.
@@ -243,4 +245,15 @@ export function sentBackNote(db: Db, response_item_id: string): { actor_id: stri
     .orderBy(desc(workflow_events.sequence))
     .get();
   return e ? { actor_id: e.actor_id, at: e.event_at, reason: e.reason } : null;
+}
+
+/**
+ * D-433. A heading-less RFP's questions in the buyer's number order. A question without a number sorts with the
+ * number its name is after ("1.02 · Q1" right after 1.02), in document order; one with nothing numbered above sorts first.
+ */
+function byBuyerNumber<T extends { requirement_id: string; source_label: string | null; ordinal: number }>(questions: T[], fix: (l: string | null) => string | null, named: (q: T) => string, db: Db, rfpId: string): T[] {
+  const place = new Map(inDocumentOrder(db, rfpId).map((r, i) => [r.requirement_id, i] as const));
+  const key = (q: T) => fix(q.source_label?.trim() || null) ?? (named(q).includes(" · ") ? named(q).split(" · ")[0] : "");
+  const order = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  return [...questions].sort((a, b) => order.compare(key(a), key(b)) || (place.get(a.requirement_id) ?? a.ordinal) - (place.get(b.requirement_id) ?? b.ordinal));
 }

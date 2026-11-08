@@ -5,8 +5,9 @@ import { monthDay, weekdayMonthDay } from "@/lib/format/date";
 import { qaPage } from "@/lib/rfp/qa-page";
 import { actorName } from "@/lib/shell/people";
 import { askBuyerAction, dropAddendumAnswerAction, dropSuggestionAction, editBuyerQuestionAction, keepSuggestionAction, markSentAction, recordAddendumAnswerAction, recordAnswerAction, suggestAction, withdrawAction } from "./actions";
-import { clip } from "@/lib/text/clip";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { rowNamesFor } from "@/lib/extract/row-name-db";
+import { pickerLabel } from "@/lib/extract/row-name";
 
 export const metadata = { title: "Q&A · Signet" };
 export const dynamic = "force-dynamic";
@@ -20,7 +21,8 @@ export default async function QaPage({ params }: PageProps<"/rfps/[rfp_id]/qa">)
   const page = qaPage(getDb(), rfp_id, now);
   if (!page) notFound();
   const { rfp, qa, questions, roster, suggestions, fromAddenda } = page;
-  const about = questions.map((r) => ({ value: r.id, label: `${r.label ?? `#${r.ordinal + 1}`}  ${clip(r.text.replace(/\s+/g, " "), 60)}` }));
+  const named = rowNamesFor(getDb(), rfp_id);
+  const about = questions.map((r) => ({ value: r.id, label: pickerLabel(named.get(r.id) ?? r.label ?? `#${r.ordinal + 1}`, r.text) }));
   const ids = [...qa.answered.map((q) => q.answered_by), ...qa.addenda.map((a) => a.checked?.by)].filter((x): x is string => !!x);
   const names = Object.fromEntries(ids.map((id) => [id, actorName(id, roster)]));
   const isoDates = [

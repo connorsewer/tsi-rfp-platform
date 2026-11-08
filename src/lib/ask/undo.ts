@@ -38,7 +38,7 @@ import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { ask_turns, jobs, proposed_changes, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { ask_turns, jobs, proposed_changes, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withExpiry, isJobLive } from "@/lib/extract/jobs";
 import { txDb } from "@/lib/domain/tx";
 import { provisionOf } from "@/lib/library/artifacts";
@@ -48,6 +48,7 @@ import { sectionName } from "@/lib/write/section-name";
 import { reverseSectionEvent } from "@/lib/write/sections";
 import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "./draft-undo";
+import { rowNameOf } from "@/lib/extract/row-name-db";
 
 /**
  * Undo this turn. Ask runs an act itself only when this can reverse it
@@ -462,10 +463,9 @@ function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
     .all();
 }
 
-/** A question as the app names it: its own label, or its place in the RFP ("#40") when the RFP gave it none. */
+/** A question as the app names it: its own label, or "4.01 · Q1" when the RFP gave it none (D-433). */
 export function answerName(db: Db, requirement_id: string): string {
-  const q = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
-  return q ? (q.label ?? `#${q.ordinal + 1}`) : "an answer";
+  return rowNameOf(db, requirement_id) ?? "an answer";
 }
 
 /**

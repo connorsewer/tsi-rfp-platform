@@ -11,6 +11,7 @@ import { dropAddendumAnswer, openAddendumAnswers, recordAddendumAnswer } from ".
 import { askBuyer, editBuyerQuestion, markBuyerQuestionsSent, recordBuyerAnswer, withdrawBuyerQuestion } from "./buyer-questions";
 import { dropSuggestion, keepSuggestion, lastSuggested, openSuggestions, startBuyerSuggestions, suggestionsState } from "./buyer-suggestions";
 import { questionsFromAddenda } from "./qa-page";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * D-102, the RFP › Q&A, defined once. The page's buttons serve
@@ -65,10 +66,11 @@ const GONE_ANSWER = "That answer was already recorded or dropped. Read Q&A again
 function addPreview(db: Db, i: { rfp_id: string; requirement_id?: string | null; question: string }): Preview {
   const r = i.requirement_id ? db.select().from(requirements).where(and(eq(requirements.requirement_id, i.requirement_id), eq(requirements.rfp_id, i.rfp_id))).get() : null;
   if (i.requirement_id && !r) return nope("That question is not on this RFP.");
-  const about = r ? ` about ${r.source_label ?? `#${r.ordinal + 1}`}` : "";
+  const name = r ? rowName(db, r) : null;
+  const about = name ? ` about ${name}` : "";
   return {
     says: `Add a question for the buyer${about}: “${i.question}”`,
-    shows: { about: r ? (r.source_label ?? `#${r.ordinal + 1}`) : null, question: i.question },
+    shows: { about: name, question: i.question },
     versions: r ? { [`requirements:${r.requirement_id}`]: digest(r.status) } : { [`rfp_opportunities:${i.rfp_id}`]: digest(i.rfp_id) },
   };
 }

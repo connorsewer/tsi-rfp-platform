@@ -16,6 +16,7 @@ import { entryRef } from "./review-links";
 import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
 import { recordAnswer } from "./sme";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowNames } from "@/lib/extract/row-name";
 
 /**
  * D-270. What the expert's link shows for a document sent whole, and the acts on it: an answer saved
@@ -155,6 +156,7 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
   const items = confirm ? new Map<string, DocItem>() : found;
   const all = inDocumentOrder(db, doc.rfp_id);
   const fix = labelFixer(db, doc.rfp_id);
+  const named = rowNames(all, fix);
   let rows: typeof all;
   if (doc.mode === "whole_file") rows = all.filter((r) => items.has(r.requirement_id));
   else if (doc.heading_requirement_id) {
@@ -187,7 +189,7 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
   const sections: DocSection[] = [];
   let cur: DocSection | null = null;
   for (const r of rows) {
-    const label = fix(r.source_label);
+    const label = r.kind === "heading" ? fix(r.source_label) : (named.get(r.requirement_id) ?? null);
     if (r.kind === "heading" && (r.heading_level ?? 1) <= top) {
       cur = { id: r.requirement_id, title: headingWords(r, (x) => fix(x.source_label)), rows: [], open: 0, items: 0 };
       sections.push(cur);

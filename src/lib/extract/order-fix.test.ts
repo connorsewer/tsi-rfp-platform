@@ -57,15 +57,22 @@ describe("D-429 order fix", () => {
     expect(unique(db, rfp_id)).toBe(true);
   });
 
-  it("counts a row with no number that shares a place today (\"#1a\") as renamed", () => {
-    const { db } = setup("Shared names", "drafting", [
+  it("counts a row with no number as renamed only when the number above it changes (D-433)", () => {
+    // Two rows sharing a place ("#1a" before D-433) keep their names: nothing numbered moves above them.
+    const shared = setup("Shared names", "drafting", [
       [0, null, "First, no number."],
       [0, null, "Second, no number."],
       [1, "Q1", "One."],
     ]);
-    const [p] = planOrderFix(db).rfps;
-    expect(p.renamed.length).toBeGreaterThan(0);
-    expect(p.renamed.every(([was, now]) => was !== now)).toBe(true);
+    expect(planOrderFix(shared.db).rfps[0]?.renamed ?? []).toEqual([]);
+    // The fix carries a row with no number with the numbered row before it, so "10 · Q1" stays "10 · Q1".
+    const moved = setup("Moved", "drafting", [
+      [0, "1", "One."],
+      [1, "10", "Ten."],
+      [2, null, "No number, after ten today."],
+      [3, "2", "Two."],
+    ]);
+    expect(planOrderFix(moved.db).rfps[0].renamed).toEqual([]);
   });
 
   it("puts the numbers back with --undo, only for rows nobody renumbered since", () => {
@@ -135,13 +142,13 @@ describe("D-429 order fix", () => {
     const connor = lines.slice(0, op).join("\n");
     expect(connor).toBe(
       [
-        "- Corvallis Collections: The Word response order changes: yes. 3 rows move. Before: Q1, Q10, a row with no number, Q2. After: Q1, Q2, Q10, a row with no number. The list changes once it reads the saved order: yes. Today: a row with no number, Q1, Q2, Q10. Then: Q1, Q2, Q10, a row with no number. 1 row with no number gets a new name, for example #3 becomes #6. Writers are working on this RFP now.",
+        "- Corvallis Collections: The Word response order changes: yes. 3 rows move. Before: Q1, Q10, Q10 · Q1, Q2. After: Q1, Q2, Q10, Q10 · Q1. Writers are working on this RFP now.",
         "",
         "Left alone:",
         "- Oakland CC: a person moved rows here, so the list will show the order that person set.",
         "",
         "For Nikki:",
-        "Nikki, Signet will put the rows of Corvallis Collections in the order the Requirements list shows, so the Requirements list, Draft and the Word response read rows in one order. The Word response order for Corvallis Collections changes. A row with no number gets a new name, for example #3 becomes #6. Nothing you typed changes. If anything looks wrong, tell Connor and we put it back.",
+        "Nikki, Signet will put the rows of Corvallis Collections in the order the Requirements list shows, so the Requirements list, Draft and the Word response read rows in one order. The Word response order for Corvallis Collections changes. Nothing you typed changes. If anything looks wrong, tell Connor and we put it back.",
         "",
       ].join("\n"),
     );

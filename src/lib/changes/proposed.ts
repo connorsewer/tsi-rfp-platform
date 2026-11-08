@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { questionName } from "@/lib/rfp/source-label";
+import { questionName } from "@/lib/extract/row-name-db";
 import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";

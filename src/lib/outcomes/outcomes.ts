@@ -9,6 +9,7 @@ import { countedOutcomes, latestOutcomes, type CountedOutcome } from "./signals"
 import { notPractice } from "@/lib/tour/practice-scope";
 import { questionWords, sharedQuestions, similarity } from "./similar";
 import { proseText } from "@/lib/text/rich";
+import { lazyRowNames } from "@/lib/extract/row-name-db";
 
 export { outcomePrior, outcomeSignals, type OutcomeSignal } from "./signals";
 
@@ -267,6 +268,7 @@ export interface DebriefAnswer {
 
 /** Every approved answer in question order, with its current mark. */
 export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
+  const rowNameOfId = lazyRowNames(db);
   const approved = latestResponses(db, rfp_id, { approvedOnly: true });
   const marks = currentMarks(db, rfp_id);
   return db
@@ -282,7 +284,7 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
       return [
         {
           requirement_id: q.requirement_id,
-          label: q.source_label ?? `#${q.ordinal + 1}`,
+          label: rowNameOfId(q.requirement_id) ?? q.source_label ?? `#${q.ordinal + 1}`,
           question: q.requirement_text,
           response_item_id: a.response_item_id,
           version: a.version,

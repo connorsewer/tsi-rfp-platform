@@ -12,11 +12,25 @@ import { plainText, rowsAsWords } from "@/lib/text/rich";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { leadInOf } from "@/lib/write/lead-in";
 import { isUntouchedAi } from "@/lib/draft/authorship";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * What one review link may show: its own target at its own version, the question it
  * answers, and the frozen sources behind it. Nothing else in the library or the RFP.
  */
+/**
+ * D-433: the question's place on an expert page. A row with the buyer's number shows that number. A row without one
+ * shows "after 1.02", muted (`signet_named`), and nothing when no number is above it. A deliberate exception to one
+ * name everywhere (Design, 8 Nov): Signet's letters could read as the buyer's own label, and a bare "1.02" as a second
+ * 1.02. The expert answers inside the item, with the question's words on the page.
+ */
+export function packetName(db: Db, r: { rfp_id: string; requirement_id: string; source_label: string | null; ordinal: number }): { label: string | null; signet_named: boolean } {
+  const own = labelFixer(db, r.rfp_id)(r.source_label);
+  if (own) return { label: own, signet_named: false };
+  const name = rowName(db, r);
+  return { label: name.includes(" · ") ? `after ${name.split(" · ")[0]}` : null, signet_named: true };
+}
+
 export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
   const reviewer = db.select().from(people).where(eq(people.person_id, request.reviewer_person_id)).get() ?? null;
   const rfp = request.rfp_id ? (db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, request.rfp_id)).get() ?? null) : null;
@@ -47,7 +61,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
     reviewer,
     rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
     domains,
-    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: rowsAsWords(requirement.requirement_text), lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
+    requirement: requirement && { ...packetName(db, requirement), text: rowsAsWords(requirement.requirement_text), lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     // The version under review is the latest and still the drafter's words.
     answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: withCurrentProof(db)(answer.governance_flags), untouched_ai: isUntouchedAi(db, answer.response_item_id) } : null,
     sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: plainText(s.body).slice(0, 2000) })),
@@ -91,7 +105,7 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
       // D-338: the statements to check, with no source words; a gate has none.
       statements: expertStatementsFor(db, question.sme_question_id),
     },
-    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
+    requirement: requirement && { ...packetName(db, requirement), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     draft: draft ? { text: draft.response_text, version: draft.version } : null,
   };
 }

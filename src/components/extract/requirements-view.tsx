@@ -68,6 +68,8 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 import { RfpWords } from "@/components/tsi/rich-text";
 import { rowsAsWords } from "@/lib/text/rich";
+import { InfoTip } from "@/components/tsi/info-tip";
+import { nameForFind } from "@/lib/extract/row-name";
 
 const VIEWS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
@@ -196,6 +198,22 @@ const NO_OWNER = "none";
 
 /** D-240: a row with no gate, or one recorded Not a gate, which Make a gate opens again. */
 const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a_gate";
+/** D-433: the words behind the No. column's (i), said once for the list, never on a row. */
+const ROW_NAME_TIP = "Signet named rows the buyer did not number. 3.2 · Q1 is the first question after 3.2. N, P and B count notes, lead-ins and boilerplate the same way.";
+
+/** D-433: the buyer's number as it is; Signet's "· Q1" muted. */
+function RowName({ row }: { row: Pick<RequirementView, "label" | "named"> }) {
+  if (!row.named) return <>{row.label}</>;
+  return row.named.anchor ? (
+    <>
+      {row.named.anchor}
+      <span className="text-tertiary"> · {row.named.counted}</span>
+    </>
+  ) : (
+    <span className="text-tertiary">{row.named.counted}</span>
+  );
+}
+
 const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
 
 /** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
@@ -425,7 +443,7 @@ export function RequirementsView({
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
         (!p.words || (p.words === "changed") === !!r.words) &&
         (!p.gate || gateOrigin(r) === p.gate) &&
-        words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
+        words.every((w) => `${r.label} ${nameForFind(r.label)} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.words, p.gate, p.q]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
@@ -642,6 +660,12 @@ export function RequirementsView({
               </TooltipContent>
             </Tooltip>
           </span>
+          {/* D-433: a phone hides the column headers, so the No. column's (i) sits on the count line there. */}
+          {data.rows.some((r) => r.named) && (
+            <span className="inline-flex sm:hidden">
+              <InfoTip label="About these numbers" text={ROW_NAME_TIP} side="bottom" />
+            </span>
+          )}
           {data.coverage?.running && (
             <span role="status" className="text-activity">
               · Reading the library against each question.
@@ -816,7 +840,13 @@ export function RequirementsView({
                   />
                 </TableHead>
               )}
-              <TableHead className="w-[88px] @2xl:w-[76px]">No.</TableHead>
+              {/* D-433: "3.05 · Q1" needs room the buyer's "3.05" alone does not. */}
+              <TableHead className={data.rows.some((r) => r.named?.anchor) ? "w-[132px]" : "w-[88px] @2xl:w-[76px]"}>
+                <span className="inline-flex items-center gap-1">
+                  No.
+                  {data.rows.some((r) => r.named) && <InfoTip label="About these numbers" text={ROW_NAME_TIP} side="bottom" />}
+                </span>
+              </TableHead>
               <TableHead className="w-auto">Requirement</TableHead>
               {kindColumn && (
                 <TableHead hide="2xl" className="w-[124px]">
@@ -897,7 +927,7 @@ export function RequirementsView({
                   )}
                   <TableCell stack="lead" className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums", r.kind === "heading" && !r.source_label && "text-tertiary")}>
                     <RowLink param="req" id={r.id} onOpen={() => (phone && picking ? togglePick(r.id) : openRow(r.id))}>
-                      {r.label}
+                      <RowName row={r} />
                     </RowLink>
                     {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
                         Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
