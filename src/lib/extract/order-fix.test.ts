@@ -142,7 +142,7 @@ describe("D-429 order fix", () => {
     const connor = lines.slice(0, op).join("\n");
     expect(connor).toBe(
       [
-        "- Corvallis Collections: The Word response order changes: yes. 3 rows move. Before: Q1, Q10, Q10 · Q1, Q2. After: Q1, Q2, Q10, Q10 · Q1. The list changes once it reads the saved order: yes. Today: Q10 · Q1, Q1, Q2, Q10. Then: Q1, Q2, Q10, Q10 · Q1. Writers are working on this RFP now.",
+        "- Corvallis Collections: The Word response order changes: yes. 3 rows move. Before: Q1, Q10, Q10 · Q1, Q2. After: Q1, Q2, Q10, Q10 · Q1. Writers are working on this RFP now.",
         "",
         "Left alone:",
         "- Oakland CC: a person moved rows here, so the list will show the order that person set.",

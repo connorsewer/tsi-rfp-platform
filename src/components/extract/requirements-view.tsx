@@ -660,6 +660,12 @@ export function RequirementsView({
               </TooltipContent>
             </Tooltip>
           </span>
+          {/* D-433: a phone hides the column headers, so the No. column's (i) sits on the count line there. */}
+          {data.rows.some((r) => r.named) && (
+            <span className="inline-flex sm:hidden">
+              <InfoTip label="About these numbers" text={ROW_NAME_TIP} side="bottom" />
+            </span>
+          )}
           {data.coverage?.running && (
             <span role="status" className="text-activity">
               · Reading the library against each question.
@@ -834,7 +840,8 @@ export function RequirementsView({
                   />
                 </TableHead>
               )}
-              <TableHead className="w-[88px] @2xl:w-[76px]">
+              {/* D-433: "3.05 · Q1" needs room the buyer's "3.05" alone does not. */}
+              <TableHead className={data.rows.some((r) => r.named?.anchor) ? "w-[132px]" : "w-[88px] @2xl:w-[76px]"}>
                 <span className="inline-flex items-center gap-1">
                   No.
                   {data.rows.some((r) => r.named) && <InfoTip label="About these numbers" text={ROW_NAME_TIP} side="bottom" />}

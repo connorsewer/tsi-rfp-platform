@@ -91,7 +91,7 @@ export interface RequirementView {
   label: string;
   /** D-433: on a row the buyer did not number, the parts of Signet's name, so the cell can mute "· Q1". */
   named: { anchor: string | null; counted: string } | null;
-  /** The order key on an RFP with no headings: the buyer's number, or the row's place. Never shown. */
+  /** The order key on an RFP with no headings: the buyer's number, or the number its name is after. Never shown. */
   sort_key: string;
   /** The label as stored, for the edit form; null when the row shows its ordinal. */
   source_label: string | null;
@@ -342,20 +342,12 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
   // D-174: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
   // D-433: a row without the buyer's number is named after the nearest number above it ("3.2 · Q1").
-  // The old "#69a" stays only as the sort key on heading-less RFPs, so the order does not change here (D-429).
-  const repeats = new Map<number, number>();
-  const sortKeys = new Map(
-    reqs
-      .filter((r) => !r.source_label && !isHeading(r))
-      .map((r) => {
-        const n = repeats.get(r.ordinal) ?? 0;
-        repeats.set(r.ordinal, n + 1);
-        return [r.requirement_id, `#${r.ordinal + 1}${n ? String.fromCharCode(96 + Math.min(n, 26)) : ""}`] as const;
-      }),
-  );
   const parts = rowNameParts(reqs, (l) => (l ? (restored.get(l) ?? l) : l));
   const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : isHeading(r) ? `H${levelOf(r)}` : (joinName(parts.get(r.requirement_id)!) ?? `#${r.ordinal + 1}`));
-  const sortKeyOf = (r: (typeof reqs)[number]) => (r.source_label ? labelOf(r) : (sortKeys.get(r.requirement_id) ?? labelOf(r)));
+  // On an RFP with no headings the list sorts on the buyer's numbers. A row without one sorts with the number its
+  // name is after, so "3.05 · Q1" reads right after 3.05 (the sort is stable, so document order breaks the tie);
+  // one with nothing numbered above sorts first, as "#N" did. Never the name itself (D-429 owns order).
+  const sortKeyOf = (r: (typeof reqs)[number]) => (r.source_label ? labelOf(r) : (parts.get(r.requirement_id)?.anchor ?? ""));
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
   const proposals = openProposalsByGate(db, rfp_id);
