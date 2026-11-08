@@ -60,9 +60,9 @@ export default async function proxy(request: NextRequest) {
 
 async function next(request: NextRequest, pathname: string, address: string, review: boolean, db: Db, actorId: string | null) {
   const refusal =
-    crossSiteRefusal(request.method, request.headers, isAgentPath(pathname) || review || pathname === CSP_REPORT_PATH, signedIn(request)) ??
-    rateRefusal(request.method, address, review, Date.now(), pathname === CSP_REPORT_PATH) ??
-    sizeRefusal(request.method, pathname, request.headers, review) ?? (isReviewUpload(pathname) ? null : await formCheck(request));
+    crossSiteRefusal(request.method, request.headers, { exempt: isAgentPath(pathname) || review || pathname === CSP_REPORT_PATH, signedIn: signedIn(request) }) ??
+    rateRefusal(request.method, address, { review, cspReport: pathname === CSP_REPORT_PATH }) ??
+    sizeRefusal(request.method, pathname, request.headers, { review }) ?? (isReviewUpload(pathname) ? null : await formCheck(request));
   if (refusal) return refuse(refusal);
 
   const headers = new Headers(request.headers);
