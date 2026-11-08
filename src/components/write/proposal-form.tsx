@@ -417,10 +417,13 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     const sentShort = shortName;
     let r: { ok: boolean; message: string };
     try {
-      r = saveShort && sentShort.trim() !== baseShort.trim() ? await saveShort(sentShort) : { ok: true, message: "" };
+      const shortSaved = saveShort && sentShort.trim() !== baseShort.trim() ? await saveShort(sentShort) : null;
+      r = shortSaved ?? { ok: true, message: "" };
       if (r.ok) setBaseShort(sentShort);
       if (r.ok) r = nothingChanged(changed) ? { ok: true, message: "" } : await save(changed);
       if (r.ok) setBase(sent);
+      // The short name is the RFP's and saved first: when the rest then fails, say the short name stayed saved.
+      else if (shortSaved?.ok) r = { ok: false, message: `The short name is saved. ${r.message}` };
     } catch {
       r = { ok: false, message: "Check your connection and press Save." };
     }
@@ -438,9 +441,9 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     if (!dirty) return;
     const t = setTimeout(() => startSave(async () => void (await persist(true))), AUTOSAVE_MS);
     return () => clearTimeout(t);
-    // persist reads `s` and `base`: a save landing mid-wait moves `base`, so the next save sends only what is still new.
+    // persist reads `s`, `base` and the short name: a save landing mid-wait moves `base`, so the next save sends only what is still new.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s, dirty, base]);
+  }, [s, dirty, base, shortName, baseShort]);
   useSaveBeforeLeaving(dirty, () => persist(true), (href) => router.push(href));
 
   const saved = saving ? (

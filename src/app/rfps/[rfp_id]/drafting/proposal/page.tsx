@@ -107,7 +107,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={canDraft}
         clientShort={rfp.client_short_name}
-        saveShort={canDraft ? (saveShortNameAct as never) : undefined}
+        saveShort={canDraft ? (saveShortNameAct.bind(null, rfp_id) as never) : undefined}
         summaryFrom={summaryQuestion(db, rfp_id)}
         summaryRead={summaryRead(db, rfp_id)}
         summarySaidBy={said ? actorName(said.actor_id, peopleNames(db)) : null}

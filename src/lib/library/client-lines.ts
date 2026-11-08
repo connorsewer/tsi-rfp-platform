@@ -38,12 +38,13 @@ export interface ClientNames {
 
 /**
  * Which of the client's names the text uses. A full name matches in any case, or by a distinctive
- * word of it ("Maricopa"). D-415: the short name matches as `shortNamePattern` reads it, without
- * "the" and in its own capitals, so "the City" names the client and "a city" does not.
+ * word of it ("Maricopa"). D-415: the short name matches as `shortNamePattern` reads it, in its own
+ * capitals and with its "the", so "the City" names the client and "a city" or "Kansas City" does not.
  */
 export function clientNamedIn(names: ClientNames, text: string): string | null {
   for (const n of names.full) if (n.trim() && issuerNamedIn(n, text)) return n;
   const short = names.short?.trim();
+  // The issuer's full name above already finds "Maricopa" in any case; the short name stays exact, so "Louis leads" is not St. Louis.
   return short && shortNameIn(short, text) ? short : null;
 }
 

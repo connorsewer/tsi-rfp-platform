@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { sameWordsKey } from "../word-tags";
 import { shortNameAs } from "@/lib/rfp/client-short-name";
+import { ABBREVIATIONS } from "@/lib/text/rich";
 import { asClause } from "./clause";
 
 /**
@@ -32,14 +33,25 @@ export const WORD_FIELD_LABEL: Record<WordField, string> = {
 /** The client-name placeholders answers carry from the library ([ClientName], [Client Name]). */
 export const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
 
-/** A token at the start of the text, of a sentence or of a line. */
-const AT_START = /(?:^|[.!?]["”)]?\s+|\n\s*)$/;
+/** A token at the start of the text or of a line, after a list mark or a heading's "#" ("- ", "1. ", "## "). */
+const LINE_START = /(?:^|\n)\s*(?:[-*•]\s+|\d+[.)]\s+|#+\s+)?$/;
+/** A token after a sentence's end: the word before the stop, and the stop. */
+const AFTER_STOP = /([\p{L}\p{N}]+)[.!?]["”)]?\s+$/u;
+
+/** Whether a token at the end of `before` starts a sentence: not after a short form's stop ("U.S.", "e.g.", "Inc."). */
+function startsSentence(before: string): boolean {
+  if (LINE_START.test(before)) return true;
+  const stop = AFTER_STOP.exec(before);
+  if (!stop) return false;
+  const word = stop[1].toLowerCase();
+  return !(word.length === 1 || ABBREVIATIONS.has(word));
+}
 
 /** D-415. The client-name placeholders filled as the client reads there: "the City", but "The City" at a sentence's start. */
 export function withClient(text: string, client: string): string {
   const name = client.trim();
   if (!name) return text;
-  return text.replace(CLIENT_TOKEN, (_m: string, at: number) => (AT_START.test(text.slice(0, at)) ? shortNameAs(name, "start") : name));
+  return text.replace(CLIENT_TOKEN, (_m: string, at: number) => (startsSentence(text.slice(0, at)) ? shortNameAs(name, "start") : name));
 }
 
 /**

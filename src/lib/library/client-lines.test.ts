@@ -52,6 +52,9 @@ describe("splitClientLines (D-226 step 3)", () => {
       expect(clientNamedIn(city, "Reports go to the City's finance office.")).toBe("the City");
       expect(clientNamedIn(city, "TSI serves every city and county it bids for.")).toBeNull();
       expect(clientNamedIn(city, "Cityscape dashboards show each account.")).toBeNull();
+      // Another place's City is not the client, nor is City at the start of a sentence without "the".
+      expect(clientNamedIn(city, "TSI also serves Kansas City and Salt Lake City.")).toBeNull();
+      expect(clientNamedIn(city, "City staff can read every report.")).toBeNull();
       expect(splitClientLines(ENTRY, `${ENTRY} TSI serves city and county clients alike.`, city)).toEqual({ kind: "general" });
     });
     it("matches an all-capital short name in any case, as a whole word", () => {
@@ -65,6 +68,10 @@ describe("splitClientLines (D-226 step 3)", () => {
       expect(clientNamedIn({ full: [], short: stl.short }, "St. Louis residents receive letters.")).toBe("St. Louis");
       expect(clientNamedIn({ full: [], short: stl.short }, "Louis leads the team.")).toBeNull();
       expect(clientNamedIn({ full: [], short: stl.short }, "st. louis residents")).toBeNull();
+    });
+    it("leaves a distinctive word in any case to the issuer's full name", () => {
+      const maricopa = { full: ["Maricopa County"], short: "Maricopa County" };
+      expect(clientNamedIn(maricopa, "MARICOPA residents call the help line.")).toBe("Maricopa County");
     });
     it("still matches the full name in any case", () => {
       expect(clientNamedIn(city, "Our work for the city of corvallis began in 2019.")).toBe("City of Corvallis");

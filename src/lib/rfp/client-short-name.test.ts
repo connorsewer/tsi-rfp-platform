@@ -19,6 +19,9 @@ describe("the short name for where it stands (D-415)", () => {
       "The City receives a report. TSI sends it to the City each month.\nThe City reviews it.",
     );
     expect(withClient("TSI serves [Client Name].", "FAU")).toBe("TSI serves FAU.");
+    expect(withClient("Offices across the U.S. [Client Name] uses.", "the City")).toBe("Offices across the U.S. the City uses.");
+    expect(withClient("Acme Inc. [Client Name] uses.", "the City")).toBe("Acme Inc. the City uses.");
+    expect(withClient("We provide:\n- [Client Name] reports\n## [Client Name] team", "the City")).toBe("We provide:\n- The City reports\n## The City team");
     expect(withClient("TSI serves [Client Name].", "")).toBe("TSI serves [Client Name].");
   });
 });

@@ -27,16 +27,19 @@ const allCapitals = (s: string) => /\p{Lu}/u.test(s) && !/\p{Ll}/u.test(s);
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /**
- * The words that name the client by its short name: without a leading "the", as whole words, in
- * their own capitals ("City" names the client, "a city" does not). An all-capital short name
- * ("FAU") matches in any case, unless `ownCase` asks for its capitals too (D-396's figure check,
- * where "fau-lt" must not name FAU). Null when there is no short name.
+ * The words that name the client by its short name, as whole words in their own capitals: "City"
+ * in "the City" names the client, "a city" and "Cityscape" do not. A short name stored with "the"
+ * needs its "the" ("The City's office"), so "Kansas City" and "City staff" are not the client. An
+ * all-capital short name ("FAU") matches in any case, unless `ownCase` asks for its capitals too
+ * (D-396's figure check, where "fau-lt" must not name FAU). Null when there is no short name.
  */
 export function shortNamePattern(short: string | null | undefined, ownCase = false): RegExp | null {
-  const bare = (short ?? "").trim().replace(THE, "").replace(/\s+/g, " ");
+  const s = (short ?? "").trim().replace(/\s+/g, " ");
+  const bare = s.replace(THE, "");
   if (!bare) return null;
   const words = escape(bare).replace(/ /g, "\\s+");
-  return new RegExp(`(?<![\\p{L}\\p{N}])${words}(?![\\p{L}\\p{N}])`, allCapitals(bare) && !ownCase ? "iu" : "u");
+  const the = THE.test(s) ? "[Tt]he\\s+" : "";
+  return new RegExp(`(?<![\\p{L}\\p{N}])${the}${words}(?![\\p{L}\\p{N}])`, allCapitals(bare) && !ownCase ? "iu" : "u");
 }
 
 /** Whether these words name the client by its short name. */

@@ -213,6 +213,11 @@ describe("filling Nikki's templates (D-177)", () => {
     const header = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("").replace(/<[^>]+>/g, "");
     expect(header).toContain("City");
     expect(header).not.toContain("the City");
+    // With no short name, the header keeps the full name as the buyer writes it, "The" and all.
+    const ohio = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields: { ...full, client: "The Ohio State University" } }));
+    const ohioZip = (await docOf(ohio.buffer)).zip;
+    const ohioHeader = (await Promise.all(Object.keys(ohioZip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => ohioZip.file(n)!.async("string")))).join("").replace(/<[^>]+>/g, "");
+    expect(ohioHeader).toContain("The Ohio State University");
   });
 
   it("says the RFP's type where the template says RFP No.", async () => {
