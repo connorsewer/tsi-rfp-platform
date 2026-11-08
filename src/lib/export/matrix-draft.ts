@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import type { ChargeFields } from "@/lib/domain/charge";
@@ -55,6 +55,19 @@ export function startNotesDraft(db: Db, gateway: AiGateway, rfp_id: string, char
 defineJobKind(NOTES_KIND, {
   run: async ({ db, gateway, job }) => {
     if (!job.rfp_id) throw new Error("No RFP.");
+    // A run a newer press replaced drafts nothing: the newer run covers the same rows, and both would pay for them.
+    const newer = db
+      .select({ id: jobs.job_id })
+      .from(jobs)
+      .where(and(eq(jobs.rfp_id, job.rfp_id), eq(jobs.kind, NOTES_KIND), gt(jobs.created_at, job.created_at)))
+      .get();
+    if (newer) {
+      db.update(jobs)
+        .set({ status: "cancelled", progress_message: "A newer run took its place.", finished_at: new Date().toISOString() })
+        .where(eq(jobs.job_id, job.job_id))
+        .run();
+      return;
+    }
     const planned = Array.isArray((job.payload as { only?: unknown }).only) ? ((job.payload as { only: string[] }).only) : [];
     // Rows that gained a link or notes since the press are left alone.
     const still = new Set(notesToDraft(db, job.rfp_id));
@@ -62,6 +75,8 @@ defineJobKind(NOTES_KIND, {
     let drafted = 0;
     for (const [i, requirement_id] of ids.entries()) {
       if (db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get()?.status === "cancelled") return;
+      // Asked again before each row: another run, or a person, may have given it notes meanwhile.
+      if (!notesToDraft(db, job.rfp_id).includes(requirement_id)) continue;
       const r = await draftResponse(db, gateway, { rfp_id: job.rfp_id, requirement_id, correlation_id: job.correlation_id, note: true });
       if (r.status === "ok") drafted++;
       db.update(jobs)
