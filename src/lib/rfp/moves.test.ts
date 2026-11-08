@@ -276,6 +276,30 @@ describe("stage drift (D-437, read only)", () => {
     expect(b.map((r) => [r.rfp_id, r.recorded])).toEqual([[back, "won_closed"]]);
     expect(s[0].practice).toBe(false);
   });
+
+  it("finds a silent reset that a later CRM move hid, as a gap in the chain", () => {
+    const db = openDb(":memory:");
+    const id = rfpAt(db, "decision_pending");
+    transition(db, { rfp_id: id, move: "pursue", from: "decision_pending", to: "pursue_approved", correlation_id: "c", actor_id: "pat.lead", actor_type: "user", reason: "We bid" });
+    // The old CRM write: the stage went back with no event.
+    db.run(`update rfp_opportunities set lifecycle_state = 'decision_pending' where rfp_id = '${id}'`);
+    // A later real CRM change, recorded, from the stage the reset left.
+    transition(db, { rfp_id: id, move: "crm", from: "decision_pending", to: "awaiting_outcome", correlation_id: "c", actor_id: "crm.sync", actor_type: "system", reason: null });
+    const raw = (db as unknown as { $client: Database.Database }).$client;
+    const { silent: s, chainGaps: g } = stageDrift(raw);
+    // The stage matches the last move, so check 1 sees nothing. The chain does.
+    expect(s).toEqual([]);
+    expect(g.map((r) => [r.rfp_id, r.recorded, r.found, r.stage])).toEqual([[id, "pursue_approved", "decision_pending", "awaiting_outcome"]]);
+  });
+
+  it("finds no gap in an RFP whose stage events join up", () => {
+    const db = openDb(":memory:");
+    const id = rfpAt(db, "decision_pending");
+    transition(db, { rfp_id: id, move: "pursue", from: "decision_pending", to: "pursue_approved", correlation_id: "c", actor_id: "pat.lead", actor_type: "user", reason: "We bid" });
+    transition(db, { rfp_id: id, move: "tier", from: "pursue_approved", to: "tier_assigned", correlation_id: "c", actor_id: "pat.lead", actor_type: "user", reason: null });
+    const raw = (db as unknown as { $client: Database.Database }).$client;
+    expect(stageDrift(raw).chainGaps).toEqual([]);
+  });
 });
 
 it("MoveRefused is an Error the acts catch", () => {
