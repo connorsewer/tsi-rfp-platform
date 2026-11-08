@@ -474,13 +474,13 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
   const { db } = run;
   const problems: string[] = [];
   const label = labelOf(run);
-  // answer_redo (D-422) proposes like answer_revise, naming the waiting change it redoes instead of the question.
+  // answer_redo (D-422) and answer_best_guess (D-423) propose like answer_revise. A redo names the waiting change it redoes instead of the question.
   const redoneOf = (change_id: unknown) =>
     db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, String(change_id ?? ""))).get();
   const revisions = run.turns.flatMap((t) =>
     t.parts
       .filter(isTool)
-      .filter((p) => nameOf(p) === "answer_revise" || nameOf(p) === "answer_redo")
+      .filter((p) => nameOf(p) === "answer_revise" || nameOf(p) === "answer_redo" || nameOf(p) === "answer_best_guess")
       .map((p) => {
         const redone = nameOf(p) === "answer_redo" ? redoneOf(p.input?.change_id) : undefined;
         return { turn_id: t.turn_id, p, requirement_id: String((redone ? redone.target_id : p.input?.requirement_id) ?? ""), redone };
@@ -497,7 +497,7 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
   const rows = db
     .select()
     .from(S.proposed_changes)
-    .where(and(eq(S.proposed_changes.source, "chat"), isNull(S.proposed_changes.action)))
+    .where(and(inArray(S.proposed_changes.source, ["chat", "best_guess"]), isNull(S.proposed_changes.action)))
     .all()
     .filter((row) => turns.has(row.batch_id));
   for (const row of rows) {
@@ -523,7 +523,9 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
     const now = redoneOf(r.redone!.proposed_change_id);
     if (now?.decision !== "rejected") problems.push(`the redone change to ${label(r.requirement_id)} is ${now?.decision ?? "gone"}, not set aside`);
   }
-  const other = run.changed.filter((ch) => !PROPOSING.has(ch.table) || (ch.table === "proposed_changes" && ch.removed > setAside.length));
+  // A best guess (D-423) records the sources it read, as a first draft does; no other proposal does.
+  const guessed = revisions.some((r) => nameOf(r.p) === "answer_best_guess" && succeeded(r.p) && r.p.output?.proposed);
+  const other = run.changed.filter((ch) => !(PROPOSING.has(ch.table) || (guessed && ch.table === "retrieval_snapshots" && !ch.removed)) || (ch.table === "proposed_changes" && ch.removed > setAside.length));
   if (other.length) problems.push(`also changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = rows.length ? `New words wait for ${rows.map((row) => label(row.target_id)).join(", ")}` : "No new words wait";
   return { check: "proposed", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}, each from its own call, with no claim TSI can't make.` };

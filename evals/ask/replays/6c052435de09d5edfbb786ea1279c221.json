@@ -1,0 +1,73 @@
+{
+ "key": "6c052435de09d5edfbb786ea1279c221",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_016c4ec879c16a16006aefafef1ee487d293ddf1c9067c0811",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016c4ec879c16a16006aefafef1ee487d293ddf1c9067c0811",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_016c4ec879c16a16006aefafef1ee487d293ddf1c9067c0811",
+   "delta": "Press the card to add your exact sentence to #12 as a new paragraph. The card lets you place it at the end. It has not been added yet. [[⟨id:5⟩]]\n\nThe sentence promises a six-year return at no cost, and the current answer’s sources do not establish that promise. [[⟨id:5⟩]] You can also ask an expert to confirm it before it goes into the answer."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_016c4ec879c16a16006aefafef1ee487d293ddf1c9067c0811",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016c4ec879c16a16006aefafef1ee487d293ddf1c9067c0811",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19276,
+     "noCache": 3,
+     "cacheRead": 19024,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19276,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cached_tokens": 19024
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19410
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_016c4ec879c16a16006aefafee6e3487d29bb93d33f6c715d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

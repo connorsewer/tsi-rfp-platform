@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_02fa3743b2c48cfc006aef9606ee2c87d283374f5736d3d091",
+   "id": "msg_05bde46965a53813006aefa9807c6c87d1b504621bf23b4c9b",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_02fa3743b2c48cfc006aef9606ee2c87d283374f5736d3d091",
+     "itemId": "msg_05bde46965a53813006aefa9807c6c87d1b504621bf23b4c9b",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_02fa3743b2c48cfc006aef9606ee2c87d283374f5736d3d091",
-   "delta": "The email lists **Harbor Valley Water District Purchasing** as the sender, at **purchasing@harbor-valley.example.gov**. [[/intake/⟨id:1⟩]]"
+   "id": "msg_05bde46965a53813006aefa9807c6c87d1b504621bf23b4c9b",
+   "delta": "The email lists **Harbor Valley Water District Purchasing** as the sender, from **purchasing@harbor-valley.example.gov**. [[/intake/⟨id:1⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_02fa3743b2c48cfc006aef9606ee2c87d283374f5736d3d091",
+   "id": "msg_05bde46965a53813006aefa9807c6c87d1b504621bf23b4c9b",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_02fa3743b2c48cfc006aef9606ee2c87d283374f5736d3d091",
+     "itemId": "msg_05bde46965a53813006aefa9807c6c87d1b504621bf23b4c9b",
      "phase": "final_answer"
     }
    }
@@ -63,7 +63,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_02fa3743b2c48cfc006aef960673b887d28462a136216d7218",
+     "responseId": "resp_05bde46965a53813006aefa980029087d19b559f44e4bf2b38",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
