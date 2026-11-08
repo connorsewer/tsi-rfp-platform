@@ -554,6 +554,13 @@
       "when": 1793983692340,
       "tag": "0082_departments",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1794152015431,
+      "tag": "0087_job_claimed_at",
+      "breakpoints": true
     }
   ]
 }

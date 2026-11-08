@@ -1864,6 +1864,9 @@ export const jobs = sqliteTable(
     attempts: integer().notNull().default(0),
     run_after: text(),
     heartbeat_at: text(),
+    // When the queue claimed it. Empty on a row a caller opened and runs itself (`startJob`):
+    // those count toward their kind's limit, not toward the queue's own places.
+    claimed_at: text(),
   },
   (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind)],
 );

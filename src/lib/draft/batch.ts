@@ -9,7 +9,7 @@ import type { Via } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
 import { startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
-import { defineJobKind, enqueue } from "@/lib/chain/queue";
+import { defineJobKind, enqueue, vouch } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
@@ -94,6 +94,8 @@ export async function draftAll(
   opts: DraftAllOptions = {},
 ): Promise<DraftAllResult> {
   const job_id = opts.job_id ?? startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: "Finding questions without a draft" }).job_id;
+  // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
+  const stopVouching = opts.job_id ? null : vouch(db, job_id);
   const skipped: DraftAllResult["skipped"] = [];
   let drafted = 0;
   const asked: string[] = [];
@@ -179,6 +181,7 @@ export async function draftAll(
   } catch (err) {
     stopped_reason = plainError(err);
   } finally {
+    stopVouching?.();
     const remaining = requirementsNeedingDraft(db, rfp_id).length;
     db.update(jobs)
       .set({
