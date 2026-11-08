@@ -7,6 +7,7 @@ import { coverFor } from "@/lib/people/directory";
 import { outOfDateRead } from "./staleness";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { DAY_MS } from "@/lib/time/day";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -24,7 +25,6 @@ import { DAY_MS } from "@/lib/time/day";
 /** Statuses a writer can cite: these are the ones whose freshness matters. */
 const IN_USE = ["approved_trusted", "approved_with_conditions", "reference_only"] as const;
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
  * The cadences a person can set on one entry, in months. The entry's own cadence wins over
@@ -81,8 +81,8 @@ export interface RecheckItem {
  * each with the person who should recheck it.
  */
 export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
-  const horizon = isoDay(new Date(now.getTime() + policy.library.review_due_window_days.value * DAY_MS));
-  const today = isoDay(now);
+  const horizon = tsiDay(new Date(now.getTime() + policy.library.review_due_window_days.value * DAY_MS));
+  const today = tsiDay(now);
   const rows = db
     .select({
       content_item_id: content_items.content_item_id,
