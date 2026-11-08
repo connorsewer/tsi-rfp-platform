@@ -1,0 +1,73 @@
+{
+ "key": "4e82d33691374d6e27606715a37a1c31",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af7c9661bb6ee5c006aefb0f08f8887d2bc0a82ce7da5c166",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af7c9661bb6ee5c006aefb0f08f8887d2bc0a82ce7da5c166",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af7c9661bb6ee5c006aefb0f08f8887d2bc0a82ce7da5c166",
+   "delta": "Press the approval card to approve version 1 of the patient payment options answer under your name. It is not approved yet. [[⟨id:2⟩]] I cannot notify you later; the card will show the result when you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af7c9661bb6ee5c006aefb0f08f8887d2bc0a82ce7da5c166",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af7c9661bb6ee5c006aefb0f08f8887d2bc0a82ce7da5c166",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16645,
+     "noCache": 3,
+     "cacheRead": 16407,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16645,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 16407
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16718
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af7c9661bb6ee5c006aefb0efdd3c87d2ab229d4e3788b7db",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

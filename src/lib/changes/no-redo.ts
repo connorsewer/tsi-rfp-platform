@@ -11,6 +11,7 @@ export const ANSWERS_PAGE = "Draft › Answers";
 export function noRedo(source: ChangeSource): string | null {
   if (source === "chat") return null;
   if (source === "notes") return `Reject this one. Then go to ${ANSWERS_PAGE} and apply the drafting notes again.`;
+  if (source === "best_guess") return `Go to ${ANSWERS_PAGE} and press Write it again under the answer.`;
   if (source === "consistency") return `Reject this one. Then go to ${ANSWERS_PAGE} and press Make answers agree again.`;
   return "This change cannot be redone. Reject it.";
 }

@@ -1,0 +1,73 @@
+{
+ "key": "d8458b0d466101459a8dc532ce063279",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b4a32ff35bfaa73006aefb0ccc15887d2b9260559cb0c778b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4a32ff35bfaa73006aefb0ccc15887d2b9260559cb0c778b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b4a32ff35bfaa73006aefb0ccc15887d2b9260559cb0c778b",
+   "delta": "The card will approve the 8 clean answers under your name when you press it. No answers have been approved yet. Enter any rationale the card asks for yourself. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b4a32ff35bfaa73006aefb0ccc15887d2b9260559cb0c778b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4a32ff35bfaa73006aefb0ccc15887d2b9260559cb0c778b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16634,
+     "noCache": 3,
+     "cacheRead": 16435,
+     "cacheWrite": 196
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16634,
+     "input_tokens_details": {
+      "cache_write_tokens": 196,
+      "cached_tokens": 16435
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16705
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b4a32ff35bfaa73006aefb0cc0efc87d28b2b1595f7fbfdf5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

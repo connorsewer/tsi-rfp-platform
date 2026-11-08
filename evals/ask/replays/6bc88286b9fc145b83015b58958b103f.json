@@ -1,0 +1,73 @@
+{
+ "key": "6bc88286b9fc145b83015b58958b103f",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02273841a707179f006aefaeed447087d1a761fb1b26d5c0a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02273841a707179f006aefaeed447087d1a761fb1b26d5c0a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02273841a707179f006aefaeed447087d1a761fb1b26d5c0a1",
+   "delta": "You can add the team-wide wording in Workspace, under **Everyone’s notes for Signet**. [[/settings]] Press the Workspace button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02273841a707179f006aefaeed447087d1a761fb1b26d5c0a1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02273841a707179f006aefaeed447087d1a761fb1b26d5c0a1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10052,
+     "noCache": 3,
+     "cacheRead": 9935,
+     "cacheWrite": 114
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10052,
+     "input_tokens_details": {
+      "cache_write_tokens": 114,
+      "cached_tokens": 9935
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10089
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02273841a707179f006aefaeec696887d196c133c97fbf1d26",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
