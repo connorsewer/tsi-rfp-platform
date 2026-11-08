@@ -1,3 +1,4 @@
+import { packageProposal } from "./package-zip";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -13,6 +14,7 @@ import { fillQuestionnaire } from "./xlsx-fill";
 import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, confirmNoArtifacts, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
 import { exportDir, lastEvent } from "./paths";
+import { markReminder } from "./reminders";
 import { signOffFinalQa } from "./final-qa";
 import { csvCell } from "./csv";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
@@ -370,6 +372,7 @@ describe("submission", () => {
       questions_approved: false,
       answers_checked: true,
       no_blanks: true,
+      no_guess_blanks: true,
       final_qa: false,
       submit_checks: true,
       required_artifacts: false,
@@ -398,6 +401,40 @@ describe("submission", () => {
     expect(left.detail).not.toContain("Appendix");
     download(["[Appendix content: add the exhibit]"]);
     expect(items().find((i) => i.key === "branded_proposal")).toMatchObject({ ok: true, blocking: false });
+  });
+
+  it("adds the logo and signature reminders once a branded proposal is downloaded, outside the count and never blocking (D-417)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const keys = () => submissionChecklist(db, rfp.rfp_id).filter((i) => i.key === "client_logo" || i.key === "letter_signed");
+    expect(keys()).toEqual([]);
+    const download = (cover: string) =>
+      recordEvent(db, { correlation_id: "test", rfp_id: rfp.rfp_id, event_type: "proposal.downloaded", actor_type: "user", actor_id: "nikki.parker", related_object_type: "proposal", metadata: { file_name: "p.docx", unfilled: [], cover } });
+    download("editorial");
+    expect(keys()).toMatchObject([
+      { key: "client_logo", ok: false, blocking: false, advisory: true, label: "Add the client's logo where the cover shows it" },
+      { key: "letter_signed", ok: false, blocking: false, advisory: true, label: "Sign the letter" },
+    ]);
+    // A person marks it; the latest mark wins, and taking it back opens the row again.
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked done." });
+    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: true, confirmed: { by: "joanna.neal", note: null } });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).message).toBe("Already marked done.");
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: false, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked not done." });
+    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: false });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "signature", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    // The dark cover has no place for the client's logo.
+    download("full_bleed");
+    expect(keys().map((i) => i.key)).toEqual(["letter_signed"]);
+    // Never counted: the count is the same with every reminder open.
+    const counted = submissionChecklist(db, rfp.rfp_id).filter((i) => !i.vacuous && !i.advisory).map((i) => i.key);
+    expect(counted).not.toContain("letter_signed");
+    // Submitted: only a row marked done stays, as the record, and marking is refused.
+    download("editorial");
+    markReminder(db, { rfp_id: rfp.rfp_id, reminder: "client_logo", done: true, actor_id: "joanna.neal" });
+    db.update(rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(keys().map((i) => [i.key, i.ok])).toEqual([["client_logo", true]]);
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "submission.reminder_marked")).all();
+    expect(events.every((e) => e.actor_type === "user")).toBe(true);
   });
 
   it("lists a gate left undecided after a pursue as a blocking condition", () => {
@@ -594,20 +631,23 @@ describe("authorizeSubmission scope", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
   });
 
-  it("hashes only the latest Word export and the latest fill, not every file in the folder", async () => {
+  it("hashes only the branded proposal the .zip made and the latest fill, never the plain Word document or every file in the folder (D-419)", async () => {
     const original = await questionnaireFile("scope.xlsx");
     const { db, rfp, addItem } = seed([{ text: "Approved.", slot: { sheet: "Privacy & Security", cell: "D2" } }], { pricing: true, signed: true });
     const dir = exportDir(rfp.rfp_id);
     fs.writeFileSync(path.join(dir, "20000101-0000-responses.docx"), "an older export");
     crmCsv(db, rfp.rfp_id);
-    const docx = await exportApprovedDocx(db, rfp.rfp_id);
+    await exportApprovedDocx(db, rfp.rfp_id);
+    const proposal = (await packageProposal(db, rfp.rfp_id, "nikki.parker"))!;
+    // The same proposal again is the same file, so an authorization does not read it as changed.
+    expect((await packageProposal(db, rfp.rfp_id, "nikki.parker"))!.file).toBe(proposal.file);
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "scope.xlsx", original).package_item_id);
 
     signOff(db, rfp.rfp_id);
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The solicitation asks for the response only." });
     expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] }).ok).toBe(true);
     const files = lastEvent(db, rfp.rfp_id, "submission.authorized")!.metadata.export_files;
-    expect(files).toEqual([path.relative(process.cwd(), docx), path.relative(process.cwd(), fill.path)].sort());
+    expect(files).toEqual([path.relative(process.cwd(), proposal.file), path.relative(process.cwd(), fill.path)].sort());
   });
 });
 

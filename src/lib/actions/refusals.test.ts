@@ -50,6 +50,7 @@ const ARGS: { [K in RefusalKey]: Parameters<(typeof REFUSALS)[K]> } = {
   card_person_unticked: [{ field: "Every downloadable file was checked" }],
   card_items_none: [],
   card_no_source: [],
+  card_not_their_words: [],
   card_source_gone: [],
   list_no_read: [],
   list_confirmed: [],

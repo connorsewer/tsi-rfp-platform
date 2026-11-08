@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { editResponse } from "@/lib/review/states";
-import { addedBlockedClaims, decideProposed, OWNER_DECIDES, pendingTargets, propose, SEEN_UNKNOWN, type Proposal } from "./proposed";
+import { addedBlockedClaims, decideProposed, GUESS_MOVED_ON, OWNER_DECIDES, pendingTargets, propose, redoFrom, SEEN_UNKNOWN, type Proposal } from "./proposed";
 
 const SRC = "9281c018-9216-40bc-92c6-03d41211f61d";
 
@@ -66,11 +66,13 @@ describe("decideProposed", () => {
     const change = changeIn(propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal()] }));
     editResponse(db, { response_item_id: v1.response_item_id, response_text: "We use RBAC everywhere.", actor_id: "neil.ortiz" });
     const r = decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1 });
-    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("changed since you opened this") });
+    expect(r).toMatchObject({ ok: false, code: "moved_on", message: redoFrom(2) });
     expect(latest()).toMatchObject({ version: 2, response_text: "We use RBAC everywhere." });
     expect(changeIn(change.batch_id).decision).toBe("pending");
-    // Read again: the card now sends the newer version, and the accept lands on top.
-    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2 })).toMatchObject({ ok: true, version: 3 });
+    // D-422: reading the newer words does not help. The rewrite was drawn from version 1, so it is redone, never laid on top.
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2 })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2, edited_text: "My own words." })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(latest().version).toBe(2);
   });
 
   it("refuses a version past the latest, since nobody read it, and writes nothing", () => {
@@ -158,5 +160,37 @@ describe("decideProposed", () => {
     expect(addedBlockedClaims("We use RBAC.", "We are HITRUST certified. We are HITRUST certified and ISO 27001 certified.")).toEqual(["HITRUST certified", "ISO 27001 certified"]);
     expect(addedBlockedClaims("We are HITRUST certified.", "We are HITRUST certified and more.")).toEqual([]);
     expect(addedBlockedClaims("", "ISO 27001 aligned")).toEqual([]);
+  });
+});
+
+describe("a best guess (D-423)", () => {
+  const guess = "We use RBAC.\n\n# Audit logs\n\nLog retention: [To confirm: How long are logs kept?]";
+
+  it("stays out of every Accept all, so only a person's own Keep takes it", () => {
+    const { db, rfp_id, requirement_id, proposal } = seed();
+    propose(db, { rfp_id, source: "best_guess", actor_id: "nikki.parker", proposals: [proposal({ proposed_text: guess })] });
+    expect(pendingTargets(db, [requirement_id]).size).toBe(0);
+    propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal()] });
+    expect(pendingTargets(db, [requirement_id]).size).toBe(1);
+  });
+
+  it("is kept only on the version it was written on, and writes nothing when the answer moved on", () => {
+    const { db, rfp_id, proposal, latest, changeIn, v1 } = seed();
+    const change = changeIn(propose(db, { rfp_id, source: "best_guess", actor_id: "nikki.parker", proposals: [proposal({ proposed_text: guess })] }));
+    editResponse(db, { response_item_id: v1.response_item_id, response_text: "We use RBAC everywhere.", actor_id: "neil.ortiz" });
+    // Even read against the newer version: the guess was written for words that are gone.
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 2 })).toEqual({ ok: false, message: GUESS_MOVED_ON, code: "moved_on" });
+    expect(latest().version).toBe(2);
+    expect(changeIn(change.batch_id).decision).toBe("pending");
+  });
+
+  it("keeps on the version it was written on, carrying its run so the library holds it for a person", () => {
+    const { db, rfp_id, proposal, latest, changeIn } = seed();
+    const change = changeIn(propose(db, { rfp_id, source: "best_guess", actor_id: "nikki.parker", proposals: [proposal({ proposed_text: guess, ai_run_id: "run-047" })] }));
+    expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1 })).toMatchObject({ ok: true, version: 2 });
+    expect(latest()).toMatchObject({ response_text: guess, ai_run_id: "run-047" });
+    // A person's edit keeps the run, so the kept guess stays held from the library.
+    editResponse(db, { response_item_id: latest().response_item_id, response_text: guess.replace("[To confirm: How long are logs kept?]", "seven years"), actor_id: "neil.ortiz" });
+    expect(latest()).toMatchObject({ version: 3, ai_run_id: "run-047" });
   });
 });

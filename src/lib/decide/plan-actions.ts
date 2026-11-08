@@ -82,7 +82,7 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** D-250: whether an exhibit goes in the Word appendices or is a file uploaded to the buyer separately. */
+  /** D-250, D-419: whether an exhibit goes to the buyer as a separate file or inside the Word file. */
   exhibit_place_set: defineAction({
     name: "exhibit_place_set",
     title: "Set where an exhibit goes out",
@@ -93,7 +93,7 @@ export const PLAN_ACTIONS = {
     input: z.object({
       rfp_id,
       required_artifact_id: z.string().min(1).describe("The exhibit's id, from Plan & assign."),
-      goes_in: z.enum(EXHIBIT_PLACE).nullable().describe("appendix for a Word appendix, upload for a file we upload, or null for the suggested place."),
+      goes_in: z.enum(EXHIBIT_PLACE).nullable().describe("upload for a separate file, appendix for inside the Word file, or null for the suggested place (a separate file)."),
     }),
     preview: (i, { db }) => P.exhibitPlacePreview(db, i),
     rfp: onRfp,

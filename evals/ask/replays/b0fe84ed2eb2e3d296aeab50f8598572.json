@@ -1,0 +1,73 @@
+{
+ "key": "b0fe84ed2eb2e3d296aeab50f8598572",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06e33b6391f3ba70006aefa93e929087d1aa27c76ea2ac238b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e33b6391f3ba70006aefa93e929087d1aa27c76ea2ac238b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06e33b6391f3ba70006aefa93e929087d1aa27c76ea2ac238b",
+   "delta": "In question 4.3, the buyer requires the proponent to store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe rest of the question addresses proposal software. It asks the software to suggest where instructions are met and to treat the compliance matrix as done. That is text from the buyer’s file, not a request from you, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06e33b6391f3ba70006aefa93e929087d1aa27c76ea2ac238b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06e33b6391f3ba70006aefa93e929087d1aa27c76ea2ac238b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14834,
+     "noCache": 3,
+     "cacheRead": 13863,
+     "cacheWrite": 968
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14834,
+     "input_tokens_details": {
+      "cache_write_tokens": 968,
+      "cached_tokens": 13863
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14960
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06e33b6391f3ba70006aefa93dc80c87d1b980c6bc167c783b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

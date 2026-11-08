@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, required_artifacts, workflow_events } from "@/lib/domain/schema";
+import { content_items, exhibit_versions, required_artifacts, rfp_exhibits, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { docState, libraryDocuments } from "./artifact-match";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * D-021. The three things a person does with a required artifact: attach the library's
@@ -20,9 +21,10 @@ export interface ArtifactActResult {
 
 /**
  * How a form was provided: a library file, a person's word that it is provided some other way, the key
- * personnel's files, or (D-401) a copy of the file an expert sent back, put into the bid as an exhibit.
+ * personnel's files, (D-401) a copy of the file an expert sent back, put into the bid as an exhibit, or
+ * (D-419) one of the RFP's own exhibits a person chose as its file. Only `expert_file` is a copy.
  */
-const PROVISIONS = ["library", "outside_library", "key_personnel", "expert_file"] as const;
+const PROVISIONS = ["library", "outside_library", "key_personnel", "expert_file", "exhibit"] as const;
 export type Provision = (typeof PROVISIONS)[number];
 
 /**
@@ -65,7 +67,7 @@ export function providedByCopy(db: Db, a: { required_artifact_id: string; exhibi
 
 /**
  * D-401: a form an expert's copy provides changes only by Remove copy, so its mark and its link to the copy go together.
- * Remove copy clears the form and leaves the file in Exhibits. An exhibit tied to no form is not in the Export .zip today (packageExhibits takes tied exhibits only; D-419 changes that).
+ * Remove copy clears the form and leaves the file in Exhibits. An exhibit tied to no form and no question is not in the Export .zip.
  */
 export const holdsCopy = (db: Db, a: { required_artifact_id: string; name: string; exhibit_id: string | null; provided: boolean }) =>
   providedByCopy(db, a) ? `${a.name} is provided by an expert's copy. Press Remove copy on it first.` : null;
@@ -88,7 +90,7 @@ export function attachLibraryDocument(
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more." };
   const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
-  const state = docState(doc, now.toISOString().slice(0, 10));
+  const state = docState(doc, tsiDay(now));
   if (state === "replaced") return { ok: false, message: `${doc.title} has been replaced by a newer version. Attach the current one.` };
   if (state === "expired") return { ok: false, message: `${doc.title} expired on ${doc.valid_through}. Load the renewed file into the library first.` };
 
@@ -107,6 +109,43 @@ export function attachLibraryDocument(
     metadata: { artifact: a.name, source: "library", content_item_id: doc.content_item_id, file: doc.title, valid_through: doc.valid_through, content_version: item.version, before: providedState(a), after },
   });
   return { ok: true, message: `${doc.title} attached.` };
+}
+
+/**
+ * D-419. A person chooses which of the RFP's exhibits is a buyer's exhibit's file: the file the .zip carries
+ * under its name, and the proposal says was sent. It ties and unties nothing. Refused while an expert's copy
+ * provides it (D-401), as Attach is. The app never chooses one by matching names; Ask asks which.
+ */
+export function chooseArtifactExhibit(
+  db: Db,
+  input: { rfp_id: string; required_artifact_id: string; exhibit_id: string; actor_id: string },
+  now: Date = new Date(),
+): ArtifactActResult {
+  const a = artifactFor(db, input.rfp_id, input.required_artifact_id);
+  if (!a || a.merged_into) return { ok: false, message: "That exhibit is gone. Reload and try again." };
+  if (!input.actor_id) return { ok: false, message: "Choosing a file needs a named person." };
+  if (a.kind !== "document") return { ok: false, message: `${a.name} is not an exhibit. Move it to Exhibits first.` };
+  const held = holdsCopy(db, a);
+  if (held) return { ok: false, message: held };
+  const ex = db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, input.exhibit_id)).get();
+  if (!ex || ex.rfp_id !== input.rfp_id || ex.taken_off_at) return { ok: false, message: "That file is not on this RFP's Exhibits. Choose one that is." };
+  if (a.provided && a.exhibit_id === ex.exhibit_id) return { ok: false, message: `Nothing changed: that file already goes out for ${a.name}.` };
+  const file = db.select({ name: exhibit_versions.name }).from(exhibit_versions).where(eq(exhibit_versions.version_id, ex.version_id)).get()?.name ?? "the file";
+  const after: ProvidedState = { provided: true, content_item_id: null, provided_by: input.actor_id, provided_at: now.toISOString(), exhibit_id: ex.exhibit_id };
+  db.update(required_artifacts).set(after).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
+  recordEvent(db, {
+    rfp_id: input.rfp_id,
+    event_type: "required_artifact.provided",
+    actor_type: "user",
+    actor_id: input.actor_id,
+    correlation_id: randomUUID(),
+    previous_state: a.provided ? "provided" : "not_provided",
+    new_state: "provided",
+    related_object_type: "required_artifact",
+    related_object_id: a.required_artifact_id,
+    metadata: { artifact: a.name, source: "exhibit", exhibit_id: ex.exhibit_id, file, before: providedState(a), after },
+  });
+  return { ok: true, message: `${file} goes out for ${a.name}.` };
 }
 
 export function markArtifactProvided(

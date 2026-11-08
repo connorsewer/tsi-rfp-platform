@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { answerSentences, bestPassage, contentWords, isNewText, bracketMarkers, citedPassages } from "./sentences";
 
 describe("answerSentences", () => {
+  it("D-424: never reads a heading as a sentence to check", () => {
+    expect(answerSentences("# Internal Performance Metrics and Account Resolution\n\nTSI monitors collector availability every day.")).toEqual(["TSI monitors collector availability every day."]);
+  });
+
   it("splits prose, drops marks, markers, lead-ins and fragments", () => {
     const text = "**Security.** TSI encrypts data at rest with AES-256 [3f8071a7-a975-4bef-9b85-c64766a8e723].\n• Access is granted by role on least privilege.\nOur approach:\nYes.";
     expect(answerSentences(text)).toEqual(["TSI encrypts data at rest with AES-256.", "Access is granted by role on least privilege."]);

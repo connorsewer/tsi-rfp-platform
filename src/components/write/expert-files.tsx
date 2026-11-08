@@ -12,9 +12,8 @@ import { lineWhere } from "@/lib/review/file-reply";
 import { linesForBox, type WriterFile, type WriterFiles } from "@/lib/review/writer-file-words";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
+import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY } from "@/lib/review/expert-file-limits";
 
-const MAX_BYTES = 15 * 1024 * 1024;
-const LIMIT = 5;
 const POLL_MS = 3_000;
 const POLL_FOR_MS = 150_000;
 
@@ -74,7 +73,7 @@ export function ExpertFiles({ rfpId, questionId, files, onUse, names }: { rfpId:
   const upload = (file: File | undefined) => {
     if (!file) return;
     setError(null);
-    if (file.size > MAX_BYTES) return setError("This file is over 15 MB. Send a smaller file, or paste what they said.");
+    if (file.size > EXPERT_FILE_MAX_BYTES) return setError(`This file is over ${EXPERT_FILE_MAX_MB} MB. Send a smaller file, or paste what they said.`);
     const form = new FormData();
     form.set("file", file);
     start(async () => {
@@ -106,11 +105,11 @@ export function ExpertFiles({ rfpId, questionId, files, onUse, names }: { rfpId:
           </Button>
           {limited && files.full ? (
             <span role="status" className="text-table text-pretty">
-              You can add up to {LIMIT} files. Remove a file to add another.
+              You can add up to {EXPERT_FILES_PER_REPLY} files. Remove a file to add another.
             </span>
           ) : (
             <span className="text-table text-pretty text-muted-foreground">
-              {files.gate ? "Optional. Signet keeps the file and does not read it." : "PDF, Word, Excel file or text, up to 15 MB"}
+              {files.gate ? "Optional. Signet keeps the file and does not read it." : `PDF, Word, Excel file or text, up to ${EXPERT_FILE_MAX_MB} MB`}
             </span>
           )}
         </span>

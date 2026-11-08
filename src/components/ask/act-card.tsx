@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { SignetMark } from "@/components/brand/signet-mark";
 import { keepAsk } from "./answer";
 import { CardForm } from "./card-forms";
+import { headingLines } from "@/lib/write/added-words";
 import { CardWording, wordingEdits } from "./card-wording";
 import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
@@ -140,6 +141,12 @@ export function ActCard({
       setFailed(NONE_CHECKED);
       return;
     }
+    // A pick the press needs is asked for beside the button, which never greys out.
+    const unpicked = decision === "accepted" && !card.form ? fieldsFor(card.person ?? [], values).find((f) => f.required && f.kind === "choice" && !values[f.name]) : undefined;
+    if (unpicked) {
+      setFailed(choosePrompt(unpicked.label));
+      return;
+    }
     setBusy(true);
     setFailed(null);
     try {
@@ -238,6 +245,11 @@ export function ActCard({
                   ))}
                   {/* D-435: a press the person's fields refused says so under them, where the fix is. */}
                   {failed && !card.form && card.person && card.person.length > 0 && <FormError id={`${fieldIds}-error`}>{failed}</FormError>}
+                  {(() => {
+                    // One paragraph, so short lines share a row where they fit (D-422).
+                    const told = [...card.told, ...headingLines(card.wording, worded)];
+                    return told.length ? <p className="text-table text-pretty text-muted-foreground">{told.join(" ")}</p> : null;
+                  })()}
                   <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
                 </>
               )}
@@ -356,6 +368,10 @@ export function askedOn(field: CardPersonField, values: PersonValues, person: re
 }
 
 /** The fields the card asks for with the picks as they stand: the ones it shows, and the only ones a press sends. */
+/** What the card says beside its button when a pick it needs is missing: "Choose where the words go." */
+export const choosePrompt = (label: string) =>
+  /^(where|what|who|why|how|which|when)\b/i.test(label) ? `Choose ${label.charAt(0).toLowerCase()}${label.slice(1)}.` : `Choose one for “${label}”.`;
+
 export const fieldsFor = (person: readonly CardPersonField[], values: PersonValues) => person.filter((f) => askedOn(f, values, person));
 
 /** Several links a press made, one per record or per owner, as Library used shows them: each named, with Copy, shown this once. */

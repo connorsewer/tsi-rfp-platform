@@ -11,6 +11,7 @@ import { ensureFts, rawClient } from "../fts";
 import { DOC_TYPE_LABELS, classifyDocument, extensionOf, topicsForDocType, versionDate, type DocumentFacts } from "./document-classify";
 import { importSmeRoster, statements, writeRow } from "./index";
 import { recordEvent } from "@/lib/domain/events";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * The document shelf: every file in a synced SharePoint folder (Joana's cleanup of the N drive)
@@ -158,11 +159,9 @@ export async function extractDocumentText(file: string): Promise<ExtractedDocTex
   }
 }
 
-const today = (now: Date) => now.toISOString().slice(0, 10);
-
 function trustFor(facts: DocumentFacts, now: Date): string {
   if (facts.archived) return "archived";
-  if (facts.valid_through && facts.valid_through < today(now)) return "stale";
+  if (facts.valid_through && facts.valid_through < tsiDay(now)) return "stale";
   return "imported_unreviewed";
 }
 
@@ -390,7 +389,7 @@ export function markSuperseded(db: Db): Array<{ file: string; by: string }> {
       if (older) {
         out.push({ file: v.ref, by: newest.ref });
         if (v.trust === "imported_unreviewed" || v.trust === "stale") setTrust.run("superseded", v.id);
-      } else if (v.trust === "superseded" && v.meta.superseded_by) setTrust.run(v.meta.valid_through && (v.meta.valid_through as string) < new Date().toISOString().slice(0, 10) ? "stale" : "imported_unreviewed", v.id);
+      } else if (v.trust === "superseded" && v.meta.superseded_by) setTrust.run(v.meta.valid_through && (v.meta.valid_through as string) < tsiDay() ? "stale" : "imported_unreviewed", v.id);
     }
   }
   return out;

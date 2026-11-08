@@ -20,7 +20,7 @@ const SEARCH = "src/lib/ask/tools.ts";
 
 const SOURCES: Record<string, Source[]> = {
   required_artifact_id: [
-    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{ id: f\.id,/ },
+    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{\s+id: f\.id,/ },
     { file: `${VIEW}/requirements.ts`, returns: /const form = \(a: ArtifactView\) => \(\{\n  id: a\.id,/ },
   ],
   task_id: [

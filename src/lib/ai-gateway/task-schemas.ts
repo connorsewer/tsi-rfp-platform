@@ -453,6 +453,13 @@ const ProposalSummarySchema = z.object({
 });
 export const ProposalSummaryOutput = taskOutput(ProposalSummarySchema);
 
+// AI-TASK-046 proposal_letter_writer (D-414)
+const ProposalLetterSchema = z.object({
+  /** The letter's body, between the greeting and the template's own closing words, in paragraphs separated by a blank line. */
+  body: z.string().max(6_000),
+});
+export const ProposalLetterOutput = taskOutput(ProposalLetterSchema);
+
 // AI-TASK-043 statement_splitter (D-338)
 const StatementSplitSchema = z.object({
   statements: z
@@ -632,6 +639,39 @@ const DestinationReadSchema = z.object({
 });
 export const DestinationReadOutput = taskOutput(DestinationReadSchema);
 
+// AI-TASK-047 best_guess_writer (D-423)
+const BestGuessSchema = z.object({
+  /** The parts of the question the current answer does not answer, in the question's words; all of them when there is no answer. */
+  uncovered_parts: z.array(z.string().max(300)).max(12),
+  /** One sentence when nothing is written: every part is covered, or the whole question is price, legal terms or a certification. */
+  skipped: z.string().max(300).nullable(),
+  gaps: z
+    .array(
+      z.object({
+        /** The uncovered part it fills, as listed in uncovered_parts. */
+        part: z.string().max(300),
+        /** A short plain title for the part, no full stop. */
+        heading: z.string().max(80),
+        /** Framing, labels and blanks ("[[b1]]"); a sentence from a retrieved source carries its [id] after it. */
+        text: z.string().max(2000),
+        blanks: z
+          .array(
+            z.object({
+              /** "b1", "b2": the marker in text without its brackets. */
+              id: z.string().max(8),
+              /** One short plain question an expert can answer. */
+              question: z.string().max(120),
+              /** A value a retrieved source states outright, with its id; null otherwise. Never preselected. */
+              likely: z.object({ value: z.string().max(300), source_id: z.string() }).nullable(),
+            }),
+          )
+          .max(12),
+      }),
+    )
+    .max(12),
+});
+export const BestGuessOutput = taskOutput(BestGuessSchema);
+
 export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-001": IntakeClassificationOutput,
   "AI-TASK-002": PackageInventoryOutput,
@@ -662,4 +702,6 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-042": ExpertFileReadOutput,
   "AI-TASK-043": StatementSplitOutput,
   "AI-TASK-045": UnclearSpotOutput,
+  "AI-TASK-046": ProposalLetterOutput,
+  "AI-TASK-047": BestGuessOutput,
 } as const;

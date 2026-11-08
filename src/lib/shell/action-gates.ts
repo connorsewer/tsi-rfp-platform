@@ -164,6 +164,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     checkConsistencyAction: ["writer"],
     copySameAnswerAction: ["writer"],
     decideRfpChange: ["writer"],
+    redoRfpChange: ["writer"],
     acceptApproveRfpChange: ["writer"],
     placeChangeAction: ["writer"],
     placeFactAction: ["writer"],
@@ -175,6 +176,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     stopDraftingRun: ["writer"],
     undoRevision: ["writer"],
     unlinkSameQuestionAction: ["writer"],
+    writeBestGuessAction: ["writer"],
     markOptionsAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/governance-actions.ts": {
@@ -201,9 +203,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
     checkAsksAction: ["writer"],
+    confirmLetterWordsAction: ["writer"],
     confirmSummaryWordsAction: ["writer"],
     editAsksAction: ["writer"],
     markAskAction: ["writer"],
+    redraftLetterAct: ["writer"],
     redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
     undoAsksEditAction: ["writer"],
@@ -260,6 +264,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],
     exhibitPlaceAction: ["writer"],
+    chooseFileAction: ["writer"],
     editFormAction: ["writer"],
     unmergeFormAction: ["writer"],
     runPlanGeneration: ["writer"],
@@ -355,6 +360,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/submission/actions.ts": {
     confirmInstructionAction: ["writer"],
+    markReminderAction: ["writer"],
     readResponseAgain: ["writer"],
     submitAuthorization: ["writer"],
     submitMismatchResolution: ["writer"],

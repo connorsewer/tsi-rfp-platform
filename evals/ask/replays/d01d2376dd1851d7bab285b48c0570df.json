@@ -1,0 +1,73 @@
+{
+ "key": "d01d2376dd1851d7bab285b48c0570df",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03d3fefc02d783e3006aefaf735fa487d28f31b8746541026a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d3fefc02d783e3006aefaf735fa487d28f31b8746541026a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03d3fefc02d783e3006aefaf735fa487d28f31b8746541026a",
+   "delta": "Your **Word copy of the draft** is ready in the download panel. It contains all 20 questions, including 15 answers as they stand now and five questions without drafts. You can edit it and upload it back. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03d3fefc02d783e3006aefaf735fa487d28f31b8746541026a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03d3fefc02d783e3006aefaf735fa487d28f31b8746541026a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16597,
+     "noCache": 3,
+     "cacheRead": 16423,
+     "cacheWrite": 171
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16597,
+     "input_tokens_details": {
+      "cache_write_tokens": 171,
+      "cached_tokens": 16423
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16680
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03d3fefc02d783e3006aefaf72744887d29d0c82e7635598de",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "e70396218ce89fdcfab88e5eb9539d57",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a2e1c498e548a1e006aefab5aa02c87d1aebd0ef1ef622d98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2e1c498e548a1e006aefab5aa02c87d1aebd0ef1ef622d98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a2e1c498e548a1e006aefab5aa02c87d1aebd0ef1ef622d98",
+   "delta": "**From RFPs shows eight recent items waiting for a library decision, not eight items already added.** It also counts two items as already in the library. [[/content/inbox]]\n\nThe newest items are two expert replies from October 5: one about hosted-system availability and one saying a proposal form was signed. Those replies are not approved library answers. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]]\n\nThe approved RFP answers waiting there cover patient disputes and service locations from Cedar Plains, access controls from Saskatchewan Government Insurance, and reporting, call-recording consent, and hospital self-pay experience from Lakeview. [[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]][[response_item:⟨id:10⟩]][[response_item:⟨id:12⟩]][[response_item:⟨id:14⟩]][[response_item:⟨id:16⟩]]\n\n**Check before adding:** the access-controls answer has flags for a blocked HITRUST claim and a headcount that conflicts with the facts registry. [[response_item:⟨id:10⟩]]\n\nOn **From RFPs**, you can review an item and choose **Add to library** or update the entry it matches. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a2e1c498e548a1e006aefab5aa02c87d1aebd0ef1ef622d98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2e1c498e548a1e006aefab5aa02c87d1aebd0ef1ef622d98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17928,
+     "noCache": 3,
+     "cacheRead": 17756,
+     "cacheWrite": 169
+    },
+    "outputTokens": {
+     "total": 426,
+     "text": 426,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17928,
+     "input_tokens_details": {
+      "cache_write_tokens": 169,
+      "cached_tokens": 17756
+     },
+     "output_tokens": 426,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18354
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a2e1c498e548a1e006aefab59dda887d19d1eb2e6d24b65af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

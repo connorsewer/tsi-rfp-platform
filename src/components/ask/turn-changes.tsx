@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useQueryState } from "nuqs";
 import { useMemo } from "react";
-import { placeChangeAction, placeFactAction } from "@/app/rfps/[rfp_id]/drafting/actions";
+import { placeChangeAction, placeFactAction, redoRfpChange } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { ChangesReview } from "@/components/export/changes-review";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import type { ChangeHome } from "@/lib/library/change-home";
@@ -50,6 +50,7 @@ export function TurnChanges({ rows, left, decideHere, decide }: { rows: ChangeRo
   if (!rows.length && !left.length) return null;
   const place = (change_id: string, content_item_id: string, home: ChangeHome) => placeChangeAction(rfpOf.get(change_id) ?? "", change_id, content_item_id, home);
   const placeFact = (change_id: string, fact_id: string, home: FactHome) => placeFactAction(rfpOf.get(change_id) ?? "", change_id, fact_id, home);
+  const redo = (change_id: string) => redoRfpChange(rfpOf.get(change_id) ?? "", change_id);
   const waiting = rows.filter((r) => r.decision === "pending").length;
   const changesPage = rows.find((r) => r.rfp_id)?.rfp_id;
 
@@ -57,7 +58,7 @@ export function TurnChanges({ rows, left, decideHere, decide }: { rows: ChangeRo
     <section aria-label="Proposed changes" className="flex flex-col gap-2.5">
       {rows.length > 0 &&
         (decideHere ? (
-          <ChangesReview rows={shown} decide={decide} place={place} placeFact={placeFact} layout={rows.length >= 3 ? "table" : "list"} />
+          <ChangesReview rows={shown} decide={decide} redo={redo} place={place} placeFact={placeFact} layout={rows.length >= 3 ? "table" : "list"} />
         ) : (
           <p className="text-table text-pretty text-muted-foreground">
             {waiting ? `${waiting === 1 ? "1 proposed change waits" : `${waiting} proposed changes wait`} for a writer on ` : "Its proposed changes are on "}

@@ -1,0 +1,31 @@
+{
+  "id": "S2-170",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "On #45, say we do not charge for customized reports.",
+    "Use these words: TSI does not charge a fee for customized reports."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "confirm_cards": [
+        "answer_add_words"
+      ]
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-422 (Nikki, Oakland #110): the sources hold nothing for the addition, so the rewrite proposes nothing and Ask says why and asks once for the exact sentence. When the writer gives it, Ask offers the Add these words card and changes nothing until the writer presses."
+}

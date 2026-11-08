@@ -1,0 +1,73 @@
+{
+ "key": "ae1ed906f3049bf17e2dcfb13f312861",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0335028aff2c714e006aefaf22db6487d19d5cb0215708850e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0335028aff2c714e006aefaf22db6487d19d5cb0215708850e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0335028aff2c714e006aefaf22db6487d19d5cb0215708850e",
+   "delta": "On **Intake**, choose **Import emails…** if you have the email saved as a file. Or choose **New intake** to record it by hand. Both routes put the item through the same intake read. [[/intake]]\n\nThen review the intake item and decide whether to turn it into a new RFP. [[/intake]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0335028aff2c714e006aefaf22db6487d19d5cb0215708850e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0335028aff2c714e006aefaf22db6487d19d5cb0215708850e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16492,
+     "noCache": 3,
+     "cacheRead": 16277,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16492,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cached_tokens": 16277
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16567
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0335028aff2c714e006aefaf21f42087d1b2cee2ef6a267a1b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
