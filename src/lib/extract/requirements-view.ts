@@ -5,7 +5,7 @@ import { carriedKind, lessonsFor, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
+import { document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -138,6 +138,8 @@ export interface RequirementView {
   /** Parsing step 3: the file the row came from, and the passages its words were copied from, for the page beside the list. */
   file: string | null;
   passages: string[];
+  /** D-427: a heading whose section was sent to an expert, which Join leaves alone. */
+  sent_section: boolean;
   /**
    * Set when the row names passages and none of them is in the file's current read: Read again cut the
    * file differently and kept this row because someone worked on it, so its words show on no page.
@@ -330,6 +332,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const roster = peopleNames(db);
   const coverOf = coverLookup(db, rfp_id);
+  const sentSections = new Set(
+    db.select({ id: expert_documents.heading_requirement_id }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all().flatMap((d) => (d.id ? [d.id] : [])),
+  );
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
@@ -407,6 +412,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       })(),
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
+      sent_section: sentSections.has(r.requirement_id),
       passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
       words: changedWords.get(r.requirement_id) ?? null,

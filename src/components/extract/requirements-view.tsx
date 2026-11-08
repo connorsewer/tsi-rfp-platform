@@ -1010,7 +1010,7 @@ export function RequirementsView({
       )}
 
       {open && rowsView && (
-        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} above={data.rows[data.rows.findIndex((r) => r.id === open.id) - 1] ?? null} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} picked={picked.size} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} onActDone={() => void setP({ act: null })} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} above={data.rows[data.rows.findIndex((r) => r.id === open.id) - 1] ?? null} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} picked={picked.size} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -1034,6 +1034,7 @@ export function RequirementsView({
 function Detail({
   step,
   act,
+  onActDone,
   row,
   above,
   below,
@@ -1057,6 +1058,8 @@ function Detail({
   onSendSection?: () => void;
   /** X-3: the act the row's More menu picked, opened as the detail opens. */
   act?: "split" | "join" | null;
+  /** Clears the picked act once it is done, so an Undo that brings the rows back does not open it again. */
+  onActDone?: () => void;
   row: RequirementView;
   /** The row under this one in the list, for Join. */
   above: RequirementView | null;
@@ -1193,7 +1196,7 @@ function Detail({
               {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
               {(() => {
                 const j = joinPair(row, above, below);
-                return j && <JoinWithNext rfpId={rfpId} requirementId={j.first.id} name={j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} />;
+                return j && <JoinWithNext rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
               })()}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} words={row.text} remove={edit.remove} restore={edit.restore} onRemoved={onClose} />
@@ -1435,7 +1438,7 @@ const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity
  * the question cut from the same passage, from either row of the pair.
  */
 export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
-  const pair = (h: RequirementView, q: RequirementView) => isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
+  const pair = (h: RequirementView, q: RequirementView) => !h.sent_section && isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
   if (below && pair(row, below)) return { first: row, next: below, heading: true };
   // A question with a question below keeps Join with next; its heading joins from the heading's own menu.
   if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };

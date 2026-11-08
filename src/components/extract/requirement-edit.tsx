@@ -71,14 +71,14 @@ function useAct(rfpId: string) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
-  const run = (act: Act, fields: Record<string, string>, done: () => void, tell: (message: string) => string = (m) => m) => {
+  const run = (act: Act, fields: Record<string, string>, done: () => void, tell: (message: string) => string = (m) => m, undone?: (r: { message: string; batch?: string }) => boolean) => {
     const fd = new FormData();
     for (const [k, v] of Object.entries(fields)) fd.set(k, v);
     setError(null);
     start(async () => {
-      const r = await act(rfpId, fd);
+      const r: { ok: boolean; message: string; batch?: string } = await act(rfpId, fd);
       if (!r.ok) return setError(r.message);
-      toast(tell(r.message));
+      if (!undone?.(r)) toast(tell(r.message));
       done();
       router.refresh();
     });
@@ -337,11 +337,21 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
  */
 /**
  * `heading`: D-427, the row is a heading cut from the question below it (one passage), so Join puts the heading's
- * words back in front of the question, and the heading leaves the list.
+ * words back in front of the question, and the heading leaves the list. `from`: the open row, so the button names
+ * the other row in both cases; the dialog's title names the pair.
  */
-export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen = false, heading }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean; heading?: string }) {
+export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen = false, heading, from, unjoin, onDone }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean; heading?: string; from?: string; unjoin?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone?: () => void }) {
   const [open, setOpen] = useState(startOpen);
   const { pending, error, setError, run } = useAct(rfpId);
+  const { offer } = useUndo();
+  const router = useRouter();
+  // D-427: joining a title back into its question offers Undo, as Join rows does.
+  const undone = (r: { message: string; batch?: string }) => {
+    const batch = r.batch;
+    if (heading === undefined || !unjoin || !batch) return false;
+    offer({ message: r.message, undo: async () => { const u = await unjoin(rfpId, batch); router.refresh(); return u; } });
+    return true;
+  };
   return (
     <>
       <Button
@@ -353,7 +363,7 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen
           setOpen(true);
         }}
       >
-        {heading === undefined ? `Join ${next.name}` : `Join ${name} into ${next.name}`}
+        {`Join ${from === next.id ? name : next.name}`}
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>
@@ -373,7 +383,7 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen
           )}
           <AlertDialogFooter>
             <AlertDialogCancel>Keep them apart</AlertDialogCancel>
-            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => setOpen(false))}>
+            <Button pending={pending} onClick={() => run(join, { requirement_id: requirementId, next_id: next.id }, () => { setOpen(false); onDone?.(); }, undefined, undone)}>
               Join
             </Button>
           </AlertDialogFooter>
