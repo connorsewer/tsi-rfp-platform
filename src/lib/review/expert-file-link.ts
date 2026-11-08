@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { expert_file_reads, jobs, requirements, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { expert_file_reads, jobs, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
 import { isDone } from "@/lib/rfp/lifecycle";
 import { readInstant } from "@/lib/time/zone";
@@ -13,6 +13,7 @@ import { asksAboutGate } from "./gate-verdicts";
 import { MEETS_WORDS } from "./verdict-words";
 import { deskByToken, pageByToken, recordExpertAnswer, resolveReviewLink } from "./review-links";
 import { addExpertFile, EXPERT_FILES_PER_REPLY, markFileSent, readExpertFile, refusalWords, replyFromFiles, type ExpertFileRow } from "./expert-files";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 /**
  * D-337 on an expert's link. What a link may send a file for is exactly its open questions on one
@@ -273,16 +274,7 @@ export function fileReading(db: Db, scope: FileScope, expert_file_read_ids: read
   const many = got.length > 1;
   const ids = scope.questions.map((q) => q.sme_question_id);
   const qs = ids.length ? db.select().from(sme_questions).where(inArray(sme_questions.sme_question_id, ids)).all() : [];
-  const labels = new Map(
-    qs.length
-      ? db
-          .select({ id: requirements.requirement_id, label: requirements.source_label })
-          .from(requirements)
-          .where(inArray(requirements.requirement_id, qs.flatMap((q) => (q.requirement_id ? [q.requirement_id] : []))))
-          .all()
-          .map((r) => [r.id, r.label] as const)
-      : [],
-  );
+  const labels = rowNamesOf(db, qs.flatMap((q) => (q.requirement_id ? [q.requirement_id] : [])));
   const rows = ids.flatMap((id) => {
     const q = qs.find((x) => x.sme_question_id === id);
     if (!q) return [];

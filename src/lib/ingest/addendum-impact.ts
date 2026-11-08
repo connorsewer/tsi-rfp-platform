@@ -35,6 +35,7 @@ export interface AddendumMention {
 
 export { ADDENDUM_DATE_FIELDS, ADDENDUM_DATE_WORDS } from "./addendum-dates";
 import type { ADDENDUM_DATE_WORDS } from "./addendum-dates";
+import { lazyRowNames } from "@/lib/extract/row-name-db";
 
 export interface AddendumDate {
   field: keyof typeof ADDENDUM_DATE_WORDS;
@@ -222,6 +223,7 @@ export async function readAddendumChanges(db: Db, gateway: Pick<AiGateway, "judg
 }
 
 export function impactOf(db: Db, rfp_id: string, package_item_id: string): AddendumImpact | null {
+  const rowNameOfId = lazyRowNames(db);
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!item || !rfp || item.rfp_id !== rfp_id) return null;
@@ -256,7 +258,7 @@ export function impactOf(db: Db, rfp_id: string, package_item_id: string): Adden
     const passage = closestSentence(r.requirement_text, c.state.addendum_passage);
     mentions.push({
       requirement_id: r.requirement_id,
-      label: r.source_label ?? `#${r.ordinal + 1}`,
+      label: rowNameOfId(r.requirement_id) ?? r.source_label ?? `#${r.ordinal + 1}`,
       excerpt: passage.length > 280 ? `${passage.slice(0, 280)}…` : passage,
       answer_status: a?.status ?? null,
       response_item_id: a?.response_item_id ?? null,

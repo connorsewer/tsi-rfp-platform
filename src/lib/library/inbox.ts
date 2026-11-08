@@ -30,6 +30,7 @@ import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
+import { lazyRowNames } from "@/lib/extract/row-name-db";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -156,6 +157,7 @@ function certificationsRow(db: Db): string | undefined {
 
 /** The latest version of each requirement's answer, when that version is approved or final. */
 function approvedAnswers(db: Db, only?: string[]): Raw[] {
+  const rowNameOfId = lazyRowNames(db);
   const proof = withCurrentProof(db);
   // Rank each requirement's versions in SQL so only the latest one is loaded and parsed, not every version.
   const ranked = db
@@ -187,7 +189,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
       rfp_name: rfp.rfp_name,
       bid: null,
       requirement_id: q.requirement_id,
-      label: q.source_label ?? `#${q.ordinal + 1}`,
+      label: rowNameOfId(q.requirement_id) ?? q.source_label ?? `#${q.ordinal + 1}`,
       question: q.requirement_text,
       // The drafter's citation markers point at this RFP's sources; the library copy reads clean.
       // D-233: a graphic is the RFP's own exhibit, never the library's words.
@@ -206,6 +208,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
  * what the SME's words became, and it is offered instead.
  */
 function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
+  const rowNameOfId = lazyRowNames(db);
   return db
     .select({ s: sme_questions, q: requirements, rfp: rfp_opportunities, name: people.name })
     .from(sme_questions)
@@ -222,7 +225,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
       rfp_name: rfp.rfp_name,
       bid: null,
       requirement_id: s.requirement_id,
-      label: q ? (q.source_label ?? `#${q.ordinal + 1}`) : null,
+      label: q ? (rowNameOfId(q.requirement_id) ?? q.source_label ?? `#${q.ordinal + 1}`) : null,
       question: q?.requirement_text ?? s.subject,
       text: withoutFigures(s.answer_text ?? ""),
       by: name,

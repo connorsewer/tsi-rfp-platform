@@ -6,6 +6,7 @@ import { buyer_questions, package_items, requirements, rfp_opportunities, workfl
 import { count } from "@/lib/format/count";
 import { sendBack } from "@/lib/review/states";
 import { sha256Hex } from "@/lib/text/hash";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 export { questionsToSend } from "./buyer-questions-text";
 
@@ -186,11 +187,7 @@ function rows(db: Db, rfp_id: string, where = eq(buyer_questions.rfp_id, rfp_id)
   const qs = db.select().from(buyer_questions).where(where).orderBy(asc(buyer_questions.created_at)).all();
   if (!qs.length) return [];
   const reqIds = [...new Set(qs.map((q) => q.requirement_id).filter((x): x is string => !!x))];
-  const reqs = new Map(
-    (reqIds.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, reqIds)).all() : []).map(
-      (r) => [r.id, r.label ?? `#${r.ordinal + 1}`] as const,
-    ),
-  );
+  const reqs = rowNamesOf(db, reqIds);
   const fileIds = [...new Set(qs.map((q) => q.answer_package_item_id).filter((x): x is string => !!x))];
   const files = new Map(
     (fileIds.length ? db.select().from(package_items).where(inArray(package_items.package_item_id, fileIds)).all() : []).map((f) => [f.package_item_id, f.original_filename ?? f.normalized_display_name] as const),

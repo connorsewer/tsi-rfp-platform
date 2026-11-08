@@ -8,6 +8,7 @@ import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
 import { fileOfRows } from "./list-confirm";
+import { namer } from "./row-name-db";
 
 /**
  * A person adds the question extraction missed, corrects
@@ -368,7 +369,7 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
-  const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
+  const name = namer(db, input.rfp_id);
   if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
@@ -482,7 +483,7 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   const fileOf = fileOfRows(db, input.rfp_id, rows);
   const files = [...new Set(rows.map((r) => fileOf.get(r.requirement_id)).filter((f): f is string => !!f))];
   if (files.length > 1) return `These rows come from ${fileWords(db, files)}. Choose rows from one file.`;
-  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  const name = namer(db, input.rfp_id);
   if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
   const [into, ...joined] = rows;
   for (const r of joined) {
@@ -506,7 +507,7 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
   const plan = planJoin(db, input);
   if (typeof plan === "string") return { ok: false, message: plan };
   const { into: r, joined, text } = plan;
-  const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  const name = namer(db, input.rfp_id);
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([r, ...joined].flatMap((x) => x.source_reference_ids))];
@@ -706,6 +707,8 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
   const headingPart = first.kind === "heading" ? "first" : second.kind === "heading" ? "second" : null;
   const keptNext = { ...fields(kept, keeps === "first" ? r.source_label : null), second_read_kind: null, heading_print: headingPart === keeps ? printed : null };
   const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level, second_read_kind: r.second_read_kind, heading_print: r.heading_print };
+  // The row as it was named before the split: the message says which row a person split.
+  const name = namer(db, r.rfp_id)(r);
   const ordinal = r.ordinal;
   const rowid = sql`(select rowid from ${requirements} where ${requirements.requirement_id} = ${r.requirement_id})`;
   let added!: typeof requirements.$inferSelect;
@@ -771,6 +774,5 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     related_object_id: added.requirement_id,
     metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, shifted_from, row: added },
   });
-  const name = r.source_label ?? `#${r.ordinal + 1}`;
   return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.`, requirement_id: r.requirement_id, batch: correlation_id };
 }

@@ -29,6 +29,7 @@ import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowName } from "@/lib/extract/row-name-db";
 
 export const metadata = { title: "Expert questions · Signet" };
 export const dynamic = "force-dynamic";
@@ -81,7 +82,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
     );
   }
 
-  const { fix, reviewers, personId, packet, linkRows, untouched } = page;
+  const { reviewers, personId, packet, linkRows, untouched } = page;
 
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
@@ -112,7 +113,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                   <Card
                     key={entry.response_item.response_item_id}
                     as="div"
-                    title={fix(entry.requirement.source_label) ?? `Requirement ${entry.requirement.ordinal + 1}`}
+                    title={rowName(db, entry.requirement)}
                     actions={
                       <TextLink inline href={`/rfps/${rfp_id}/drafting?requirement=${entry.requirement.requirement_id}`}>
                         Open in Answers

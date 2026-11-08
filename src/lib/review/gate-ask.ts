@@ -6,11 +6,11 @@ import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { rfpLob } from "@/lib/people/directory";
 import { coverLookup } from "@/lib/write/owners";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 import { dueRefusal } from "./due-choice";
 import { rowsAsWords } from "@/lib/text/rich";
+import { namer } from "@/lib/extract/row-name-db";
 
 /**
  * D-235. Open gates to an expert, from Triage (Nikki, 10-15 call). Each gate becomes an
@@ -99,12 +99,12 @@ export function planGateAsk(
       .all()
       .map((g) => [g.requirement_id, g]),
   );
-  const fix = labelFixer(db, input.rfp_id);
+  const named = namer(db, input.rfp_id);
   const suggestedOf = coverLookup(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: GateAskSkipped[] = [];
   for (const r of rows) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     if (!g || g.final_disposition === "not_a_gate") {
       skipped.push({ label, why: "not_a_gate" });

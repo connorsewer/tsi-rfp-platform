@@ -89,6 +89,10 @@ export interface QuestionWordsView {
 export interface RequirementView {
   id: string;
   label: string;
+  /** D-433: on a row the buyer did not number, the parts of Signet's name, so the cell can mute "· Q1". */
+  named: { anchor: string | null; counted: string } | null;
+  /** The order key on an RFP with no headings: the buyer's number, or the row's place. Never shown. */
+  sort_key: string;
   /** The label as stored, for the edit form; null when the row shows its ordinal. */
   source_label: string | null;
   text: string;
@@ -265,6 +269,7 @@ import { headingPrints, type HeadingPrintView } from "./heading-print";
 import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
+import { joinName, rowNameParts } from "./row-name";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
 import { passedByExperts } from "./gates";
@@ -336,9 +341,10 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const coverageJob = latestStepJob(db, rfp_id, "coverage");
   const restored = restoreLabels(reqs.map((r) => r.source_label ?? ""));
   // D-174: a heading carries no number of its own, so an inserted one doesn't repeat the row above's.
-  // A row a person adds below another shares its ordinal, so it reads "#69a" rather than a second "#69".
+  // D-433: a row without the buyer's number is named after the nearest number above it ("3.2 · Q1").
+  // The old "#69a" stays only as the sort key on heading-less RFPs, so the order does not change here (D-429).
   const repeats = new Map<number, number>();
-  const unlabeled = new Map(
+  const sortKeys = new Map(
     reqs
       .filter((r) => !r.source_label && !isHeading(r))
       .map((r) => {
@@ -347,7 +353,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         return [r.requirement_id, `#${r.ordinal + 1}${n ? String.fromCharCode(96 + Math.min(n, 26)) : ""}`] as const;
       }),
   );
-  const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : isHeading(r) ? `H${levelOf(r)}` : (unlabeled.get(r.requirement_id) ?? `#${r.ordinal + 1}`));
+  const parts = rowNameParts(reqs, (l) => (l ? (restored.get(l) ?? l) : l));
+  const labelOf = (r: (typeof reqs)[number]) => (r.source_label ? (restored.get(r.source_label) ?? r.source_label) : isHeading(r) ? `H${levelOf(r)}` : (joinName(parts.get(r.requirement_id)!) ?? `#${r.ordinal + 1}`));
+  const sortKeyOf = (r: (typeof reqs)[number]) => (r.source_label ? labelOf(r) : (sortKeys.get(r.requirement_id) ?? labelOf(r)));
   const labelById = new Map(reqs.map((r) => [r.requirement_id, labelOf(r)] as const));
 
   const proposals = openProposalsByGate(db, rfp_id);
@@ -380,6 +388,8 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     return {
       id: r.requirement_id,
       label: labelOf(r),
+      named: parts.get(r.requirement_id)?.counted ? { anchor: parts.get(r.requirement_id)!.anchor, counted: parts.get(r.requirement_id)!.counted! } : null,
+      sort_key: sortKeyOf(r),
       source_label: r.source_label,
       text: r.requirement_text,
       kind: r.kind,
@@ -446,7 +456,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   // Design plan: labels in natural order, so 1.2 comes before 1.10. Extraction order breaks ties.
   // D-174: once the RFP has headings, the list reads in the RFP's own order so each row sits under its heading.
-  if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
+  if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.sort_key, b.sort_key));
 
   const copies = formCopies(db, rfp_id);
   const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);

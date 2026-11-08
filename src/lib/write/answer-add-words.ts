@@ -95,17 +95,17 @@ function addable(db: Db, i: AddWordsInput) {
   if (typeof found === "string") return refuse("invalid_input", found);
   const { q, a } = found;
   const newest = currentResponse(db, q.requirement_id)!;
-  if (newest.response_item_id !== a.response_item_id) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} was saved since. Read it first.`);
-  if (a.status === "final") return refuse("invalid_input", `${named(q)} is final, so it stays as it is.`);
+  if (newest.response_item_id !== a.response_item_id) return refuse("invalid_input", `Version ${newest.version} of ${named(db, q)} was saved since. Read it first.`);
+  if (a.status === "final") return refuse("invalid_input", `${named(db, q)} is final, so it stays as it is.`);
   // A rewrite still waiting does not block a person's own words (Nikki, #110): once these are in, it shows as from an older version, to redo or reject (D-422).
-  if (isChecking(db, a.response_item_id)) return refuse("invalid_input", `The checks are still reading ${named(q)}. Add the words once they finish.`);
+  if (isChecking(db, a.response_item_id)) return refuse("invalid_input", `The checks are still reading ${named(db, q)}. Add the words once they finish.`);
   const open = db
     .select({ id: sme_questions.sme_question_id })
     .from(sme_questions)
     .where(and(eq(sme_questions.requirement_id, q.requirement_id), inArray(sme_questions.status, [...OPEN_EXPERT])))
     .get();
   // D-129: the expert's reply becomes a source the answer can cite, so it may say this better.
-  if (open) return refuse("invalid_input", `An expert question about ${named(q)} is still open. Wait for the reply, then revise the answer from it.`);
+  if (open) return refuse("invalid_input", `An expert question about ${named(db, q)} is still open. Wait for the reply, then revise the answer from it.`);
   const words = splitHeading(i.words);
   if (!words.body) return refuse("invalid_input", "Give the words to add.");
   return { q, a, words };
@@ -117,14 +117,14 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
   const { q, a, words } = found;
   const next = withWords(a.response_text, words, i.place ?? AT_END);
   const places = placeOptions(a.response_text);
-  if (next === null) return refuse("invalid_input", `${named(q)} has no such section. Choose where the words go again.`);
+  if (next === null) return refuse("invalid_input", `${named(db, q)} has no such section. Choose where the words go again.`);
   // D-086: words through Ask never carry a claim TSI cannot make.
   const blocked = addedBlockedClaims(a.response_text, next);
   if (blocked.length) return refuse("blocked_claim", blockedClaimMessage(blocked));
   return {
     // The words stay out of the sentence: it is the app's, and a request in Today shows it.
-    says: `Add your words to ${named(q)}, as version ${a.version + 1}`,
-    shows: { question: named(q), version: a.version + 1, words: words.body, ...(words.heading ? { heading: words.heading } : {}) },
+    says: `Add your words to ${named(db, q)}, as version ${a.version + 1}`,
+    shows: { question: named(db, q), version: a.version + 1, words: words.body, ...(words.heading ? { heading: words.heading } : {}) },
     versions: answerVersion(q, a),
     // One place is no choice: the card says where they go. Several are asked, with none picked.
     offers: { place: places.length > 1 ? { options: places, suggested: AT_END } : { asked: false, told: "They go at the end of the answer." } },
@@ -138,5 +138,5 @@ export function addWordsPlan(db: Db, i: AddWordsInput, name: string): { response
   const found = addable(db, i);
   if ("ok" in found) return found;
   const next = withWords(found.a.response_text, found.words, i.place ?? AT_END)!;
-  return { response_item_id: found.a.response_item_id, response_text: next, review: reviewFor(name, found.words.body), label: named(found.q), heading: found.words.heading };
+  return { response_item_id: found.a.response_item_id, response_text: next, review: reviewFor(name, found.words.body), label: named(db, found.q), heading: found.words.heading };
 }

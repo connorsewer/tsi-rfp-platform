@@ -23,6 +23,7 @@ import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 import { suggestOwner, type OwnerSuggestion } from "./owner-suggest";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
+import { lazyRowNames } from "@/lib/extract/row-name-db";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -103,6 +104,7 @@ type Answer = { r: typeof response_items.$inferSelect; rfp_name: string; label: 
 
 /** The answers whose approval is due to reach the library under the current setting. */
 function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: string }): Answer[] {
+  const rowNameOfId = lazyRowNames(db);
   let ids: string[];
   const byReceipt = carryWhen() === "package_out" || !!opts.rfp_id;
   if (byReceipt) {
@@ -137,7 +139,7 @@ function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: strin
     .all()
     // The receipt's date is the cut-off when the package going out is what counts; else the approval's.
     .filter(({ r }) => (r.status === "approved" || r.status === "final") && !!r.owner_approved_by && !!r.owner_approved_at && (byReceipt || r.owner_approved_at >= CARRY_STARTS))
-    .map(({ r, rfp_name, source_label, ordinal }) => ({ r, rfp_name, label: source_label ?? `#${ordinal + 1}` }));
+    .map(({ r, rfp_name, source_label, ordinal }) => ({ r, rfp_name, source_label, ordinal, label: rowNameOfId(r.requirement_id) ?? source_label ?? `#${ordinal + 1}` }));
 }
 
 /** An approved entry a person hasn't put on hold: the only kind an approval on an RFP can carry to. */
@@ -491,6 +493,7 @@ export interface TakenVersion {
 
 /** The versions the library took from RFP approvals in the last month, newest first. */
 export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
+  const rowNameOfId = lazyRowNames(db);
   const since = new Date(now.getTime() - TAKEN_DAYS * DAY_MS).toISOString();
   const edits = db
     .select()
@@ -541,7 +544,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
       rfp_id: answer.r.rfp_id,
       rfp_name: answer.rfp_name,
       requirement_id: answer.r.requirement_id,
-      label: answer.source_label ?? `#${answer.ordinal + 1}`,
+      label: rowNameOfId(answer.r.requirement_id) ?? answer.source_label ?? `#${answer.ordinal + 1}`,
       // Step 5: someone else's approval, confirmed by the person the library took it under.
       by: answer.r.owner_approved_by && answer.r.owner_approved_by !== e.actor_id ? `${actorName(answer.r.owner_approved_by, roster)} and confirmed by ${actorName(e.actor_id, roster)}` : actorName(e.actor_id, roster),
       at: e.event_at,

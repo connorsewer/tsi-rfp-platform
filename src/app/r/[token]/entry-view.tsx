@@ -323,7 +323,7 @@ export function ReviewEntry({
         <section aria-labelledby="q-h" className="flex flex-col gap-1">
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question
-            {packet.requirement.label ? ` · ${packet.requirement.label}` : ""}
+            {packet.requirement.label ? <span className={cn(packet.requirement.signet_named && "font-normal text-muted-foreground")}> · {packet.requirement.label}</span> : null}
           </h2>
           <LeadInNote rows={packet.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading text-pretty whitespace-pre-line">
@@ -589,7 +589,7 @@ function ExpertQuestion({
         <section aria-labelledby="q-h" className="flex flex-col gap-1">
           <h2 id="q-h" className="text-title-sm font-semibold">
             The buyer&rsquo;s question
-            {p.requirement.label ? ` · ${p.requirement.label}` : ""}
+            {p.requirement.label ? <span className={cn(p.requirement.signet_named && "font-normal text-muted-foreground")}> · {p.requirement.label}</span> : null}
           </h2>
           <LeadInNote rows={p.requirement.lead_in} open className="mb-2" />
           <p className="font-reading text-reading whitespace-pre-line text-pretty">

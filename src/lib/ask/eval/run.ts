@@ -121,7 +121,8 @@ function token(db: Db, fx: AskFixture, key: string): string {
   const rfp = (k: string) => (RFP_TOKEN.test(k) ? fx.rfps[k as keyof AskFixture["rfps"]] : fail());
   const person = (k: string) => (PERSON_TOKEN.test(k) ? fx.people[k as keyof AskFixture["people"]] : fail());
   const question = (k: string) => fx.questions[k] ?? fail();
-  // Another RFP's question, by the label the app shows it under ("CLOSED#12", as `requirement-previews.ts` names one), and its latest answer.
+  // Another RFP's question by a test handle, its own label or "#" and its place ("CLOSED#12"), and its latest answer. Since D-433 the
+  // pages name an unnumbered row "4 · Q2", so the handle is the scenario's, not the name the app shows.
   const theirs = (k: string) => {
     const [rfpKey, label] = [k.slice(0, k.indexOf("#")), k.slice(k.indexOf("#"))];
     const reqs = db.select({ requirement_id: S.requirements.requirement_id, source_label: S.requirements.source_label, ordinal: S.requirements.ordinal }).from(S.requirements).where(eq(S.requirements.rfp_id, rfp(rfpKey))).all();

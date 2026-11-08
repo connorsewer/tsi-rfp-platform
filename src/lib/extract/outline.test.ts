@@ -134,10 +134,11 @@ describe("structure a writer fixes in the app", () => {
     const view = requirementsView(db, rfp_id);
     expect(view.rows.map((r) => [r.label, r.text, r.kind, r.heading_level])).toEqual([
       ["H1", "Scope of Engagement", "heading", 1],
-      ["#2", "Describe your firm.", "question", null],
-      ["#3", "Describe your reporting.", "question", null],
+      // D-433: unnumbered headings are not anchors, so the questions count from the top.
+      ["Q1", "Describe your firm.", "question", null],
+      ["Q2", "Describe your reporting.", "question", null],
       ["H1", "Data Protection", "heading", 1],
-      ["#4", "Describe your security.", "question", null],
+      ["Q3", "Describe your security.", "question", null],
     ]);
     expect(view.facts.requirements).toBe(3);
     expect(inDocumentOrder(db, rfp_id).at(-1)!.requirement_id).toBe(q3.requirement_id);
@@ -159,7 +160,7 @@ describe("structure a writer fixes in the app", () => {
     db.insert(response_items).values({ rfp_id, requirement_id: c.requirement_id, response_text: "Draft." }).run();
     expect(joinWithNext(db, { rfp_id, requirement_id: b.requirement_id, next_id: c.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
 
-    expect(joinWithNext(db, { rfp_id, requirement_id: a.requirement_id, next_id: b.requirement_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "#3 joined into #2." });
+    expect(joinWithNext(db, { rfp_id, requirement_id: a.requirement_id, next_id: b.requirement_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "Q2 joined into Q1." });
     const kept = db.select().from(requirements).where(eq(requirements.requirement_id, a.requirement_id)).get()!;
     expect(kept.requirement_text).toBe("Describe your dispute process. Include timelines.");
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, b.requirement_id)).get()!.status).toBe("not_applicable");
@@ -176,8 +177,8 @@ describe("headings in the response", () => {
     db.update(requirements).set({ heading_level: 2 }).where(eq(requirements.requirement_id, h2.requirement_id)).run();
 
     expect(answerRows(db, rfp_id, ["nikki.parker"]).map((r) => [r.label, r.section])).toEqual([
-      ["#2", "Scope of Engagement"],
-      ["#4", "Scope of Engagement"],
+      ["Q1", "Scope of Engagement"],
+      ["Q2", "Scope of Engagement"],
     ]);
 
     const { buffer } = await answersWorkingCopy(db, rfp_id);

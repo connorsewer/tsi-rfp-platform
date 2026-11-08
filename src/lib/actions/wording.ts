@@ -5,6 +5,7 @@ import { ask_parts, content_items, document_chunks, package_items, proposed_chan
 import type { UntrustedSource } from "@/lib/ask/untrusted";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { clipAtWord } from "@/lib/text/clip";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * The words an always-human card's wording was drawn from, read from the record when the card
@@ -115,7 +116,7 @@ export function resolveSource(db: Db, source: string, turn_id: string | undefine
   if (question) {
     const words = seen(question.rfp_id) ? clipped(question.text) : null;
     const at = question.refs.length ? referenceOf(db, question.refs[0], actor_id) : null;
-    return words && at ? { ...at, words, label: `Question ${question.label ?? `#${question.ordinal + 1}`}`, href: `/rfps/${question.rfp_id}/drafting?requirement=${question.id}` } : null;
+    return words && at ? { ...at, words, label: `Question ${rowName(db, { rfp_id: question.rfp_id, requirement_id: question.id, source_label: question.label, ordinal: question.ordinal })}`, href: `/rfps/${question.rfp_id}/drafting?requirement=${question.id}` } : null;
   }
 
   const entry = db.select({ id: content_items.content_item_id, title: content_items.title, type: content_items.content_type, body: content_items.content_text_or_reference }).from(content_items).where(eq(content_items.content_item_id, id)).get();

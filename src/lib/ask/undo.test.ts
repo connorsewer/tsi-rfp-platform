@@ -1190,13 +1190,13 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
 });
 
 describe("what Undo calls a question", () => {
-  it("is its label, or its place in the RFP when the RFP gave it none, as the Draft page numbers it", () => {
+  it("is its label, or its D-433 name after the number above it when the RFP gave it none, as the Draft page names it", () => {
     const db = openDb(":memory:");
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Names", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
     const q = (ordinal: number, source_label: string | null) =>
       db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label }).returning().get().requirement_id;
     expect(answerName(db, q(3, "4.01"))).toBe("4.01");
-    expect(answerName(db, q(39, null))).toBe("#40");
+    expect(answerName(db, q(39, null))).toBe("4.01 · Q1");
     expect(answerName(db, "gone")).toBe("an answer");
   });
 });

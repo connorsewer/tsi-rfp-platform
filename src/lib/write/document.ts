@@ -19,6 +19,7 @@ import { leadIns, leadInToWrite, type LeadIn } from "./lead-in";
 import { sectionStates } from "./sections";
 import { coverLookup } from "./owners";
 import { peopleNames } from "@/lib/people/roster";
+import { namer } from "@/lib/extract/row-name-db";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
 
@@ -161,6 +162,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   }
   const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
+  const named = namer(db, rfpId);
   const leads = leadIns(inOrder, fix);
   const states = sectionStates(db, rfpId);
   const declines = draftDeclines(db, rfpId);
@@ -220,7 +222,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     section.blocks.push({
       kind: "answer",
       requirement_id: q.requirement_id,
-      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: named(q),
       ...(headed ? {} : { group: sectionOf(fix(q.source_label) ?? null) }),
       question: questionWords(q),
       answer_only: q.question_print === false,

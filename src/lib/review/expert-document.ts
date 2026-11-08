@@ -19,6 +19,7 @@ import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme"
 import { dueRefusal } from "./due-choice";
 import { sectionGates, wholeFileText } from "./section-gate";
 import { rowsAsWords } from "@/lib/text/rich";
+import { namer } from "@/lib/extract/row-name-db";
 
 export { sectionGates, wholeFileText };
 
@@ -208,9 +209,10 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
       .map((q) => q.id),
   );
   const names = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
+  const named = namer(db, input.rfp_id);
   const plan: DocumentPlan = { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], one_ask: ownable.every((r) => r.requirement_id in section_gates) };
   for (const r of ownable) {
-    const label = fix(r.source_label) ?? `#${r.ordinal + 1}`;
+    const label = named(r);
     const g = gates.get(r.requirement_id);
     // An instruction becomes a gate when it takes the owner (D-209); one recorded Not a gate stays settled.
     const kind: DocumentItem["kind"] | null = g ? (g.final_disposition === "not_a_gate" ? null : "gate") : r.kind === "instruction" ? "gate" : "question";

@@ -24,6 +24,7 @@ import { readSmeReply } from "./sme-check";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
 import { filesForRecord, markRecorded, WRITER_FILE_LIMIT } from "./writer-files";
 import { draftFor, makeStatements, NO_DRAFT, setStatements, statementListProblem, statementQuestion, statementsFor, STATEMENT_LIMIT } from "./statements";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * Drafting a question to an expert, defined once. Ask runs it, as the person,
@@ -128,8 +129,8 @@ function routed(db: Db, i: Input, turn_id: string | undefined): { domain: string
   return { domain, to: person.person_id, name: person.name };
 }
 
-/** The question as Undo names it ("4.2", or "#34" by place where the RFP numbers nothing). */
-const nameOf = (r: { source_label: string | null; ordinal: number }) => r.source_label ?? `#${r.ordinal + 1}`;
+/** The question as Undo names it ("4.2", or "4.1 · Q1" where the RFP gave it no number, D-433). */
+const nameOf = (db: Db, r: { rfp_id: string; requirement_id: string; source_label: string | null; ordinal: number }) => rowName(db, r);
 
 export const SME_ACTIONS = {
   sme_question_draft: defineAction({
@@ -151,7 +152,7 @@ export const SME_ACTIONS = {
       const r = routed(db, i, principal.turn_id);
       if ("ok" in r) return r;
       return {
-        says: `Draft a question to ${r.name} about ${nameOf(requirement)}. It waits on Review for a person to approve sending it.`,
+        says: `Draft a question to ${r.name} about ${nameOf(db, requirement)}. It waits on Review for a person to approve sending it.`,
         versions: { [`requirements:${requirement.requirement_id}`]: digest(requirement.status, r.domain, r.to ?? null) },
       };
     },
@@ -191,7 +192,7 @@ export const SME_ACTIONS = {
       const q = drafted.question;
       return {
         ok: true as const,
-        message: `Drafted a question ${to}about ${nameOf(requirement)}. It waits on Review for a person to ${who}.`,
+        message: `Drafted a question ${to}about ${nameOf(db, requirement)}. It waits on Review for a person to ${who}.`,
         question: { id: q.sme_question_id, subject: q.subject, body: q.body, to: drafted.recipient.person_id ? drafted.recipient.name : null },
       };
     },
@@ -645,8 +646,8 @@ const questionOn = (db: Db, i: { rfp_id: string; sme_question_id: string }) =>
  */
 function aboutOf(db: Db, q: typeof sme_questions.$inferSelect, person_id: string | null = q.sme_person_id): string {
   const who = person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, person_id)).get()?.name : null;
-  const r = q.requirement_id ? db.select({ source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
-  return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(r)}` : null].filter(Boolean).join(" ");
+  const r = q.requirement_id ? db.select({ rfp_id: requirements.rfp_id, requirement_id: requirements.requirement_id, source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get() : null;
+  return [who ? `to ${who}` : `on ${area(q.domain)}`, r ? `about ${nameOf(db, r)}` : null].filter(Boolean).join(" ");
 }
 
 const WHY: Record<GateAskSkipped["why"], string> = { decided: "already decided", already_asked: "already out to them", not_a_gate: "not a gate", not_suggested: "not the gate's suggested expert, so a person picks on Requirements" };

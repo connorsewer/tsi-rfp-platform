@@ -12,6 +12,7 @@ import { clipAtWord } from "@/lib/text/clip";
 import type { EditResult } from "./edit";
 import { TOP_OF_LIST } from "./top-of-list";
 import { HEADING_LEVELS, headingPaths, headingWords, isHeading, levelOf, REMOVED_STATUS } from "./outline";
+import { namer } from "./row-name-db";
 
 /**
  * D-313. Rows picked on Requirements moved under a heading anywhere in the list, earlier or later
@@ -50,12 +51,14 @@ export interface MovePlan {
   moved: Requirement[];
   ordinals: Change[];
   levels: LevelChange[];
+  /** D-433: names a row as the toast does. */
+  name: (r: Requirement) => string;
 }
 
 /** A heading as the menu and the toast name it: its number and words, clipped. */
 export const headingName = (h: Pick<Requirement, "requirement_text" | "source_label">) => clipAtWord(headingWords(h), 60);
-/** A row as the toast names it: a heading by its words, any other row by its label or "#N". */
-const named = (r: Pick<Requirement, "source_label" | "ordinal" | "kind" | "requirement_text">) => (isHeading(r) ? headingName(r) : (r.source_label ?? `#${r.ordinal + 1}`));
+/** A row as the toast names it: a heading by its words, any other row by its D-433 name ("3.2 · Q1"). */
+const namedWith = (nm: (r: Requirement) => string) => (r: Requirement) => (isHeading(r) ? headingName(r) : nm(r));
 
 /** Every row of the RFP, removed ones too, in the order the list reads, with the order they were written. */
 function allRows(db: Db, rfp_id: string): Row[] {
@@ -80,7 +83,8 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   if (ids.length > MOVE_MOST) return `Move up to ${MOVE_MOST} rows at a time.`;
   const all = allRows(db, input.rfp_id);
   const live = all.filter((r) => r.status !== REMOVED_STATUS);
-  if (input.under === TOP_OF_LIST) return planTop(all, live, ids);
+  const named = namedWith(namer(db, input.rfp_id));
+  if (input.under === TOP_OF_LIST) return planTop(all, live, ids, named);
   const under = live.find((r) => r.requirement_id === input.under);
   if (!under) return "That heading is gone. Reload the page and try again.";
   if (!isHeading(under)) return "Rows move under a heading. Choose a heading.";
@@ -131,11 +135,11 @@ export function planMove(db: Db, input: { rfp_id: string; requirement_ids: reado
   const outside = moved.find((r) => !placed.get(r.requirement_id)?.some((h) => h.requirement_id === under.requirement_id));
   if (outside) return `${named(outside)} would not sit under ${headingName(under)} there, so nothing moved. Choose the rows again without it.`;
   if (!ordinals.length && !levels.length) return `${moved.length === 1 ? `${named(moved[0])} is` : "They are"} already at the end of ${headingName(under)}.`;
-  return { under, moved, ordinals, levels };
+  return { under, moved, ordinals, levels, name: named };
 }
 
 /** D-349: the picked rows at the top of the list, in the order they read, before every other row. */
-function planTop(all: Row[], live: Row[], ids: string[]): string | MovePlan {
+function planTop(all: Row[], live: Row[], ids: string[], named: (r: Requirement) => string): string | MovePlan {
   const picked = new Set(ids);
   const moved = live.filter((r) => picked.has(r.requirement_id));
   if (moved.length !== ids.length) return "One of those rows is gone. Reload the page and try again.";
@@ -153,7 +157,7 @@ function planTop(all: Row[], live: Row[], ids: string[]): string | MovePlan {
     if (ordinal !== r.ordinal) ordinals.push([r.requirement_id, r.ordinal, ordinal]);
     prev = { ordinal, rowid: r.rowid };
   }
-  return { under: null, moved, ordinals, levels: [] };
+  return { under: null, moved, ordinals, levels: [], name: named };
 }
 
 /** Where a move puts the rows, as the toast and the preview say it. */
@@ -165,7 +169,7 @@ function apply(db: Db, ordinals: readonly Change[], levels: readonly LevelChange
   for (const c of levels) db.update(requirements).set({ heading_level: c[side] }).where(eq(requirements.requirement_id, c[0])).run();
 }
 
-const sentence = (plan: MovePlan) => `${plan.moved.length === 1 ? named(plan.moved[0]) : `${plan.moved.length} rows`} moved ${plan.under ? "under" : "to"} ${placeName(plan)}.`;
+const sentence = (plan: MovePlan) => `${plan.moved.length === 1 ? plan.name(plan.moved[0]) : `${plan.moved.length} rows`} moved ${plan.under ? "under" : "to"} ${placeName(plan)}.`;
 
 /** D-313. The picked rows moved under the heading, in one event the page's Undo and Ask's Undo this turn take back. */
 export function moveRequirements(db: Db, input: { rfp_id: string; requirement_ids: readonly string[]; under: string; actor_id: string }): EditResult {

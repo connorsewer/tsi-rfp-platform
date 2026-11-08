@@ -6,6 +6,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { describedAs, readsOf } from "@/lib/media/reads";
 import { figureIds } from "./figures";
 import type { ExhibitVersionRow } from "./store";
+import { rowNamesFor } from "@/lib/extract/row-name-db";
 
 /**
  * D-222. The RFP's exhibits as every page reads them. An exhibit's number is never stored: exhibits
@@ -21,8 +22,10 @@ export type ExhibitKind = "pdf" | "image" | "other";
 
 export interface ExhibitTieView {
   requirement_id: string;
-  /** As the requirement's pages call it: "3.17". */
+  /** As the requirement's pages call it: "3.17", or "3.17 · Q1" (D-433). */
   label: string;
+  /** The buyer's number alone, for anything the buyer receives (D-433: never a Signet name). */
+  buyer_label: string;
   ordinal: number;
 }
 
@@ -71,6 +74,7 @@ export function exhibitsOf(db: Db, rfp_id: string): ExhibitView[] {
     .where(and(inArray(exhibit_ties.exhibit_id, ids), isNull(exhibit_ties.untied_at)))
     .all();
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamesFor(db, rfp_id);
   // D-233: where each graphic sits inside an answer's words.
   const shownIn = new Map<string, ExhibitTieView[]>();
   const reqs = new Map(db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.id, r]));
@@ -78,12 +82,12 @@ export function exhibitsOf(db: Db, rfp_id: string): ExhibitView[] {
     if (!a.response_text.includes("[[figure:")) continue;
     const r = reqs.get(a.requirement_id);
     if (!r) continue;
-    for (const id of figureIds(a.response_text)) shownIn.set(id, [...(shownIn.get(id) ?? []), { requirement_id: a.requirement_id, label: fix(r.label) ?? `#${r.ordinal + 1}`, ordinal: r.ordinal }]);
+    for (const id of figureIds(a.response_text)) shownIn.set(id, [...(shownIn.get(id) ?? []), { requirement_id: a.requirement_id, label: named.get(a.requirement_id) ?? fix(r.label) ?? `#${r.ordinal + 1}`, buyer_label: fix(r.label) ?? `#${r.ordinal + 1}`, ordinal: r.ordinal }]);
   }
   const tiesOf = (id: string) =>
     ties
       .filter((t) => t.exhibit_id === id)
-      .map((t) => ({ requirement_id: t.requirement_id, label: fix(t.label) ?? `#${t.ordinal + 1}`, ordinal: t.ordinal }))
+      .map((t) => ({ requirement_id: t.requirement_id, label: named.get(t.requirement_id) ?? fix(t.label) ?? `#${t.ordinal + 1}`, buyer_label: fix(t.label) ?? `#${t.ordinal + 1}`, ordinal: t.ordinal }))
       .sort((a, b) => a.ordinal - b.ordinal);
   const views = rows.flatMap((r) => {
     const own = versions.filter((v) => v.exhibit_id === r.exhibit_id);
@@ -147,13 +151,14 @@ export function versionsOf(db: Db, exhibit_id: string): ExhibitVersionRow[] {
 /** Every question on the RFP, in its order, for the requirement finder: id, label as the buyer prints it, and words. */
 export function questionsOf(db: Db, rfp_id: string): Array<{ requirement_id: string; label: string; text: string }> {
   const fix = labelFixer(db, rfp_id);
+  const named = rowNamesFor(db, rfp_id);
   return db
     .select({ requirement_id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
     .from(requirements)
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .orderBy(asc(requirements.ordinal))
     .all()
-    .map((q) => ({ requirement_id: q.requirement_id, label: fix(q.label) ?? `#${q.ordinal + 1}`, text: q.text }));
+    .map((q) => ({ requirement_id: q.requirement_id, label: named.get(q.requirement_id) ?? fix(q.label) ?? `#${q.ordinal + 1}`, text: q.text }));
 }
 
 /** D-233: a graphic as an answer shows it, on the RFP or taken off since. */

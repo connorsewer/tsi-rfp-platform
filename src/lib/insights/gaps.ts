@@ -6,6 +6,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { latestCoverage } from "@/lib/library/coverage";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { isClosed, wentOut } from "@/lib/rfp/lifecycle";
+import { lazyRowNames } from "@/lib/extract/row-name-db";
 
 /**
  * D-028. Questions the library could not answer: drafting found no usable source (its latest
@@ -35,6 +36,7 @@ export interface GapGroup {
 const EXAMPLES = 3;
 
 export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
+  const rowNameOfId = lazyRowNames(db);
   const latestSnapshot = new Map<string, number>();
   for (const s of db
     .select({ requirement_id: retrieval_snapshots.requirement_id, n: retrieval_snapshots.source_set })
@@ -78,7 +80,7 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
     const key = domain ?? "";
     const g = groups.get(key) ?? { domain, count: 0, covered_by: null, questions: [] };
     g.count++;
-    if (g.questions.length < EXAMPLES) g.questions.push({ rfp_id: q.rfp_id, rfp_name, requirement_id: q.requirement_id, label: q.source_label ?? `#${q.ordinal + 1}`, text: q.requirement_text, why });
+    if (g.questions.length < EXAMPLES) g.questions.push({ rfp_id: q.rfp_id, rfp_name, requirement_id: q.requirement_id, label: rowNameOfId(q.requirement_id) ?? q.source_label ?? `#${q.ordinal + 1}`, text: q.requirement_text, why });
     groups.set(key, g);
   }
   for (const g of groups.values()) if (g.domain) g.covered_by = coverFor(db, g.domain, { now }).ask?.name ?? null;

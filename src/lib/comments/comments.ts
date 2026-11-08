@@ -6,11 +6,11 @@ import { answer_comments, people, requirements, response_items } from "@/lib/dom
 import { txDb } from "@/lib/domain/tx";
 import { monthDayTime } from "@/lib/format/date";
 import { peopleNames } from "@/lib/people/roster";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { stripMarkers } from "@/lib/write/citations";
 import { findQuote, quoteKey } from "./anchor";
 import { COMMENT_MAX, QUOTE_MAX } from "./limits";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * D-204: comments on an answer's words, in the app. A thread is a root and flat replies; it stays
@@ -37,8 +37,8 @@ function bodyOf(raw: string): string | Said {
 
 /** What the question is called on its pages: "3.3.1". */
 export function labelOf(db: Db, rfp_id: string, requirement_id: string): string {
-  const r = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
-  return r ? (labelFixer(db, rfp_id)(r.label) ?? `#${r.ordinal + 1}`) : "the answer";
+  const r = db.select({ requirement_id: requirements.requirement_id, source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
+  return r ? rowName(db, { ...r, rfp_id }) : "the answer";
 }
 
 /** The person's name as People has it, for the row: it stays readable when a comment travels to Word. */

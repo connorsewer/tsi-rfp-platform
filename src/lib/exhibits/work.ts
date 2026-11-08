@@ -7,10 +7,10 @@ import { content_items, exhibit_ties, exhibit_versions, required_artifacts, requ
 import { recordEvent } from "@/lib/export/paths";
 import { providedByCopy } from "@/lib/library/artifacts";
 import { DOCUMENT_ORIGIN, LIBRARY_FILE_DIR, type StoredFile } from "@/lib/retrieve/import/documents";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { answersUsing, answersWords, placesTakenOut, putFigure, takeOutOfAnswers } from "./figure-work";
 import { exhibitRow } from "./read";
 import { storeVersion, type ExhibitVersionRow } from "./store";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * D-222. What a person does with the RFP's exhibits: add one (chosen on the page, copied from the
@@ -35,7 +35,7 @@ export function requirementOf(db: Db, rfp_id: string, requirement_id: string): {
     .where(eq(requirements.requirement_id, requirement_id))
     .get();
   if (!r || r.rfp_id !== rfp_id) return undefined;
-  return { requirement_id: r.id, label: labelFixer(db, rfp_id)(r.label) ?? `#${r.ordinal + 1}` };
+  return { requirement_id: r.id, label: rowName(db, { rfp_id, requirement_id: r.id, source_label: r.label, ordinal: r.ordinal }) };
 }
 
 const liveTie = (db: Db, exhibit_id: string, requirement_id: string) =>

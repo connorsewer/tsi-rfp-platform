@@ -78,6 +78,7 @@ import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
+import { rowNamesOf } from "@/lib/extract/row-name-db";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -504,7 +505,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
         .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
       if (said.length) {
         const first = said[0];
-        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const named = rowNamesOf(db, said.map((x) => x.gate.requirement_id));
+        const label = (x: (typeof said)[number]) => named.get(x.gate.requirement_id) ?? fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
         const names = [...new Set(said.flatMap((x) => x.who.map((w) => w.name)))];
         const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
         drafts.push({
@@ -712,7 +714,8 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           return !v || v.status === "not_started";
         });
       if (mine.length > 0) {
-        const labels = mine.map((q) => q.label ?? `#${q.ordinal + 1}`);
+        const named = rowNamesOf(db, mine.map((q) => q.id));
+        const labels = mine.map((q) => named.get(q.id) ?? q.label ?? `#${q.ordinal + 1}`);
         const shown = labels.length > 4 ? `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more` : labels.join(", ");
         const draftMilestone = openMilestones.find((m) => m.rfp_id === rfp.rfp_id && /draft/i.test(`${m.title} ${m.milestone_type}`)) ?? null;
         drafts.push({
@@ -1104,14 +1107,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   const working = new Map(rfps.filter((r) => !AWAITING_STATES.has(r.lifecycle_state)).map((r) => [r.rfp_id, r] as const));
   const asked = threadsForYou(db, viewer.ids, { rfp_ids: [...working.keys()] });
   if (asked.length) {
-    const reqLabels = new Map(
-      db
-        .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal })
-        .from(requirements)
-        .where(inArray(requirements.requirement_id, [...new Set(asked.map((t) => t.requirement_id))]))
-        .all()
-        .map((q) => [q.id, q.label ?? `#${q.ordinal + 1}`] as const),
-    );
+    const reqLabels = rowNamesOf(db, [...new Set(asked.map((t) => t.requirement_id))]);
     for (const t of asked) {
       const rfp = working.get(t.rfp_id)!;
       const short = rfpShortName(rfp);

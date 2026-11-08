@@ -11,6 +11,7 @@ import { currentResponse } from "@/lib/domain/latest-version";
 import { proposed_changes, requirements } from "@/lib/domain/schema";
 import { writeBestGuess } from "@/lib/draft/best-guess";
 import { draftingRefusal } from "@/lib/draft/draft";
+import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * D-423. The act behind "Write a best guess", for the page's button and for Ask alike. The guess
@@ -20,7 +21,7 @@ import { draftingRefusal } from "@/lib/draft/draft";
 export async function bestGuessFor(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string }, gateway: AiGateway): Promise<ProposeResult | ActionRefusal> {
   const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
   if (!requirement || requirement.rfp_id !== input.rfp_id) return refuse("invalid_input", "That question is not on this RFP. Read the RFP's Draft page again for its id.");
-  const label = requirement.source_label ?? `#${requirement.ordinal + 1}`;
+  const label = rowName(db, requirement);
   const left = (why: string): ProposeResult => ({ left: { label, why } });
 
   const closed = draftingRefusal(db, input.rfp_id);

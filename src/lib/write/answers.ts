@@ -18,6 +18,7 @@ import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline"
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
 import { peopleNames } from "@/lib/people/roster";
+import { namer, rowName } from "@/lib/extract/row-name-db";
 
 /**
  * WO-UI-07. One read for Write › Answers: the list rows with their latest state,
@@ -108,12 +109,13 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   const fix = labelFixer(db, rfpId);
   const outline = outlineFor(db, rfpId);
   const filled = tiedRequirementIds(db, rfpId);
+  const named = namer(db, rfpId);
   const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);
   return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
     return {
       requirement_id: q.requirement_id,
-      label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: named(q),
       text: rowsAsWords(q.requirement_text),
       section: outline.section(q),
       subsection: outline.subsection(q),
@@ -169,7 +171,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
   return {
     requirement: {
       requirement_id: q.requirement_id,
-      label: labelFixer(db, rfpId)(q.source_label) ?? `#${q.ordinal + 1}`,
+      label: rowName(db, q),
       text: rowsAsWords(q.requirement_text),
       response_type: q.response_type,
       // D-333: on a Checkbox question, its boxes and which TSI marks.

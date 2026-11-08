@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
 import { APP_SOURCE } from "@/lib/facts/terms";
 import { effectiveFacts, sourceLabel, type FactRow } from "./numbers";
+import { rowNamesFor } from "@/lib/extract/row-name-db";
 
 /**
  * WO-governance item 6. The facts table as the number check reads it: overlay
@@ -118,6 +119,7 @@ export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
   const current = new Map<string, (typeof all)[number]>();
   for (const r of all) if ((current.get(r.requirement_id)?.version ?? 0) < r.version) current.set(r.requirement_id, r);
 
+  const named = rowNamesFor(db, rfp_id);
   const out = new Map<string, FactUse[]>();
   for (const a of current.values()) {
     const worst = new Map<string, FactUse["verdict"]>();
@@ -128,7 +130,7 @@ export function factUsage(db: Db, rfp_id: string): Map<string, FactUse[]> {
     }
     for (const [fact_id, verdict] of worst) {
       const list = out.get(fact_id) ?? out.set(fact_id, []).get(fact_id)!;
-      list.push({ requirement_id: a.requirement_id, label: a.label ?? `Requirement ${a.ordinal + 1}`, verdict });
+      list.push({ requirement_id: a.requirement_id, label: named.get(a.requirement_id) ?? a.label ?? `Requirement ${a.ordinal + 1}`, verdict });
     }
   }
   for (const list of out.values()) list.sort((x, y) => x.label.localeCompare(y.label, undefined, { numeric: true }));

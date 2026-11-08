@@ -13,6 +13,7 @@ import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
+import { namer } from "@/lib/extract/row-name-db";
 
 /**
  * The reverse of each Requirements edit, for Undo this turn (`@/lib/actions/reverse`).
@@ -28,7 +29,7 @@ type Form = typeof required_artifacts.$inferSelect;
 const meta = (e: WorkflowEventRow) => (e.metadata ?? {}) as Record<string, unknown>;
 
 /** A requirement as the page names it: its label, or its place in the list ("#40"). */
-const named = (r: Pick<Requirement, "source_label" | "ordinal"> | undefined) => (r ? (r.source_label ?? `#${r.ordinal + 1}`) : "That requirement");
+const named = (db: Db, r: Pick<Requirement, "rfp_id" | "requirement_id" | "source_label" | "ordinal"> | undefined) => (r ? namer(db, r.rfp_id)(r) : "That requirement");
 const formNamed = (e: WorkflowEventRow, a?: Pick<Form, "name">) => `“${a?.name ?? (typeof meta(e).artifact === "string" ? meta(e).artifact : "That form")}”`;
 
 const stays = (name: string): Reversal => ({ ok: false, why: `${name} has changed since, so it stays as it is now.` });
@@ -62,11 +63,11 @@ const reverseAdded: Reverser = (db, e, by) => {
   const id = e.related_object_id ?? "";
   const added = m.row as Requirement | undefined;
   const row = requirementRow(db, id);
-  if (!row) return gone(named(added));
+  if (!row) return gone(named(db, added));
   if (m.restored === true) return removeAgain(db, e, by, row);
-  if (!added) return unread(named(row));
-  if (canonical(row) !== canonical(added)) return stays(named(row));
-  if (workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
+  if (!added) return unread(named(db, row));
+  if (canonical(row) !== canonical(added)) return stays(named(db, row));
+  if (workOn(db, id)) return { ok: false, why: `${named(db, row)} has work on it now, so it stays.` };
   db.delete(requirements).where(eq(requirements.requirement_id, id)).run();
   // D-349: a row added from a passage wrote its own page link, which goes with it.
   if (m.from_flagged_passage === true && row.source_reference_ids.length) db.delete(source_references).where(inArray(source_references.source_reference_id, row.source_reference_ids)).run();
@@ -90,9 +91,9 @@ const reverseAdded: Reverser = (db, e, by) => {
  */
 function removeAgain(db: Db, e: WorkflowEventRow, by: Parameters<Reverser>[2], row: Requirement): Reversal {
   const m = meta(e);
-  if (row.status === REMOVED_STATUS) return gone(named(row));
-  if (row.kind !== m.kind || row.status !== m.status || (row.heading_level ?? null) !== (m.heading_level ?? null)) return stays(named(row));
-  if (workOn(db, row.requirement_id)) return { ok: false, why: `${named(row)} has work on it now, so it stays.` };
+  if (row.status === REMOVED_STATUS) return gone(named(db, row));
+  if (row.kind !== m.kind || row.status !== m.status || (row.heading_level ?? null) !== (m.heading_level ?? null)) return stays(named(db, row));
+  if (workOn(db, row.requirement_id)) return { ok: false, why: `${named(db, row)} has work on it now, so it stays.` };
   db.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, row.requirement_id)).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
@@ -115,15 +116,15 @@ const reverseEdited: Reverser = (db, e, by) => {
   const m = meta(e);
   const id = e.related_object_id ?? "";
   const row = requirementRow(db, id);
-  if (!row || row.status === REMOVED_STATUS) return gone(named(row));
+  if (!row || row.status === REMOVED_STATUS) return gone(named(db, row));
   const before = m.before as Record<string, unknown> | undefined;
   const after = m.after as Record<string, unknown> | undefined;
-  if (!before || !after) return unread(named(row));
+  if (!before || !after) return unread(named(db, row));
   const fields = EDITED.filter((f) => Object.hasOwn(after, f));
-  if (!fields.length || fields.some((f) => !Object.hasOwn(before, f))) return unread(named(row));
-  if (fields.some((f) => canonical(row[f] ?? null) !== canonical(after[f] ?? null))) return stays(named(row));
+  if (!fields.length || fields.some((f) => !Object.hasOwn(before, f))) return unread(named(db, row));
+  if (fields.some((f) => canonical(row[f] ?? null) !== canonical(after[f] ?? null))) return stays(named(db, row));
   // A question with a draft or an expert question stays a question, as the edit itself refuses (`./edit`).
-  if (row.kind === "question" && before.kind !== "question" && workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays a question.` };
+  if (row.kind === "question" && before.kind !== "question" && workOn(db, id)) return { ok: false, why: `${named(db, row)} has work on it now, so it stays a question.` };
   const back = Object.fromEntries(fields.map((f) => [f, before[f] ?? null])) as Partial<Requirement>;
   db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
   appendEvent(db, by.principal, {
@@ -154,9 +155,9 @@ function bringBack(db: Db, e: WorkflowEventRow, by: Pick<Reversing, "principal" 
   const m = meta(e);
   const id = e.related_object_id ?? "";
   const row = requirementRow(db, id);
-  if (!row) return gone(named(row));
-  if (row.status !== REMOVED_STATUS || row.kind !== "boilerplate" || row.heading_level !== null) return stays(named(row));
-  if (typeof m.kind !== "string" || typeof m.status !== "string" || !Object.hasOwn(m, "heading_level")) return unread(named(row));
+  if (!row) return gone(named(db, row));
+  if (row.status !== REMOVED_STATUS || row.kind !== "boilerplate" || row.heading_level !== null) return stays(named(db, row));
+  if (typeof m.kind !== "string" || typeof m.status !== "string" || !Object.hasOwn(m, "heading_level")) return unread(named(db, row));
   const back = { kind: m.kind as Requirement["kind"], status: m.status as Requirement["status"], heading_level: (m.heading_level ?? null) as Requirement["heading_level"] };
   db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
   appendEvent(db, by.principal, {
@@ -317,7 +318,7 @@ export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string
     if (err instanceof Stays) return { ok: false, message: err.message };
     throw err;
   }
-  return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} is one row again.` };
+  return { ok: true, message: `${named(db, requirementRow(db, edited.related_object_id ?? ""))} is one row again.` };
 }
 
 /** The reason a join taken back on the page carries, which Activity shows beside it. */
@@ -358,7 +359,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
     if (err instanceof Stays) return { ok: false, message: err.message };
     throw err;
   }
-  return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} and the ${removed.length === 1 ? "row" : `${removed.length} rows`} joined into it are separate again.` };
+  return { ok: true, message: `${named(db, requirementRow(db, edited.related_object_id ?? ""))} and the ${removed.length === 1 ? "row" : `${removed.length} rows`} joined into it are separate again.` };
 }
 
 /** The reason a row put back carries, which Activity shows beside it. */
@@ -382,12 +383,12 @@ export function lastRemoval(db: Db, rfp_id: string, requirement_id: string): Wor
 export function putBackCheck(db: Db, rfp_id: string, requirement_id: string): { ok: false; why: string } | { ok: true; row: Requirement; removal: WorkflowEventRow } {
   const row = requirementRow(db, requirement_id);
   if (!row || row.rfp_id !== rfp_id) return { ok: false, why: "That row is gone. Reload the page." };
-  if (row.status !== REMOVED_STATUS) return { ok: false, why: `${named(row)} is on the list already.` };
+  if (row.status !== REMOVED_STATUS) return { ok: false, why: `${named(db, row)} is on the list already.` };
   const e = lastRemoval(db, rfp_id, row.requirement_id);
-  if (!e || typeof meta(e).kind !== "string") return { ok: false, why: `The record does not say how ${named(row)} was removed, so it cannot be put back.` };
+  if (!e || typeof meta(e).kind !== "string") return { ok: false, why: `The record does not say how ${named(db, row)} was removed, so it cannot be put back.` };
   const into = meta(e).joined_into;
   if (typeof into === "string") {
-    const host = named(requirementRow(db, into));
+    const host = named(db, requirementRow(db, into));
     return { ok: false, why: `Its words are in ${host} now, since it was joined into it. Undo that join, or use Split on ${host}.` };
   }
   const key = normalize(row.requirement_text);

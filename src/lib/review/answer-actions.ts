@@ -42,7 +42,7 @@ function newestOf(db: Db, i: { rfp_id: string; requirement_id: string; version?:
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return refuse("invalid_input", found);
   const newest = currentResponse(db, found.q.requirement_id)!;
-  if (newest.response_item_id !== found.a.response_item_id) return refuse("invalid_input", `Version ${newest.version} of ${named(found.q)} was saved since. Read it first.`);
+  if (newest.response_item_id !== found.a.response_item_id) return refuse("invalid_input", `Version ${newest.version} of ${named(db, found.q)} was saved since. Read it first.`);
   return found;
 }
 
@@ -51,11 +51,11 @@ function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
   if (typeof found === "string") return refuse("invalid_input", found);
   const { q, a } = found;
   const newest = currentResponse(db, q.requirement_id)!;
-  if (newest.response_item_id === a.response_item_id) return refuse("invalid_input", `Version ${a.version} is already the newest of ${named(q)}.`);
-  if (newest.response_text === a.response_text) return refuse("invalid_input", `Version ${newest.version} of ${named(q)} already has version ${a.version}'s words.`);
+  if (newest.response_item_id === a.response_item_id) return refuse("invalid_input", `Version ${a.version} is already the newest of ${named(db, q)}.`);
+  if (newest.response_text === a.response_text) return refuse("invalid_input", `Version ${newest.version} of ${named(db, q)} already has version ${a.version}'s words.`);
   return {
-    says: `Bring back version ${a.version}'s words for ${named(q)}, as version ${newest.version + 1}`,
-    shows: { question: named(q), from_version: a.version, version: newest.version + 1 },
+    says: `Bring back version ${a.version}'s words for ${named(db, q)}, as version ${newest.version + 1}`,
+    shows: { question: named(db, q), from_version: a.version, version: newest.version + 1 },
     versions: answerVersion(q, newest),
   };
 }
@@ -65,8 +65,8 @@ function sendBackPreview(db: Db, i: { rfp_id: string; requirement_id: string; ve
   if ("ok" in found) return found;
   const { q, a } = found;
   return {
-    says: `Send ${named(q)} back to drafting: “${i.reason}”`,
-    shows: { question: named(q), version: a.version, reason: i.reason },
+    says: `Send ${named(db, q)} back to drafting: “${i.reason}”`,
+    shows: { question: named(db, q), version: a.version, reason: i.reason },
     versions: answerVersion(q, a),
   };
 }
@@ -94,8 +94,8 @@ function approvePreview(db: Db, i: { rfp_id: string; requirement_id: string; ver
   const contradicted = a.governance_flags.filter((f) => f.verdict === "red");
   const over = contradicted.length ? ` over ${contradicted.length} ${contradicted.length === 1 ? "flag" : "flags"},` : "";
   return {
-    says: `Approve version ${a.version} of ${named(q)}${over} under your name`,
-    shows: { question: named(q), version: a.version, contradicted: contradicted.map((f) => f.claim_text) },
+    says: `Approve version ${a.version} of ${named(db, q)}${over} under your name`,
+    shows: { question: named(db, q), version: a.version, contradicted: contradicted.map((f) => f.claim_text) },
     versions: { ...answerVersion(q, a), [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags.map((f) => [f.kind, f.verdict, f.claim_text])) },
     offers: { override_reason: { asked: contradicted.length > 0 } },
   };

@@ -79,7 +79,8 @@ export function packageExhibits(db: Db, rfp_id: string): PackageExhibit[] {
         size_bytes: v.size_bytes,
         file_name: packageName(e.number, e.name, v.ext),
         requirement_ids: e.ties.map((t) => t.requirement_id),
-        for: e.ties.map((t) => t.label),
+        // D-433: what the buyer reads names the buyer's number, never a Signet name ("Tied to #14" is D-445).
+        for: e.ties.map((t) => t.buyer_label),
       },
     ];
   });

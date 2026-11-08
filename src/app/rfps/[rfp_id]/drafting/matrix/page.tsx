@@ -10,12 +10,13 @@ import { latestNotesJob, notesToDraft } from "@/lib/export/matrix-draft";
 import { placementState } from "@/lib/export/compliance-suggest";
 import { isJobLive } from "@/lib/extract/jobs";
 import { usdFine } from "@/lib/format/money";
-import { labelFixer } from "@/lib/rfp/source-label";
 import { actorName } from "@/lib/shell/people";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { peopleNames } from "@/lib/people/roster";
 import { approveMatrixNoteAction, complyMatrixRowAction, draftMatrixNotesAction, editMatrixNoteAction, linkMatrixRowAction, printMatrixRowAction, switchMatrixAction, unlinkMatrixRowAction } from "./actions";
 import { rowsAsWords } from "@/lib/text/rich";
+import { rowNamesFor } from "@/lib/extract/row-name-db";
+import { pickerLabel } from "@/lib/extract/row-name";
 
 export const metadata = { title: "Compliance matrix · Signet" };
 export const dynamic = "force-dynamic";
@@ -37,7 +38,7 @@ export default async function MatrixPage({ params }: PageProps<"/rfps/[rfp_id]/d
   const each = toDraft ? await estimatedDraftCostUsd(db, rfp_id) : null;
   const job = latestNotesJob(db, rfp_id);
   const drafting = isJobLive(job) ? (job?.progress_message ?? "starting") : null;
-  const fix = labelFixer(db, rfp_id);
+  const named = rowNamesFor(db, rfp_id);
   const answerers = db
     .select()
     .from(requirements)
@@ -45,7 +46,7 @@ export default async function MatrixPage({ params }: PageProps<"/rfps/[rfp_id]/d
     .orderBy(asc(requirements.ordinal))
     .all()
     .filter((r) => r.kind === "question" || r.kind === "heading")
-    .map((r) => ({ value: r.requirement_id, label: r.kind === "heading" ? r.requirement_text : `${fix(r.source_label) ?? `#${r.ordinal + 1}`} · ${rowsAsWords(r.requirement_text)}` }));
+    .map((r) => ({ value: r.requirement_id, label: r.kind === "heading" ? r.requirement_text : pickerLabel(named.get(r.requirement_id) ?? `#${r.ordinal + 1}`, rowsAsWords(r.requirement_text), 120) }));
   return (
     <PageFrame width="full">
       <AutoRefresh active={!!drafting} />
