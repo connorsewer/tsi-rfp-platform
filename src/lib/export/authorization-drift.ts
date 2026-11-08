@@ -6,7 +6,7 @@ import { packageChecksum } from "./submission";
 
 /**
  * D-438, read only: what the status backfill would do, and which open RFPs the submission download guard
- * (Connor's choice A) would stop. Nothing here writes.
+ * (Connor's choice A) would stop. Working-copy downloads stay free. Nothing here writes.
  *
  * - used: an authorization a receipt followed, with no later authorization before the receipt.
  * - revoked: an authorization a later one replaced, or one on an RFP that closed with no receipt.
