@@ -15,7 +15,7 @@ import { createHash } from "node:crypto";
 import { errorText, log } from "@/lib/log/logger";
 import type Database from "better-sqlite3";
 import { UPLOAD_LIMIT_BYTES } from "@/lib/ingest/upload-limits";
-import { EXPERT_FILE_MAX_BYTES } from "@/lib/review/expert-file-limits";
+import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB } from "@/lib/review/expert-file-limits";
 
 export const REQUEST_LIMITS = {
   /** A post that carries no files (every server action called with plain arguments). */
@@ -250,7 +250,7 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
   const upload = isReview && multipart && isReviewUpload(pathname);
   const cap = upload ? REQUEST_LIMITS.reviewUploadBytes : isReview ? REQUEST_LIMITS.reviewBodyBytes : multipart ? REQUEST_LIMITS.uploadBytes : REQUEST_LIMITS.bodyBytes;
   if (length <= cap) return null;
-  if (upload) return { status: 413, message: "This file is over 15 MB. Send a smaller file, or write your reply." };
+  if (upload) return { status: 413, message: `This file is over ${EXPERT_FILE_MAX_MB} MB. Send a smaller file, or write your reply.` };
   return { status: 413, message: tooLarge(isReview || !multipart ? "That is more text than one form takes." : `Files in one upload can total ${mb(REQUEST_LIMITS.uploadBytes)} MB.`) };
 }
 
