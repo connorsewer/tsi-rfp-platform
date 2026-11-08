@@ -37,7 +37,7 @@ const laneChoices = (actsOn: boolean) =>
     {
       lane: "propose",
       label: "Propose",
-      hint: actsOn ? "Set question owners, propose rewrites that a writer accepts or rejects, and put cards in Today for a person to press." : "Set question owners.",
+      hint: actsOn ? "Set question owners, propose rewrites for a writer to accept or reject, and add cards to Today." : "Set question owners.",
     },
     { lane: "ask", label: "Request a decision", hint: "File requests in Today for approvals and decisions a person makes." },
     { lane: "work", label: "Work", hint: "Draft, run checks and ask the library. Spends AI money within the daily cap." },
