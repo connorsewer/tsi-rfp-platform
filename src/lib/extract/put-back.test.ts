@@ -33,7 +33,7 @@ describe("putBackRow", () => {
     const { db, rfp_id, leadIn } = setup();
     const before = texts(db, rfp_id);
     removeRequirement(db, { rfp_id, requirement_id: leadIn.requirement_id, actor_id: "joana.c" });
-    expect(removedRows(db, rfp_id, roster)).toMatchObject([{ id: leadIn.requirement_id, label: "B1", text: leadIn.requirement_text, was: "Lead-in", by: "Joana Chrzanowski", file: null }]);
+    expect(removedRows(db, rfp_id, roster)).toMatchObject([{ id: leadIn.requirement_id, label: "P1", text: leadIn.requirement_text, was: "Lead-in", by: "Joana Chrzanowski", file: null }]);
 
     expect(putBackRow(db, joana, { rfp_id, requirement_id: leadIn.requirement_id })).toEqual({ ok: true, message: "Put back: Submit all requested documentation, including, but not…", requirement_id: leadIn.requirement_id });
     expect(texts(db, rfp_id)).toEqual(before);

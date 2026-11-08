@@ -1,7 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_passages, requirements } from "@/lib/domain/schema";
-import { rowName } from "@/lib/extract/row-name-db";
 
 /**
  * A questionnaire's "1.10" read as the number 1.1 (an older import, or a sheet stored it as a
@@ -30,17 +29,6 @@ export function labelFixer(db: Db, rfp_id: string): <T extends string | null>(la
     .filter((l): l is string => !!l);
   const restored = restoreLabels(labels);
   return <T extends string | null>(label: T) => (label ? ((restored.get(label) ?? label) as T) : label);
-}
-
-/**
- * One question as a save message names it: its name as the pages show it ("4.01", or "4.01 · Q1" where
- * it has no number of its own, D-433). A toast outlives a move to the next question (Nikki, 10-26), so it says which one it
- * was about. Null for a row that isn't there.
- */
-export function questionName(db: Db, requirement_id: string): string | null {
-  const r = db.select({ rfp_id: requirements.rfp_id, requirement_id: requirements.requirement_id, source_label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
-  if (!r) return null;
-  return rowName(db, r);
 }
 
 /**

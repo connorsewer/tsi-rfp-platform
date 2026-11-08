@@ -70,10 +70,11 @@ function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; option
   if ("refusal" in r) return refuse("invalid_input", r.refusal);
   const next = wanted(db, r, i.options);
   if ("refusal" in next) return refuse("invalid_input", next.refusal);
-  if (same(r.options_chosen, next)) return refuse("invalid_input", `${rowName(db, r)} already marks ${listed(next)}.`);
+  const name = rowName(db, r);
+  if (same(r.options_chosen, next)) return refuse("invalid_input", `${name} already marks ${listed(next)}.`);
   return {
-    says: next.length ? `Mark ${listed(next)} on ${rowName(db, r)}; the response the buyer receives shows ${next.length === 1 ? "that box" : "those boxes"} marked` : `Unmark every box on ${rowName(db, r)}`,
-    shows: { requirement: rowName(db, r), before: r.options_chosen ?? [], after: next },
+    says: next.length ? `Mark ${listed(next)} on ${name}; the response the buyer receives shows ${next.length === 1 ? "that box" : "those boxes"} marked` : `Unmark every box on ${name}`,
+    shows: { requirement: name, before: r.options_chosen ?? [], after: next },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.options_chosen, r.requirement_text, r.response_type) },
   };
 }

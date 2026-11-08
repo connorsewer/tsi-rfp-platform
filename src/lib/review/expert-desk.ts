@@ -9,7 +9,7 @@ import type { PacketEntry } from "@/lib/library/recheck-packets";
 import { createReviewRequest, DESK_TARGETS, entryRef, hashToken, previewLinkState, resolveReviewLink, reviewPath, type ReviewRequestRow } from "./review-links";
 import { setQuestionExpert, type ExpertUpdate } from "./sme";
 import { hasOpenPage, routeToPage, type PageRow } from "./expert-page";
-import { rowNamesFor } from "@/lib/extract/row-name-db";
+import { rowNamesWithRemoved } from "@/lib/extract/row-name-db";
 
 /**
  * D-212. One expert link per person per RFP. The person gets a single link that lists every expert
@@ -210,7 +210,7 @@ export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = 
     )
     .orderBy(asc(review_requests.created_at))
     .all();
-  const labels = rowNamesFor(db, desk.rfp_id);
+  const labels = rowNamesWithRemoved(db, desk.rfp_id);
   const answers = new Map(db.select({ id: response_items.response_item_id, requirement_id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, desk.rfp_id)).all().map((a) => [a.id, a.requirement_id] as const));
   const questions = new Map(db.select().from(sme_questions).where(eq(sme_questions.rfp_id, desk.rfp_id)).all().map((q) => [q.sme_question_id, q] as const));
   const entries = rows.flatMap((r): Omit<DeskEntry, "index">[] => {

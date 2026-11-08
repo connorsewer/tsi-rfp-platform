@@ -75,9 +75,10 @@ export async function draftPreview(db: Db, i: { rfp_id: string; requirement_id: 
   if (held) return nope(held);
   const each = await estimatedDraftCostUsd(db, i.rfp_id);
   const cost = each ? usdFine(each) : null;
+  const name = named(db, q);
   return {
-    says: `${a ? `Draft version ${a.version + 1} of ${named(db, q)}` : `Draft ${named(db, q)}`} from the library${cost ? `, about ${cost}` : ""}, charged to you`,
-    shows: { question: named(db, q), version: (a?.version ?? 0) + 1, replaces: a ? a.version : null, cost },
+    says: `${a ? `Draft version ${a.version + 1} of ${name}` : `Draft ${name}`} from the library${cost ? `, about ${cost}` : ""}, charged to you`,
+    shows: { question: name, version: (a?.version ?? 0) + 1, replaces: a ? a.version : null, cost },
     versions: answerVersion(q, a),
   };
 }
@@ -125,23 +126,25 @@ export function versionOf(db: Db, rfp_id: string, requirement_id: string, versio
 }
 
 export function restorePreview(db: Db, i: { rfp_id: string; requirement_id: string; version?: number | null }): Preview {
+  const nm = namer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return nope(found);
   const { q, a } = found;
   const from = revisedFrom(db, a.response_item_id);
-  if (!from) return nope(`Version ${a.version} of ${named(db, q)} is not a revision, so there is nothing to put back.`);
+  if (!from) return nope(`Version ${a.version} of ${nm(q)} is not a revision, so there is nothing to put back.`);
   const newest = currentResponse(db, q.requirement_id)!;
   const older = db.select().from(response_items).where(and(eq(response_items.requirement_id, q.requirement_id), eq(response_items.version, from.from_version))).get();
-  if (!older) return nope(`Version ${from.from_version} of ${named(db, q)} is gone.`);
-  if (older.response_text === newest.response_text) return nope(`Version ${newest.version} of ${named(db, q)} already has version ${from.from_version}'s words.`);
+  if (!older) return nope(`Version ${from.from_version} of ${nm(q)} is gone.`);
+  if (older.response_text === newest.response_text) return nope(`Version ${newest.version} of ${nm(q)} already has version ${from.from_version}'s words.`);
   return {
-    says: `Bring back version ${from.from_version}'s words for ${named(db, q)}, as version ${newest.version + 1}`,
-    shows: { question: named(db, q), from_version: from.from_version, version: newest.version + 1 },
+    says: `Bring back version ${from.from_version}'s words for ${nm(q)}, as version ${newest.version + 1}`,
+    shows: { question: nm(q), from_version: from.from_version, version: newest.version + 1 },
     versions: answerVersion(q, newest),
   };
 }
 
 export function copyPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const nm = namer(db, i.rfp_id);
   const refusal = draftingRefusal(db, i.rfp_id) ?? listHold(db, i.rfp_id, i.requirement_id);
   if (refusal) return nope(refusal);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
@@ -153,24 +156,25 @@ export function copyPreview(db: Db, i: { rfp_id: string; requirement_id: string 
   if (a && a.response_text.trim() === from.response_text.trim()) return nope("This answer already says the same.");
   const primary = questionOf(db, i.rfp_id, g.primary_id);
   return {
-    says: `Use ${primary ? named(db, primary) : "the linked question"}'s answer as version ${(a?.version ?? 0) + 1} of ${named(db, q)}`,
-    shows: { question: named(db, q), from: primary ? named(db, primary) : null, from_version: from.version, version: (a?.version ?? 0) + 1 },
+    says: `Use ${primary ? nm(primary) : "the linked question"}'s answer as version ${(a?.version ?? 0) + 1} of ${nm(q)}`,
+    shows: { question: nm(q), from: primary ? nm(primary) : null, from_version: from.version, version: (a?.version ?? 0) + 1 },
     versions: { ...answerVersion(q, a), [`response_items:${from.response_item_id}`]: from.version },
   };
 }
 
 export function unlinkPreview(db: Db, i: { rfp_id: string; requirement_id: string }): Preview {
+  const nm = namer(db, i.rfp_id);
   const q = questionOf(db, i.rfp_id, i.requirement_id);
   if (!q) return nope(NO_QUESTION);
   const g = sameQuestions(db, i.rfp_id).get(q.requirement_id);
   if (!g) return nope("This question is not linked to another.");
   const others = [g.primary_id, ...g.others].filter((id) => id !== q.requirement_id).flatMap((id) => {
     const o = questionOf(db, i.rfp_id, id);
-    return o ? [named(db, o)] : [];
+    return o ? [nm(o)] : [];
   });
   return {
-    says: `Unlink ${named(db, q)} from ${others.join(", ") || "the questions it repeats"}, so each keeps its own answer`,
-    shows: { question: named(db, q), others },
+    says: `Unlink ${nm(q)} from ${others.join(", ") || "the questions it repeats"}, so each keeps its own answer`,
+    shows: { question: nm(q), others },
     versions: { [`same_questions:${q.requirement_id}`]: digest(g.primary_id, g.others) },
   };
 }
@@ -235,13 +239,14 @@ export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
 }
 
 export function checksPreview(db: Db, i: { rfp_id: string; requirement_id: string; version?: number | null }): Preview {
+  const nm = namer(db, i.rfp_id);
   const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
   if (typeof found === "string") return nope(found);
   const { q, a } = found;
-  if (checkingIds(db, [a.response_item_id]).size) return nope(`The checks are already reading version ${a.version} of ${named(db, q)}.`);
+  if (checkingIds(db, [a.response_item_id]).size) return nope(`The checks are already reading version ${a.version} of ${nm(q)}.`);
   return {
-    says: `Run the checks on version ${a.version} of ${named(db, q)}: each sentence against its sources, then the numbers and promises`,
-    shows: { question: named(db, q), version: a.version },
+    says: `Run the checks on version ${a.version} of ${nm(q)}: each sentence against its sources, then the numbers and promises`,
+    shows: { question: nm(q), version: a.version },
     versions: { [`response_items:${a.response_item_id}`]: digest(a.status, a.governance_flags) },
   };
 }

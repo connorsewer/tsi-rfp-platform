@@ -85,7 +85,7 @@ export function addPreview(db: Db, i: Fields & { rfp_id: string; after?: string 
   if (i.after && !above) return nope(NO_ROW);
   const ids = db.select({ id: requirements.requirement_id, o: requirements.ordinal }).from(requirements).where(eq(requirements.rfp_id, i.rfp_id)).all();
   const what = itemWord(i.kind, levelFor(i.kind, i.heading_level) ?? null).toLowerCase();
-  const where = above ? ` under ${named(above)}` : i.label?.trim() ? ` as ${i.label.trim()}` : "";
+  const where = above ? ` after ${named(above)}` : i.label?.trim() ? ` as ${i.label.trim()}` : "";
   return {
     says: `Add a ${what}${where}: ${quoted(clipAtWord(i.text.trim(), 120))}${i.kind === "question" && i.question_print === false ? "; its words are left out of the response, only its answer is included" : ""}`,
     shows: { text: i.text.trim(), label: i.label?.trim() || null, mandatory: i.mandatory_level, kind: kindWords(i.kind, levelFor(i.kind, i.heading_level) ?? null) },

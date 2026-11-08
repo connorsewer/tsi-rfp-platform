@@ -87,11 +87,11 @@ export interface DocumentPlan {
 const OPEN = ["pending_dispatch_approval", "approved_for_dispatch", "awaiting_response", "overdue"] as const;
 
 /** The words an expert reads for a question row: the RFP's question, and what their answer is for. */
-export function documentQuestion(label: string, text: string): { subject: string; body: string } {
+export function documentQuestion(label: string | null, text: string): { subject: string; body: string } {
   const words = expertQuestionText(text);
   const head = words.replace(/\s+/g, " ");
   return {
-    subject: `${label}: ${head}`.slice(0, QUESTION_SUBJECT_MAX),
+    subject: (label ? `${label}: ${head}` : head).slice(0, QUESTION_SUBJECT_MAX),
     body: `The RFP asks:\n\n${words}\n\nAnswer in your own words. The writer uses your answer for TSI's response.`.slice(0, QUESTION_BODY_MAX),
   };
 }
@@ -337,14 +337,17 @@ export function sendDocument(
       let replaced = false;
       let due_at: string | null = null;
       const review_ids: string[] = [];
+      const storedNumber = labelFixer(db, input.rfp_id);
       // A person asked only to confirm gets one item for the range, on its heading when it has one.
       const asks: Array<{ requirement: Row | null; words: { subject: string; body: string }; domain: string; gate_id: string | null }> = confirming
         ? [{ requirement: plan.heading_requirement_id ? (plan.rows.find((r) => r.requirement_id === plan.heading_requirement_id) ?? null) : null, words: confirmOnlyQuestion(plan.title), domain: items[0]?.requirement.category ?? plan.rows[0]?.category ?? "general", gate_id: null }]
         : items.map((it) => {
             const r = it.requirement;
+            // D-433: what is stored and mailed names the row by the buyer's number only, never a Signet name (names move).
+            const number = storedNumber(r.source_label?.trim() || null);
             const gate = gates.get(r.requirement_id);
             const section = plan.adds_gate?.title ?? plan.section_gates[r.requirement_id];
-            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, rowsAsWords(r.requirement_text)) : documentQuestion(it.label, rowsAsWords(r.requirement_text));
+            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(number, rowsAsWords(r.requirement_text)) : documentQuestion(number, rowsAsWords(r.requirement_text));
             return { requirement: r, words, domain: gate?.gate_category ?? r.category, gate_id: gate?.gate_id ?? null };
           });
       for (const a of asks) {

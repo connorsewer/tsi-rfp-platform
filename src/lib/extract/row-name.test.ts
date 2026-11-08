@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { answerName } from "@/lib/ask/undo";
-import { questionName } from "@/lib/rfp/source-label";
+import { questionName } from "@/lib/extract/row-name-db";
 import { answerRows } from "@/lib/write/answers";
 import { requirementsView } from "./requirements-view";
 import { nameForFind, pickerLabel, rowNameParts, rowNames, SIGNET_NAME } from "./row-name";

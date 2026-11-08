@@ -9,6 +9,7 @@ import { SIGNET_NAME } from "@/lib/extract/row-name";
 import { rowNamesFor } from "@/lib/extract/row-name-db";
 import { packageExhibits } from "@/lib/exhibits/package";
 import { addExhibit } from "@/lib/exhibits/work";
+import { askBuyer, buyerQa, questionsToSend } from "@/lib/rfp/buyer-questions";
 import { exportApprovedDocx } from "./docx";
 import { printedMatrix } from "./matrix";
 import { complianceMatrix } from "./compliance-matrix";
@@ -36,7 +37,7 @@ afterAll(() => {
 
 const PDF = Buffer.from("%PDF-1.4\n%fake\n");
 
-/** Heading 3, two unnumbered questions and an unnumbered instruction after it, then 3.2; all approved, matrix on, an exhibit tied to an unnumbered question. */
+/** An unnumbered question before any number (Signet names it a bare "Q1"), heading 3, two unnumbered questions and an unnumbered instruction after it, then 3.2; all approved, matrix on, an exhibit tied to an unnumbered question. */
 function setup() {
   const db = openDb(":memory:");
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Corvallis", issuer_name: "City of Corvallis", lifecycle_state: "final_qa", matrix_on: true }).returning().get().rfp_id;
@@ -51,6 +52,7 @@ function setup() {
     if (kind === "question") db.insert(S.response_items).values({ rfp_id, requirement_id: r.requirement_id, version: 1, response_text: `TSI answers: ${text}`, status: "approved" }).run();
     return r;
   };
+  const bare = row("question", null, "Describe your company.");
   row("heading", "3", "Scope of Work");
   const first = row("question", null, "Is there a required timeframe for service availability?");
   row("question", null, "What are the service dates?");
@@ -60,8 +62,16 @@ function setup() {
   if (!added.ok) throw new Error(added.message);
   // Added from the question, so it is tied to it: the "Tied to" line names that question.
   expect(packageExhibits(db, rfp_id).map((e) => e.requirement_ids)).toEqual([[first.requirement_id]]);
-  return { db, rfp_id, first };
+  // Buyer questions about the bare row and the "3 · Q1" row, for the list a writer copies to the buyer.
+  for (const requirement_id of [bare.requirement_id, first.requirement_id]) {
+    const asked = askBuyer(db, { rfp_id, requirement_id, text: "Can you say more about this?", actor_id: "nikki.parker" });
+    if (!asked.ok) throw new Error(asked.message);
+  }
+  return { db, rfp_id, first, bare };
 }
+
+/** A Signet name, with an anchor ("3 · Q1") or bare ("Q1", nothing numbered above). The fixture's own words hold neither. */
+const ANY_SIGNET_NAME = new RegExp(`${SIGNET_NAME.source}|\\b[QNPB]\\d+\\b`);
 
 /** Every text part of a Word or zip file, tags taken out, so a name split across runs still reads whole. */
 async function textOf(bytes: Buffer): Promise<string> {
@@ -78,11 +88,12 @@ async function textOf(bytes: Buffer): Promise<string> {
 
 describe("nothing the buyer receives carries a Signet name (D-433)", () => {
   it("the fixture's rows do have Signet names on Signet's pages", () => {
-    const { db, rfp_id, first } = setup();
+    const { db, rfp_id, first, bare } = setup();
     expect(rowNamesFor(db, rfp_id).get(first.requirement_id)).toBe("3 · Q1");
+    expect(rowNamesFor(db, rfp_id).get(bare.requirement_id)).toBe("Q1");
   });
 
-  it("the Word response, the proposal, the printed matrix, the exhibits and the package", async () => {
+  it("the Word response, the proposal, the printed matrix, the exhibits, the package and the questions copied for the buyer", async () => {
     const { db, rfp_id } = setup();
     const outputs: Array<[string, string]> = [
       ["Word response", await textOf(fs.readFileSync(await exportApprovedDocx(db, rfp_id, "nikki.parker")))],
@@ -91,16 +102,19 @@ describe("nothing the buyer receives carries a Signet name (D-433)", () => {
       ["compliance matrix", JSON.stringify(complianceMatrix(db, rfp_id).rows)],
       ["exhibit ties", JSON.stringify(packageExhibits(db, rfp_id).map((e) => e.for))],
       ["package", await textOf(await packageZip(db, rfp_id, "nikki.parker"))],
+      ["questions copied for the buyer", questionsToSend(buyerQa(db, rfp_id).drafts, "Corvallis")],
     ];
-    for (const [what, text] of outputs) expect({ what, found: SIGNET_NAME.exec(text)?.[0] ?? null }).toEqual({ what, found: null });
+    for (const [what, text] of outputs) expect({ what, found: ANY_SIGNET_NAME.exec(text)?.[0] ?? null }).toEqual({ what, found: null });
   });
 });
 
 describe("src/lib/export/ never imports Signet names (D-433)", () => {
-  it("no file under src/lib/export/ imports row-name or row-name-db", () => {
+  // Direct imports only: nearly every module reaches row-name-db through some chain (exhibits, Library), so
+  // a transitive ban would forbid the whole app. A name passed along through a value is the test above's job.
+  it("no file under src/lib/export/ imports row-name, row-name-db or requirements-view, by any path", () => {
     const root = path.join(process.cwd(), "src/lib/export");
     const files = (fs.readdirSync(root, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
-    const bad = files.filter((f) => /from\s+["'](@\/lib\/extract\/|\.\.\/extract\/|\.\/)?row-name(-db)?["']/.test(fs.readFileSync(path.join(root, f), "utf8")) || /requirements-view["']/.test(fs.readFileSync(path.join(root, f), "utf8")));
+    const bad = files.filter((f) => /from\s+["'][^"']*\/(row-name|row-name-db|requirements-view)["']/.test(fs.readFileSync(path.join(root, f), "utf8")));
     expect(bad).toEqual([]);
   });
 });

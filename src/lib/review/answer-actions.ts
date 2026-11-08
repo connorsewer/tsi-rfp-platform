@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { questionName } from "@/lib/rfp/source-label";
+import { questionName } from "@/lib/extract/row-name-db";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";

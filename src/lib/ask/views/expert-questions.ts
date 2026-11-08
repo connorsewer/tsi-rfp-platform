@@ -11,7 +11,7 @@ import { outside } from "../untrusted";
 import { defineView } from "../view";
 import { linesOf } from "./lines";
 import { rowsAsWords } from "@/lib/text/rich";
-import { rowName } from "@/lib/extract/row-name-db";
+import { namer } from "@/lib/extract/row-name-db";
 
 const FILTERS: readonly string[] = SME_FILTERS.map((f) => f.key);
 
@@ -131,6 +131,7 @@ export const expertQuestionsView = defineView({
     const lines = linesOf(db, packet?.items.map((e) => e.requirement.requirement_id) ?? []);
     // D-233: a graphic reads as "[Graphic: name]".
     const graphic = figureNamer(db, params.rfp_id);
+    const named = namer(db, params.rfp_id);
     return {
       showing: "reviewer_packets",
       reviewers: reviewers.map((r) => ({ person_id: r.person_id, name: r.name, department: r.department, answers: r.item_count })),
@@ -143,7 +144,7 @@ export const expertQuestionsView = defineView({
             due: packet.due_at,
             answers: packet.items.map((e) => ({
               requirement_id: e.requirement.requirement_id,
-              label: rowName(db, e.requirement),
+              label: named(e.requirement),
               question: lines.line(e.requirement.requirement_id, rowsAsWords(e.requirement.requirement_text)),
               asked_to_confirm: e.requested_action,
               version: e.response_item.version,
