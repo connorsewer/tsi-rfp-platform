@@ -21,7 +21,7 @@ import { generate } from "@/lib/ai-gateway/gateway";
 import { judge } from "@/lib/ai-gateway/judge";
 import { getPrices, getTiers, priceFor } from "@/lib/ai-gateway/settings";
 import { libraryItemSummarizerTask } from "@/lib/ai-gateway/tasks/library-item-summarizer";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { enrichLibrary } from "@/lib/retrieve/enrich";
 
@@ -33,7 +33,7 @@ const has = (name: string) => process.argv.includes(`--${name}`);
 const num = (name: string) => (flag(name) !== null ? Number(flag(name)) : undefined);
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const limit = num("limit");
   const maxUsd = num("max-usd") ?? 3;
   const maxJudgeCalls = num("max-jev") ?? 5_000;

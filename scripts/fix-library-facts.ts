@@ -10,7 +10,7 @@
  */
 import fs from "node:fs";
 import { eq, inArray } from "drizzle-orm";
-import { openDb } from "@/lib/domain/db";
+import { openAppDb } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { RETIRED_TRUST } from "@/lib/library/cleanup";
@@ -31,7 +31,7 @@ const NOTE = "Fact fix approved by Connor (2026-09-24): TSI holds neither ISO 27
 const APPROVED = new Set<string>(APPROVED_TRUST);
 
 function main() {
-  const db = openDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
+  const db = openAppDb(process.env.DATABASE_PATH ?? "./data/rfp.sqlite");
   const retired = new Set<string>(RETIRED_TRUST);
   const held = readCertificationSet(db);
   const rows = db

@@ -98,17 +98,25 @@ function storeDatesAsInstants(sqlite: Database.Database) {
 }
 export type Db = ReturnType<typeof openDb>;
 
+/**
+ * The database as the app uses it: `openDb`, then what the app lays over it. Every caller that opens
+ * the live database (the app through `getDb`, scripts, the agent's command line) opens it here, so none
+ * reads the code's proposed policy values or the default zone instead of the ones a person set.
+ * Tests and evals keep `openDb`, and start from the code's proposals.
+ */
+export function openAppDb(file?: string): Db {
+  const db = openDb(file);
+  // D-090: the policy values a super admin approved or changed, laid over the code's proposals.
+  applyPolicyValues(db);
+  // D-164: the team's time zone, for every time shown and every "today".
+  loadTeamZone(db);
+  // The request limits count in the database from here on, so a restart keeps them.
+  keepCountersIn(db.$client);
+  return db;
+}
+
 // ponytail: module-level singleton; fine for one laptop and one worker loop.
 let _db: Db | undefined;
 export function getDb(): Db {
-  if (!_db) {
-    _db = openDb();
-    // D-090: the policy values a super admin approved or changed, laid over the code's proposals.
-    applyPolicyValues(_db);
-    // D-164: the team's time zone, for every time shown and every "today".
-    loadTeamZone(_db);
-    // The request limits count in the database from here on, so a restart keeps them.
-    keepCountersIn(_db.$client);
-  }
-  return _db;
+  return (_db ??= openAppDb());
 }
