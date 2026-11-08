@@ -1,0 +1,50 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * The evidence panel after a save on the page (evidence-cache.ts). With Evidence open on a fact, a
+ * rename shows the new name in the panel without a page load, the panel reads the fact again once
+ * and only once, and it never goes empty while it does. The name is put back at the end.
+ */
+
+const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
+const FACT = "operational-scale-agents";
+const NAME = "Operational scale — agents";
+
+async function rename(page: Page, to: string) {
+  const panel = page.getByRole("complementary", { name: "Evidence" });
+  await panel.getByRole("button", { name: "Rename or change unit" }).click();
+  await panel.getByLabel("Name").fill(to);
+  await panel.getByRole("button", { name: "Save" }).click();
+}
+
+test("a save on the page shows the new evidence in the open panel, read once, with no empty moment", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const reads: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/evidence?")) reads.push(new URL(r.url()).searchParams.get("ev") ?? "");
+  });
+  await page.goto(`/rfps/${SGI}/drafting?ev=${encodeURIComponent(`fact:${FACT}`)}`);
+  const panel = page.getByRole("complementary", { name: "Evidence" });
+  await expect(panel.getByText(NAME).first()).toBeVisible();
+  expect(reads).toEqual([`fact:${FACT}`]);
+
+  // From here on, every change to the panel is looked at: it must always still hold the fact's stewardship.
+  await page.evaluate(() => {
+    const aside = document.querySelector('aside[aria-label="Evidence"]')!;
+    const w = window as unknown as { e2eEmpty: number };
+    w.e2eEmpty = 0;
+    new MutationObserver(() => {
+      if (!aside.textContent?.includes("Next check")) w.e2eEmpty++;
+    }).observe(aside, { subtree: true, childList: true, characterData: true });
+  });
+
+  await rename(page, `${NAME} (renamed)`);
+  await expect(panel.getByText(`${NAME} (renamed)`).first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  expect(reads).toEqual([`fact:${FACT}`, `fact:${FACT}`]);
+  expect(await page.evaluate(() => (window as unknown as { e2eEmpty: number }).e2eEmpty)).toBe(0);
+
+  await rename(page, NAME);
+  await expect(panel.getByText(`${NAME} (renamed)`)).toHaveCount(0);
+  await expect(panel.getByText(NAME).first()).toBeVisible();
+});
