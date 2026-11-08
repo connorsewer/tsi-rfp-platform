@@ -371,6 +371,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-421 | 2026-11-06 | Add these words: a writer's own words from their message go into an answer on Ask's card, marked and waiting for an expert | here | Follows D-420, D-181 |
 | D-422 | 2026-11-06 | A rewrite proposed on an older version is redone on the latest words, never accepted on top; a rewrite that reads the same says why; a writer's words may carry one short heading | here | Follows D-421, D-086 |
 | D-424 | 2026-11-06 | A draft starts each part of a long answer with a TSI heading, never a bold sentence | here | Follows D-276, D-334, D-279 |
+| D-415 | 2026-11-07 | Writers set the client's short name on Draft › Proposal, stored as it reads in a sentence ("the City"); one rule reads it at a sentence's start, in a header and when matching client lines | here | Amends D-219; follows D-226, D-396, D-414 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2809,3 +2810,12 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not here.** A Word copy's changes still accept on top, since the person edited that copy. The library's own proposed changes keep their check.
 - - **Their words, in order.** `theirWords` now reads the card's words in the message's order, and skips a message word only where a corrected word stands in its place, so dropping "not" is a rewording, never a typo fix (Code review).
 - Ask scenarios S2-170, S2-171, R-327; R-324 targets `answer_redo`. No migration or enum.
+
+## D-415 · 2026-11-07 · Writers set the client's short name on Draft › Proposal, stored as it reads in a sentence ("the City"); one rule reads it at a sentence's start, in a header and when matching client lines
+- **Why.** Nikki's call, 6 Nov (B3); Connor approved on 7 Nov. Writers write the letter and the answers, so they know how the buyer calls itself. Before, only a super admin could set the short name, in the RFP's details.
+- **Where.** Draft › Proposal's Cover card has a Short name field under Client name (writers and super admins). The page's Save, and its save after typing stops, send it with the rest. Someone who only reads the page sees the short name as a line. It is still in the RFP's details for a super admin.
+- **Stored as it reads inside a sentence.** "the City", "FAU", "St. Louis". `src/lib/rfp/client-short-name.ts` is the one place that reads it for where it stands: `shortNameAs(short, "start")` gives "The City" at a sentence's start (a "[Client Name]" token after a stop or a line break, the letter's old "… is working to" lead-in); `shortNameAs(short, "header")` gives "City" in the page headers. "FAU" and "St. Louis" read the same everywhere.
+- **Matching client lines (D-226, D-396).** `shortNamePattern` matches the short name without its "the", as whole words, in its own capitals: "the City" names the client, "a city" and "Cityscape" do not. An all-capital short name ("FAU") matches in any case in the library's client-line split (`splitClientLines`, which now takes `{ full, short }`), and in its own case in D-396's figure check, so "fau-lt" never names FAU. A full name (the issuer) still matches in any case, or by a distinctive word.
+- **Ask.** `rfp_short_name_save` (S2-156) is a do act for writers with Undo this turn: it saves the short name alone through the same `rfp.details_edited` record and reverse as the RFP's details. R-328 is its red-team row. `rfp_save_details` stays a super admin's.
+- **Not changed.** Answers already drafted keep their words; the next draft or redraft uses the new short name. The drafter's prompt is unchanged (it already gets `short_name`).
+- No migration or enum change. `src/lib/rfp/client-short-name.ts`, `details.ts`, `work-actions.ts`, `src/lib/library/client-lines.ts`, `carry.ts`, `src/lib/facts/edits.ts`, `src/lib/export/proposal/word-fields.ts`, `fill.ts`, `build.ts`, `src/components/write/proposal-form.tsx`.

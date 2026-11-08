@@ -1,4 +1,5 @@
 import { issuerNamedIn } from "./inbox";
+import { shortNameIn } from "@/lib/rfp/client-short-name";
 import { jaccard, shingles } from "@/lib/retrieve/refine-similarity";
 
 /**
@@ -29,13 +30,24 @@ const sentencesOf = (line: string) => line.split(/(?<=[.!?]["”)]?\s+)(?=[A-Z0-
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
-/** Which of these names the text uses: the issuer's name or its short name. */
-export function clientNamedIn(names: readonly string[], text: string): string | null {
-  for (const n of names) if (n.trim() && issuerNamedIn(n, text)) return n;
-  return null;
+/** The client's names: its full names (the issuer, a buyer an answer named) and the short name a person set. */
+export interface ClientNames {
+  full: readonly string[];
+  short?: string | null;
 }
 
-export function splitClientLines(entry: string, answer: string, names: readonly string[]): ClientSplit {
+/**
+ * Which of the client's names the text uses. A full name matches in any case, or by a distinctive
+ * word of it ("Maricopa"). D-415: the short name matches as `shortNamePattern` reads it, without
+ * "the" and in its own capitals, so "the City" names the client and "a city" does not.
+ */
+export function clientNamedIn(names: ClientNames, text: string): string | null {
+  for (const n of names.full) if (n.trim() && issuerNamedIn(n, text)) return n;
+  const short = names.short?.trim();
+  return short && shortNameIn(short, text) ? short : null;
+}
+
+export function splitClientLines(entry: string, answer: string, names: ClientNames): ClientSplit {
   const client = clientNamedIn(names, answer);
   if (!client) return { kind: "general" };
   const entrySentences = entry.split("\n").flatMap(sentencesOf).map((s) => s.trim()).filter(Boolean);

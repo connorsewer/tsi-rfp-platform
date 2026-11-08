@@ -12,7 +12,7 @@ import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { CLOSE_REASONS, closeRfp, crmRecordGone, duplicateCandidates, handClose, keptCrmLinkToCheck, reopenRfp, type CloseReason } from "./close";
 import { createRfpRow, newRfpProblem, sameRfp } from "./create";
 import { entityForLine } from "./entity";
-import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } from "./details";
+import { CLIENT_SHORT_NAME_MAX, planRfpDetails, planShortName, saveShortName, updateRfpDetails, wallInput, type RfpDetailsInput } from "./details";
 import { label } from "./labels";
 import { isClosed, isDone } from "./lifecycle";
 import { assignRfpOwners, ownersAfter } from "./owner";
@@ -128,6 +128,22 @@ function detailsPreview(db: Db, i: Details): Preview {
   if (!changed.length) return nope(`${rfp.rfp_name}'s details already say that. Nothing would change.`);
   return {
     says: `Change ${changed.map((k) => label(k).toLowerCase()).join(", ")} on ${rfp.rfp_name}`,
+    shows: { before: plan.before, after: plan.after },
+    versions: { [`rfp_details:${rfp.rfp_id}`]: digest(rfp.updated_at) },
+  };
+}
+
+const shortNameSame = (rfp: typeof rfp_opportunities.$inferSelect) => (rfp.client_short_name ? `${rfp.rfp_name}'s short name is already "${rfp.client_short_name}". Nothing would change.` : `${rfp.rfp_name} has no short name. Nothing would change.`);
+
+function shortNamePreview(db: Db, i: { rfp_id: string; client_short_name: string }): Preview {
+  const rfp = rfpRow(db, i.rfp_id);
+  if (!rfp) return refusal("act_rfp_missing");
+  const plan = planShortName(db, i.rfp_id, i.client_short_name);
+  if (!plan.ok) return nope(plan.message);
+  if (!Object.keys(plan.after).length) return nope(shortNameSame(rfp));
+  const to = plan.after.client_short_name as string | null;
+  return {
+    says: to ? `Set ${rfp.rfp_name}'s short name to "${to}"` : `Clear ${rfp.rfp_name}'s short name`,
     shows: { before: plan.before, after: plan.after },
     versions: { [`rfp_details:${rfp.rfp_id}`]: digest(rfp.updated_at) },
   };
@@ -277,6 +293,37 @@ export const WORK_ACTIONS = {
         if (plan.ok && !Object.keys(plan.after).length) return nope(`${rfp.rfp_name}'s details already say that. Nothing was changed.`);
       }
       const r = updateRfpDetails(db, { ...input, actor_id: principal.actor_id });
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  /**
+   * D-415. The client's short name alone, which a writer sets on Draft › Proposal: the proposal and
+   * the drafts use it after the client's full name. The rest of the details stay a super admin's.
+   */
+  rfp_short_name_save: defineAction({
+    name: "rfp_short_name_save",
+    title: "Set the client's short name",
+    describe: 'Sets the short name the proposal and the drafts use for the client after its full name, as it reads in a sentence ("the City", "FAU"); empty clears it.',
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      client_short_name: z.string().max(CLIENT_SHORT_NAME_MAX, `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters, like FAU.`).describe('The short name as it reads inside a sentence, such as "the City" or "FAU"; empty clears it.'),
+    }),
+    rfp: onRfp,
+    refresh: everywhere,
+    preview: (i, { db }) => shortNamePreview(db, i),
+    run: (i, { db, principal }): Said | ActionRefusal => {
+      const rfp = rfpRow(db, i.rfp_id);
+      if (!rfp) return refusal("act_rfp_missing");
+      // A save that changes nothing says so at the button; anyone else is refused, so nothing is recorded as done.
+      if (principal.via !== "button") {
+        const plan = planShortName(db, i.rfp_id, i.client_short_name);
+        if (plan.ok && !Object.keys(plan.after).length) return nope(shortNameSame(rfp));
+      }
+      const r = saveShortName(db, { rfp_id: i.rfp_id, value: i.client_short_name, actor_id: principal.actor_id });
       return { ok: r.ok, message: r.message };
     },
   }),

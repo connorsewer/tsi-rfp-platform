@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { sameWordsKey } from "../word-tags";
+import { shortNameAs } from "@/lib/rfp/client-short-name";
 import { asClause } from "./clause";
 
 /**
@@ -31,6 +32,16 @@ export const WORD_FIELD_LABEL: Record<WordField, string> = {
 /** The client-name placeholders answers carry from the library ([ClientName], [Client Name]). */
 export const CLIENT_TOKEN = /\[\s*client[\s_]*name\s*\]/gi;
 
+/** A token at the start of the text, of a sentence or of a line. */
+const AT_START = /(?:^|[.!?]["”)]?\s+|\n\s*)$/;
+
+/** D-415. The client-name placeholders filled as the client reads there: "the City", but "The City" at a sentence's start. */
+export function withClient(text: string, client: string): string {
+  const name = client.trim();
+  if (!name) return text;
+  return text.replace(CLIENT_TOKEN, (_m: string, at: number) => (AT_START.test(text.slice(0, at)) ? shortNameAs(name, "start") : name));
+}
+
 /**
  * D-414. The reason a letter change carries when its words were typed in the letter outside the
  * Letter box: Changes from Word offers it as "Use as the letter body", and Accept all leaves it.
@@ -41,7 +52,7 @@ export const LETTER_OUTSIDE = "Typed outside the Letter box. Nothing changes unt
 export function printedWords(field: WordField, value: string, short: string): string {
   const v = value.trim();
   if (field === "outcome" || field === "goal") return asClause(v);
-  if (field === "summary" || field === "letter_body") return (short ? v.replace(CLIENT_TOKEN, short) : v).trim();
+  if (field === "summary" || field === "letter_body") return withClient(v, short).trim();
   return v;
 }
 

@@ -10,6 +10,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { recordEvent } from "@/lib/domain/events";
+import { shortNamePattern } from "@/lib/rfp/client-short-name";
 
 /**
  * D-123 (review item 13). A registry fact that a library answer states differently
@@ -129,18 +130,26 @@ export type ClientMatch = (text: string) => boolean;
 /**
  * D-396. The buyers and clients Signet knows (each RFP's issuer and short name, each shipped bid's
  * buyer): a figure in a sentence that names one is that client's, not all of TSI's.
- * A short name ("FAU") matches in its own case; a longer one in any case. Null when there are none.
+ * A full name under 6 letters matches in its own case; a longer one in any case. D-415: a short
+ * name matches as `shortNamePattern` reads it, in its own case, so "the City" names a client and "a city" does not.
+ * Null when there are none.
  */
 export function knownClients(db: Db): ClientMatch | null {
   const names = new Set<string>();
-  for (const r of db.select({ a: rfp_opportunities.issuer_name, b: rfp_opportunities.client_short_name }).from(rfp_opportunities).all()) for (const n of [r.a, r.b]) if (n) names.add(n.trim());
+  const shorts = new Set<string>();
+  const ours = (n: string) => /^(?:the\s+)?(?:TSI|Transworld)\b/i.test(n);
+  for (const r of db.select({ a: rfp_opportunities.issuer_name, b: rfp_opportunities.client_short_name }).from(rfp_opportunities).all()) {
+    if (r.a) names.add(r.a.trim());
+    if (r.b?.trim()) shorts.add(r.b.trim());
+  }
   for (const r of db.selectDistinct({ a: shipped_answers.buyer }).from(shipped_answers).all()) if (r.a) names.add(r.a.trim());
-  const usable = [...names].filter((n) => n.length >= 3 && !/^(?:TSI|Transworld)\b/i.test(n)).sort((a, b) => b.length - a.length);
-  if (!usable.length) return null;
+  const usable = [...names].filter((n) => n.length >= 3 && !ours(n)).sort((a, b) => b.length - a.length);
+  const shortPatterns = [...shorts].filter((n) => !ours(n) && n.replace(/^the\s+/i, "").length >= 3).flatMap((n) => shortNamePattern(n, true) ?? []);
+  if (!usable.length && !shortPatterns.length) return null;
   const pattern = (list: string[], flags: string) => (list.length ? new RegExp(`(?<!\\w)(?:${list.map(escape).join("|")})(?!\\w)`, flags) : null);
   const long = pattern(usable.filter((n) => n.length >= 6), "i");
   const short = pattern(usable.filter((n) => n.length < 6), "");
-  return (text) => !!long?.test(text) || !!short?.test(text);
+  return (text) => !!long?.test(text) || !!short?.test(text) || shortPatterns.some((p) => p.test(text));
 }
 
 /** Every sentence or line of `body` that states `mention` as a whole figure: the edit changes them all. */

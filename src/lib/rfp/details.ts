@@ -160,21 +160,49 @@ export function updateRfpDetails(db: Db, input: RfpDetailsInput, now: Date = new
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const plan = planRfpDetails(db, input);
   if (!plan.ok) return plan;
+  const changed = writeDetails(db, plan, input.actor_id, "Details edited from the RFP header.", now);
+  return { ok: true, message: changed.length ? "Saved the RFP details." : "Nothing changed.", changed };
+}
+
+/** The save and its `rfp.details_edited` record, which Undo this turn reverses (`./details-undo`). */
+function writeDetails(db: Db, plan: Extract<RfpDetailsPlan, { ok: true }>, actor_id: string, reason: string, now: Date): string[] {
   const { rfp, after } = plan;
   const changed = Object.keys(after);
-  if (!changed.length) return { ok: true, message: "Nothing changed.", changed };
+  if (!changed.length) return changed;
   db.update(rfp_opportunities).set({ ...after, updated_at: now.toISOString() }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
   recordEvent(db, {
     correlation_id: rfp.rfp_id,
     rfp_id: rfp.rfp_id,
     event_type: "rfp.details_edited",
     actor_type: "user",
-    actor_id: input.actor_id,
-    reason: "Details edited from the RFP header.",
+    actor_id,
+    reason,
     related_object_type: "rfp_opportunity",
     related_object_id: rfp.rfp_id,
     // WO-ask (slice D): the row's stamp before the save, so Undo this turn leaves the row exactly as it was.
     metadata: { before: plan.before, after, updated_at_before: rfp.updated_at, updated_at: now.toISOString() },
   });
-  return { ok: true, message: "Saved the RFP details.", changed };
+  return changed;
+}
+
+/**
+ * D-415. The client's short name alone, as a writer sets it on Draft › Proposal: stored as it
+ * reads inside a sentence ("the City", "FAU"). Blank clears it. Nothing else on the RFP changes.
+ */
+export function planShortName(db: Db, rfp_id: string, value: string): RfpDetailsPlan {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp) return { ok: false, message: "That RFP does not exist." };
+  const short = cleanLine(value);
+  if (short.length > CLIENT_SHORT_NAME_MAX) return { ok: false, message: `Keep the short name to ${CLIENT_SHORT_NAME_MAX} characters, like FAU.` };
+  const next = short || null;
+  if (next === (rfp.client_short_name ?? null)) return { ok: true, rfp, before: {}, after: {} };
+  return { ok: true, rfp, before: { client_short_name: rfp.client_short_name ?? null }, after: { client_short_name: next } };
+}
+
+export function saveShortName(db: Db, input: { rfp_id: string; value: string; actor_id: string }, now: Date = new Date()): RfpDetailsResult {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const plan = planShortName(db, input.rfp_id, input.value);
+  if (!plan.ok) return plan;
+  const changed = writeDetails(db, plan, input.actor_id, "Short name set on Draft › Proposal.", now);
+  return { ok: true, message: !changed.length ? "Nothing changed." : plan.after.client_short_name ? "Saved the short name." : "Cleared the short name.", changed };
 }

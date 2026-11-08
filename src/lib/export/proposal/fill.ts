@@ -26,7 +26,8 @@ import type { PrintedMatrixRow } from "../matrix";
 import { asClause } from "./clause";
 import { continuesLetter, opensLetter } from "./letter";
 import { TEMPLATES, type Cover, type Lockup, type TemplateId } from "./templates";
-import { CLIENT_TOKEN, WORD_FIELD_LABEL, wordsHash, type WordField } from "./word-fields";
+import { WORD_FIELD_LABEL, withClient, wordsHash, type WordField } from "./word-fields";
+import { shortNameAs } from "@/lib/rfp/client-short-name";
 
 /**
  * D-177. Fills one of Nikki's proposal templates with an RFP's response. Pure: template bytes and
@@ -611,7 +612,7 @@ export function matrixTable(rows: PrintedMatrixRow[], anchored: Set<string>): st
 
 /** One answer in a tagged control (word-tags.ts): its paragraphs, or grey words to type over when it is empty. */
 function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos, figures?: FigureParts): string {
-  const words = client.trim() ? a.text.replace(CLIENT_TOKEN, client.trim()) : a.text;
+  const words = withClient(a.text, client);
   const paras = words.trim() ? answerParagraphs(words, protos, figures) : [];
   const pr = `<w:alias w:val="${esc(a.alias)}"/><w:tag w:val="${esc(a.tag)}"/><w:id w:val="${controlId++}"/><w:lock w:val="sdtLocked"/>`;
   if (!paras.length) {
@@ -797,7 +798,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   // The executive summary's grey guidance, when it stays: it is in the file, so it is still to fill (D-263).
   let guidance: string | null = null;
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
-  const summary = input.no_summary ? "" : (short ? f.summary.replace(CLIENT_TOKEN, short) : f.summary).trim();
+  const summary = input.no_summary ? "" : withClient(f.summary, short).trim();
   if (input.no_summary) {
     const next = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading", exec + 1);
     if (blocks.slice(exec, next).some(hasSectionBreak)) throw new Error("This template's executive summary is not where it is expected.");
@@ -818,7 +819,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   }
 
   // D-414: the letter's body in place of the template's two opening paragraphs.
-  const body = f.letter_body?.trim() ? (short ? f.letter_body.replace(CLIENT_TOKEN, short) : f.letter_body).trim() : "";
+  const body = f.letter_body?.trim() ? withClient(f.letter_body, short).trim() : "";
   if (body) {
     const opens = blocks.findIndex((b) => b.kind === "p" && opensLetter(textOf(b.xml).trim()));
     if (opens < 0) throw new Error("This template has no letter paragraph that opens \"On behalf of\", so the letter cannot be filled.");
@@ -917,7 +918,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
 
   // Headers and footers carry the client, RFP number and title on every page.
   const unfilled = [...leftovers(documentXml), ...(guidance ? [guidance] : [])];
-  const running = { ...f, client: input.draft ? `DRAFT · ${short}`.trim() : short };
+  // D-415: a header names the client without a leading "the" ("City", not "the City").
+  const running = { ...f, client: input.draft ? `DRAFT · ${shortNameAs(short, "header")}`.trim() : shortNameAs(short, "header") };
   for (const name of Object.keys(zip.files).filter((n) => /^word\/(header|footer)\d+\.xml$/.test(n))) {
     const xml = (await zip.file(name)!.async("string")).replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, /^word\/header/.test(name) ? running : f, word));
     zip.file(name, xml);

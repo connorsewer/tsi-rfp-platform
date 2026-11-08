@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { readUsd, updateRfpDetails, VALUE_SET_IN_APP, wallInput } from "./details";
+import { readUsd, saveShortName, updateRfpDetails, VALUE_SET_IN_APP, wallInput } from "./details";
 
 function seed() {
   const db = openDb(":memory:");
@@ -103,5 +103,25 @@ describe("updateRfpDetails", () => {
     expect(updateRfpDetails(db, { ...base, client_short_name: "x".repeat(41) }).ok).toBe(false);
     expect(updateRfpDetails(db, { ...base, client_short_name: "" })).toMatchObject({ ok: true, changed: ["client_short_name"] });
     expect(db.select().from(S.rfp_opportunities).get()?.client_short_name).toBeNull();
+  });
+});
+
+describe("saveShortName (D-415)", () => {
+  it("saves only the short name, as it reads in a sentence, and records it for Undo", () => {
+    const { db, rfp } = seed();
+    expect(saveShortName(db, { rfp_id: rfp.rfp_id, value: "  the City ", actor_id: "neil" })).toMatchObject({ ok: true, changed: ["client_short_name"], message: "Saved the short name." });
+    const row = db.select().from(S.rfp_opportunities).get()!;
+    expect(row).toMatchObject({ client_short_name: "the City", rfp_name: rfp.rfp_name, entity: rfp.entity, submission_deadline: rfp.submission_deadline });
+    expect(db.select().from(S.workflow_events).all()[0]).toMatchObject({ event_type: "rfp.details_edited", actor_id: "neil", metadata: { before: { client_short_name: null }, after: { client_short_name: "the City" } } });
+  });
+
+  it("changes nothing for the same name, refuses a long one and clears on blank", () => {
+    const { db, rfp } = seed();
+    saveShortName(db, { rfp_id: rfp.rfp_id, value: "FAU", actor_id: "neil" });
+    expect(saveShortName(db, { rfp_id: rfp.rfp_id, value: "FAU", actor_id: "neil" })).toMatchObject({ ok: true, changed: [] });
+    expect(saveShortName(db, { rfp_id: rfp.rfp_id, value: "x".repeat(41), actor_id: "neil" }).ok).toBe(false);
+    expect(saveShortName(db, { rfp_id: rfp.rfp_id, value: "", actor_id: "neil" })).toMatchObject({ ok: true, message: "Cleared the short name." });
+    expect(db.select().from(S.rfp_opportunities).get()?.client_short_name).toBeNull();
+    expect(db.select().from(S.workflow_events).all()).toHaveLength(2);
   });
 });

@@ -273,6 +273,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // The RFP's owners and details are its header's, not a row's, so nothing lights; the header shows them.
   rfp_assign_owner: null,
   rfp_save_details: null,
+  // D-415: the short name is the RFP's; Draft › Proposal's Cover card shows it, and no row lights.
+  rfp_short_name_save: null,
   // The RFP list marks no row; the next step shows in its Next column and on the handoff card.
   rfp_set_next_step: null,
   // No page marks a person's or a subject area's row yet, so these light nothing; Today and People show the change.
