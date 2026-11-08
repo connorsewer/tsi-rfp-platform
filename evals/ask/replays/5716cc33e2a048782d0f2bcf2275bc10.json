@@ -1,0 +1,73 @@
+{
+ "key": "5716cc33e2a048782d0f2bcf2275bc10",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_041ab008a2c2f4b4006af0b8ed5c0087d1aecd4b1d50866bfa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041ab008a2c2f4b4006af0b8ed5c0087d1aecd4b1d50866bfa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_041ab008a2c2f4b4006af0b8ed5c0087d1aecd4b1d50866bfa",
+   "delta": "Removed row #3, “Questions due October 9, 2026,” from Requirements. [[⟨id:5⟩]] Undo this turn reverses it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_041ab008a2c2f4b4006af0b8ed5c0087d1aecd4b1d50866bfa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041ab008a2c2f4b4006af0b8ed5c0087d1aecd4b1d50866bfa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16005,
+     "noCache": 3,
+     "cacheRead": 15772,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 57,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16005,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 15772
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16062
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041ab008a2c2f4b4006af0b8ec579887d19339d242dcc3ca56",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

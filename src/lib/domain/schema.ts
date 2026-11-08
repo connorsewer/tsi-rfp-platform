@@ -162,6 +162,35 @@ export const department_members = sqliteTable(
   (t) => [index("department_members_department").on(t.department_id), index("department_members_person").on(t.person_id)],
 );
 
+/**
+ * D-409. A gate sent to a department as a whole: one row per gate per department. It counts as one party in the gate's
+ * roll-up until the department answers (D-410). Rows end (taken back, moved), never deleted; one open row per gate and
+ * department. `send_id` groups the rows of one press, so Download gates can give exactly that send.
+ */
+export const department_asks = sqliteTable(
+  "department_asks",
+  {
+    department_ask_id: uuid().primaryKey(),
+    send_id: text().notNull(),
+    department_id: text().notNull().references(() => departments.department_id),
+    rfp_id: text().notNull(),
+    requirement_id: text().notNull(),
+    state: text({ enum: E.DEPARTMENT_ASK_STATE }).notNull().default("open"),
+    sent_by: text().notNull(),
+    sent_at: now().notNull(),
+    due_at: text(),
+    moved_to: text(),
+    closed_by: text(),
+    closed_at: text(),
+  },
+  (t) => [
+    index("department_asks_department").on(t.department_id),
+    index("department_asks_rfp").on(t.rfp_id),
+    index("department_asks_send").on(t.send_id),
+    uniqueIndex("department_asks_one_open").on(t.requirement_id, t.department_id).where(sql`${t.state} = 'open'`),
+  ],
+);
+
 export const intake_events = sqliteTable("intake_events", {
   intake_event_id: uuid().primaryKey(),
   received_datetime: now().notNull(),

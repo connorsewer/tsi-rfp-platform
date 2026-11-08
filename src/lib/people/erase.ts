@@ -126,6 +126,8 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["review_requests", "revoked_by"],
   ["department_members", "added_by"],
   ["department_members", "removed_by"],
+  ["department_asks", "sent_by"],
+  ["department_asks", "closed_by"],
   ["expert_desks", "created_by"],
   ["expert_desks", "revoked_by"],
   ["expert_pages", "created_by"],

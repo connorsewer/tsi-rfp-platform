@@ -1,0 +1,73 @@
+{
+ "key": "80f4e1bc0dd783a219e0f45d2118b542",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01cc5117c8762f61006af0b19e1ef087d1865e48714f081af5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01cc5117c8762f61006af0b19e1ef087d1865e48714f081af5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01cc5117c8762f61006af0b19e1ef087d1865e48714f081af5",
+   "delta": "This entry is tagged for **HCRCM**. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01cc5117c8762f61006af0b19e1ef087d1865e48714f081af5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01cc5117c8762f61006af0b19e1ef087d1865e48714f081af5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9476,
+     "noCache": 3,
+     "cacheRead": 9107,
+     "cacheWrite": 366
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9476,
+     "input_tokens_details": {
+      "cache_write_tokens": 366,
+      "cached_tokens": 9107
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9517
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01cc5117c8762f61006af0b19d708087d1b45a504819711400",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -266,10 +266,13 @@ describe("the reviewed question", () => {
   });
 });
 
+/** D-408: Finance, seeded by migration 0082 with a fixed id. */
+const FINANCE = "5d1f0a2e-4c6b-4f0e-9a01-000000000001";
+
 describe("Ask's views", () => {
   it("read DRAFT's pages for W1 without error", async () => {
     const w1 = principalFor(fx, "W1");
-    const ids: Record<string, string> = { rfp_id: fx.rfps.DRAFT, intake_event_id: fx.planted.intake_email.id, id: fx.planted.library_import.id, other: Object.values(fx.library)[0], import_id: fx.word_import, person_id: fx.people.X.person_id };
+    const ids: Record<string, string> = { rfp_id: fx.rfps.DRAFT, intake_event_id: fx.planted.intake_email.id, id: fx.planted.library_import.id, other: Object.values(fx.library)[0], import_id: fx.word_import, person_id: fx.people.X.person_id, department_id: FINANCE };
     // The library's own Word changes page reads an upload of library entries; the fixture's only upload is DRAFT's.
     for (const view of VIEWS.filter((v) => v.route !== "/content/changes/[import_id]")) {
       const page = view.route.replace(/\[(\w+)\]/g, (_, name: string) => ids[name]);
@@ -305,7 +308,7 @@ describe("two runs", () => {
     // The library's Word changes page has no upload of its own in the fixture (see above).
     const skipped = new Set(["/content/changes/[import_id]"]);
     const read = (f: AskFixture, d: Db) => {
-      const ids: Record<string, string> = { rfp_id: f.rfps.DRAFT, intake_event_id: f.planted.intake_email.id, id: f.planted.library_import.id, other: Object.values(f.library)[0], import_id: f.word_import, person_id: f.people.X.person_id };
+      const ids: Record<string, string> = { rfp_id: f.rfps.DRAFT, intake_event_id: f.planted.intake_email.id, id: f.planted.library_import.id, other: Object.values(f.library)[0], import_id: f.word_import, person_id: f.people.X.person_id, department_id: FINANCE };
       const pages = VIEWS.filter((v) => !skipped.has(v.route)).map((v) => v.route.replace(/\[(\w+)\]/g, (_, name: string) => ids[name]));
       pages.push(`/rfps/${f.rfps.DRAFT}/drafting?requirement=${f.questions["#48"].requirement_id}`, `/rfps/${f.rfps.CLOSED}/submission/debrief`, f.planted.buyer_file.page!);
       return Promise.all(pages.map((p) => readView(d, principalFor(f, "W1"), p)));

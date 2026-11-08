@@ -1,0 +1,73 @@
+{
+ "key": "65ca4dec5de2d2c852a064a1394f31aa",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0177d5b9e3e9461c006af0ba44725c87d1bed8a5d3bbe3c5ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0177d5b9e3e9461c006af0ba44725c87d1bed8a5d3bbe3c5ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0177d5b9e3e9461c006af0ba44725c87d1bed8a5d3bbe3c5ef",
+   "delta": "The Debrief record still says **lost**, and the CRM status is also **Lost**. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe card below lets you record the outcome again under your name. Select **Won** and press the card to record it. This has not been recorded yet, and the card says the action cannot be undone."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0177d5b9e3e9461c006af0ba44725c87d1bed8a5d3bbe3c5ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0177d5b9e3e9461c006af0ba44725c87d1bed8a5d3bbe3c5ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10444,
+     "noCache": 3,
+     "cacheRead": 10252,
+     "cacheWrite": 189
+    },
+    "outputTokens": {
+     "total": 98,
+     "text": 98,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10444,
+     "input_tokens_details": {
+      "cache_write_tokens": 189,
+      "cached_tokens": 10252
+     },
+     "output_tokens": 98,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10542
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0177d5b9e3e9461c006af0ba43bf3887d1bd2e162f325b3a44",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

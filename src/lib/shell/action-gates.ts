@@ -299,6 +299,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
     askGateExpertsAction: ["writer"],
+    sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
@@ -409,6 +410,12 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setCrmOwnedWritesAction: ["operator"],
   },
   // A person's own password, any role.
+  "app/people/departments/actions.ts": {
+    changeDepartmentItemDue: ["writer"],
+    copyDepartmentReminder: ["writer"],
+    moveDepartmentItem: ["writer"],
+    takeBackDepartmentItem: ["writer"],
+  },
   "app/settings/password-actions.ts": {
     changePasswordAction: ["reader"],
   },

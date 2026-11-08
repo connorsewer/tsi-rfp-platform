@@ -1,0 +1,73 @@
+{
+ "key": "63e102258a09bd6663f54beb3a0ee874",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_koTckSNgSDd4QE3czk0juiFp",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_koTckSNgSDd4QE3czk0juiFp",
+   "delta": "{\"query\":\"Harborview Water District\",\"rfp_id\":\"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_koTckSNgSDd4QE3czk0juiFp"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_koTckSNgSDd4QE3czk0juiFp",
+   "toolName": "app_search",
+   "input": "{\"query\":\"Harborview Water District\",\"rfp_id\":\"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0a440869dc610947006af0b8d8970487d18ba999d93d1f6217"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7443,
+     "noCache": 3,
+     "cacheRead": 7245,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 28,
+     "text": 28,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7443,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cached_tokens": 7245
+     },
+     "output_tokens": 28,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7471
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a440869dc610947006af0b8d7c23c87d187c8d3899c7ad07b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
