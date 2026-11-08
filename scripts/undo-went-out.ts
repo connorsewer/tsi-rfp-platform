@@ -7,10 +7,10 @@
  * - The RFP goes back to the stage it left (the `previous_state` of that `rfp.state_changed` event), with
  *   submission_state "not_started". The move is an `rfp.state_changed` event marked `by_hand`, so a CRM
  *   re-import leaves the RFP alone, and it names the event it undoes.
- * - The CRM's Disposition goes back to blank, but only when it holds the "Awaiting Response from
- *   Client/Prospect" that Signet wrote. Status is left alone. The CRM is written first: if that fails,
- *   nothing is written here. If it worked, the app is written straight after, so the five-minute sync does
- *   not see one side changed and the other not.
+ * - The CRM's Disposition goes back to blank, but only when the record, read live, holds the "Awaiting
+ *   Response from Client/Prospect" that Signet writes. Status is left alone. The CRM is written first and
+ *   read back: unless it now reads blank, nothing is written here. Then the app is written straight after,
+ *   so the five-minute sync does not see one side changed and the other not.
  *
  * It refuses when the last stage move was not that mark, or when a receipt, an outcome or a submission
  * authorization exists: those mean more than the mark happened.
@@ -35,10 +35,19 @@ import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import * as S from "@/lib/domain/schema";
 import { transition } from "@/lib/decide/context";
+import type { CrmAdapter } from "@/lib/crm/adapter";
 import { zohoAdapter } from "@/lib/crm/zoho";
 
 const AWAITING = "Awaiting Response from Client/Prospect";
 const DISPOSITION = "Disposition_Won_Lost";
+
+/** The record's Status and Disposition as the CRM holds them now, read the way the sync reads them. Blank is null. */
+async function crmNow(crm: CrmAdapter, recordId: string): Promise<{ status: string | null; disposition: string | null }> {
+  const { rows } = await crm.readRfps();
+  const row = rows.find((r) => r.cells["Record Id"] === recordId);
+  if (!row) throw new Error(`the CRM has no record ${recordId}`);
+  return { status: row.cells["Status"]?.trim() || null, disposition: row.cells["Disposition (Won / Lost)"]?.trim() || null };
+}
 
 const flag = (name: string): string | null => {
   const i = process.argv.indexOf(`--${name}`);
@@ -86,13 +95,14 @@ async function main() {
   has(S.submission_authorizations, "submission authorization(s)");
 
   const link = rfp.zoho_rfp_record_id ? db.select().from(S.zoho_rfp_records).where(eq(S.zoho_rfp_records.zoho_record_id, rfp.zoho_rfp_record_id)).get() : undefined;
+  const crm = zohoAdapter();
   let crmRecord: string | null = null;
   if (!link) console.log("  CRM: not linked, so nothing to change there.");
   else {
-    // As of the last sync, at most five minutes old.
-    const disposition = link.disposition;
-    console.log(`  CRM record ${link.zoho_number ?? link.zoho_record_id}: Status ${link.status ?? "blank"}, Disposition ${disposition ?? "blank"} (as last synced).`);
-    if (disposition === AWAITING) crmRecord = link.zoho_record_id;
+    // Read live, not the last sync's copy, which can be five minutes old.
+    const live = await crmNow(crm, link.zoho_record_id).catch((error: unknown) => stop(`  Could not read the CRM record (${error instanceof Error ? error.message : String(error)}). Nothing was written.`));
+    console.log(`  CRM record ${link.zoho_number ?? link.zoho_record_id} (read now): Status ${live.status ?? "blank"}, Disposition ${live.disposition ?? "blank"}.`);
+    if (live.disposition === AWAITING) crmRecord = link.zoho_record_id;
     else console.log("  CRM: Disposition is not the Awaiting value Signet writes, so it is left alone.");
   }
 
@@ -107,6 +117,9 @@ async function main() {
     return console.log('\nDry run: nothing written. Run again with --apply --actor <account id>, on Connor\'s go.');
   }
   if (!actorId) stop("Name who is making the change: --actor <account id>, for example connor.laughlin. Nothing was written.");
+  if (!db.select({ id: S.accounts.actor_id }).from(S.accounts).where(eq(S.accounts.actor_id, actorId)).get()) {
+    stop(`No account has the id ${actorId}. Use the id Settings › People shows, for example connor.laughlin. Nothing was written.`);
+  }
 
   const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-undo-went-out-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
   fs.mkdirSync(path.dirname(copy), { recursive: true });
@@ -115,27 +128,38 @@ async function main() {
 
   if (crmRecord) {
     // The CRM first: if it refuses, nothing is written here.
-    const answer = await zohoAdapter()
+    const answer = await crm
       .updateRfps([{ id: crmRecord, fields: { [DISPOSITION]: null as unknown as string } }])
       .then(([a]) => a)
       .catch((error: unknown) => ({ ok: false, message: error instanceof Error ? error.message : String(error) }));
     if (!answer?.ok) stop(`The CRM refused the change (${answer?.message ?? "no answer"}). Nothing was written here.`);
-    console.log("CRM: Disposition set back to blank.");
+    // Read it back: the change counts only when the CRM now holds a blank Disposition.
+    const after = await crmNow(crm, crmRecord).catch(() => null);
+    if (!after || after.disposition !== null) {
+      stop(`The CRM accepted the change but its Disposition reads ${after ? `"${after.disposition}"` : "unknown (could not read it back)"}. Nothing was written here. Check the record in the CRM before running again.`);
+    }
+    console.log("CRM: Disposition is blank now (read back).");
   }
-  db.transaction((tx) => {
-    transition(tx as unknown as Db, {
-      rfp_id: rfpId,
-      from: rfp.lifecycle_state,
-      to,
-      correlation_id: rfpId,
-      actor_id: actorId,
-      actor_type: "user",
-      reason: '"It went out" was marked by mistake; it has not gone out.',
-      metadata: { by_hand: true, undoes_sequence: mark.sequence, crm_disposition_cleared: Boolean(crmRecord) },
-      patch: { submission_state: "not_started" },
+  try {
+    db.transaction((tx) => {
+      transition(tx as unknown as Db, {
+        rfp_id: rfpId,
+        from: rfp.lifecycle_state,
+        to,
+        correlation_id: rfpId,
+        actor_id: actorId,
+        actor_type: "user",
+        reason: '"It went out" was marked by mistake; it has not gone out.',
+        metadata: { by_hand: true, undoes_sequence: mark.sequence, crm_disposition_cleared: Boolean(crmRecord) },
+        patch: { submission_state: "not_started" },
+      });
+      if (crmRecord) tx.update(S.zoho_rfp_records).set({ disposition: null }).where(eq(S.zoho_rfp_records.zoho_record_id, crmRecord)).run();
     });
-    if (crmRecord) tx.update(S.zoho_rfp_records).set({ disposition: null }).where(eq(S.zoho_rfp_records.zoho_record_id, crmRecord)).run();
-  });
+  } catch (error) {
+    stop(
+      `${crmRecord ? "The CRM's Disposition is blank, but Signet still says sent" : "Signet still says sent"}: ${error instanceof Error ? error.message : String(error)}. Run the script again now${crmRecord ? ", before the next sync writes Awaiting back" : ""}.`,
+    );
+  }
   console.log(`Done: the RFP is back in ${to}.`);
   sqlite.close();
 }
