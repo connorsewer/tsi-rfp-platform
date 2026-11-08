@@ -12,6 +12,7 @@ import { ensureFts } from "@/lib/retrieve/fts";
 import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "./upload-types";
 import { statements, writeRow } from "@/lib/retrieve/import/index";
 import { recordEvent } from "@/lib/domain/events";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * D-097. A document added in the app: a certificate, an insurance form, a resume or bio. It lands
@@ -55,7 +56,7 @@ export function uploadFacts(input: Pick<DocumentUploadInput, "file_name" | "titl
   const person = personal ? input.person?.trim() || read.person : null;
   // Re-read the corrected name so the family key (versions of one document) follows the correction.
   const family = classifyDocument(`${title}.pdf`);
-  const today = now.toISOString().slice(0, 10);
+  const today = tsiDay(now);
   return {
     ...read,
     title,

@@ -35,6 +35,7 @@ import { putBackCheck } from "./requirement-undo";
 import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
 import { holdsCopy } from "@/lib/library/artifacts";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -355,7 +356,7 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
   const item = db.select({ origin: content_items.origin }).from(content_items).where(eq(content_items.content_item_id, i.content_item_id)).get();
   const doc = item?.origin === DOCUMENT_ORIGIN ? libraryDocuments(db).find((d) => d.content_item_id === i.content_item_id) : undefined;
   if (!doc) return nope("That file is not in the library. Read the form's line on Requirements for the file the library has.");
-  const state = docState(doc, now.toISOString().slice(0, 10));
+  const state = docState(doc, tsiDay(now));
   if (state === "replaced") return nope(`${doc.title} has been replaced by a newer version. Attach the current one.`);
   if (state === "expired") return nope(`${doc.title} expired on ${doc.valid_through}. The renewed file has to be in the library first.`);
   if (a.provided && a.content_item_id === doc.content_item_id) return nope(`Nothing changed: ${doc.title} is already attached.`);
