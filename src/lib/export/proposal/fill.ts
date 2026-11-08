@@ -223,30 +223,45 @@ interface Tagging {
   ids: WordIds;
 }
 
-/**
- * Word's ids for one document. Content controls share one id space and bookmarks have their own; each
- * fill makes its own, so two exports running at once never share a count and one input always numbers the same.
- */
-class WordIds {
-  /** The summary, the letter and the cover's lines a person writes. */
-  field: number;
-  /** Each answer's control. */
-  control: number;
-  bookmark: number;
-  /** Starts above every w:id the template already holds, so none is used twice. */
-  constructor(highest = 0) {
-    const shift = highest >= 6100 ? highest + 1 - 6100 : 0;
-    this.field = 6100 + shift;
-    this.control = 7100 + shift;
-    this.bookmark = 9100 + shift;
+/** Word reads these ids as signed 32-bit numbers. */
+const WORD_ID_MAX = 2_147_483_647;
+
+/** A count that passes over the ids a template already holds. */
+class IdCount {
+  constructor(
+    private next: number,
+    private readonly taken: ReadonlySet<number>,
+  ) {}
+  take(): number {
+    while (this.taken.has(this.next)) this.next++;
+    if (this.next > WORD_ID_MAX) throw new Error("This template holds too many ids for Word to number another.");
+    return this.next++;
   }
 }
 
-/** The highest number in any of these attributes across the parts, or 0. */
-function highestId(parts: string[], attribute: RegExp): number {
-  let top = 0;
-  for (const xml of parts) for (const m of xml.matchAll(attribute)) top = Math.max(top, Number(m[1]));
-  return top;
+/**
+ * Word's ids for one document: content controls share one space and bookmarks have their own. Each fill
+ * makes its own, so two exports at once never share a count and one input always numbers the same,
+ * and each count passes over every id the template already uses, so Word never sees one twice.
+ */
+class WordIds {
+  /** The summary, the letter and the cover's lines a person writes. */
+  readonly field: IdCount;
+  /** Each answer's control. */
+  readonly control: IdCount;
+  readonly bookmark: IdCount;
+  constructor(taken: ReadonlySet<number> = new Set()) {
+    this.field = new IdCount(6100, taken);
+    this.control = new IdCount(7100, taken);
+    this.bookmark = new IdCount(9100, taken);
+  }
+}
+
+/** Every number the pattern's first group matches across the parts. */
+function idsIn(parts: string[], pattern: RegExp): Set<number> {
+  const found = new Set<number>();
+  for (const xml of parts) for (const m of xml.matchAll(pattern)) found.add(Number(m[1]));
+  return found;
 }
 
 /** A tagged line waiting in a paragraph's words for its control: its tag, name and words, and whether they are the template's own placeholder. */
@@ -289,7 +304,7 @@ function fillParagraph(xml: string, f: ProposalFields, word = "RFP", tagging?: T
 
 /** D-277. A tagged line's control, as its run: the run's look kept on its words. */
 function inlineControl(slot: Slot, rPr: string, ids: WordIds): string {
-  const pr = `<w:alias w:val="${esc(slot.alias)}"/><w:tag w:val="${esc(slot.tag)}"/><w:id w:val="${ids.field++}"/><w:lock w:val="sdtLocked"/>${slot.showing ? "<w:showingPlcHdr/>" : ""}`;
+  const pr = `<w:alias w:val="${esc(slot.alias)}"/><w:tag w:val="${esc(slot.tag)}"/><w:id w:val="${ids.field.take()}"/><w:lock w:val="sdtLocked"/>${slot.showing ? "<w:showingPlcHdr/>" : ""}`;
   return `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent><w:r>${rPr}<w:t xml:space="preserve">${esc(slot.text)}</w:t></w:r></w:sdtContent></w:sdt>`;
 }
 
@@ -319,7 +334,7 @@ function inlineControls(xml: string, slots: Slot[], ids: WordIds): string {
 
 /** D-277. The summary in its tagged control: its paragraphs, or the template's guidance in grey to type over. */
 function summaryControl(rfp_id: string, summary: string, guidance: string, protos: Protos, ids: WordIds): Block {
-  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.summary)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "summary", hash: wordsHash(summary) }))}"/><w:id w:val="${ids.field++}"/><w:lock w:val="sdtLocked"/>`;
+  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.summary)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "summary", hash: wordsHash(summary) }))}"/><w:id w:val="${ids.field.take()}"/><w:lock w:val="sdtLocked"/>`;
   if (!summary) {
     const grey = protoParagraph({ ...protos.body, rPr: '<w:rPr><w:color w:val="8A94A3"/></w:rPr>' }, [{ text: xmlChars(guidance) }]);
     return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>` };
@@ -331,7 +346,7 @@ function summaryControl(rfp_id: string, summary: string, guidance: string, proto
 function letterControl(rfp_id: string | undefined, body: string, protos: Protos, ids: WordIds): Block[] {
   const paras = answerParagraphs(body, protos);
   if (!rfp_id) return paras.map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml }));
-  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.letter_body)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "letter_body", hash: wordsHash(body) }))}"/><w:id w:val="${ids.field++}"/><w:lock w:val="sdtLocked"/>`;
+  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.letter_body)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "letter_body", hash: wordsHash(body) }))}"/><w:id w:val="${ids.field.take()}"/><w:lock w:val="sdtLocked"/>`;
   return [{ kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>` }];
 }
 
@@ -450,13 +465,14 @@ const EMU = 9525;
  */
 export class FigureParts {
   readonly used = new Map<string, { rId: string; f: FigureFile }>();
-  /** Each picture's drawing id, above every drawing id the template already holds. */
-  private docPr: number;
+  /** Each picture's drawing id: above the template's own when there is room, never one it already uses. */
+  private readonly docPr: IdCount;
   constructor(
     private readonly files: ReadonlyMap<string, FigureFile> = new Map(),
-    highestDrawingId = 0,
+    drawingIds: ReadonlySet<number> = new Set(),
   ) {
-    this.docPr = Math.max(9100, highestDrawingId + 1);
+    const above = [...drawingIds].reduce((top, n) => Math.max(top, n), 9100) + 1;
+    this.docPr = new IdCount(above + 100_000 <= WORD_ID_MAX ? above : 9100, drawingIds);
   }
 
   /** The paragraph that shows one graphic, or null when there is no picture for it. */
@@ -472,7 +488,7 @@ export class FigureParts {
     const cx = width * EMU;
     const cy = height * EMU;
     const name = esc(xmlChars(f.name));
-    const n = this.docPr++;
+    const n = this.docPr.take();
     const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     const PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture";
     return (
@@ -582,7 +598,7 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
 const anchorName = (id: string) => `_Sig${id.replace(/[^A-Za-z0-9]/g, "")}`.slice(0, 40);
 
 function bookmarked(p: string, name: string, ids: WordIds): string {
-  const id = ids.bookmark++;
+  const id = ids.bookmark.take();
   const at = p.indexOf("</w:pPr>");
   const start = at >= 0 ? at + "</w:pPr>".length : "<w:p>".length;
   return `${p.slice(0, start)}<w:bookmarkStart w:id="${id}" w:name="${name}"/>${p.slice(start, -"</w:p>".length)}<w:bookmarkEnd w:id="${id}"/></w:p>`;
@@ -594,7 +610,7 @@ function bookmarkedFirst(sdt: string, name: string, ids: WordIds): string {
   const p = /<w:p(?=[ >])[^>]*>(?:<w:pPr>[\s\S]*?<\/w:pPr>)?/.exec(sdt.slice(content));
   if (content < 0 || !p) return sdt;
   const at = content + p.index + p[0].length;
-  const id = ids.bookmark++;
+  const id = ids.bookmark.take();
   return `${sdt.slice(0, at)}<w:bookmarkStart w:id="${id}" w:name="${name}"/><w:bookmarkEnd w:id="${id}"/>${sdt.slice(at)}`;
 }
 
@@ -641,7 +657,7 @@ export function matrixTable(rows: PrintedMatrixRow[], anchored: Set<string>): st
 function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos, ids: WordIds, figures?: FigureParts): string {
   const words = client.trim() ? a.text.replace(CLIENT_TOKEN, client.trim()) : a.text;
   const paras = words.trim() ? answerParagraphs(words, protos, figures) : [];
-  const pr = `<w:alias w:val="${esc(a.alias)}"/><w:tag w:val="${esc(a.tag)}"/><w:id w:val="${ids.control++}"/><w:lock w:val="sdtLocked"/>`;
+  const pr = `<w:alias w:val="${esc(a.alias)}"/><w:tag w:val="${esc(a.tag)}"/><w:id w:val="${ids.control.take()}"/><w:lock w:val="sdtLocked"/>`;
   if (!paras.length) {
     const grey = protoParagraph({ ...protos.body, rPr: '<w:rPr><w:color w:val="8A94A3"/></w:rPr>' }, [{ text: PLACEHOLDER }]);
     return `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>`;
@@ -796,8 +812,8 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const protos = protosOf(blocks, styles);
   // Word refuses a file whose drawings or controls share an id, so each count starts above the template's own.
   const xmlParts = await Promise.all(Object.keys(zip.files).filter((n) => /^word\/[^/]+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
-  const figureParts = new FigureParts(input.figures, highestId(xmlParts, /<(?:wp:docPr|pic:cNvPr|wps:cNvPr|a:cNvPr)\b[^>]*?\sid="(\d+)"/g));
-  const ids = new WordIds(highestId(xmlParts, /\bw:id="(\d+)"/g));
+  const figureParts = new FigureParts(input.figures, idsIn(xmlParts, /<(?:wp:docPr|pic:cNvPr|wps:cNvPr|a:cNvPr)\b[^>]*?\sid="(\d+)"/g));
+  const ids = new WordIds(idsIn(xmlParts, /\bw:id(?:="|\s+w:val=")(\d+)"/g));
 
   // Cover: the first section is the light editorial cover, the second the full-bleed one.
   const breaks = blocks.map((b, i) => (hasSectionBreak(b) && b.kind === "p" ? i : -1)).filter((i) => i >= 0);

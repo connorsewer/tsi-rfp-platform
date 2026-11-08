@@ -78,7 +78,7 @@ describe("Word export ids", () => {
       expect(drawings.length).toBeGreaterThan(0);
       expect(repeated(drawings)).toEqual([]);
       expect(drawings.every((n) => Number(n) <= 4_294_967_295)).toBe(true);
-      expect(repeated(all(xmls, /<w:sdtPr>(?:(?!<\/w:sdtPr>)[\s\S])*?<w:id w:val="(\d+)"/g))).toEqual([]);
+      expect(repeated(all(xmls, /<w:sdtPr\b[^>]*>(?:(?!<\/w:sdtPr>)[\s\S])*?<w:id w:val="(-?\d+)"/g))).toEqual([]);
       const bookmarks = all(xmls, /<w:bookmarkStart\b[^>]*?w:id="(\d+)"/g);
       expect(bookmarks.length).toBeGreaterThan(0);
       expect(repeated(bookmarks)).toEqual([]);
@@ -98,6 +98,20 @@ describe("Word export ids", () => {
     const [a, b] = await Promise.all([fillProposal(template, await input("tsi")), fillProposal(template, await input("tsi"))]);
     expect(await parts(a.buffer)).toEqual(alone);
     expect(await parts(b.buffer)).toEqual(alone);
+  });
+
+  it("passes over a control id the template already uses, and keeps pictures under Word's limit", async () => {
+    const zip = await JSZip.loadAsync(fs.readFileSync(templatePath("tsi")));
+    const doc = await zip.file("word/document.xml")!.async("string");
+    // A date picker Word numbered 6100, and a picture Word numbered close to the top of its range.
+    const own = '<w:sdt><w:sdtPr><w:id w:val="6100"/><w:date/></w:sdtPr><w:sdtContent><w:p><w:r><w:t>Date</w:t></w:r></w:p></w:sdtContent></w:sdt>';
+    zip.file("word/document.xml", doc.replace("<w:body>", `<w:body>${own}`).replace(/(<wp:docPr\b[^>]*?\sid=")\d+"/, '$12147483600"'));
+    const template = await zip.generateAsync({ type: "nodebuffer" });
+    const xmls = await parts((await fillProposal(template, await input("tsi"))).buffer);
+    expect(repeated(all(xmls, /<w:sdtPr\b[^>]*>(?:(?!<\/w:sdtPr>)[\s\S])*?<w:id w:val="(-?\d+)"/g))).toEqual([]);
+    const drawings = all(xmls, /<wp:docPr\b[^>]*?\sid="(\d+)"/g);
+    expect(repeated(drawings)).toEqual([]);
+    expect(drawings.every((n) => Number(n) <= 2_147_483_647)).toBe(true);
   });
 
   it("starts each drawing id above the ones the template already holds", async () => {
