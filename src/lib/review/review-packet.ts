@@ -18,14 +18,17 @@ import { rowName } from "@/lib/extract/row-name-db";
  * What one review link may show: its own target at its own version, the question it
  * answers, and the frozen sources behind it. Nothing else in the library or the RFP.
  */
-/** D-433: the buyer's number for the question; `signet_named` when the row has none of its own, so the page mutes it. */
-function packetName(db: Db, r: { rfp_id: string; requirement_id: string; source_label: string | null; ordinal: number }): { label: string | null; signet_named: boolean } {
+/**
+ * D-433: the question's place on an expert page. A row with the buyer's number shows that number. A row without one
+ * shows "after 1.02", muted (`signet_named`), and nothing when no number is above it. A deliberate exception to one
+ * name everywhere (Design, 8 Nov): Signet's letters could read as the buyer's own label, and a bare "1.02" as a second
+ * 1.02. The expert answers inside the item, with the question's words on the page.
+ */
+export function packetName(db: Db, r: { rfp_id: string; requirement_id: string; source_label: string | null; ordinal: number }): { label: string | null; signet_named: boolean } {
   const own = labelFixer(db, r.rfp_id)(r.source_label);
   if (own) return { label: own, signet_named: false };
-  // Design (8 Nov): an expert sees only the number the row is after ("1.02", muted), since "1.02 · Q1" can read as
-  // the buyer's own label; the whole name ("Q1") only where nothing numbered is above it.
   const name = rowName(db, r);
-  return { label: name.split(" · ")[0], signet_named: true };
+  return { label: name.includes(" · ") ? `after ${name.split(" · ")[0]}` : null, signet_named: true };
 }
 
 export function reviewPacketFor(db: Db, request: ReviewRequestRow) {

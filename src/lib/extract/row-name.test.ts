@@ -4,6 +4,7 @@ import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { answerName } from "@/lib/ask/undo";
 import { questionName } from "@/lib/extract/row-name-db";
 import { answerRows } from "@/lib/write/answers";
+import { packetName } from "@/lib/review/review-packet";
 import { requirementsView } from "./requirements-view";
 import { nameForFind, pickerLabel, rowNameParts, rowNames, SIGNET_NAME } from "./row-name";
 import { rowNameOf, rowNamesFor } from "./row-name-db";
@@ -143,5 +144,35 @@ describe("one order on an RFP with no headings (D-433)", () => {
     expect(requirementsView(db, rfp.rfp_id).rows.map((r) => r.id)).toEqual(want);
     expect(answerRows(db, rfp.rfp_id, []).map((r) => r.requirement_id)).toEqual(want);
     // The Word response follows document order (D-429 owns that), so there 1.10 still comes before 1.05.
+  });
+});
+
+describe("expert page names (D-433)", () => {
+  const setup = () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "SGI", issuer_name: "Issuer" }).returning().get();
+    let ordinal = 0;
+    const add = (source_label: string | null) =>
+      db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: ordinal++, requirement_text: "t", normalized_requirement: "t", category: "experience", kind: "question", source_label }).returning().get();
+    return { db, add };
+  };
+
+  it("a numbered 1.02 and an unnumbered row after it read 1.02 and after 1.02, never two 1.02", () => {
+    const { db, add } = setup();
+    const numbered = add("1.02");
+    const after = add(null);
+    expect(packetName(db, numbered)).toEqual({ label: "1.02", signet_named: false });
+    expect(packetName(db, after)).toEqual({ label: "after 1.02", signet_named: true });
+  });
+
+  it("two unnumbered rows after the same number both read after 1.02 (accepted); with nothing numbered above, no number", () => {
+    const { db, add } = setup();
+    const first = add(null);
+    add("1.02");
+    const a = add(null);
+    const b = add(null);
+    expect(packetName(db, a).label).toBe("after 1.02");
+    expect(packetName(db, b).label).toBe("after 1.02");
+    expect(packetName(db, first)).toEqual({ label: null, signet_named: true });
   });
 });
