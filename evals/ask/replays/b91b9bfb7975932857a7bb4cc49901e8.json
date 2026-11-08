@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_Nzz8WNzASkQQ3T2uF22wHQ29",
+   "id": "call_W52iMpgCZIsFLRMszDnknNYE",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_Nzz8WNzASkQQ3T2uF22wHQ29",
-   "delta": "{\"words\":\"start a new RFP received by email intake upload email files create RFP\"}"
+   "id": "call_W52iMpgCZIsFLRMszDnknNYE",
+   "delta": "{\"words\":\"start new RFP received by email intake upload email attachment convert intake item\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_Nzz8WNzASkQQ3T2uF22wHQ29"
+   "id": "call_W52iMpgCZIsFLRMszDnknNYE"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_Nzz8WNzASkQQ3T2uF22wHQ29",
+   "toolCallId": "call_W52iMpgCZIsFLRMszDnknNYE",
    "toolName": "app_help",
-   "input": "{\"words\":\"start a new RFP received by email intake upload email files create RFP\"}",
+   "input": "{\"words\":\"start new RFP received by email intake upload email attachment convert intake item\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_02dd2e1fa847e0c8006aef9b61ac8087d282fcd440a4a2e59f"
+     "itemId": "fc_01f6295cfd22202b006aefaf19756487d193b76706617ac654"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 14433,
+     "total": 14441,
      "noCache": 3,
      "cacheRead": 11048,
-     "cacheWrite": 3382
+     "cacheWrite": 3390
     },
     "outputTokens": {
-     "total": 32,
-     "text": 32,
+     "total": 31,
+     "text": 31,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 14433,
+     "input_tokens": 14441,
      "input_tokens_details": {
-      "cache_write_tokens": 3382,
+      "cache_write_tokens": 3390,
       "cached_tokens": 11048
      },
-     "output_tokens": 32,
+     "output_tokens": 31,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 14465
+     "total_tokens": 14472
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_02dd2e1fa847e0c8006aef9b60cb3c87d298bbfe0cc1264adc",
+     "responseId": "resp_01f6295cfd22202b006aefaf18c5b087d1b9c42a5ce6b4c131",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

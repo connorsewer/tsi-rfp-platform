@@ -74,7 +74,11 @@ import { actorName } from "@/lib/shell/people";
 import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction, markOptionsAction } from "./actions";
+import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction } from "./actions";
+import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
+import { fromGuess, guessView } from "@/lib/write/best-guess-view";
+import { blanksOf } from "@/lib/draft/blanks";
+import { EXPERTS_ONLY, NO_GUESS_CATEGORY } from "@/lib/draft/best-guess";
 import { QuestionBoxes } from "@/components/write/question-boxes";
 import { withChoice } from "@/lib/write/checkbox-options";
 import { assignQuestionOwner } from "./owner-actions";
@@ -211,6 +215,10 @@ export default async function WriteAnswersPage({
   const today = teamDay(now);
   const day = (iso: string | null) => (iso ? weekdayMonthDay(iso) : "");
   const declinedLine = decline ? declineWords(decline) : null;
+  // D-423: a best guess waiting for a person, and whether this question may take one at all.
+  const guess = canWrite || item ? guessView(db, r.requirement_id, detail.latestVersion ?? null, now) : null;
+  const noGuess = EXPERTS_ONLY.has(r.category) ? NO_GUESS_CATEGORY : null;
+  const guessCost = perDraft ? `About ${usd(perDraft)}.` : null;
   const asksForChange: NoteLine[] = revisionAsks.map((n) => ({
     key: n.id,
     who:
@@ -378,6 +386,8 @@ export default async function WriteAnswersPage({
         ...unbackedSentences(item.flags).map((f) => ({ phrase: f.phrase, tone: "unbacked" as const, detail: f.detail })),
         // D-421: words a person added through Ask hold no source until an expert confirms them, checked or not.
         ...added.map((a) => ({ phrase: a.words, tone: "unbacked" as const, detail: `${a.by} added these words through Ask. No source holds them.` })),
+        // D-423: a kept best guess's blanks, which stop the bid until a person fills or removes them.
+        ...blanksOf(item.response_text).map((b) => ({ phrase: b, tone: "blank" as const, detail: "To confirm. Fill this or remove it before the bid goes out." })),
       ]
     : [];
 
@@ -572,7 +582,20 @@ export default async function WriteAnswersPage({
                     write={writeAnswer.bind(null, rfp_id)}
                     characterLimit={r.character_limit}
                   />
-                ) : (
+                ) : null}
+                {/* D-423: a question the library could not answer at all can take a best guess: the shape, with every TSI fact a blank. */}
+                {!item && r.response_type !== "file_upload" && (guess || (canWrite && declinedLine)) && (
+                  <div className="mt-3 flex flex-col gap-3">
+                    {guess ? (
+                      <BestGuessBlock rfpId={rfp_id} requirementId={r.requirement_id} guess={guess} me={me} cost={guessCost} canWrite={canWrite} decide={decideRfpChange} write={writeBestGuessAction} quiet />
+                    ) : noGuess ? (
+                      <p className="text-meta text-muted-foreground">{noGuess}</p>
+                    ) : (
+                      <WriteBestGuess rfpId={rfp_id} requirementId={r.requirement_id} cost={guessCost} write={writeBestGuessAction} />
+                    )}
+                  </div>
+                )}
+                {r.response_type === "file_upload" || !item ? null : (
                   <>
                     {detail.approval &&
                       (item.status === "approved" ||
@@ -669,6 +692,15 @@ export default async function WriteAnswersPage({
                       </EditableBody>
                     </Card>
 
+                    {/* D-423: what the library does not cover, free on every draft; a best guess fills it, for a person to keep. */}
+                    {/* Once a guess is written it holds those parts as blanks, so the list goes (D-423). */}
+                    {isLatest && !guess && !fromGuess(db, item.ai_run_id) && (
+                      <LibraryGap parts={detail.openQuestions}>
+                        {canWrite && (noGuess ? <span className="text-meta text-muted-foreground">{noGuess}</span> : <WriteBestGuess rfpId={rfp_id} requirementId={r.requirement_id} cost={guessCost} write={writeBestGuessAction} />)}
+                      </LibraryGap>
+                    )}
+                    {isLatest && guess && <BestGuessBlock rfpId={rfp_id} requirementId={r.requirement_id} guess={guess} me={me} cost={guessCost} canWrite={canWrite} decide={decideRfpChange} write={writeBestGuessAction} />}
+
                     <AnswerExhibits rfpId={rfp_id} here={r.requirement_id} tied={tiedHere} canWrite={canWrite} />
                     <Checks
                       flags={item.flags}
@@ -695,10 +727,8 @@ export default async function WriteAnswersPage({
                         <Confidence detail={detail} />
                       </div>
                     </details>
-                    <Gaps
-                      inferences={item.unsupported_inferences}
-                      questions={detail.openQuestions}
-                    />
+                    {/* The open parts are said once, above, beside the act that fills them (D-423). */}
+                    <Gaps inferences={item.unsupported_inferences} questions={[]} />
                   </>
                 )}
                 {/* The next question with no draft: the pinned bar holds it where the bar has room; here when there is no bar or it is narrow. */}

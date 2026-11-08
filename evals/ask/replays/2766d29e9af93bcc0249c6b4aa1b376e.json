@@ -1,0 +1,79 @@
+{
+ "key": "2766d29e9af93bcc0249c6b4aa1b376e",
+ "pages": "881e7656211092b6",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ef909dd519f7e1e006aefaeafc4f887d1bc49e8666f46fd6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef909dd519f7e1e006aefaeafc4f887d1bc49e8666f46fd6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ef909dd519f7e1e006aefaeafc4f887d1bc49e8666f46fd6f",
+   "delta": "I kept the questions table on **Insights** under **Mine**. It refreshes from Requirements when you open it. Undo this turn reverses the change. [[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ef909dd519f7e1e006aefaeafc4f887d1bc49e8666f46fd6f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ef909dd519f7e1e006aefaeafc4f887d1bc49e8666f46fd6f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22300,
+     "noCache": 3,
+     "cacheRead": 22117,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 41,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22300,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 22117
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22341
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ef909dd519f7e1e006aefaeae969487d19cdfe5e7c87470c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
