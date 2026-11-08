@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Fragment, useState, useTransition } from "react";
+import { Fragment, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -9,7 +9,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Textarea } from "@/components/ui/textarea";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { LINK_ALONE } from "@/components/tsi/text-link";
 import { useActs } from "@/components/write/answer-acts";
 import type { GuessView } from "@/lib/write/best-guess-view";
 import { cn } from "@/lib/utils";
@@ -79,21 +78,28 @@ export function LibraryGap({ parts, children }: { parts: string[]; children?: Re
 /** One blank, as a chip: its question, and a likely value only where an approved TSI-wide entry states one. */
 function Blank({ text, likely, use }: { text: string; likely: GuessView["blanks"][number]["likely"]; use: ((value: string) => void) | null }) {
   const [open, setOpen] = useState(false);
+  const trigger = useRef<HTMLSpanElement>(null);
   const q = questionOf(text);
   return (
     <Popover open={open} onOpenChange={setOpen}>
+      {/* A span, not a button: a button wraps as one block, and a blank must stay inline, its highlight following the lines. */}
       <PopoverTrigger
+        nativeButton={false}
         render={
-          <button
-            type="button"
-            className="rounded-[2px] bg-gov-unverified-bg px-1 text-foreground shadow-[inset_0_-1.5px_0_var(--gov-unverified)] focus-visible:focus-ring pointer-coarse:min-h-11"
+          <span
+            ref={trigger}
+            data-blank=""
+            role="button"
+            tabIndex={0}
+            className="cursor-pointer rounded-[2px] bg-gov-unverified-bg px-1 text-foreground shadow-[inset_0_-1.5px_0_var(--gov-unverified)] [box-decoration-break:clone] focus-visible:focus-ring"
             onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && e.stopPropagation()}
           />
         }
       >
         {q}
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-80 flex-col gap-2 text-table text-pretty">
+      <PopoverContent align="start" finalFocus={trigger} className="flex w-80 flex-col gap-2 text-table text-pretty">
         <p>{q}</p>
         {likely ? (
           <>
@@ -130,6 +136,7 @@ function Blank({ text, likely, use }: { text: string; likely: GuessView["blanks"
 /** The guess's words in the answer's own type: "# " lines are its parts' headings (D-424), blanks are chips. */
 function GuessWords({ words, blanks, use }: { words: string; blanks: GuessView["blanks"]; use: ((blank: string, value: string) => void) | null }) {
   const likely = new Map(blanks.map((b) => [b.question, b.likely] as const));
+  // The blank is an inline span, so the mark after it (a full stop) has no break before it and stays on its line.
   const leaf = (text: string, key: string) =>
     text.split(BLANK).map((piece, k) =>
       isBlank(piece) ? <Blank key={`${key}-${k}`} text={piece} likely={likely.get(questionOf(piece)) ?? null} use={use ? (v) => use(piece, v) : null} /> : <Fragment key={`${key}-${k}`}>{piece}</Fragment>,
@@ -143,7 +150,8 @@ function GuessWords({ words, blanks, use }: { words: string; blanks: GuessView["
 
 /**
  * D-423. A best guess waiting for a person, below the answer. One primary act, Keep, records the
- * words as this person's edit; Ask an expert sends every blank as one question; Remove is in More.
+ * words as this person's edit. More holds Ask an expert (every blank as one question) and Remove.
+ * With no answer yet, Keep is quiet (`quiet`), so Draft this answer stays the one primary.
  * A click on the words edits them before keeping. Keep, Use this and Remove are a person's acts,
  * never Ask's (D-269).
  */
@@ -156,6 +164,7 @@ export function BestGuessBlock({
   canWrite,
   decide,
   write,
+  quiet = false,
 }: {
   rfpId: string;
   requirementId: string;
@@ -165,6 +174,7 @@ export function BestGuessBlock({
   canWrite: boolean;
   decide: Decide;
   write: Write;
+  quiet?: boolean;
 }) {
   const router = useRouter();
   const { ask } = useActs();
@@ -205,7 +215,8 @@ export function BestGuessBlock({
           tabIndex={canWrite ? 0 : undefined}
           aria-label={canWrite ? "Edit the best guess" : undefined}
           className={cn(canWrite && "cursor-text rounded-xs focus-visible:focus-ring")}
-          onClick={() => canWrite && setEditing(true)}
+          // A press on a blank opens its question, never the editor.
+          onClick={(e) => canWrite && !(e.target as HTMLElement).closest("[data-blank]") && setEditing(true)}
           onKeyDown={(e) => canWrite && e.key === "Enter" && e.target === e.currentTarget && setEditing(true)}
         >
           <GuessWords words={words} blanks={guess.blanks} use={canWrite ? (blank, value) => setWords((w) => w.replace(blank, value)) : null} />
@@ -213,22 +224,18 @@ export function BestGuessBlock({
       )}
       {canWrite && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Button size="sm" pending={pending} onClick={() => run("accepted")}>
+          <Button size="sm" variant={quiet ? "secondary" : "default"} pending={pending} onClick={() => run("accepted")}>
             Keep
           </Button>
           <span className="text-meta text-muted-foreground">Records as {me}</span>
           <span className="flex-1" />
-          {left.length > 0 && (
-            <button type="button" className={LINK_ALONE} onClick={() => ask({ question: left.map(questionOf).join(" ") })}>
-              Ask an expert
-            </button>
-          )}
           {editing && (
             <Button size="sm" variant="ghost" onClick={() => (setWords(guess.words), setEditing(false))}>
               Undo edits
             </Button>
           )}
           <MoreMenu>
+            {left.length > 0 && <DropdownMenuItem onClick={() => ask({ question: left.map(questionOf).join(" ") })}>Ask an expert about the blanks</DropdownMenuItem>}
             <DropdownMenuItem onClick={() => run("rejected")}>Remove the best guess</DropdownMenuItem>
           </MoreMenu>
         </div>

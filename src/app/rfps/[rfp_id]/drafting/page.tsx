@@ -586,7 +586,7 @@ export default async function WriteAnswersPage({
                 {!item && r.response_type !== "file_upload" && (guess || (canWrite && declinedLine)) && (
                   <div className="mt-3 flex flex-col gap-3">
                     {guess ? (
-                      <BestGuessBlock rfpId={rfp_id} requirementId={r.requirement_id} guess={guess} me={me} cost={guessCost} canWrite={canWrite} decide={decideRfpChange} write={writeBestGuessAction} />
+                      <BestGuessBlock rfpId={rfp_id} requirementId={r.requirement_id} guess={guess} me={me} cost={guessCost} canWrite={canWrite} decide={decideRfpChange} write={writeBestGuessAction} quiet />
                     ) : noGuess ? (
                       <p className="text-meta text-muted-foreground">{noGuess}</p>
                     ) : (
@@ -692,9 +692,10 @@ export default async function WriteAnswersPage({
                     </Card>
 
                     {/* D-423: what the library does not cover, free on every draft; a best guess fills it, for a person to keep. */}
-                    {isLatest && !fromGuess(db, item.ai_run_id) && (
+                    {/* Once a guess is written it holds those parts as blanks, so the list goes (D-423). */}
+                    {isLatest && !guess && !fromGuess(db, item.ai_run_id) && (
                       <LibraryGap parts={detail.openQuestions}>
-                        {canWrite && !guess && (noGuess ? <span className="text-meta text-muted-foreground">{noGuess}</span> : <WriteBestGuess rfpId={rfp_id} requirementId={r.requirement_id} cost={guessCost} write={writeBestGuessAction} />)}
+                        {canWrite && (noGuess ? <span className="text-meta text-muted-foreground">{noGuess}</span> : <WriteBestGuess rfpId={rfp_id} requirementId={r.requirement_id} cost={guessCost} write={writeBestGuessAction} />)}
                       </LibraryGap>
                     )}
                     {isLatest && guess && <BestGuessBlock rfpId={rfp_id} requirementId={r.requirement_id} guess={guess} me={me} cost={guessCost} canWrite={canWrite} decide={decideRfpChange} write={writeBestGuessAction} />}

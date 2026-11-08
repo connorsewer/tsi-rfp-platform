@@ -179,11 +179,11 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     },
     {
       key: "no_guess_blanks",
-      label: "No best guess has a blank left",
+      label: "No answer has a blank to confirm",
       ok: guessBlanks.length === 0,
       vacuous: latestResponses(db, rfp_id).size === 0,
       blocking: true,
-      detail: guessBlanks.length === 0 ? "Every best-guess blank is filled or removed." : `Fill or remove these blanks before the bid goes out: ${refList(guessBlanks)}.`,
+      detail: guessBlanks.length === 0 ? "Every blank to confirm is filled or removed." : `Fill or remove these blanks before the bid goes out: ${refList(guessBlanks)}.`,
     },
     {
       key: "final_qa",

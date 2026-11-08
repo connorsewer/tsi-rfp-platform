@@ -232,6 +232,6 @@ describe("a best guess's blank (D-423)", () => {
     expect(item("no_guess_blanks")).toMatchObject({ ok: false, blocking: true, detail: "Fill or remove these blanks before the bid goes out: 1.02 (2 blanks)." });
     expect(item("no_blanks").ok).toBe(true);
     db.update(S.response_items).set({ response_text: "Draft.\n\n# Reports\n\nA weekly report is sent." }).where(eq(S.response_items.response_item_id, open.response_item_id)).run();
-    expect(item("no_guess_blanks")).toMatchObject({ ok: true, detail: "Every best-guess blank is filled or removed." });
+    expect(item("no_guess_blanks")).toMatchObject({ ok: true, detail: "Every blank to confirm is filled or removed." });
   });
 });
