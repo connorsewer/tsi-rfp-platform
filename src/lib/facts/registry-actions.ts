@@ -11,6 +11,7 @@ import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
 import { APP_SOURCE, changeFactValue, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
+import { REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 
 /**
  * The facts registry's super-admin acts, defined once (D-101): who keeps a
@@ -62,7 +63,7 @@ function ownerPreview(db: Db, i: { fact_id: string; owner_id?: string | null; ba
   if (next.owner_id && !owner) return nope("Choose an owner from the directory.");
   if (next.backup_id && !backup) return nope("Choose a backup from the directory.");
   if (next.owner_id && next.owner_id === next.backup_id) return nope("The backup has to be someone other than the owner.");
-  if (next.review_every_days < 7 || next.review_every_days > 730) return nope("Check it every 7 to 730 days.");
+  if (next.review_every_days < REVIEW_DAYS_MIN || next.review_every_days > REVIEW_DAYS_MAX) return nope(REVIEW_RANGE_WORDS);
   const now = { owner_id: row?.owner_id ?? null, backup_id: row?.backup_id ?? null, review_every_days: row?.review_every_days ?? DEFAULT_REVIEW_DAYS };
   if (now.owner_id === next.owner_id && now.backup_id === next.backup_id && now.review_every_days === next.review_every_days) return nope(`That is who keeps ${fact.label} now.`);
   return {
@@ -225,7 +226,7 @@ export const REGISTRY_ACTIONS = {
       fact_id,
       owner_id: z.string().min(1).nullish().describe(`Who keeps it: a person's id from the People list or app_search, "${NOBODY}" for nobody, or null to keep who it is now.`),
       backup_id: z.string().min(1).nullish().describe(`Their backup, the same way: a person's id, "${NOBODY}" for no backup, or null to keep the backup it has now.`),
-      review_every_days: z.number().int().nullish().describe("How many days between checks, 7 to 730, or null to keep how often it is checked now."),
+      review_every_days: z.number().int().nullish().describe(`How many days between checks, ${REVIEW_DAYS_MIN} to ${REVIEW_DAYS_MAX}, or null to keep how often it is checked now.`),
     }),
     refresh: everywhere,
     preview: (i, { db }) => ownerPreview(db, i),

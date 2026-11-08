@@ -6,6 +6,8 @@ import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
+import type { DRAFTING_KIND } from "@/lib/draft/batch";
+import type { StepKind } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import {
   bid_decisions,
@@ -399,7 +401,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   const liveJobs = rfpIds.length
     ? db.select().from(jobs).where(and(inArray(jobs.rfp_id, rfpIds), inArray(jobs.status, ["queued", "running"]))).all()
     : [];
-  const jobFor = (rfpId: string, kind: string) => {
+  const jobFor = (rfpId: string, kind: StepKind | typeof DRAFTING_KIND) => {
     const j = liveJobs.find((x) => x.rfp_id === rfpId && x.kind === kind);
     if (!j) return null;
     return `${j.progress_message ?? `${label(kind)} running`}${j.progress ? `, ${Math.round(j.progress * 100)}%` : ""}`;

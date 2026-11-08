@@ -4,7 +4,7 @@ import { extracted_fields, requirements, response_items, sme_questions } from "@
 import { label } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
-import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
+import { DRAFTING_KIND, draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { closedRefusal, currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
 import { personNote, revisionNotes } from "@/lib/draft/revise";
 import { confirmField } from "@/lib/extract/confirm";
@@ -133,7 +133,7 @@ export const WORK_OPS: Op[] = [
       if (dry_run) return { would: "draft", ...plan };
       if (planned === 0) return { error: `The agent's daily budget has $${remaining.toFixed(2)} left, not enough for one draft. It resets at midnight UTC.` };
       // D-182: the run is charged to the agent, so its daily cap counts it.
-      const job = startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: `${planned} to draft`, payload: chargeFields(currentCharge()) });
+      const job = startJob(db, { kind: DRAFTING_KIND, rfp_id, correlation_id, progress_message: `${planned} to draft`, payload: chargeFields(currentCharge()) });
       // The plan was sized from the spend so far; runs on other RFPs spend the same cap, so each draft checks it again.
       const stopBefore = () => (agentSpendToday(db, agent.name) + per > agent.daily_cap_usd ? "The agent's daily budget is used up. It resets at midnight UTC." : null);
       runDetached(db, job.job_id, () => draftAll(db, gateway, rfp_id, correlation_id, { job_id: job.job_id, limit: planned, stopBefore }));

@@ -4,6 +4,7 @@ import { content_items, required_artifacts, rfp_opportunities } from "@/lib/doma
 import { DOC_TYPE_LABELS, classifyDocument, versionDate, type DocType, type Entity } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { EXPIRING_DAYS } from "./facets";
 import { isListedForm, type RequiredFormTiming } from "@/lib/extract/listed-forms";
 import { tsiDay } from "@/lib/time/days";
 
@@ -22,7 +23,7 @@ const MATCHABLE = new Set<DocType>([
 /** Trust states a file can't be attached from: retired, replaced or refused. */
 
 /** How far ahead a valid-through date reads as "expiring". Matches the library's Expiring queue. */
-export const EXPIRING_DAYS = 30;
+export { EXPIRING_DAYS };
 
 export type DocState = "current" | "expiring" | "expired" | "replaced";
 

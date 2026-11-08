@@ -15,6 +15,7 @@ import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { ask_turns, jobs, proposed_changes, workflow_events } from "@/lib/domain/schema";
 import { drafterLive } from "@/lib/extract/jobs";
+import { DRAFTING_KIND } from "@/lib/draft/batch";
 import { txDb } from "@/lib/domain/tx";
 import { provisionOf } from "@/lib/library/artifacts";
 import { label } from "@/lib/rfp/labels";
@@ -409,7 +410,7 @@ const defOf = (name: string) => (byName ??= new Map(definitions().map((d) => [d.
  */
 export function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {
   const live = liveJobs(db, [turn_id]);
-  if (live.some((job) => job.kind === "drafting")) return "drafting";
+  if (live.some((job) => job.kind === DRAFTING_KIND)) return "drafting";
   return live.length ? "run" : null;
 }
 
