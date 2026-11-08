@@ -12,6 +12,9 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { monthDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import type { ConversationItem, ConversationView } from "@/lib/ask/conversations";
+import { KEEP_DAYS } from "@/lib/ask/keep";
+
+export const PINNED_EMPTY = `None pinned. Pin one from its menu to keep it past ${KEEP_DAYS} days.`;
 
 /**
  * D-188: Conversations, where the History button opens. A search over the person's own
@@ -151,7 +154,7 @@ function List({ current, rfpId, zone, onPick, onChanged, onDeleted, onClose, col
 
   const searching = !!q.trim();
   const options = [...(rfpId ? [{ value: "rfp" as const, label: "This RFP" }] : []), { value: "pinned" as const, label: "Pinned" }, { value: "recent" as const, label: "Recent" }];
-  const empty = searching ? "No conversation of yours says that." : view === "rfp" ? "None about this RFP yet." : view === "pinned" ? "None pinned. Pin one from its menu to keep it past 90 days." : "None yet.";
+  const empty = searching ? "No conversation of yours says that." : view === "rfp" ? "None about this RFP yet." : view === "pinned" ? PINNED_EMPTY : "None yet.";
 
   return (
     <>

@@ -11,6 +11,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { INVITE_DAYS } from "@/lib/auth/invite";
 import { LinkReady, ROLES, SignInCell, type AccountView, type SignInActs } from "./sign-in-cell";
 
 /**
@@ -110,7 +111,7 @@ function InviteSomeone({ roster, invite }: { roster: Rosterable[]; invite: SignI
             >
               <DialogHeader>
                 <DialogTitle>Invite someone</DialogTitle>
-                <DialogDescription>You get a link to send them; it works once, for 7 days. Nothing is emailed.</DialogDescription>
+                <DialogDescription>You get a link to send them; it works once, for {INVITE_DAYS} days. Nothing is emailed.</DialogDescription>
               </DialogHeader>
               {roster.length > 0 && (
                 <FormField label="Who">

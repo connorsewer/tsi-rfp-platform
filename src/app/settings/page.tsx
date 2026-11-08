@@ -28,6 +28,7 @@ import { askOn } from "@/lib/ask/flag";
 import { NOTE_MAX, NOTES_MAX, notesFor } from "@/lib/ask-notes/notes";
 import { count } from "@/lib/format/count";
 import { addAskNote, editAskNote, removeAskNote } from "./ask-note-actions";
+import { ADMIN_HOURS } from "@/lib/shell/admin-hours";
 
 export const metadata = { title: "Workspace · Settings · Signet" };
 export const dynamic = "force-dynamic";
@@ -153,7 +154,7 @@ export default async function SettingsPage() {
           <SettingsGroup id="admin" title="Admin edits">
             <p className="text-table text-pretty text-muted-foreground">
               {adminGateOn()
-                ? "On. Those edits ask for the admin password, once per browser for 12 hours."
+                ? `On. Those edits ask for the admin password, once per browser for ${ADMIN_HOURS} hours.`
                 : (
                   <>
                     Off.{" "}

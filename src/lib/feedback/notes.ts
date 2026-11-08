@@ -13,6 +13,7 @@ import { runningVersion } from "@/lib/settings/version";
 import { signInOn } from "@/lib/shell/actor";
 import { actorName } from "@/lib/shell/people";
 import { DAY_MS } from "@/lib/time/day";
+import { PICTURE_MAX_BYTES } from "./limits";
 
 /**
  * D-239. Feedback: a person tells the team something in Signet is broken or could be better, from
@@ -33,7 +34,7 @@ export const REPLY_MAX = 4000;
 /** Notes one person sends in a day. A real day is a handful; this stops a stuck key or a loop. */
 export const FEEDBACK_PER_DAY = 30;
 /** A screenshot as it arrives, before its copy is made. */
-export const PICTURE_MAX_BYTES = 10 * 1024 * 1024;
+export { PICTURE_MAX_BYTES };
 export const FEEDBACK_PICTURE_DIR = path.join("data", "feedback");
 
 /** Where a note stands, as the sender reads it. */

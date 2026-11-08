@@ -1,5 +1,6 @@
 import { rfpIs } from "@/lib/rfp/state-words";
 import { refuse, type ActionRefusal, type ActionRefusalCode } from "./refusal";
+import { PICTURE_MAX_MB } from "@/lib/feedback/limits";
 
 /**
  * Every sentence an act, a card, Ask's routes and its store refuse with, in one place
@@ -303,7 +304,7 @@ export const REFUSALS = {
 
   feedback_empty: () => ({ code: "invalid_input", did: "That feedback was not sent", why: "it has no words", next: "Say what is wrong or what you would like, then send it." }),
   feedback_long: (a: { max: number }) => ({ code: "invalid_input", did: "That was not sent", why: `feedback is ${a.max.toLocaleString("en-US")} characters at most`, next: "Say it shorter, or send it as two notes." }),
-  feedback_picture: () => ({ code: "invalid_input", did: "That feedback was not sent", why: "the screenshot is not a PNG or JPEG of 10 MB or less", next: "Take the screenshot again, or send the note without it." }),
+  feedback_picture: () => ({ code: "invalid_input", did: "That feedback was not sent", why: `the screenshot is not a PNG or JPEG of ${PICTURE_MAX_MB} MB or less`, next: "Take the screenshot again, or send the note without it." }),
   feedback_missing: () => ({ code: "not_allowed", did: "Nothing was done", why: "that feedback is not yours to answer, or it no longer exists", next: "Open My feedback to see your notes." }),
   feedback_today: (a: { max: number }) => ({ code: "invalid_input", did: "That feedback was not sent", why: `one person sends ${a.max} notes a day at most`, next: "Send the rest tomorrow, or put them in one note." }),
 

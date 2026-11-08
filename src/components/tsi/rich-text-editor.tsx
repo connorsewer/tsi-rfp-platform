@@ -17,6 +17,7 @@ import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
 import { docToMd, hasMergedCells, headingLevel, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { UNDO_TOAST_MS } from "@/components/shell/undo";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 /**
@@ -464,7 +465,7 @@ function TableBar({ editor }: { editor: Editor }) {
   };
   const remove = () => {
     chain().deleteTable().run();
-    toast("Table deleted.", { duration: 10_000, action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
+    toast("Table deleted.", { duration: UNDO_TOAST_MS, action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
   };
   return (
     <BubbleMenu
