@@ -37,6 +37,23 @@ describe("crossSiteRefusal (D-157)", () => {
   });
 });
 
+describe("crossSiteRefusal's two switches", () => {
+  const site = "tsi-rfp.example.app";
+  const origins = { none: {}, same: { origin: `https://${site}` }, other: { origin: "https://evil.example" } } as const;
+  // Each case: exempt, signed in, and the status for a write with no origin, from this site, and from another site.
+  const CASES: [exempt: boolean, signedIn: boolean, none: number | null, same: number | null, other: number | null][] = [
+    [false, false, null, null, 403],
+    [false, true, 403, null, 403],
+    [true, false, null, null, null],
+    [true, true, null, null, null],
+  ];
+  it.each(CASES)("exempt %s, signed in %s", (exempt, signedIn, none, same, other) => {
+    const status = (o: Record<string, string>) => crossSiteRefusal("POST", h({ host: site, ...o }), exempt, signedIn)?.status ?? null;
+    expect([status(origins.none), status(origins.same), status(origins.other)]).toEqual([none, same, other]);
+    expect(crossSiteRefusal("GET", h({ host: site, ...origins.other }), exempt, signedIn)).toBeNull();
+  });
+});
+
 describe("sizeRefusal", () => {
   it("lets reads and small posts through", () => {
     expect(sizeRefusal("GET", "/today", h({ "content-length": "999999999" }), false)).toBeNull();
@@ -158,6 +175,36 @@ describe("rateRefusal", () => {
     expect(counters.posts.count(address, now).count).toBe(2);
     counters.posts.reset(address);
     counters.cspReports.reset(address);
+  });
+});
+
+describe("rateRefusal's two switches", () => {
+  // Each case: a review link, a script report, and which limits one write counts on.
+  const CASES: [review: boolean, cspReport: boolean, posts: number, reviewPosts: number, cspReports: number][] = [
+    [false, false, 1, 0, 0],
+    [true, false, 1, 1, 0],
+    [false, true, 0, 0, 1],
+    [true, true, 0, 0, 1],
+  ];
+  it.each(CASES)("review %s, script report %s", (review, cspReport, posts, reviewPosts, cspReports) => {
+    const address = "203.0.113.78";
+    const now = 2_000_000;
+    for (const c of [counters.posts, counters.reviewPosts, counters.cspReports]) c.reset(address);
+    expect(rateRefusal("POST", address, review, now, cspReport)).toBeNull();
+    // `count` is itself a hit, so each reads one past what the write counted.
+    const counted = [counters.posts, counters.reviewPosts, counters.cspReports].map((c) => c.count(address, now).count - 1);
+    expect(counted).toEqual([posts, reviewPosts, cspReports]);
+    for (const c of [counters.posts, counters.reviewPosts, counters.cspReports]) c.reset(address);
+  });
+
+  it("refuses a review link's writes on its own tighter limit first", () => {
+    const address = "203.0.113.79";
+    const now = 3_000_000;
+    for (const c of [counters.posts, counters.reviewPosts]) c.reset(address);
+    for (let i = 0; i < RATE_LIMITS.reviewPosts.max; i++) expect(rateRefusal("POST", address, true, now)).toBeNull();
+    expect(rateRefusal("POST", address, true, now)).toMatchObject({ status: 429, message: expect.stringMatching(/^Too many tries/) });
+    expect(rateRefusal("POST", address, false, now)).toBeNull();
+    for (const c of [counters.posts, counters.reviewPosts]) c.reset(address);
   });
 });
 
