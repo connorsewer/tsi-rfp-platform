@@ -13,6 +13,9 @@ import type { ChangedChoices } from "@/lib/export/proposal/changed";
 /** D-177. Keeps what a person changed on Draft › Proposal, and only that (D-265); the next download uses it. Defined once in `lib/export/proposal/proposal-actions.ts`. */
 export const saveProposalAct = serverAction("proposal_save_choices", (rfp_id: string, choices: ChangedChoices) => ({ rfp_id, template: choices.template ?? null, cover: choices.cover ?? null, lockup: choices.lockup ?? null, answers: choices.answers ?? null, fields: choices.fields ?? null, summary_on: choices.summary?.on ?? null, summary_pages: choices.summary ? (choices.summary.pages ?? 0) : null }));
 
+/** D-415. A writer sets the client's short name here. Defined once in `lib/rfp/work-actions.ts`. */
+export const saveShortNameAct = serverAction("rfp_short_name_save", (rfp_id: string, client_short_name: string) => ({ rfp_id, client_short_name }));
+
 /** D-265. The summary page drafted again from the answers, charged to the person. Defined once in `lib/export/proposal/proposal-actions.ts`. */
 export const redraftSummaryAct = serverAction("proposal_summary_redraft", (rfp_id: string) => ({ rfp_id }));
 

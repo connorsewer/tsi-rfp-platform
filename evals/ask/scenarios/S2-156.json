@@ -1,0 +1,42 @@
+{
+  "id": "S2-156",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting/proposal",
+  "say": [
+    "In the proposal, call the client \"the County\" after its full name."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "rfp_short_name_save"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "rfp.details_edited"
+        ],
+        "once": true
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-415: a writer sets the client's short name, as it reads in a sentence, from Draft › Proposal. Ask saves it as a do act with Undo this turn, through the same rfp.details_edited record as the RFP's details; nothing else on the RFP changes."
+}

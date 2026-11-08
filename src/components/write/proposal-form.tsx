@@ -59,8 +59,8 @@ export interface ProposalFormProps {
   canDownload?: boolean;
   /** The client's short name from the RFP's details: what the proposal says after the first mention. */
   clientShort?: string | null;
-  /** Whether the header's Edit RFP details opens for this person (the RFP layout's rule, D-111); anyone else is told who can. */
-  canEditDetails?: boolean;
+  /** D-415. Saves the short name on the RFP; a writer sets it here. Missing for someone who only reads the page. */
+  saveShort?: (value: string) => Promise<{ ok: boolean; message: string }>;
   /** D-241. The RFP's executive summary question the summary comes from, when it has one. */
   summaryFrom?: { requirement_id: string; label: string | null; page_limit: number | null } | null;
   /** D-265. The summary's page limit as Signet read it from the RFP, for a person to confirm. */
@@ -324,7 +324,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, saveShort, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
@@ -341,6 +341,17 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     if (!dirty) {
       setS(settings);
       setBase(settings);
+    }
+  }
+  // D-415: the short name is the RFP's, not the proposal's, so it keeps its own last-saved value; the page's Save sends it too.
+  const [shortName, setShortName] = useState(clientShort ?? "");
+  const [baseShort, setBaseShort] = useState(clientShort ?? "");
+  const [loadedShort, setLoadedShort] = useState(clientShort ?? "");
+  if ((clientShort ?? "") !== loadedShort) {
+    setLoadedShort(clientShort ?? "");
+    if (!dirty) {
+      setShortName(clientShort ?? "");
+      setBaseShort(clientShort ?? "");
     }
   }
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
@@ -365,9 +376,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const setSummary = (next: Partial<{ on: boolean; pages: number | null }>) => change({ ...s, summary: { ...summary, ...next } });
   const set = (k: string, v: string) => change({ ...s, fields: { ...s.fields, [k]: v } });
   const field = { fields: s.fields, set, missing };
-  const short = clientShort?.trim();
-  // The header's More › Edit RFP details opens on ?details=true, so the link lands on the form itself.
-  const details = <TextLink href="?details=true">the RFP&apos;s details</TextLink>;
+  const shortField = {
+    fields: { client_short: shortName },
+    set: (_k: string, v: string) => {
+      edits.current += 1;
+      setShortName(v);
+      setDirty(true);
+      setMessage(null);
+    },
+    missing: new Set<string>(),
+  };
   const peopleList = useId();
   // A name that is someone in People brings their title, email and phone with it, into each field
   // that is empty or still shows the person named before; what someone typed there stays.
@@ -396,10 +414,16 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     const at = edits.current;
     const sent = s;
     const changed = changedSince(base, sent);
+    const sentShort = shortName;
     let r: { ok: boolean; message: string };
     try {
-      r = nothingChanged(changed) ? { ok: true, message: "" } : await save(changed);
+      const shortSaved = saveShort && sentShort.trim() !== baseShort.trim() ? await saveShort(sentShort) : null;
+      r = shortSaved ?? { ok: true, message: "" };
+      if (r.ok) setBaseShort(sentShort);
+      if (r.ok) r = nothingChanged(changed) ? { ok: true, message: "" } : await save(changed);
       if (r.ok) setBase(sent);
+      // The short name is the RFP's and saved first: when the rest then fails, say the short name stayed saved.
+      else if (shortSaved?.ok) r = { ok: false, message: `The short name is saved. ${r.message}` };
     } catch {
       r = { ok: false, message: "Check your connection and press Save." };
     }
@@ -417,9 +441,9 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     if (!dirty) return;
     const t = setTimeout(() => startSave(async () => void (await persist(true))), AUTOSAVE_MS);
     return () => clearTimeout(t);
-    // persist reads `s` and `base`: a save landing mid-wait moves `base`, so the next save sends only what is still new.
+    // persist reads `s`, `base` and the short name: a save landing mid-wait moves `base`, so the next save sends only what is still new.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [s, dirty, base]);
+  }, [s, dirty, base, shortName, baseShort]);
   useSaveBeforeLeaving(dirty, () => persist(true), (href) => router.push(href));
 
   const saved = saving ? (
@@ -614,16 +638,13 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
 
           <Section n={2} id="proposal-cover" title="Cover">
             <Text k="response_title" label="Cover title" placeholder="Revenue recovery for Acme Health" {...field} />
-            <Text
-              k="client"
-              label="Client name"
-              hint={
-                short ? (
-                  canEditDetails ? <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</> : <>Full on the cover and in the letter, then “{short}”. A super admin changes the short name in the RFP&apos;s details.</>
-                ) : undefined
-              }
-              {...field}
-            />
+            <Text k="client" label="Client name" {...field} />
+            {/* D-415: a writer sets the short name here; it is the RFP's, so the drafts use it too. */}
+            {saveShort ? (
+              <Text k="client_short" label="Short name" optional placeholder="the City" hint="As it reads in a sentence, such as “the City” or “FAU”." {...shortField} />
+            ) : (
+              clientShort?.trim() && <p className="text-meta text-pretty text-muted-foreground">Short name: “{clientShort.trim()}”.</p>
+            )}
             <div className="grid gap-3 @lg:grid-cols-2">
               <Text k="rfp_number" label="RFP number" optional hint={`Without “${rfxWord} No.”: the template writes that. Left blank, the file leaves out the number line.`} {...field} />
               <Text k="submitted_on" label="Date" placeholder="January 5, 2027" {...field} />

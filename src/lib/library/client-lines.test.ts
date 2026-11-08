@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { splitClientLines } from "./client-lines";
+import { clientNamedIn, splitClientLines } from "./client-lines";
 
-const NAMES = ["Saskatchewan Government Insurance", "SGI"];
+const NAMES = { full: ["Saskatchewan Government Insurance"], short: "SGI" };
 const ENTRY = "TSI answers every call within 30 seconds. Our agents are trained for twelve weeks before taking calls.\nCalls are recorded and kept for seven years.";
 
 describe("splitClientLines (D-226 step 3)", () => {
@@ -43,5 +43,38 @@ describe("splitClientLines (D-226 step 3)", () => {
     const entry = "We provide:\n- Inbound calls\n- Outbound letters";
     const answer = "We provide:\n- Inbound calls in English and French\n- Outbound letters\n- A dedicated SGI account team";
     expect(splitClientLines(entry, answer, NAMES)).toMatchObject({ kind: "split", text: "We provide:\n- Inbound calls in English and French\n- Outbound letters" });
+  });
+
+  describe("the short name as a person stored it (D-415)", () => {
+    const city = { full: ["City of Corvallis"], short: "the City" };
+    it("matches \"the City\" by its capital, never a city in general", () => {
+      expect(clientNamedIn(city, "The City will receive a monthly report.")).toBe("the City");
+      expect(clientNamedIn(city, "Reports go to the City's finance office.")).toBe("the City");
+      expect(clientNamedIn(city, "TSI serves every city and county it bids for.")).toBeNull();
+      expect(clientNamedIn(city, "Cityscape dashboards show each account.")).toBeNull();
+      // Another place's City is not the client, nor is City at the start of a sentence without "the".
+      expect(clientNamedIn(city, "TSI also serves Kansas City and Salt Lake City.")).toBeNull();
+      expect(clientNamedIn(city, "City staff can read every report.")).toBeNull();
+      expect(splitClientLines(ENTRY, `${ENTRY} TSI serves city and county clients alike.`, city)).toEqual({ kind: "general" });
+    });
+    it("matches an all-capital short name in any case, as a whole word", () => {
+      const fau = { full: ["Florida Atlantic University"], short: "FAU" };
+      expect(clientNamedIn(fau, "FAU students call the help line.")).toBe("FAU");
+      expect(clientNamedIn(fau, "Fau students call the help line.")).toBe("FAU");
+      expect(clientNamedIn(fau, "A faux pas is avoided.")).toBeNull();
+    });
+    it("matches \"St. Louis\" with its stop, and not Louis alone", () => {
+      const stl = { full: ["City of St. Louis"], short: "St. Louis" };
+      expect(clientNamedIn({ full: [], short: stl.short }, "St. Louis residents receive letters.")).toBe("St. Louis");
+      expect(clientNamedIn({ full: [], short: stl.short }, "Louis leads the team.")).toBeNull();
+      expect(clientNamedIn({ full: [], short: stl.short }, "st. louis residents")).toBeNull();
+    });
+    it("leaves a distinctive word in any case to the issuer's full name", () => {
+      const maricopa = { full: ["Maricopa County"], short: "Maricopa County" };
+      expect(clientNamedIn(maricopa, "MARICOPA residents call the help line.")).toBe("Maricopa County");
+    });
+    it("still matches the full name in any case", () => {
+      expect(clientNamedIn(city, "Our work for the city of corvallis began in 2019.")).toBe("City of Corvallis");
+    });
   });
 });

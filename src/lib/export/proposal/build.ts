@@ -24,6 +24,7 @@ import { zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
+import { shortNameAs } from "@/lib/rfp/client-short-name";
 import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, type ProposalAppendix, type ProposalInput } from "./fill";
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
@@ -789,7 +790,7 @@ export function lineLeadIn(db: Db, rfp_id: string, field: WordField): string | n
   const { settings } = proposalSettings(db, rfp_id);
   if (field === "outcome") return `${TEMPLATES[settings.template].brand} will`;
   const short = shortOf(rfpOf(db, rfp_id), settings.fields);
-  return short ? `${short} is working to` : "The client is working to";
+  return short ? `${shortNameAs(short, "start")} is working to` : "The client is working to";
 }
 
 /**

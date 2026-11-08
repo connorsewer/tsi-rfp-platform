@@ -229,7 +229,7 @@ function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Se
   const since = draftedAt(db, r.requirement_id);
   if (!since || changedSince(db, e.content_item_id, since)) return null;
   const rfp = db.select({ issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get();
-  const split = splitClientLines(e.content_text_or_reference, c.text, [rfp?.issuer ?? "", rfp?.short ?? "", c.names_client ?? ""]);
+  const split = splitClientLines(e.content_text_or_reference, c.text, { full: [rfp?.issuer ?? "", c.names_client ?? ""], short: rfp?.short });
   if (split.kind === "held") return null;
   if (split.kind === "split" && isOneClient(e.metadata, e.content_hash)) return null;
   // Lines say the client by its short name when it has one (D-219): "The lines naming SGI".
@@ -279,7 +279,7 @@ function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<s
   if (c.match && typeof c.match.same !== "number") return null;
   if (!trustedFor(db, actor_id, { owner_id: null, domain_tags: c.domains })) return null;
   const rfp = db.select({ issuer: rfp_opportunities.issuer_name, short: rfp_opportunities.client_short_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, r.rfp_id)).get();
-  const names = [rfp?.issuer ?? "", rfp?.short ?? ""];
+  const names = { full: [rfp?.issuer ?? ""], short: rfp?.short };
   // The question becomes the entry's title, so one naming the client waits for a person to retitle it.
   if (clientNamedIn(names, c.question)) return null;
   const split = splitClientLines("", c.text, names);
@@ -517,7 +517,7 @@ export function takenFromRfps(db: Db, now: Date = new Date()): TakenVersion[] {
     const before = words.find((w) => w.version === meta.version! - 1)?.body ?? "";
     const after = words.find((w) => w.version === meta.version)?.body ?? "";
     // The answer named the client and the version doesn't: its client lines stayed on the RFP.
-    const names = [answer.issuer, answer.short ?? ""];
+    const names = { full: [answer.issuer], short: answer.short };
     const named = clientNamedIn(names, stripMarkers(answer.r.response_text));
     out.push({
       content_item_id: entry.content_item_id,

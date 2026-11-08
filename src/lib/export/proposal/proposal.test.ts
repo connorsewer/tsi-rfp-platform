@@ -204,6 +204,22 @@ describe("filling Nikki's templates (D-177)", () => {
     expect(uas).toContain("On behalf of University Accounting Service, LLC (UAS), thank you");
   });
 
+  it("prints \"the City\" inside a sentence, with a capital where a sentence starts, and without \"the\" in the header (D-415)", async () => {
+    const fields = { ...full, client: "City of Corvallis", summary: "[Client Name] collects utility accounts. TSI reports to [Client Name] each month." };
+    const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields, client_short: "the City" }));
+    const { zip, xml } = await docOf(filled.buffer);
+    const text = xml.replace(/<[^>]+>/g, "");
+    expect(text).toContain("The City collects utility accounts. TSI reports to the City each month.");
+    const header = (await Promise.all(Object.keys(zip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")))).join("").replace(/<[^>]+>/g, "");
+    expect(header).toContain("City");
+    expect(header).not.toContain("the City");
+    // With no short name, the header keeps the full name as the buyer writes it, "The" and all.
+    const ohio = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { fields: { ...full, client: "The Ohio State University" } }));
+    const ohioZip = (await docOf(ohio.buffer)).zip;
+    const ohioHeader = (await Promise.all(Object.keys(ohioZip.files).filter((n) => /^word\/header\d+\.xml$/.test(n)).map((n) => ohioZip.file(n)!.async("string")))).join("").replace(/<[^>]+>/g, "");
+    expect(ohioHeader).toContain("The Ohio State University");
+  });
+
   it("says the RFP's type where the template says RFP No.", async () => {
     const filled = await fillProposal(fs.readFileSync(templatePath("tsi")), input("tsi", { rfx_type: "rfq" }));
     const { zip, xml } = await docOf(filled.buffer);
