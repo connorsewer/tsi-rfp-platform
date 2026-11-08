@@ -22,6 +22,11 @@ describe("the RFP an act names", () => {
     expect(definitions().filter((d) => d.rfp && !Object.hasOwn(shapeOf(d), "rfp_id")).map((d) => d.name)).toEqual(["fact_value_remove"]);
   });
 
+  it("is read from inputs that are all plain objects", () => {
+    // A transformed or piped input hides its rfp_id from defineAction and from this test alike.
+    expect(definitions().filter((d) => !(d.input instanceof z.ZodObject)).map((d) => d.name)).toEqual([]);
+  });
+
   it("is nothing, and refuses nothing, when an optional rfp_id is left out", () => {
     // No act's rfp_id is optional today; a later one must not be refused for leaving it out.
     expect(withRfpId().filter((d) => shapeOf(d).rfp_id.safeParse(undefined).success).map((d) => d.name)).toEqual([]);
