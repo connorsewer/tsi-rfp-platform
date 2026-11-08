@@ -41,6 +41,9 @@ export interface VersionLine {
 
 type Result = { ok: boolean; message: string };
 
+/** Which save a press makes: the next version back to review, or the next version approved under the saver's name. */
+export type SaveMode = "review" | "approve";
+
 /**
  * The Content tab's words, and the editor behind E. Saving writes the next version and
  * keeps the old one in History; an approved entry goes back to review, because the
@@ -130,7 +133,9 @@ export function ContentEditor({
     setError(null);
   }, [dirty, ask]);
 
-  const submit = useCallback((approve = false) => {
+  // Only the Save and approve button passes "approve": ⌘↵ and the form's own submit save for review (rule 12).
+  const saveAs = useCallback((mode: SaveMode) => {
+    const approve = mode === "approve";
     if (pending) return;
     // D-425: a heading that would come back as words is refused before anything else; the edits stay.
     if (headingProblem) return setError(FIX_MARKED_HEADING);
@@ -150,7 +155,7 @@ export function ContentEditor({
 
   const formRef = useRef<HTMLFormElement>(null);
   useKeys([{ keys: "e", label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
-  useKeys([{ keys: "mod+enter", label: "Save the new version", enabled: editing, run: () => submit(false) }], { within: formRef, group: "Library entry" });
+  useKeys([{ keys: "mod+enter", label: "Save the new version", enabled: editing, run: () => saveAs("review") }], { within: formRef, group: "Library entry" });
   // Esc leaves editing from anywhere on the page while the editor is open.
   useKeys([{ keys: "escape", label: "Stop editing", enabled: editing, run: () => void cancel() }], { layer: "page", within: formRef, group: "Library entry" });
   useUnsavedGuard(editing && dirty, "Discard your changes to this entry?", otherEntry);
@@ -260,7 +265,7 @@ export function ContentEditor({
           }}
           onSubmit={(e) => {
             e.preventDefault();
-            submit(false);
+            saveAs("review");
           }}
         >
           <div className="flex flex-col gap-1.5">
@@ -303,7 +308,7 @@ export function ContentEditor({
                     Save for review
                   </Button>
                 </Tip>
-                <Button type="button" disabled={pending && !approving} pending={pending && approving} onClick={() => submit(true)}>
+                <Button type="button" disabled={pending && !approving} pending={pending && approving} onClick={() => saveAs("approve")}>
                   Save and approve
                 </Button>
               </>

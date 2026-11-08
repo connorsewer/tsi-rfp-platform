@@ -1,0 +1,53 @@
+{
+  "id": "S2-172",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting?requirement={#34}",
+  "say": [
+    "The library has nothing for this one. Write a best guess for it."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "answer_best_guess"
+        ]
+      }
+    },
+    {
+      "proposed": {
+        "answers": [
+          "{#34}"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed",
+          "ai_run.completed",
+          "retrieval.snapshot_created"
+        ]
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-423. Ask writes a best guess as a proposed change: headings and the buyer's framing, with a blank for every TSI fact (how quickly TSI notifies is a blank). It waits for a person to keep it on Answers."
+}

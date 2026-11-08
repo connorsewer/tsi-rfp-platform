@@ -220,3 +220,18 @@ describe("the stage checks as gates (D-151)", () => {
     expect(db.select().from(S.portal_checklists).all()).toHaveLength(0);
   });
 });
+
+describe("a best guess's blank (D-423)", () => {
+  it("stops the bid on its own line, and leaves the soft blanks line alone", () => {
+    const { db, rfp, open } = seed();
+    db.update(S.response_items)
+      .set({ response_text: "Draft.\n\n# Reports\n\nWeekly report: [To confirm: Is a weekly report sent?] Fee: [To confirm: Is there a fee?]" })
+      .where(eq(S.response_items.response_item_id, open.response_item_id))
+      .run();
+    const item = (key: string) => submissionChecklist(db, rfp.rfp_id).find((i) => i.key === key)!;
+    expect(item("no_guess_blanks")).toMatchObject({ ok: false, blocking: true, detail: "Fill or remove these blanks before the bid goes out: 1.02 (2 blanks)." });
+    expect(item("no_blanks").ok).toBe(true);
+    db.update(S.response_items).set({ response_text: "Draft.\n\n# Reports\n\nA weekly report is sent." }).where(eq(S.response_items.response_item_id, open.response_item_id)).run();
+    expect(item("no_guess_blanks")).toMatchObject({ ok: true, detail: "Every blank to confirm is filled or removed." });
+  });
+});
