@@ -71,16 +71,21 @@ const shown = (f: FieldView, rfpZone: string | null, zone: string) => {
   return iso ? formatDeadlineTime(iso, pickClock(rfpZone, zone).zone, v, zone) : formatDeadlineTime(v, null, v, zone);
 };
 
+type NotStatedAct = (rfp_id: string, extracted_field_id: string, undo?: boolean) => Promise<ExtractActionResult>;
+
+/** `markFieldNotStated` puts the mark on, and takes it off when its third argument is true (Ask's `undo` input); Undo calls it through this name. */
+export const clearNotStated = (act: NotStatedAct) => (rfp_id: string, extracted_field_id: string) => act(rfp_id, extracted_field_id, true);
+
 /** D-382. Who said the RFP does not state the field, and when, with Undo: the field is then asked for again. */
-function NotStatedLine({ rfpId, f, zone, undo }: { rfpId: string; f: FieldView; zone: string; undo?: (rfp_id: string, extracted_field_id: string, undo?: boolean) => Promise<ExtractActionResult> }) {
+function NotStatedLine({ rfpId, f, zone, clear }: { rfpId: string; f: FieldView; zone: string; clear?: (rfp_id: string, extracted_field_id: string) => Promise<ExtractActionResult> }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const run = () => {
-    if (!undo || pending) return;
+    if (!clear || pending) return;
     setError(null);
     start(async () => {
-      const r = await undo(rfpId, f.id, true);
+      const r = await clear(rfpId, f.id);
       if (!r.ok) {
         setError(r.message);
         return;
@@ -96,7 +101,7 @@ function NotStatedLine({ rfpId, f, zone, undo }: { rfpId: string; f: FieldView; 
           Not stated in the RFP{f.confirmed_by ? `, by ${f.confirmed_by}` : ""}
           {f.confirmed_at ? `, ${monthDay(f.confirmed_at, zone)}` : ""}
         </span>
-        {undo && (
+        {clear && (
           <button type="button" className={LINK_ALONE} onClick={run}>
             Undo
           </button>
@@ -129,7 +134,7 @@ export function FieldsView({
   actorId: string;
   confirm: (rfp_id: string, formData: FormData) => Promise<ExtractActionResult>;
   /** D-382. A person's word that the RFP does not state a field. */
-  notStated?: (rfp_id: string, extracted_field_id: string, undo?: boolean) => Promise<ExtractActionResult>;
+  notStated?: NotStatedAct;
   /** The read's status, drawn on the server from the stage bar's line. */
   toolbar: React.ReactNode;
   /** D-265. Whether the proposal has an executive summary, and its limit: a row of its own, first. */
@@ -349,7 +354,7 @@ export function FieldsView({
           <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
               {open.status === "not_applicable" ? (
-                <NotStatedLine rfpId={rfpId} f={open} zone={zone} undo={notStated} />
+                <NotStatedLine rfpId={rfpId} f={open} zone={zone} clear={notStated && clearNotStated(notStated)} />
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusChip f={open} />
