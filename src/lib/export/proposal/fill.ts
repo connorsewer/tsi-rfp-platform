@@ -226,15 +226,16 @@ interface Tagging {
 /** Word reads these ids as signed 32-bit numbers. */
 const WORD_ID_MAX = 2_147_483_647;
 
-/** A count that passes over the ids a template already holds. */
+/** A count that passes over every id already used in its space: the template's own and those other counts in the space gave. */
 class IdCount {
   constructor(
     private next: number,
-    private readonly taken: ReadonlySet<number>,
+    private readonly used: Set<number>,
   ) {}
   take(): number {
-    while (this.taken.has(this.next)) this.next++;
+    while (this.used.has(this.next)) this.next++;
     if (this.next > WORD_ID_MAX) throw new Error("This template holds too many ids for Word to number another.");
+    this.used.add(this.next);
     return this.next++;
   }
 }
@@ -251,9 +252,11 @@ class WordIds {
   readonly control: IdCount;
   readonly bookmark: IdCount;
   constructor(taken: ReadonlySet<number> = new Set()) {
-    this.field = new IdCount(6100, taken);
-    this.control = new IdCount(7100, taken);
-    this.bookmark = new IdCount(9100, taken);
+    // Fields and answers are both content controls: one space, so neither count can reach into the other's.
+    const controls = new Set(taken);
+    this.field = new IdCount(6100, controls);
+    this.control = new IdCount(7100, controls);
+    this.bookmark = new IdCount(9100, new Set(taken));
   }
 }
 
@@ -472,7 +475,7 @@ export class FigureParts {
     drawingIds: ReadonlySet<number> = new Set(),
   ) {
     const above = [...drawingIds].reduce((top, n) => Math.max(top, n), 9100) + 1;
-    this.docPr = new IdCount(above + 100_000 <= WORD_ID_MAX ? above : 9100, drawingIds);
+    this.docPr = new IdCount(above + 100_000 <= WORD_ID_MAX ? above : 9100, new Set(drawingIds));
   }
 
   /** The paragraph that shows one graphic, or null when there is no picture for it. */
