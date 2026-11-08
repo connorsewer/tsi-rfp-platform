@@ -77,15 +77,15 @@ type NotStatedAct = (rfp_id: string, extracted_field_id: string, undo?: boolean)
 export const clearNotStated = (act: NotStatedAct) => (rfp_id: string, extracted_field_id: string) => act(rfp_id, extracted_field_id, true);
 
 /** D-382. Who said the RFP does not state the field, and when, with Undo: the field is then asked for again. */
-function NotStatedLine({ rfpId, f, zone, clear }: { rfpId: string; f: FieldView; zone: string; clear?: (rfp_id: string, extracted_field_id: string) => Promise<ExtractActionResult> }) {
+function NotStatedLine({ rfpId, f, zone, act }: { rfpId: string; f: FieldView; zone: string; act?: NotStatedAct }) {
   const [pending, start] = useTransition();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const run = () => {
-    if (!clear || pending) return;
+    if (!act || pending) return;
     setError(null);
     start(async () => {
-      const r = await clear(rfpId, f.id);
+      const r = await clearNotStated(act)(rfpId, f.id);
       if (!r.ok) {
         setError(r.message);
         return;
@@ -101,7 +101,7 @@ function NotStatedLine({ rfpId, f, zone, clear }: { rfpId: string; f: FieldView;
           Not stated in the RFP{f.confirmed_by ? `, by ${f.confirmed_by}` : ""}
           {f.confirmed_at ? `, ${monthDay(f.confirmed_at, zone)}` : ""}
         </span>
-        {clear && (
+        {act && (
           <button type="button" className={LINK_ALONE} onClick={run}>
             Undo
           </button>
@@ -354,7 +354,7 @@ export function FieldsView({
           <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-3">
               {open.status === "not_applicable" ? (
-                <NotStatedLine rfpId={rfpId} f={open} zone={zone} clear={notStated && clearNotStated(notStated)} />
+                <NotStatedLine rfpId={rfpId} f={open} zone={zone} act={notStated} />
               ) : (
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusChip f={open} />
