@@ -63,7 +63,7 @@ export function sectionOf(label: string | null): string {
 /**
  * D-174. Each question's section and place, one read per RFP. Once the RFP has headings, a
  * question's section is the top heading it sits under, in the RFP's own words, and the RFP's own
- * order wins; until then, sections come from labels as before (`sectionOf`, `byLabel`).
+ * order wins; until then, sections come from labels as before (`sectionOf`, `byBuyerNumber`).
  */
 export function outlineFor(db: Db, rfpId: string): {
   headed: boolean;

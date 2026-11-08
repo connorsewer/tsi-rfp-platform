@@ -37,13 +37,13 @@ afterAll(() => {
 
 const PDF = Buffer.from("%PDF-1.4\n%fake\n");
 
-/** An unnumbered question before any number (Signet names it a bare "Q1"), heading 3, two unnumbered questions and an unnumbered instruction after it, then 3.2; all approved, matrix on, an exhibit tied to an unnumbered question. */
+/** An unnumbered question before any number (Signet names it a bare "Q1"), heading 3, two unnumbered questions, an unnumbered instruction, lead-in and boilerplate after it, then 3.2; all approved, matrix on, an exhibit tied to an unnumbered question. */
 function setup() {
   const db = openDb(":memory:");
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Corvallis", issuer_name: "City of Corvallis", lifecycle_state: "final_qa", matrix_on: true }).returning().get().rfp_id;
   exports.push(path.join(process.cwd(), "data", "exports", rfp_id));
   let ordinal = 0;
-  const row = (kind: "heading" | "question" | "instruction", label: string | null, text: string) => {
+  const row = (kind: "heading" | "question" | "instruction" | "lead_in" | "boilerplate", label: string | null, text: string) => {
     const r = db
       .insert(S.requirements)
       .values({ rfp_id, ordinal: ordinal++, requirement_text: text, normalized_requirement: text, category: "other", kind, heading_level: kind === "heading" ? 1 : null, source_label: label, mandatory_level: kind === "heading" ? "unknown" : "mandatory", status: "confirmed" })
@@ -57,6 +57,9 @@ function setup() {
   const first = row("question", null, "Is there a required timeframe for service availability?");
   row("question", null, "What are the service dates?");
   row("instruction", null, "The vendor must keep records for seven years.");
+  // Code (8 Nov): a lead-in prints in Word (leadIns) and boilerplate is a row of its own, so P and B are covered too.
+  row("lead_in", null, "Answer the following about your service plan.");
+  row("boilerplate", null, "All responses become public record.");
   row("question", "3.2", "Describe your reporting.");
   const added = addExhibit(db, { rfp_id, actor_id: "joanna.neal", name: "Service plan.pdf", bytes: PDF, how: "upload", requirement_id: first.requirement_id });
   if (!added.ok) throw new Error(added.message);
@@ -91,6 +94,7 @@ describe("nothing the buyer receives carries a Signet name (D-433)", () => {
     const { db, rfp_id, first, bare } = setup();
     expect(rowNamesFor(db, rfp_id).get(first.requirement_id)).toBe("3 · Q1");
     expect(rowNamesFor(db, rfp_id).get(bare.requirement_id)).toBe("Q1");
+    expect([...rowNamesFor(db, rfp_id).values()]).toEqual(expect.arrayContaining(["3 · N1", "3 · P1", "3 · B1"]));
   });
 
   it("the Word response, the proposal, the printed matrix, the exhibits, the package and the questions copied for the buyer", async () => {

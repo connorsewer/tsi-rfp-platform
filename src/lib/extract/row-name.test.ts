@@ -126,3 +126,22 @@ describe("one row, one name on every page (D-433)", () => {
     expect(options.map((o) => o.label)).toEqual(["1 · Q1: Is there a required timeframe…", "1 · Q1: What are the service dates?"]);
   });
 });
+
+describe("one order on an RFP with no headings (D-433)", () => {
+  it("Requirements and Draft list the questions alike: an unnumbered one right after the number it is named after, one with nothing above first", () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "SGI", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
+    const add = (ordinal: number, source_label: string | null) =>
+      db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: `t${ordinal}`, normalized_requirement: `t${ordinal}`, category: "experience", kind: "question", source_label }).returning().get().requirement_id;
+    const first = add(0, null); // nothing numbered above: "Q1"
+    const a = add(1, "1.02");
+    const split = add(1, null); // added below 1.02: "1.02 · Q1"
+    const b = add(2, "1.10");
+    const c = add(3, "1.05"); // numbered out of document order: sorts before 1.10
+    const after = add(3, null); // "1.05 · Q1"
+    const want = [first, a, split, c, after, b];
+    expect(requirementsView(db, rfp.rfp_id).rows.map((r) => r.id)).toEqual(want);
+    expect(answerRows(db, rfp.rfp_id, []).map((r) => r.requirement_id)).toEqual(want);
+    // The Word response follows document order (D-429 owns that), so there 1.10 still comes before 1.05.
+  });
+});
