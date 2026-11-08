@@ -1,3 +1,5 @@
+import { processWide } from "@/lib/shell/process-wide";
+
 /**
  * Time zones for deadlines (D-052). Pure Intl, so client components can use it too.
  *
@@ -16,14 +18,15 @@ export const TSI_ZONE = "America/New_York";
  * changes it). A person can pick their own zone for display (`viewerZone`, server only).
  */
 export const DEFAULT_TEAM_ZONE = "America/Chicago";
-let team = DEFAULT_TEAM_ZONE;
+/** One per server process (D-436), so a change in Settings reaches the API routes and the background ticks at once. */
+const team = processWide("team-zone", () => ({ zone: DEFAULT_TEAM_ZONE }));
 
 /** The team's zone: where times are shown and the day turns over, unless a person picked their own. */
-export const teamZone = (): string => team;
+export const teamZone = (): string => team.zone;
 
 /** Set once the database opens (server) or by the shell (browser); every viewer shares it. */
 export function setTeamZone(zone: string | null | undefined): void {
-  team = (zone && zone.includes("/") ? validZone(zone) : null) ?? DEFAULT_TEAM_ZONE;
+  team.zone = (zone && zone.includes("/") ? validZone(zone) : null) ?? DEFAULT_TEAM_ZONE;
 }
 
 /** The zones a person can pick, in the words they'd use. */

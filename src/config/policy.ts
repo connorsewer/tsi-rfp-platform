@@ -2,6 +2,7 @@
  * Policy values. Every number here is UNAPPROVED. The UI shows them as editable configuration
  * marked "pending approval", never as rules.
  */
+import { processWide } from "@/lib/shell/process-wide";
 
 export type PolicyStatus = "pending_approval" | "approved";
 
@@ -33,7 +34,7 @@ const approved = <T>(value: T, approver: string, at: string, note: string): Poli
   approved_at: at,
 });
 
-export const policy = {
+const proposals = {
   intake: {
     /** D-035. Jev's read of an inbound notice (fit, line of business, Canada, RFx type, urgency) counts at or above this. */
     triage_accept: pending(0.8, "Nikki Parker", "Checked on 13 sample notices: clear reads 0.86 to 1.00; a vendor questionnaire read 0.52 fit and was left to the written read."),
@@ -247,11 +248,15 @@ export const policy = {
   },
 } as const;
 
+/** The values in force, one object per server process (D-436); `lib/policy/values.ts` lays the decisions over it. */
+export const policy: typeof proposals = processWide("policy", () => structuredClone(proposals));
+
 export type Policy = typeof policy;
 
-export function policyEntries(): Array<{ path: string; entry: PolicyValue<unknown> }> {
+/** Every entry of the values in force, or, with `proposed`, of the code's own proposals. */
+export function policyEntries(source: "in_force" | "proposed" = "in_force"): Array<{ path: string; entry: PolicyValue<unknown> }> {
   const out: Array<{ path: string; entry: PolicyValue<unknown> }> = [];
-  for (const [group, values] of Object.entries(policy)) {
+  for (const [group, values] of Object.entries(source === "proposed" ? proposals : policy)) {
     for (const [key, entry] of Object.entries(values)) {
       out.push({ path: `${group}.${key}`, entry: entry as PolicyValue<unknown> });
     }
