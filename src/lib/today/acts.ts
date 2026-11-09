@@ -855,7 +855,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
             : `Send ${count(n, "question")} to the buyer`
           : `Review ${count(suggested, "suggested question")} for the buyer`,
         objectLabel: `${short} · ${due ? `${passed ? "questions deadline passed" : "questions due"} ${monthDay(due)}` : "no questions deadline stated"}`,
-        dueAt: due,
+        // Once the questions deadline has passed it is no longer a deadline to rank by: the line stays, as
+        // Anytime, under the work with real dates (Nikki, Nov 9: an unsent question led Oakland as late for weeks).
+        dueAt: passed ? null : due,
         dueLabel: null,
         evidenceSummary:
           (n ? `${count(n, "question")} for the buyer ${n === 1 ? "is" : "are"} written and not sent. ` : "") +
