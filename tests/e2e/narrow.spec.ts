@@ -219,3 +219,27 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
     await context.close();
   }
 });
+
+// tables.md › Phone row (D-449, E-36): on a phone Plan's task table keeps only the name; Due, Owner and Status come under it in
+// one line, each whole. A fixed-width cell beside the name cut the owner to "InfoSec e…".
+test("Plan's phone row keeps the owner and status whole under the task name", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, `/rfps/${SGI}/plan`);
+  const table = page.getByRole("table", { name: /^Tasks with owner/ });
+  const heads = await table.locator("thead th").evaluateAll((ths) => ths.filter((th) => getComputedStyle(th).display !== "none").length);
+  expect(heads, "only the name and the row's More stay beside each other").toBe(2);
+  const rows = table.locator("tbody tr[data-row]");
+  expect(await rows.count(), "the fixture's plan has tasks").toBeGreaterThan(0);
+  for (const row of await rows.all()) {
+    const under = row.locator('[data-slot="table-under"]');
+    await expect(under).toBeVisible();
+    await expect(under.getByText(/^Due /)).toBeVisible();
+    expect(await under.getByRole("combobox").count(), "owner and status pick under the name").toBe(2);
+    const cut = await under.evaluate((u) =>
+      [...u.querySelectorAll<HTMLElement>("span")].filter((s) => s.getClientRects().length > 0 && s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent),
+    );
+    expect(cut, "nothing under the name is cut").toEqual([]);
+  }
+  await context.close();
+});

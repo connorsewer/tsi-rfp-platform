@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { TableCell, TableRow } from "@/components/ui/table";
+import { TableCell, TableRow, TableUnder } from "@/components/ui/table";
 import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS } from "@/lib/decide/task-status";
 import { plannedDate, plannedDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
@@ -111,7 +111,7 @@ export function TaskRow({
   lastDay: string | null;
   /**
    * The row's cells between the name and the due date, and after it, in column order; and what shows
-   * under the name once the pane is too narrow for its column (the owner picker, dropped below 36rem).
+   * under the name, after the due date, once the pane is too narrow for their columns (the owner and status pickers, dropped below 36rem).
    */
   cells: { middle: React.ReactNode; after: React.ReactNode; under?: React.ReactNode };
   edit: (task_id: string, title: string, due: string) => Promise<DecideActionResult>;
@@ -162,12 +162,14 @@ export function TaskRow({
           <div className="break-words @xl:truncate" title={task.title}>
             {task.title}
           </div>
-          {/* Below 36rem the Due column drops; its date and overdue word come under the name, so a phone still says when. */}
-          <div className="text-meta font-normal text-muted-foreground tabular-nums @xl:hidden">
-            Due {plannedDay(task.due_at, zone)}
-            {task.late && <> · <LateMark size="sm" words={task.late} className="align-[-0.2em]" /></>}
-          </div>
-          {cells.under && <div className="-ml-1 font-normal @xl:hidden">{cells.under}</div>}
+          {/* Below 36rem Due, Owner and Status drop; they come under the name in one line, so a phone says when, who and where it stands. */}
+          <TableUnder>
+            <span className="tabular-nums">
+              Due {plannedDay(task.due_at, zone)}
+              {task.late && <> · <LateMark size="sm" words={task.late} className="align-[-0.2em]" /></>}
+            </span>
+            {cells.under}
+          </TableUnder>
         </TableCell>
       )}
       {cells.middle}

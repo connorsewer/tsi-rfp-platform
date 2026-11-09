@@ -374,6 +374,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-423 | 2026-11-07 | A best guess for the parts the library does not cover: headings, framing and a blank for every TSI fact, kept only by a person; a blank stops the bid | here | Follows D-178, D-424; amends D-226 |
 | D-435 | 2026-11-08 | Ask never chooses a department member's line of business: the person chooses it on the always-human card | here | Amends D-408 |
 | D-409 | 2026-11-06 | Send gates to a department: the send record, the gate waits for the department, its page in Signet, Today lines | here | Amends D-395, D-408 |
+| D-449 | 2026-11-09 | Design check-in 11-09: one phone row for a table that stays a table, one rule 5 for picker cells | here | Amends D-394 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2674,6 +2675,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/lib/tour/whats-new.ts`.
 
 ## D-394 · 2026-11-06 · Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter
+- **Amended by D-449:** Plan's count line no longer says the usual status (a picker cell says it on every row), and below 36rem Status goes under the task name with Due and Owner.
 - **Why.** The 11-05 design check-in (W-36, X-30, E-35, X-31, X-32). Connor approved all four picks (5 Nov).
 - **Still to fill (W-36, amends D-372).** On Draft › Proposal ten empty fields drew the error-red border on first load. colour.md keeps red for a failed submit, with words and the icon. A field still to fill now looks like any other field, written in `docs/ui/patterns/states.md` ("Still to fill"): the plain surface and its solid border, the example one step lighter as before. No grey fill, which reads as a field that cannot be changed (Design, 5 Nov). Red is only for a save that fails, said with `FormError`. `data-missing` stays as the hook.
 - **Decision times (X-30).** `eventTime` (`src/lib/format/deadline.ts`) reads `momentWords`, so every time on Decision says its zone as a name ("Sep 21, 11:47 PM Central time"), the D-359 form. Decision was the one page left on `monthDayTime`. `dates.test.ts` holds it.
@@ -2844,3 +2846,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Migration 0086** adds `department_asks` (state open, taken_back or moved; enum `DEPARTMENT_ASK_STATE`) with one open item per gate and department. New rows only.
 - **Amends D-395:** a download can be for one send (`send` and `department` together), and its record names the send. **Amends D-408:** departments now hold open items.
 - **Not in this step.** Recording a reply from a returned file or email (D-410). The department's own link (D-411). Insights by department (waits for weeks of data).
+
+## D-449 · 2026-11-09 · Design check-in 11-09: one phone row for a table that stays a table, one rule 5 for picker cells
+- **Why.** The 11-09 design check-in (E-36, X-33). Connor approved all six picks (9 Nov).
+- **Phone row (E-36).** Plan's Status column had a fixed width beside the task name, so at 400 px the owner was cut ("InfoSec e…"). Now a table that stays a table on a phone draws one line under the row's name for the columns that drop (`TableUnder` in `src/components/ui/table.tsx`): Plan below 36rem keeps only the task name and More, and Due, Owner and Status come under the name, each whole, wrapping as words do. On a touch screen each picker there is 44 px tall (layout.md › Hit areas). tables.md › Phone row has the rule: no fixed-width cell beside the name.
+- **One rule 5 for picker cells (X-33, amends D-394).** A picker cell shows its value on every row, in quiet grey at the usual value (D-391), and the count line then does not say it again; a read-only column says its norm once over the rows and marks only the rows that differ. Plan's band goes back to "5 tasks, all late". Requirements already follows it: "33 open gates" counts gates, not a norm.
+- **Rows on live.** Nothing is stored or rewritten.
+- No migration, schema, enum or contract change. `src/components/ui/table.tsx`, `src/components/decide/plan-rows.tsx`, `src/app/rfps/[rfp_id]/plan/page.tsx`, `docs/ui/patterns/tables.md`, `docs/ui/pages/charters.md`, `tests/e2e/narrow.spec.ts`, `src/lib/tour/whats-new.ts`.
