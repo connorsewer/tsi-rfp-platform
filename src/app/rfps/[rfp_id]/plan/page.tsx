@@ -1,4 +1,5 @@
 import { ClipboardList } from "lucide-react";
+import { planGoTo } from "@/lib/decide/plan-go-to";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -211,7 +212,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             return (
               <TaskRow
                 key={t.task_id}
-                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), late: allTasksLate ? null : (taskLate.get(t.task_id) ?? null) }}
+                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), late: allTasksLate ? null : (taskLate.get(t.task_id) ?? null), goTo: planGoTo("task", t.task_type, rfp_id) }}
                 canEdit={canEdit}
                 lastDay={lastDay}
                 edit={submitTaskEdit.bind(null, rfp_id)}
@@ -580,6 +581,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     roleText: m.owner_role ? roleLabel(m.owner_role) : null,
                     afterDeadline: deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs,
                     late: allMilestonesLate ? null : (milestoneLate.get(m.milestone_id) ?? null),
+                    goTo: planGoTo("milestone", m.milestone_type, rfp_id),
                   }}
                   canEdit={canEdit}
                   lastDay={lastDay}

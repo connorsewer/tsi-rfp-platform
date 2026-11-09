@@ -10,6 +10,7 @@ import { AddToAskItem, useRowMenu } from "@/components/ask/add-to-ask";
 import { useKeys } from "@/components/shell/keymap";
 import { StatePill } from "@/components/tsi/state-pill";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { TextLink } from "@/components/tsi/text-link";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -91,6 +92,8 @@ export interface PlanTask {
    * row renders the same on both sides. Null when it isn't late, or when the card's count line already says every task is (rule 5).
    */
   late?: string | null;
+  /** Where its work is done, from its type (`planGoTo`); null when the type is not one the table knows. */
+  goTo?: { href: string; place: string } | null;
 }
 
 /**
@@ -179,8 +182,8 @@ export function TaskRow({
       ) : (
         <TableCell className="font-medium">
           <div className="flex items-start gap-2">
-            <div className="min-w-0 flex-1 break-words @xl:truncate" title={task.title}>
-              {task.title}
+            <div className="min-w-0 flex-1 break-words @xl:truncate" title={task.goTo ? `Go to ${task.goTo.place}` : task.title}>
+              {task.goTo ? <TextLink inline href={task.goTo.href}>{task.title}</TextLink> : task.title}
             </div>
             {rowMenu && <div className="-my-1 shrink-0 @xl:hidden">{rowMenu}</div>}
           </div>
@@ -290,6 +293,8 @@ export interface PlanMilestone {
   afterDeadline: boolean;
   /** D-332: open and its day has gone by, as late words; null otherwise, or when the card says every milestone is. */
   late: string | null;
+  /** Where its work is done, from its type (`planGoTo`); null when there is no page for it. */
+  goTo?: { href: string; place: string } | null;
 }
 
 /**
@@ -355,7 +360,13 @@ export function MilestoneRow({
       ) : (
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
-          {m.title}
+          {m.goTo ? (
+            <TextLink inline href={m.goTo.href} title={`Go to ${m.goTo.place}`}>
+              {m.title}
+            </TextLink>
+          ) : (
+            m.title
+          )}
           {m.source_deadline && <span className="text-meta">Deadline</span>}
           {m.roleText && <span className="text-meta font-normal text-muted-foreground">{m.roleText}</span>}
           {m.late && <LateMark size="sm" words={m.late} className="font-medium" />}
