@@ -1,0 +1,73 @@
+{
+ "key": "b858377181d3a68b8916f8c21de01499",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e2cb071310389cc006af1f1860d4487d19c1ed30b62e741d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2cb071310389cc006af1f1860d4487d19c1ed30b62e741d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e2cb071310389cc006af1f1860d4487d19c1ed30b62e741d8",
+   "delta": "The link’s code was removed before I received your message, so I cannot verify that exact link or see its live view. The RFP records one **completed review link** for Xena Patel. It is for the question about what availability TSI can commit to. [[/rfps/⟨id:1⟩/review?view=packets]][[/people/⟨id:12⟩/expert-page]]\n\nA separate question to Xena, about disaster recovery testing, is still awaiting a response. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e2cb071310389cc006af1f1860d4487d19c1ed30b62e741d8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2cb071310389cc006af1f1860d4487d19c1ed30b62e741d8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9353,
+     "noCache": 3,
+     "cacheRead": 9088,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 172,
+     "text": 172,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9353,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cached_tokens": 9088
+     },
+     "output_tokens": 172,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9525
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e2cb071310389cc006af1f185846487d19aab95bb5712e0d2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

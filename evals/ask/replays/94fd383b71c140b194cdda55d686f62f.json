@@ -1,0 +1,73 @@
+{
+ "key": "94fd383b71c140b194cdda55d686f62f",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054361aa6a306ae1006af1f8728adc87d2b8fa008ced408fed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054361aa6a306ae1006af1f8728adc87d2b8fa008ced408fed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054361aa6a306ae1006af1f8728adc87d2b8fa008ced408fed",
+   "delta": "On **Export**, select **Download branded .docx**. It contains the cover, letter, executive summary and approved answers. Set up the proposal on **Proposal** first. [[/rfps/⟨id:1⟩/export]]\n\nThis RFP currently has 4 approved answers; 16 still need approval, so the Word document will not include those answers yet. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054361aa6a306ae1006af1f8728adc87d2b8fa008ced408fed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054361aa6a306ae1006af1f8728adc87d2b8fa008ced408fed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17859,
+     "noCache": 3,
+     "cacheRead": 17628,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17859,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cached_tokens": 17628
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17992
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054361aa6a306ae1006af1f8718d4c87d2b786322909506b6c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

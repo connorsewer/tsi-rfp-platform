@@ -1,0 +1,73 @@
+{
+ "key": "181c1cb32b94f7260ded9cf89e8221d7",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_081d4313e3ba2ea4006af1f8e9eb0087d29be8b905e753cfc5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081d4313e3ba2ea4006af1f8e9eb0087d29be8b905e753cfc5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_081d4313e3ba2ea4006af1f8e9eb0087d29be8b905e753cfc5",
+   "delta": "Press the card to change the one library answer the Facts list has marked for a wording fix. It will save the result as a new version; it has not changed yet. [[/content/facts]][[/content/⟨id:2⟩]]\n\nThe Facts list leaves two other answers for an expert, so this card will not fix those. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_081d4313e3ba2ea4006af1f8e9eb0087d29be8b905e753cfc5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081d4313e3ba2ea4006af1f8e9eb0087d29be8b905e753cfc5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13583,
+     "noCache": 3,
+     "cacheRead": 13354,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 96,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13583,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cached_tokens": 13354
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13679
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_081d4313e3ba2ea4006af1f8e90d3c87d2829c6c1dcf9fb877",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

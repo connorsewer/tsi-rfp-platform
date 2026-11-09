@@ -213,7 +213,7 @@ export function sendFileOnLink(
  */
 export function sendGateFiles(
   db: Db,
-  input: { token: string; verdict: "meets" | "cannot" | null; note: string; expert_file_read_ids: readonly string[]; now?: Date },
+  input: { token: string; verdict: "meets" | "cannot" | null; note: string; expert_file_read_ids: readonly string[]; gate_choices?: Record<string, string> | null; now?: Date },
 ): { ok: true; rfp_id: string; message: string } | Refused {
   const now = input.now ?? new Date();
   const scope = gateFileScope(db, input.token, now);
@@ -226,7 +226,7 @@ export function sendGateFiles(
   const q = scope.questions[0];
   const text = replyFromFiles(rows, q.sme_question_id, input.note.trim() || MEETS_WORDS)!;
   const ids = rows.map((r) => r.expert_file_read_id);
-  const done = recordExpertAnswer(db, { token: input.token, answer_text: text, verdict: input.verdict, expert_file_read_ids: ids, now });
+  const done = recordExpertAnswer(db, { token: input.token, answer_text: text, verdict: input.verdict, gate_choices: input.gate_choices, expert_file_read_ids: ids, now });
   if (!done.ok) return { ok: false, message: done.message };
   for (const id of ids) markFileSent(db, id, [q.sme_question_id], now, { [q.sme_question_id]: input.note.trim() || MEETS_WORDS });
   return { ok: true, rfp_id: scope.rfp_id, message: done.message };

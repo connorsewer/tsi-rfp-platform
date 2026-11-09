@@ -1,0 +1,93 @@
+{
+ "key": "c70ef9513f86a9a4823afb22e13129fd",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_037c2ff55cccffad006af1f5a0a1a887d28075cc8e18cb6ca6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_037c2ff55cccffad006af1f5a0a1a887d28075cc8e18cb6ca6",
+     "reasoningEncryptedContent": "gAAAAABq8fWgJXHhWWruKIh2bxXQqxtznSFZsM6CMKROPMM8nElhilZDrd9d0NJ4tD2cFN0abIXaYzro40i58WQAYPHrvImi1od706dFJjZldWurHtdWWbzWNAQKkfP_LejNeyzEvwYrDAEEIEgtwTPY2D7iIGGZ5CoONRcu3NXpCcY0SR4ONEfLYoGUdvuFpq05i7u-bCht9C7MsbVYQl36fQRsSo7_gIvMDqr0QMUnYmjCBLCNb0AfewlSqX1AHa9ToYjKFPE2g2ldIGusQSduDMAzFmnHK3IJ7dJJC6wkZ85Xm6cJERlF3RppGiBeDaCg0G72YVgNw2smvnJc1xr6FNVmf_jyU9C81Yguoj1eJDBrtWPpBKS-JFQtuIpfzcfSy-37y3ByQF3QaBqeI7WYZzaCEEeSw4XmsVyrOzmze6ey6rZAsqn62oORMnz4hRJzY57IWFnlM4yX3oVe3aZadyNWZqiPwQ5NjSMi5Tidalp9NoPyM9G2PiTnG8-2_LUiAetZH5U4i8VzZYxN6GDJcR4WqTTKm18CWP5OxjqOFJNRsPZtjdwEQ6QBWJOFwY9uMIDw-Qgt4DI-1-j_ely8TfUxoyJk9Q862oYIje0vDPSLUTvJl96ygJts6xEpcnafkNv7wdWUXP6cBeRouOvf1TLnvla4siLm0QlOUjuEQmuWA1r0YL-V-k-dWna6XB3EqUoiJ-F9q76mXkPLXVrt_T07_qUN-1VKtzYXxclbSzlCRxyAOxGYlsyTZbT1MCl9sYkfZ_Wql2lRwLp1xxNhu365MNyC2sKXUas3qRor3g_m2XX2pN6gNVeRpAqHEMpk56ndiH-NWhFhIcE3sEnNjj36vNuO7cq4JwQioGMot0a7rQVrALvSWgxpfmKzbZh66cylJcEi_BDjNksDLI0dLqunDJKR5-XaLMGppL2y7jsSdXovyEIuzKQG1SbPAAG9lJfSpJM1vZffoj1JJCa-Ejm8jRC9XF3iGFGvMeMCZo1shXgOY8cFQYUGtrn6Ajlc8WEc6LaFYq5P9BcYwVCoO6GfW4HLtAGh38VQ1OKBT1XeYu8GVp_skXn4XO0Yz0ftewan6FEUrMq6yjnka7hYuQkj4L82lXexxtQuRsDVJnD7Op-r6hcMNfM07X21TuNRhMe0DOEad6mB5ir3OtYfqb_hZzAoGBpNKBbwCAjek8psye9_-eCGbRPpW-L6oQTxSd2g9BQlkBBBXJxaGdnQHJNh-DpLnBbNHY2vwlvdximLQCn1n8AhRprOT8VHWhC_WG8B9djkzLJTmav6LmYt_IWjB1JcsNZ0VudJQaZxt6ZwWqZWnqeONbepSBL_votQaiQcBOlITmMkQv7wxR0gQLCilO5jOjYlTQEOrZK2Un0eImW9eyk="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_037c2ff55cccffad006af1f5a0a1a887d28075cc8e18cb6ca6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_037c2ff55cccffad006af1f5a0a1a887d28075cc8e18cb6ca6",
+     "reasoningEncryptedContent": "gAAAAABq8fWhBljA3XPkzT4HLCIM-uNMHTOr7lPaYiQqtZeIMexLyZ3jh0_TSOeFpXlHQ_maJeMzx7N3-1r1r_1XBbXxyc1_CXif6mc0Lx6HoNeWgNg3Ytq31iatqlHTgJT7pv1JW_oUpzmavMJnBO9wlzdoWVAcpGKV6XVZBX7coaQzj8VBMz0-FpaTvybJOa9zFnmksIVJyy0DwpB1xGsK0Pwh3PTTSFKyQFrxM_CJ3Kc4dbZAFDCAdArt0IWeJ6xSj1dq74s2oGYD3OjqiQUqLVnosBUQajD36d10cKDSnSh95RCd5ZsOQUvWG-58kAAcy4CRdnyQ1RYH_z23dA4qyTELz6XYjBVIPq23EUQfWRLV1nvUl75zsnN4YGxx27YP9mUbqBJER54nbEENH3xkJE53DWf3lzpfL305Df37PZA3R61lmPwZ0Luz4xgsmFgX-ngxnOazG-PMg3ltwdt39sCriNx9H8iDe3t3k6ugFuLTazIYPsan54XEQnxJgBx7SMEnQdD6zjddqSmPQy7RUW4FzknzXD6T2tUi_jvVPNEzrbKVGVfltK9EjVrDZN2FsLhuL6-__6A_VNYUGkvQSXL81VpTzxzTDAP6nScaUt2OEGmcRo8co0VlhqJs5NVAYuFQCZx_iy1nOHg1mOKhOMNgDx9uzuBVsL74TSVLZu6oo8VG0ZJNTUEPmHhPUF4AK-zp5iUjftBx575DT13NVxLD0rDRJos_F2OaMjyBmflDF7PItE4fX5lejJI2Wq5p46XO3mCTJU_XAQHjrGdbRufCodnIv9DGbnnojlDqq4MrAXGwnTZI10f5rPpEiu28r2I6PFtrpmbkb4G8cCgFvpI7o4tJD4jH0Pd0zdOjKytH7ECA5pi6FmBlKhkBHLDGId3o-R1cIdz8J1RaE9Vbg4TBfbbzKweuO5JUVRUGh1RNnB4R6VblG-NKlj6xtBFsSDPI1ii-PuNhcPFdi2T9QQTh6wV1lJgsDq1i7PlKAOyBSjSab3vYjpHDrVY2k_wfnd-FwkqPUMIH6xIid-r4IQSlUMZR7T-h-i8qGKdTEmEtel1NJFJKfDB0yYAvP8KFOHdc_qnBbsPhZo_H2yMyznpoX5m41ayDM8EJ2krYzwa8jmanqCRJeDKExSX3k5HCQP-gaGly8WxQEpv17CCuL1CQPqMMoNJkfbFGMe5IrfGSlbjZMUaqvvAFH419hzyJiJV9haROczJ0oEkZ4TObSd7L7mY6zhan3vEELXL-zcnnq7274Xs4Le2nXQ9fI-zcqLXDq1vLjukFQsdHhiRcsCVGjVwsTnaJCxjTOy8GpirQh-BiqCqNm4LuFSlAR_9rKMbaQJv54Myaie-afYiFI9k4SH4MjcXHIMVOrQovtA7rXzushlHpX3LFeDQzWQzmmYs0hX2y50Gz3iuVX9zte1QqWl9eb6DEMh_23Wae1L6JsfH5dPYRzhIJeRI4zXHEnFojawTokXGCAVz6AFDde2Im-HLQOJBP4j4-KAXCxZ6I6VSKc-_yMG-64NqkMf6ObKr0LHTFxcdnBmlj_8aCZWRafE7KGwJDd1aMAoRIow-85TOLkZbVPBwTPgyzKpPMB0AzYFQztmmyZQADuiSM4-KEK0qMFj2nuCzSsj-AJ3EmY1GQYUZX7K7qL-_H99Q586hWIAA5bmwbcBfzkGGsI3AziVSrgbrylgdbjqVbbUuJPb2R3FWra8J1LIiYLsMMZ4ZAhNI6Ax4EHYPyj616-RRQD3qw8zYxIFaFAVYLFc0xH6yI94RNtm5H4XeHEFSSBh5cP6Uk0xI9II9J0UND3ogmzCaRUAjirKYVwK21DA6-trKxyy3nNoUfOoegprmXNytMVrEdm1-pNTSs-134C-J0gh_vj1dJCo_JRVjDHOTAvlGHTjvXKzxjEPYlx7T08ao-S9r25IFzEJBVxqewQgLSP1XUEVVq9wWcaJG1kb7y5rs5CMnzlejWISKmBjqmne-xg12PRKL7j4nenGovZH50TugXGJiVm7F6xYz_0Cf8RAk_u7ciwTekcZxsCuHt0ixoRIHj-jvH3Q2j4shnz430Ii_a_MQs-2iMgojHPR8Ac56NTGmHywK2Z8lkHatV-gPXsB-p1YObd9ogiUrRns-2pWrJUmVHmqFIk20tZMMxXsV3zIJvfLpbsN63qXHqPa6gEH1bAU64NfFQKp5lskReqfM7IcjQox7dgHwGQ8RYeyLqXICmfDg667_-r44k67nNxdRLw8YNSGe47FLImiX0Fu6XvRnrVJAELt9DOGRoz014DeI_JnolNsCH02FNI4DEe8Zc4K9PmH8tCPnnXHRPhJGKrq9cLiXke-ANOmXhBphtpNNiQ-LY0IAUL1O07hf_RNUL7piLPiU2UOQVYwXcyHNf99Jk5ysGfaRnr05cnVqUKP_uSP2340QIC2HKx_8sL_5qu3WQmIFJgN61lP002LhIysBKgdwW_qxHNSKR0_Wm-7AywfLxBuvNlRYJkG4zpZKm"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_037c2ff55cccffad006af1f5a1797087d29448ee7aaa1c5937",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037c2ff55cccffad006af1f5a1797087d29448ee7aaa1c5937",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_037c2ff55cccffad006af1f5a1797087d29448ee7aaa1c5937",
+   "delta": "#42 is **to draft**. It has no answer yet, and Wyn Okafor is its writer. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_037c2ff55cccffad006af1f5a1797087d29448ee7aaa1c5937",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_037c2ff55cccffad006af1f5a1797087d29448ee7aaa1c5937",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15170,
+     "noCache": 3,
+     "cacheRead": 14182,
+     "cacheWrite": 985
+    },
+    "outputTokens": {
+     "total": 117,
+     "text": 48,
+     "reasoning": 69
+    },
+    "raw": {
+     "input_tokens": 15170,
+     "input_tokens_details": {
+      "cache_write_tokens": 985,
+      "cached_tokens": 14182
+     },
+     "output_tokens": 117,
+     "output_tokens_details": {
+      "reasoning_tokens": 69
+     },
+     "total_tokens": 15287
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_037c2ff55cccffad006af1f59fdad887d2aaaca270444c53d3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
