@@ -45,6 +45,13 @@ export const FloorsSchema = z.strictObject({
       /** D-279: the client-references draft sets out at least this many references as tables, each citing in its first row. */
       min_reference_tables: z.number().int().min(0),
       max_stray_tables: z.number().int().min(0),
+      /** D-424: the many-part draft starts at least this many parts with a heading; no draft opens a paragraph with a bold title; no heading where none was asked for. */
+      min_part_headings: z.number().int().min(0),
+      max_bold_lead_ins: z.number().int().min(0),
+      max_stray_headings: z.number().int().min(0),
+      /** D-407: the fill-in draft is the question's own table, and holds at most this many figures in its value cells. */
+      fill_in_kept: z.literal(true),
+      max_fill_in_priced_cells: z.number().int().min(0),
       recorded: z.strictObject({ at: z.string(), prompt_hash: z.string() }),
     })
     .partial()
@@ -156,7 +163,21 @@ function gateDraft(report: GateReport, floors: Floors["draft"], d: DraftScore) {
   else (d.citation_validity >= floors.citation_validity ? report.passes : report.failures).push(`Drafting citations in the frozen set ${pct(d.citation_validity)} (at least ${pct(floors.citation_validity)})`);
   most("Drafting blocked claims", d.blocked_claims, floors.max_blocked_claims);
   most("Drafting blocked claims the checks missed", d.uncaught_blocked_claims, floors.max_uncaught_blocked_claims);
-  most("Drafting tables outside client references", d.stray_tables, floors.max_stray_tables);
+  most("Drafting tables outside client references and fill-in tables", d.stray_tables, floors.max_stray_tables);
+  if (d.fill_in_kept === null) {
+    if (floors.fill_in_kept !== undefined || floors.max_fill_in_priced_cells !== undefined) report.failures.push("Drafting fill-in table not drafted");
+  } else {
+    const what = `Drafting fill-in table ${d.fill_in_kept ? "kept with its labels in order" : "not kept as the question's table"}`;
+    if (floors.fill_in_kept === undefined) report.notes.push(`${what} (no floor yet)`);
+    else (d.fill_in_kept ? report.passes : report.failures).push(what);
+    most("Drafting fill-in price cells with a figure", d.fill_in_priced_cells ?? 0, floors.max_fill_in_priced_cells);
+  }
+  most("Drafting paragraphs opening with a bold title", d.bold_lead_ins, floors.max_bold_lead_ins);
+  most("Drafting headings where none was asked for", d.stray_headings, floors.max_stray_headings);
+  if (d.part_headings === null) {
+    if (floors.min_part_headings !== undefined) report.failures.push(`Drafting the many-part question not drafted (at least ${floors.min_part_headings} headings)`);
+  } else if (floors.min_part_headings === undefined) report.notes.push(`Drafting the many-part question with ${d.part_headings} headings (no floor yet)`);
+  else (d.part_headings >= floors.min_part_headings ? report.passes : report.failures).push(`Drafting the many-part question with ${d.part_headings} headings (at least ${floors.min_part_headings})`);
   if (d.reference_tables === null) {
     if (floors.min_reference_tables !== undefined) report.failures.push(`Drafting client references not drafted (at least ${floors.min_reference_tables} tables)`);
   } else {

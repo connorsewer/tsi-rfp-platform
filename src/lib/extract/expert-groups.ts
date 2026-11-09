@@ -1,11 +1,24 @@
 import { listedGate } from "./gateable";
 import type { RequirementView } from "./requirements-view";
 
-/** D-395. The five groups experts are asked in (Nikki, 11-05), and the pure checks the gate export uses. Safe in the browser. */
+/**
+ * D-395. The five groups experts are asked in (Nikki, 11-05), and the pure checks the gate export uses. Safe in the browser.
+ * D-408: each group is a department on People, found by its stable key, so a group shows the department's name as People
+ * shows it (`departmentWords`). These words are the seeded names, used where no department is passed in.
+ */
 
 export const EXPERT_GROUPS = ["finance", "compliance", "hr", "it", "other"] as const;
 export type ExpertGroup = (typeof EXPERT_GROUPS)[number];
-export const GROUP_WORDS: Record<ExpertGroup, string> = { finance: "Finance", compliance: "Compliance", hr: "HR", it: "IT", other: "Other" };
+export const GROUP_WORDS: Record<ExpertGroup, string> = { finance: "Finance", compliance: "Compliance and legal", hr: "HR", it: "IT", other: "Other" };
+export type GroupWords = Record<ExpertGroup, string>;
+/** What `expertGroup` sends each group, in words People shows beside the department. Fixed in code with the matching below. */
+export const GROUP_TOPICS: Record<ExpertGroup, string> = {
+  finance: "finance, pricing, payment, invoices and fees",
+  compliance: "compliance, legal terms, licenses, certifications, contracts and eligibility",
+  hr: "staffing and personnel",
+  it: "security, privacy, data and technology",
+  other: "insurance, bonds and anything else",
+};
 
 /**
  * The group a gate goes to, suggested from its category (the gate's own first, then the row's). Gate categories
@@ -102,6 +115,8 @@ export interface ExportChoice {
   open: boolean;
   /** The Gates view's File filter: a package item id, or null for every file. */
   file: string | null;
+  /** D-409: one send to a department: exactly the gates in it, named for that department; group, open and file are ignored. */
+  send?: { send_id: string; department_id: string } | null;
 }
 
 export function pickGates(gates: ExportGate[], choice: ExportChoice): ExportGate[] {

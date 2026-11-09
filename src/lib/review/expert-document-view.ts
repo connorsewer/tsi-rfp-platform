@@ -16,6 +16,7 @@ import { entryRef } from "./review-links";
 import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
 import { choiceLists, choiceProblem, keptChoices, sameChoices, type ChoiceList } from "./gate-choice-ask";
 import { recordAnswer } from "./sme";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * D-270. What the expert's link shows for a document sent whole, and the acts on it: an answer saved
@@ -205,7 +206,7 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     }
     const item = items.get(r.requirement_id);
     if (item) {
-      cur.rows.push({ type: "item", id: r.requirement_id, label, text: r.requirement_text, item });
+      cur.rows.push({ type: "item", id: r.requirement_id, label, text: rowsAsWords(r.requirement_text), item });
       cur.items += 1;
       if (item.open && !itemDone(item)) cur.open += 1;
     } else if (r.kind === "heading") cur.rows.push({ type: "section", id: r.requirement_id, label, text: r.requirement_text, level: r.heading_level ?? 1 });

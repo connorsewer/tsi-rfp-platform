@@ -1,0 +1,73 @@
+{
+ "key": "4181673916971023234cdf66908929bb",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_GDKoakgYPLayscP6N5avnlYF",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_GDKoakgYPLayscP6N5avnlYF",
+   "delta": "{\"words\":\"add a plan task and set its due date\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_GDKoakgYPLayscP6N5avnlYF"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_GDKoakgYPLayscP6N5avnlYF",
+   "toolName": "app_help",
+   "input": "{\"words\":\"add a plan task and set its due date\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_06592c83e981a3cd006af0b71ffc7887d19f0da3cfad5dbbc1"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5055,
+     "noCache": 3,
+     "cacheRead": 4288,
+     "cacheWrite": 764
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5055,
+     "input_tokens_details": {
+      "cache_write_tokens": 764,
+      "cached_tokens": 4288
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5081
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06592c83e981a3cd006af0b71f6d6487d1ac5d9b581fe11572",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

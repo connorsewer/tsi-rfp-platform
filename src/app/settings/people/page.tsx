@@ -16,7 +16,11 @@ import { teamZone } from "@/lib/time/zone";
 import { ROLE_LABEL, accountsByPerson } from "@/lib/auth/accounts";
 import { signInOn } from "@/lib/shell/actor";
 import { shownMe } from "@/lib/shell/me";
-import { addPersonFile, copyExpertLinkAction, createSubjectArea, newExpertPageAction, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft, stopExpertPageAction } from "./actions";
+import { DepartmentsCard, type DepartmentRow } from "@/components/people/departments-card";
+import { departmentsByPerson, departmentsView, onlyFor } from "@/lib/people/departments";
+import { openItems } from "@/lib/people/department-asks";
+import { GROUP_TOPICS, EXPERT_GROUPS, type ExpertGroup } from "@/lib/extract/expert-groups";
+import { addDepartmentMember, archiveDepartmentAction, createDepartmentAction, removeDepartmentMember, renameDepartmentAction, addPersonFile, copyExpertLinkAction, createSubjectArea, newExpertPageAction, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft, stopExpertPageAction } from "./actions";
 import { pageSummary } from "@/lib/review/expert-page";
 import { expertLinkRows } from "@/lib/review/expert-links";
 import { ExpertLinksCard } from "@/components/people/expert-links-card";
@@ -43,6 +47,23 @@ function StartedCell({ progress }: { progress: { done: number; of: number; left:
         {finished ? "Done" : `${progress.done} of ${progress.of}`}
       </span></Tip>
     </TableCell>
+  );
+}
+
+/**
+ * D-408. Everyone's Department column: the departments on People they are in ("Finance, HR"). Someone in none shows the
+ * department the expert list gave them, quietly and marked as such; it is never turned into a membership.
+ */
+function DepartmentCell({ departments, listed }: { departments: string[] | null; listed: string | null }) {
+  if (departments) {
+    const text = departments.join(", ");
+    return <span className="block text-muted-foreground [overflow-wrap:anywhere]">{text}</span>;
+  }
+  if (!listed) return <span className="block truncate text-tertiary">Not set</span>;
+  return (
+    <Tip plain text="From the expert list. Not a department on People.">
+      <span className="block text-tertiary [overflow-wrap:anywhere]">{listed} · expert list</span>
+    </Tip>
   );
 }
 
@@ -93,6 +114,20 @@ export default async function PeoplePage() {
   // D-341: writers and super admins see every expert's link, and act on it, in one place.
   const expertLinks = canAway ? expertLinkRows(db) : [];
   const needLinks = expertLinks.filter((r) => r.needs_link).length;
+  // D-408. Departments experts are asked in; writers change members, super admins the departments themselves.
+  const deptView = departmentsView(db);
+  const deptsOf = departmentsByPerson(deptView);
+  const leftIds = new Set(people.filter((p) => p.left).map((p) => p.person_id));
+  // D-409: each department's open items, as its page counts them.
+  const openByDept = new Map<string, number>();
+  for (const it of openItems(db, { viewer: signed.actorId })) openByDept.set(it.department_id, (openByDept.get(it.department_id) ?? 0) + 1);
+  const deptRows: DepartmentRow[] = deptView.map((d) => ({
+    department_id: d.department_id,
+    name: d.name,
+    suggested: d.key && (EXPERT_GROUPS as readonly string[]).includes(d.key) ? GROUP_TOPICS[d.key as ExpertGroup] : null,
+    open: openByDept.get(d.department_id) ?? 0,
+    members: d.members.map((m) => ({ person_id: m.person_id, name: m.name, title: m.title, only_for_lob: m.only_for_lob, only: m.only_for_lob ? onlyFor(m.only_for_lob) : null, left: leftIds.has(m.person_id) })),
+  }));
 
   if (people.length === 0) {
     return (
@@ -237,6 +272,16 @@ export default async function PeoplePage() {
         )}
       </Card>
 
+      <DepartmentsCard
+        rows={deptRows}
+        actorName={signed.name}
+        people={picks}
+        lines={LINE_OF_BUSINESS.map((l) => ({ value: l, label: label(l) }))}
+        edit={canAway}
+        admin={edits}
+        acts={{ create: createDepartmentAction, rename: renameDepartmentAction, archive: archiveDepartmentAction, add: addDepartmentMember, remove: removeDepartmentMember }}
+      />
+
       {/* The rule sits with the control it governs, not in an intro paragraph. */}
       <Card
         id="people-h"
@@ -292,10 +337,10 @@ export default async function PeoplePage() {
                       )}
                     </span>
                   </Tip>
-                  {p.department && <span className="block truncate pl-8 text-meta text-muted-foreground @3xl:hidden">{p.department}</span>}
+                  {(deptsOf.get(p.person_id) ?? p.department) && <span className="block pl-8 text-meta text-muted-foreground [overflow-wrap:anywhere] @3xl:hidden">{deptsOf.get(p.person_id)?.join(", ") ?? `${p.department} · expert list`}</span>}
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">
-                  <span className="block truncate text-muted-foreground" title={p.department ?? undefined}>{p.department ?? "Not set"}</span>
+                  <DepartmentCell departments={deptsOf.get(p.person_id) ?? null} listed={p.department} />
                 </TableCell>
                 {showCounts && (
                   <>

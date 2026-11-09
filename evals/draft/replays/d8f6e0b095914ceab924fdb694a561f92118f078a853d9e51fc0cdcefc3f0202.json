@@ -1,0 +1,56 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "d8f6e0b095914ceab924fdb694a561f92118f078a853d9e51fc0cdcefc3f0202",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:31.652Z",
+  "cost_usd": 0.012669999999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada develops a collection work plan for each client based on its requirements and portfolio characteristics. [450ee2d1-5902-411d-857e-193a5c8ec52f] For accounts referred by SGI, TSI would use that approach to reflect SGI’s instructions on account treatment, alongside TSI’s collection practices. [450ee2d1-5902-411d-857e-193a5c8ec52f; 8ee19888-2b3e-4b2b-943e-f29acbd95d7f] TSI accepts payments by mail, phone and online, including by cheque, money order, credit or debit card, wire and ACH. [5d79a59f-9549-499e-92e8-0c4681a5d0a6]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada develops a collection work plan for each client based on its requirements and portfolio characteristics.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI would use that approach to reflect SGI’s instructions on account treatment, alongside TSI’s collection practices.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f",
+            "8ee19888-2b3e-4b2b-943e-f29acbd95d7f"
+          ],
+          "support_class": "inference"
+        },
+        {
+          "claim_text": "TSI accepts payments by mail, phone and online, including by cheque, money order, credit or debit card, wire and ACH.",
+          "source_ids": [
+            "5d79a59f-9549-499e-92e8-0c4681a5d0a6"
+          ],
+          "support_class": "approved_internal"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.73,
+        "requirement_coverage": 0.3,
+        "freshness": 0.5,
+        "promise_risk": 0.18,
+        "overall": 0.4
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Collections operations review of SGI-specific process and performance commitments."
+      ],
+      "open_questions": [
+        "Confirm TSI Canada’s process for locating accounts referred by SGI.",
+        "Confirm how TSI will treat all outstanding SGI accounts equally unless SGI specifies otherwise.",
+        "Provide the relevant debt types and substantiated performance results and expected recovery rate for those types.",
+        "Obtain the complete requirement text following the truncated phrase “Describe ho”."
+      ]
+    },
+    "failure": null
+  }
+}

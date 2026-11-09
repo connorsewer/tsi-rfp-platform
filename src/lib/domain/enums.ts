@@ -362,8 +362,8 @@ export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "
 export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import", "ask"] as const;
 /** A change read from an uploaded document waits for a person to accept or reject it. */
 export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
-/** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. */
-export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer"] as const;
+/** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. D-423: `best_guess`, a best guess for the parts the library does not cover. */
+export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer", "best_guess"] as const;
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
@@ -449,7 +449,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "portal_checklist.attested", "package.completeness_changed", "package.missing_handled", "package.missing_reopened",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
   "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement_gate.choices_set", "requirement.destination_set", "requirement.heading_print_set", "requirement.question_print_set", "requirement.owner_assigned", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "requirement.matrix_link_confirmed", "requirement.matrix_link_removed", "requirement.matrix_print_set", "requirement.matrix_comply_set", "requirement.options_chosen_set", "rfp.matrix_switched", "matrix_note.drafted", "matrix_note.edited", "matrix_note.approved", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
-  "requirement.added", "requirement.edited", "requirement.removed", "requirement.moved", "requirement.text_confirmed", "requirements.reread", "requirements.ligatures_fixed", "requirements.lost_letters_filled", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
+  "requirement.added", "requirement.edited", "requirement.removed", "requirement.moved", "requirement.text_confirmed", "requirements.reread", "requirements.ligatures_fixed", "requirements.reordered", "requirements.lost_letters_filled", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
   "task.added", "task.renamed", "task.due_changed", "task.removed", "milestone.renamed", "milestone.date_changed",
@@ -461,6 +461,8 @@ export const WORKFLOW_EVENT_TYPES = [
   "buyer_question.drafted", "buyer_question.edited", "buyer_question.sent", "buyer_question.answered", "buyer_question.withdrawn", "buyer_question.suggested", "buyer_question.suggestion_dropped", "buyer_question.addendum_answer_dropped",
   "person.away_set", "domain_owner.named",
   "person.added", "person.updated", "person.left", "person.rejoined", "person.erased", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
+  "department.created", "department.renamed", "department.archived", "department.member_added", "department.member_removed",
+  "department.asked", "department.ask_moved", "department.ask_due_changed", "department.ask_taken_back", "department.reminder_copied",
   "review_request.created", "review_request.revoked", "review_request.recorded", "expert_desk.created", "expert_desk.replaced", "expert_page.created", "expert_page.replaced", "expert_page.stopped", "expert_page.link_copied", "expert.reminder_copied", "expert_document.sent", "expert_document.finished", "expert_document.closed",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created", "export.gates_exported",
   "proposal.settings_saved", "proposal.downloaded", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
@@ -470,7 +472,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "fact.added", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
   "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "drafting.notes_saved", "drafting.stopped",
-  "submission.authorized", "submission.receipt_recorded", "outcome.recorded",
+  "submission.authorized", "submission.receipt_recorded", "submission.reminder_marked", "outcome.recorded",
   "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.next_step_set", "rfp.deleted", "rfp.exported",
   "agent_key.created", "agent_key.revoked", "agent_key.changed", "agent_request.created", "agent_request.decided",
@@ -543,3 +545,6 @@ export const AGENT_WAKE_EVENT = [
 /** How a wake-up is sent: a signed JSON post, or a Claude routine's API trigger. */
 export const AGENT_HOOK_FORMAT = ["signed_json", "claude_routine"] as const;
 export const AGENT_DELIVERY_STATUS = ["pending", "sent", "failed"] as const;
+
+/** D-409. A department item: open until answered (D-410), taken back, or moved to another department. */
+export const DEPARTMENT_ASK_STATE = ["open", "taken_back", "moved"] as const;

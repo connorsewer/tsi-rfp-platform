@@ -2,7 +2,7 @@ import { diffWords } from "diff";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
-import { accounts, content_item_versions, content_items, domain_owners, requirements, response_items, rfp_opportunities, submission_receipts, workflow_events } from "@/lib/domain/schema";
+import { accounts, ai_runs, content_item_versions, content_items, domain_owners, requirements, response_items, rfp_opportunities, submission_receipts, workflow_events } from "@/lib/domain/schema";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
@@ -22,6 +22,7 @@ import { clientNamedIn, splitClientLines } from "./client-lines";
 import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 import { suggestOwner, type OwnerSuggestion } from "./owner-suggest";
+import { leftoversIn } from "@/lib/retrieve/import/tidy";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -216,9 +217,20 @@ function recheck(db: Db, a: Answer, report: CarryReport, by: By): boolean {
  * Step 3: lines naming the client (its name or short name) stay on the RFP and the general
  * changes carry (`splitClientLines`). An entry written for one client takes nothing on its own.
  */
+/**
+ * D-423. Words a person kept from a best guess, or any answer with a blank left, never reach the
+ * library on their own: Library › Inbox offers them to a person like any new answer.
+ */
+function heldForPerson(db: Db, r: typeof response_items.$inferSelect): boolean {
+  if (leftoversIn(r.response_text).length) return true;
+  if (!r.ai_run_id) return false;
+  return db.select({ task: ai_runs.task_id }).from(ai_runs).where(eq(ai_runs.ai_run_id, r.ai_run_id)).get()?.task === "AI-TASK-047";
+}
+
 type Target = { c: NonNullable<ReturnType<typeof approvedCandidate>>; e: Entry; text: string; client: string | null };
 
 function reviseTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id = r.owner_approved_by): Target | null {
+  if (heldForPerson(db, r)) return null;
   const c = approvedCandidate(db, r.response_item_id);
   if (!c || decided.has(c.id) || c.kind !== "revise" || !c.match || !c.cited.includes(c.match.content_item_id)) return null;
   if (typeof c.match.same !== "number" || c.match.same < policy.library.fold_accept.value) return null;
@@ -273,6 +285,7 @@ export const firstUsedFor = (rfp_name: string) => `First used for ${rfp_name}. C
 type NewTarget = { c: NonNullable<ReturnType<typeof approvedCandidate>>; text: string; client: string | null };
 
 function addTarget(db: Db, r: typeof response_items.$inferSelect, decided: Set<string>, actor_id = r.owner_approved_by): NewTarget | null {
+  if (heldForPerson(db, r)) return null;
   const c = approvedCandidate(db, r.response_item_id);
   if (!c || decided.has(c.id) || c.kind !== "create" || c.flags.length || !actor_id) return null;
   // A close entry Jev hasn't read may be the same answer: a person decides, or the read does.

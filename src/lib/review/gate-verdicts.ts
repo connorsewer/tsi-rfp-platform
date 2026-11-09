@@ -7,6 +7,7 @@ import type { SME_VERDICT } from "@/lib/domain/enums";
 import { decideGate, expertPass, passedByExperts, reopenExpertPass } from "@/lib/extract/gates";
 import { liveChoiceIds } from "@/lib/extract/live-choices";
 import { rangeOf } from "./expert-document";
+import { departmentParties } from "@/lib/people/department-asks";
 
 /**
  * D-271. Each expert asked about a gate says, for themselves, whether TSI meets it. The gate's state is
@@ -31,6 +32,11 @@ export interface AskedExpert {
   answered_at: string | null;
   /** D-402: on a one-choice gate, the choice row this expert named with "We meet this"; null when none. */
   choice: string | null;
+  /**
+   * D-409: set when the party is a department asked as a whole (then `person_id` is the department's id and
+   * `sme_question_id` the department item's). One party in the roll-up; its verdict comes with D-410.
+   */
+  department_id?: string;
 }
 
 export type GateVerdictState = "waiting" | "meets" | "cannot";
@@ -89,6 +95,14 @@ export function askedByGate(db: Db, rfp_id: string): Map<string, AskedExpert[]> 
     }
     const g = q.requirement_id ? gateByRow.get(q.requirement_id) : undefined;
     if (g) add(q.requirement_id!, g, q, "row");
+  }
+  // D-409: each department item open on a gate is one more party, waiting until the department answers (D-410).
+  for (const [gate_id, parties] of departmentParties(db, rfp_id)) {
+    if (!gates.some((g) => g.gate_id === gate_id)) continue;
+    const l = out.get(gate_id) ?? [];
+    for (const d of parties)
+      l.push({ sme_question_id: d.department_ask_id, person_id: d.department_id, department_id: d.department_id, name: d.name, verdict: null, verdict_at: null, note: null, via: "row", choice: null, due_at: d.due_at, answered_at: null });
+    out.set(gate_id, l);
   }
   return out;
 }
@@ -156,12 +170,15 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
     } else if ((state === "cannot" || state === "waiting") && passedByExperts(db, gate)) {
       const differ = state === "waiting" && list.every((a) => a.verdict === "meets");
+      const waiting = list.filter((a) => a.department_id && !a.verdict);
       const why =
         state === "cannot"
           ? `${names(list.filter((a) => a.verdict === "cannot"))} now say${list.filter((a) => a.verdict === "cannot").length === 1 ? "s" : ""} TSI cannot meet it as written.`
-          : differ
-            ? "The experts now name different choices."
-            : "Someone else was asked and has not said yet.";
+          : waiting.length
+            ? `${names(waiting)} ${waiting.length === 1 ? "was asked and has not" : "were asked and have not"} said yet.`
+            : differ
+              ? "The experts now name different choices."
+              : "Someone else was asked and has not said yet.";
       const done = reopenExpertPass(db, { gate_id: gate.gate_id, actor_id, reason: why });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "unresolved" });
     }

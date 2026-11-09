@@ -1,0 +1,93 @@
+{
+ "key": "a03ea163600bab6c50a6c531def4d178",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_04f8ce98147c7108006af0b5f4ff0487d1acd1add29afbdd3a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04f8ce98147c7108006af0b5f4ff0487d1acd1add29afbdd3a",
+     "reasoningEncryptedContent": "gAAAAABq8LX0HtYFw3y2Zvr7CQzRPyA7ValsDT_f4NrV3zPP_7fug0RETw1hUSngTadNQjHV1519hnfmmc_R52z9BTYVTlnQoxAGXYDSnp76Thf1hpRCpRqDGX01OO9xLl6xb0ILMwsfbxbE_BsMi5ViYbx6euYHv2EcVsn7KvwXMoc-oLT4aJZ9RRlY9YispJOaSyLnmA3vmiOLXr68Z96LDqAGdZy6UsywVyRzzFljR9Dn3DSQ3ZlZ86oGe42PeyG7TaMHScuPvqqEXPuzBLEJMYtUtMfy8_UgWx1--lJfg7P3kRsNp7PkkYtLs1ZsPZMIohqUe9YXRKwsPSbuj8DWKtT2Ejiz63Dfs0EFEhRKsxu4x9PrEHXWDrazO4tT1v7YpEonc_cczUuWzzaSVoazty2P3NPF-wm13QdQLMZAFSMyDD00pfvgvSFePyxoZXStnhWOXU8vz9bRdAevUWUT0Z7V3UdiSU5JNe9cMXiZI4jYQGxf79Nt0gaZ8_gVber4JIe2pv0SvHUfxPc2-HUb5ewErYs9n9JYFO4zaXH9zWrpffyejVaD9MD3XfzRQ-J9WEYEeZlhr9jRqNo_tAwNEdfSHgN_uO269qtTPpiJPu9kzulRachBRhKWvTEZVaxyjTyFOeQNckFBcPiXrbO9jHSsWWF9_3rLjTQ0DHlrONPEPPuoHwV-rTNmRMcMxk6YgxVIPrvo_fMlVTeAlkEb4NVj7NdPf5UmTtrd68otpF4jX0l7Wo_XgGSKKDDgt948e9mkCa8aEXUOeIU7X3AG6OUzi9j2iW0fJ3fOQoJinCSub7WATW3w-uwqw-Eky-D1D29JZMsVQCk9oznR0cNMR7UZjvpJ0VEOsY8rtGqa0Veg7cSxfJRuzwRoncQcVbBHUXStNJySrWiMjzz8P20j_7JvoWLLWPcpf2k0kNHKaorNCBHDBLHWWZCNUS2pk2_2ShRQA82DVIRQdOF-sTAuKjtSOes8QDRmcv0GEY_O1B4oFxixwVejlaoMlxfqwJOpd0PONL8MzhE7dirqh4TWoNDuDslQbk6dN_ELtSH6Eatnln8jC9g0RtHA3oPZgzPHH2MeZL-TqzKxa2y4tR22-vQ6E11ORcX5Qkcb9Y1WmkWo1a3tPh1rq6yb2W33jp3g3bG-AnnuJ5QtqGNQe_r4Au7AqAuwTWn4PjPhTwcRZ37j5rK-PgkkHGcvmvqWrTIypJtBDUcvRy-XrHoy1Erh3ZYSuvUjsG-dK9laYW5m712hZq3z2UzIX_MfZVkawngH5q0IKnjAhl279AuVnDP39lAivr9c4whclTNu88ZDItXfVESJG5D4HL7i2PAcq0tRhqKUUUPoOqDqq40ZfkabJFzrtNTRSUrSPvajv88JuI3rVRssoDQ="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_04f8ce98147c7108006af0b5f4ff0487d1acd1add29afbdd3a:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_04f8ce98147c7108006af0b5f4ff0487d1acd1add29afbdd3a",
+     "reasoningEncryptedContent": "gAAAAABq8LX3eFeUDgshzvWMGOZ8Km0NK-AhScO9Cq4xIsq-2vihUhj9a4Wg-d-6WXxu-cuIFndzpKPZGF7kdSoQNHYJYpNBYC3fJM6PLzxA19nD7_guCATUSc-2uRZv-QOIjjqDD0w0oeX0p-A_iyaM8LTsRMIV0_zyhGrXsKdH4BMOpUyvmp6cpt4TXApbWHb-1dCvwCScQPZaqYRnHa9Tauf3vS1dYmFVG4fkNIH7cKeP2entpw6anoW0QQFLCXSJNHL16dDApLBlX5IVYg2sitGxfUSizfcrTEOtkd5gIDFwWmsVjGEo-bBQP7vjh5SAhHgc0s2UG7L8_dPa2KgySVz9eXeY5kkLwPHx3vo9GLJz8Y5SwjgwU1A7h3Sn1Z6HmhZuVzJwa2HuSWVPdMowGAB2bKgZDtGW3FAsjj4U9h24bU-X3ayY-OJUCl6dlRb6vPFnrwZ7qLvKPD2vnXQIdx_dMZFSiqm8r1q6YmCW5Ncem3a57M0Fq3FfRISzusF91A6NyLFIGGUbtZE5x_0lZOx_rcW1C6Eq_6QOhXJvInQC5ciGM7boK3q3LvmPcq9Aeo-rr4EQBXfUFQ7tiaM-32cisHDOgpOLpwLfc80VrY_qzxOzDtkH_GZ3UM55Du-2xGXjtrIE4ulgzR-HtQI1XvdwsHy7aEVPRU2koxU1WGtR2IqiGV6dZEFQXHA5CCgf-K97xuyKpM39W4tvLLCklsFAihnKrVxjAFWZeeIR65NvBvLBZra1cpeCyHO2Ro6xYVZ5JXq1Sr8FENGDJEHTSHbnMJ85SxAYh4ToXNVI6P4kdO_vejy2hszECbugPSNZ9wLh-QYS6EST6roP2G04OOUU7D9jcFQcPj4HxMfDoOVs8ykkHC3fd5YJO9IW5DZe92Wj1rTwjrQAiHi5EP-NEMG3Nq786rnmsG0_I8fB22U09lkzxsvZE5Heqqvn60uw3fQPhmpDf-tMRyWy5YyuWD6I_Ki_bjmWeyumZzM4gputwiMqfD20muZGYD5yH0B5GLAtcPw7NsnBsHOT9AaYUz27wmAgBcyVQAoiM2s5zolqdB8ft0nRLLPZkfwqSjoRG1w8KxNtJxcKGNscHnJtTJFvRVL8J9zPlib4p7Yuq7a8E_lrhPs-vHG61I76niofgp7OSf5I0qck8nQ_XnwpCIUY7Z9dO0qfTD5nkHrnV-Mq204K2tFBypE0DQi5qC7R2IlWn4iD2E1pP96VIt3QKGR3BoEGPKX4SUeDfQ0WGgbKq-c_GRav9vabYG8TjBpa_NLF9Yo3RV3wN3GxddMnJpaxmD6hKIr3eRZqz1y2cAQB4dVgRkgXh2YY3TwhlExFqoyaCEHEJ_F-kowMhIKqAOE9vOtHVw0uwF0h3Diqz3x10IW3yXLbirCEQxbjU-VvlSx7b_aG2MXD2edfKtj4dNsQKDbp6VaIT6cYKTwAQc2x0HG7aOOBfpaJXsoXygxdnvahVJJo7yoNkd_UdHWrq7se-f_FV6sAHysyeXH1BXDpS11QHsmgghgEUdm5EkFf1RBf8JKR40hwBOWobb3lRThk0hMSO5fWFmk2eT0aPcbvPb4zBckZ-PQt-cg9DzjWpSTOzSHr7U1p9NuSRnhzxDEb8qyyT41TKy4PXmKI5KjqlV21cJvDtAyTE2QrkYhDS6Oq7yBlHPmezIlT1vSZWN5ghkzWcdSm-iMqVe9WSVXjmSME_829j8LoUBZtdkfphnl-sIDTmygSXV9Xv_KbS0dTg6e2O3ymtOsUPW_B3GD5hPqVM7SDaCh008RhL4oVjJ9JnmzGY8UVET7v0lmrG0_wV22OSDzAwZRB0cPqz2NgoWDFCIRZ1Pd8jN4ngN2w2VENIewXKepgx8iZ5Yv4u5msn22Aj3HyOVVij416PEFbpxWPs0MZidJ78VH65CaodhNvalyM00IEipX3ofvZ0heccwELjMFnx_kQiVbZeJtNoNS250OpMHuKDQRYwf0YmD6gFCmDTlL0ICFWYWVdFD2TyVfWwhVkAfnY4lqKqeY5jmuEm11o_aXynFrQSWSJnZa93iz31wYFduYFchigmXiJKurnEN6CM-voiPgpui7d9n4t3mtzUT4YU0KKNHakgUjL-5gOPOD4Eu6q0gnCXtZ0CcHQQLbbRkv0DXQbxZAPS7SEmF6ptg3cRdkuhIS81rR--bL6RK_JScZX1iFvxmZ71GfeCC6O-FDDB-wjfUDj5XTc7QfuifyJ-bmuYOIZFyPBBCWMuGl5eWKyw3d5R18eJgT9k_8VDOl6oNmN9S1U4LT55UJJxHFF9hWH0fG4iYDhdJnmd2IjK46IsqAr8IKjl0rqCbkutjHAIipKpb6CDyrfLNfOgt3z8lYdpjoublqyANMOlP5pB9qrobe3ZccF11Cz0b8tI9k9QwlX4XdJpg7cj9f0VUmsB03c7wPy2igGLvVvXB7RXps_gqbFB_NW6NhqsTsRUf-3Wcv644Kki97-Kncw6W66ztrLwjkhEdxedEt3r3BH0NoV6w8AeHjrHN2mrhTMe_YI8fzB5ljtbc2FFofB-kGakGN7d1RueOj4Vs3dIx_EEGGxsmtmZsq-oXbYv0rgrpiQrwsTeXZfYZe_lz6IYWLGcWO2IftSFGMTtAWN9_UwP8RCp8OzxJDl3Pg8lxX6YMi01JaX-LFq7D9J3uO4XtHBX0XAJ95_TMPi689cnX9XhzSJM-VkcjEbJR7lWfQM8xHHk0dAJ1-5zyRUvgqrETdfD2ZCJegqE-ETzBXXqmDX_-lbpsPn0ZEENH64vfSUCgP9DKQJBifZb7i1Bz2nbglPvhe7t3HzOqeumdVZ22zeoHOgnvP8ISiJ0T00ZLiiRdJy6axMwzmChwlFV8j6QJMWwHTayIlg0SrDFAj8iEpG5rES0KO2BVLFkGbAnVdgxu0tPX2OFO3_ZbVywCoi2JnmJzZJBuM9rfUjd60osrJHb9BM7dNjqfQzB89n4LIaaDtofQCYF9-9I-C2OM54nL5-RfKrTOqv1dXhrVe_TRlT26A3Kbaa5Tn9o_dJuyCVnNlb2IRkFyD0wGIHSxXJ2d4LHg7KJkPWw3ejKZn9V0JsLOA4RIcViVkZw9zBB1kLITHW_-gvUNkCbwVlVM1R-L1VBUai2_H0eKkTn6YeCT4VDkl1zKMcTr_0sCyS0WMM8nR4dBS0QHz3UrDswRKA8fwSG2QyvrSbEkrBJY1QPh28NHw8kHDrqymVFhBbiOC4EjL_smC1K8Q7KHq0MbBFUupDT33d8EF-33MbcWiapIS2zt1LH1cpOeTyF3uaOq4m0V_qGp0bOaZ8bYjd4vHMG1WN06fAK8ddkGsKDb1kXnek14Soi1F6bFq4AWGFustn7m3AAGm_IzqB2bXUMeUfrngoBeuhwg7dQ6qrATB0MLmwOdCzls5KLcfErKrTsEgDlv1ZZ_katpEfs6nxhht6dC_i5OLi-OD6L6ewQLTbI_34-_i66HgYCJ_uIaEfK8bMEKkwNlrv8prMlhKxnrUen1elwl6p0KC2nSnMzi9wRifP6gWgT5L0K9y64QH86E2hvE7xtfed4Qn-sZOdmQnjNBQVAr2Iy-6cpPqQ8bOtCYOokMpWkrRRxd0glkIDb5Vf9tFNP-INrKLBdJ9dayxOdy7rM8xN6BSXSCs_LClc8YGj_MHGCdTh94kT2yIS8c6DXv6dfErjjQAJ-9Gebx-5pzqm9qniAb7-KlqudH1RSj0taqlthKU-aHpk-JIELWaxQcy7kxgNapuadUc4zIfoWigoVaxxJ1EuC-ldHQ2lbmFZ0rJSYPmurkES84itS2eAR0B0ODUQ8NhGeHcVVr7yFRKvum6KbPHYho2bV6uetmQZv58LoT64g1dqDwwX8DVNtRre5d6hQIjrBQqn_QaxinAMLLbkDr9SS6mPtO5HPOeeVMPpwwmHAk1r3wMvPlDI2_pl1Leo__Ukd-xaeRTnFnFaE4bhCKJGH-TIdjB5lWw1gN68EpGXYMyHCnLEdyAHfqXf3EfNMsuWQbbP_pbW0ZOyPMFVpfBrnpYlYhe0Kj8c9zh5LKDZSoDjIq8Ryxw2lkj3iTVuO7xlhDq6e0TdASXMrtE6VGqN00MJT4xnmIoD-c371vt8Qbq-0dz_qjkI3n4s3dNXw8qUwCUJKJdjCF5GCh4KwqJDZQWt2ocHiVXj9VmSZuak7Cfq57i_Z3iMZnXKWIBzwoRsOKPc_1xHv20j5YQwVAxvLzABD_IrSRl8_y8O2WtPq049Ul9GpA3M7z8Rh3j4f1mTGRamStqpKlRles0bMYd18Bc4F0eylWDbk2ubXsDqiP8Uaf5XzlZkH0fdnpfk4vVMtGb1jZX2_e3pGU8HHljJdKkduooln1eV0ynjLRRmF2Q9UWU7UbHGiQhSyq_CO1bxV5Qy3TDkVcuKjJjt_tsK_UDHWf8mu4R9ZZh11n88u8TRyI-e9FfrHSDpLY4CwsDpO0pH4XQszpb4jWN-JwIQsOe_c6KZrM-EikLyUkGPMSN9V3r6Zr0ejNnTsHfp_6xtOfXNGFJ5zn3CEhyMk5RlY3cZ7O0Gj5IBRrAx8CsSLyLYg8-QL0NQLY2MvI2WfKKtbbYws20KATL5lyJuuskiTxuTU4Fg5aouXKD5yCgE0wDtO3LQPwc-8PERaXZHPl9bYkBEWzNzcf9k4RP_uxdnxVQyLqoKLMfpsyxCRHq_vUJFJR8D9LQDIAM86aNH0QEnjOHuXFfIyuMH4Mbln1AMnmeDVtuyYuqv36Seblre0vVPthS55qqhO48LLiJ7F81ulUFHvgfCtcZ3QXZBEkkySs7djXg_FVeehy7-vsc6Z04iz5tl5Fw1MnjopgTx1JG1q3dz_ytNjafrzW-YHHgPwlVbZIb0bCQI4ACj-rZ0Kw2yXADe4vQeCY5Nbl043WPf_tNcxS1Xfu4H7dUJFKyeH-cW0OFNko5lVTidplc6E0zoIDkSJt2SH4agr6r69X_lPuloIBXoeuGW_qIdeaMpOFJnPfqykUrOaVX7Bhq0FTg38FFvG7B8jv6huhWQ9kpJsG2U46vah05r6YRMEFKXfqmEthUawFOu_DByxjhCM3lpJBLRThstx5a3FldywbVlwqSrBP-0AoxeP6713un_-WZ2wnRSUuXqkOyAqtl9I2gHtfcxUy7Fch-CM4hUgC3tHKIF9IiNyVki8gIBpjY2jufQz62XdPIpQdCIWbxVYZWi0Z-LH4ukEAFIL5DoKoKVk6HzR1M8WPIKPvHigit-J2DVSXBj5hygAZKW0CVr5sGMH3e3NJoOO98DlTlTvsJwxJ7y6so="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Pr7PnqDQLhPfGGKLVDcIf9eR",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Pr7PnqDQLhPfGGKLVDcIf9eR",
+   "delta": "{\"question\":\"Which record do you mean? Both pinned records say “Not found or not yours to see.”\",\"choices\":[\"Summarize the RFPs list\",\"Summarize the Riverbend County RFP\",\"Summarize the Cedar Plains Health System RFP\",\"Another RFP (give its name)\"],\"skip\":\"I will summarize the RFPs list.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Pr7PnqDQLhPfGGKLVDcIf9eR"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Pr7PnqDQLhPfGGKLVDcIf9eR",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which record do you mean? Both pinned records say “Not found or not yours to see.”\",\"choices\":[\"Summarize the RFPs list\",\"Summarize the Riverbend County RFP\",\"Summarize the Cedar Plains Health System RFP\",\"Another RFP (give its name)\"],\"skip\":\"I will summarize the RFPs list.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_04f8ce98147c7108006af0b5f7672487d18c6026864c228e19"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5729,
+     "noCache": 3,
+     "cacheRead": 4288,
+     "cacheWrite": 1438
+    },
+    "outputTokens": {
+     "total": 393,
+     "text": 94,
+     "reasoning": 299
+    },
+    "raw": {
+     "input_tokens": 5729,
+     "input_tokens_details": {
+      "cache_write_tokens": 1438,
+      "cached_tokens": 4288
+     },
+     "output_tokens": 393,
+     "output_tokens_details": {
+      "reasoning_tokens": 299
+     },
+     "total_tokens": 6122
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04f8ce98147c7108006af0b5f4470c87d1bc55b800f4a1bfd5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

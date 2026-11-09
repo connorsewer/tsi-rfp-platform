@@ -16,7 +16,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
-import { asClause } from "@/lib/export/proposal/clause";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { changedSince, nothingChanged, type ChangedChoices } from "@/lib/export/proposal/changed";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -74,6 +73,18 @@ export interface ProposalFormProps {
   redraft?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
   /** D-265. Keeps Signet's draft as the person's own words; absent for someone who can't. */
   confirmWords?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** D-414. Who wrote the letter's body, and whether Signet can draft it from the answers now. */
+  letterDraft?: SummaryDraftView | null;
+  /** D-414. The RFP's own cover letter question, when it asks for one: that answer is the cover letter. */
+  letterFrom?: { requirement_id: string; label: string | null } | null;
+  /** D-414. Drafts the letter from the answers, charged to the person; absent for someone who can't. */
+  redraftLetter?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** D-414. Keeps Signet's letter as the person's own words; absent for someone who can't. */
+  confirmLetter?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** D-414. The person's own name, for "Records as" under Confirm words: a person confirms, never Signet. */
+  myName?: string | null;
+  /** D-414. Whether the RFP is closed: an edited Word copy is uploaded only while it is open. */
+  closed?: boolean;
   /** D-241. What the template's "RFP No." reads for this RFP's type: "RFQ", "ITB", "Solicitation". */
   rfxWord?: string;
   /** People, so picking a contact's name fills their title, email and phone. */
@@ -91,6 +102,83 @@ export interface SummaryDraftView {
   running: boolean;
   /** How the last Redraft ended. */
   last: { ok: boolean; message: string } | null;
+}
+
+/**
+ * D-265, D-414. Signet's draft of a part of the proposal: Draft or Redraft from the answers, charged
+ * to the person, and Confirm words, which a person presses to keep Signet's words as theirs. Shown
+ * only while the words are still Signet's (or nobody's).
+ */
+function SignetDraft({ view, what, rfpId, redraft, confirm, myName, signets, untouched, dirty, persist }: { view: SummaryDraftView; what: string; rfpId: string; redraft: (rfp_id: string) => Promise<{ ok: boolean; message: string }>; confirm?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>; myName?: string | null; signets: boolean; untouched: boolean; dirty: boolean; persist: () => Promise<boolean> }) {
+  const router = useRouter();
+  const [drafting, startDrafting] = useTransition();
+  const [confirming, startConfirming] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  // Pressed while it could not run: its reason then shows as the error, and only while it holds.
+  const [whyPressed, setWhyPressed] = useState(false);
+  // While Signet drafts, the page looks again every few seconds; a change still to save keeps its words.
+  useEffect(() => {
+    if (!view.running) return;
+    const t = setInterval(() => router.refresh(), 3000);
+    return () => clearInterval(t);
+  }, [view.running, router]);
+  // Once a person has changed the words, here or saved, Signet leaves them: no Redraft over them.
+  if (view.writer === "person" || !(untouched || view.running)) return null;
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          pending={drafting || view.running}
+          onClick={() => {
+            // Acts are never disabled: while drafting cannot run yet, the press says why beside the button.
+            if (view.running) return;
+            if (view.why) return setWhyPressed(true);
+            startDrafting(async () => {
+              // Other fields changed on the page are saved first, as Continue to Export does.
+              if (dirty && !(await persist())) return;
+              const r = await redraft(rfpId);
+              setError(r.ok ? null : r.message);
+              if (r.ok) router.refresh();
+            });
+          }}
+        >
+          {view.running ? "Drafting…" : view.writer === "signet" ? "Redraft from the answers" : "Draft from the answers"}
+        </Button>
+        {/* The person's other choice about Signet's draft: keep its words as theirs. */}
+        {confirm && signets && !view.running && (
+          <span className="flex flex-col gap-0.5 pt-1">
+            <button
+              type="button"
+              className={LINK_ALONE}
+              disabled={confirming}
+              onClick={() =>
+                startConfirming(async () => {
+                  // Rule 7: never disabled. Other fields changed on the page are saved first, then the words confirmed.
+                  if (dirty && !(await persist())) return;
+                  const r = await confirm(rfpId);
+                  setError(r.ok ? null : r.message);
+                  if (r.ok) router.refresh();
+                })
+              }
+            >
+              Confirm words
+            </button>
+            {myName && <span className="text-meta text-muted-foreground">Records as {myName}</span>}
+          </span>
+        )}
+      </div>
+      {/* W-22: why it cannot run shows only after a press, as the error beside the button. */}
+      {!(whyPressed && view.why) && (
+        <p className="text-meta text-pretty text-muted-foreground">
+          {view.running ? `Signet is drafting ${what} from the answers. It shows above when it is done.` : view.writer === "signet" ? "Charged to you. It replaces Signet's draft." : "Charged to you."}
+        </p>
+      )}
+      {whyPressed && view.why && !view.running ? <FormError>{view.why}</FormError> : (error ?? (view.last && !view.last.ok ? view.last.message : null)) && <FormError>{error ?? view.last!.message}</FormError>}
+    </div>
+  );
 }
 
 // "summary" would share the Executive summary card's id, so its box takes its own.
@@ -236,7 +324,7 @@ function SummaryLimit({
   );
 }
 
-export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
+export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, counts, matrix, save, canDownload = false, clientShort, canEditDetails = false, summaryFrom, summaryRead, summarySaidBy, summaryDraft, redraft, confirmWords, letterDraft, letterFrom, redraftLetter, confirmLetter, myName, closed = false, rfxWord = "RFP", people = [], asks }: ProposalFormProps) {
   const router = useRouter();
   const canWrite = useCanWrite();
   const [s, setS] = useState(settings);
@@ -256,20 +344,12 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
     }
   }
   const [message, setMessage] = useState<{ ok: boolean; message: string } | null>(null);
-  const [drafting, startDrafting] = useTransition();
-  const [confirming, startConfirming] = useTransition();
-  const [draftError, setDraftError] = useState<string | null>(null);
-  // Draft from the answers was pressed while it could not run; its reason then shows as the error, and only while it holds.
-  const [whyPressed, setWhyPressed] = useState(false);
   // D-265: Signet's draft reads as a suggestion until someone changes its words or confirms them.
   const untouched = s.fields.lead === base.fields.lead && s.fields.summary === base.fields.summary;
   const signets = summaryDraft?.writer === "signet" && untouched;
-  // While Signet drafts the summary, the page looks again every few seconds; a change still to save keeps its words.
-  useEffect(() => {
-    if (!summaryDraft?.running) return;
-    const t = setInterval(() => router.refresh(), 3000);
-    return () => clearInterval(t);
-  }, [summaryDraft?.running, router]);
+  // D-414: the same for the letter's body.
+  const letterUntouched = s.fields.letter_body === base.fields.letter_body;
+  const letterSignets = !letterFrom && letterDraft?.writer === "signet" && letterUntouched;
   const [saving, startSave] = useTransition();
   const [continuing, startContinue] = useTransition();
   const ids = { template: useId(), signer: useId() };
@@ -285,8 +365,6 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
   const setSummary = (next: Partial<{ on: boolean; pages: number | null }>) => change({ ...s, summary: { ...summary, ...next } });
   const set = (k: string, v: string) => change({ ...s, fields: { ...s.fields, [k]: v } });
   const field = { fields: s.fields, set, missing };
-  // The letter's sentence as the file will read it, so a clause that doesn't finish it shows here first.
-  const reads = (k: string, before: string) => (s.fields[k]?.trim() ? `“${before} ${asClause(s.fields[k])}.”` : undefined);
   const short = clientShort?.trim();
   // The header's More › Edit RFP details opens on ?details=true, so the link lands on the form itself.
   const details = <TextLink href="?details=true">the RFP&apos;s details</TextLink>;
@@ -407,14 +485,24 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
         </RailBlock>
       )}
       {/* D-265: the act is Confirm words, so Signet's draft has its own heading. Advisory; the download never waits on it. */}
-      {summary.on && signets && (
+      {(letterSignets || (summary.on && signets)) && (
         <RailBlock id="proposal-confirm" label="To confirm">
-          <p className="text-table text-pretty">
-            <a href={`#${FIELD_ID("summary")}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
-              Executive summary
-            </a>{" "}
-            is Signet&apos;s draft, not confirmed yet.
-          </p>
+          {letterSignets && (
+            <p className="text-table text-pretty">
+              <a href={`#${FIELD_ID("letter_body")}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
+                Letter
+              </a>{" "}
+              is Signet&apos;s draft, not confirmed yet.
+            </p>
+          )}
+          {summary.on && signets && (
+            <p className="text-table text-pretty">
+              <a href={`#${FIELD_ID("summary")}`} className="underline-offset-2 hover:underline focus-visible:focus-ring">
+                Executive summary
+              </a>{" "}
+              is Signet&apos;s draft, not confirmed yet.
+            </p>
+          )}
         </RailBlock>
       )}
       {asksLines.length > 0 && (
@@ -456,14 +544,11 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
           )}
         </div>
         <div className="hidden @4xl:block">{saved}</div>
-        {canDownload && (
-          <>
-            {/* Change 17: the Word note sits under the download's disclosure, not beside the button. */}
-            <details className="group">
-              <summary className="w-fit cursor-default rounded-xs text-meta text-muted-foreground hover:text-foreground focus-visible:focus-ring">About the file</summary>
-              <p className="pt-1 text-meta text-pretty text-muted-foreground">Word asks to update the table of contents when it opens; say yes. Edit the answers in their boxes and upload the file on Submit › Export to bring the changes back.</p>
-            </details>
-          </>
+        {/* D-414 (B2): the way back for a copy edited in Word is the upload on Export. */}
+        {canDownload && !closed && (
+          <TextLink href={`/rfps/${rfpId}/export#s-word`} className="text-table">
+            Edited in Word? Upload the copy
+          </TextLink>
         )}
       </div>
     </>
@@ -558,17 +643,32 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               <Text k="buyer_city" label="City, province or state, and postal code" optional {...field} />
             </div>
             <Text k="salutation" label="Dear" placeholder="Ms. Rivera" hint="With no named person, “Evaluation Committee”." {...field} />
+            {/* D-414: the letter's body is one box, from after “Dear …” to the template's own closing words. */}
             <Text
-              k="outcome"
-              label="What the client is buying"
-              hint={`Finishes “The pages that follow lay out how ${tpl.brand} will …”.`}
-              placeholder="take over medical billing and credentialing"
-              preview={reads("outcome", `…how ${tpl.brand} will`)}
+              k="letter_body"
+              label="Letter"
+              placeholder="A blank line starts a new paragraph."
+              suggested={letterSignets}
+              hint={
+                letterFrom ? (
+                  <>
+                    The RFP asks for its own cover letter in{" "}
+                    <TextLink inline href={`/rfps/${rfpId}/drafting?requirement=${encodeURIComponent(letterFrom.requirement_id)}`}>
+                      {letterFrom.label ? `question ${letterFrom.label}` : "its cover letter question"}
+                    </TextLink>
+                    , so Signet does not draft this one.
+                  </>
+                ) : letterSignets ? (
+                  <>Signet&apos;s draft from {letterDraft!.answers.toLocaleString()} answers. Once you change it or confirm it, Signet leaves it.</>
+                ) : undefined
+              }
               area
-              rows={2}
+              rows={10}
               {...field}
             />
-            <Text k="goal" label="The client's goal" hint="Finishes “[Client] is working to …”." preview={reads("goal", `${s.fields.client?.trim() || "[Client]"} is working to`)} area rows={2} {...field} />
+            {!letterFrom && redraftLetter && letterDraft && (
+              <SignetDraft view={letterDraft} what="the letter" rfpId={rfpId} redraft={redraftLetter} confirm={confirmLetter} myName={myName} signets={letterSignets} untouched={letterUntouched} dirty={dirty} persist={() => persist()} />
+            )}
             <div className="grid gap-3 @lg:grid-cols-2">
               <div className="flex flex-col gap-1.5">
                 <label htmlFor={ids.signer} className="text-table">
@@ -667,60 +767,8 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               rows={10}
               {...field}
             />
-            {/* Once a person has changed the words, here or saved, Signet leaves them: no Redraft over them. */}
-            {!summaryFrom && redraft && summaryDraft && summaryDraft.writer !== "person" && (untouched || summaryDraft.running) && (
-              <div className="flex flex-col items-start gap-1.5">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  pending={drafting || summaryDraft.running}
-                  onClick={() => {
-                    // Acts are never disabled: while drafting cannot run yet, the press says why beside the button.
-                    if (summaryDraft.running) return;
-                    if (summaryDraft.why) return setWhyPressed(true);
-                    startDrafting(async () => {
-                      // Other fields changed on the page are saved first, as Continue to Export does.
-                      if (dirty && !(await persist())) return;
-                      const r = await redraft(rfpId);
-                      setDraftError(r.ok ? null : r.message);
-                      if (r.ok) router.refresh();
-                    });
-                  }}
-                >
-                  {summaryDraft.running ? "Drafting…" : summaryDraft.writer === "signet" ? "Redraft from the answers" : "Draft from the answers"}
-                </Button>
-                {/* The person's other choice about Signet's draft: keep its words as theirs. */}
-                {confirmWords && signets && !summaryDraft.running && (
-                  <button
-                    type="button"
-                    className={LINK_ALONE}
-                    disabled={confirming || dirty}
-                    onClick={() =>
-                      startConfirming(async () => {
-                        const r = await confirmWords(rfpId);
-                        setDraftError(r.ok ? null : r.message);
-                        if (r.ok) router.refresh();
-                      })
-                    }
-                  >
-                    Confirm words
-                  </button>
-                )}
-                </div>
-                {/* W-22: why it cannot run shows only after a press, as the error beside the button. */}
-                {!(whyPressed && summaryDraft.why) && <p className="text-meta text-pretty text-muted-foreground">
-                  {summaryDraft.running
-                    ? "Signet is drafting the summary from the answers. It shows above when it is done."
-                    : summaryDraft.writer === "signet" ? "Charged to you. It replaces Signet's draft above." : "Charged to you."}
-                </p>}
-                {whyPressed && summaryDraft.why && !summaryDraft.running ? (
-                  <FormError>{summaryDraft.why}</FormError>
-                ) : (
-                  (draftError ?? (summaryDraft.last && !summaryDraft.last.ok ? summaryDraft.last.message : null)) && <FormError>{draftError ?? summaryDraft.last!.message}</FormError>
-                )}
-              </div>
+            {!summaryFrom && redraft && summaryDraft && (
+              <SignetDraft view={summaryDraft} what="the summary" rfpId={rfpId} redraft={redraft} confirm={confirmWords} myName={myName} signets={signets} untouched={untouched} dirty={dirty} persist={() => persist()} />
             )}
               </>
             )}

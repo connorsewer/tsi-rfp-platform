@@ -8,6 +8,7 @@ import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { readPlaces } from "./destinations";
+import { vouch } from "@/lib/chain/queue";
 import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
@@ -138,6 +139,7 @@ export async function runExtraction(
 ): Promise<RunExtractionResult> {
   const job_id = opts.job_id ?? startJob(db, { kind: "extraction", rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
   const job = { job_id };
+  let stopVouching: (() => void) | null = null;
 
   const finish = (patch: { status: "succeeded" | "failed"; progress: number; progress_message: string; result?: unknown; error?: string }) => {
     db.update(jobs).set({ ...patch, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
@@ -146,6 +148,8 @@ export async function runExtraction(
   // Fields, then requirements, save as they are read: a failure after the fields keeps what came before.
   let kept = false;
   try {
+    // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
+    if (!opts.job_id) stopVouching = vouch(db, job_id);
     const refusal = extractionRefusal(db, rfp_id);
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
@@ -213,6 +217,7 @@ export async function runExtraction(
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
   } finally {
+    stopVouching?.();
     failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
   }
 }

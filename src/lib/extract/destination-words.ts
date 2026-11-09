@@ -10,13 +10,13 @@ export const DESTINATION_WORDS: Record<Shown, string> = {
   spreadsheet_via_word: "Word, then buyer's spreadsheet",
   buyer_form: "Buyer's form",
   portal: "Buyer's portal",
-  upload: "A file we upload",
+  upload: "Separate file",
 };
 
 /** The same place inside a sentence: "our Word response", "the buyer's spreadsheet". */
 export function placeInSentence(d: Shown): string {
   if (d === "word") return "our Word response";
-  if (d === "upload") return "a file we upload";
+  if (d === "upload") return "a separate file";
   if (d === "spreadsheet_via_word") return "Word, then the buyer's spreadsheet";
   return `the ${DESTINATION_WORDS[d].replace(/^./, (c) => c.toLowerCase())}`;
 }

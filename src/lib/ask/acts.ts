@@ -169,7 +169,7 @@ export type ActResult =
   | { ok: false; code: string; error: string; fix: string }
   | { ok: true; card: { id: string; says: string | Outside | null; undo: ActionDef["undo"] }; waits: string }
   | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; lands: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } }
-  | { ok: true; proposed: { change_id: string; label: string }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
+  | { ok: true; proposed: { change_id: string; label: string; unsaid?: string[] }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; left: { label: string; why: string } };
 
 /**
@@ -262,6 +262,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
     const named = way === "confirm" && def.wording && !def.ownSource;
     const { source, ...rest } = (named ? input : {}) as { source?: unknown };
     if (named && (typeof source !== "string" || (source !== MESSAGE && !ctx.read?.has(source.toLowerCase())))) return failed(refusal("card_no_source"));
+    if (def.messageOnly && source !== MESSAGE) return failed(refusal("card_not_their_words"));
     const minted = await mintCard(ctx.db, def, principal, named ? rest : input, { idempotency_key, keep: (m) => keep(shown(m)), ...(named ? { source: source as string } : {}) });
     return isActionRefusal(minted) ? failed(minted) : shown(minted);
   }

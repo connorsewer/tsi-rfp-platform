@@ -1,0 +1,73 @@
+{
+ "key": "581057ac099339f697e67efa1333b051",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_098d6a396202d3bc006af0b86f91b487d1a47e7a8c0e1e7bc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098d6a396202d3bc006af0b86f91b487d1a47e7a8c0e1e7bc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_098d6a396202d3bc006af0b86f91b487d1a47e7a8c0e1e7bc0",
+   "delta": "If the email has already arrived in **Intake**, open its item and choose **Outcome › Convert to an RFP**. [[/intake]]\n\nIf you have a saved email file instead, go to **Intake** and choose **Import emails…**. To enter the request by hand, choose **New intake**. [[/intake]]\n\nYou can also start directly on **RFPs** with **Add RFP**. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_098d6a396202d3bc006af0b86f91b487d1a47e7a8c0e1e7bc0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_098d6a396202d3bc006af0b86f91b487d1a47e7a8c0e1e7bc0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17784,
+     "noCache": 3,
+     "cacheRead": 17613,
+     "cacheWrite": 168
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17784,
+     "input_tokens_details": {
+      "cache_write_tokens": 168,
+      "cached_tokens": 17613
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17883
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_098d6a396202d3bc006af0b86eb13887d1864add24045eddb2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

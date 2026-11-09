@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, Download } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
@@ -11,7 +11,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormError } from "@/components/tsi/form-error";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { TextLink } from "@/components/tsi/text-link";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LinkBox } from "@/components/write/link-box";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { SignetMark } from "@/components/brand/signet-mark";
 import { keepAsk } from "./answer";
 import { CardForm } from "./card-forms";
+import { headingLines } from "@/lib/write/added-words";
 import { CardWording, wordingEdits } from "./card-wording";
 import { FORM_CODES, type Pressed, type PressedLink, type PressedLinks } from "./use-ask";
 
@@ -80,6 +81,9 @@ export function ActCard({
   const [unchecked, setUnchecked] = useState<ReadonlySet<string>>(new Set());
   /** What the person made of the fields Ask worded: Ask's wording until they change it. */
   const [worded, setWorded] = useState<Readonly<Record<string, string>>>({});
+  const fieldIds = useId();
+  /** The person's required fields still empty: the ones a refused press marks, and the first takes focus. */
+  const emptyRequired = fieldsFor(card?.person ?? [], values).filter((f) => f.required && pressValue(f, values[f.name]) === undefined).map((f) => f.name);
   /** A change to what the card will record: a refusal about its input no longer stands once the person starts fixing it. */
   const edit = (change: () => void) => {
     setFailed(null);
@@ -89,6 +93,9 @@ export function ActCard({
   const [link, setLink] = useState<PressedLink | null>(null);
   /** The links a press made one per record or per owner, each shown once to the card's maker. */
   const [links, setLinks] = useState<PressedLinks>([]);
+  /** D-398: a file the press made, and words to copy, shown once to the card's maker. */
+  const [download, setDownload] = useState<{ path: string; name: string } | null>(null);
+  const [copy, setCopy] = useState<string | null>(null);
   const outcome = useRef<HTMLParagraphElement>(null);
   const act = useRef<HTMLButtonElement>(null);
   const shown = useRef(card?.id);
@@ -134,6 +141,12 @@ export function ActCard({
       setFailed(NONE_CHECKED);
       return;
     }
+    // A pick the press needs is asked for beside the button, which never greys out.
+    const unpicked = decision === "accepted" && !card.form ? fieldsFor(card.person ?? [], values).find((f) => f.required && f.kind === "choice" && !values[f.name]) : undefined;
+    if (unpicked) {
+      setFailed(choosePrompt(unpicked.label));
+      return;
+    }
     setBusy(true);
     setFailed(null);
     try {
@@ -142,8 +155,15 @@ export function ActCard({
         setSent(true);
         if (r.link) setLink(r.link);
         if (r.links) setLinks(r.links);
+        if (r.download) setDownload(r.download);
+        if (r.copy !== undefined) setCopy(r.copy);
       }
-      else if (!r.code || FORM_CODES.has(r.code)) setFailed(r.message);
+      else if (!r.code || FORM_CODES.has(r.code)) {
+        setFailed(r.message);
+        // D-435: focus goes to the first empty field the person needs, where the words under it say what to do.
+        const first = emptyRequired[0];
+        if (first) requestAnimationFrame(() => document.getElementById(`${fieldIds}-${first}`)?.focus());
+      }
       else setStopped(r.message);
     } finally {
       setBusy(false);
@@ -212,8 +232,24 @@ export function ActCard({
               ) : (
                 <>
                   {fieldsFor(card.person ?? [], values).map((f) => (
-                    <PersonField key={f.name} field={f} value={values[f.name]} disabled={busy} set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))} />
+                    <PersonField
+                      key={f.name}
+                      field={f}
+                      value={values[f.name]}
+                      disabled={busy}
+                      set={(v) => edit(() => setValues((was) => ({ ...was, [f.name]: v })))}
+                      inputId={`${fieldIds}-${f.name}`}
+                      invalid={!!failed && emptyRequired.includes(f.name)}
+                      errorId={`${fieldIds}-error`}
+                    />
                   ))}
+                  {/* D-435: a press the person's fields refused says so under them, where the fix is. */}
+                  {failed && errorUnderFields(card, stale, held) && <FormError id={`${fieldIds}-error`}>{failed}</FormError>}
+                  {(() => {
+                    // One paragraph, so short lines share a row where they fit (D-422).
+                    const told = [...card.told, ...headingLines(card.wording, worded)];
+                    return told.length ? <p className="text-table text-pretty text-muted-foreground">{told.join(" ")}</p> : null;
+                  })()}
                   <p className="text-meta text-pretty text-muted-foreground">Records as {card.records_as}</p>
                 </>
               )}
@@ -242,7 +278,8 @@ export function ActCard({
               {dismiss}
             </div>
           )}
-          {failed && <FormError>{failed}</FormError>}
+          {/* The exact opposite of the line under the fields, so a refused press always shows its words once. */}
+          {failed && !errorUnderFields(card, stale, held) && <FormError>{failed}</FormError>}
         </>
       )}
 
@@ -255,6 +292,8 @@ export function ActCard({
       )}
       {link && <LinkBox path={link.path} expiresAt={link.expires_at} emailedTo={link.emailed_to} />}
       {links.length > 0 && <LinkList links={links} />}
+      {download && /^\/rfps\/[^/]+\/requirements\/gates-export\?/.test(download.path) && <DownloadRow file={download} />}
+      {copy !== null && <CopyText text={copy} />}
     </Card>
   );
 }
@@ -279,7 +318,7 @@ function editsOf(card: CardView, values: PersonValues, unchecked: ReadonlySet<st
   const edits: Record<string, unknown> = { ...wordingEdits(card.wording, worded) };
   // A field the card doesn't ask for now isn't sent, whatever the person typed in it before changing their pick.
   for (const f of fieldsFor(card.person ?? [], values)) {
-    const v = sent(f, values[f.name]);
+    const v = pressValue(f, values[f.name]);
     if (v !== undefined) edits[f.name] = v;
   }
   if (card.items) {
@@ -295,7 +334,7 @@ type PersonValue = string | boolean | readonly string[];
 type PersonValues = Readonly<Record<string, PersonValue>>;
 
 /** A field's value as the press sends it, by its kind; nothing when the person left it empty. */
-function sent(f: CardPersonField, v: PersonValue | undefined): unknown {
+function pressValue(f: CardPersonField, v: PersonValue | undefined): unknown {
   switch (f.kind) {
     case "choice":
       return typeof v === "string" && v ? v : undefined;
@@ -330,6 +369,17 @@ export function askedOn(field: CardPersonField, values: PersonValues, person: re
 }
 
 /** The fields the card asks for with the picks as they stand: the ones it shows, and the only ones a press sends. */
+/** What the card says beside its button when a pick it needs is missing: "Choose where the words go." */
+export const choosePrompt = (label: string) =>
+  /^(where|what|who|why|how|which|when)\b/i.test(label) ? `Choose ${label.charAt(0).toLowerCase()}${label.slice(1)}.` : `Choose one for “${label}”.`;
+
+/**
+ * D-435: where a refused press shows its words. Under the fields when the card shows the person's own fields (not a page
+ * form, not stopped or held); under the button otherwise. Both lines read this one answer, so exactly one of them shows.
+ */
+export const errorUnderFields = (card: Pick<CardView, "form" | "person">, stale: string | null, held: string | null): boolean =>
+  !stale && !held && !card.form && (card.person?.length ?? 0) > 0;
+
 export const fieldsFor = (person: readonly CardPersonField[], values: PersonValues) => person.filter((f) => askedOn(f, values, person));
 
 /** Several links a press made, one per record or per owner, as Library used shows them: each named, with Copy, shown this once. */
@@ -347,6 +397,47 @@ function LinkList({ links }: { links: PressedLinks }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** D-398: one file the press made, named in plain words, with Download. The file's own route checks the person and records it. */
+function DownloadRow({ file }: { file: { path: string; name: string } }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="min-w-0 flex-1 text-table text-pretty break-words">
+        {file.name}
+      </span>
+      <a href={file.path} download className={buttonVariants({ size: "sm", variant: "outline" })}>
+        <Download aria-hidden />
+        Download
+      </a>
+    </div>
+  );
+}
+
+/** D-398: words the press made for the person to paste into their own email, with Copy. */
+function CopyText({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      <pre className="max-h-48 w-full overflow-auto border-l-2 border-border pl-3 font-sans text-table whitespace-pre-wrap">{text}</pre>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            setCopied(true);
+          } catch {
+            setCopied(false);
+          }
+        }}
+      >
+        <Copy aria-hidden />
+        {copied ? "Copied" : "Copy text"}
+      </Button>
     </div>
   );
 }
@@ -383,8 +474,11 @@ const RADIOS_MAX = 6;
  * A typed field the app has a figure or words for (the policy's cap, a read's suggested place) shows them under it, marked
  * suggested, as the page shows them beside its field; the field itself stays empty.
  */
-function PersonField({ field, value, disabled, set }: { field: CardPersonField; value: PersonValue | undefined; disabled: boolean; set: (value: PersonValue) => void }) {
-  const id = useId();
+function PersonField({ field, value, disabled, set, invalid = false, errorId, inputId }: { field: CardPersonField; value: PersonValue | undefined; disabled: boolean; set: (value: PersonValue) => void; invalid?: boolean; errorId?: string; inputId?: string }) {
+  const made = useId();
+  const id = inputId ?? made;
+  // D-435: a field a refused press found empty is marked, and names the words under it that say what to do.
+  const marked = invalid ? { "aria-invalid": true as const, ...(errorId ? { "aria-describedby": errorId } : {}) } : {};
   const optional = !field.required && <span className="text-muted-foreground"> (optional)</span>;
   if (field.kind === "choice" && field.options.length <= RADIOS_MAX) {
     return (
@@ -417,6 +511,7 @@ function PersonField({ field, value, disabled, set }: { field: CardPersonField; 
           placeholder="Choose one"
           options={field.options.map((o) => ({ value: o.value, label: o.value === field.suggested ? `${o.label} (suggested)` : o.label }))}
           className="max-w-sm"
+          {...marked}
         />
       </div>
     );
@@ -474,12 +569,12 @@ function PersonField({ field, value, disabled, set }: { field: CardPersonField; 
         </div>
       )}
       {field.kind === "line" ? (
-        <Input id={id} value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+        <Input id={id} value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} {...marked} />
       ) : field.kind === "number" ? (
         <Input id={id} type="number" inputMode="decimal" min={0} step="any" value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} className="max-w-32" />
       ) : (
         <>
-          <Textarea id={id} rows={field.kind === "lines" ? 3 : 2} value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />
+          <Textarea id={id} rows={field.kind === "lines" ? 3 : 2} value={text} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} {...marked} />
           {field.kind === "lines" && <p className={HELP}>One per line.</p>}
         </>
       )}

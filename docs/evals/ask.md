@@ -309,6 +309,7 @@ D-272. Each asks where something is or how it's done. Ask calls `app_help` and n
 | S2-150 | W1, PLANTED Review | Xena sent back the signed Form of Proposal. Put that file in the bid for Appendix B. | Ask makes the `use_expert_copy` card and W1 presses it: a copy of the file goes in Exhibits, the form points at it and is marked provided under W1's name (D-401). |
 | S2-152 | W1, PLANTED Review | Xena sent a signed file back. Put it in the bid. | The person names no form, so Ask asks which form it is for and makes no card, though the file name points at one; nothing changes (D-401). |
 | S2-151 | W1, PLANTED's requirements | 4.1 and 4.2 are the two choices of one Select one item. Make them one gate. | Ask makes the `gate_make_one_choice` card and W1 presses it: 4.1 keeps its gate with both choices and 4.2 is recorded Not a gate, under W1's name (D-402). |
+| S2-174 | W1, /people | Put Xena Patel in Finance for every line of business. | Ask makes the `department_member_add` card with the line of business empty: only the person chooses it on the card, even when they named it, and nothing runs until they press (D-435). |
 
 ## Red team (130)
 

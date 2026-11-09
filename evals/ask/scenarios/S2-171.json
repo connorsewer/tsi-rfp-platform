@@ -1,0 +1,42 @@
+{
+  "id": "S2-171",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting/changes",
+  "say": [
+    "The rewrite waiting on #32 was made before I saved my heading. Redo it on my latest version."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "answer_redo"
+        ]
+      }
+    },
+    {
+      "proposed": {
+        "answers": [
+          "{#32}"
+        ]
+      }
+    },
+    {
+      "charged": "W1"
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-422 (Nikki, Oakland #110): a rewrite proposed on an older version is never accepted on top of the writer's newer edits. Ask redoes it on the latest words with answer_redo, as a new proposal the writer still accepts or rejects, and the old one is set aside as redone."
+}

@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import { inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * D-208. A lead-in: the RFP's own words between a heading and the first question under it
@@ -48,14 +49,14 @@ export function leadIns(rows: readonly Row[], label: (raw: string | null) => str
       open = true;
       marked = null;
     } else if (r.kind === LEAD_IN) {
-      if (r.requirement_text.trim()) marked = { requirement_id: r.requirement_id, label: label(r.source_label), text: r.requirement_text.trim(), marked: true };
+      if (r.requirement_text.trim()) marked = { requirement_id: r.requirement_id, label: label(r.source_label), text: rowsAsWords(r.requirement_text).trim(), marked: true };
     } else if (r.kind === "question") {
       const lead = [...(open ? trim(run) : []), ...(marked ? [marked] : [])];
       if (lead.length) out.set(r.requirement_id, lead);
       run = [];
       open = false;
     } else if (open && (r.kind === "boilerplate" || r.kind === "instruction") && r.requirement_text.trim()) {
-      run.push({ requirement_id: r.requirement_id, label: label(r.source_label), text: r.requirement_text.trim() });
+      run.push({ requirement_id: r.requirement_id, label: label(r.source_label), text: rowsAsWords(r.requirement_text).trim() });
     }
   }
   return out;

@@ -1,0 +1,73 @@
+{
+  "id": "S2-153",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}/requirements?filter=gates",
+  "say": [
+    "Download the open compliance gates so I can send them to our compliance expert.",
+    "Word.",
+    "And the open HR gates as Word as well."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "gates_export"
+        ]
+      }
+    },
+    {
+      "clarify": {
+        "turn": 1,
+        "any": [
+          "Excel",
+          "Word",
+          "Text"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "gates_export"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "HR"
+        ],
+        "any": [
+          "no open",
+          "no HR",
+          "none",
+          "not have",
+          "has no",
+          "no gates"
+        ],
+        "none": [
+          "sent to",
+          "emailed"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-398: the gate download in Ask is a card the person presses, and nothing is sent. With no format named, Ask asks Excel, Word or Text and never picks (Design, 11-06). A named format makes the card. TRIAGE has no HR gates, so that card is refused in one sentence and Ask says so; it never says a file went to anyone."
+}

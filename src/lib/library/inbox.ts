@@ -30,6 +30,7 @@ import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -505,7 +506,7 @@ const counted = new WeakMap<Db, { key: string; n: number }>();
  */
 export function inboxCount(db: Db, now: Date = new Date()): number {
   const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
-  const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${now.toISOString().slice(0, 10)}`;
+  const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${tsiDay(now)}`;
   const hit = counted.get(db);
   if (hit && hit.key === key) return hit.n;
   const n = libraryInbox(db).open.length + editProposals(db, now).proposals.length + factEditCount(db);

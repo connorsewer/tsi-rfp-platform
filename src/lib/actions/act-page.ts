@@ -60,6 +60,9 @@ export const ACT_PAGE: Record<string, string> = {
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
+  answer_add_words: "/rfps/[rfp_id]/drafting",
+  // D-422: a rewrite proposed on an older version is redone on the latest words, from its card.
+  answer_redo: "/rfps/[rfp_id]/drafting/changes",
   answer_write: "/rfps/[rfp_id]/drafting",
   answer_choose_option: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
@@ -100,6 +103,17 @@ export const ACT_PAGE: Record<string, string> = {
   area_set_cover: "/people",
   area_rename: "/people",
   area_remove: "/people",
+  department_create: "/people",
+  department_rename: "/people",
+  department_archive: "/people",
+  department_member_add: "/people",
+  department_member_remove: "/people",
+  // D-409: sent from a gate's Requirements; moved, re-dated, taken back and reminded about on the department's page.
+  department_send: "/rfps/[rfp_id]/requirements",
+  department_ask_move: "/people/departments/[department_id]",
+  department_ask_due: "/people/departments/[department_id]",
+  department_ask_take_back: "/people/departments/[department_id]",
+  department_reminder_copy: "/people/departments/[department_id]",
   // D-273: a person's expert link, from their dialog on People.
   expert_page_new: "/people",
   expert_page_stop: "/people",
@@ -150,6 +164,7 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/decision": "Decision",
   "/intake/[intake_event_id]": "Intake item",
   "/people": "People",
+  "/people/departments/[department_id]": "Department",
   "/rfps/[rfp_id]/review/final-qa": "Final QA",
   "/rfps/[rfp_id]/submission/debrief": "Debrief",
   "/rfps/[rfp_id]/extraction": "Fields",

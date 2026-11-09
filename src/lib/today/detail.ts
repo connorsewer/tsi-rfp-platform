@@ -23,6 +23,7 @@ import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
 import { REVIEWED } from "@/lib/library/review-progress";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
 import { peopleNames } from "@/lib/people/roster";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /** Read-only loaders for the forms the Today detail pane renders inline (WO-UI-06). */
 
@@ -261,7 +262,7 @@ export function answersInReview(db: Db, rfpId: string): AnswerInReview[] {
       requirementId: v.requirement_id,
       label: req?.label ?? (req ? `#${req.ordinal + 1}` : "An answer"),
       ordinal: req?.ordinal ?? 0,
-      question: req?.text ?? "",
+      question: rowsAsWords(req?.text ?? ""),
       answer: v.response_text,
       version: v.version,
       status: v.status,

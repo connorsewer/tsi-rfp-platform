@@ -1,10 +1,11 @@
 import { tiedRequirementIds } from "@/lib/exhibits/read";
+import { addedWordsOf } from "./added-words";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import type { Db } from "@/lib/domain/db";
 import { content_items, requirements, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
 import { citedPassages } from "@/lib/draft/sentences";
-import { plainText } from "@/lib/text/rich";
+import { plainText, rowsAsWords } from "@/lib/text/rich";
 import { draftVersions, openQuestionsFor } from "@/lib/draft/draft";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { routingFor } from "@/lib/draft/confidence";
@@ -113,7 +114,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
     return {
       requirement_id: q.requirement_id,
       label: fix(q.source_label) ?? `#${q.ordinal + 1}`,
-      text: q.requirement_text,
+      text: rowsAsWords(q.requirement_text),
       section: outline.section(q),
       subsection: outline.subsection(q),
       status: d?.status ?? null,
@@ -169,7 +170,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
     requirement: {
       requirement_id: q.requirement_id,
       label: labelFixer(db, rfpId)(q.source_label) ?? `#${q.ordinal + 1}`,
-      text: q.requirement_text,
+      text: rowsAsWords(q.requirement_text),
       response_type: q.response_type,
       // D-333: on a Checkbox question, its boxes and which TSI marks.
       boxes: boxesOf(q),
@@ -202,6 +203,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       source_content_item_ids: item.source_content_item_ids,
       // D-141: the restricted library entries this version cites, read live so a later mark shows too.
       restricted: [...restrictedIds(db, item.source_content_item_ids)].map(([id, r]) => ({ id, title: r.title, trust_status: r.trust_status, words: restrictedWords(r) })),
+      // D-421: words a person added through Ask that an expert has still to confirm.
+      added_words: addedWordsOf(item.required_domain_reviews),
     },
     /** An older version whose words differ from the latest's, so restoring it writes something new. */
     restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,

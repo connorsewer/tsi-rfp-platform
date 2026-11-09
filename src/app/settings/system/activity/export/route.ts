@@ -2,6 +2,7 @@ import { filtersFrom, orgActivityExport, toCsv } from "@/lib/activity/org-activi
 import { getDb } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { superAdmin } from "@/lib/shell/me";
+import { teamDay } from "@/lib/time/days";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,7 +30,7 @@ export async function GET(request: Request) {
     reason: `${rows.length.toLocaleString("en-US")} events as ${json ? "JSON" : "CSV"}`,
     metadata: { filters: used, events: rows.length, capped, format: json ? "json" : "csv" },
   });
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = teamDay();
   const headers: Record<string, string> = {
     "Content-Type": json ? "application/json; charset=utf-8" : "text/csv; charset=utf-8",
     "Content-Disposition": `attachment; filename="activity-${stamp}.${json ? "json" : "csv"}"`,

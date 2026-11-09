@@ -16,6 +16,8 @@ import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { lessonsFor } from "./learned";
+import { rowWords, withoutStrayBullets, type RowPassage } from "./row-words";
+import { rowsAsWords } from "@/lib/text/rich";
 import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
 
@@ -445,12 +447,9 @@ async function readable(db: Db, rfp_id: string, ids: string[]): Promise<Readable
   return out;
 }
 
-/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on. */
-export function bodyOf(ps: Array<Pick<PassageRow, "text" | "body_start">>): string {
-  return ps
-    .map((p, i) => (i === 0 ? p.text.slice(p.body_start) : p.text).trim())
-    .filter(Boolean)
-    .join(" ");
+/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on; a buyer's table kept as one (D-407, `rowWords`). */
+export function bodyOf(ps: RowPassage[]): string {
+  return rowWords(ps);
 }
 
 /** Where a row's words are: the page for a PDF, the sheet row or paragraph otherwise, with the words themselves. */
@@ -564,7 +563,9 @@ const LEADING_LABEL = /^\s*\(?(?:(?:[A-Za-z]|\d+)(?:\.\d+)+[.):]?|\d+[.)])\s+(?=
 
 /** The key two runs agree on: one window writes "1.01 Describe your company", another "Describe your company". */
 export function sameKey(text: string): string {
-  return normalize(text.replace(LEADING_LABEL, ""));
+  // D-407: a kept table matches the same words read before tables were kept.
+  // Word's "o" bullets go too, so a row read with them matches the same row read without.
+  return normalize(withoutStrayBullets(rowsAsWords(text)).replace(LEADING_LABEL, ""));
 }
 
 /** The text without the row's own label in front: the Label column already shows it. */

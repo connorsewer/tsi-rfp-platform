@@ -1,0 +1,73 @@
+{
+ "key": "93c03bf0e506a9d3983350e8b193c4a5",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd65b2d409ce25b006af0b1ca268087d1a4e6e12a3ab9e74c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd65b2d409ce25b006af0b1ca268087d1a4e6e12a3ab9e74c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd65b2d409ce25b006af0b1ca268087d1a4e6e12a3ab9e74c",
+   "delta": "It **partly overlaps** with the approved “Patient payment options” entry: both say a patient can set up a payment plan with an agent. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nIt is **not an exact duplicate**. This entry adds that the plan’s terms follow the client’s financial assistance policy; the approved entry does not say that. I did not find another exact match in the library search. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd65b2d409ce25b006af0b1ca268087d1a4e6e12a3ab9e74c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd65b2d409ce25b006af0b1ca268087d1a4e6e12a3ab9e74c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14393,
+     "noCache": 3,
+     "cacheRead": 11489,
+     "cacheWrite": 2901
+    },
+    "outputTokens": {
+     "total": 175,
+     "text": 175,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14393,
+     "input_tokens_details": {
+      "cache_write_tokens": 2901,
+      "cached_tokens": 11489
+     },
+     "output_tokens": 175,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14568
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd65b2d409ce25b006af0b1c8736c87d1bc1b09800a875ef7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

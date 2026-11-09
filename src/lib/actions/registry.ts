@@ -24,6 +24,8 @@ import { DECISION_ACTIONS } from "@/lib/decide/decision-actions";
 import { STEP_ACTIONS } from "@/lib/chain/step-actions";
 import { INTAKE_ACTIONS } from "@/lib/intake/intake-actions";
 import { AREA_ACTIONS } from "@/lib/people/area-actions";
+import { DEPARTMENT_ACTIONS } from "@/lib/people/department-actions";
+import { DEPARTMENT_ASK_ACTIONS } from "@/lib/people/department-ask-actions";
 import { CRM_ACTIONS } from "@/lib/crm/crm-actions";
 import { PORTAL_ACTIONS } from "@/lib/portals/portal-actions";
 import { DEBRIEF_ACTIONS } from "@/lib/outcomes/debrief-actions";
@@ -38,6 +40,7 @@ import { FEEDBACK_ACTIONS } from "@/lib/feedback/actions";
 import { EXPERT_DOCUMENT_ACTIONS } from "@/lib/review/expert-document-actions";
 import { EXPERT_PAGE_ACTIONS } from "@/lib/review/expert-page-actions";
 import { REMINDER_ACTIONS } from "@/lib/review/reminder-actions";
+import { GATES_EXPORT_ACTIONS } from "@/lib/extract/gates-export-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -74,6 +77,8 @@ export const REGISTRY = {
   ...STEP_ACTIONS,
   ...INTAKE_ACTIONS,
   ...AREA_ACTIONS,
+  ...DEPARTMENT_ACTIONS,
+  ...DEPARTMENT_ASK_ACTIONS,
   ...CRM_ACTIONS,
   ...PORTAL_ACTIONS,
   ...DEBRIEF_ACTIONS,
@@ -88,6 +93,7 @@ export const REGISTRY = {
   ...EXPERT_DOCUMENT_ACTIONS,
   ...EXPERT_PAGE_ACTIONS,
   ...REMINDER_ACTIONS,
+  ...GATES_EXPORT_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

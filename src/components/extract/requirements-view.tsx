@@ -51,7 +51,8 @@ import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
-import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
+import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
+import { expertGroup } from "@/lib/extract/expert-groups";
 import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
@@ -68,6 +69,8 @@ import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
+import { RfpWords } from "@/components/tsi/rich-text";
+import { rowsAsWords } from "@/lib/text/rich";
 
 const VIEWS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
@@ -114,6 +117,8 @@ export interface EditActs {
   gateCategory?: Act;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
+  /** D-409: open gates to a whole department. */
+  sendDepartment?: DepartmentSendAct;
   /** D-243: where a heading's questions or one question go, and the suggestions confirmed. */
   place?: Act;
   confirmPlaces?: Act;
@@ -214,10 +219,17 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; 
   const cannot = all.filter((e) => e.verdict === "cannot");
   if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot meet it as written` : `${cannot.length} cannot meet this as written`, cannot: true };
   const meets = all.filter((e) => e.verdict === "meets").length;
+  // D-409: a department asked as a whole reads by its name: "with Finance", or "Finance is late" once its reply-by date passed.
+  const late = all.filter((e) => e.department_id && !e.verdict && e.due_at && e.due_at < new Date().toISOString());
+  if (late.length) return { text: `${late.map((e) => e.name).join(" and ")} ${late.length === 1 ? "is" : "are"} late`, cannot: false };
+  if (!meets && all.some((e) => e.department_id) && all.every((e) => !e.verdict && e.status === "out")) return { text: `with ${joinNames(all.map((e) => e.name))}`, cannot: false };
   if (all.length > 1) return { text: meets ? `${meets} of ${all.length} say we meet it` : `asked ${all.length} experts`, cannot: false };
   const e = all[0];
   return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
+
+/** "Finance", "Finance and Mike Morris", "Finance, HR and Mike Morris". */
+const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** D-297: a person in a cell, by first name; the full name is the hover. */
 const firstName = (name: string) => name.split(" ")[0] || name;
@@ -370,6 +382,7 @@ export function RequirementsView({
   people = [],
   writers = people,
   emailOn = false,
+  departments,
   experts,
   matrix,
   gatesExport,
@@ -395,6 +408,8 @@ export function RequirementsView({
   writers?: OwnerPerson[];
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
+  /** D-409: the departments the send dialog offers first, with the key a gate's category suggests. */
+  departments?: Array<{ id: string; name: string; key: string | null; members: number }>;
   experts?: ExpertDocs;
   /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
   matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
@@ -456,7 +471,7 @@ export function RequirementsView({
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id) }] : []));
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: departments?.find((d) => d.key === expertGroup(r.gate!.category, r.category))?.id ?? null }] : []));
   // D-402: the picked open gates, in the list's order, that "Make one gate…" can take; the server checks the rest.
   const pickedOpenGates = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition !== "not_a_gate" ? [{ id: r.id, name: r.label, text: r.text }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
@@ -779,7 +794,7 @@ export function RequirementsView({
           {picked.size > 0 && (
           <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={assignable} assign={edit.owner} onDone={() => setPicked(new Set())} />}
-            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
+            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
             {pickedOpenGates.length > 1 && edit.oneGate && <MakeOneGate rfpId={rfpId} rows={pickedOpenGates} make={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />}
@@ -928,9 +943,7 @@ export function RequirementsView({
                       <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
                         {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                             row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-                        <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={r.text}>
-                          {r.text}
-                        </span>
+                        <RowLines text={r.text} />
                         {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
                         {(fileShown.has(r.id) || r.words) && (
                           <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta font-normal text-muted-foreground">
@@ -1108,7 +1121,12 @@ function Detail({
       <div className="grid gap-5 px-4 py-4 @xl:px-7 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-3">
           {/* D-350: joined rows keep the file's lines, bullets and numbers. */}
-          {row.scan ? <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line" /> : <p className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line">{row.text}</p>}
+          {row.scan ? (
+            <ScannedWords text={row.text} scan={row.scan} className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line" />
+          ) : (
+            // D-407: a buyer's table in the row reads as a table.
+            <RfpWords text={row.text} className="max-w-measure font-reading text-reading text-pretty whitespace-pre-line" />
+          )}
           {row.scan && <ScanLegend text={row.text} scan={row.scan} />}
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">
             <IdentityTag hue={requirementKindHue(row.kind)}>{kindLabel(row)}</IdentityTag>
@@ -1317,6 +1335,11 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
                   {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and has not said whether we meet it:
                   <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
                 </>
+              ) : e.department_id ? (
+                <>
+                  With {e.name}
+                  {e.due_at ? (e.due_at < new Date().toISOString() ? `, late since ${monthDay(e.due_at, zone)}` : `, reply by ${monthDay(e.due_at, zone)}`) : ""}. <TextLink inline href={`/people/departments/${e.department_id}`}>{e.name}&rsquo;s page</TextLink>
+                </>
               ) : (
                 <>
                   On {e.name}&rsquo;s link{section}{e.due_at ? `, due ${monthDay(e.due_at, zone)}` : ""}.
@@ -1326,9 +1349,12 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
           );
         })}
       </ul>
+      {/* A department's item lives on its page, linked above; Review lists only the experts' questions. */}
+      {experts.some((e) => !e.department_id) && (
       <TextLink inline href={`/rfps/${rfpId}/review`} className="mt-1 inline-block text-meta">
         Expert questions on Review
       </TextLink>
+      )}
     </div>
   );
 }
@@ -1488,5 +1514,15 @@ function WordsLine({ words: w, zone }: { words: NonNullable<RequirementView["wor
         </p>
       </div>
     </details>
+  );
+}
+
+/** D-407: a row's words in the list, a buyer's table as its rows' words. */
+function RowLines({ text }: { text: string }) {
+  const words = rowsAsWords(text);
+  return (
+    <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={words}>
+      {words}
+    </span>
   );
 }

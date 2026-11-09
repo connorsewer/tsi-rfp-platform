@@ -1,3 +1,4 @@
+import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements, response_items } from "@/lib/domain/schema";
@@ -44,6 +45,8 @@ export function cleanAnswerIds(db: Db, rfp_id: string): string[] {
       if (v.blocked || v.contradicts || v.unverified || r.claims.length === 0) return false;
       if (!r.confidence_profile || routingFor(r.confidence_profile, policy, { claims: r.claims.length }).required_reviews.length) return false;
       if (r.unsupported_inferences.length || openQuestionsFor(db, r.ai_run_id).length) return false;
+      // D-423: a blank left from a best guess is never approved in bulk.
+      if (leftoversIn(r.response_text).length) return false;
       return limit === null || plainText(r.response_text).length <= limit;
     })
     .map(({ r }) => r.response_item_id);

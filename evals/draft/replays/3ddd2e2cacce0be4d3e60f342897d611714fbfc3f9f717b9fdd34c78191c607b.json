@@ -1,0 +1,48 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "3ddd2e2cacce0be4d3e60f342897d611714fbfc3f9f717b9fdd34c78191c607b",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:58:13.566Z",
+  "cost_usd": 0.00972,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI charges a contingency fee based on the amount collected, with no fee for accounts that do not pay. The percentages for these placements are set in the client contract. [eval-s2-154-contingency-fees]\n\n| Primary placements: |  |\n| Secondary placements: |  |\n| Accounts transferred from the current agency: |  |\n| Legal and garnishment: |  |",
+      "claims": [
+        {
+          "claim_text": "TSI charges a contingency fee based on the amount collected, with no fee for accounts that do not pay.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "The percentages for these placements are set in the client contract.",
+          "source_ids": [
+            "eval-s2-154-contingency-fees"
+          ],
+          "support_class": "normalized_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.25,
+        "freshness": 0.5,
+        "promise_risk": 0.1,
+        "overall": 0.5
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Pricing owner approval of all four contingency percentages."
+      ],
+      "open_questions": [
+        "What percentage should the pricing owner enter for primary placements?",
+        "What percentage should the pricing owner enter for secondary placements?",
+        "What percentage should the pricing owner enter for accounts transferred from the current agency?",
+        "What percentage should the pricing owner enter for legal and garnishment?"
+      ]
+    },
+    "failure": null
+  }
+}

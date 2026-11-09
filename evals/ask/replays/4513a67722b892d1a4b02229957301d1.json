@@ -1,0 +1,73 @@
+{
+ "key": "4513a67722b892d1a4b02229957301d1",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e5bb679845a52cf006af0b49c4c1487d183c5c0be6774127b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5bb679845a52cf006af0b49c4c1487d183c5c0be6774127b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e5bb679845a52cf006af0b49c4c1487d183c5c0be6774127b",
+   "delta": "Yes. **From RFPs** has eight items waiting for library action: six approved RFP answers and two expert replies. The page does not show any as assigned specifically to you. [[/content/inbox]]\n\nOne approved answer has blocked claims, so check its warnings before using it in the library. [[response_item:⟨id:10⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e5bb679845a52cf006af0b49c4c1487d183c5c0be6774127b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e5bb679845a52cf006af0b49c4c1487d183c5c0be6774127b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12068,
+     "noCache": 3,
+     "cacheRead": 11803,
+     "cacheWrite": 262
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12068,
+     "input_tokens_details": {
+      "cache_write_tokens": 262,
+      "cached_tokens": 11803
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12161
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e5bb679845a52cf006af0b49b705c87d18df1fc50cd466267",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

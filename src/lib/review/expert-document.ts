@@ -18,6 +18,7 @@ import { gateQuestion } from "./gate-ask";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 import { dueRefusal } from "./due-choice";
 import { sectionGates, wholeFileText } from "./section-gate";
+import { rowsAsWords } from "@/lib/text/rich";
 
 export { sectionGates, wholeFileText };
 
@@ -341,7 +342,7 @@ export function sendDocument(
             const r = it.requirement;
             const gate = gates.get(r.requirement_id);
             const section = plan.adds_gate?.title ?? plan.section_gates[r.requirement_id];
-            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, r.requirement_text) : documentQuestion(it.label, r.requirement_text);
+            const words = plan.mode === "whole_file" ? wholeFileQuestion(plan.title) : section ? sectionQuestion(section) : it.kind === "gate" ? gateQuestion(it.label, rowsAsWords(r.requirement_text)) : documentQuestion(it.label, rowsAsWords(r.requirement_text));
             return { requirement: r, words, domain: gate?.gate_category ?? r.category, gate_id: gate?.gate_id ?? null };
           });
       for (const a of asks) {
