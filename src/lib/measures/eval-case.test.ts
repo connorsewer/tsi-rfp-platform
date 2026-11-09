@@ -35,6 +35,14 @@ describe("D-450 replay case", () => {
     expect(c.labels.files).toEqual({ "RFP 27-007.pdf": "solicitation", "Addendum 1.pdf": "addendum" });
   });
 
+  it("gives a second file of the same name its place in the list, so neither overwrites the other", () => {
+    const { db, rfp, file } = seeded();
+    file("RFP.pdf", { document_type: "solicitation" });
+    file("Addendum 1.pdf", { source_type: "addendum" });
+    file("Addendum 1.pdf", { source_type: "addendum" });
+    expect(evalCase(db, rfp.rfp_id, "2026-11-09")!.files.map((f) => f.name)).toEqual(["RFP.pdf", "Addendum 1.pdf", "Addendum 1 (3).pdf"]);
+  });
+
   it("labels the confirmed list with only the fields the existing cases hold", () => {
     const { db, rfp, file, row } = seeded();
     file("RFP.pdf", { document_type: "solicitation" });

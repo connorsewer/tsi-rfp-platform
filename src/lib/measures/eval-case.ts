@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import path from "node:path";
 import type { Db } from "@/lib/domain/db";
 import { package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
@@ -55,8 +56,17 @@ export function evalCase(db: Db, rfp_id: string, today: string): EvalCase | null
     .flatMap((i): CaseFile[] => {
       const addendum = i.source_type === "addendum" || i.version_status === "addendum";
       if (!read.has(i.package_item_id) && !addendum) return [];
-      return [{ name: i.original_filename ?? i.normalized_display_name, path: i.storage_reference, role: addendum ? "addendum" : "solicitation" }];
+      return [{ name: path.basename(i.original_filename ?? i.normalized_display_name), path: i.storage_reference, role: addendum ? "addendum" : "solicitation" }];
     });
+  // Two files with one name (an addendum issued twice) would overwrite each other: the later one gets its place in the list.
+  const names = new Set<string>();
+  files.forEach((f, n) => {
+    if (names.has(f.name)) {
+      const ext = path.extname(f.name);
+      f.name = `${f.name.slice(0, f.name.length - ext.length)} (${n + 1})${ext}`;
+    }
+    names.add(f.name);
+  });
 
   const rows = db
     .select({
