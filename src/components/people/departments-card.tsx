@@ -90,8 +90,9 @@ export function DepartmentsCard({
 }) {
   const [editing, setEditing] = useState<string | null>(null);
   const shown = rows.find((r) => r.department_id === editing) ?? null;
+  const allEmpty = rows.length > 1 && rows.every((r) => r.members.length === 0);
   return (
-    <Card id="departments-h" title="Departments" meta={rows.length || undefined} actions={admin && <AddDepartment act={acts.create} />}>
+    <Card id="departments-h" title="Departments" meta={departmentsMeta(rows)} actions={admin && <AddDepartment act={acts.create} />}>
       <Table fixed inset="card" aria-labelledby="departments-h">
         <TableHeader>
           <TableRow>
@@ -117,7 +118,8 @@ export function DepartmentsCard({
               <TableCell className="max-w-0 py-1 align-top">
                 <MembersCell edit={edit} onEdit={() => setEditing(d.department_id)}>
                   {d.members.length === 0 ? (
-                    <span className="text-tertiary">Nobody yet</span>
+                    // Rule 5 (D-449, P-36): when no department has members the count line says it once, and the rows keep the word for a screen reader.
+                    <span className={allEmpty ? "sr-only" : "text-tertiary"}>Nobody yet</span>
                   ) : (
                     d.members.map((m) => (
                       <span key={m.person_id} className="min-w-0 [overflow-wrap:anywhere]">
@@ -141,6 +143,15 @@ export function DepartmentsCard({
       {shown && <MembersDialog row={shown} actorName={actorName} people={people} lines={lines} add={acts.add} remove={acts.remove} onClose={() => setEditing(null)} />}
     </Card>
   );
+}
+
+/** The card's count line: how many departments, and once, how many have no members yet (D-449, P-36). */
+export function departmentsMeta(rows: { members: unknown[] }[]): string | number | undefined {
+  if (!rows.length) return undefined;
+  const empty = rows.filter((r) => r.members.length === 0).length;
+  if (!empty) return rows.length;
+  if (empty === rows.length) return rows.length === 1 ? "1, no members yet" : `${rows.length}, no members yet`;
+  return `${empty} of ${rows.length} have no members yet`;
 }
 
 /** The members, wrapping in the cell; for a writer the whole cell opens the members window. */

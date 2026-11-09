@@ -16,6 +16,11 @@ describe("how do I", () => {
     expect(asksHow("saskatchewan")).toBe(false);
   });
 
+  it("reads as one question: no topic ends in its own question mark (D-449, X-35)", () => {
+    // Every place that shows a topic says "How do I <q>?", so a q that ends in "?" reads "??".
+    expect(HELP_TOPICS.filter((t) => /[?.!]$/.test(t.q)).map((t) => t.id)).toEqual([]);
+  });
+
   it("keeps every answer short and every topic distinct", () => {
     expect(new Set(HELP_TOPICS.map((t) => t.id)).size).toBe(HELP_TOPICS.length);
     for (const t of HELP_TOPICS) expect(t.a.length, t.id).toBeLessThanOrEqual(240);

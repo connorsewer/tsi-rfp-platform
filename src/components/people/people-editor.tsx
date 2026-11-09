@@ -272,7 +272,7 @@ export function AddAreaButton({ domains, lines, people, act, domain: fixed, unco
       {/* P-23: a quiet act with an icon is the bordered button (Insights' Download); the per-group "Add area" stays a hover helper. */}
       <Button type="button" size={fixed ? "xs" : "sm"} variant={fixed ? "ghost" : "outline"} className={cn(fixed && "text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100")} onClick={show}>
         <Plus aria-hidden />
-        {text ?? (fixed ? "Add area" : "Add subject area")}
+        {text ?? (fixed ? "Add an area" : "Add a subject area")}
         {fixed && <span className="sr-only"> under {label(fixed)}</span>}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -365,7 +365,7 @@ export function PersonDialog({
       {trigger === "add" ? (
         <Button type="button" size="sm" variant="outline" onClick={show}>
           <Plus aria-hidden />
-          Add person
+          Add a person
         </Button>
       ) : (
         <button type="button" onClick={show} className={cn(LINK_ALONE, "truncate text-left")} aria-label={`Edit ${p.name}`}>

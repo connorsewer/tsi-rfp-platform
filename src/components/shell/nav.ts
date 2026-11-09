@@ -1,3 +1,4 @@
+import { CircleHelp } from "lucide-react";
 import { BookOpen, ChartColumn, Inbox, Layers, ListChecks, Settings, Users, type LucideIcon } from "./icons";
 import { NAV_PLACES, type NavPlace } from "@/lib/shell/nav";
 
@@ -17,6 +18,7 @@ export const PLACE_ICONS: Record<NavPlace["icon"], LucideIcon> = {
   people: Users,
   insights: ChartColumn,
   settings: Settings,
+  help: CircleHelp,
 };
 
 export const NAV_GROUPS: Array<{ label: string | null; items: NavItem[] }> = [

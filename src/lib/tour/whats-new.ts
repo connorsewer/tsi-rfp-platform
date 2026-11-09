@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-09", place: "People", text: "The Department column shows only the departments on People. Someone in none says No department, and the (i) beside it says what the expert list gave them.", topic: "departments", ...writers },
   { date: "2026-11-09", place: "Plan & assign", text: "On a phone, each task shows its due date, owner and status under its name, so no word is cut. The count line no longer repeats the status.", topic: "plan", ...writers },
   { date: "2026-11-09", place: "Requirements", text: "Send gates › Someone else now starts with the person in Who confirms we can comply on the row. It suggests the subject area's expert only when the row has nobody.", topic: "gates", ...writers },
   { date: "2026-11-09", place: "Requirements", text: "When an RFP item says Select one, check its gate rows and use Make one gate…. The expert then says which choice is true for TSI, and the gate passes only when every expert names the same one.", topic: "gate-one-choice", ...writers },

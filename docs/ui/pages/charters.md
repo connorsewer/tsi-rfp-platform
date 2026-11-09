@@ -50,6 +50,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Queue grouped Overdue, This week, Anytime. A row in the Overdue group carries no Overdue chip.
   - Detail pane (a Workbench, DESIGN.md Components): one title at `title-sm` naming the selected item with its facts line, then that item's evidence, then the owning page's form. An intake act titles its form by the one item it records ("Item 1 of 4").
 - **Not here:** The decision forms and their rules are owned by Intake item, Decision and Library › To review ([app-map](app-map.md#journey-a-the-day)). Today embeds them. No batch heading over a single-item form.
+- **Remind lines (D-304, D-409):** "Remind <expert>" and "Remind Finance" rows for the person who sent asks that are late or due within a day, at most a few, then one "N more" row. A department's line opens its page.
 - **Budget at 1280:** Queue rows show a tile, a title, one meta line and one chip. Detail pane holds one item: at most one evidence block, one form, one pinned footer. One primary, one secondary (Skip for now). No "Open in Intake" twice.
 
 ### Intake · `/intake`
@@ -104,15 +105,27 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Budget at 1280:** KPI strip and the first two populated cards above the fold. No blank chart frames. Bar rows in sibling cards share one label width. One hairline around the KPIs. No act buttons beyond Export and the cards' Download; a card with nothing yet has no Download.
 
 ### People · `/people`
-- **Job:** Say who is on the team and which subject areas they own, so work can be routed.
+- **Job:** Say who is on the team, which subject areas they own and which departments they are in, so work can be routed.
 - **Who, how often:** Nikki and a super admin, now and then.
-- **Primary act:** Add person. If topics are unassigned, Add subject area is the Subject areas band's action. The line "13 library topics have no area yet" sits inside the card body, with "Add a subject area" beside it once areas exist.
+- **Primary act:** Add a person. If topics are unassigned, Add a subject area is the Subject areas band's action. The line "13 library topics have no area yet" sits inside the card body, with "Add a subject area" beside it once areas exist. Every add act is spelled "Add a …" (D-449, P-36).
 - **Regions, in order:**
   - Title row: People, count line.
-  - Subject areas card: the topics sentence and its act, or the empty sentence and Add subject area inside the body.
-  - Everyone card: Name (with department under it at 400), Owns, Backs up, away state.
-- **Not here:** Sign-in, roles and the organization are Settings › Workspace ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners.
-- **Budget at 1280:** Two cards. Owns and Backs up are hidden while every value is 0. "Mark away" is a quiet text link or a row menu item, once per row. One primary (Add person), one secondary.
+  - Subject areas card: the topics sentence and its act, or the empty sentence and Add a subject area inside the body.
+  - Departments card (D-408): each department, its members and, for a writer, Edit members. The count line says once when departments have no members ("5, no members yet", "3 of 5 have no members yet"); when none has members, the rows draw nothing for it (D-449, P-36).
+  - Everyone card: Name (with department under it at 400), Department, Owns, Backs up, away state. Department shows Signet's departments only, the Departments card's meaning; someone in none says "No department", with what the expert list gave them behind an (i) that names the next step (D-449, P-35).
+- **Not here:** Sign-in, roles and the organization are Settings › Workspace ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners. A department's open items are its own page.
+- **Budget at 1280:** Three cards (Subject areas, Departments, Everyone). Owns and Backs up are hidden while every value is 0. "Mark away" is a quiet text link or a row menu item, once per row. One primary (Add a person), one secondary.
+
+### Department · `/people/departments/[department_id]`
+- **Job:** Show what is with one department now (each open item, who sent it, its reply-by date) and who is in it (D-409).
+- **Who, how often:** Nikki's team, the go-between, when a department is slow to answer; a viewer reads it.
+- **Primary act:** Copy reminder, for a writer or super admin when items are open: it copies the message and records the copy; Signet sends nothing.
+- **Regions, in order:**
+  - Title row: the department's name and Copy reminder.
+  - Open items card: each item's RFP, label, words, reply-by date with the late mark, who sent it, and the row's More (change the reply-by date, move to another department, take back).
+  - Members card.
+- **Not here:** The department's answer is recorded on Requirements, never here. Departments are added and renamed on People.
+- **Budget at 1280:** Two cards. One primary (Copy reminder); every other act is in a row's More.
 
 ## Library
 
@@ -514,7 +527,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 ### Settings: People · `/settings/people`
 - **Job:** Same job as People, reached from Settings.
 - **Who, how often:** A super admin, rarely.
-- **Primary act:** Add person.
+- **Primary act:** Add a person.
 - **Regions, in order:** As [People](#people--people).
 - **Not here:** Everything else on Team is on [Settings: Team](#settings-team--settings). One of the two routes goes ([open](app-map.md#open-questions-for-connor)).
 - **Budget at 1280:** As People.

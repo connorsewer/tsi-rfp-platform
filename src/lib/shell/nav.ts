@@ -9,7 +9,7 @@ export interface NavPlace {
   href: string;
   label: string;
   /** Which of the rail's icons it carries; `components/shell/nav` resolves it. */
-  icon: "today" | "rfps" | "intake" | "library" | "people" | "insights" | "settings";
+  icon: "today" | "rfps" | "intake" | "library" | "people" | "insights" | "settings" | "help";
   count?: RailCountKey;
   /** Count shows in bold when it's the viewer's own work. */
   mine?: boolean;
@@ -44,7 +44,9 @@ export function placeFor(pathname: string): NavPlace["icon"] | null {
   if (/^\/rfps\/[^/]+/.test(pathname)) return null;
   if (pathname === "/" || pathname === "/work") return "today";
   const place = NAV_PLACES.find((p) => (p.match ? p.match(pathname, "") : pathname === p.href || pathname.startsWith(`${p.href}/`)));
-  return place?.icon ?? null;
+  if (place) return place.icon;
+  // Help sits in the rail's footer, not among the places, and its crumb and title carry its icon as a place's do (D-449, X-31).
+  return pathname === "/help" || pathname.startsWith("/help/") ? "help" : null;
 }
 
 /** The rail's two groups under the places, each shown only when it has a row. */
