@@ -7,7 +7,7 @@ import {
   type WorkflowEventType,
 } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
-import { department_members, departments, people } from "@/lib/domain/schema";
+import { department_asks, department_members, departments, people, requirement_gates } from "@/lib/domain/schema";
 import { label } from "@/lib/rfp/labels";
 import {
   EXPERT_GROUPS,
@@ -224,6 +224,15 @@ export function archiveProblem(db: Db, department_id: string): string | null {
   if (d.key)
     return `Gates about ${d.name} go to it, so it stays. Rename it instead.`;
   if (activeDepartments(db).length <= 1) return "Keep at least one department.";
+  // D-409: open items stay with a department until someone moves them or takes them back.
+  const open = db
+    .select({ d: requirement_gates.final_disposition, by: requirement_gates.decided_by })
+    .from(department_asks)
+    .innerJoin(requirement_gates, eq(requirement_gates.requirement_id, department_asks.requirement_id))
+    .where(and(eq(department_asks.department_id, d.department_id), eq(department_asks.state, "open")))
+    .all()
+    .filter((g) => g.d === "unresolved" && !g.by).length;
+  if (open) return `Move or take back its ${open === 1 ? "open item" : `${open} open items`} first.`;
   return null;
 }
 

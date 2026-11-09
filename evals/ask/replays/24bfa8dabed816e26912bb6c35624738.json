@@ -1,0 +1,73 @@
+{
+ "key": "24bfa8dabed816e26912bb6c35624738",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01304167af4b3f47006af0b7239b5887d1ba349d91425921dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01304167af4b3f47006af0b7239b5887d1ba349d91425921dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01304167af4b3f47006af0b7239b5887d1ba349d91425921dc",
+   "delta": "A writer or super admin can add the task on **Plan & assign**. [[/rfps/⟨id:1⟩/plan]] I don’t know where on that page they add it. The requested due date is Friday, October 9."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01304167af4b3f47006af0b7239b5887d1ba349d91425921dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01304167af4b3f47006af0b7239b5887d1ba349d91425921dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5373,
+     "noCache": 3,
+     "cacheRead": 5126,
+     "cacheWrite": 244
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5373,
+     "input_tokens_details": {
+      "cache_write_tokens": 244,
+      "cached_tokens": 5126
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5447
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01304167af4b3f47006af0b722ebf487d18fab1cd3b15e0f9a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

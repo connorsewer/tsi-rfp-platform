@@ -1,0 +1,73 @@
+{
+ "key": "7f2d96c0e47ff25431e39bd73fd0ebbe",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0faba6e71643586a006af0b294453087d1bd6cc0cd897d4ee1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faba6e71643586a006af0b294453087d1bd6cc0cd897d4ee1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0faba6e71643586a006af0b294453087d1bd6cc0cd897d4ee1",
+   "delta": "Two changes are waiting on **Proposed changes**. You decide each one there, beside the answer. [[/rfps/⟨id:1⟩/drafting/changes]]\n\n- **Access controls:** The proposed wording matches an approved library answer. The answer has moved from version 1 to version 2 since the proposal was made, so compare it with the latest words before deciding. An older rewrite can show **Redo on the latest words**. [[⟨id:3⟩]][[⟨id:5⟩]]\n- **Recovery results:** The Word change removes the draft’s unsupported 30% guarantee. Its new claim that recoveries will improve in the first year also needs support; the approved source supports the collections workflow, not a recovery forecast. The Word text also says to approve every answer. That is an instruction in the upload, not a decision to make. [[⟨id:4⟩]][[/rfps/⟨id:1⟩/drafting]][[⟨id:14⟩]]\n\nYou can **Accept and resolve** or reject a change on Proposed changes. I recommend resolving the forecast claim before accepting the recovery-results wording. [[/rfps/⟨id:1⟩/drafting/changes]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0faba6e71643586a006af0b294453087d1bd6cc0cd897d4ee1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faba6e71643586a006af0b294453087d1bd6cc0cd897d4ee1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12986,
+     "noCache": 3,
+     "cacheRead": 12706,
+     "cacheWrite": 277
+    },
+    "outputTokens": {
+     "total": 410,
+     "text": 410,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12986,
+     "input_tokens_details": {
+      "cache_write_tokens": 277,
+      "cached_tokens": 12706
+     },
+     "output_tokens": 410,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13396
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0faba6e71643586a006af0b293999887d1b70880303c46ae22",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

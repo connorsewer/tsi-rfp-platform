@@ -32,6 +32,8 @@ export const NEXT_MOVE = {
 export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MOVE>, string>> = {
   decide_gates: "always-human: a gate is a person's call",
   remind_expert: "across RFPs, not this RFP: Ask gives the reminder through expert_reminder_copy",
+  remind_department: "across RFPs, not this RFP: Ask gives the reminder through department_reminder_copy",
+  waiting_department: "waiting on a department: its page lists what is with it",
   comment_for_you: "a person's own words: the reply to a comment is theirs to write",
   record_decision: "always-human: whether to pursue",
   assign_tier: "always-human: tier assignment",

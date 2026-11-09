@@ -1,0 +1,73 @@
+{
+ "key": "925311d7741eaba460b06d2d4390ec99",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01559f132aaadf92006af0b8f7fb3487d1a42957ec689a54c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01559f132aaadf92006af0b8f7fb3487d1a42957ec689a54c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01559f132aaadf92006af0b8f7fb3487d1a42957ec689a54c2",
+   "delta": "Signet’s release notes list a change for expert due dates: they will skip Saturday and Sunday, and the **Due** choices will show the date, such as “Tue, Nov 4.” The entry is dated **October 30, 2026**. Since today is October 5, I cannot confirm that change is available yet. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01559f132aaadf92006af0b8f7fb3487d1a42957ec689a54c2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01559f132aaadf92006af0b8f7fb3487d1a42957ec689a54c2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19265,
+     "noCache": 3,
+     "cacheRead": 12941,
+     "cacheWrite": 6321
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19265,
+     "input_tokens_details": {
+      "cache_write_tokens": 6321,
+      "cached_tokens": 12941
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19343
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01559f132aaadf92006af0b8f7635887d1a0fff23a73c72d29",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

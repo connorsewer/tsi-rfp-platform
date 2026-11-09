@@ -9,6 +9,7 @@ import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
 import { RecordsAs } from "@/components/tsi/human-act";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { TextLink } from "@/components/tsi/text-link";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -29,6 +30,8 @@ export interface DepartmentRow {
   name: string;
   /** What gates the department is suggested for, from the fixed category words; null for one a super admin added. */
   suggested: string | null;
+  /** D-409: how many items are with it now. */
+  open: number;
   members: Array<{ person_id: string; name: string; title: string | null; only: string | null; only_for_lob: string | null; left: boolean }>;
 }
 
@@ -105,7 +108,10 @@ export function DepartmentsCard({
           {rows.map((d) => (
             <TableRow key={d.department_id}>
               <TableCell className="max-w-0 align-top">
-                <span className="block [overflow-wrap:anywhere]">{d.name}</span>
+                <TextLink href={`/people/departments/${d.department_id}`} className="block [overflow-wrap:anywhere]">
+                  {d.name}
+                </TextLink>
+                {d.open > 0 && <span className="block text-meta text-muted-foreground">{d.open === 1 ? "1 open item" : `${d.open} open items`}</span>}
                 {d.suggested && <span className="block text-meta text-muted-foreground [overflow-wrap:anywhere] @max-xl:hidden">Gates about {d.suggested}</span>}
               </TableCell>
               <TableCell className="max-w-0 py-1 align-top">

@@ -51,7 +51,8 @@ import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
-import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
+import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
+import { expertGroup } from "@/lib/extract/expert-groups";
 import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
@@ -111,6 +112,8 @@ export interface EditActs {
   gateCategory?: Act;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
+  /** D-409: open gates to a whole department. */
+  sendDepartment?: DepartmentSendAct;
   /** D-243: where a heading's questions or one question go, and the suggestions confirmed. */
   place?: Act;
   confirmPlaces?: Act;
@@ -211,10 +214,17 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; 
   const cannot = all.filter((e) => e.verdict === "cannot");
   if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot meet it as written` : `${cannot.length} cannot meet this as written`, cannot: true };
   const meets = all.filter((e) => e.verdict === "meets").length;
+  // D-409: a department asked as a whole reads by its name: "with Finance", or "Finance is late" once its reply-by date passed.
+  const late = all.filter((e) => e.department_id && !e.verdict && e.due_at && e.due_at < new Date().toISOString());
+  if (late.length) return { text: `${late.map((e) => e.name).join(" and ")} ${late.length === 1 ? "is" : "are"} late`, cannot: false };
+  if (!meets && all.some((e) => e.department_id) && all.every((e) => !e.verdict && e.status === "out")) return { text: `with ${joinNames(all.map((e) => e.name))}`, cannot: false };
   if (all.length > 1) return { text: meets ? `${meets} of ${all.length} say we meet it` : `asked ${all.length} experts`, cannot: false };
   const e = all[0];
   return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
+
+/** "Finance", "Finance and Mike Morris", "Finance, HR and Mike Morris". */
+const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** D-297: a person in a cell, by first name; the full name is the hover. */
 const firstName = (name: string) => name.split(" ")[0] || name;
@@ -367,6 +377,7 @@ export function RequirementsView({
   people = [],
   writers = people,
   emailOn = false,
+  departments,
   experts,
   matrix,
   gatesExport,
@@ -392,6 +403,8 @@ export function RequirementsView({
   writers?: OwnerPerson[];
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
+  /** D-409: the departments the send dialog offers first, with the key a gate's category suggests. */
+  departments?: Array<{ id: string; name: string; key: string | null; members: number }>;
   experts?: ExpertDocs;
   /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
   matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
@@ -453,7 +466,7 @@ export function RequirementsView({
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id) }] : []));
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: departments?.find((d) => d.key === expertGroup(r.gate!.category, r.category))?.id ?? null }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   // The last row picked one at a time, where a Shift press runs from.
   const anchor = useRef<string | null>(null);
@@ -774,7 +787,7 @@ export function RequirementsView({
           {picked.size > 0 && (
           <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={assignable} assign={edit.owner} onDone={() => setPicked(new Set())} />}
-            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
+            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
@@ -1307,6 +1320,11 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
                   {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and has not said whether we meet it:
                   <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
                 </>
+              ) : e.department_id ? (
+                <>
+                  With {e.name}
+                  {e.due_at ? (e.due_at < new Date().toISOString() ? `, late since ${monthDay(e.due_at, zone)}` : `, reply by ${monthDay(e.due_at, zone)}`) : ""}. <TextLink inline href={`/people/departments/${e.department_id}`}>{e.name}&rsquo;s page</TextLink>
+                </>
               ) : (
                 <>
                   On {e.name}&rsquo;s link{section}{e.due_at ? `, due ${monthDay(e.due_at, zone)}` : ""}.
@@ -1316,9 +1334,12 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
           );
         })}
       </ul>
+      {/* A department's item lives on its page, linked above; Review lists only the experts' questions. */}
+      {experts.some((e) => !e.department_id) && (
       <TextLink inline href={`/rfps/${rfpId}/review`} className="mt-1 inline-block text-meta">
         Expert questions on Review
       </TextLink>
+      )}
     </div>
   );
 }

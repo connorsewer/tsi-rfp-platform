@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "513ea07f-f111-42d3-8fcf-bb282c1c5f4a",
-  "prevId": "6bc63bbe-0fc4-4107-b2aa-565f1722a044",
+  "id": "3ac38038-18f0-4468-a8ab-ac66351b7f10",
+  "prevId": "08c64266-8d0b-41b8-bdff-ebba5f12a2ac",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -2785,6 +2785,146 @@
       },
       "indexes": {},
       "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "department_asks": {
+      "name": "department_asks",
+      "columns": {
+        "department_ask_id": {
+          "name": "department_ask_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "send_id": {
+          "name": "send_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "department_id": {
+          "name": "department_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rfp_id": {
+          "name": "rfp_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requirement_id": {
+          "name": "requirement_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "sent_by": {
+          "name": "sent_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sent_at": {
+          "name": "sent_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "due_at": {
+          "name": "due_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "moved_to": {
+          "name": "moved_to",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "closed_by": {
+          "name": "closed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "closed_at": {
+          "name": "closed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "department_asks_department": {
+          "name": "department_asks_department",
+          "columns": [
+            "department_id"
+          ],
+          "isUnique": false
+        },
+        "department_asks_rfp": {
+          "name": "department_asks_rfp",
+          "columns": [
+            "rfp_id"
+          ],
+          "isUnique": false
+        },
+        "department_asks_send": {
+          "name": "department_asks_send",
+          "columns": [
+            "send_id"
+          ],
+          "isUnique": false
+        },
+        "department_asks_one_open": {
+          "name": "department_asks_one_open",
+          "columns": [
+            "requirement_id",
+            "department_id"
+          ],
+          "isUnique": true,
+          "where": "\"department_asks\".\"state\" = 'open'"
+        }
+      },
+      "foreignKeys": {
+        "department_asks_department_id_departments_department_id_fk": {
+          "name": "department_asks_department_id_departments_department_id_fk",
+          "tableFrom": "department_asks",
+          "tableTo": "departments",
+          "columnsFrom": [
+            "department_id"
+          ],
+          "columnsTo": [
+            "department_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}

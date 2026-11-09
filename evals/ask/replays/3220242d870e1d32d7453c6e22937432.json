@@ -1,0 +1,73 @@
+{
+ "key": "3220242d870e1d32d7453c6e22937432",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04570ebed9a32bf9006af0b8fdc94887d1911a801ef0524453",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04570ebed9a32bf9006af0b8fdc94887d1911a801ef0524453",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04570ebed9a32bf9006af0b8fdc94887d1911a801ef0524453",
+   "delta": "The Facts list identifies one library answer for an automatic wording change. [[/content/facts]] Press the card to save its corrected wording as a new version; **nothing has changed yet**. Two other answers are left for an expert rather than this automatic change. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04570ebed9a32bf9006af0b8fdc94887d1911a801ef0524453",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04570ebed9a32bf9006af0b8fdc94887d1911a801ef0524453",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13457,
+     "noCache": 3,
+     "cacheRead": 13237,
+     "cacheWrite": 217
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13457,
+     "input_tokens_details": {
+      "cache_write_tokens": 217,
+      "cached_tokens": 13237
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13520
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04570ebed9a32bf9006af0b8fcddf487d1a0ce4a7d33f4329d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

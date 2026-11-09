@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import ExcelJS from "exceljs";
 import { AlignmentType, Document, Packer, Paragraph, TextRun } from "docx";
 import type { Db } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
+import { department_asks, departments, rfp_opportunities } from "@/lib/domain/schema";
 import { cellSafe, EXPERT_GROUPS, gatesOf, pickGates, type ExpertGroup, type ExportChoice, type ExportGate, type GroupWords } from "./expert-groups";
 import { departmentWords } from "@/lib/people/departments";
 
@@ -41,7 +41,20 @@ interface Built {
   text?: string;
 }
 
-const what = (choice: ExportChoice, n: number, words: GroupWords) => `${n} ${choice.open ? "open " : ""}${choice.group ? `${words[choice.group]} ` : ""}${n === 1 ? "gate" : "gates"}`;
+const what = (choice: ExportChoice, n: number, words: GroupWords, sentTo?: string | null) =>
+  sentTo ? `${n} ${n === 1 ? "gate" : "gates"} sent to ${sentTo}` : `${n} ${choice.open ? "open " : ""}${choice.group ? `${words[choice.group]} ` : ""}${n === 1 ? "gate" : "gates"}`;
+
+/** D-409: the gates in one send to a department, and the department's name; null when the send is not on this RFP. */
+function sentGates(db: Db, rfp_id: string, send: NonNullable<ExportChoice["send"]>): { ids: Set<string>; name: string } | null {
+  const rows = db
+    .select({ id: department_asks.requirement_id })
+    .from(department_asks)
+    // Only what is still with the department: a gate moved or taken back since is not theirs to answer.
+    .where(and(eq(department_asks.rfp_id, rfp_id), eq(department_asks.send_id, send.send_id), eq(department_asks.department_id, send.department_id), eq(department_asks.state, "open")))
+    .all();
+  const d = db.select({ name: departments.name }).from(departments).where(eq(departments.department_id, send.department_id)).get();
+  return rows.length && d ? { ids: new Set(rows.map((r) => r.id)), name: d.name } : null;
+}
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
 const ASK = "For each gate, please say We meet this or We cannot meet this as written. If you cannot meet it, say what you cannot meet. Add a note if needed.";
 const SAME = '"Same words as" names gates with exactly the same words in another place, often the same term in two files. One answer can cover both.';
@@ -65,12 +78,16 @@ export const exportError = (err: unknown) => ((err as Error)?.message === RFP_NO
 export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportChoice, format: ExportFormat, by: string, actor_id: string): Promise<Built> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp || hiddenRfp(db, rfp_id, actor_id)) throw new Error(RFP_NOT_FOUND);
-  const gates = pickGates(exportGates(db, rfp_id), choice);
+  const sent = choice.send ? sentGates(db, rfp_id, choice.send) : null;
+  if (choice.send && !sent) throw new Error(RFP_NOT_FOUND);
+  const gates = sent ? exportGates(db, rfp_id).filter((g) => sent.ids.has(g.id)) : pickGates(exportGates(db, rfp_id), choice);
   const rfpName = rfpShortName(rfp);
   const words = departmentWords(db);
-  const title = `${rfpName} · ${choice.group ? `${words[choice.group]} gates` : "Gates"}`;
+  const groupName = (g: ExportGate) => sent?.name ?? words[g.group];
+  const named = sent?.name ?? (choice.group ? words[choice.group] : null);
+  const title = `${rfpName} · ${named ? `${named} gates` : "Gates"}`;
   const day = dayName(dayInZone(new Date(), teamZone()));
-  const base = safeName(`${rfpName} gates${choice.group ? `, ${words[choice.group]}` : ""}`);
+  const base = safeName(`${rfpName} gates${named ? `, ${named}` : ""}`);
   const from = `From ${by}, ${day}.`;
 
   if (format === "text") {
@@ -100,13 +117,14 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
       { header: "Signet row", width: 11 },
     ];
     for (const g of gates)
-      ws.addRow([words[g.group], g.reference ?? "", g.source ?? "", g.section ?? "", g.text, g.same.join("; "), "", "", "", "", "", g.label].map((v) => cellSafe(v)));
+      ws.addRow([groupName(g), g.reference ?? "", g.source ?? "", g.section ?? "", g.text, g.same.join("; "), "", "", "", "", "", g.label].map((v) => cellSafe(v)));
     ws.getRow(1).font = { bold: true };
     ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EDFC" } };
     ws.eachRow((row) => row.eachCell((c) => (c.alignment = { wrapText: true, vertical: "top" })));
     const about = wb.addWorksheet("About this file");
     about.getColumn(1).width = 110;
-    for (const line of [title, from, `${what(choice, gates.length, words)}.`, ASK, SAME, "The Group column is Signet's suggestion from each gate's category: the department on People that answers it.", "Please send the file back to the person who sent it. That person records the answers in Signet."])
+    const groupLine = sent ? `These gates were sent to ${sent.name} in Signet.` : "The Group column is Signet's suggestion from each gate's category: the department on People that answers it.";
+    for (const line of [title, from, `${what(choice, gates.length, words, sent?.name)}.`, ASK, SAME, groupLine, "Please send the file back to the person who sent it. That person records the answers in Signet."])
       about.addRow([cellSafe(line)]);
     return { name: `${base}.xlsx`, count: gates.length, ids: gates.map((g) => g.id), buffer: Buffer.from(await wb.xlsx.writeBuffer()) };
   }
@@ -141,7 +159,8 @@ export function recordGatesExport(db: Db, rfp_id: string, actor_id: string, choi
   const count = ids.length;
   const words = departmentWords(db);
   // The same file again within a minute (a second click, a refresh) records once.
-  const key = exportKey([format, choice.group ?? "all", choice.open ? "open" : "every", choice.file ?? "", actor_id, ...ids]);
+  const key = exportKey([format, choice.group ?? "all", choice.open ? "open" : "every", choice.file ?? "", choice.send?.send_id ?? "", choice.send?.department_id ?? "", actor_id, ...ids]);
+  const sentTo = choice.send ? (db.select({ name: departments.name }).from(departments).where(eq(departments.department_id, choice.send.department_id)).get()?.name ?? null) : null;
   const last = lastEvent(db, rfp_id, "export.gates_exported");
   if (last?.metadata.key === key && Date.now() - Date.parse(String(last.event_at)) < 60_000) return;
   recordEvent(db, {
@@ -151,10 +170,10 @@ export function recordGatesExport(db: Db, rfp_id: string, actor_id: string, choi
     actor_type: "user",
     correlation_id: `gates-export-${rfp_id}`,
     // Ask hands the words over for the person to copy; only the page's own press copies them (D-398).
-    reason: format === "text" ? (via === "ask" ? `Made ${what(choice, count, words)} as text to copy` : `Copied ${what(choice, count, words)} as text`) : `Downloaded ${what(choice, count, words)} as ${FORMAT_WORDS[format]}`,
+    reason: format === "text" ? (via === "ask" ? `Made ${what(choice, count, words, sentTo)} as text to copy` : `Copied ${what(choice, count, words, sentTo)} as text`) : `Downloaded ${what(choice, count, words, sentTo)} as ${FORMAT_WORDS[format]}`,
     related_object_type: "rfp",
     related_object_id: rfp_id,
-    metadata: { group: choice.group, open_only: choice.open, file: choice.file, format, gates: count, gate_ids: ids, key },
+    metadata: { group: choice.group, open_only: choice.open, file: choice.file, format, gates: count, gate_ids: ids, key, ...(choice.send ? { send_id: choice.send.send_id, department_id: choice.send.department_id } : {}) },
   });
 }
 
@@ -163,6 +182,14 @@ export function parseChoice(params: URLSearchParams): ExportChoice | null {
   if (group && !(EXPERT_GROUPS as readonly string[]).includes(group)) return null;
   const file = params.get("file");
   if (file && !/^[A-Za-z0-9_-]{1,80}$/.test(file)) return null;
+  // D-409: one send to a department, by its ids; both or neither.
+  const send = params.get("send");
+  const department = params.get("department");
+  const ID = /^[A-Za-z0-9-]{1,64}$/;
+  if (send || department) {
+    if (!send || !department || !ID.test(send) || !ID.test(department)) return null;
+    return { group: null, open: false, file: null, send: { send_id: send, department_id: department } };
+  }
   return { group: (group as ExpertGroup) || null, open: params.get("gates") !== "every", file: file || null };
 }
 

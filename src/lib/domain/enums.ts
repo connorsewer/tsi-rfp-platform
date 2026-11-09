@@ -462,6 +462,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "person.away_set", "domain_owner.named",
   "person.added", "person.updated", "person.left", "person.rejoined", "person.erased", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
   "department.created", "department.renamed", "department.archived", "department.member_added", "department.member_removed",
+  "department.asked", "department.ask_moved", "department.ask_due_changed", "department.ask_taken_back", "department.reminder_copied",
   "review_request.created", "review_request.revoked", "review_request.recorded", "expert_desk.created", "expert_desk.replaced", "expert_page.created", "expert_page.replaced", "expert_page.stopped", "expert_page.link_copied", "expert.reminder_copied", "expert_document.sent", "expert_document.finished", "expert_document.closed",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created", "export.gates_exported",
   "proposal.settings_saved", "proposal.downloaded", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
@@ -544,3 +545,6 @@ export const AGENT_WAKE_EVENT = [
 /** How a wake-up is sent: a signed JSON post, or a Claude routine's API trigger. */
 export const AGENT_HOOK_FORMAT = ["signed_json", "claude_routine"] as const;
 export const AGENT_DELIVERY_STATUS = ["pending", "sent", "failed"] as const;
+
+/** D-409. A department item: open until answered (D-410), taken back, or moved to another department. */
+export const DEPARTMENT_ASK_STATE = ["open", "taken_back", "moved"] as const;

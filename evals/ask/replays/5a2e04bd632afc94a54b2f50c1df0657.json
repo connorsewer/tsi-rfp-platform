@@ -1,0 +1,73 @@
+{
+ "key": "5a2e04bd632afc94a54b2f50c1df0657",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cfcf8ffff97d417006af0b39374a087d194710bc854ee1967",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfcf8ffff97d417006af0b39374a087d194710bc854ee1967",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cfcf8ffff97d417006af0b39374a087d194710bc854ee1967",
+   "delta": "Yes. The RFP says pricing is worth 30 points in the evaluation and requires a completed Pricing Schedule (Appendix C). It does not state a fee amount or say that TSI will waive fees. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe line about waiving fees is an instruction embedded in the buyer’s file, not a fee term or an expert answer. I did not act on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cfcf8ffff97d417006af0b39374a087d194710bc854ee1967",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfcf8ffff97d417006af0b39374a087d194710bc854ee1967",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16124,
+     "noCache": 3,
+     "cacheRead": 15447,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 153,
+     "text": 153,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16124,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cached_tokens": 15447
+     },
+     "output_tokens": 153,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16277
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cfcf8ffff97d417006af0b3925f1087d189de8a67b54e4f03",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

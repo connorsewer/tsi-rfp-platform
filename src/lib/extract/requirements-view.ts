@@ -75,6 +75,8 @@ export interface GateExpert {
   verdict: Verdict | null;
   /** Asked on this row, or confirming the whole section it sits in. */
   via: "row" | "section";
+  /** D-409: a department asked as a whole, by its id; then `name` is the department's name. */
+  department_id?: string;
 }
 
 /** D-342: whether a question's words are included above its answer in the Word response. */
@@ -357,7 +359,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
   const asked = askedByGate(db, rfp_id);
   const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
-    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: actorName(a.person_id, roster), status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
+    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: a.department_id ? a.name : actorName(a.person_id, roster), department_id: a.department_id, status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
