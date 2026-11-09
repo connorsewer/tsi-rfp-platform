@@ -365,12 +365,16 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
   const asked = askedByGate(db, rfp_id);
   // D-271, D-448: a pass every expert asked cleared is stored under the last of them, but reads as theirs together,
-  // by name. Every asked expert stands at "meets" while it holds, since any other word opens it again (settleGates).
+  // by name. Only those who said "meets" are named (D-447: a name only with proof), even when someone asked since
+  // has not said yet and the gate is not settled again.
   const decidedBy = (g: typeof requirement_gates.$inferSelect): Pick<GateView, "decided_by" | "deciders" | "by_experts"> => {
     if (!g.decided_by) return { decided_by: null, deciders: [], by_experts: false };
-    const experts = g.final_disposition === "pass" && passedByExperts(db, g) ? [...new Map((asked.get(g.gate_id) ?? []).map((a) => [a.name, { name: a.name, department: !!a.department_id }])).values()] : [];
-    const deciders = experts.length ? experts : [{ name: actorName(g.decided_by, roster), department: false }];
-    return { decided_by: joinNames(deciders.map((d) => d.name)), deciders, by_experts: experts.length > 0 };
+    const meets = (asked.get(g.gate_id) ?? []).filter((a) => a.verdict === "meets");
+    const said = meets.length && g.final_disposition === "pass" && passedByExperts(db, g) ? meets : [];
+    // Named as the Asked list under the gate names them, one entry per person or department.
+    const byExperts = [...new Map(said.map((a) => [a.department_id ?? a.person_id, { name: a.department_id ? a.name : actorName(a.person_id, roster), department: !!a.department_id }])).values()];
+    const deciders = byExperts.length ? byExperts : [{ name: actorName(g.decided_by, roster), department: false }];
+    return { decided_by: joinNames(deciders.map((d) => d.name)), deciders, by_experts: byExperts.length > 0 };
   };
   const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
     asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: a.department_id ? a.name : actorName(a.person_id, roster), department_id: a.department_id, status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];

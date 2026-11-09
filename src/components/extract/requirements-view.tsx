@@ -34,6 +34,7 @@ import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { Tip } from "@/components/tsi/tip";
 import { ROLE } from "@/lib/design/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
@@ -234,7 +235,7 @@ function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]
   const who = gate.made_by?.name;
   if (!who) return null;
   return (
-    <span className={cn("truncate text-meta text-tertiary", className)} title={`Made a gate by ${who}`}>
+    <span className={cn("truncate text-meta text-tertiary", className)} title={`Gate made by ${who}`}>
       made by {firstName(who)}
     </span>
   );
@@ -242,15 +243,17 @@ function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]
 
 /**
  * D-448: who decided a gate, beside its verdict: the person on the gate form, or every expert asked whose "meets"
- * passed it, by first name (a department by its name). The hover says it in full.
+ * passed it, by first name (a department by its name); three or more read "Danielle and 2 others". It wraps under
+ * the verdict rather than cut a name; the hover says every name in full.
  */
 export function DecidedBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
   if (!gate.deciders.length) return null;
-  const short = joinNames(gate.deciders.map((d) => (d.department ? d.name : firstName(d.name))));
+  const names = gate.deciders.map((d) => (d.department ? d.name : firstName(d.name)));
+  const short = names.length > 2 ? `${names[0]} and ${names.length - 1} others` : joinNames(names);
   return (
-    <span className={cn("truncate text-meta text-tertiary", className)} title={gate.by_experts ? `Every expert asked said TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
-      decided by {short}
-    </span>
+    <Tip plain text={gate.by_experts ? `Every expert asked said TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
+      <span className={cn("min-w-0 whitespace-normal text-meta text-tertiary", className)}>decided by {short}</span>
+    </Tip>
   );
 }
 
@@ -273,7 +276,7 @@ export function GateCell({ gate, narrow = false, usualClass, quiet = false }: { 
   if (gate.disposition !== "unresolved" || gate.decided_by) {
     const e = encode("gate_disposition", gate.disposition);
     return (
-      <span className="flex min-w-0 items-center gap-1.5">
+      <span className="flex min-w-0 flex-wrap items-center gap-x-1.5">
         <GovernanceChip {...e} title={narrow ? `Gate: ${e.label}` : undefined} />
         <DecidedBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
       </span>
@@ -1254,8 +1257,9 @@ function Detail({
             )}
             {g.made_by ? (
               <p className="max-w-measure text-table text-pretty">
-                {g.made_by.via === "owner" ? "Made a gate when it was routed, by " : "Made a gate by "}
-                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. The system did not suggest it, so it waits for a person&rsquo;s decision.
+                {g.made_by.via === "owner" ? "Gate made when it was routed, by " : "Gate made by "}
+                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. Signet did not suggest it
+                {g.decided_by ? "." : <>, so it waits for a person&rsquo;s decision.</>}
               </p>
             ) : (
               <div>

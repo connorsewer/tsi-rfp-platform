@@ -122,6 +122,22 @@ describe("each expert's verdict on a gate (D-271)", () => {
     expect(g(c1.requirement_id).deciders[0].name).toBe(g(c1.requirement_id).decided_by);
   });
 
+  it("names only the experts who said meets, even when someone asked since has not said and the gate was not settled again (D-447, D-448)", () => {
+    const { db, rfp, a8, toMike, toLisa, gate } = seed();
+    const m = toMike();
+    const l = toLisa();
+    m.say(m.item("8.A").sme_question_id, "", "meets");
+    l.say(l.page().confirm!.sme_question_id, "", "meets");
+    const dana = db.insert(people).values({ name: "Dana Reyes", department: "Legal" }).returning().get();
+    // Asked straight into the table, so nothing settles the gate again: it still reads as the experts' pass.
+    db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: a8.requirement_id, domain: "legal", sme_person_id: dana.person_id, subject: "8.A", body: "Can TSI meet 8.A?", status: "awaiting_response", dispatch_approved_at: NOW.toISOString(), dispatch_approved_by: "nikki.parker", due_at: NOW.toISOString() }).run();
+    expect(askedByGate(db, rfp.rfp_id).get(gate(a8).gate_id)?.map((a) => a.name)).toContain("Dana Reyes");
+    expect(gate(a8).final_disposition).toBe("pass");
+    const g = requirementsView(db, rfp.rfp_id).rows.find((r) => r.id === a8.requirement_id)!.gate!;
+    expect(g).toMatchObject({ decided_by: "Mike Morris and Lisa Reese", by_experts: true });
+    expect(g.deciders.map((d) => d.name)).toEqual(["Mike Morris", "Lisa Reese"]);
+  });
+
   it("never touches a gate a person decided on the gate form, and asks no verdict on a question", () => {
     const { db, a8, toMike, gate } = seed();
     const m = toMike();

@@ -44,18 +44,28 @@ const cell = (gate: GateView, narrow = false) => renderToStaticMarkup(createElem
 
 describe("the Gate cell on Requirements says who decided a settled gate (D-448)", () => {
   it("names every expert asked on an experts' pass, not who made the gate, wide and narrow", () => {
+    const two = { ...passedByExperts, decided_by: "Mike Morris and Finance", deciders: passedByExperts.deciders.slice(0, 2) };
     for (const narrow of [false, true]) {
-      const html = cell(passedByExperts, narrow);
-      expect(html).toContain("decided by Mike, Finance and Lisa");
-      expect(html).toContain('title="Every expert asked said TSI meets it: Mike Morris, Finance and Lisa Reese"');
+      const html = cell(two, narrow);
+      expect(html).toContain("decided by Mike and Finance");
+      expect(html).toContain("(Every expert asked said TSI meets it: Mike Morris and Finance)");
       expect(html).not.toContain("made by");
+      // Design: a name is never cut; the words wrap under the verdict instead.
+      expect(html).not.toMatch(/truncate[^>]*>decided by/);
+      expect(html).toMatch(/whitespace-normal[^>]*>decided by/);
     }
+  });
+
+  it("says the first and how many others past two names, with every name on the hover", () => {
+    const html = cell(passedByExperts);
+    expect(html).toContain("decided by Mike and 2 others");
+    expect(html).toContain("(Every expert asked said TSI meets it: Mike Morris, Finance and Lisa Reese)");
   });
 
   it("names the person who recorded it on the gate form", () => {
     const html = cell({ ...madeByNikki, disposition: "fail", decided_by: "Joanna Smith", deciders: [{ name: "Joanna Smith", department: false }] });
     expect(html).toContain("decided by Joanna");
-    expect(html).toContain('title="Decided by Joanna Smith"');
+    expect(html).toContain("(Decided by Joanna Smith)");
     expect(html).not.toContain("made by");
   });
 
