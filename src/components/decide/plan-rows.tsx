@@ -134,6 +134,25 @@ export function TaskRow({
   // A viewer's menu holds only Add to Ask.
   const menu = useRowMenu(canEdit);
 
+  // One More menu, drawn in its own column on a wider pane and at the end of the name's line on a narrow one (tables.md › Phone row).
+  const rowMenu = menu && !editing && (
+    <DropdownMenu>
+      <RowMenuTrigger label={`More for ${task.title}`} />
+      <DropdownMenuContent align="end" className="w-auto min-w-44">
+        {canEdit && <DropdownMenuItem onClick={open}>Rename or change due date</DropdownMenuItem>}
+        <AddToAskItem pin={{ kind: "task", id: task.task_id, label: task.title }} />
+        {canEdit && task.removable && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => setAsking(true)}>
+              Remove task
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
     <TableRow ref={rowRef} data-row={task.task_id}>
       {editing ? (
@@ -159,8 +178,11 @@ export function TaskRow({
         </TableCell>
       ) : (
         <TableCell className="font-medium">
-          <div className="break-words @xl:truncate" title={task.title}>
-            {task.title}
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1 break-words @xl:truncate" title={task.title}>
+              {task.title}
+            </div>
+            {rowMenu && <div className="-my-1 shrink-0 @xl:hidden">{rowMenu}</div>}
           </div>
           {/* Below 36rem Due, Owner and Status drop; they come under the name in one line, so a phone says when, who and where it stands. */}
           <TableUnder>
@@ -185,24 +207,10 @@ export function TaskRow({
         )}
       </TableCell>
       {cells.after}
-      <TableCell className="w-9 py-0 text-right">
+      <TableCell hide="xl" className="w-9 py-0 text-right">
         {menu && !editing && (
           <>
-            <DropdownMenu>
-              <RowMenuTrigger label={`More for ${task.title}`} />
-              <DropdownMenuContent align="end" className="w-auto min-w-44">
-                {canEdit && <DropdownMenuItem onClick={open}>Rename or change due date</DropdownMenuItem>}
-                <AddToAskItem pin={{ kind: "task", id: task.task_id, label: task.title }} />
-                {canEdit && task.removable && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onClick={() => setAsking(true)}>
-                      Remove task
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {rowMenu}
             <AlertDialog open={asking} onOpenChange={setAsking}>
               <AlertDialogContent>
                 <AlertDialogHeader>

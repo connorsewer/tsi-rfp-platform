@@ -228,10 +228,11 @@ test("Plan's phone row keeps the owner and status whole under the task name", as
   await open(page, `/rfps/${SGI}/plan`);
   const table = page.getByRole("table", { name: /^Tasks with owner/ });
   const heads = await table.locator("thead th").evaluateAll((ths) => ths.filter((th) => getComputedStyle(th).display !== "none").length);
-  expect(heads, "only the name and the row's More stay beside each other").toBe(2);
+  expect(heads, "only the name's column stays; More ends the name's line").toBe(1);
   const rows = table.locator("tbody tr[data-row]");
   expect(await rows.count(), "the fixture's plan has tasks").toBeGreaterThan(0);
   for (const row of await rows.all()) {
+    await expect(row.getByRole("button", { name: /^More for / }).filter({ visible: true }), "More sits on the name's line").toHaveCount(1);
     const under = row.locator('[data-slot="table-under"]');
     await expect(under).toBeVisible();
     await expect(under.getByText(/^Due /)).toBeVisible();
@@ -240,6 +241,25 @@ test("Plan's phone row keeps the owner and status whole under the task name", as
       [...u.querySelectorAll<HTMLElement>("span")].filter((s) => s.getClientRects().length > 0 && s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent),
     );
     expect(cut, "nothing under the name is cut").toEqual([]);
+  }
+  await context.close();
+});
+
+// D-449 (Design): on a touch screen each picker under the name is a 44 px press area, and no two press areas come closer than 8 px.
+test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, `/rfps/${SGI}/plan`);
+  const rows = page.getByRole("table", { name: /^Tasks with owner/ }).locator("tbody tr[data-row]");
+  for (const row of await rows.all()) {
+    const boxes = await row.locator('[data-slot="table-under"]').getByRole("combobox").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.length).toBe(2);
+    for (const b of boxes) expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    const [a, b] = boxes;
+    // Apart across when they share a line, apart down when one is under the other.
+    const across = Math.max(b.left - a.right, a.left - b.right);
+    const down = Math.max(b.top - a.bottom, a.top - b.bottom);
+    expect(Math.max(across, down), "at least 8 px between the two pickers").toBeGreaterThanOrEqual(8);
   }
   await context.close();
 });

@@ -188,8 +188,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 {h}
               </TableHead>
             ))}
-            {/* Wide enough for More's 44 px press area on a touch screen, inside the card's inset. */}
-            <TableHead className="w-18">
+            {/* Wide enough for More's 44 px press area on a touch screen, inside the card's inset; below 36rem More ends the name's line. */}
+            <TableHead hide="xl" className="w-18">
               <span className="sr-only">Row actions</span>
             </TableHead>
           </TableRow>

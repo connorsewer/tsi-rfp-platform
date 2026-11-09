@@ -475,10 +475,11 @@ const UNDER = {
 /**
  * The phone row of a table that stays a table (tables.md › Phone row, D-449): once the pane is narrower than `below`, the
  * cells that dropped come under the row's name as one line of quiet meta, in column order, wrapping as words do. A picker
- * keeps its own words there, so nothing beside the name needs a fixed width to stay whole. It goes inside the name cell.
+ * keeps its own words there, so nothing beside the name needs a fixed width to stay whole. Its parts keep at least 8 px
+ * apart across (16 px less a picker's 4 px pull) and down, so two 44 px press areas never touch. It goes inside the name cell.
  */
 function TableUnder({ below = "xl", className, ...props }: React.ComponentProps<"div"> & { below?: TableHide }) {
-  return <div data-slot="table-under" className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-meta font-normal text-muted-foreground", UNDER[below], className)} {...props} />
+  return <div data-slot="table-under" className={cn("flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-meta font-normal text-muted-foreground", UNDER[below], className)} {...props} />
 }
 
 /**
