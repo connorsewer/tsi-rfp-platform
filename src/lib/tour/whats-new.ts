@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-09", place: "Ask", text: "Ask now explains how to make a gate, how to download the gates as an Excel or Word file, and what Confirm checks on Files and checks records. When you ask how to do something, Ask gives the steps and changes nothing.", topic: "make-gate", ...writers },
+  { date: "2026-11-09", place: "Ask", text: "Ask now explains how to make a gate, how to download the gates, and what the Confirm checks button on Files and checks records. When you ask how to do something, Ask gives the steps and changes nothing.", topic: "make-gate", ...writers },
   { date: "2026-11-08", place: "Requirements", text: "Send gates to a whole department, such as Finance, with a reply-by date. Each department has its own page with what is waiting for it, and Today shows a line to remind them.", topic: "department-send", ...writers },
   { date: "2026-11-08", place: "Ask", text: "When Ask adds someone to a department, you choose the line of business on its card. Ask never chooses it for you.", topic: "departments", ...writers },
   { date: "2026-11-08", place: "Library", text: "In the evening, a file no longer shows as expired a day early, and a new fact is no longer dated tomorrow. Dates now use TSI's Eastern time. Dates already saved do not change.", topic: "facts", ...writers },

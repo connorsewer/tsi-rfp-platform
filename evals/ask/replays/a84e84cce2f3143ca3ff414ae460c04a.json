@@ -1,0 +1,73 @@
+{
+ "key": "a84e84cce2f3143ca3ff414ae460c04a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eeaf3e4a6dd0557006af1f2b9334887d286672a307650e737",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eeaf3e4a6dd0557006af1f2b9334887d286672a307650e737",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eeaf3e4a6dd0557006af1f2b9334887d286672a307650e737",
+   "delta": "**Confirm checks saves one Triage checks record**, not three separate confirmations. It opens a form where you can fill in the portal details, downloadable files reviewed, known gaps, and access blockers. You can leave fields empty, then press **Record Triage checks** to save them together. [[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eeaf3e4a6dd0557006af1f2b9334887d286672a307650e737",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eeaf3e4a6dd0557006af1f2b9334887d286672a307650e737",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10842,
+     "noCache": 3,
+     "cacheRead": 10516,
+     "cacheWrite": 323
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10842,
+     "input_tokens_details": {
+      "cache_write_tokens": 323,
+      "cached_tokens": 10516
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10937
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eeaf3e4a6dd0557006af1f2b864a887d29741b79b759cd751",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

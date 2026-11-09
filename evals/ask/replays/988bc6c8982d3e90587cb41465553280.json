@@ -1,0 +1,73 @@
+{
+ "key": "988bc6c8982d3e90587cb41465553280",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05529b4bcb293611006af1f2af10a487d2b8e3d66bbc841ce8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05529b4bcb293611006af1f2af10a487d2b8e3d66bbc841ce8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05529b4bcb293611006af1f2af10a487d2b8e3d66bbc841ce8",
+   "delta": "On **Requirements**, select the three adjacent questions under **Compliance**: #40 on call-recording consent, #41 on FDCPA and Regulation F, and #42 on data retention. Then press **Join**. They will become one item; leave the Compliance heading out of the selection. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nTo make the joined item a gate, open its row and press **Make a gate**, choose **Category**, then press **Make it a gate**. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05529b4bcb293611006af1f2af10a487d2b8e3d66bbc841ce8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05529b4bcb293611006af1f2af10a487d2b8e3d66bbc841ce8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18831,
+     "noCache": 3,
+     "cacheRead": 18593,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 197,
+     "text": 197,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18831,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 18593
+     },
+     "output_tokens": 197,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19028
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05529b4bcb293611006af1f2ae168087d2a0c60275164cb368",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
