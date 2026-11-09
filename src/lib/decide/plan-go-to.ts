@@ -144,6 +144,9 @@ export const NO_PAGE = {
 /** Where a plan row's work is done, or null for a type not in the table. */
 export function planGoTo(kind: "task" | "milestone", type: string | null | undefined, rfp_id: string): { href: string; place: string } | null {
   if (!type) return null;
-  const to = (kind === "task" ? TASK : MILESTONE)[type.trim().toLowerCase()];
+  const table = kind === "task" ? TASK : MILESTONE;
+  const key = type.trim().toLowerCase();
+  // Own keys only: a type such as "constructor" must not reach the object's prototype.
+  const to = Object.hasOwn(table, key) ? table[key] : null;
   return to ? { href: `/rfps/${rfp_id}/${to.path}`, place: to.place } : null;
 }

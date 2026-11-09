@@ -19,6 +19,8 @@ describe("Go to on a plan row (Nikki, Nov 9)", () => {
     expect(planGoTo("task", HAND_TASK_TYPE, "r1")).toBeNull();
     expect(planGoTo("task", null, "r1")).toBeNull();
     expect(planGoTo("milestone", "kickoff", "r1")).toBeNull();
+    expect(planGoTo("task", "constructor", "r1")).toBeNull();
+    expect(planGoTo("milestone", "toString", "r1")).toBeNull();
   });
 
   // The types on live on 9 Nov, from a read-only count (61 task types, 29 milestone types). Each one is decided: a page, or on purpose none.
