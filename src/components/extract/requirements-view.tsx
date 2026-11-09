@@ -1,6 +1,6 @@
 "use client";
 
-import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
+import { joinNames, ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
@@ -223,15 +223,12 @@ function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; 
   return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
 
-/** "Finance", "Finance and Mike Morris", "Finance, HR and Mike Morris". */
-const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
-
 /** D-297: a person in a cell, by first name; the full name is the hover. */
 const firstName = (name: string) => name.split(" ")[0] || name;
 
 /**
- * D-297: the one person a gate cell names: who made the gate, when a person did (a suggestion taken off names who
- * took it off, in GateCell). Never who settled it, since the experts asked decide a gate (D-271) and the detail says who.
+ * D-297: who made an open gate, when a person did (a suggestion taken off names who took it off, in GateCell).
+ * D-448: a decided gate names who decided it instead (DecidedBy), so "made by" never reads as the decision.
  */
 function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
   const who = gate.made_by?.name;
@@ -243,13 +240,27 @@ function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]
   );
 }
 
+/**
+ * D-448: who decided a gate, beside its verdict: the person on the gate form, or every expert asked whose "meets"
+ * passed it, by first name (a department by its name). The hover says it in full.
+ */
+export function DecidedBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]>; className?: string }) {
+  if (!gate.deciders.length) return null;
+  const short = joinNames(gate.deciders.map((d) => (d.department ? d.name : firstName(d.name))));
+  return (
+    <span className={cn("truncate text-meta text-tertiary", className)} title={gate.by_experts ? `Every expert asked said TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
+      decided by {short}
+    </span>
+  );
+}
+
 /** D-356: a gate that says only "Open": nobody decided or made it, no expert is out, and it carries the usual suggestion. */
 function plainOpen(gate: NonNullable<RequirementView["gate"]>, usualClass?: string): boolean {
   return gate.disposition === "unresolved" && !gate.decided_by && !gate.made_by && !askedLine(gate) && gate.classification === usualClass;
 }
 
 /** A settled gate carries its verdict hue. An open one is the column's normal, so it reads quiet and the suggestion carries the row. */
-function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean }) {
+export function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: RequirementView["gate"]; narrow?: boolean; usualClass?: string; /** D-356: the norm line says "open", so a plain open gate draws blank (the word stays for a screen reader). */ quiet?: boolean }) {
   if (!gate) return null;
   if (quiet && plainOpen(gate, usualClass)) return <span className="sr-only">Open gate</span>;
   // A suggestion a person took off is no longer a gate, so it carries no verdict chip: the words say what happened and who.
@@ -264,7 +275,7 @@ function GateCell({ gate, narrow = false, usualClass, quiet = false }: { gate: R
     return (
       <span className="flex min-w-0 items-center gap-1.5">
         <GovernanceChip {...e} title={narrow ? `Gate: ${e.label}` : undefined} />
-        <GateBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
+        <DecidedBy gate={gate} className={narrow ? "max-sm:text-meta" : "@max-2xl:hidden"} />
       </span>
     );
   }

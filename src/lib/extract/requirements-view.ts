@@ -46,7 +46,12 @@ export interface GateView {
   rationale: string;
   confidence: number;
   disposition: string;
+  /** Who decided it, as the page says it: one person, or every expert asked when their "meets" passed it (D-448). */
   decided_by: string | null;
+  /** D-448: who decided it, one by one; a department asked as a whole is a department, never a first name. */
+  deciders: Array<{ name: string; department: boolean }>;
+  /** D-448: a pass every expert asked recorded, not a person on the gate form. */
+  by_experts: boolean;
   decided_at: string | null;
   notes: string | null;
   citations: CitationRef[];
@@ -269,6 +274,7 @@ export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
 import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
+import { joinNames } from "@/lib/review/verdict-words";
 import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
@@ -358,6 +364,14 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const experts = expertsByRow(db, rfp_id, roster);
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
   const asked = askedByGate(db, rfp_id);
+  // D-271, D-448: a pass every expert asked cleared is stored under the last of them, but reads as theirs together,
+  // by name. Every asked expert stands at "meets" while it holds, since any other word opens it again (settleGates).
+  const decidedBy = (g: typeof requirement_gates.$inferSelect): Pick<GateView, "decided_by" | "deciders" | "by_experts"> => {
+    if (!g.decided_by) return { decided_by: null, deciders: [], by_experts: false };
+    const experts = g.final_disposition === "pass" && passedByExperts(db, g) ? [...new Map((asked.get(g.gate_id) ?? []).map((a) => [a.name, { name: a.name, department: !!a.department_id }])).values()] : [];
+    const deciders = experts.length ? experts : [{ name: actorName(g.decided_by, roster), department: false }];
+    return { decided_by: joinNames(deciders.map((d) => d.name)), deciders, by_experts: experts.length > 0 };
+  };
   const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
     asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: a.department_id ? a.name : actorName(a.person_id, roster), department_id: a.department_id, status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
   const fileOf = fileOfRows(db, rfp_id, reqs);
@@ -424,8 +438,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             rationale: g.system_rationale,
             confidence: g.confidence,
             disposition: g.final_disposition,
-            // D-271: a pass every expert asked cleared reads as theirs together, not the last one's.
-            decided_by: g.decided_by ? ((asked.get(g.gate_id)?.length ?? 0) > 1 && g.final_disposition === "pass" && passedByExperts(db, g) ? "all experts asked" : actorName(g.decided_by, roster)) : null,
+            ...decidedBy(g),
             decided_at: g.decided_at,
             notes: g.decision_notes,
             citations: cite(g.source_reference_ids),

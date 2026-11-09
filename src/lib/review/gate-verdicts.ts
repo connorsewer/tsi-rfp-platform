@@ -6,6 +6,7 @@ import type { SME_VERDICT } from "@/lib/domain/enums";
 import { decideGate, passedByExperts, reopenExpertPass } from "@/lib/extract/gates";
 import { rangeOf } from "./expert-document";
 import { departmentParties } from "@/lib/people/department-asks";
+import { joinNames } from "./verdict-words";
 
 /**
  * D-271. Each expert asked about a gate says, for themselves, whether TSI meets it. The gate's state is
@@ -109,10 +110,7 @@ export function verdictState(asked: AskedExpert[] | undefined): GateVerdictState
   return asked.every((a) => a.verdict === "meets") ? "meets" : "waiting";
 }
 
-const names = (asked: AskedExpert[]) => {
-  const n = [...new Set(asked.map((a) => a.name))];
-  return n.length <= 1 ? (n[0] ?? "") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`;
-};
+const names = (asked: AskedExpert[]) => joinNames([...new Set(asked.map((a) => a.name))]);
 
 /**
  * After a verdict changes: a gate every expert asked says TSI meets is recorded a pass, under the last of

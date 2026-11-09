@@ -374,6 +374,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-423 | 2026-11-07 | A best guess for the parts the library does not cover: headings, framing and a blank for every TSI fact, kept only by a person; a blank stops the bid | here | Follows D-178, D-424; amends D-226 |
 | D-435 | 2026-11-08 | Ask never chooses a department member's line of business: the person chooses it on the always-human card | here | Amends D-408 |
 | D-409 | 2026-11-06 | Send gates to a department: the send record, the gate waits for the department, its page in Signet, Today lines | here | Amends D-395, D-408 |
+| D-448 | 2026-11-09 | A decided gate on Requirements names who decided it (every expert asked, on an experts' pass), not who made it | here | Amends D-271, D-297 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -1751,6 +1752,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Amended by D-273:** "their one link" is the person's expert link across RFPs; New link replaces it for every RFP.
 
 ## D-271 · 2026-10-24 · Each expert asked about a gate says for themselves whether TSI meets it; the gate passes only when all of them do
+- **Amended by D-448:** an experts' pass reads as every expert asked, by name ("Pass · decided by Mike and Lisa"), in the Gate cell, the row's detail and Ask, never "all experts asked".
 - **Amended by D-399:** an "only confirm" section's one answer counts only on the gate rows the section held when it was sent; a gate added under the heading later is not asked by it and stays open. Sends from before D-399 read the section as it is now.
 - **Why.** D-270 lets several people hold the same gate (Nikki sends UCLA's data security appendix to IT and Article 8 to Lisa Reese too). Connor approved the model (21 Oct): each person's verdict is their own, a gate clears only when every expert asked says yes, and any "can't" goes back to Nikki. Never one "expert decided" field.
 - **The expert.** On a gate (a row's "Can TSI meet this?", or an "only confirm" section's "Can TSI meet everything in this section?") the expert picks "We meet this" or "We can't as written", on the document page and on a single question alike. "Can't" asks for a line on why ("Say in a line why TSI can't meet it as written"); "meets" may stand alone, kept as "We meet this." under their name. Words alone never count: a gate item is done only with a verdict. They may change it until the review is closed.
@@ -1960,6 +1962,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - `src/lib/crm/zoho.ts`, `src/lib/rfp/zoho-import.ts` and their tests.
 
 ## D-297 · 2026-10-26 · Requirements shows every gate beside the file, names who made it, and filters by whose gate it is
+- **Amended by D-448:** a decided gate's cell names who decided it ("decided by Joanna", or every expert asked on an experts' pass), not who made it. "made by" stays only on an open gate.
 - **Why.** Nikki (26 Oct): on Requirements the only way to see which rows are gates was to open each one, and she wants to check whether Joanna and Neil made the right rows gates. The Gate column was there, but with the RFP's file open beside the list on a desktop it was switched off on the All view, while the "Open gate" line under the label shows only in a narrow pane; at her width no row showed its gate. The tables pattern says the verdict drops last.
 - **What changes.** The Gate column stays on All at every width; beside the file it is 178 px and Response gives way first. A gate cell names one person, by first name with the full name on hover: who made the gate, when a person did ("made by Neil"), or who took a suggestion off ("Taken off by Neil", in words rather than a verdict chip, since the row is no longer a gate). A settled verdict carries no name in the row; the experts asked decide a gate (D-271) and the row's detail says who. Most gates are Signet's suggestions, so the column's header says "Signet suggested" once (and the caption over a phone's rows), and only people-made gates carry a name.
 - **The Gate filter.** A facet beside Kind: Signet suggested, By a person, Taken off (recorded Not a gate), No gate, each with its count; a choice with none says 0. No gate with Kind Instruction and How required Must lists the likely gates nobody made. The Gates view and this filter choose on one axis, so picking a filter value puts the view back on All and picking a view clears the filter.
@@ -2844,3 +2847,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Migration 0086** adds `department_asks` (state open, taken_back or moved; enum `DEPARTMENT_ASK_STATE`) with one open item per gate and department. New rows only.
 - **Amends D-395:** a download can be for one send (`send` and `department` together), and its record names the send. **Amends D-408:** departments now hold open items.
 - **Not in this step.** Recording a reply from a returned file or email (D-410). The department's own link (D-411). Insights by department (waits for weeks of data).
+
+## D-448 · 2026-11-09 · A decided gate on Requirements names who decided it, not who made it
+- **Why.** Nikki (note on Oregon Requirements): a settled gate showed "Pass" and "made by Nikki", which reads as if Nikki passed it. The experts passed it. D-297 put the maker beside a settled verdict and left who decided to the row's detail; next to a verdict chip the maker reads as the decider.
+- **What changes.** A decided gate's cell says "decided by" and who: the person who recorded it on the gate form, or every expert asked when their "We meet this" passed it (D-271), by first name; a department asked as a whole by its name. The hover says it in full ("Every expert asked said TSI meets it: Mike Morris and Lisa Reese"). The narrow layout ("Open gate" line under the label) says the same. "made by" stays only on an open gate. The row's detail and Ask's `requirements` view name the same people, never "all experts asked".
+- **How.** `requirement_gates.decided_by` still holds one person (the expert whose "meets" cleared it). The view reads who decided at read time: when the standing pass is the experts' (`passedByExperts`), every expert asked about the gate, since any word other than "meets" opens that pass again (`settleGates`). `GateView` gains `deciders` and `by_experts`; `decided_by` is their names joined. No schema change.
+- **Not in this step.** Gate status on the expert questions page. The compliance matrix and the decision package context still name the one stored decider.
+- `src/lib/extract/requirements-view.ts`, `src/components/extract/requirements-view.tsx`, `src/lib/review/verdict-words.ts`, `src/lib/tour/whats-new.ts`.
