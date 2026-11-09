@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-09", place: "Requirements", text: "Download gates shows who is assigned to each gate: an Assigned to column in Excel, and a line under each gate in Word and in the text to copy. It is empty when nobody is assigned.", topic: "gate-review", ...writers },
   { date: "2026-11-08", place: "Requirements", text: "Send gates to a whole department, such as Finance, with a reply-by date. Each department has its own page with what is waiting for it, and Today shows a line to remind them.", topic: "department-send", ...writers },
   { date: "2026-11-08", place: "Ask", text: "When Ask adds someone to a department, you choose the line of business on its card. Ask never chooses it for you.", topic: "departments", ...writers },
   { date: "2026-11-08", place: "Library", text: "In the evening, a file no longer shows as expired a day early, and a new fact is no longer dated tomorrow. Dates now use TSI's Eastern time. Dates already saved do not change.", topic: "facts", ...writers },

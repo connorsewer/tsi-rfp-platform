@@ -65,6 +65,11 @@ export interface ExportGate {
   text: string;
   /** The other gates in this list with exactly the same words, by reference (else row). */
   same: string[];
+  /**
+   * The person assigned to the gate's row, as the Gates page shows it ("Confirms: Name"); null when nobody is.
+   * Only a person a writer picked: Signet's suggested expert never goes in the file (Nikki, 11-08).
+   */
+  assigned: string | null;
 }
 
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
@@ -88,6 +93,7 @@ export function gatesOf(rows: readonly RequirementView[]): ExportGate[] {
       file: r.file,
       text: r.text,
       same: [],
+      assigned: r.owner?.name ?? null,
     });
   }
   const name = (g: ExportGate) => [g.reference ?? g.label, fileWords(g.source)].filter(Boolean).join(", ");
