@@ -22,6 +22,8 @@ export type AskableGate = {
   id: string;
   name: string;
   expert: { id: string; name: string; area: string } | null;
+  /** D-455: the person a person chose on the row ("Who confirms we can comply"). It comes before the suggestion. */
+  confirms?: { id: string; name: string } | null;
   /** People it is already out to and still open. */
   out: string[];
   /** D-409: the department its category suggests, by id, when that department is on People. */
@@ -61,6 +63,24 @@ export async function pressGates(rfpId: string, byPerson: Map<string, AskableGat
   return { said, packets, refused };
 }
 
+/** One group in the dialog: its gates and who is pre-picked, if anyone. */
+export type GateGroup = { key: string; to: string; chosen: { id: string; name: string } | null; expert: AskableGate["expert"]; gates: AskableGate[] };
+
+/**
+ * D-455: the gates grouped by who is pre-picked. A person chosen on the row wins; the subject area's expert only fills a
+ * row where nobody was chosen (D-302); gates with neither come last and wait for a pick.
+ */
+export function groupGates(rows: AskableGate[]): GateGroup[] {
+  const m = new Map<string, GateGroup>();
+  for (const r of rows) {
+    const key = r.confirms ? `chosen:${r.confirms.id}` : r.expert ? `expert:${r.expert.id}` : "";
+    const g = m.get(key) ?? { key, to: r.confirms?.id ?? r.expert?.id ?? "", chosen: r.confirms ?? null, expert: r.confirms ? null : r.expert, gates: [] };
+    g.gates.push(r);
+    m.set(key, g);
+  }
+  return [...m.values()].sort((a, b) => (a.key === "" ? 1 : b.key === "" ? -1 : 0));
+}
+
 /** Someone on People the dialog can name. */
 export type AskablePerson = { id: string; name: string; department: string | null };
 
@@ -72,7 +92,8 @@ function labels(xs: string[]): string {
 
 /**
  * D-235, D-302: the picked open gates go to the people this dialog names, one link per person for the RFP (D-212).
- * Gates are grouped by the expert their subject area suggests, and that expert is pre-picked with the reason; the person
+ * Gates are grouped by who is pre-picked: the person chosen on the row, else the expert their subject area suggests
+ * (D-455), with the reason; the person
  * can change who for any group, and a group with nobody suggested waits for a pick. Nothing falls back to the Writer.
  * A new link is shown once, for each person, after. Deciding each gate stays on its own form. Rendered while rows are
  * picked even when none can be sent, so a link just made stays on screen once its gates are out; the button shows only
@@ -108,18 +129,13 @@ export function SendGatesToExperts({
   const [target, setTarget] = useState<string>("");
   const toPeople = !offerDepartments || target === SOMEONE;
   const dept = offerDepartments && target && target !== SOMEONE ? departments!.find((d) => d.id === target) : undefined;
-  // Who each group goes to, by its suggested expert's id ("" for gates nobody is suggested for). Unset means the suggestion.
+  // Who each group goes to, by group key. Unset means the group's pre-pick.
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const router = useRouter();
-  const groups = [...rows.reduce((m, r) => {
-    const key = r.expert?.id ?? "";
-    const g = m.get(key) ?? { key, expert: r.expert, gates: [] as AskableGate[] };
-    g.gates.push(r);
-    return m.set(key, g);
-  }, new Map<string, { key: string; expert: AskableGate["expert"]; gates: AskableGate[] }>()).values()].sort((a, b) => (a.key === "" ? 1 : b.key === "" ? -1 : 0));
-  const whoFor = (key: string) => chosen[key] ?? key;
-  const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? groups.find((g) => g.expert?.id === id)?.expert?.name ?? "them";
+  const groups = groupGates(rows);
+  const whoFor = (key: string) => chosen[key] ?? groups.find((g) => g.key === key)?.to ?? "";
+  const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? groups.find((g) => g.to === id)?.chosen?.name ?? groups.find((g) => g.to === id)?.expert?.name ?? "them";
   // One call per person: groups that end up with the same person go together.
   const byPerson = groups.reduce((m, g) => {
     const to = whoFor(g.key);
@@ -287,8 +303,8 @@ export function SendGatesToExperts({
               {toPeople && (
               <ul className="grid gap-4 text-table">
                 {groups.map((g) => {
-                  const id = `gate-ask-${g.key || "none"}`;
-                  const changed = g.expert && whoFor(g.key) !== g.expert.id;
+                  const id = `gate-ask-${g.key.replace(":", "-") || "none"}`;
+                  const changed = g.to && whoFor(g.key) !== g.to;
                   return (
                     <li key={g.key || "none"} className="grid min-w-0 gap-1.5">
                       <label htmlFor={id} className="font-semibold">
@@ -297,12 +313,16 @@ export function SendGatesToExperts({
                       <ChoiceSelect id={id} value={whoFor(g.key)} onValueChange={(v) => setChosen((c) => ({ ...c, [g.key]: v }))} placeholder="Choose who to ask" options={options} aria-describedby={`${id}-why`} />
                       <p id={`${id}-why`} className="text-meta text-pretty text-muted-foreground">
                         {!whoFor(g.key)
-                          ? `${g.expert ? "" : "Nobody is saved for this subject area. "}${g.gates.length === 1 ? "This gate stays" : `These ${g.gates.length} gates stay`} open and unasked until you pick someone.`
-                          : changed
-                            ? `Suggested: ${g.expert!.name}, covers ${g.expert!.area}.`
-                            : g.expert
-                              ? `Suggested: covers ${g.expert.area}.`
-                              : "Chosen by you."}
+                          ? `${g.expert || g.chosen ? "" : "Nobody is saved for this subject area. "}${g.gates.length === 1 ? "This gate stays" : `These ${g.gates.length} gates stay`} open and unasked until you pick someone.`
+                          : g.chosen
+                            ? changed
+                              ? `Chosen on the row: ${g.chosen.name}.`
+                              : "Chosen on the row."
+                            : changed
+                              ? `Suggested: ${g.expert!.name}, covers ${g.expert!.area}.`
+                              : g.expert
+                                ? `Suggested: covers ${g.expert.area}.`
+                                : "Chosen by you."}
                       </p>
                     </li>
                   );

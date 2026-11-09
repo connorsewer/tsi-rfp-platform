@@ -374,6 +374,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-423 | 2026-11-07 | A best guess for the parts the library does not cover: headings, framing and a blank for every TSI fact, kept only by a person; a blank stops the bid | here | Follows D-178, D-424; amends D-226 |
 | D-435 | 2026-11-08 | Ask never chooses a department member's line of business: the person chooses it on the always-human card | here | Amends D-408 |
 | D-409 | 2026-11-06 | Send gates to a department: the send record, the gate waits for the department, its page in Signet, Today lines | here | Amends D-395, D-408 |
+| D-455 | 2026-11-09 | Send gates pre-picks the person chosen on the row before the subject area's suggestion | here | Amends D-302 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2003,6 +2004,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - No migration, no schema or enum change. `src/app/content/facts/{actions.ts,page.tsx}`, `src/components/write/{add-fact.tsx,facts-registry.tsx}`, `src/lib/actions/parity.ts`, `src/lib/shell/action-gates.ts`.
 
 ## D-302 · 2026-10-26 · Nothing fills a question's Writer by itself; the subject area's expert is only suggested
+- **Amended by D-455:** Send gates pre-picks the row's "Who confirms we can comply" first; the suggestion fills only a gate with nobody chosen.
 - **Why.** Nikki (26 Oct): on Rhode Island Health Center Association, Plan's Fill from areas (D-149) made 34 experts the Writer of their subject's questions. The Writer is who writes the response (Neil, Joanna); experts are asked through gates and expert questions. Connor approved: the Writer stays empty until a person names one, and the domain expert is the suggested expert.
 - **What changes.** Plan's Fill from areas, its Ask act (`owner_fill_from_areas`) and Plan's suggestion to run it are gone, and approving the plan no longer starts the owner fill. An old `owner_fill` job finishes and changes nothing; the kind stays for old rows. Jev's subject read for the fill (D-026) goes with it.
 - **The suggestion.** A row's suggested expert is its subject area's cover (`questionCover`, D-022), read on the page, never stored. It shows in the gate-ask dialog and the Requirements row's pane ("Suggested expert: Kelsey Ruiz, covers Human resources").
@@ -2844,3 +2846,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Migration 0086** adds `department_asks` (state open, taken_back or moved; enum `DEPARTMENT_ASK_STATE`) with one open item per gate and department. New rows only.
 - **Amends D-395:** a download can be for one send (`send` and `department` together), and its record names the send. **Amends D-408:** departments now hold open items.
 - **Not in this step.** Recording a reply from a returned file or email (D-410). The department's own link (D-411). Insights by department (waits for weeks of data).
+
+## D-455 · 2026-11-09 · Send gates pre-picks the person chosen on the row before the subject area's suggestion
+- **Why.** Nikki (9 Nov call): eight Minnesota gates had "Who confirms we can comply: Casey Lyons", but Send gates › Someone else grouped them by subject area and pre-picked four other people. Casey was not offered. A person's pick must beat a suggestion.
+- **What changes.** In the dialog (D-235, D-302), a gate on an instruction row goes in a group with the person chosen on the row, pre-picked, with "Chosen on the row." The subject area's expert is pre-picked only where nobody was chosen. A question's Writer is never pre-picked: the Writer writes the answer and is not asked about gates (D-302).
+- **Not changed.** The act still needs a person named on each press, and Ask and agents still send a gate only to its suggested expert. No data changes; the dialog only reads the row.
+- **Next.** A reply "This is not ours" with "Who should answer?" on the expert page (plan item E3, from D-409), in its own PR under this decision.
