@@ -9,6 +9,7 @@ import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
 import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { log } from "@/lib/log/logger";
 
 /**
  * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
@@ -150,12 +151,21 @@ export function refreshFactLinks(db: Db): { changed: string[] } {
  */
 export function checkFactLinks(db: Db): { changed: string[] } {
   const r = refreshFactLinks(db);
-  const ids = r.changed;
-  const problem = ids.length
-    ? new Error(`${ids.length} ${ids.length === 1 ? "entry had" : "entries had"} fact links out of date after a write, now brought up to date: ${ids.slice(0, 10).join(", ")}${ids.length > 10 ? ", and more" : ""}.`)
-    : null;
+  const problem = r.changed.length ? new Error(factLinksFinding(db, r.changed)) : null;
+  if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: r.changed });
   recordBackgroundRun(db, "fact_links", !problem, problem);
   return r;
+}
+
+/** "Signet brought the fact links for 2 answers up to date. A save did not do it. Answers: “A”, “B”." */
+export function factLinksFinding(db: Db, ids: readonly string[]): string {
+  const shown = ids.slice(0, 5);
+  const titles = rawClient(db)
+    .prepare(`SELECT title FROM content_items WHERE content_item_id IN (${shown.map(() => "?").join(", ")}) ORDER BY title`)
+    .all(...shown) as Array<{ title: string }>;
+  const more = ids.length - shown.length;
+  const names = `${titles.map((t) => `“${t.title.trim()}”`).join(", ")}${more ? `, and ${more} more` : ""}`;
+  return `Signet brought the fact links for ${ids.length} ${ids.length === 1 ? "answer" : "answers"} up to date. A save did not do it. ${ids.length === 1 ? "Answer" : "Answers"}: ${names}.`;
 }
 
 /**

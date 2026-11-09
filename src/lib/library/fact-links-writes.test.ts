@@ -88,7 +88,8 @@ describe("fact links kept on every write", () => {
     expect(certs(db)).toBe(1);
     const health = db.select().from(settings).where(eq(settings.key, "background_health")).get()?.value as { fact_links: { failures: number; last_error: string } };
     expect(health.fact_links.failures).toBe(1);
-    expect(health.fact_links.last_error).toContain(id);
+    expect(health.fact_links.last_error).toBe("Signet brought the fact links for 1 answer up to date. A save did not do it. Answer: “Certifications”.");
+    expect(health.fact_links.last_error).not.toContain(id);
   });
 });
 
