@@ -27,7 +27,6 @@ const REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationsh
 const XML_NS = "http://www.w3.org/XML/1998/namespace";
 
 // XML 1.0 allows tab, line feed and carriage return below 0x20, and nothing at 0xFFFE or 0xFFFF.
-// eslint-disable-next-line no-control-regex
 const NOT_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F￾￿]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g;
 
 /** The words as a cell can hold them: characters XML refuses are dropped, line breaks are kept as "\n". */
@@ -256,10 +255,10 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
     for (const w of list) {
       const merged = merges.find((m) => w.row >= m.top && w.row <= m.bottom && w.col >= m.left && w.col <= m.right);
       if (merged && (merged.top !== w.row || merged.left !== w.col)) {
-        throw new CellWriteError(`${sheet} ${w.cell} is inside merged cells that start at ${letters(merged.left)}${merged.top}, so the answer has no cell of its own. Read the file again on Files.`);
+        throw new CellWriteError(`${sheet} ${w.cell} is inside merged cells that start at ${letters(merged.left)}${merged.top}, so the answer has no cell of its own. On Triage › Files and checks, press Read this file again on its row.`);
       }
       const c = cellFor(doc, rowFor(doc, sheetData, w.row), w.cell, w.col);
-      if (elements(c, "f").length) throw new CellWriteError(`${sheet} ${w.cell} holds a formula, so Signet will not write over it. Read the file again on Files.`);
+      if (elements(c, "f").length) throw new CellWriteError(`${sheet} ${w.cell} holds a formula, so Signet will not write over it. On Triage › Files and checks, press Read this file again on its row.`);
       for (const child of [...elements(c, "v"), ...elements(c, "is")]) c.removeChild(child);
       const s = Number(c.getAttribute("s") ?? "0");
       const style = wrapping.styleFor(Number.isFinite(s) ? s : 0);

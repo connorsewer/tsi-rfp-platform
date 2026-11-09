@@ -24,7 +24,7 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
  */
 
 /** Said when the cells Signet read no longer match the stored workbook. */
-export const READ_AGAIN = "The buyer's spreadsheet changed since Signet read it, so its answer cells may have moved. Read the file again on Files, then download it again.";
+export const READ_AGAIN = "The buyer's spreadsheet changed since Signet read it, so its answer cells may have moved. On Triage › Files and checks, press Read this file again on its row, then download it again.";
 
 export interface FilledCell {
   requirement_id: string;
