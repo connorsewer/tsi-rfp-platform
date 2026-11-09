@@ -157,7 +157,7 @@ function chosen(db: Db, live: readonly string[], list: AskedExpert[]): string {
 
 /**
  * After a verdict changes: a gate every expert asked says TSI meets is recorded a pass, under the last of
- * them; a pass the experts recorded opens again when one now says it can't, or someone new is asked.
+ * them; a pass the experts recorded opens again when one now says it can't or is not theirs, or someone new is asked.
  * A gate a person decided on the gate form stays as they left it.
  */
 export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id: string): Array<{ gate_id: string; to: "pass" | "unresolved" }> {
@@ -185,11 +185,15 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
       const last = signing.find((a) => a.person_id === actor_id) ?? [...signing].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
       const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes, correlation_id: `verdicts-${gate.gate_id}`, source: "experts", ...(choice ? { choice } : {}) });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
-    } else if ((state === "cannot" || state === "waiting") && passedByExperts(db, gate)) {
+    } else if ((state === "cannot" || state === "waiting" || state === "redirected") && passedByExperts(db, gate)) {
+      // D-455: a pass with nobody behind it any more, as when the one who said meets now says it is not theirs.
+      const notOurs = list.filter((a) => a.verdict === "not_ours" && (a.verdict_at ?? "") > latest(signing));
       const differ = state === "waiting" && signing.length > 0 && signing.every((a) => a.verdict === "meets");
       const waiting = list.filter((a) => a.department_id && !a.verdict);
       const why =
-        state === "cannot"
+        state === "redirected"
+          ? `${names(notOurs)} now say${notOurs.length === 1 ? "s" : ""} it is not theirs.`
+          : state === "cannot"
           ? `${names(list.filter((a) => a.verdict === "cannot"))} now say${list.filter((a) => a.verdict === "cannot").length === 1 ? "s" : ""} TSI cannot meet it as written.`
           : waiting.length
             ? `${names(waiting)} ${waiting.length === 1 ? "was asked and has not" : "were asked and have not"} said yet.`

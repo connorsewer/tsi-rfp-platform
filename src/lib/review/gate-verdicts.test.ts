@@ -165,6 +165,36 @@ describe("an expert says a gate is not theirs (D-455)", () => {
     expect(gate(a8)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
   });
 
+  it("an experts' pass opens again when the one who said meets now says it is not theirs", () => {
+    const { db, rfp, c1, toMike, gate } = seed();
+    const m = toMike();
+    const q = m.item("C.1").sme_question_id;
+    expect(saveDocumentAnswer(db, { token: m.token, expert_document_id: m.id, sme_question_id: q, answer: "", verdict: "meets", now: at(1) })).toMatchObject({ ok: true });
+    expect(gate(c1).final_disposition).toBe("pass");
+    expect(saveDocumentAnswer(db, { token: m.token, expert_document_id: m.id, sme_question_id: q, answer: "Compliance, Lisa", verdict: "not_ours", now: at(2) })).toMatchObject({ ok: true });
+    expect(gate(c1)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
+    const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
+    expect([reopened.new_state, reopened.reason]).toEqual(["unresolved", "Mike Morris now says it is not theirs."]);
+    settleRfp(db, rfp.rfp_id, "nikki.parker");
+    expect(gate(c1)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
+  });
+
+  it("two said meets and the gate passed; one now says not ours: it opens again, and does not pass on the other alone", () => {
+    const { db, rfp, a8, toMike, toLisa, gate } = seed();
+    const m = toMike();
+    const l = toLisa();
+    const confirm = l.page().confirm!.sme_question_id;
+    saveDocumentAnswer(db, { token: m.token, expert_document_id: m.id, sme_question_id: m.item("8.A").sme_question_id, answer: "", verdict: "meets", now: at(1) });
+    saveDocumentAnswer(db, { token: l.token, expert_document_id: l.id, sme_question_id: confirm, answer: "", verdict: "meets", now: at(2) });
+    expect(gate(a8)).toMatchObject({ final_disposition: "pass", decision_notes: "Every expert asked said TSI meets it: Mike Morris and Lisa Reese." });
+    expect(saveDocumentAnswer(db, { token: l.token, expert_document_id: l.id, sme_question_id: confirm, answer: "Legal, Dana", verdict: "not_ours", now: at(3) })).toMatchObject({ ok: true });
+    expect(gate(a8)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
+    const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
+    expect(reopened.reason).toBe("Lisa Reese now says it is not theirs.");
+    settleRfp(db, rfp.rfp_id, "nikki.parker");
+    expect(gate(a8).final_disposition).toBe("unresolved");
+  });
+
   it("A meets, then B says not ours: no settle passes it; a later meets from C does", async () => {
     const { db, rfp, c1, toMike, toLisaWhole, gate } = seed();
     const m = toMike();
