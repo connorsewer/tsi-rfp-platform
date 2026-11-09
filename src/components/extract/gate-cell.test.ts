@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type { GateView } from "@/lib/extract/requirements-view";
-import { GateCell } from "./requirements-view";
+import { GateCell, MadeGateLine } from "./requirements-view";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh() {}, push() {}, replace() {} }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 
@@ -73,5 +73,26 @@ describe("the Gate cell on Requirements says who decided a settled gate (D-448)"
     expect(cell(madeByNikki)).toContain("made by Nikki");
     expect(cell(madeByNikki, true)).toContain("made by Nikki");
     expect(cell(madeByNikki)).not.toContain("decided by");
+  });
+});
+
+describe("the decided-by hover (D-448)", () => {
+  const asked = (ids: string[]) => ids.map((id) => ({ person_id: id, name: id, status: "answered" as const, due_at: null, answered_at: null, answer: null, verdict: "meets" as const, via: "row" as const }));
+  const two = { ...passedByExperts, decided_by: "Mike Morris and Lisa Reese", deciders: [{ name: "Mike Morris", department: false }, { name: "Lisa Reese", department: false }] };
+  it("says every expert asked only when everyone asked said meets", () => {
+    expect(cell({ ...two, experts: asked(["mike", "lisa"]) })).toContain("(Every expert asked said TSI meets it: Mike Morris and Lisa Reese)");
+    expect(cell({ ...two, experts: [...asked(["mike", "lisa"]), { ...asked(["dana"])[0], verdict: null, status: "out" as const }] })).toContain("(Said TSI meets it: Mike Morris and Lisa Reese)");
+  });
+});
+
+describe("the gate's detail says who made it, and waits for a person only while open (D-448)", () => {
+  const line = (gate: GateView) => renderToStaticMarkup(createElement(MadeGateLine, { gate, zone: "America/Chicago" })).replace(/&#x27;|&rsquo;|’/g, "'");
+  it("keeps the wait on an open gate", () => {
+    expect(line(madeByNikki)).toMatch(/Gate made by Nikki Parker, .*\. Signet did not suggest it, so it waits for a person's decision\./);
+  });
+  it("drops the wait once the gate is decided", () => {
+    const html = line(passedByExperts);
+    expect(html).toMatch(/Gate made by Nikki Parker, .*\. Signet did not suggest it\./);
+    expect(html).not.toContain("waits for a person");
   });
 });

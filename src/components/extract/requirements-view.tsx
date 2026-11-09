@@ -241,6 +241,9 @@ function GateBy({ gate, className }: { gate: NonNullable<RequirementView["gate"]
   );
 }
 
+/** D-448: "every expert asked" only while the experts who said "meets" are all of those asked about the gate. */
+const everyoneSaid = (gate: NonNullable<RequirementView["gate"]>) => gate.deciders.length >= new Set(gate.experts.map((e) => e.department_id ?? e.person_id)).size;
+
 /**
  * D-448: who decided a gate, beside its verdict: the person on the gate form, or every expert asked whose "meets"
  * passed it, by first name (a department by its name); three or more read "Danielle and 2 others". It wraps under
@@ -251,9 +254,21 @@ export function DecidedBy({ gate, className }: { gate: NonNullable<RequirementVi
   const names = gate.deciders.map((d) => (d.department ? d.name : firstName(d.name)));
   const short = names.length > 2 ? `${names[0]} and ${names.length - 1} others` : joinNames(names);
   return (
-    <Tip plain text={gate.by_experts ? `Every expert asked said TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
+    <Tip plain text={gate.by_experts ? `${everyoneSaid(gate) ? "Every expert asked said" : "Said"} TSI meets it: ${gate.decided_by}` : `Decided by ${gate.decided_by}`}>
       <span className={cn("min-w-0 whitespace-normal text-meta text-tertiary", className)}>decided by {short}</span>
     </Tip>
+  );
+}
+
+/** D-448: in a gate's detail, who made it, the same words open or decided; only an open one still waits for a person. */
+export function MadeGateLine({ gate, zone }: { gate: NonNullable<RequirementView["gate"]>; zone?: string }) {
+  if (!gate.made_by) return null;
+  return (
+    <p className="max-w-measure text-table text-pretty">
+      {gate.made_by.via === "owner" ? "Gate made when it was routed, by " : "Gate made by "}
+      {gate.made_by.name}, {formatDateTime(gate.made_by.at, zone)}. Signet did not suggest it
+      {gate.decided_by ? "." : <>, so it waits for a person&rsquo;s decision.</>}
+    </p>
   );
 }
 
@@ -1256,11 +1271,7 @@ function Detail({
               </div>
             )}
             {g.made_by ? (
-              <p className="max-w-measure text-table text-pretty">
-                {g.made_by.via === "owner" ? "Gate made when it was routed, by " : "Gate made by "}
-                {g.made_by.name}, {formatDateTime(g.made_by.at, zone)}. Signet did not suggest it
-                {g.decided_by ? "." : <>, so it waits for a person&rsquo;s decision.</>}
-              </p>
+              <MadeGateLine gate={g} zone={zone} />
             ) : (
               <div>
                 <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
