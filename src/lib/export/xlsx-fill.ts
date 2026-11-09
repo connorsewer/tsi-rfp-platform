@@ -23,7 +23,6 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
  * sheet XML (`xlsx-cells.ts`); exceljs only reads.
  */
 
-/** Said when the cells Signet read no longer match the stored workbook. */
 /** The version of the fill's writer, in the reuse key. */
 const FILL_WRITER = "fill:cells-1";
 
