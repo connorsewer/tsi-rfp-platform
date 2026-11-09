@@ -66,7 +66,7 @@ const elements = (parent: Element, local: string): Element[] => {
 function parse(xml: string, part: string): Document {
   const errors: string[] = [];
   const doc = new DOMParser({ errorHandler: { warning: () => {}, error: (m: string) => errors.push(m), fatalError: (m: string) => errors.push(m) } }).parseFromString(xml, "text/xml");
-  if (errors.length || !doc.documentElement) throw new CellWriteError(`The workbook's part ${part} could not be read, so nothing was written.`);
+  if (errors.length || !doc.documentElement) throw new CellWriteError("Signet could not read part of the buyer's spreadsheet, so it wrote nothing. Ask the buyer for the file again.");
   return doc;
 }
 
@@ -86,7 +86,7 @@ async function sheetParts(zip: JSZip): Promise<Map<string, string>> {
   const workbookPath = "xl/workbook.xml";
   const wb = zip.file(workbookPath);
   const rels = zip.file("xl/_rels/workbook.xml.rels");
-  if (!wb || !rels) throw new CellWriteError("This file is not an Excel workbook (.xlsx), so it cannot be filled.");
+  if (!wb || !rels) throw new CellWriteError("This file is not an Excel spreadsheet (.xlsx), so Signet cannot fill it.");
   const targets = new Map<string, string>();
   for (const r of Array.from(parse(await rels.async("string"), "xl/_rels/workbook.xml.rels").getElementsByTagName("Relationship"))) {
     targets.set(r.getAttribute("Id") ?? "", resolve(workbookPath, r.getAttribute("Target") ?? ""));
@@ -179,7 +179,7 @@ function serialize(doc: Document): string {
 }
 
 /** OOXML lets a writer leave out row and cell addresses; Signet does not guess them. */
-const UNNUMBERED = "This sheet lists some rows or cells without their addresses, so Signet cannot place an answer safely. Type the answers into the buyer's file by hand.";
+const UNNUMBERED = "This sheet lists some rows or cells without their addresses, so Signet cannot place an answer safely. Type the answers into the buyer's spreadsheet by hand.";
 
 /** The format a new cell shows before anything is in it: its row's when the row sets one, else its column's. */
 function defaultStyle(doc: Document, row: Element, col: number): string | null {
@@ -253,11 +253,11 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
 
   const bySheet = new Map<string, Array<CellWrite & { col: number; row: number; words: string }>>();
   for (const w of writes) {
-    if (!parts.has(w.sheet)) throw new CellWriteError(`The workbook has no sheet named "${w.sheet}".`);
+    if (!parts.has(w.sheet)) throw new CellWriteError(`The spreadsheet has no sheet named "${w.sheet}".`);
     const at = parseRef(w.cell);
     if (!at) throw new CellWriteError(`"${w.cell}" is not a cell address.`);
     const words = cellWords(w.text);
-    if (words.length > CELL_MAX_CHARACTERS) throw new CellWriteError(`The answer for ${w.sheet} ${w.cell} has ${words.length.toLocaleString("en-US")} characters. An Excel cell holds ${CELL_MAX_CHARACTERS.toLocaleString("en-US")}, so shorten it first.`);
+    if (words.length > CELL_MAX_CHARACTERS) throw new CellWriteError(`The answer for ${w.sheet} ${w.cell} has ${words.length.toLocaleString("en-US")} characters. An Excel cell holds ${CELL_MAX_CHARACTERS.toLocaleString("en-US")} characters, so shorten it first.`);
     const list = bySheet.get(w.sheet) ?? [];
     list.push({ ...w, cell: `${letters(at.col)}${at.row}`, ...at, words });
     bySheet.set(w.sheet, list);
@@ -271,10 +271,10 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
   for (const [sheet, list] of bySheet) {
     const part = parts.get(sheet)!;
     const file = zip.file(part);
-    if (!file) throw new CellWriteError(`The workbook's sheet "${sheet}" is missing from the file.`);
+    if (!file) throw new CellWriteError(`The spreadsheet's sheet "${sheet}" is missing from the file.`);
     const doc = parse(await file.async("string"), part);
     const sheetData = doc.getElementsByTagNameNS(MAIN_NS, "sheetData")[0];
-    if (!sheetData) throw new CellWriteError(`The workbook's sheet "${sheet}" has no cells to fill.`);
+    if (!sheetData) throw new CellWriteError(`The spreadsheet's sheet "${sheet}" has no cells to fill.`);
     const merges = mergesOf(doc);
     const cellHas = (row: number, col: number, local: string) => {
       const r = elements(sheetData, "row").find((x) => Number(x.getAttribute("r")) === row);
@@ -290,10 +290,10 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
         continue;
       }
       if (merged && offTopLeft) {
-        throw new CellWriteError(`${sheet} ${w.cell} is inside merged cells that start at ${letters(merged.left)}${merged.top}, so the answer has no cell of its own. On Triage › Files and checks, press Read this file again on its row.`);
+        throw new CellWriteError(`${sheet} ${w.cell} is inside merged cells that start at ${letters(merged.left)}${merged.top}, so the answer has no cell of its own. Type this answer into that cell in the buyer's spreadsheet by hand, or ask the buyer for a file where the cell is open.`);
       }
       const c = cellFor(doc, rowFor(doc, sheetData, w.row), w.cell, w.col);
-      if (elements(c, "f").length) throw new CellWriteError(`${sheet} ${w.cell} holds a formula, so Signet will not write over it. On Triage › Files and checks, press Read this file again on its row.`);
+      if (elements(c, "f").length) throw new CellWriteError(`${sheet} ${w.cell} holds a formula, so Signet will not write over it. Type this answer into that cell in the buyer's spreadsheet by hand, or ask the buyer for a file where the cell is open.`);
       for (const child of [...elements(c, "v"), ...elements(c, "is")]) c.removeChild(child);
       // A rich value or picture in the cell (vm, cm) does not belong on text.
       c.removeAttribute("vm");

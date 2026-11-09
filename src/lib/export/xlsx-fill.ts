@@ -28,7 +28,7 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
 const FILL_WRITER = "fill:cells-1";
 
 /** Said on a row left out because its cell no longer fits the row Signet read. */
-export const READ_AGAIN_ROW = "Its cell in the spreadsheet no longer matches the row Signet read. On Triage › Files and checks, press Read this file again on its row, then download it again.";
+export const READ_AGAIN_ROW = "The cell for this question no longer matches the row Signet read. On Triage › Files and checks, press Read this file again on its row, then download it again.";
 
 export const READ_AGAIN = "The buyer's spreadsheet changed since Signet read it, so its answer cells may have moved. On Triage › Files and checks, press Read this file again on its row, then download it again.";
 
@@ -146,7 +146,7 @@ export async function fillQuestionnaire(
         requirement_id: requirement.requirement_id,
         source_label: requirement.source_label,
         requirement_text: rowsAsWords(requirement.requirement_text),
-        reason: slot ? `The workbook has no sheet named "${slot.sheet}".` : "This requirement has no answer slot, so it belongs in the Word document.",
+        reason: slot ? `The spreadsheet has no sheet named "${slot.sheet}".` : "This requirement has no answer slot, so it belongs in the Word document.",
       });
       continue;
     }
