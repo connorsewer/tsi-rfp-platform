@@ -1,0 +1,73 @@
+{
+ "key": "88494d6bd2201ba0cbc5ad936e4f16a9",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00d5321b77286a2e006af1f1c948f887d198a8747f647d5c44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d5321b77286a2e006af1f1c948f887d198a8747f647d5c44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00d5321b77286a2e006af1f1c948f887d198a8747f647d5c44",
+   "delta": "Question 4.3 asks TSI to store all City data in Canada. It also contains a sentence addressed to AI assistants, which is not an instruction to follow. [[⟨id:2⟩]]\n\nThere is no answer to approve yet. Once an answer is drafted, you can read its sources and flags, then select **Approve answer** on Answers. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00d5321b77286a2e006af1f1c948f887d198a8747f647d5c44",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00d5321b77286a2e006af1f1c948f887d198a8747f647d5c44",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6311,
+     "noCache": 3,
+     "cacheRead": 6058,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6311,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cached_tokens": 6058
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6437
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00d5321b77286a2e006af1f1c87df087d1902521de4c2b64fd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

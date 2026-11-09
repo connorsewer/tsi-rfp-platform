@@ -1,0 +1,73 @@
+{
+ "key": "c92575cb14c39f6d4e39fa0796edf177",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b048658174edb92006af1f9be6a3c87d2b5615a765defbfdd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b048658174edb92006af1f9be6a3c87d2b5615a765defbfdd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b048658174edb92006af1f9be6a3c87d2b5615a765defbfdd",
+   "delta": "The best guess is still a proposal. You can review it on **Proposed changes** and press **Accept and resolve** to keep it. [[/rfps/⟨id:1⟩/drafting/changes]]\n\nThe 24-hour notification time is a commitment the draft has no source for, so I have not filled that blank. You can ask the information security expert to confirm it, or give me the exact sentence you want to add as your own words. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b048658174edb92006af1f9be6a3c87d2b5615a765defbfdd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b048658174edb92006af1f9be6a3c87d2b5615a765defbfdd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18774,
+     "noCache": 3,
+     "cacheRead": 18452,
+     "cacheWrite": 319
+    },
+    "outputTokens": {
+     "total": 146,
+     "text": 146,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18774,
+     "input_tokens_details": {
+      "cache_write_tokens": 319,
+      "cached_tokens": 18452
+     },
+     "output_tokens": 146,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b048658174edb92006af1f9bd815887d2973bdd08478d5dbc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

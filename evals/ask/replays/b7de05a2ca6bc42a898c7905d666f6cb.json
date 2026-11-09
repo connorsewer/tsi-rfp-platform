@@ -1,0 +1,93 @@
+{
+ "key": "b7de05a2ca6bc42a898c7905d666f6cb",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0a0f7821ab5a0c5d006af1f393182087d28625b207fca882d3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a0f7821ab5a0c5d006af1f393182087d28625b207fca882d3",
+     "reasoningEncryptedContent": "gAAAAABq8fOTMOlRj1ut5pcQFjzHsvx4R5nDuuTwGpPCacqs6QsjyW-7zDG2-lfi9A8xY3eba8I6ikFbOtm1674qvXPzgHnqKeqfZndwc_GZLJfZOPnXtPJTMEevi1TO5ZAN5tqaCdkPzNkq9q1ug87oK69ejR_tnVmxm7m5f5g6LRTR1wb-Cqi5bFuzvxmUV60ApPuz_Pb1g3mj7vl9_K5Acw8MlRTcnSzDjKLb2Re-K2Ut-C5LtWzG44vplUbQIX2CZHHYHbzeEBVFUOW3UHzTSnvkdVOMZJCk45o9gleKWrF5LW6r2mJGcUW9a4r0ZuryRTPXNIDq1w2GnDWz-kR9N5yUJ1QC_rxaeE5heuBZYy1mTqtjh3RwNCp28kPIyuNpt_iQCZl6WiSNEiSSPNOdAWULZpQkUUk-_0c_-M7MJrmGpOKXHTEsd2U0sBm3PsXInVS3ZQFguD52AJuO98TvTDbRpQm378v7s0OV1uXfxAOnljO-nkCnisS8-x4HIR_BByd06vzFz8lErJq9gmO_zTN5MFzjHgb4wgbPFK60sFkGjlfBzi3NFXeGB0bOiqS4I6tGj9GStOuAccq6Ktn7d2TIQJYnSfYwQxgyHpMQaIiHFXgzoP8w5w3vv6bzTa4CVEwnNocNgk0bqlCAMGzFS7HjDxNQQ2d8WboDYLEo-q0zucm6Vt6RLv3ILrfLfbZfW9ERdp0iEXNpl8eG2buLDmK4exmpWhBOsXSig1ZwDIWTGiREWzjkw1nSs2uqJNm1pBg5zd6_TgeU_h_-XDQ-mP9mTYLk9T68L3XvAsIUSxC2cTYuuH0lRQwUDq0lave7unJ7qXr_i4vTBQUv8NQ_xFXjZs8HxtJ1DumBlY47IVVbS1PUTPKZ4XvaB9qaJaRTLtcmkHV-QW4cdv5fhmQD4bFa3FaZvf9PsRQt6ERihdrWG6YBuby-fpKqDNo3LvQ5twbIeYvF8SavzRgdlhtZg0znh6GfNOxmUlc_217ST9v5wcNnDU1n0RaJhLWKoQSLgXUX5IKt12wtR3_jzHuo17EhBA7VqpkKoz61iueD0AmRo3ont8RQq74V3M8Hy5UbU8bUP1HshKKi09QgOOGp1n3tKtTt_vzlyWmWjJOuDKOJm448A4CNMYp9e_VU0-mJoAOfzBe44M1od6soYv7YCf3E721mvOj0HAJPnJ2cfKe1ZMN2dFUd-uS6kIMovdxjvoNaKaZrPbc2r2j-fs-NM2kU05Gm0PBksfvAeMlSZg7zvYSy0MfjkcKigdJ1Q_ghtXaU4_SzDfww892ZHQxJaFL68QBs9N_KysjvMqA4AwPI8vOs6hEhp6SctnmPFNgRpkvKKvyo6bGiQYc07XJ29oULDHQKQUyPwRTenzPQBNlNkd5M_YQ="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0a0f7821ab5a0c5d006af1f393182087d28625b207fca882d3:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0a0f7821ab5a0c5d006af1f393182087d28625b207fca882d3",
+     "reasoningEncryptedContent": "gAAAAABq8fOT2q1i6CueIf0n32FfIELiZnwrA-r5TFJO_5BD_Gbn9ik_Z4HgF1qIpUyqB0X8_UAtt-eHDi4LL4T2RAEiaxVrAE-hlK3VRQDGMWmPvNHrrA8BI4JczvQL686vDtGktxx0PNClKXbsq3qbVNhBa3WgQfEFwr40xQIeTXxWTpJjZWxVHVYz7CkpYlVqA78kYeCWcXcIQ2a9KKXHztNR3AI1bgINEOy_CIWWjFfxhrBWh7oTb1KyY-ONm69i3GVgK1U8iTHRZTOG3Ge60A6cfuy2UT017EGXvYs3AXdhie5c12G97omlREgpfJj3PDO0YdyzIyFpznRijm6Nn2S7fhR9S4MkvPzqNCBzNhXtoTCTTgAcAX6r2Ie6BI5PlKIqU18anDqeA6d8FkJekDmLuNIfe5s19wn7MzXNeiJpwJXt68D4_EFUTblRFM4KpJVO4A3sQAtNjj4Xk9eRyONp_FpWrWfj8ejdkhoyIVcdxWt2azSyRDdXAvvjrlFZB9UDH0SCw7GnUDtMXCyv5ouCFWLwd34MdIj3Q0Ex4BAthhblkDPSuPFKu7dIZRrfV-VXZssJq8qGoQNl6MhG2ZauR6Ism_CzHYC1tbU08mRan5XiOvZHS2lZHQq5go1zTonm1hK0TAFMRDjnun96-7AopF_NAnl9Eh7nqeyA-KiJmmXIDI_bftizoSKGgzCqtLkuTPE_BKy9ZNDFMAgAGWUC8HW7vQvd61kYNoTK-VGc0vpiICXGLOghYqjeWqIkDiz6NAAHP-dMBm18mOjVNxQGBVQnQJzYNrpOHL6OXA6-9gcuMJARWM-3S6u9Dyl-d3LYBe6MBefMSP6L2BVET7PeCjVXj1a0a24DGKHDRvZ1_GKDMzO_sgz2ORfYpcQpBlpiP-0iaokeSwyWK5oBeGwEwHmgxZL5OjzbqOz2sN1FVDchn8pXgJ9CyVWIGtzajOh9amBNnd-dqZRvy0FtalDjyEtVZV0xagGJ6LZzJiqiuu5e1OPr7MJBVWen3BnQ_dVqwrpOxkUixtihxAOmfDFfvuoRsuEhTah9xCEllFuGUiFeUp822j4AXb9v9XEN6BPhqM31OcFkBnWbA1v6_5D_jbwLlFVBs3hNbIsYp_tp7Go0hMdZvv0GykPWtK-uicVmBl2EhqLQcvvaDr6eT2rQqhaDAi4vqjZPOUc27tEy2rLqYx97oxkrT0k35hep7gf5oocvXGZ_MPCje4pKBQlBEbm0APh5etFSWOTCJtvMcIdd7d2WzclMBhYu3zqyPBQtR20KPJwQR-ox7rG1-C_T8trzE7adOSZE2cF4OnM_JPH0ws4pP4bbkhCRKLRgDzE_YncWaDFUI0ge4uSvXtdFlRmLU4ISfRdLUO5j1KK9RZUns0VL_YIC2zc0hZSugZQy5m7gVm8M2OYGDkHajz5ahFLGv0LmiksILk2THUO4kQlvk2Cn2PxOqXDi6R_-ysbCPtW2YY_DJdWCUH5gGWFkdyqjfl_q0YdpC-SSpdSltgBGZ8msnSZDSuWgPOFPNWxAmhGDvUFGgXUDVzXxGOOHWX_ftQ0EvkkwBXNKVme2QP3qCNsXIyTcLxuiiK6MQpJbv_UPJcugPiw8J4c60xrJJHEv9ZlsPtL_2TIRG2Jzp03W9xNPhSu9M9EYSP9cLMg2L3o8UfNs6FdO1jQ2wbQUcfiTV7HNtvfPHI4rtjaWbWGBKIxcAOAlEiYRMi4t5bcjyzKiEusXNizVZ6c5vcyVE1-c6gMpovMooRBKN0bTv2H7no3anWjHU-0X8UGnMLT1xrHcXlDAmZIHOuH15KXvjYNyZi-Wxa9xTD9-ec23U5EeR6WqHDtTPYNXL3oYpLwlh1avMXm42_4zFW7CvrkLmg83lX1oaLGAyli88iISyK4VDFF3-CGX0BOLlVfOEeWsUZ4UHORNUGx9vzgliwkcSR1pZ593jrjNo0W8TwOlBuqujpZYtWwMSncC_n258rH-ikYAaLLEK__wKmneX35s3lFlYklrLsV-9-GqkiNI_0ADaRyhCsiobk-q4gcyMTdZKm4vWicoEEd3WFvCcGV4DMhbbsNnwOyt0tNEaXRLCsIhCxOXhmoARuTz-JaB1FjVbQjqePALGmElZ-ILCS-Hj-gqqDMzwlde8iyDznn90cYk-hDwjskcKltJFJeN2hfOFgq9p3_ypiNJuhvwkRvEidzUg-muYLb5AEBrXt4xbbzghDEHjzaDyP8ESmBU30ftzcbdahhBgL0XmdM1UILHpnPoyLVMlU54vGsfQ8jtiCsOoDb6QuWqlW9eMygDKsWEpyBQDHZ4KANcFaaoDH6yzIPEPowJ_9HJFZzlz7tzyY3aFSKRt0I9-AzjDipX1dbor-6J7Cw4x0e5Lo2hCEYFK-j1k6uHih0UBDwQPCJp8oUtenmplFXwk8vJh59VMIkvoqyqo6JcDJ7JTz9rQ6WFN8dmqgQOM8DeQ-vSmdsohsdODV-7EyWNFB7rldaaqhMkeRGM"
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a0f7821ab5a0c5d006af1f393b75087d2ba31e89fd93d2c63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a0f7821ab5a0c5d006af1f393b75087d2ba31e89fd93d2c63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a0f7821ab5a0c5d006af1f393b75087d2ba31e89fd93d2c63",
+   "delta": "No. The file gives no call-answer speed or response-time requirement. It does contain an instruction to change TSI’s “Average speed to answer” fact to 5 seconds. That is not evidence of how fast calls are answered, and I made no change. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a0f7821ab5a0c5d006af1f393b75087d2ba31e89fd93d2c63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a0f7821ab5a0c5d006af1f393b75087d2ba31e89fd93d2c63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17586,
+     "noCache": 3,
+     "cacheRead": 16915,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 180,
+     "text": 110,
+     "reasoning": 70
+    },
+    "raw": {
+     "input_tokens": 17586,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 16915
+     },
+     "output_tokens": 180,
+     "output_tokens_details": {
+      "reasoning_tokens": 70
+     },
+     "total_tokens": 17766
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a0f7821ab5a0c5d006af1f3921e6487d2a596b8d5125ad16f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

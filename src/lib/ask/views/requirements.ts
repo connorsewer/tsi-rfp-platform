@@ -140,6 +140,9 @@ function opened(r: RequirementView, lines: Lines) {
             verdict: e.verdict === "meets" ? "We meet this" : e.verdict === "cannot" ? "We cannot meet this as written" : e.status === "answered" ? "answered, no verdict" : "not yet",
             words: e.answer ? outside("expert_reply", e.answer) : null,
           })),
+          // D-402: a "Select one" group a person made one gate (gate_make_one_choice); its choices are the buyer's words.
+          ...(g.choices ? { one_of_choices: g.choices.map((c) => ({ row: c.name, words: outside("buyer_file", c.text) })), experts_named: g.chosen ? outside("buyer_file", g.chosen) : null, experts_differ: g.split.length > 1 } : {}),
+          ...(g.choice_of ? { a_choice_in_the_gate_on: g.choice_of.name } : {}),
         }
       : null,
   };
