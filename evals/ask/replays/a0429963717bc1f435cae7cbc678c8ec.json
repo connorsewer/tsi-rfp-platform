@@ -1,0 +1,79 @@
+{
+ "key": "a0429963717bc1f435cae7cbc678c8ec",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0105fb629893ca27006af1f842e3bc87d2a827537cd697e7be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0105fb629893ca27006af1f842e3bc87d2a827537cd697e7be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0105fb629893ca27006af1f842e3bc87d2a827537cd697e7be",
+   "delta": "A super admin assigns a library cleanup list to Joanna. On **Library**, they select the saved list in **View**, then choose **Assign this view…**. Joanna will find it under **Assigned to me**. This does not change the entries’ owners. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0105fb629893ca27006af1f842e3bc87d2a827537cd697e7be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0105fb629893ca27006af1f842e3bc87d2a827537cd697e7be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15573,
+     "noCache": 3,
+     "cacheRead": 15399,
+     "cacheWrite": 171
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15573,
+     "input_tokens_details": {
+      "cache_write_tokens": 171,
+      "cached_tokens": 15399
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15634
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0105fb629893ca27006af1f842371887d2817a75661e5e9e08",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

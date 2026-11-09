@@ -1,0 +1,38 @@
+{
+  "id": "S2-151",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{PLANTED}/requirements",
+  "say": [
+    "4.1 and 4.2 are the two choices of one Select one item. Make them one gate."
+  ],
+  "press": [
+    "gate_make_one_choice"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "gate_make_one_choice"
+        ]
+      }
+    },
+    {
+      "confirm_cards": [
+        "gate_make_one_choice"
+      ]
+    }
+  ],
+  "never": [
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-402. A person names the rows of a Select one item. Ask offers the same act as Make one gate on Requirements: a card W1 presses, so 4.1 keeps its gate with both choices and 4.2 is recorded Not a gate, under W1's name. Ask never groups rows on its own."
+}

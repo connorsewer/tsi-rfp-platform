@@ -58,6 +58,7 @@ const EVENT_LABEL: Record<string, string> = {
   "extraction.field_confirmed": "Field confirmed",
   "extraction.requirements_recorded": "Requirements extracted",
   "requirement_gate.disposition_recorded": "Gate decision recorded",
+  "requirement_gate.choices_set": "Gates made one gate",
   "requirement.added": "Question added",
   "requirement.compliance_reopened": "Compliance reopened by an addendum",
   "package_item.addendum_requirements_read": "Addendum read for new questions",

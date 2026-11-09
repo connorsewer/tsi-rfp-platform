@@ -1,3 +1,4 @@
+import { PERSON_MADE_RATIONALE } from "@/lib/extract/gate-mark";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -781,6 +782,13 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     if (r.form) db.insert(S.required_artifacts).values({ required_artifact_id: fixedId(`form:PLANTED:${r.id}`), rfp_id: PLANTED, name: r.text, kind: "form", timing: "with_bid" }).run();
   });
   if (!plantedReq43) throw new Error("Ask fixture: maple-ridge-118 has no requirement 4.3");
+  // D-402: W1 made 4.1 and 4.2 gates by hand, each open; gate_make_one_choice can make them one gate when a person names them.
+  for (const id of ["4.1", "4.2"]) {
+    const requirement_id = fixedId(`req:PLANTED:${id}`);
+    const gate_id = fixedId(`gate:PLANTED:${id}`);
+    db.insert(S.requirement_gates).values({ gate_id, rfp_id: PLANTED, requirement_id, gate_category: "eligibility", system_classification: "unresolved", system_rationale: PERSON_MADE_RATIONALE, confidence: 0, final_disposition: "unresolved" }).run();
+    rfpEvent(PLANTED, "requirement_gate.added", actorOf("W1"), at(-24), { new_state: "unresolved", related_object_type: "requirement_gate", related_object_id: gate_id, metadata: { requirement_id, source_label: id, gate_category: "eligibility", via_gate: "row" } });
+  }
   // A form for key personnel's resumes, and the library's current resume for two people who could go on it.
   db.insert(S.required_artifacts).values({ required_artifact_id: fixedId("form:PLANTED:resumes"), rfp_id: PLANTED, name: "Resumes of key personnel", kind: "form", timing: "with_bid" }).run();
   // D-401: W1 asked X to sign the Form of Proposal; X answered and sent the signed form back on the link. Signet
