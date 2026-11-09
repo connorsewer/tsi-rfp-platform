@@ -574,7 +574,7 @@ export const requirements = sqliteTable(
     evaluation_weight: real(),
     source_label: text(),
     /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
-    answer_slot: json<{ sheet: string; cell: string } | null>(),
+    answer_slot: json<{ sheet: string; cell: string; /** D-451: the workbook's checksum when the reader set the slot. */ checksum?: string } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
      * app's suggestion (`lib/extract/destinations.ts`), which is never stored.

@@ -1,10 +1,13 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements } from "@/lib/domain/schema";
-import { cellText, columnLetter, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { cellText, columnLetter, sheetLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
+import { CellWriteError, writeCells, type CellWrite } from "./xlsx-cells";
 import { plainText, rowsAsWords } from "@/lib/text/rich";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { textForMode } from "./word-tags";
@@ -16,8 +19,12 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
  * WO-export item 2. Fill the client's own questionnaire in place: open the stored
  * file, write each approved answer into the cell its requirement names, and save
  * a new copy. Every other cell is left exactly as it was, and the original file
- * is never opened for writing (BR-007).
+ * is never opened for writing (BR-007). D-451: the cells are written into the file's own
+ * sheet XML (`xlsx-cells.ts`); exceljs only reads.
  */
+
+/** Said when the cells Signet read no longer match the stored workbook. */
+export const READ_AGAIN = "The buyer's spreadsheet changed since Signet read it, so its answer cells may have moved. Read the file again on Files, then download it again.";
 
 export interface FilledCell {
   requirement_id: string;
@@ -92,11 +99,23 @@ export async function fillQuestionnaire(
   }
 
   checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
+  if (item.version_status === "superseded") throw new CellWriteError(READ_AGAIN);
+  const original = fs.readFileSync(item.storage_reference);
+  // D-451: the cells were read from one exact file. A slot names that file's checksum; the stored
+  // bytes and the package row must both still be it.
+  const bytesNow = crypto.createHash("sha256").update(original).digest("hex");
+  if (item.checksum && item.checksum !== bytesNow) throw new CellWriteError(READ_AGAIN);
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(item.storage_reference);
+  const slotted = rows.filter((r) => r.requirement.answer_slot);
+  if (slotted.some((r) => r.requirement.answer_slot!.checksum && r.requirement.answer_slot!.checksum !== bytesNow)) throw new CellWriteError(READ_AGAIN);
+  // Slots set before checksums were kept: the layout and each row's words must still match.
+  const older = slotted.filter((r) => !r.requirement.answer_slot!.checksum).map((r) => r.requirement);
+  if (older.length && !slotsStillFit(workbook, older)) throw new CellWriteError(READ_AGAIN);
 
   const written: FilledCell[] = [];
   const unslotted: UnslottedAnswer[] = [];
+  const writes: CellWrite[] = [];
   // The answer versions this file carries, so "Start from last time" reuses what went out.
   const answersWritten: string[] = [];
   // One layout read per sheet, only to find the sheet's short-answer column.
@@ -123,7 +142,7 @@ export async function fillQuestionnaire(
 
     // D-060: the buyer's cell gets the words: no bold or italic marks, no citation markers.
     const shipped = textForMode(plainText(answer.response_text), "s");
-    writeValue(sheet.getCell(slot.cell), shipped);
+    writes.push({ sheet: slot.sheet, cell: slot.cell, text: shipped });
     answersWritten.push(answer.response_item_id);
     written.push({
       requirement_id: requirement.requirement_id,
@@ -141,7 +160,7 @@ export async function fillQuestionnaire(
     if (!column || !short) continue;
     const row = sheet.getCell(slot.cell).row;
     const shortCell = `${columnLetter(column)}${row}`;
-    writeValue(sheet.getCell(shortCell), short);
+    writes.push({ sheet: slot.sheet, cell: shortCell, text: short });
     written.push({
       requirement_id: requirement.requirement_id,
       source_label: requirement.source_label,
@@ -154,7 +173,7 @@ export async function fillQuestionnaire(
 
   // BR-007: the original filename survives into the export's name.
   const file = path.join(exportDir(rfp_id), `${stamp()}-${original_filename}`);
-  await workbook.xlsx.writeFile(file);
+  fs.writeFileSync(file, await writeCells(original, writes));
 
   // Read back from the saved file, not from the workbook still in memory.
   const saved = new ExcelJS.Workbook();
@@ -182,18 +201,32 @@ export async function fillQuestionnaire(
   return { path: file, original_filename, written, unslotted };
 }
 
-/**
- * A value, never a formula, and the cell keeps the style the client gave it.
- * `cell.style` is replaced wholesale because exceljs merges nothing on assignment.
- */
-function writeValue(cell: ExcelJS.Cell, value: string): void {
-  const style = cell.style;
-  cell.value = value;
-  cell.style = { ...style, alignment: { ...(style.alignment ?? {}), wrapText: true } };
-}
-
 /** The short answer is taken from the text, never invented. No leading yes or no means no short answer. */
 function shortAnswer(response_text: string): string | null {
   const match = /^\s*(yes|no)\b/i.exec(response_text);
   return match ? match[1][0].toUpperCase() + match[1].slice(1).toLowerCase() : null;
 }
+
+/**
+ * D-451. For slots kept before checksums were: each slot's sheet must still head its question and
+ * answer columns where the read found them, and the words in the slot's row must still be the
+ * requirement's own. Anything else means the file moved under the slots.
+ */
+function slotsStillFit(workbook: ExcelJS.Workbook, rows: Array<{ requirement_text: string; answer_slot: { sheet: string; cell: string } | null }>): boolean {
+  const layouts = new Map<string, QuestionnaireLayout | null>();
+  for (const r of rows) {
+    const slot = r.answer_slot!;
+    const sheet = workbook.getWorksheet(slot.sheet);
+    if (!sheet) return false;
+    if (!layouts.has(slot.sheet)) layouts.set(slot.sheet, sheetLayout(sheet));
+    const layout = layouts.get(slot.sheet);
+    const cell = sheet.getCell(slot.cell);
+    if (!layout || layout.answer_column !== Number(cell.col) || !layout.question_rows.includes(Number(cell.row))) return false;
+    const asked = sameWords(cellText(sheet.getRow(Number(cell.row)).getCell(layout.question_column)));
+    const stored = sameWords(rowsAsWords(r.requirement_text));
+    if (!asked || !(stored.startsWith(asked) || asked.startsWith(stored) || stored.includes(asked))) return false;
+  }
+  return true;
+}
+
+const sameWords = (text: string) => text.normalize("NFKC").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
