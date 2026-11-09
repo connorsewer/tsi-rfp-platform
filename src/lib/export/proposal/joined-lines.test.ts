@@ -69,8 +69,8 @@ function response(xml: string): string {
 }
 
 /** The response as Word shows it: each paragraph's style and words, and each answer box. */
-function lines(xml: string): string[] {
-  return [...response(xml).matchAll(/<w:sdt>[\s\S]*?<\/w:sdt>|<w:p[ >][\s\S]*?<\/w:p>/g)].map(([b]) => {
+function lines(xml: string, part = response(xml)): string[] {
+  return [...part.matchAll(/<w:sdt>[\s\S]*?<\/w:sdt>|<w:p[ >][\s\S]*?<\/w:p>/g)].map(([b]) => {
     if (b.startsWith("<w:sdt>")) return `[answer ${/w:alias w:val="([^"]+)"/.exec(b)![1]}]`;
     const style = /<w:pStyle w:val="([^"]+)"/.exec(b)?.[1] ?? "-";
     return `${style}: ${[...b.matchAll(/<w:t[^>]*>([^<]*)<\/w:t>/g)].map((m) => m[1]).join("")}`;
@@ -124,7 +124,9 @@ describe("joined rows in the branded proposal (D-452)", () => {
     const q = body.find((b) => b.kind === "question" && b.id === id(110));
     expect(q).toMatchObject({ joined: true });
     const form: BodyItem = { ...(q as Extract<BodyItem, { kind: "question" }>), kind: "form", line: "See the buyer's form." } as BodyItem;
-    const out = lines(await documentXml([body[0], form]));
+    // No answer box here, so read on from the heading to the end of the file.
+    const xml = await documentXml([body[0], form]);
+    const out = lines(xml, xml.slice(xml.lastIndexOf("<w:p>", xml.indexOf("Exhibit A: Executive Summary"))));
     expect(out.slice(1, 5).map((l) => l.split(":")[0])).toEqual(["TSIQuestionBullet", "TSIQuestionBullet", "TSIQuestionBullet", "TSIBodyText"]);
   });
 });

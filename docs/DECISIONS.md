@@ -374,6 +374,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-423 | 2026-11-07 | A best guess for the parts the library does not cover: headings, framing and a blank for every TSI fact, kept only by a person; a blank stops the bid | here | Follows D-178, D-424; amends D-226 |
 | D-435 | 2026-11-08 | Ask never chooses a department member's line of business: the person chooses it on the always-human card | here | Amends D-408 |
 | D-409 | 2026-11-06 | Send gates to a department: the send record, the gate waits for the department, its page in Signet, Today lines | here | Amends D-395, D-408 |
+| D-452 | 2026-11-09 | Rows a person joined print in the branded proposal as the RFP laid them out: a line each, one bullet each, one answer box | here | Amends D-282 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2844,3 +2845,9 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Migration 0086** adds `department_asks` (state open, taken_back or moved; enum `DEPARTMENT_ASK_STATE`) with one open item per gate and department. New rows only.
 - **Amends D-395:** a download can be for one send (`send` and `department` together), and its record names the send. **Amends D-408:** departments now hold open items.
 - **Not in this step.** Recording a reply from a returned file or email (D-410). The department's own link (D-411). Insights by department (waits for weeks of data).
+
+## D-452 · 2026-11-09 · Rows a person joined print in the branded proposal as the RFP laid them out
+- **What.** A question a person made from several rows (Join rows, Join with next, D-282) prints in the branded proposal one paragraph per joined line, in the RFP's order. A line the RFP printed with a bullet takes TSI Question Bullet, and the typed "•" comes off, so Word shows one bullet. The buyer's number goes in front of the first line only. One answer box goes under the last line (or the buyer's form line, D-426).
+- **Only joined rows.** `joinedRows` (`src/lib/extract/joined.ts`) reads the join events: a join Undo took back, or a joined row split again, no longer counts; a person's edit of the joined words after the join keeps it. Words with a line break that nobody joined (a table, a passage the reader kept on several lines) print as before, byte for byte; `joined-lines.test.ts` holds that against a response taken from main.
+- **Why.** Nikki, NJNG (9 Nov): Exhibit A asks three things for one executive summary, and Exhibit B two for one "see Appendix 1" line. Joined, they printed as one run-on paragraph with two bullets on its first line. Connor said go on the decision card (9 Nov, 16:52Z).
+- **Not in this step.** Nesting: a PDF does not say which bullets are indented, so sub-bullets print at the bullet level of the line above. The Word working copy and the approved export still print a joined question as one heading. A joined row stored as a list of parts, not one text with line breaks, is a separate proposal for after Oregon.

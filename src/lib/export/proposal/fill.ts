@@ -93,10 +93,13 @@ export type BodyItem =
    */
   | { kind: "heading"; level: number; text: string; inside?: number; id?: string }
   | { kind: "lead_in"; label: string | null; text: string }
-  /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints. */
-  | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
+  /**
+   * `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints.
+   * `joined`: a person joined rows into this one (D-452), so each line of its words prints as its own paragraph.
+   */
+  | { kind: "question"; label: string | null; text: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
   /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
-  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; answer_only?: boolean; id?: string }
+  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; id?: string }
   /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
   | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
 
@@ -668,6 +671,26 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
   return `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>`;
 }
 
+/** A bullet the RFP typed in front of a line ("• ", "▪ "); Word draws its own, so the typed one comes off. */
+const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
+
+/**
+ * A question's paragraphs. As the UAS sample writes it: the RFP's number, two spaces, the question verbatim,
+ * in TSI Question Bullet when the RFP bulleted it. D-452: a question a person joined from several rows prints
+ * each line as its own paragraph, the label in front of the first; a line with a typed bullet takes TSI Question
+ * Bullet without the typed mark, so Word shows one bullet, not two. Any other question is one paragraph, as before.
+ */
+function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
+  const look = item.bullet ? protos.questionBullet : protos.question;
+  if (!item.joined) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
+  const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
+  return lines.map((line, i) => {
+    const typed = TYPED_BULLET.exec(line);
+    const words = typed ? line.slice(typed[0].length) : line;
+    return protoParagraph(typed ? protos.questionBullet : look, [{ text: xmlChars([i ? null : item.label, words].filter(Boolean).join("  ")) }]);
+  });
+}
+
 /** The response: the RFP's headings at their own Word levels, questions and answers. */
 function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: WordIds, figures?: FigureParts, underNote = false): Block[] {
   const blocks: Block[] = [];
@@ -693,7 +716,7 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: W
     } else if (item.kind === "form") {
       // D-426: the pointer sits where the answer would, in the answer's body text. With the question left out (D-342)
       // the label goes in front ("#134 · See the buyer's form."), so two such lines in one section still say which is which.
-      if (!item.answer_only) blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]), item.id) });
+      if (!item.answer_only) for (const [i, xml] of questionParagraphs(item, protos).entries()) blocks.push({ kind: "p", xml: i ? xml : mark(xml, item.id) });
       const words = item.answer_only && item.label ? `${item.label} · ${item.line}` : item.line;
       const line = protoParagraph(protos.body, [{ text: xmlChars(words) }]);
       blocks.push({ kind: "p", xml: item.answer_only ? mark(line, item.id) : line });
@@ -703,8 +726,7 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: W
       blocks.push({ kind: "sdt", xml: item.id && anchored.has(item.id) ? bookmarkedFirst(sdt, anchorName(item.id), ids) : sdt });
     } else {
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
-      const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
-      blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: words }]), item.id) });
+      for (const [i, xml] of questionParagraphs(item, protos).entries()) blocks.push({ kind: "p", xml: i ? xml : mark(xml, item.id) });
       blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos, ids, figures) });
     }
   }
