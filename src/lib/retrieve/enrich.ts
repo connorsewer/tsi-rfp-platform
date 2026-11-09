@@ -18,6 +18,7 @@ import { contentHash } from "./import";
 import { plainText } from "@/lib/text/rich";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
 
 /**
  * The library tagging pass (D-020). Per item, one TypeSafe Jev judge call proposes a topic, a
@@ -335,6 +336,8 @@ export async function enrichLibrary(db: Db, deps: EnrichDeps, opts: EnrichOption
       .set({ title, content_hash, domain_tags, next_review_due_at, metadata })
       .where(and(eq(content_items.content_item_id, item.content_item_id), eq(content_items.content_hash, item.content_hash)))
       .run();
+    // A new title is a new hash, and links are kept against the hash.
+    refreshAnswerLinks(db, [item.content_item_id]);
     if (e.topics_added.length || e.summary || title !== item.title) {
       indexContentItem(db, {
         content_item_id: item.content_item_id,
