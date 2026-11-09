@@ -183,7 +183,14 @@ export function TaskRow({
         <TableCell className="font-medium">
           <div className="flex items-start gap-2">
             <div className="min-w-0 flex-1 break-words @xl:truncate" title={task.goTo ? `Go to ${task.goTo.place}` : task.title}>
-              {task.goTo ? <TextLink inline href={task.goTo.href}>{task.title}</TextLink> : task.title}
+              {/* A Go to name is a link in the People table's look; on a touch screen its box is 44 px tall at its own width, so it stops short of More. */}
+              {task.goTo ? (
+                <TextLink href={task.goTo.href} className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
+                  {task.title}
+                </TextLink>
+              ) : (
+                task.title
+              )}
             </div>
             {rowMenu && <div className="-my-1 shrink-0 @xl:hidden">{rowMenu}</div>}
           </div>
@@ -361,7 +368,7 @@ export function MilestoneRow({
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           {m.source_deadline && <Flag aria-hidden className="size-3.5 shrink-0" />}
           {m.goTo ? (
-            <TextLink inline href={m.goTo.href} title={`Go to ${m.goTo.place}`}>
+            <TextLink href={m.goTo.href} title={`Go to ${m.goTo.place}`} className="pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center">
               {m.title}
             </TextLink>
           ) : (

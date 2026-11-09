@@ -260,6 +260,14 @@ test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async 
     const across = Math.max(b.left - a.right, a.left - b.right);
     const down = Math.max(b.top - a.bottom, a.top - b.bottom);
     expect(Math.max(across, down), "at least 8 px between the two pickers").toBeGreaterThanOrEqual(8);
+    // A task name that goes to its page (#974) is a 44 px tall press of its own, at least 8 px short of More.
+    const name = row.locator("td").first().getByRole("link");
+    if (await name.count()) {
+      const n = await name.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+      const more = await row.getByRole("button", { name: /^More for / }).filter({ visible: true }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+      expect(n.height, "the task name's press area is 44 px tall").toBeGreaterThanOrEqual(44);
+      expect(more.left - n.right, "at least 8 px between the task name and More").toBeGreaterThanOrEqual(8);
+    }
   }
   await context.close();
 });
