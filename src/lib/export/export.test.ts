@@ -336,11 +336,16 @@ describe("fillQuestionnaire", () => {
 });
 
 describe("fillQuestionnaire and the file it was read from (D-451)", () => {
-  it("refuses when the stored workbook is not the one the slots were read from", async () => {
+  it("leaves out a row whose slot names another file's checksum, fills the rest, and refuses a file whose stored bytes changed", async () => {
     const original = await questionnaireFile("checksum.xlsx");
-    const { db, rfp, addItem } = seed([{ text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: "0".repeat(64) } }]);
+    const { db, rfp, addItem } = seed([
+      { text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: "0".repeat(64) } },
+      { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3", checksum: sha(original) } },
+    ]);
     const item = addItem("questionnaire", "checksum.xlsx", original);
-    await expect(fillQuestionnaire(db, rfp.rfp_id, item.package_item_id)).rejects.toThrow(READ_AGAIN);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(fill.written.map((w) => w.cell)).toEqual(["D3"]);
+    expect(fill.unslotted.map((u) => `${u.source_label}: ${u.reason}`)).toEqual([`Q0: ${READ_AGAIN_ROW}`]);
     // The package row's checksum is the stored bytes' too: a file changed on disk refuses.
     fs.appendFileSync(original, "changed on disk");
     const slotted = seed([{ text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: item.checksum! } }]);

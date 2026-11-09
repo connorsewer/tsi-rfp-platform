@@ -88,14 +88,13 @@ export async function fillQuestionnaire(
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
   // D-451: the cells were read from one exact file. The stored bytes and the package row must both
-  // still be it, and a slot that names a checksum must name this one, before any file is served.
+  // still be it before any file is served; a slot that names another file's checksum is that row's problem.
   checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
   if (item.version_status === "superseded") throw new CellWriteError(READ_AGAIN);
   const original = fs.readFileSync(item.storage_reference);
   const bytesNow = crypto.createHash("sha256").update(original).digest("hex");
   if (item.checksum && item.checksum !== bytesNow) throw new CellWriteError(READ_AGAIN);
   const slotted = rows.filter((r) => r.requirement.answer_slot);
-  if (slotted.some((r) => r.requirement.answer_slot!.checksum && r.requirement.answer_slot!.checksum !== bytesNow)) throw new CellWriteError(READ_AGAIN);
 
   // S-04: the same approved answers into the same workbook give the same file, so a repeat download reuses it.
   // FILL_WRITER: a file the earlier writer made is never served again.
@@ -119,6 +118,7 @@ export async function fillQuestionnaire(
   await workbook.xlsx.readFile(item.storage_reference);
   // Slots set before checksums were kept: a row whose cell no longer fits is left out, not guessed.
   const misfits = slotsThatMoved(workbook, slotted.filter((r) => !r.requirement.answer_slot!.checksum).map((r) => r.requirement));
+  for (const r of slotted) if (r.requirement.answer_slot!.checksum && r.requirement.answer_slot!.checksum !== bytesNow) misfits.add(r.requirement.requirement_id);
 
   const written: FilledCell[] = [];
   const unslotted: UnslottedAnswer[] = [];

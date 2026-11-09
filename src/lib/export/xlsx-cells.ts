@@ -63,7 +63,7 @@ const elements = (parent: Element, local: string): Element[] => {
   return out;
 };
 
-function parse(xml: string, part: string): Document {
+function parse(xml: string, _part: string): Document {
   const errors: string[] = [];
   const doc = new DOMParser({ errorHandler: { warning: () => {}, error: (m: string) => errors.push(m), fatalError: (m: string) => errors.push(m) } }).parseFromString(xml, "text/xml");
   if (errors.length || !doc.documentElement) throw new CellWriteError("Signet could not read part of the buyer's spreadsheet, so it wrote nothing. Ask the buyer for the file again.");

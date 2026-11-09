@@ -246,12 +246,13 @@ export async function decomposeRequirements(
           byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
           db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
         }
-        // D-451: a kept row with a cell takes its cell from this read of the workbook, with this file's
+        // D-451: a kept row with a cell takes its cell from this read of the spreadsheet, with this file's
         // checksum, so reading a file again is what lets its fill run after the file changed.
         if (layouts.length) {
           const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
           const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
-          if (slot && kept?.answer_slot && JSON.stringify(kept.answer_slot) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell.
+          if (kept?.answer_slot && JSON.stringify(kept.answer_slot) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
         }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);
