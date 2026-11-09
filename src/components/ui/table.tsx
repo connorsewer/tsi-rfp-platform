@@ -461,11 +461,6 @@ function columnNorm<T>(values: readonly T[], { quietWhenUsual }: { quietWhenUsua
   return { usual, quiet: quietWhenUsual && usual !== undefined, drop: every };
 }
 
-/**
- * A column's norm (rule 7): a row with the usual value draws nothing when it needs nothing done (`quiet`, said once in the
- * header), or one quiet word when it asks for attention, so the eye goes to the rows that differ, which keep their chip.
- * Either way the word is there for a screen reader.
- */
 /** Where a `TableUnder` line shows: below the container size its columns drop at (literal classes, so Tailwind sees them). */
 const UNDER = {
   xl: "@xl:hidden",
@@ -486,6 +481,11 @@ function TableUnder({ below = "xl", className, ...props }: React.ComponentProps<
   return <div data-slot="table-under" className={cn("flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-meta font-normal text-muted-foreground", UNDER[below], className)} {...props} />
 }
 
+/**
+ * A column's norm (rule 7): a row with the usual value draws nothing when it needs nothing done (`quiet`, said once in the
+ * header), or one quiet word when it asks for attention, so the eye goes to the rows that differ, which keep their chip.
+ * Either way the word is there for a screen reader.
+ */
 function TableNorm({ usual, word, quiet = false, children }: { usual: boolean; word: string; quiet?: boolean; children: React.ReactNode }) {
   if (!usual) return <>{children}</>;
   return <span data-slot="table-norm" className={quiet ? "sr-only" : "text-table text-tertiary"}>{word}</span>;
