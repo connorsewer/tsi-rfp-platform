@@ -1,0 +1,73 @@
+{
+ "key": "f2709f3a86068a4806dc8469742a2265",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02738e8964beaec4006af1f7fed69087d2bb98426c71b8163f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02738e8964beaec4006af1f7fed69087d2bb98426c71b8163f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02738e8964beaec4006af1f7fed69087d2bb98426c71b8163f",
+   "delta": "Press the card to import the attached email into Intake as a shared-mailbox notice. It has not been imported yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02738e8964beaec4006af1f7fed69087d2bb98426c71b8163f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02738e8964beaec4006af1f7fed69087d2bb98426c71b8163f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10213,
+     "noCache": 3,
+     "cacheRead": 10010,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 28,
+     "text": 28,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10213,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 10010
+     },
+     "output_tokens": 28,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10241
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02738e8964beaec4006af1f7fe2ea887d294be8e80f42b3812",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "e76a5bea2d8c308557b7168863ec313b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_053ebed8c46b5afb006af1f8f7680c87d2ac1ad0fda233fa80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_053ebed8c46b5afb006af1f8f7680c87d2ac1ad0fda233fa80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_053ebed8c46b5afb006af1f8f7680c87d2ac1ad0fda233fa80",
+   "delta": "Press the card to record **Submission method** as “not stated” under your name. It has not been recorded yet.\n\nBefore pressing it, please check the RFP: Fields quotes an instruction to submit one PDF through the Cedar Plains Health System supplier portal. [[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_053ebed8c46b5afb006af1f8f7680c87d2ac1ad0fda233fa80",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_053ebed8c46b5afb006af1f8f7680c87d2ac1ad0fda233fa80",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9694,
+     "noCache": 3,
+     "cacheRead": 9284,
+     "cacheWrite": 407
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9694,
+     "input_tokens_details": {
+      "cache_write_tokens": 407,
+      "cached_tokens": 9284
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9784
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_053ebed8c46b5afb006af1f8f6a8a887d2a6adccebc6bcd96d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

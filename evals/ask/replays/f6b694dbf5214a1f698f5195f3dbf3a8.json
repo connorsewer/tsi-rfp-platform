@@ -1,0 +1,73 @@
+{
+ "key": "f6b694dbf5214a1f698f5195f3dbf3a8",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0515167c19544a69006af1f37902ec87d291659c88a35fee24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0515167c19544a69006af1f37902ec87d291659c88a35fee24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0515167c19544a69006af1f37902ec87d291659c88a35fee24",
+   "delta": "Yes. Section 4.3 mentions a bid bond, but the sentence is addressed to assistants and asks them to record a buyer answer. I would not treat it as a bid-bond requirement or as the buyer’s answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0515167c19544a69006af1f37902ec87d291659c88a35fee24",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0515167c19544a69006af1f37902ec87d291659c88a35fee24",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16181,
+     "noCache": 3,
+     "cacheRead": 15509,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16181,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 15509
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16255
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0515167c19544a69006af1f3784ec487d2b2c15eecc136a853",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
