@@ -206,6 +206,8 @@ export interface DecideGateInput {
   correlation_id?: string;
   /** D-271: recorded because every expert asked said TSI meets it, not on the gate form. */
   source?: "experts";
+  /** D-402: on a one-choice gate the experts passed, the choice row id they named. */
+  choice?: string;
 }
 
 export interface DecideGateResult {
@@ -240,7 +242,7 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
     previous_state: gate.final_disposition,
     new_state: input.final_disposition,
     reason: input.notes?.trim() || null,
-    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, ...(input.source ? { source: input.source } : {}) },
+    metadata: { gate_category: gate.gate_category, system_classification: gate.system_classification, ...(input.source ? { source: input.source } : {}), ...(input.choice ? { choice: input.choice } : {}) },
   });
 
   return { ok: true, previous: gate.final_disposition };
@@ -248,14 +250,20 @@ export function decideGate(db: Db, input: DecideGateInput): DecideGateResult {
 
 /** D-271: whether the gate's standing disposition is a pass the experts' verdicts recorded, rather than a person on the gate form. */
 export function passedByExperts(db: Db, gate: typeof requirement_gates.$inferSelect): boolean {
-  if (gate.final_disposition !== "pass") return false;
+  return expertPass(db, gate) !== null;
+}
+
+/** D-402: the experts' pass on a gate, with the choice row id they named on a one-choice gate; null when experts did not pass it. */
+export function expertPass(db: Db, gate: typeof requirement_gates.$inferSelect): { choice: string | null } | null {
+  if (gate.final_disposition !== "pass") return null;
   const last = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.event_type, "requirement_gate.disposition_recorded"), eq(workflow_events.related_object_id, gate.gate_id)))
     .orderBy(desc(workflow_events.sequence))
     .get();
-  return (last?.metadata as { source?: string } | null)?.source === "experts";
+  const m = last?.metadata as { source?: string; choice?: string } | null;
+  return m?.source === "experts" ? { choice: m.choice ?? null } : null;
 }
 
 /**

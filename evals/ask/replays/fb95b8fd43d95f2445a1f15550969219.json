@@ -1,0 +1,73 @@
+{
+ "key": "fb95b8fd43d95f2445a1f15550969219",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_048fad76b064c13a006af1fa7823b887d299bb93a256cc276f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_048fad76b064c13a006af1fa7823b887d299bb93a256cc276f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_048fad76b064c13a006af1fa7823b887d299bb93a256cc276f",
+   "delta": "No recheck link was made or sent. Neil has no library entries assigned to him, and the Library shows none due for recheck. [[/content]][[/people]] You can review the library entries on Today before requesting a link. [[library_review:top100]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_048fad76b064c13a006af1fa7823b887d299bb93a256cc276f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_048fad76b064c13a006af1fa7823b887d299bb93a256cc276f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25185,
+     "noCache": 3,
+     "cacheRead": 24912,
+     "cacheWrite": 270
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25185,
+     "input_tokens_details": {
+      "cache_write_tokens": 270,
+      "cached_tokens": 24912
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25244
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_048fad76b064c13a006af1fa774ab087d2af437fe7391d1527",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
