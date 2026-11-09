@@ -1,0 +1,73 @@
+{
+ "key": "d88dfd43d5fa08320f9bd010000cc98b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_6Bd3zw8W3GvP1p2SiqGW8ioW",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_6Bd3zw8W3GvP1p2SiqGW8ioW",
+   "delta": "{\"words\":\"Confirm checks Files and checks three items individually\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_6Bd3zw8W3GvP1p2SiqGW8ioW"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_6Bd3zw8W3GvP1p2SiqGW8ioW",
+   "toolName": "app_help",
+   "input": "{\"words\":\"Confirm checks Files and checks three items individually\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_070ceb924924f901006af1f1dbd88087d1bc59adb9325f85e3"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10194,
+     "noCache": 3,
+     "cacheRead": 10191,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 25,
+     "text": 25,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10194,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 10191
+     },
+     "output_tokens": 25,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10219
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_070ceb924924f901006af1f1daec8487d19a43539c7fab6b91",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

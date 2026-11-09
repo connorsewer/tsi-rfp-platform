@@ -1,0 +1,73 @@
+{
+ "key": "11e4be60557788eaeac7c4295e16b3b3",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_RMBdKzaJ1D5SXwYkDtud4ciD",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_RMBdKzaJ1D5SXwYkDtud4ciD",
+   "delta": "{\"words\":\"join several adjacent requirements into one item then make joined item a gate on Requirements\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_RMBdKzaJ1D5SXwYkDtud4ciD"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_RMBdKzaJ1D5SXwYkDtud4ciD",
+   "toolName": "app_help",
+   "input": "{\"words\":\"join several adjacent requirements into one item then make joined item a gate on Requirements\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f5c0f6cfd975a9e006af1f1d1caec87d189a9dbafac11bea9"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18138,
+     "noCache": 3,
+     "cacheRead": 18135,
+     "cacheWrite": 0
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18138,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cached_tokens": 18135
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18170
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f5c0f6cfd975a9e006af1f1d0c08c87d18cae74971692edfc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

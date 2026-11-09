@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import { WORKFLOW_EVENT_TYPES } from "@/lib/domain/enums";
 import { accounts, ask_conversations, ask_turn_flags, ask_turns, workflow_events } from "@/lib/domain/schema";
-import { caseStub, nextId } from "@/lib/ask/case-stub";
+import { caseStub, flagLabel } from "@/lib/ask/case-stub";
 import { CRM_SYNC_ACTOR } from "@/lib/crm/adapter";
 import { flaggedTurns } from "@/lib/ask/turn-flags";
 import { signInOn } from "@/lib/shell/actor";
@@ -30,13 +30,6 @@ export function superAdmin(db: Db, agent: Pick<AgentIdentity, "on_behalf_of">): 
 
 /** Not a practice RFP's (D-132): the tour makes plenty of events and turns that aren't real use. */
 const real = (rfp_id: SQLWrapper) => sql`(${rfp_id} is null or ${rfp_id} not in (select rfp_id from practice_rfps))`;
-
-/** Stub ids from the next free one up, so no two flags share a file name. */
-function stubIds(): () => string {
-  const first = Number(nextId().slice(2));
-  let i = 0;
-  return () => `R-${String(first + i++).padStart(2, "0")}`;
-}
 
 export function usageSummary(db: Db, days: number, now = Date.now()) {
   const since = new Date(now - days * DAY_MS).toISOString();
@@ -83,12 +76,11 @@ export function usageSummary(db: Db, days: number, now = Date.now()) {
       .innerJoin(ask_conversations, eq(ask_conversations.conversation_id, ask_turns.conversation_id))
       .where(and(isNull(ask_turn_flags.label), real(ask_conversations.rfp_id)))
       .get()?.n ?? 0;
-  const id = stubIds();
 
   const flags = flaggedTurns(db, { open: true, limit: 25 })
     .filter((f) => !(f.rfp && practice.has(f.rfp.rfp_id)))
-    .map((f) => {
-      const stub = caseStub(db, f.turn_id, { answer: false, id: id() });
+    .map((f, i) => {
+      const stub = caseStub(db, f.turn_id, { answer: false, id: flagLabel(i + 1) });
       return {
         turn_id: f.turn_id,
         flagged_at: f.flagged_at,
@@ -108,7 +100,7 @@ export function usageSummary(db: Db, days: number, now = Date.now()) {
     unused_event_types: unused,
     ask: { turns, flagged_in_window: flaggedInWindow, open_flags: open },
     open_flags: flags,
-    note: "Counts are people's and agents' events only, without practice RFPs. A flag's stub goes to evals/ask/stubs/<id>.json; the ids are numbered without the repo's scenarios, so take the repo's next free R- number when saving. Then fill in what should have happened and reword any real name or number before it becomes a scenario (docs/evals/ask.md).",
+    note: "Counts are people's and agents' events only, without practice RFPs. A flag's stub is labelled FLAG-n, for this list only, and goes to evals/ask/stubs/<label>.json. Fill in what should have happened and reword any real name or number. It becomes a scenario only under the R- number the coordinator gives it (docs/evals/ask.md).",
   };
 }
 
