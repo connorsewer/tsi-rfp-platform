@@ -1,8 +1,9 @@
 import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
-import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -12,6 +13,7 @@ import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
 import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { log } from "@/lib/log/logger";
+import { asksAboutGate } from "./gate-verdicts";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -35,7 +37,7 @@ export interface EventActor {
 }
 
 function writeEvent(
-  db: Db,
+  db: Db | Tx,
   item: ResponseItemRow,
   event_type: WorkflowEventType,
   actor_id: string,
@@ -303,30 +305,77 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   if (!override && item.governance_flags.some((f) => f.verdict === "red")) return { ok: false, error: RED_NEEDS_REASON };
 
   const at = new Date().toISOString();
-  const row = db
-    .update(response_items)
-    .set({
-      status: "approved",
-      owner_approved_by: input.actor_id,
-      owner_approved_at: at,
-      change_history: [...item.change_history, { at, actor_id: input.actor_id, action: override ? "approved_with_override" : "approved", from_version: item.version }],
-    })
-    .where(eq(response_items.response_item_id, input.response_item_id))
-    .returning()
-    .get();
+  const row = db.transaction((tx) => {
+    const row = tx
+      .update(response_items)
+      .set({
+        status: "approved",
+        owner_approved_by: input.actor_id,
+        owner_approved_at: at,
+        change_history: [...item.change_history, { at, actor_id: input.actor_id, action: override ? "approved_with_override" : "approved", from_version: item.version }],
+      })
+      .where(eq(response_items.response_item_id, input.response_item_id))
+      .returning()
+      .get();
 
-  writeEvent(db, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
-    requirement_id: row.requirement_id,
-    version: row.version,
-    override_reason: override ?? null,
-    // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
-    overridden_flags: [] as string[],
-    note: input.note ?? null,
+    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+      requirement_id: row.requirement_id,
+      version: row.version,
+      override_reason: override ?? null,
+      // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
+      overridden_flags: [] as string[],
+      note: input.note ?? null,
+    });
+    tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    withdrawUnsentSignetQuestions(tx, row, input.actor_id);
+    return row;
   });
-  db.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
   // D-226: when the library takes approvals as they happen, this one reaches it now.
   if (carryWhen() === "approved") carryQuietly(db, { response_item_ids: [row.response_item_id] }, (err) => log.error("library", "carrying an approval failed", { err }));
   return { ok: true, response_item: row };
+}
+
+/** The reason a withdrawal by approval carries in its event. */
+export const WITHDRAWN_BY_APPROVAL = "answer_approved";
+
+/**
+ * D-456 (Nikki, Nov 9). An approved answer no longer waits on the expert questions Signet drafted
+ * for it on its own (autopilot's thin-draft questions), so approving withdraws each one that is
+ * still unsent and that nobody has touched since it was drafted. A question a person drafted,
+ * approved to send or worked on stays, and so does a gate question or one inside an expert
+ * document: those ask for more than a missing fact. Approval has no Undo, so neither does this;
+ * a person can still ask an expert again.
+ */
+function withdrawUnsentSignetQuestions(tx: Tx, row: ResponseItemRow, actor_id: string): void {
+  const waiting = tx
+    .select()
+    .from(sme_questions)
+    .where(and(eq(sme_questions.requirement_id, row.requirement_id), eq(sme_questions.status, "pending_dispatch_approval")))
+    .all();
+  for (const q of waiting) {
+    if (q.expert_document_id || asksAboutGate(tx, q)) continue;
+    const events = tx
+      .select({ type: workflow_events.event_type, actor_type: workflow_events.actor_type })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.related_object_type, "sme_question"), eq(workflow_events.related_object_id, q.sme_question_id)))
+      .all();
+    // Only Signet's own draft, and nothing since: the drafted event is the question's only one.
+    if (events.length !== 1 || events[0].type !== "sme_question.drafted" || events[0].actor_type !== "system") continue;
+    tx.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    recordEvent(tx, {
+      correlation_id: correlationFor(row.response_item_id),
+      rfp_id: q.rfp_id,
+      event_type: "sme_question.withdrawn",
+      actor_type: "user",
+      actor_id,
+      previous_state: "pending_dispatch_approval",
+      new_state: "withdrawn",
+      reason: "The answer was approved before this question was sent.",
+      related_object_type: "sme_question",
+      related_object_id: q.sme_question_id,
+      metadata: { reason: WITHDRAWN_BY_APPROVAL, response_item_id: row.response_item_id, version: row.version, domain: q.domain },
+    });
+  }
 }
 
 /** Back to drafting with a reason. `needs_source` says what is missing: a source. */
