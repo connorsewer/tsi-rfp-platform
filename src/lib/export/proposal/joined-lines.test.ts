@@ -4,8 +4,9 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { editRequirement, joinRows, splitRow } from "@/lib/extract/edit";
-import { unjoinRows } from "@/lib/extract/requirement-undo";
+import { editRequirement, joinRows, joinWithNext, splitRow } from "@/lib/extract/edit";
+import { REQUIREMENT_REVERSERS, unjoinRows } from "@/lib/extract/requirement-undo";
+import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
 import { FIELD_KEYS, proposalBody } from "./build";
 import { fillProposal, type BodyItem, type ProposalFields } from "./fill";
@@ -89,6 +90,10 @@ describe("joined rows in the branded proposal (D-452)", () => {
       `TSIQuestionBullet: ${EXEC[2]}`,
       "[answer Answer #111]",
     ]);
+    // The last bullet stays on the page with its answer box; the lines above it may break across pages.
+    const xml = response(await documentXml(proposalBody(db, RFP, "latest")));
+    const paras = [...xml.matchAll(/<w:p[ >][\s\S]*?<\/w:p>/g)].map(([p]) => p).filter((p) => p.includes("TSIQuestionBullet"));
+    expect(paras.slice(0, 3).map((p) => p.includes("<w:keepNext/>"))).toEqual([false, false, true]);
   });
 
   it("prints a question nobody joined byte for byte as before, even with a table or a multi-line passage in its words", async () => {
@@ -113,6 +118,53 @@ describe("joined rows in the branded proposal (D-452)", () => {
     const text = db.select().from(S.requirements).all().find((r) => r.requirement_id === id(110))!.requirement_text;
     expect(splitRow(db, { rfp_id: RFP, requirement_id: id(110), at: text.indexOf("\n") + 1, first_kind: "question", second_kind: "question", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
     expect(proposalBody(db, RFP, "latest").some((b) => "joined" in b)).toBe(false);
+  });
+
+  it("prints a pair joined with Join with next line by line too, and as before once that join is taken back", async () => {
+    const db = njng();
+    const before = response(await documentXml(proposalBody(db, RFP, "latest")));
+    expect(joinWithNext(db, { rfp_id: RFP, requirement_id: id(110), next_id: id(111), actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    const out = lines(await documentXml(proposalBody(db, RFP, "latest"))).slice(0, 5);
+    expect(out).toEqual(["Heading2: Exhibit A: Executive Summary", `TSIQuestionBullet: ${EXEC[0]}`, `TSIQuestionBullet: ${EXEC[1]}`, "[answer Answer #111]", `TSIQuestionBullet: ${EXEC[2]}`]);
+    // Taken back the way Undo this turn does; withoutReversed then cancels the join.
+    const events = db.select().from(S.workflow_events).all() as WorkflowEventRow[];
+    for (const e of events.reverse()) {
+      const done = REQUIREMENT_REVERSERS[e.event_type as "requirement.edited" | "requirement.removed"](db, e, { principal: nikki, undoes_turn: "t-1", reason: "Undone." });
+      expect(done.ok).toBe(true);
+    }
+    expect(response(await documentXml(proposalBody(db, RFP, "latest")))).toBe(before);
+  });
+
+  it("prints a table joined into a question one paragraph per table line, and a join with no line break as before", async () => {
+    const db = njng();
+    const before = lines(await documentXml(proposalBody(db, RFP, "latest")));
+    expect(joinWithNext(db, { rfp_id: RFP, requirement_id: id(120), next_id: id(121), actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    const after = lines(await documentXml(proposalBody(db, RFP, "latest")));
+    const at = after.indexOf("Heading2: Exhibit B: Operations");
+    expect(after.slice(at + 1, at + 7)).toEqual([
+      "TSIQuestionwithoutNumber: Complete the volume table.",
+      "TSIQuestionwithoutNumber: Year Accounts",
+      "TSIQuestionwithoutNumber: 2025 10,000",
+      "TSIQuestionwithoutNumber: 2026 12,000",
+      "TSIQuestionwithoutNumber: Describe your dispute process.",
+      "TSIQuestionwithoutNumber: Include timelines for each step.",
+    ]);
+    expect(before).not.toEqual(after);
+
+    // A sentence the read cut in two, joined with a space: no line break, so not a byte changes (Oregon's five joins).
+    const one = openDb(":memory:");
+    one.insert(S.rfp_opportunities).values({ rfp_id: RFP, rfp_name: "Oregon", issuer_name: "Oregon", lifecycle_state: "drafting" }).run();
+    const row = (n: number, text: string, kind: "question" | "heading", heading_level: number | null = null) =>
+      one.insert(S.requirements).values({ requirement_id: id(n), rfp_id: RFP, ordinal: n, requirement_text: text, normalized_requirement: text, category: "general", kind, heading_level, mandatory_level: "mandatory" }).run();
+    row(1, "Exhibit A: Executive Summary", "heading", 2);
+    row(2, "Describe how you will", "question");
+    row(3, "staff the program.", "question");
+    const joinedText = "Describe how you will staff the program.";
+    expect(joinWithNext(one, { rfp_id: RFP, requirement_id: id(2), next_id: id(3), actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    const body = proposalBody(one, RFP, "latest");
+    expect(body[1]).toMatchObject({ text: joinedText, joined: true });
+    const plain = body.map((b) => ("joined" in b ? (({ joined: _j, ...rest }) => rest)(b as Extract<BodyItem, { kind: "question" }>) : b)) as BodyItem[];
+    expect(response(await documentXml(body))).toBe(response(await documentXml(plain)));
   });
 
   it("keeps a person's join after they edit the joined words, and prints a joined question sent to the buyer's form line by line", async () => {

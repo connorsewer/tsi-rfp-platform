@@ -682,13 +682,24 @@ const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
  */
 function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
   const look = item.bullet ? protos.questionBullet : protos.question;
-  if (!item.joined) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
+  // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
+  if (!item.joined || !item.text.includes("\n")) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
   const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines.map((line, i) => {
     const typed = TYPED_BULLET.exec(line);
     const words = typed ? line.slice(typed[0].length) : line;
-    return protoParagraph(typed ? protos.questionBullet : look, [{ text: xmlChars([i ? null : item.label, words].filter(Boolean).join("  ")) }]);
+    const proto = typed ? protos.questionBullet : look;
+    // The last line stays on the page with the answer box under it (Design).
+    return protoParagraph(i === lines.length - 1 ? keptWithNext(proto) : proto, [{ text: xmlChars([i ? null : item.label, words].filter(Boolean).join("  ")) }]);
   });
+}
+
+/** A look whose paragraph stays on the same page as the next one: Word's keepNext, after the style as the schema orders it. */
+function keptWithNext(p: Protos["question"]): Protos["question"] {
+  if (p.pPr.includes("<w:keepNext")) return p;
+  if (!p.pPr) return { ...p, pPr: "<w:pPr><w:keepNext/></w:pPr>" };
+  const style = /<w:pStyle [^>]*\/>/.exec(p.pPr);
+  return { ...p, pPr: style ? p.pPr.replace(style[0], `${style[0]}<w:keepNext/>`) : p.pPr.replace("<w:pPr>", "<w:pPr><w:keepNext/>") };
 }
 
 /** The response: the RFP's headings at their own Word levels, questions and answers. */

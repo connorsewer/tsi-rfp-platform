@@ -4,7 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 
 /**
- * D-452. The rows a person joined (`joinRows`, `joinWithNext`) that stand joined now: the join was not
+ * D-452. The rows a person joined (`joinRows`, and `joinWithNext`, which records `joined` as one id) that stand joined now: the join was not
  * taken back by Undo (`unjoinRows`), and the row was not split since (`splitRow`). A person's edit of
  * the joined words after the join keeps it joined. Only these rows print line by line in the branded
  * proposal; a line break in any other row's words (a table, a passage the reader kept on several lines)
@@ -21,7 +21,8 @@ export function joinedRows(db: Db, rfp_id: string): Set<string> {
   for (const e of withoutReversed(events)) {
     const m = (e.metadata ?? {}) as { joined?: unknown; split_into?: unknown; reverses?: unknown };
     if (!e.related_object_id || m.reverses) continue;
-    if (Array.isArray(m.joined) && m.joined.length) out.add(e.related_object_id);
+    // Join rows records the ids it took in as a list; Join with next records the one row as a string.
+    if ((Array.isArray(m.joined) && m.joined.length) || (typeof m.joined === "string" && m.joined)) out.add(e.related_object_id);
     else if (typeof m.split_into === "string") out.delete(e.related_object_id);
   }
   return out;
