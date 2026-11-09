@@ -48,9 +48,9 @@ jobs:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     outputs:
+      image: ${{ steps.image.outputs.build }}
     # 30 until 10-23, 35 until 10-27, 40 until 11-09; e2e alone now runs past 40 minutes with every test passing.
     timeout-minutes: 60
-    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
