@@ -24,6 +24,12 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
  */
 
 /** Said when the cells Signet read no longer match the stored workbook. */
+/** The version of the fill's writer, in the reuse key. */
+const FILL_WRITER = "fill:cells-1";
+
+/** Said on a row left out because its cell no longer fits the row Signet read. */
+export const READ_AGAIN_ROW = "Its cell in the spreadsheet no longer matches the row Signet read. On Triage › Files and checks, press Read this file again on its row, then download it again.";
+
 export const READ_AGAIN = "The buyer's spreadsheet changed since Signet read it, so its answer cells may have moved. On Triage › Files and checks, press Read this file again on its row, then download it again.";
 
 export interface FilledCell {
@@ -81,9 +87,20 @@ export async function fillQuestionnaire(
     .filter((requirement) => approved.has(requirement.requirement_id) && !workbooks.has(fileOf.get(requirement.requirement_id) ?? ""))
     .map((requirement) => ({ requirement, answer: approved.get(requirement.requirement_id)! }));
 
+  // D-451: the cells were read from one exact file. The stored bytes and the package row must both
+  // still be it, and a slot that names a checksum must name this one, before any file is served.
+  checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
+  if (item.version_status === "superseded") throw new CellWriteError(READ_AGAIN);
+  const original = fs.readFileSync(item.storage_reference);
+  const bytesNow = crypto.createHash("sha256").update(original).digest("hex");
+  if (item.checksum && item.checksum !== bytesNow) throw new CellWriteError(READ_AGAIN);
+  const slotted = rows.filter((r) => r.requirement.answer_slot);
+  if (slotted.some((r) => r.requirement.answer_slot!.checksum && r.requirement.answer_slot!.checksum !== bytesNow)) throw new CellWriteError(READ_AGAIN);
+
   // S-04: the same approved answers into the same workbook give the same file, so a repeat download reuses it.
+  // FILL_WRITER: a file the earlier writer made is never served again.
   const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
-  const key = exportKey([item.storage_reference, item.checksum ?? "", ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
+  const key = exportKey([FILL_WRITER, item.storage_reference, bytesNow, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.xlsx_filled", key, package_item_id);
     if (last) {
@@ -98,20 +115,10 @@ export async function fillQuestionnaire(
     }
   }
 
-  checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
-  if (item.version_status === "superseded") throw new CellWriteError(READ_AGAIN);
-  const original = fs.readFileSync(item.storage_reference);
-  // D-451: the cells were read from one exact file. A slot names that file's checksum; the stored
-  // bytes and the package row must both still be it.
-  const bytesNow = crypto.createHash("sha256").update(original).digest("hex");
-  if (item.checksum && item.checksum !== bytesNow) throw new CellWriteError(READ_AGAIN);
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.readFile(item.storage_reference);
-  const slotted = rows.filter((r) => r.requirement.answer_slot);
-  if (slotted.some((r) => r.requirement.answer_slot!.checksum && r.requirement.answer_slot!.checksum !== bytesNow)) throw new CellWriteError(READ_AGAIN);
-  // Slots set before checksums were kept: the layout and each row's words must still match.
-  const older = slotted.filter((r) => !r.requirement.answer_slot!.checksum).map((r) => r.requirement);
-  if (older.length && !slotsStillFit(workbook, older)) throw new CellWriteError(READ_AGAIN);
+  // Slots set before checksums were kept: a row whose cell no longer fits is left out, not guessed.
+  const misfits = slotsThatMoved(workbook, slotted.filter((r) => !r.requirement.answer_slot!.checksum).map((r) => r.requirement));
 
   const written: FilledCell[] = [];
   const unslotted: UnslottedAnswer[] = [];
@@ -127,6 +134,10 @@ export async function fillQuestionnaire(
     const placed = goes.get(requirement.requirement_id);
     if (slot && placed && placed.from !== "suggested" && !fillsSheet(placed)) {
       unslotted.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, requirement_text: rowsAsWords(requirement.requirement_text), reason: `It goes in ${placeInSentence(placed.value)}, not the spreadsheet.` });
+      continue;
+    }
+    if (slot && misfits.has(requirement.requirement_id)) {
+      unslotted.push({ requirement_id: requirement.requirement_id, source_label: requirement.source_label, requirement_text: rowsAsWords(requirement.requirement_text), reason: READ_AGAIN_ROW });
       continue;
     }
     const sheet = slot ? workbook.getWorksheet(slot.sheet) : undefined;
@@ -160,7 +171,7 @@ export async function fillQuestionnaire(
     if (!column || !short) continue;
     const row = sheet.getCell(slot.cell).row;
     const shortCell = `${columnLetter(column)}${row}`;
-    writes.push({ sheet: slot.sheet, cell: shortCell, text: short });
+    writes.push({ sheet: slot.sheet, cell: shortCell, text: short, optional: true });
     written.push({
       requirement_id: requirement.requirement_id,
       source_label: requirement.source_label,
@@ -173,7 +184,11 @@ export async function fillQuestionnaire(
 
   // BR-007: the original filename survives into the export's name.
   const file = path.join(exportDir(rfp_id), `${stamp()}-${original_filename}`);
-  fs.writeFileSync(file, await writeCells(original, writes));
+  const out = await writeCells(original, writes);
+  fs.writeFileSync(file, out.file);
+  // A short Yes or No that could not go in (merged, or a formula) is not in the file, so it is not listed as written.
+  const left = new Set(out.skipped.map((k) => `${k.sheet}!${k.cell}`));
+  for (let i = written.length - 1; i >= 0; i--) if (left.has(`${written[i].sheet}!${written[i].cell}`)) written.splice(i, 1);
 
   // Read back from the saved file, not from the workbook still in memory.
   const saved = new ExcelJS.Workbook();
@@ -208,25 +223,32 @@ function shortAnswer(response_text: string): string | null {
 }
 
 /**
- * D-451. For slots kept before checksums were: each slot's sheet must still head its question and
- * answer columns where the read found them, and the words in the slot's row must still be the
- * requirement's own. Anything else means the file moved under the slots.
+ * D-451. For slots kept before checksums were: the ones whose cell no longer fits. A slot fits when its
+ * sheet still heads its question and answer columns where the read found them, and its row still holds
+ * the requirement's words. A cell of fewer than 12 characters ("1", "N/A") proves nothing, so it does not fit.
  */
-function slotsStillFit(workbook: ExcelJS.Workbook, rows: Array<{ requirement_text: string; answer_slot: { sheet: string; cell: string } | null }>): boolean {
+function slotsThatMoved(workbook: ExcelJS.Workbook, rows: Array<{ requirement_id: string; requirement_text: string; answer_slot: { sheet: string; cell: string } | null }>): Set<string> {
   const layouts = new Map<string, QuestionnaireLayout | null>();
+  const moved = new Set<string>();
   for (const r of rows) {
     const slot = r.answer_slot!;
     const sheet = workbook.getWorksheet(slot.sheet);
-    if (!sheet) return false;
+    if (!sheet) {
+      moved.add(r.requirement_id);
+      continue;
+    }
     if (!layouts.has(slot.sheet)) layouts.set(slot.sheet, sheetLayout(sheet));
     const layout = layouts.get(slot.sheet);
     const cell = sheet.getCell(slot.cell);
-    if (!layout || layout.answer_column !== Number(cell.col) || !layout.question_rows.includes(Number(cell.row))) return false;
+    if (!layout || layout.answer_column !== Number(cell.col) || !layout.question_rows.includes(Number(cell.row))) {
+      moved.add(r.requirement_id);
+      continue;
+    }
     const asked = sameWords(cellText(sheet.getRow(Number(cell.row)).getCell(layout.question_column)));
     const stored = sameWords(rowsAsWords(r.requirement_text));
-    if (!asked || !(stored.startsWith(asked) || asked.startsWith(stored) || stored.includes(asked))) return false;
+    if (asked.length < 12 || !stored.includes(asked)) moved.add(r.requirement_id);
   }
-  return true;
+  return moved;
 }
 
 const sameWords = (text: string) => text.normalize("NFKC").replace(/\u00a0/g, " ").replace(/\s+/g, " ").trim().toLowerCase();

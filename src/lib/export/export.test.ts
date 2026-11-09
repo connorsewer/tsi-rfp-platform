@@ -11,7 +11,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
-import { fillQuestionnaire, READ_AGAIN } from "./xlsx-fill";
+import { fillQuestionnaire, READ_AGAIN, READ_AGAIN_ROW } from "./xlsx-fill";
 import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, confirmNoArtifacts, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
 import { exportDir, lastEvent } from "./paths";
@@ -367,20 +367,38 @@ describe("fillQuestionnaire and the file it was read from (D-451)", () => {
     expect(fill.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["D2=TSI uses role based access control.", "D3=Multi factor authentication is enforced."]);
   });
 
-  it("refuses slots kept before checksums when a row's words moved", async () => {
+  it("leaves out a slot kept before checksums when a row's words moved, and fills the rest", async () => {
     const original = await questionnaireFile("moved.xlsx");
     const { db, rfp, addItem } = seed([
       { text: "TSI uses role based access control.", question: "Role based access control.", slot: { sheet: "Privacy & Security", cell: "D2" } },
       // The sheet's D3 row asks about multi factor authentication, not encryption.
       { text: "Data is encrypted at rest.", question: "Encryption at rest.", slot: { sheet: "Privacy & Security", cell: "D3" } },
     ]);
-    await expect(fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "moved.xlsx", original).package_item_id)).rejects.toThrow(READ_AGAIN);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "moved.xlsx", original).package_item_id);
+    expect(fill.written.map((w) => w.cell)).toEqual(["D2"]);
+    expect(fill.unslotted.map((u) => `${u.source_label}: ${u.reason}`)).toEqual([`Q1: ${READ_AGAIN_ROW}`]);
   });
 
-  it("refuses slots kept before checksums when the answer column is no longer where the read found it", async () => {
+  it("leaves out a slot kept before checksums when the answer column is no longer where the read found it, or its row's words are too short to prove anything", async () => {
     const original = await questionnaireFile("column.xlsx");
-    const { db, rfp, addItem } = seed([{ text: "TSI uses role based access control.", question: "Role based access control.", slot: { sheet: "Privacy & Security", cell: "B2" } }]);
-    await expect(fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "column.xlsx", original).package_item_id)).rejects.toThrow(READ_AGAIN);
+    const { db, rfp, addItem } = seed([
+      { text: "TSI uses role based access control.", question: "Role based access control.", slot: { sheet: "Privacy & Security", cell: "B2" } },
+      // C2 is not the answer column either; and D1's row is the header.
+      { text: "Header row.", question: "Mandatory Requirements", slot: { sheet: "Privacy & Security", cell: "D1" } },
+    ]);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "column.xlsx", original).package_item_id);
+    expect(fill.written).toEqual([]);
+    expect(fill.unslotted.map((u) => u.reason)).toEqual([READ_AGAIN_ROW, READ_AGAIN_ROW]);
+  });
+
+  it("checks the file before serving an earlier fill again", async () => {
+    const original = await questionnaireFile("reuse.xlsx");
+    const { db, rfp, addItem } = seed([{ text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: sha(original) } }]);
+    const item = addItem("questionnaire", "reuse.xlsx", original);
+    const first = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "test", { reuse: true });
+    expect((await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "test", { reuse: true })).path).toBe(first.path);
+    db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    await expect(fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "test", { reuse: true })).rejects.toThrow(READ_AGAIN);
   });
 });
 

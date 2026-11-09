@@ -14,6 +14,14 @@ export interface CellWrite {
   /** "G12" */
   cell: string;
   text: string;
+  /** A cell that may be left out (a short Yes or No beside the answer): when it is merged or holds a formula, it is skipped, not refused. */
+  optional?: boolean;
+}
+
+export interface WrittenFile {
+  file: Buffer;
+  /** The optional writes left out, with why. */
+  skipped: Array<CellWrite & { reason: string }>;
 }
 
 /** A write the file can't take, worded for the person who pressed Download. */
@@ -170,10 +178,23 @@ function serialize(doc: Document): string {
   return out.startsWith("<?xml") ? out : `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n${out}`;
 }
 
+/** OOXML lets a writer leave out row and cell addresses; Signet does not guess them. */
+const UNNUMBERED = "This sheet lists some rows or cells without their addresses, so Signet cannot place an answer safely. Type the answers into the buyer's file by hand.";
+
+/** The format a new cell shows before anything is in it: its row's when the row sets one, else its column's. */
+function defaultStyle(doc: Document, row: Element, col: number): string | null {
+  if (row.getAttribute("customFormat") === "1" || row.getAttribute("customFormat") === "true") return row.getAttribute("s");
+  for (const c of Array.from(doc.getElementsByTagNameNS(MAIN_NS, "col"))) {
+    if (Number(c.getAttribute("min")) <= col && col <= Number(c.getAttribute("max"))) return c.getAttribute("style");
+  }
+  return null;
+}
+
 /** The row element for `r`, made and put in row order when the sheet has none. */
 function rowFor(doc: Document, sheetData: Element, r: number): Element {
   let after: Element | null = null;
   for (const row of elements(sheetData, "row")) {
+    if (!row.getAttribute("r")) throw new CellWriteError(UNNUMBERED);
     const n = Number(row.getAttribute("r"));
     if (n === r) return row;
     if (n > r) {
@@ -192,6 +213,7 @@ function cellFor(doc: Document, row: Element, ref: string, col: number): Element
   let after: Element | null = null;
   for (const c of elements(row, "c")) {
     const at = parseRef(c.getAttribute("r") ?? "")?.col;
+    if (at === undefined) throw new CellWriteError(UNNUMBERED);
     if (at === col) return c;
     if (at !== undefined && at > col) {
       after = c;
@@ -200,6 +222,8 @@ function cellFor(doc: Document, row: Element, ref: string, col: number): Element
   }
   const c = doc.createElementNS(MAIN_NS, "c");
   c.setAttribute("r", ref);
+  const style = defaultStyle(doc, row, col);
+  if (style) c.setAttribute("s", style);
   row.insertBefore(c, after);
   // "spans" is a hint of the columns the row uses; keep it true when the new cell widens it.
   const spans = /^(\d+):(\d+)$/.exec(row.getAttribute("spans") ?? "");
@@ -223,7 +247,7 @@ function widenDimension(doc: Document, col: number, r: number): void {
  * doesn't have, a cell inside a merged range other than its top-left, a cell that holds a formula,
  * and text longer than a cell holds.
  */
-export async function writeCells(original: Buffer, writes: readonly CellWrite[]): Promise<Buffer> {
+export async function writeCells(original: Buffer, writes: readonly CellWrite[]): Promise<WrittenFile> {
   const zip = await JSZip.loadAsync(original);
   const parts = await sheetParts(zip);
 
@@ -242,6 +266,7 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
   const stylesFile = zip.file("xl/styles.xml");
   const wrapping = new Wrapping(stylesFile ? await stylesFile.async("string") : null);
   const changed = new Map<string, string>();
+  const skipped: WrittenFile["skipped"] = [];
 
   for (const [sheet, list] of bySheet) {
     const part = parts.get(sheet)!;
@@ -251,15 +276,28 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
     const sheetData = doc.getElementsByTagNameNS(MAIN_NS, "sheetData")[0];
     if (!sheetData) throw new CellWriteError(`The workbook's sheet "${sheet}" has no cells to fill.`);
     const merges = mergesOf(doc);
+    const cellHas = (row: number, col: number, local: string) => {
+      const r = elements(sheetData, "row").find((x) => Number(x.getAttribute("r")) === row);
+      const c = r && elements(r, "c").find((x) => parseRef(x.getAttribute("r") ?? "")?.col === col);
+      return !!c && elements(c, local).length > 0;
+    };
 
     for (const w of list) {
       const merged = merges.find((m) => w.row >= m.top && w.row <= m.bottom && w.col >= m.left && w.col <= m.right);
-      if (merged && (merged.top !== w.row || merged.left !== w.col)) {
+      const offTopLeft = !!merged && (merged.top !== w.row || merged.left !== w.col);
+      if (w.optional && (offTopLeft || cellHas(w.row, w.col, "f"))) {
+        skipped.push({ sheet: w.sheet, cell: w.cell, text: w.text, optional: true, reason: offTopLeft ? "It is inside merged cells." : "It holds a formula." });
+        continue;
+      }
+      if (merged && offTopLeft) {
         throw new CellWriteError(`${sheet} ${w.cell} is inside merged cells that start at ${letters(merged.left)}${merged.top}, so the answer has no cell of its own. On Triage › Files and checks, press Read this file again on its row.`);
       }
       const c = cellFor(doc, rowFor(doc, sheetData, w.row), w.cell, w.col);
       if (elements(c, "f").length) throw new CellWriteError(`${sheet} ${w.cell} holds a formula, so Signet will not write over it. On Triage › Files and checks, press Read this file again on its row.`);
       for (const child of [...elements(c, "v"), ...elements(c, "is")]) c.removeChild(child);
+      // A rich value or picture in the cell (vm, cm) does not belong on text.
+      c.removeAttribute("vm");
+      c.removeAttribute("cm");
       const s = Number(c.getAttribute("s") ?? "0");
       const style = wrapping.styleFor(Number.isFinite(s) ? s : 0);
       if (style !== 0 || c.hasAttribute("s")) c.setAttribute("s", String(style));
@@ -269,7 +307,8 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
       t.setAttributeNS(XML_NS, "xml:space", "preserve");
       t.appendChild(doc.createTextNode(w.words));
       is.appendChild(t);
-      c.appendChild(is);
+      // CT_Cell: is comes before extLst.
+      c.insertBefore(is, elements(c, "extLst")[0] ?? null);
       widenDimension(doc, w.col, w.row);
     }
     changed.set(part, serialize(doc));
@@ -279,5 +318,6 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
   // Every changed part must read back as XML before the file is handed out.
   for (const [part, xml] of changed) parse(xml, part);
   for (const [part, xml] of changed) zip.file(part, xml);
-  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 6 }, mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  const file = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 6 }, mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+  return { file, skipped };
 }

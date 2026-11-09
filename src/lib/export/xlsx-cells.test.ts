@@ -50,7 +50,7 @@ describe("the synthetic workbook reads like the real one", () => {
 describe("writeCells (D-451)", () => {
   it("writes only the answer cells: every other part keeps its bytes, and styles.xml only gains wrapping copies", async () => {
     const original = await njngLikeWorkbook();
-    const filled = await writeCells(original, WRITES);
+    const { file: filled } = await writeCells(original, WRITES);
     const before = await partsOf(original);
     const after = await partsOf(filled);
 
@@ -77,7 +77,7 @@ describe("writeCells (D-451)", () => {
   });
 
   it("writes inline strings, escaped, without the characters XML refuses, with line breaks kept", async () => {
-    const after = await partsOf(await writeCells(await njngLikeWorkbook(), WRITES));
+    const after = await partsOf((await writeCells(await njngLikeWorkbook(), WRITES)).file);
     const raw = after.get(SHEETS[0])!.toString("utf8");
     expect(raw).toContain('<c r="G4" s="4" t="inlineStr"><is><t xml:space="preserve">Yes. TSI supports single sign-on with SAML 2.0 &amp; OpenID Connect &lt;for every user&gt;.</t></is></c>');
     expect(raw).not.toMatch(/[\u0000\u0007]/);
@@ -89,7 +89,7 @@ describe("writeCells (D-451)", () => {
   });
 
   it("puts a missing cell in column order and keeps the row's spans true", async () => {
-    const after = await partsOf(await writeCells(await njngLikeWorkbook(), WRITES));
+    const after = await partsOf((await writeCells(await njngLikeWorkbook(), WRITES)).file);
     for (const sheet of SHEETS) {
       const doc = sheetDoc(after.get(sheet)!);
       for (const row of Array.from(doc.getElementsByTagNameNS(MAIN, "row"))) {
@@ -102,7 +102,7 @@ describe("writeCells (D-451)", () => {
   });
 
   it("leaves the drop-down lists, merges, row heights and printer links as they were", async () => {
-    const filled = await writeCells(await njngLikeWorkbook(), WRITES);
+    const { file: filled } = await writeCells(await njngLikeWorkbook(), WRITES);
     const after = await partsOf(filled);
     const technical = after.get(SHEETS[1])!.toString("utf8");
     expect(technical).toContain('<dataValidations count="2">');
@@ -116,7 +116,7 @@ describe("writeCells (D-451)", () => {
   });
 
   it("gives a file every part of which still parses, and that a spreadsheet reader opens with the answers in place", async () => {
-    const filled = await writeCells(await njngLikeWorkbook(), WRITES);
+    const { file: filled } = await writeCells(await njngLikeWorkbook(), WRITES);
     for (const [name, bytes] of await partsOf(filled)) {
       if (!name.endsWith(".xml") && !name.endsWith(".rels")) continue;
       const errors: string[] = [];
@@ -136,17 +136,51 @@ describe("writeCells (D-451)", () => {
     await expect(writeCells(original, [{ sheet: "Technical Requirements", cell: "J3", text: "x" }])).rejects.toThrow(/holds a formula/);
     await expect(writeCells(original, [{ sheet: "Pricing", cell: "A1", text: "x" }])).rejects.toThrow(CellWriteError);
     await expect(writeCells(original, [{ sheet: "Business Requirements", cell: "G4", text: "a".repeat(CELL_MAX_CHARACTERS + 1) }])).rejects.toThrow(/32,767/);
-    await expect(writeCells(original, [{ sheet: "Business Requirements", cell: "G4", text: "a".repeat(CELL_MAX_CHARACTERS) }])).resolves.toBeInstanceOf(Buffer);
+    await expect(writeCells(original, [{ sheet: "Business Requirements", cell: "G4", text: "a".repeat(CELL_MAX_CHARACTERS) }])).resolves.toHaveProperty("file");
   });
 
   it("adds no format when the answer cell already wraps", async () => {
-    const after = await partsOf(await writeCells(await njngLikeWorkbook(), [{ sheet: "Technical Requirements", cell: "I3", text: "Wraps already." }]));
+    const after = await partsOf((await writeCells(await njngLikeWorkbook(), [{ sheet: "Technical Requirements", cell: "I3", text: "Wraps already." }])).file);
     expect(after.get("xl/styles.xml")!.toString("utf8")).toBe(STYLES);
   });
 
   it("reuses one wrapping copy per source format", async () => {
-    const styles = (await partsOf(await writeCells(await njngLikeWorkbook(), WRITES))).get("xl/styles.xml")!.toString("utf8");
+    const styles = (await partsOf((await writeCells(await njngLikeWorkbook(), WRITES)).file)).get("xl/styles.xml")!.toString("utf8");
     expect(styles.match(/<xf /g)!.length).toBe(1 + 4 + 2);
+  });
+});
+
+describe("writeCells: optional cells, new cells, unnumbered rows", () => {
+  it("skips an optional cell inside a merge or holding a formula, and writes the rest", async () => {
+    const out = await writeCells(await njngLikeWorkbook(), [
+      { sheet: "Business Requirements", cell: "G12", text: "Kept." },
+      { sheet: "Business Requirements", cell: "G13", text: "Yes", optional: true },
+      { sheet: "Technical Requirements", cell: "J3", text: "No", optional: true },
+    ]);
+    expect(out.skipped.map((k) => `${k.cell}: ${k.reason}`)).toEqual(["G13: It is inside merged cells.", "J3: It holds a formula."]);
+    const raw = (await partsOf(out.file)).get(SHEETS[0])!.toString("utf8");
+    expect(raw).toContain(">Kept.</t>");
+    expect(raw).toContain('<row r="13" spans="1:7"><c r="G13" s="1"/></row>');
+  });
+
+  it("gives a new cell its column's format before adding wrapping", async () => {
+    // Business column G has no style; give it format 1 and write a cell that does not exist yet (G9).
+    const JSZip = (await import("jszip")).default;
+    const zip = await JSZip.loadAsync(await njngLikeWorkbook());
+    const xml = (await zip.file(SHEETS[0])!.async("string")).replace('<col min="7" max="7" width="20.7109375" customWidth="1"/>', '<col min="7" max="7" width="20.7109375" style="2" customWidth="1"/>');
+    zip.file(SHEETS[0], xml);
+    const book = await zip.generateAsync({ type: "nodebuffer" });
+    const raw = (await partsOf((await writeCells(book, [{ sheet: "Business Requirements", cell: "G9", text: "New." }])).file)).get(SHEETS[0])!.toString("utf8");
+    // Format 2 already wraps, so it is used as it is.
+    expect(raw).toContain('<c r="G9" s="2" t="inlineStr">');
+  });
+
+  it("refuses a sheet whose rows carry no addresses", async () => {
+    const JSZip = (await import("jszip")).default;
+    const zip = await JSZip.loadAsync(await njngLikeWorkbook());
+    zip.file(SHEETS[1], (await zip.file(SHEETS[1])!.async("string")).replace('<row r="1" spans="1:9">', '<row spans="1:9">'));
+    const book = await zip.generateAsync({ type: "nodebuffer" });
+    await expect(writeCells(book, [{ sheet: "Technical Requirements", cell: "I3", text: "x" }])).rejects.toThrow(/without their addresses/);
   });
 });
 

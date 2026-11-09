@@ -231,6 +231,7 @@ export async function decomposeRequirements(
       const s = starts.get(id);
       if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
+    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
     const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number }> = [];
@@ -245,6 +246,13 @@ export async function decomposeRequirements(
           byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
           db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
         }
+        // D-451: a kept row with a cell takes its cell from this read of the workbook, with this file's
+        // checksum, so reading a file again is what lets its fill run after the file changed.
+        if (layouts.length) {
+          const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
+          const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
+          if (slot && kept?.answer_slot && JSON.stringify(kept.answer_slot) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+        }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);
         // A row from before, met again: it takes this place in the reading order.
@@ -258,7 +266,6 @@ export async function decomposeRequirements(
       plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++ });
     }
 
-    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     let fileDisagreements = 0;
     let readOnce = 0;
     // The rows of this file in reading order, as written: a lead-in is told by the row after it.
