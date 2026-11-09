@@ -374,6 +374,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-423 | 2026-11-07 | A best guess for the parts the library does not cover: headings, framing and a blank for every TSI fact, kept only by a person; a blank stops the bid | here | Follows D-178, D-424; amends D-226 |
 | D-435 | 2026-11-08 | Ask never chooses a department member's line of business: the person chooses it on the always-human card | here | Amends D-408 |
 | D-409 | 2026-11-06 | Send gates to a department: the send record, the gate waits for the department, its page in Signet, Today lines | here | Amends D-395, D-408 |
+| D-450 | 2026-11-09 | Phase 0 measures: how long a bid took, the fixes its question list needed, how much of the first AI draft people kept, and the bid replay | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2844,3 +2845,16 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Migration 0086** adds `department_asks` (state open, taken_back or moved; enum `DEPARTMENT_ASK_STATE`) with one open item per gate and department. New rows only.
 - **Amends D-395:** a download can be for one send (`send` and `department` together), and its record names the send. **Amends D-408:** departments now hold open items.
 - **Not in this step.** Recording a reply from a returned file or email (D-410). The department's own link (D-411). Insights by department (waits for weeks of data).
+
+## D-450 · 2026-11-09 · Phase 0 measures: how long a bid took, the fixes its question list needed, how much of the first AI draft people kept, and the bid replay
+
+Connor approved Phase 0 of the ambition roadmap (measure before building) on 2026-11-08 and asked to start on 2026-11-09. Every later phase is judged by these numbers. They are computed from the record, never from hours people type in. `src/lib/measures/` holds the definitions; `scripts/measures.ts` and `scripts/export-eval-case.ts` read the database read-only and write nothing to it.
+
+- **Who is a person.** An actor id that is an account's actor id or a People id (D-447's rule). An agent, a system step or a module name is never a person, whatever its actor type says.
+- **Days.** Counted from the first `package_item.captured` event: to the last `requirements.confirmed`, the first and last `response_item.drafted`, the first `response_item.approved`, the last `proposal.downloaded` and the first `submission.receipt_recorded`.
+- **Fixes.** Each event by a person of `requirement.edited`, `.removed`, `.added`, `.moved`, `.heading_print_set`, `.question_print_set` and `requirements.reread` is one fix, so a bulk removal of 50 rows is 50 fixes. Fixes per 100 requirements divides by the rows still on the list.
+- **Time in Signet.** The number of 5-minute windows in which a person made at least one event on that RFP, per person, summed. It sees only work done in Signet, never Word, email or calls, and is always labelled "time in Signet".
+- **Draft survival.** For each question whose latest version is approved or final: the share of the first AI version's words (a version with an `ai_run_id`) still in that latest version, counted as a multiset of lowercase letter and digit runs. Word order is ignored. It compares the FIRST AI version, never the last redraft, so an answer Ask redrafted until it matched reads as the work it was. A question whose first version a person wrote is counted apart ("hand first") and never enters the AI share.
+- **Calibration.** For each RFP with a decision package or a bid decision: the latest recommendation, the latest decision, the override flag and the counted outcome (`countedOutcomes`), shown as counts, never as rates.
+- **The bid replay.** A bid people worked becomes an extraction eval case: the buyer's files requirements are read from, plus addenda, never TSI's answers, filled forms, price sheets or drafts; labels from the list people confirmed, with only the fields the existing cases hold. The script sends the case to stdout as one gzipped tar in base64. A private company's RFP stays out of the repo. New cases get no floor until Phase 1.
+
