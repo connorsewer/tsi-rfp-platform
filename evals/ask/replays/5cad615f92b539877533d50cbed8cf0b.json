@@ -1,0 +1,73 @@
+{
+ "key": "5cad615f92b539877533d50cbed8cf0b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09fadf6c1aae535b006af1f8598bc087d2aa8d572cef6c5a57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09fadf6c1aae535b006af1f8598bc087d2aa8d572cef6c5a57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09fadf6c1aae535b006af1f8598bc087d2aa8d572cef6c5a57",
+   "delta": "On **Intake**, choose **Import emails…** if you have the email saved as a file. If you are entering its details yourself, choose **New intake**. [[/intake]]\n\nOnce the intake item is recorded, review it there to decide whether to make it a new RFP. [[/intake]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09fadf6c1aae535b006af1f8598bc087d2aa8d572cef6c5a57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09fadf6c1aae535b006af1f8598bc087d2aa8d572cef6c5a57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16409,
+     "noCache": 3,
+     "cacheRead": 16347,
+     "cacheWrite": 59
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16409,
+     "input_tokens_details": {
+      "cache_write_tokens": 59,
+      "cached_tokens": 16347
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16479
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09fadf6c1aae535b006af1f858ba3887d2b54a63e64acf2f85",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

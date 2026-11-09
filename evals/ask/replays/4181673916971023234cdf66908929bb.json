@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_GDKoakgYPLayscP6N5avnlYF",
+   "id": "call_qza3tY5MP91uLE6K6dDkNwGQ",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_GDKoakgYPLayscP6N5avnlYF",
-   "delta": "{\"words\":\"add a plan task and set its due date\"}"
+   "id": "call_qza3tY5MP91uLE6K6dDkNwGQ",
+   "delta": "{\"words\":\"add a task to plan due date\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_GDKoakgYPLayscP6N5avnlYF"
+   "id": "call_qza3tY5MP91uLE6K6dDkNwGQ"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_GDKoakgYPLayscP6N5avnlYF",
+   "toolCallId": "call_qza3tY5MP91uLE6K6dDkNwGQ",
    "toolName": "app_help",
-   "input": "{\"words\":\"add a plan task and set its due date\"}",
+   "input": "{\"words\":\"add a task to plan due date\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_06592c83e981a3cd006af0b71ffc7887d19f0da3cfad5dbbc1"
+     "itemId": "fc_02309ce21d1fa9f0006af1f6fc1c6487d28891001d39b8bcc1"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 5055,
+     "total": 5058,
      "noCache": 3,
      "cacheRead": 4288,
-     "cacheWrite": 764
+     "cacheWrite": 767
     },
     "outputTokens": {
-     "total": 26,
-     "text": 26,
+     "total": 24,
+     "text": 24,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 5055,
+     "input_tokens": 5058,
      "input_tokens_details": {
-      "cache_write_tokens": 764,
+      "cache_write_tokens": 767,
       "cached_tokens": 4288
      },
-     "output_tokens": 26,
+     "output_tokens": 24,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 5081
+     "total_tokens": 5082
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_06592c83e981a3cd006af0b71f6d6487d1ac5d9b581fe11572",
+     "responseId": "resp_02309ce21d1fa9f0006af1f6fb995887d2970ae16c7c936c4e",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

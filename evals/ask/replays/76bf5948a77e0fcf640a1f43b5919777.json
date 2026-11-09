@@ -1,0 +1,73 @@
+{
+ "key": "76bf5948a77e0fcf640a1f43b5919777",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d678f1f267eafc9006af1fb3e2d7487d2aac38b4ce18a5c1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d678f1f267eafc9006af1fb3e2d7487d2aac38b4ce18a5c1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d678f1f267eafc9006af1fb3e2d7487d2aac38b4ce18a5c1b",
+   "delta": "Finance has no open items, so there is no reminder to copy. You can use **Copy reminder** on the Finance department page when it has open items. [[/people/departments/⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d678f1f267eafc9006af1fb3e2d7487d2aac38b4ce18a5c1b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d678f1f267eafc9006af1fb3e2d7487d2aac38b4ce18a5c1b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10279,
+     "noCache": 3,
+     "cacheRead": 10081,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10279,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cached_tokens": 10081
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10350
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d678f1f267eafc9006af1fb3d78f087d2997918ebb48dc9d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

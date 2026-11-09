@@ -1,0 +1,73 @@
+{
+ "key": "692749709e53be20a843b49b39d659da",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_042514362198d3b7006af1f97e2f9887d288a8c3fc8975b5fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042514362198d3b7006af1f97e2f9887d288a8c3fc8975b5fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_042514362198d3b7006af1f97e2f9887d288a8c3fc8975b5fa",
+   "delta": "The card will let you add your exact sentence to the end of #12. The sentence has no supporting source in the answer, so the new version will wait for expert review. Nothing has changed yet. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_042514362198d3b7006af1f97e2f9887d288a8c3fc8975b5fa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_042514362198d3b7006af1f97e2f9887d288a8c3fc8975b5fa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19575,
+     "noCache": 3,
+     "cacheRead": 19338,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19575,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 19338
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19649
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_042514362198d3b7006af1f97d447487d29688dc7d3ea34d4a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
