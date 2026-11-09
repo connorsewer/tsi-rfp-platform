@@ -72,4 +72,9 @@ describe("groupGates", () => {
       ["chosen:casey", "casey"],
     ]);
   });
+
+  it("falls back to the suggestion when the person chosen on the row is no longer on People", () => {
+    const groups = groupGates([{ ...gate("1"), expert: expert("mark", "finance"), confirms: casey }], new Set(["mark"]));
+    expect(groups.map((g) => [g.key, g.to])).toEqual([["expert:mark", "mark"]]);
+  });
 });

@@ -70,12 +70,14 @@ export type GateGroup = { key: string; to: string; chosen: { id: string; name: s
  * D-455: the gates grouped by who is pre-picked. A person chosen on the row wins; the subject area's expert only fills a
  * row where nobody was chosen (D-302); gates with neither come last and wait for a pick.
  */
-export function groupGates(rows: AskableGate[]): GateGroup[] {
+export function groupGates(rows: AskableGate[], onPeople?: ReadonlySet<string>): GateGroup[] {
   const m = new Map<string, GateGroup>();
-  for (const r of rows) {
+  for (const row of rows) {
+    // Someone taken off People since they were chosen cannot be asked; the suggestion fills the gate instead.
+    const r = row.confirms && onPeople && !onPeople.has(row.confirms.id) ? { ...row, confirms: null } : row;
     const key = r.confirms ? `chosen:${r.confirms.id}` : r.expert ? `expert:${r.expert.id}` : "";
     const g = m.get(key) ?? { key, to: r.confirms?.id ?? r.expert?.id ?? "", chosen: r.confirms ?? null, expert: r.confirms ? null : r.expert, gates: [] };
-    g.gates.push(r);
+    g.gates.push(row);
     m.set(key, g);
   }
   return [...m.values()].sort((a, b) => (a.key === "" ? 1 : b.key === "" ? -1 : 0));
@@ -133,7 +135,7 @@ export function SendGatesToExperts({
   const [chosen, setChosen] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
   const router = useRouter();
-  const groups = groupGates(rows);
+  const groups = groupGates(rows, new Set(people.map((p) => p.id)));
   const whoFor = (key: string) => chosen[key] ?? groups.find((g) => g.key === key)?.to ?? "";
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? groups.find((g) => g.to === id)?.chosen?.name ?? groups.find((g) => g.to === id)?.expert?.name ?? "them";
   // One call per person: groups that end up with the same person go together.
@@ -316,8 +318,8 @@ export function SendGatesToExperts({
                           ? `${g.expert || g.chosen ? "" : "Nobody is saved for this subject area. "}${g.gates.length === 1 ? "This gate stays" : `These ${g.gates.length} gates stay`} open and unasked until you pick someone.`
                           : g.chosen
                             ? changed
-                              ? `Chosen on the row: ${g.chosen.name}.`
-                              : "Chosen on the row."
+                              ? `Set on the row as who confirms we can comply: ${g.chosen.name}.`
+                              : "Set on the row as who confirms we can comply."
                             : changed
                               ? `Suggested: ${g.expert!.name}, covers ${g.expert!.area}.`
                               : g.expert

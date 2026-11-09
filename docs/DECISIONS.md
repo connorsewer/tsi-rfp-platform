@@ -2849,6 +2849,6 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 
 ## D-455 · 2026-11-09 · Send gates pre-picks the person chosen on the row before the subject area's suggestion
 - **Why.** Nikki (9 Nov call): eight Minnesota gates had "Who confirms we can comply: Casey Lyons", but Send gates › Someone else grouped them by subject area and pre-picked four other people. Casey was not offered. A person's pick must beat a suggestion.
-- **What changes.** In the dialog (D-235, D-302), a gate on an instruction row goes in a group with the person chosen on the row, pre-picked, with "Chosen on the row." The subject area's expert is pre-picked only where nobody was chosen. A question's Writer is never pre-picked: the Writer writes the answer and is not asked about gates (D-302).
+- **What changes.** In the dialog (D-235, D-302), a gate on an instruction row goes in a group with the person chosen on the row, pre-picked, with "Set on the row as who confirms we can comply." The subject area's expert is pre-picked only where nobody was chosen. A question's Writer is never pre-picked: the Writer writes the answer and is not asked about gates (D-302).
 - **Not changed.** The act still needs a person named on each press, and Ask and agents still send a gate only to its suggested expert. No data changes; the dialog only reads the row.
 - **Next.** A reply "This is not ours" with "Who should answer?" on the expert page (plan item E3, from D-409), in its own PR under this decision.
