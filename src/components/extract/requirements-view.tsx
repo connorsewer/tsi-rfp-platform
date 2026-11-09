@@ -213,12 +213,19 @@ const isGate = (r: RequirementView) => listedGate(r.gate?.disposition);
  * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",
  * and a "can't as written" said louder, since it comes back to the person who sent it.
  */
-function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; cannot: boolean } | null {
+export function askedLine(gate: Pick<NonNullable<RequirementView["gate"]>, "experts" | "redirected">): { text: string; cannot: boolean } | null {
   const all = gate.experts;
   if (!all.length) return null;
   const cannot = all.filter((e) => e.verdict === "cannot");
   if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot meet it as written` : `${cannot.length} cannot meet this as written`, cannot: true };
+  // D-455: "not ours" comes back to the person who sent it, like a "cannot", with who the expert named.
+  const notOurs = all.filter((e) => e.verdict === "not_ours");
   const meets = all.filter((e) => e.verdict === "meets").length;
+  if (notOurs.length && gate.redirected) {
+    const last = notOurs.at(-1)!;
+    const said = notOurs.length === 1 ? `1 said not ours${last.answer?.trim() ? `: ${last.answer.trim()}` : ""}` : `${notOurs.length} said not ours`;
+    return { text: meets ? `${meets} of ${all.length - notOurs.length} say we meet it · ${said}` : `${last.name}: not ours`, cannot: true };
+  }
   // D-409: a department asked as a whole reads by its name: "with Finance", or "Finance is late" once its reply-by date passed.
   const late = all.filter((e) => e.department_id && !e.verdict && e.due_at && e.due_at < new Date().toISOString());
   if (late.length) return { text: `${late.map((e) => e.name).join(" and ")} ${late.length === 1 ? "is" : "are"} late`, cannot: false };
@@ -1312,7 +1319,9 @@ function Detail({
 function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string }) {
   const zone = useZone();
   const meets = experts.filter((e) => e.verdict === "meets").length;
-  const said = experts.length > 1 ? ` · ${meets} of ${experts.length} say we meet it` : "";
+  // D-455: someone who said it is not theirs is not counted among those who sign it off.
+  const signing = experts.filter((e) => e.verdict !== "not_ours").length;
+  const said = experts.length > 1 && signing > 0 ? ` · ${meets} of ${signing} say we meet it` : "";
   return (
     <div>
       <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Asked{said}</h3>
@@ -1326,9 +1335,9 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
                 <>
                   {e.name}
                   {section}:{" "}
-                  <b className={cn("font-semibold", e.verdict === "cannot" ? "text-attention" : GOV_TEXT.supports)}>{VERDICT_LABEL[e.verdict]}</b>
+                  <b className={cn("font-semibold", e.verdict === "meets" ? GOV_TEXT.supports : "text-attention")}>{VERDICT_LABEL[e.verdict]}</b>
                   {e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}
-                  {words && <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{words}</span>}
+                  {words && <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.verdict === "not_ours" ? `Named: ${words}` : words}</span>}
                 </>
               ) : e.status === "answered" ? (
                 <>

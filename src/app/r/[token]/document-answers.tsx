@@ -75,7 +75,7 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const done = (id: string) => {
     const text = (answers[id] ?? "").trim();
     if (!gates.has(id)) return !!text;
-    return (verdicts[id] === "meets" && allChosen(listsOf(id), picks[id])) || (verdicts[id] === "cannot" && !!text);
+    return (verdicts[id] === "meets" && allChosen(listsOf(id), picks[id])) || ((verdicts[id] === "cannot" || verdicts[id] === "not_ours") && !!text);
   };
   const answeredNow = items.filter((i) => done(i.sme_question_id)).length;
   const openIds = items.filter((i) => i.open && !done(i.sme_question_id)).map((i) => i.sme_question_id);
@@ -86,8 +86,8 @@ export function DocumentAnswers(p: DocumentAnswersProps) {
   const save = (id: string, text: string, verdict = verdicts[id] ?? null, chosen = picks[id] ?? {}) => {
     if (readOnly) return;
     const gate = gates.has(id);
-    // A gate waits for its verdict, and a "can't" for its line on why; nothing half-said is saved.
-    if (gate ? !verdict || (verdict === "cannot" && !text.trim()) : !text.trim()) return;
+    // A gate waits for its verdict, a "can't" for its line on why and a "not ours" for who; nothing half-said is saved.
+    if (gate ? !verdict || ((verdict === "cannot" || verdict === "not_ours") && !text.trim()) : !text.trim()) return;
     // D-402: a "We meet this" waits for a choice on every list, and says so.
     if (gate && verdict === "meets" && !allChosen(listsOf(id), chosen)) {
       setFailure((f) => ({ ...f, [id]: "Choose which one is true for TSI first." }));
@@ -414,13 +414,15 @@ function ItemCard({
             <label htmlFor={id} className="text-meta font-semibold">
               {verdict === "cannot" ? (
                 "Why not, and what would it take?"
+              ) : verdict === "not_ours" ? (
+                "Who should answer?"
               ) : (
                 <>
                   Anything to add? <span className="font-normal text-muted-foreground">Optional</span>
                 </>
               )}
             </label>
-            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : "What we would attach to show it, if anything."} rows={2} aria-invalid={(state === "failed" && !missing) || undefined} />
+            <Textarea id={id} value={value} onChange={(e) => onChange(e.target.value)} onBlur={onBlur} placeholder={verdict === "cannot" ? "Say in a line why, and it saves." : verdict === "not_ours" ? "A name or a team. For example: Compliance, Lisa." : "What we would attach to show it, if anything."} rows={2} aria-invalid={state === "failed" || undefined} />
           </>
         )}
         {state === "failed" && !missing && <FormError inline>Not saved. {failure ?? "Try again."}</FormError>}

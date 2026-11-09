@@ -6,11 +6,13 @@ import { decideGate } from "@/lib/extract/gates";
 import { openActs } from "@/lib/today/acts";
 import { sendDocument } from "./expert-document";
 import { closeDocument, documentPage, saveDocumentAnswer } from "./expert-document-view";
-import { askedByGate, verdictState } from "./gate-verdicts";
+import { askedByGate, settleRfp, verdictState, type AskedExpert } from "./gate-verdicts";
 import { askOnGates } from "./gate-ask";
 import { deskEntries } from "./expert-desk";
 import { expertLinkByToken } from "./expert-page";
 import { recordExpertAnswer } from "./review-links";
+import { readView } from "@/lib/ask/views";
+import { requirementsPageView } from "@/lib/ask/views/requirements";
 
 // D-271: each expert asked about a gate says for themselves whether TSI meets it; the gate clears only when all of them do.
 
@@ -146,5 +148,74 @@ describe("each expert's verdict on a gate (D-271)", () => {
     expect(reopened.reason).toBe("Someone else was asked and has not said yet.");
     expect(closeDocument(db, { rfp_id: rfp.rfp_id, expert_document_id: l.id, actor_id: "nikki.parker", now: NOW })).toMatchObject({ ok: true, withdrawn: 1 });
     expect(gate(a8)).toMatchObject({ final_disposition: "pass", decision_notes: "Every expert asked said TSI meets it: Mike Morris." });
+  });
+});
+
+// D-455: "This is not ours" leaves the sign-off and never passes a gate; a pass needs a "meets" said after it.
+describe("an expert says a gate is not theirs (D-455)", () => {
+  const at = (min: number) => new Date(NOW.getTime() + min * 60_000);
+
+  it("needs who should answer, and a gate only they were asked about waits; it never passes", () => {
+    const { db, a8, toMike, gate } = seed();
+    const m = toMike();
+    const say = (answer: string) => saveDocumentAnswer(db, { token: m.token, expert_document_id: m.id, sme_question_id: m.item("8.A").sme_question_id, answer, verdict: "not_ours", now: at(1) });
+    expect(say("")).toEqual({ ok: false, message: "Say who should answer: a name or a team." });
+    expect(say("Compliance, Lisa")).toMatchObject({ ok: true });
+    expect(verdictState(askedByGate(db, a8.rfp_id).get(gate(a8).gate_id))).toBe("redirected");
+    expect(gate(a8)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
+  });
+
+  it("A meets, then B says not ours: no settle passes it; a later meets from C does", async () => {
+    const { db, rfp, c1, toMike, toLisaWhole, gate } = seed();
+    const m = toMike();
+    const l = toLisaWhole();
+    expect(saveDocumentAnswer(db, { token: m.token, expert_document_id: m.id, sme_question_id: m.item("C.1").sme_question_id, answer: "", verdict: "meets", now: at(1) })).toMatchObject({ ok: true });
+    expect(saveDocumentAnswer(db, { token: l.token, expert_document_id: l.id, sme_question_id: l.page().confirm!.sme_question_id, answer: "Finance, Mark", verdict: "not_ours", now: at(2) })).toMatchObject({ ok: true });
+    expect(gate(c1).final_disposition).toBe("unresolved");
+    // Any later act re-reads every gate on the RFP: it still does not pass.
+    settleRfp(db, rfp.rfp_id, "nikki.parker");
+    expect(gate(c1)).toMatchObject({ final_disposition: "unresolved", decided_by: null });
+    expect(openActs(db, "nikki.parker", NOW).some((a) => a.id === `gate_not_ours:${rfp.rfp_id}`)).toBe(true);
+    // Ask reads it the way the row says it: who said not ours, and who they named.
+    const view = await readView(db, { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "ask", correlation_id: "ask.t1" }, `/rfps/${rfp.rfp_id}/requirements?filter=gates&req=${c1.requirement_id}`, [requirementsPageView]);
+    if (!view.ok) throw new Error(view.message);
+    expect(view.data).toMatchObject({ open: { gate: { not_ours: [{ name: "Lisa Reese", named: { source: "expert_reply", text: "Finance, Mark" } }] } } });
+    // Casey, asked next, says TSI meets it: now it passes, named for those who said so.
+    const casey = db.insert(people).values({ name: "Casey Lyons", department: "Finance" }).returning().get();
+    const sent = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [c1.requirement_id], actor_id: "nikki.parker", sme_person_id: casey.person_id, now: at(3) });
+    if (!sent.ok) throw new Error(sent.message);
+    const token = sent.sent[0].path!.replace(/^\/r\//, "");
+    const [entry] = deskEntries(db, { rfp_id: rfp.rfp_id, person_id: casey.person_id }, token, at(3));
+    expect(recordExpertAnswer(db, { token: entry.token, answer_text: "", verdict: "meets", now: at(4) })).toMatchObject({ ok: true });
+    expect(gate(c1)).toMatchObject({ final_disposition: "pass", decided_by: casey.person_id, decision_notes: "Every expert asked said TSI meets it: Mike Morris and Casey Lyons." });
+    expect(openActs(db, "nikki.parker", NOW).some((a) => a.id === `gate_not_ours:${rfp.rfp_id}`)).toBe(false);
+  });
+
+  it("a not ours before the last meets does not hold the gate back", () => {
+    const e = (verdict: AskedExpert["verdict"], min: number): AskedExpert => ({ sme_question_id: `${verdict}${min}`, person_id: `p${min}`, name: `P${min}`, verdict, verdict_at: at(min).toISOString(), note: null, choice: null, via: "row", due_at: null, answered_at: null });
+    expect(verdictState([e("not_ours", 1), e("meets", 2)])).toBe("meets");
+    expect(verdictState([e("meets", 1), e("not_ours", 2)])).toBe("redirected");
+    expect(verdictState([e("not_ours", 1), e(null, 2)])).toBe("waiting");
+    expect(verdictState([e("not_ours", 1), e("cannot", 2)])).toBe("cannot");
+    // D-402: on a one-choice gate the others must still name the same choice; "not ours" never names one.
+    const c = (choice: string, min: number): AskedExpert => ({ ...e("meets", min), choice });
+    expect(verdictState([c("a", 1), e("not_ours", 2)], ["a", "b"])).toBe("redirected");
+    expect(verdictState([e("not_ours", 1), c("a", 2)], ["a", "b"])).toBe("meets");
+    expect(verdictState([c("a", 1), e("not_ours", 2), c("b", 3)], ["a", "b"])).toBe("waiting");
+  });
+
+  it("reads every gate with no 'not ours' exactly as before, so no gate on a live bid moves on deploy", () => {
+    const before = (asked: AskedExpert[]) => (!asked.length ? null : asked.some((a) => a.verdict === "cannot") ? "cannot" : asked.every((a) => a.verdict === "meets") ? "meets" : "waiting");
+    const values: AskedExpert["verdict"][] = [null, "meets", "cannot"];
+    const e = (verdict: AskedExpert["verdict"], i: number): AskedExpert => ({ sme_question_id: `q${i}`, person_id: `p${i}`, name: `P${i}`, verdict, verdict_at: verdict ? at(i).toISOString() : null, note: null, choice: null, via: "row", due_at: null, answered_at: null });
+    for (let n = 0; n <= 3; n++) {
+      const combos: AskedExpert["verdict"][][] = n === 0 ? [[]] : [];
+      const walk = (acc: AskedExpert["verdict"][]) => (acc.length === n ? combos.push(acc) : values.forEach((v) => walk([...acc, v])));
+      if (n) walk([]);
+      for (const c of combos) {
+        const asked = c.map(e);
+        expect(verdictState(asked)).toBe(before(asked));
+      }
+    }
   });
 });

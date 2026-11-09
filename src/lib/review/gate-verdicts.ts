@@ -39,7 +39,12 @@ export interface AskedExpert {
   department_id?: string;
 }
 
-export type GateVerdictState = "waiting" | "meets" | "cannot";
+/**
+ * D-455: "redirected" is a gate someone said is not theirs, with nobody left who said TSI meets it after them: every
+ * other expert said meets before that, or nobody else was asked. It never passes and never reopens a gate; it waits
+ * for a new "meets" or a person's decision, and Today shows it to the person who sent it.
+ */
+export type GateVerdictState = "waiting" | "meets" | "cannot" | "redirected";
 
 /** Statuses of a question that is the expert's: sent and not taken back. */
 const ASKED = ["approved_for_dispatch", "awaiting_response", "overdue", "answered"] as const;
@@ -115,6 +120,14 @@ export function askedByGate(db: Db, rfp_id: string): Map<string, AskedExpert[]> 
 export function verdictState(asked: AskedExpert[] | undefined, choices?: readonly string[] | null): GateVerdictState | null {
   if (!asked?.length) return null;
   if (asked.some((a) => a.verdict === "cannot")) return "cannot";
+  // D-455: "not ours" leaves the sign-off, and a pass needs a "meets" said after the last "not ours".
+  const signing = asked.filter((a) => a.verdict !== "not_ours");
+  if (signing.length < asked.length) {
+    if (!signing.length) return "redirected";
+    const rest = verdictState(signing, choices);
+    if (rest !== "meets") return rest;
+    return latest(signing) > latest(asked.filter((a) => a.verdict === "not_ours")) ? "meets" : "redirected";
+  }
   if (!asked.every((a) => a.verdict === "meets")) return "waiting";
   if (!choices?.length) return "meets";
   const named = asked.map((a) => (a.choice && choices.includes(a.choice) ? a.choice : null));
@@ -127,6 +140,8 @@ export function choiceSplit(asked: AskedExpert[] | undefined): Array<{ choice: s
   for (const a of asked ?? []) if (a.verdict === "meets" && a.choice) by.set(a.choice, [...(by.get(a.choice) ?? []), a.name]);
   return by.size > 1 ? [...by].map(([choice, names]) => ({ choice, names })) : [];
 }
+
+const latest = (asked: AskedExpert[]) => asked.map((a) => a.verdict_at ?? "").sort().at(-1) ?? "";
 
 const names = (asked: AskedExpert[]) => {
   const n = [...new Set(asked.map((a) => a.name))];
@@ -153,10 +168,12 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
     const list = asked.get(gate.gate_id) ?? [];
     const live = liveChoiceIds(db, gate);
     const state = verdictState(list, live);
-    const notes = state === "meets" ? `Every expert asked said TSI meets it: ${names(list)}${chosen(db, live, list)}.` : "";
+    // D-455: who said it is not theirs is not among those who clear it.
+    const signing = list.filter((a) => a.verdict !== "not_ours");
+    const notes = state === "meets" ? `Every expert asked said TSI meets it: ${names(signing)}${chosen(db, live, signing)}.` : "";
     // D-402: an experts' pass whose named choice has since changed is recorded again with the choice named now. It
     // compares the choice row id, so an edit to the chosen row's words leaves the pass as it is.
-    const choice = state === "meets" && live.length ? (list[0]?.choice ?? null) : null;
+    const choice = state === "meets" && live.length ? (signing[0]?.choice ?? null) : null;
     const passed = choice ? expertPass(db, gate) : null;
     const stale = passed !== null && (passed.choice ? passed.choice !== choice : gate.decision_notes !== notes);
     if (stale) {
@@ -164,12 +181,12 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
       if (re.ok) Object.assign(gate, { final_disposition: "unresolved", decided_by: null });
     }
     if (state === "meets" && gate.final_disposition === "unresolved" && !gate.decided_by) {
-      // The expert whose "meets" cleared it; else whoever said so last.
-      const last = list.find((a) => a.person_id === actor_id) ?? [...list].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
+      // The expert whose "meets" cleared it; else whoever said so last. D-455: never one who said it is not theirs.
+      const last = signing.find((a) => a.person_id === actor_id) ?? [...signing].sort((a, b) => (a.verdict_at ?? "").localeCompare(b.verdict_at ?? "")).at(-1)!;
       const done = decideGate(db, { gate_id: gate.gate_id, final_disposition: "pass", decided_by: last.person_id, notes, correlation_id: `verdicts-${gate.gate_id}`, source: "experts", ...(choice ? { choice } : {}) });
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
     } else if ((state === "cannot" || state === "waiting") && passedByExperts(db, gate)) {
-      const differ = state === "waiting" && list.every((a) => a.verdict === "meets");
+      const differ = state === "waiting" && signing.length > 0 && signing.every((a) => a.verdict === "meets");
       const waiting = list.filter((a) => a.department_id && !a.verdict);
       const why =
         state === "cannot"

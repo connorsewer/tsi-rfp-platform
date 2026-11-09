@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-09", place: "Requirements", text: "Experts can now answer a gate with This is not ours and say who should answer. The gate stays open, and Today shows who they named so you can send it on.", topic: "gates", ...writers },
   { date: "2026-11-09", place: "Requirements", text: "Send gates › Someone else now starts with the person in Who confirms we can comply on the row. It suggests the subject area's expert only when the row has nobody.", topic: "gates", ...writers },
   { date: "2026-11-09", place: "Requirements", text: "When an RFP item says Select one, check its gate rows and use Make one gate…. The expert then says which choice is true for TSI, and the gate passes only when every expert names the same one.", topic: "gate-one-choice", ...writers },
   { date: "2026-11-08", place: "Requirements", text: "Send gates to a whole department, such as Finance, with a reply-by date. Each department has its own page with what is waiting for it, and Today shows a line to remind them.", topic: "department-send", ...writers },

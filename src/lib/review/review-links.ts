@@ -10,6 +10,7 @@ import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
 import { recordAnswer } from "./sme";
 import { asksAboutGate, MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
+import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices } from "./gate-choice-ask";
 import { editResponse } from "./states";
 import { answerStatements, choicesProblem, sentLine, statementLines, type StatementChoice } from "./statements";
@@ -355,7 +356,8 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   const verdict = input.verdict ?? null;
   const question = verdict ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() : undefined;
   if (verdict && (!question || !asksAboutGate(db, question))) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  const missing = wordsMissing(verdict, input.answer_text);
+  if (missing) return { ok: false, message: missing };
   // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.
   const lists = question && verdict ? choiceLists(db, question) : [];
   const unchosen = choiceProblem(lists, verdict, input.gate_choices);
