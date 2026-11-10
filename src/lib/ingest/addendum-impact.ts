@@ -9,7 +9,8 @@ import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { mapLimit } from "@/lib/concurrency";
-import { bestPassageIn, contentWords, passageIndex } from "@/lib/draft/sentences";
+import { bestPassageIn, contentWords, passageIndex, type PassageIndex } from "@/lib/draft/sentences";
+import { sha256Hex } from "@/lib/text/hash";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
 import { dayInZone, timeInZone, validZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
@@ -168,9 +169,34 @@ export interface AddendumCandidate {
   state: { question: string; addendum_passage: string };
 }
 
+/** Files whose index is kept: the RFPs with unchecked addenda open at once, each index a few MB at most. */
+const INDEXES_KEPT = 8;
+const indexes = new Map<string, PassageIndex>();
+
+/**
+ * D-466: a file's passage index, kept between requests. Today and every page's shell read the
+ * candidates of each unchecked addendum, and building the index is most of that work. The key is
+ * the words themselves, not the file and its read time: a scan's picture-read words join the page
+ * text later without a new read time, and a kept index must never miss them.
+ */
+export function addendumIndex(text: string): PassageIndex {
+  const key = sha256Hex(text);
+  const kept = indexes.get(key);
+  if (kept) {
+    // Most recently used goes last, so the oldest is the first to go.
+    indexes.delete(key);
+    indexes.set(key, kept);
+    return kept;
+  }
+  const made = passageIndex(text, PASSAGE_CHARS);
+  indexes.set(key, made);
+  if (indexes.size > INDEXES_KEPT) indexes.delete(indexes.keys().next().value!);
+  return made;
+}
+
 export function addendumCandidates(text: string, reqs: Array<{ requirement_id: string; requirement_text: string }>, named: Set<string>): AddendumCandidate[] {
   if (!text.trim()) return [];
-  const index = passageIndex(text, PASSAGE_CHARS);
+  const index = addendumIndex(text);
   return reqs
     .filter((r) => !named.has(r.requirement_id) && new Set(contentWords(r.requirement_text)).size >= 4)
     .map((r) => ({ r, p: bestPassageIn(index, r.requirement_text) }))
