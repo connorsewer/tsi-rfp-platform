@@ -30,7 +30,12 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-09", place: "Requirements", text: "Download gates shows who is assigned to each gate: an Assigned to column in Excel, and a line under each gate in Word and in the text to copy. It is empty when nobody is assigned.", topic: "gate-review", ...writers },
+  { date: "2026-11-10", place: "Requirements", text: "Download gates shows who is assigned to each gate: an Assigned to column in Excel, and a line under each gate in Word and in the text to copy. It is empty when nobody is assigned.", topic: "gate-review", ...writers },
+  { date: "2026-11-10", place: "Draft › Proposal", text: "Rows you join on Requirements now show in the branded proposal as the RFP shows them. Each joined row is its own line or bullet, with one answer box under the last one.", topic: "proposal", ...writers },
+  { date: "2026-11-09", place: "Export", text: "The filled spreadsheet now keeps everything else in the buyer's file exactly as they sent it. If the buyer's file changed after Signet read it, the download says to press Read this file again first.", topic: "export", ...writers },
+  { date: "2026-11-09", place: "Plan & assign", text: "A task or milestone name is now a link to the page where its work is done, such as Requirements for gates or Submit › Checklist for the submission. A task you added yourself has no link.", topic: "plan", ...writers },
+  { date: "2026-11-09", place: "Plan & assign", text: "On a phone, each task shows its due date, owner and status under its name, so no word is cut. The count line no longer repeats the status.", topic: "plan", ...writers },
+  { date: "2026-11-09", place: "Requirements", text: "Send gates › Someone else now starts with the person in Who confirms we can comply on the row. It suggests the subject area's expert only when the row has nobody.", topic: "gates", ...writers },
   { date: "2026-11-09", place: "Requirements", text: "When an RFP item says Select one, check its gate rows and use Make one gate…. The expert then says which choice is true for TSI, and the gate passes only when every expert names the same one.", topic: "gate-one-choice", ...writers },
   { date: "2026-11-08", place: "Requirements", text: "Send gates to a whole department, such as Finance, with a reply-by date. Each department has its own page with what is waiting for it, and Today shows a line to remind them.", topic: "department-send", ...writers },
   { date: "2026-11-08", place: "Ask", text: "When Ask adds someone to a department, you choose the line of business on its card. Ask never chooses it for you.", topic: "departments", ...writers },
