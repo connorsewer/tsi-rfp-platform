@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-10", place: "Changes from Word", text: "When you merge cells in a table in the Word copy, each cell now comes back under its own column. Signet still splits the merged cells, with the words in the first one.", topic: "word-changes", ...writers },
   { date: "2026-11-10", place: "Settings", text: "A read-only agent key made by a super admin can now check the site after each update: whether the new version started, and any errors it had in its first 30 minutes. It cannot change anything.", topic: "agents", ...admins },
   { date: "2026-11-10", place: "Draft › Answers", text: "When someone saves an answer while you edit it, your words stay in the editor. A note says who saved first and when, and you can save your words as the next version or show theirs.", topic: "revise", ...writers },
   { date: "2026-11-10", place: "Export", text: "When Signet no longer has the buyer's workbook, its row says so instead of offering a download that gives you a text file. A download that cannot be made brings you back to this page with a line that says why.", topic: "export", ...writers },
