@@ -4,7 +4,7 @@ import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { editRequirement, joinRows, joinWithNext, splitRow } from "@/lib/extract/edit";
+import { addRequirement, editRequirement, joinRows, joinWithNext, splitRow } from "@/lib/extract/edit";
 import { REQUIREMENT_REVERSERS, unjoinRows } from "@/lib/extract/requirement-undo";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
@@ -180,5 +180,24 @@ describe("joined rows in the branded proposal (D-452)", () => {
     const xml = await documentXml([body[0], form]);
     const out = lines(xml, xml.slice(xml.lastIndexOf("<w:p>", xml.indexOf("Exhibit A: Executive Summary"))));
     expect(out.slice(1, 5).map((l) => l.split(":")[0])).toEqual(["TSIQuestionBullet", "TSIQuestionBullet", "TSIQuestionBullet", "TSIBodyText"]);
+  });
+});
+
+describe("a typed bullet at the start of a question (D-458)", () => {
+  it("prints a question a person added with a typed dot as TSI Question Bullet, without the dot (Joana, Minnesota)", async () => {
+    const db = njng();
+    for (const text of ["\u25cf Attachment A: Responder Declarations", "\u2022 Attachment B: Exceptions"])
+      expect(addRequirement(db, { rfp_id: RFP, after: id(109), text, mandatory_level: "mandatory", kind: "question", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
+    const out = lines(await documentXml(proposalBody(db, RFP, "latest")));
+    expect(out).toContain("TSIQuestionBullet: Attachment A: Responder Declarations");
+    expect(out).toContain("TSIQuestionBullet: Attachment B: Exceptions");
+    expect(out.join("\n")).not.toMatch(/[\u25cf\u2022]/);
+  });
+
+  it("keeps the label in front and prints a question with no typed dot as before", async () => {
+    const plain: BodyItem = { kind: "question", label: "A.", text: "Describe your reporting.", answer: { tag: "t", alias: "Answer A.", text: "" } };
+    const dotted: BodyItem = { ...plain, text: "\u25cf Describe your reporting." };
+    const xml = await documentXml([{ kind: "heading", level: 2, text: "Exhibit A: Executive Summary" }, plain, dotted]);
+    expect(lines(xml).slice(1)).toEqual(["TSIQuestionwithoutNumber: A.  Describe your reporting.", "[answer Answer A.]", "TSIQuestionBullet: A.  Describe your reporting.", "[answer Answer A.]"]);
   });
 });

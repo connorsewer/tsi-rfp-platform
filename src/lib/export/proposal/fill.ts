@@ -677,18 +677,25 @@ const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
 /**
  * A question's paragraphs. As the UAS sample writes it: the RFP's number, two spaces, the question verbatim,
  * in TSI Question Bullet when the RFP bulleted it. D-452: a question a person joined from several rows prints
- * each line as its own paragraph, the label in front of the first; a line with a typed bullet takes TSI Question
- * Bullet without the typed mark, so Word shows one bullet, not two. Any other question is one paragraph, as before.
+ * each line as its own paragraph, the label in front of the first. Any other question is one paragraph, as before.
+ * A line with a typed bullet takes TSI Question Bullet without the typed mark, so Word shows one bullet, not two;
+ * D-458: that holds for a one-paragraph question too, the way a person bullets a question they added by hand.
  */
 function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
   const look = item.bullet ? protos.questionBullet : protos.question;
-  // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
-  if (!item.joined || !item.text.includes("\n")) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
+  /** A line's look and words: a typed bullet comes off and the line takes TSI Question Bullet. */
+  const typedOff = (line: string) => {
+    const typed = TYPED_BULLET.exec(line);
+    return typed ? { proto: protos.questionBullet, words: line.slice(typed[0].length) } : { proto: look, words: line };
+  };
+  // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as one paragraph.
+  if (!item.joined || !item.text.includes("\n")) {
+    const { proto, words } = typedOff(item.text.trim());
+    return [protoParagraph(proto, [{ text: xmlChars([item.label, words].filter(Boolean).join("  ")) }])];
+  }
   const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
   return lines.map((line, i) => {
-    const typed = TYPED_BULLET.exec(line);
-    const words = typed ? line.slice(typed[0].length) : line;
-    const proto = typed ? protos.questionBullet : look;
+    const { proto, words } = typedOff(line);
     // The last line stays on the page with the answer box under it (Design).
     return protoParagraph(i === lines.length - 1 ? keptWithNext(proto) : proto, [{ text: xmlChars([i ? null : item.label, words].filter(Boolean).join("  ")) }]);
   });
