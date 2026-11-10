@@ -4,17 +4,18 @@ import { Extension, Node, mergeAttributes, textblockTypeInputRule } from "@tipta
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
+import { CellSelection } from "@tiptap/pm/tables";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
 import { NodeSelection, Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
-import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
+import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, TableCellsMerge, TableCellsSplit, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
-import { docToMd, hasMergedCells, headingLevel, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
+import { docToMd, headingLevel, keepsMerges, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -446,7 +447,8 @@ function BarButton({ onRun, pressed, label, children }: { onRun: () => void; pre
 /**
  * D-278. What a table takes, shown in the space kept above it while the cursor is in it: rows and
  * columns either side, the header row on or off, and a Delete menu, the whole table last and apart.
- * Deleting the table says so and can be undone.
+ * Deleting the table says so and can be undone. D-463: one button merges the selected cells, or splits
+ * the merged cell the cursor is in; a merge never joins the header row to the rows under it.
  */
 function TableBar({ editor }: { editor: Editor }) {
   const header = useEditorState({ editor, selector: ({ editor: e }) => {
@@ -454,7 +456,17 @@ function TableBar({ editor }: { editor: Editor }) {
     const first = d === null ? null : e.state.selection.$from.node(d).firstChild;
     return !!first?.childCount && Array.from({ length: first.childCount }, (_, i) => first.child(i).type.name).every((t) => t === "tableHeader");
   } });
+  const merged = useEditorState({ editor, selector: ({ editor: e }) => !(e.state.selection instanceof CellSelection) && e.can().splitCell() });
   const chain = () => editor.chain().focus();
+  const mergeOrSplit = () => {
+    const sel = editor.state.selection;
+    if (merged) return void chain().splitCell().run();
+    if (!(sel instanceof CellSelection)) return void toast("Drag across the cells you want to merge, then press Merge cells.");
+    const rows = new Set<number>();
+    sel.forEachCell((_, pos) => rows.add(editor.state.doc.resolve(pos).index(sel.$anchorCell.depth - 1)));
+    if (header && rows.has(0) && rows.size > 1) return void toast("Merge cells in the header row or in the rows under it, not both.");
+    chain().mergeCells().run();
+  };
   const anchor = () => {
     const d = tableDepth(editor);
     if (d === null) return null;
@@ -487,6 +499,10 @@ function TableBar({ editor }: { editor: Editor }) {
         </BarButton>
         <BarButton label="Add a column to the right" onRun={() => chain().addColumnAfter().run()}>
           <BetweenVerticalEnd aria-hidden className="size-4" />
+        </BarButton>
+        <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
+        <BarButton label={merged ? "Split cell" : "Merge cells"} onRun={mergeOrSplit}>
+          {merged ? <TableCellsSplit aria-hidden className="size-4" /> : <TableCellsMerge aria-hidden className="size-4" />}
         </BarButton>
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border" />
         <BarButton pressed={header} onRun={() => chain().toggleHeaderRow().run()}>Header row</BarButton>
@@ -642,10 +658,11 @@ export function RichTextEditor({
     onUpdate: ({ editor: e }) => {
       const doc = e.getJSON() as PMNode;
       const md = docToMd(doc);
-      // D-278: a table pasted with merged cells is redrawn as it is stored: split, the words in the first.
-      if (pasted.current && hasMergedCells(doc)) {
+      // D-463: a table keeps its merged cells, but one that joins the header row to the rows under it (pasted, or
+      // made by turning Header row on) is redrawn split, as it is stored.
+      if (!keepsMerges(doc, md)) {
         e.commands.setContent(mdToDoc(md, atoms, !!figure) as never, { emitUpdate: false });
-        toast("Pasted the table. Its merged cells were split, and the words stay in the first cell of each.");
+        toast(`${pasted.current ? "Pasted the table. " : ""}A merged cell that joined the header row to the rows under it was split.`);
       }
       pasted.current = false;
       changed.current(md, headingProblem(doc));

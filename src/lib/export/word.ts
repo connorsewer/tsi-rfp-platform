@@ -2,11 +2,12 @@ import { questionWords } from "@/lib/write/checkbox-options";
 import fs from "node:fs";
 import path from "node:path";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
-import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, WidthType, type ICommentOptions, type ParagraphChild } from "docx";
+import { AlignmentType, BorderStyle, CommentRangeEnd, CommentRangeStart, CommentReference, Document, Footer, HeadingLevel, ImageRun, Packer, PageNumber, Paragraph, ShadingType, Table, TableCell, TableRow, TextRun, VerticalAlign, VerticalMergeType, WidthType, type ICommentOptions, type ParagraphChild } from "docx";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { content_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { headingOf, headingStyle, leadOf, leadStyle, parseInline, plainText, tableAt, type TableBlock } from "@/lib/text/rich";
+import { rowSlots } from "@/lib/text/table-spans";
 import { END, START, formatTag, textForMode, wrapControls, type TagMode } from "./word-tags";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
@@ -188,27 +189,32 @@ function tableOf(t: TableBlock): Table {
   const labels = !t.header && width > 1;
   const edge = { style: BorderStyle.SINGLE, size: 4, color: BRIGHT };
   const inside = { style: BorderStyle.SINGLE, size: 4, color: RULE };
+  const share = (c: number) => (labels ? (c === 0 ? 35 : Math.floor(65 / (width - 1))) : Math.floor(100 / width));
   return new Table({
     width: { size: 100, type: WidthType.PERCENTAGE },
     borders: { top: edge, bottom: edge, left: edge, right: edge, insideHorizontal: inside, insideVertical: inside },
-    rows: t.rows.map((r, i) => {
+    // D-463: a merged cell spans its columns, and each row it reaches down into continues it.
+    rows: rowSlots(t).map((slots, i) => {
       const head = t.header && i === 0;
       const band = t.header && i > 0 && i % 2 === 0;
       return new TableRow({
         tableHeader: head || undefined,
-        children: Array.from({ length: width }, (_, c) => {
-          const strong = head || (labels && c === 0);
+        children: slots.map((s) => {
+          const strong = head || (labels && s.col === 0);
           const color = head ? "FFFFFF" : strong ? DARK : INK;
-          const lines = (r[c] ?? "").split("\n");
+          const lines = s.kind === "cell" ? s.text.split("\n") : [""];
+          const down = s.kind === "below" ? VerticalMergeType.CONTINUE : s.down > 1 ? VerticalMergeType.RESTART : undefined;
           return new TableCell({
-            width: { size: labels ? (c === 0 ? 35 : Math.floor(65 / (width - 1))) : Math.floor(100 / width), type: WidthType.PERCENTAGE },
+            width: { size: Array.from({ length: s.across }, (_, k) => share(s.col + k)).reduce((a, b) => a + b, 0), type: WidthType.PERCENTAGE },
+            ...(s.across > 1 ? { columnSpan: s.across } : {}),
+            ...(down ? { verticalMerge: down } : {}),
             verticalAlign: VerticalAlign.TOP,
             margins: { top: 60, bottom: 60, left: 100, right: 100 },
             ...(head ? { shading: { type: ShadingType.CLEAR, fill: DARK, color: "auto" } } : band ? { shading: { type: ShadingType.CLEAR, fill: "ECF4FE", color: "auto" } } : {}),
             children: [
               new Paragraph({
                 children: lines.flatMap((line, k) =>
-                  parseInline(line).map((s, n) => new TextRun({ text: s.text, font: FONT, size: 18, color, bold: strong || s.bold || undefined, italics: s.italic || undefined, break: k > 0 && n === 0 ? 1 : undefined })),
+                  parseInline(line).map((r, n) => new TextRun({ text: r.text, font: FONT, size: 18, color, bold: strong || r.bold || undefined, italics: r.italic || undefined, break: k > 0 && n === 0 ? 1 : undefined })),
                 ),
               }),
             ],

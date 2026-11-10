@@ -1,5 +1,6 @@
 import JSZip from "jszip";
 import { headingStyle, leadStyle, parseBlocks, parseInline, type ListBlock, type TableBlock } from "@/lib/text/rich";
+import { rowSlots } from "@/lib/text/table-spans";
 import { PLACEHOLDER, formatFieldTag } from "../word-tags";
 import { figureAlt, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
 import {
@@ -541,13 +542,17 @@ export function answerTable(t: TableBlock): string {
   // A label column takes a third of the width, the values the rest; otherwise the columns share it.
   const cols = Array.from({ length: width }, (_, c) => (labels ? (c === 0 ? Math.round(TEXT_WIDTH * 0.35) : Math.floor((TEXT_WIDTH * 0.65) / (width - 1))) : Math.floor(TEXT_WIDTH / width)));
   const look = `<w:tblLook w:val="${t.header ? "0420" : "0600"}" w:firstRow="${t.header ? 1 : 0}" w:lastRow="0" w:firstColumn="0" w:lastColumn="0" w:noHBand="${t.header ? 0 : 1}" w:noVBand="1"/>`;
-  const rows = t.rows.map((r, i) => {
+  // D-463: a merged cell spans its columns (w:gridSpan), and each row it reaches down into continues it (w:vMerge).
+  const rows = rowSlots(t).map((slots, i) => {
     const head = t.header && i === 0;
-    const cells = Array.from({ length: width }, (_, c) => {
-      const runs = cellRuns(r[c] ?? "");
-      const label = labels && c === 0;
+    const cells = slots.map((s) => {
+      const runs = s.kind === "cell" ? cellRuns(s.text) : [];
+      const label = labels && s.col === 0;
       const proto = head ? styleProto("TSITableHeader") : label ? { ...styleProto("TSITableText"), rPr: `<w:rPr><w:b/><w:bCs/><w:color w:val="${NAVY}"/></w:rPr>` } : styleProto("TSITableText");
-      return `<w:tc><w:tcPr><w:tcW w:w="${cols[c]}" w:type="dxa"/></w:tcPr>${protoParagraph(proto, runs)}</w:tc>`;
+      const w = cols.slice(s.col, s.col + s.across).reduce((a, b) => a + b, 0);
+      const span = s.across > 1 ? `<w:gridSpan w:val="${s.across}"/>` : "";
+      const down = s.kind === "below" ? "<w:vMerge/>" : s.down > 1 ? '<w:vMerge w:val="restart"/>' : "";
+      return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span}${down}</w:tcPr>${protoParagraph(proto, runs)}</w:tc>`;
     });
     return `<w:tr>${head ? "<w:trPr><w:tblHeader/></w:trPr>" : ""}${cells.join("")}</w:tr>`;
   });

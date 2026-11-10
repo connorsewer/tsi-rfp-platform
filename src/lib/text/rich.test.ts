@@ -36,7 +36,7 @@ describe("parseBlocks", () => {
     // An imported Word table's rows are one table (D-278), the lines either side paragraphs.
     expect(parseBlocks("Fees\nTier | Price\nGold | $10\nSee above.")).toEqual([
       { type: "p", text: "Fees" },
-      { type: "table", header: false, rows: [["Tier", "Price"], ["Gold", "$10"]] },
+      { type: "table", header: false, rows: [["Tier", "Price"], ["Gold", "$10"]], merges: [] },
       { type: "p", text: "See above." },
     ]);
   });
@@ -138,11 +138,11 @@ describe("tables in an answer (D-278)", () => {
   it("reads stored rows as a table, the rule line as its header row", () => {
     expect(parseBlocks(`Intro.\n\n${ref}\n\nAfter.`)).toEqual([
       { type: "p", text: "Intro." },
-      { type: "table", header: false, rows: [["Client name", "ChristianaCare"], ["Contact", "Inez Tarrach; 302-623-7019"], ["Years served", "7 years"]] },
+      { type: "table", header: false, rows: [["Client name", "ChristianaCare"], ["Contact", "Inez Tarrach; 302-623-7019"], ["Years served", "7 years"]], merges: [] },
       { type: "p", text: "After." },
     ]);
     expect(parseBlocks(staff)).toEqual([
-      { type: "table", header: true, rows: [["Role", "Named lead"], ["Client success manager", "**Jennifer** MacDonald [abc]"], ["Analyst", "Line one\nLine two, a | pipe"]] },
+      { type: "table", header: true, rows: [["Role", "Named lead"], ["Client success manager", "**Jennifer** MacDonald [abc]"], ["Analyst", "Line one\nLine two, a | pipe"]], merges: [] },
     ]);
     // A table ends the paragraph above it even with no blank line between.
     expect(parseBlocks(`Intro.\n${ref}`).map((b) => b.type)).toEqual(["p", "table"]);
@@ -160,9 +160,9 @@ describe("tables in an answer (D-278)", () => {
 
   it("reads the library's own rows as a table: two columns are labels and values, wider ones have a header", () => {
     const [two] = parseBlocks("Client Name | Toyota Financial Services\nAddress | 6565 Headquarters Drive");
-    expect(two).toEqual({ type: "table", header: false, rows: [["Client Name", "Toyota Financial Services"], ["Address", "6565 Headquarters Drive"]] });
+    expect(two).toEqual({ type: "table", header: false, rows: [["Client Name", "Toyota Financial Services"], ["Address", "6565 Headquarters Drive"]], merges: [] });
     const [three] = parseBlocks("Type | Limits | \nGL | Each | $1M");
-    expect(three).toEqual({ type: "table", header: true, rows: [["Type", "Limits", ""], ["GL", "Each", "$1M"]] });
+    expect(three).toEqual({ type: "table", header: true, rows: [["Type", "Limits", ""], ["GL", "Each", "$1M"]], merges: [] });
   });
 
   it("goes through the editor and back as stored rows, a library row as the stored form", () => {
@@ -195,7 +195,7 @@ describe("an RFP row's tables (D-407)", () => {
   it("cuts words and tables apart, reading only stored rows as tables", () => {
     expect(rfpBlocks(text)).toEqual([
       { type: "words", text: "What percent?" },
-      { type: "table", header: false, rows: [["New Accounts:", ""], ["Other:", "5"]] },
+      { type: "table", header: false, rows: [["New Accounts:", ""], ["Other:", "5"]], merges: [] },
       { type: "words", text: "Then sign." },
     ]);
     expect(holdsTable("Rate | 10\nFee | 5")).toBe(false);

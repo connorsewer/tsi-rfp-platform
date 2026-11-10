@@ -9,6 +9,7 @@
  */
 
 import { figureLine, figureOf, withoutFigures } from "@/lib/exhibits/figures";
+import { cellWords, placeCells, readSpans, rowSlots, writeSpans, type Merge } from "./table-spans";
 
 export interface Span {
   text: string;
@@ -48,11 +49,14 @@ export interface LeadBlock {
  * makes it the header row; without one the table is labels and values (a client reference), and
  * its first column reads bold. The library's own rows (`a | b`, no outer pipes, as the import
  * writes a Word table) read as a table too when two or more in a row have the same cells.
+ * D-463: a cell can be merged with its neighbours (table-spans.ts); `rows` then holds its words in
+ * its first place and leaves the places it covers empty.
  */
 export interface TableBlock {
   type: "table";
   header: boolean;
   rows: string[][];
+  merges: Merge[];
 }
 export type Block = { type: "p"; text: string } | ListBlock | FigureBlock | HeadingBlock | LeadBlock | TableBlock;
 
@@ -194,7 +198,7 @@ export function tableAt(lines: readonly string[], i: number): { block: TableBloc
       else if (isRowLine(lines[j])) rows.push(tableCells(lines[j]));
       else break;
     }
-    return j - i >= 2 ? { block: { type: "table", header, rows }, end: j } : null;
+    return j - i >= 2 ? { block: { type: "table", header, ...readSpans(rows, header) }, end: j } : null;
   }
   const first = libraryCells(lines[i]);
   if (!first) return null;
@@ -202,15 +206,16 @@ export function tableAt(lines: readonly string[], i: number): { block: TableBloc
   while (j < lines.length && libraryCells(lines[j])?.length === first.length) j++;
   if (j - i < 2) return null;
   // Two columns are labels and values; wider, the import's first row is the header.
-  return { block: { type: "table", header: first.length > 2, rows: lines.slice(i, j).map((l) => libraryCells(l)!) }, end: j };
+  return { block: { type: "table", header: first.length > 2, rows: lines.slice(i, j).map((l) => libraryCells(l)!), merges: [] }, end: j };
 }
 
 const cellMd = (text: string) => text.trim().replace(/\|/g, "\\|").replace(/\n/g, "<br>");
 
-/** D-278: a table as stored lines, every row as wide as the widest. */
-export function tableMd(t: { header: boolean; rows: string[][] }): string {
-  const width = Math.max(1, ...t.rows.map((r) => r.length));
-  const lines = t.rows.map((r) => `| ${Array.from({ length: width }, (_, c) => cellMd(r[c] ?? "")).join(" | ")} |`);
+/** D-278: a table as stored lines, every row as wide as the widest, its merged cells marked (D-463). */
+export function tableMd(t: { header: boolean; rows: readonly (readonly string[])[]; merges?: readonly Merge[] }): string {
+  const rows = writeSpans(t.rows, t.merges ?? []);
+  const width = Math.max(1, ...rows.map((r) => r.length));
+  const lines = rows.map((r) => `| ${Array.from({ length: width }, (_, c) => cellMd(r[c] ?? "")).join(" | ")} |`);
   if (t.header && lines.length) lines.splice(1, 0, `|${"---|".repeat(width)}`);
   return lines.join("\n");
 }
@@ -264,7 +269,7 @@ function unmarkedLines(md: string): string[] {
   return md
     .split("\n")
     .filter((line) => !TABLE_RULE.test(line))
-    .map((line) => (isRowLine(line) ? tableCells(line).map((c) => c.replace(/\n/g, " ")).join(" | ") : (leadOf(line)?.text ?? line)));
+    .map((line) => (isRowLine(line) ? tableCells(line).map((c) => cellWords(c).replace(/\n/g, " ")).join(" | ") : (leadOf(line)?.text ?? line)));
 }
 
 /** D-276: the line as a heading, or null. */
@@ -460,15 +465,15 @@ function listNode(list: ListBlock, atoms?: AtomSplit): PMNode {
  * moves but can't be typed into; without it (library text), the line stays words.
  */
 function tableNode(t: TableBlock, atoms?: AtomSplit): PMNode {
-  const width = Math.max(1, ...t.rows.map((r) => r.length));
   return {
     type: "table",
-    content: t.rows.map((r, i) => ({
+    content: rowSlots(t).map((slots, i) => ({
       type: "tableRow",
-      content: Array.from({ length: width }, (_, c) => ({
-        type: t.header && i === 0 ? "tableHeader" : "tableCell",
-        content: [{ type: "paragraph", content: inlineNodes(r[c] ?? "", atoms) }],
-      })),
+      content: slots.flatMap((s) =>
+        s.kind === "cell"
+          ? [{ type: t.header && i === 0 ? "tableHeader" : "tableCell", attrs: { colspan: s.across, rowspan: s.down }, content: [{ type: "paragraph", content: inlineNodes(s.text, atoms) }] }]
+          : [],
+      ),
     })),
   };
 }
@@ -578,27 +583,29 @@ export function headingProblem(doc: PMNode): string | null {
   return null;
 }
 
-/** A merged cell (pasted from Word or a web page) is split: its words in its first place, the rest empty. */
+/** D-463: how many merged cells the editor's document holds. */
+function mergedCount(n: PMNode): number {
+  const own = (n.type === "tableCell" || n.type === "tableHeader") && (Number(n.attrs?.colspan ?? 1) > 1 || Number(n.attrs?.rowspan ?? 1) > 1) ? 1 : 0;
+  return own + (n.content ?? []).reduce((sum, c) => sum + mergedCount(c), 0);
+}
+
+/**
+ * D-463: whether the stored text keeps every merged cell the editor shows. One that joins a table's
+ * header row to the rows under it is stored split, so the editor redraws it as stored.
+ */
+export function keepsMerges(doc: PMNode, md: string): boolean {
+  const shown = mergedCount(doc);
+  return !shown || shown === parseBlocks(md).reduce((sum, b) => sum + (b.type === "table" ? b.merges.length : 0), 0);
+}
+
+/** D-463: a table in the editor as stored lines, a merged cell (made here or pasted) kept with marks. */
 function tableToMd(table: PMNode): string {
   const rows = (table.content ?? []).map((r) => r.content ?? []);
   const header = !!rows[0]?.length && rows[0].every((c) => c.type === "tableHeader");
-  const grid: string[][] = rows.map(() => []);
-  rows.forEach((r, i) => {
-    let c = 0;
-    for (const cell of r) {
-      while (grid[i][c] !== undefined) c++;
-      const across = Math.max(1, Number(cell.attrs?.colspan ?? 1) || 1);
-      const down = Math.max(1, Number(cell.attrs?.rowspan ?? 1) || 1);
-      for (let dr = 0; dr < down && i + dr < grid.length; dr++) for (let dc = 0; dc < across; dc++) grid[i + dr][c + dc] = dr || dc ? "" : cellToMd(cell);
-      c += across;
-    }
-  });
-  return tableMd({ header, rows: grid.map((r) => Array.from(r, (cell) => cell ?? "")) });
-}
-
-/** D-278: whether the editor's document holds a merged cell, which the stored form splits. */
-export function hasMergedCells(doc: PMNode): boolean {
-  return (doc.content ?? []).some((n) => (n.type === "tableCell" || n.type === "tableHeader" ? Number(n.attrs?.colspan ?? 1) > 1 || Number(n.attrs?.rowspan ?? 1) > 1 : hasMergedCells(n)));
+  const span = (n: unknown) => Math.max(1, Number(n ?? 1) || 1);
+  const marked = placeCells(rows.map((r) => r.map((cell) => ({ text: cellToMd(cell), across: span(cell.attrs?.colspan), down: span(cell.attrs?.rowspan) }))));
+  // Read the marks back, so a merge that joins the header row to the rows under it is stored split, as it reads.
+  return tableMd({ header, ...readSpans(marked, header) });
 }
 
 /** The editor's document as stored text. Lists sit one newline from their neighbours, paragraphs a blank line. */

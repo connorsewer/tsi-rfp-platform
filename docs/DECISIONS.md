@@ -382,6 +382,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-450 | 2026-11-09 | Phase 0 measures: how long a bid took, the fixes its question list needed, how much of the first AI draft people kept, and the bid replay | here |  |
 | D-452 | 2026-11-09 | Rows a person joined print in the branded proposal as the RFP laid them out: a line each, one bullet each, one answer box | here | Amends D-282 |
 | D-431 | 2026-11-07 | Export never offers a workbook Signet no longer has, and a download that cannot be made comes back to Export instead of saving a note | here | |
+| D-463 | 2026-11-10 | Merged cells in answer tables: `<` and `^` cells in the stored lines, Merge cells and Split cell in the table bar, kept in Word and the branded proposal | here | Amends D-278 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2926,3 +2927,13 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Ask.** Ask never edits an answer's words itself (it proposes them on Draft › Changes, which already shows a change whose answer moved on) and never retries a refused save.
 - **Not here.** Library entry edits have their own save path with the same "Reload to see it" refusal: D-434.
 - No migration, schema, enum, policy or contract change. Ask's manual, views and tools are unchanged. `src/lib/domain/latest-version.ts`, `src/lib/review/{states.ts,answer-actions.ts,saved-first.ts,review-links.ts}`, `src/lib/actions/server.ts`, `src/lib/write/saved-first-parts.ts`, `src/components/write/{answer-acts.tsx,document-edit.tsx,saved-first-notice.tsx}`, `src/components/shell/update-notice.tsx`, `src/components/export/changes-review.tsx` (`underlineAdded`), the Draft page, and the reworded refusals; `tests/e2e/two-tabs.spec.ts`.
+
+## D-463 · 2026-11-10 · Merged cells in answer tables
+
+Nikki (Oakland, Barb's table): a title across the whole header row and a module two rows tall. D-278 split every merged cell at paste, and Changes from Word split them again (D-462 fixed the columns moving).
+
+- **Stored form.** The D-278 lines stay a rectangle. A cell that is exactly `<` joins the cell to its left; one that is exactly `^` joins the cell above. A writer's own lone `<` or `^` is stored `\<` or `\^`. A merged cell is a rectangle and never joins the header row to the rows under it; marks that do not make one read as empty cells.
+- **One reader.** `src/lib/text/table-spans.ts` (`readSpans`) is the only code that reads marks; `tableAt` gives `TableBlock.merges` and leaves covered cells empty, so plain text, `rowsAsWords`, search and Excel read the table as before. Readers that draw it take `rowSlots`: the editor (colspan, rowspan), the answer view, the Word copy and the branded proposal (`w:gridSpan`, `w:vMerge`). Changes from Word reads them back (`fromRuns`).
+- **Editor.** One table bar button: Merge cells when cells are selected, Split cell in a merged cell. Pressed with one cell, it says to drag across cells; across the header row and the body, it says why not. A merge that joins the header row to the body (pasted, or by Header row) is redrawn split with a toast.
+- **Not here.** Ask and the drafter see marks in stored answer text but are not taught to make them (no prompt or manual change). Library import keeps "(as above)". Column widths.
+

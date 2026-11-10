@@ -12,6 +12,8 @@ import { answersWorkingCopy, libraryWorkingCopy } from "./word";
 import { libraryCopyOutcome, rfpCopyOutcome } from "./upload-lines";
 import { PLACEHOLDER, citedOrder, formatTag, normalizeText, parseTag, restoreMarkers, shortenMarkers, withoutMarkers } from "./word-tags";
 import { wordsHash } from "./proposal/word-fields";
+import { answerTable } from "./proposal/fill";
+import { parseBlocks, type TableBlock } from "@/lib/text/rich";
 
 const A = "9281c018-9216-40bc-92c6-03d41211f61d";
 const B = "1ed2ea1f-3e4a-4363-ad69-85a2ac5d3584";
@@ -189,6 +191,23 @@ describe("Word round trip", () => {
       [cells[6], down],
     ]);
     expect((await readTaggedDocx(edited)).items[1].text).toBe("| Module | Course | Topics |\n|---|---|---|\n| Group |  | Detail one |\n|  | Item two | Detail two |");
+  });
+
+  it("keeps merged cells through the Word copy and back, and in the branded proposal (D-463)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    const text = "| New Hire Training Modules | < | < |\n|---|---|---|\n| Collection Fundamentals | Collections Overview | Overview of the industry |\n| ^ | Compliance | Federal collection laws |";
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: text }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain('<w:gridSpan w:val="3"/>');
+    expect(xml).toMatch(/<w:vMerge w:val="restart"\/>/);
+    expect(xml).not.toMatch(/>\s*[<^]\s*</);
+    expect((await readTaggedDocx(buffer)).items[1].text).toBe(text);
+    expect(await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
+    const branded = answerTable(parseBlocks(text)[0] as TableBlock);
+    expect(branded).toContain('<w:gridSpan w:val="3"/>');
+    expect(branded.match(/<w:vMerge\/>/g)).toHaveLength(1);
+    expect(branded.match(/<w:tc>/g)).toHaveLength(1 + 3 + 3);
   });
 
   it("reads the words beside a drawing that points at no picture, and raises nothing for it (D-233)", async () => {

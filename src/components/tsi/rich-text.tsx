@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { AnswerFigure } from "@/components/exhibits/figure-slot";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { parseBlocks, parseInline, rfpBlocks, type ListBlock, type TableBlock } from "@/lib/text/rich";
+import { rowSlots } from "@/lib/text/table-spans";
 import { cn } from "@/lib/utils";
 
 /**
@@ -57,17 +58,20 @@ function RichList({ list, leaf }: { list: ListBlock; leaf?: Leaf }) {
 
 /** D-278. A table in an answer: the header row when it has one, otherwise a label column in bold. */
 function RichTable({ table, leaf, className }: { table: TableBlock; leaf?: Leaf; className?: string }) {
-  const head = table.header ? table.rows[0] : null;
-  const rows = table.header ? table.rows.slice(1) : table.rows;
+  // D-463: a merged cell spans the columns and rows it covers.
+  const slots = rowSlots(table).map((r) => r.filter((s) => s.kind === "cell"));
+  const head = table.header ? slots[0] : null;
+  const rows = table.header ? slots.slice(1) : slots;
   const labels = !table.header && table.rows.some((r) => r.length > 1);
+  const span = (s: (typeof slots)[number][number]) => ({ colSpan: s.across > 1 ? s.across : undefined, rowSpan: s.down > 1 ? s.down : undefined });
   return (
     <Table frameClassName={className} className="font-sans text-body">
       {head && (
         <TableHeader>
           <TableRow>
-            {head.map((cell, c) => (
-              <TableHead key={c} className="h-auto py-1.5 align-top text-body font-semibold whitespace-pre-wrap text-foreground">
-                <RichInline text={cell} leaf={leaf} />
+            {head.map((s) => (
+              <TableHead key={s.col} {...span(s)} className="h-auto py-1.5 align-top text-body font-semibold whitespace-pre-wrap text-foreground">
+                <RichInline text={s.text} leaf={leaf} />
               </TableHead>
             ))}
           </TableRow>
@@ -76,9 +80,9 @@ function RichTable({ table, leaf, className }: { table: TableBlock; leaf?: Leaf;
       <TableBody>
         {rows.map((row, r) => (
           <TableRow key={r}>
-            {row.map((cell, c) => (
-              <TableCell key={c} top className={cn("whitespace-pre-wrap", labels && c === 0 && "font-semibold")}>
-                <RichInline text={cell} leaf={leaf} />
+            {row.map((s) => (
+              <TableCell key={s.col} top {...span(s)} className={cn("whitespace-pre-wrap", labels && s.col === 0 && "font-semibold")}>
+                <RichInline text={s.text} leaf={leaf} />
               </TableCell>
             ))}
           </TableRow>

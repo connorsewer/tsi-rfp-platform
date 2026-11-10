@@ -10,6 +10,7 @@ import { commentsFromWord, type FromWordCounts } from "@/lib/comments/word";
 import { batch, propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { txDb } from "@/lib/domain/tx";
 import { headingLevel, headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
+import { fromRuns } from "@/lib/text/table-spans";
 import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
 import { lineFromWord } from "./proposal/build";
 import { isWordField, LETTER_OUTSIDE } from "./proposal/word-fields";
@@ -223,20 +224,25 @@ function gridCount(props: XNode | undefined, name: string): number {
 }
 
 /**
- * D-462: a row's cells, one for each grid column. A cell Word merged across columns keeps its words in
- * its first column and leaves the columns it covers empty, as does a row Word starts or ends short,
- * so every cell stays under its own column. (A cell merged down already comes back empty.)
+ * D-462, D-463: a row's cells, each with how many grid columns it spans and whether it continues the
+ * cell above (w:vMerge), so every cell stays under its own column. A row Word starts or ends short
+ * gets empty cells for the columns it leaves out.
  */
-function rowCells(tr: XNode, authors: Set<string>): string[] {
+function rowRuns(tr: XNode, authors: Set<string>): Array<{ text: string; across: number; joinsAbove: boolean }> {
   const trPr = children(tr).find((c) => isW(c, "trPr"));
-  const out: string[] = Array.from({ length: gridCount(trPr, "gridBefore") }, () => "");
-  for (const tc of children(tr).filter((c) => isW(c, "tc"))) {
-    out.push(paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim());
-    const span = gridCount(children(tc).find((c) => isW(c, "tcPr")), "gridSpan");
-    for (let i = 1; i < span; i++) out.push("");
-  }
-  for (let i = 0; i < gridCount(trPr, "gridAfter"); i++) out.push("");
-  return out;
+  const empty = (n: number) => Array.from({ length: n }, () => ({ text: "", across: 1, joinsAbove: false }));
+  const cells = children(tr)
+    .filter((c) => isW(c, "tc"))
+    .map((tc) => {
+      const tcPr = children(tc).find((c) => isW(c, "tcPr"));
+      const vMerge = tcPr && children(tcPr).find((c) => isW(c, "vMerge"));
+      return {
+        text: paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim(),
+        across: Math.max(1, gridCount(tcPr, "gridSpan")),
+        joinsAbove: !!vMerge && attr(vMerge, "val") !== "restart",
+      };
+    });
+  return [...empty(gridCount(trPr, "gridBefore")), ...cells, ...empty(gridCount(trPr, "gridAfter"))];
 }
 
 /**
@@ -253,13 +259,13 @@ function tableText(tbl: XNode, authors: Set<string>): string {
   const trPr = rows[0] && children(rows[0]).find((c) => isW(c, "trPr"));
   const repeats = !!trPr && children(trPr).some((c) => isW(c, "tblHeader"));
   const header = repeats || (!!style && attr(style, "val") === "TSITable" && !!look && attr(look, "firstRow") === "1");
-  const cells = rows.map((r) => rowCells(r, authors));
+  const { rows: cells, merges } = fromRuns(rows.map((r) => rowRuns(r, authors)), header);
   const width = Math.max(1, ...cells.map((r) => r.length));
   const plain = (cell: string) => {
     const m = /^\*\*([^*]+)\*\*$/.exec(cell);
     return m ? m[1] : cell;
   };
-  return tableMd({ header, rows: cells.map((r, i) => r.map((cell, c) => ((header && i === 0) || (!header && width > 1 && c === 0) ? plain(cell) : cell))) });
+  return tableMd({ header, rows: cells.map((r, i) => r.map((cell, c) => ((header && i === 0) || (!header && width > 1 && c === 0) ? plain(cell) : cell))), merges });
 }
 
 /**
