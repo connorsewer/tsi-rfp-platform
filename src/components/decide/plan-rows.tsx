@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { TableCell, TableRow } from "@/components/ui/table";
+import { TableCell, TableRow, TableUnder } from "@/components/ui/table";
 import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS } from "@/lib/decide/task-status";
 import { plannedDate, plannedDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
@@ -111,7 +111,7 @@ export function TaskRow({
   lastDay: string | null;
   /**
    * The row's cells between the name and the due date, and after it, in column order; and what shows
-   * under the name once the pane is too narrow for its column (the owner picker, dropped below 36rem).
+   * under the name, after the due date, once the pane is too narrow for their columns (the owner and status pickers, dropped below 36rem).
    */
   cells: { middle: React.ReactNode; after: React.ReactNode; under?: React.ReactNode };
   edit: (task_id: string, title: string, due: string) => Promise<DecideActionResult>;
@@ -133,6 +133,25 @@ export function TaskRow({
   const rowRef = useEscToCancel<HTMLTableRowElement>(editing, cancel);
   // A viewer's menu holds only Add to Ask.
   const menu = useRowMenu(canEdit);
+
+  // One More menu, drawn in its own column on a wider pane and at the end of the name's line on a narrow one (tables.md › Phone row).
+  const rowMenu = menu && !editing && (
+    <DropdownMenu>
+      <RowMenuTrigger label={`More for ${task.title}`} />
+      <DropdownMenuContent align="end" className="w-auto min-w-44">
+        {canEdit && <DropdownMenuItem onClick={open}>Rename or change due date</DropdownMenuItem>}
+        <AddToAskItem pin={{ kind: "task", id: task.task_id, label: task.title }} />
+        {canEdit && task.removable && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onClick={() => setAsking(true)}>
+              Remove task
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 
   return (
     <TableRow ref={rowRef} data-row={task.task_id}>
@@ -159,15 +178,20 @@ export function TaskRow({
         </TableCell>
       ) : (
         <TableCell className="font-medium">
-          <div className="break-words @xl:truncate" title={task.title}>
-            {task.title}
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1 break-words @xl:truncate" title={task.title}>
+              {task.title}
+            </div>
+            {rowMenu && <div className="-my-1 shrink-0 @xl:hidden">{rowMenu}</div>}
           </div>
-          {/* Below 36rem the Due column drops; its date and overdue word come under the name, so a phone still says when. */}
-          <div className="text-meta font-normal text-muted-foreground tabular-nums @xl:hidden">
-            Due {plannedDay(task.due_at, zone)}
-            {task.late && <> · <LateMark size="sm" words={task.late} className="align-[-0.2em]" /></>}
-          </div>
-          {cells.under && <div className="-ml-1 font-normal @xl:hidden">{cells.under}</div>}
+          {/* Below 36rem Due, Owner and Status drop; they come under the name in one line, so a phone says when, who and where it stands. */}
+          <TableUnder>
+            <span className="tabular-nums">
+              Due {plannedDay(task.due_at, zone)}
+              {task.late && <> · <LateMark size="sm" words={task.late} className="align-[-0.2em]" /></>}
+            </span>
+            {cells.under}
+          </TableUnder>
         </TableCell>
       )}
       {cells.middle}
@@ -183,24 +207,10 @@ export function TaskRow({
         )}
       </TableCell>
       {cells.after}
-      <TableCell className="w-9 py-0 text-right">
+      <TableCell hide="xl" className="w-9 py-0 text-right">
         {menu && !editing && (
           <>
-            <DropdownMenu>
-              <RowMenuTrigger label={`More for ${task.title}`} />
-              <DropdownMenuContent align="end" className="w-auto min-w-44">
-                {canEdit && <DropdownMenuItem onClick={open}>Rename or change due date</DropdownMenuItem>}
-                <AddToAskItem pin={{ kind: "task", id: task.task_id, label: task.title }} />
-                {canEdit && task.removable && (
-                  <>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem variant="destructive" onClick={() => setAsking(true)}>
-                      Remove task
-                    </DropdownMenuItem>
-                  </>
-                )}
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {rowMenu}
             <AlertDialog open={asking} onOpenChange={setAsking}>
               <AlertDialogContent>
                 <AlertDialogHeader>

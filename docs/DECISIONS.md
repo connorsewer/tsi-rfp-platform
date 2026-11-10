@@ -376,6 +376,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-409 | 2026-11-06 | Send gates to a department: the send record, the gate waits for the department, its page in Signet, Today lines | here | Amends D-395, D-408 |
 | D-402 | 2026-11-06 | A "Select one" group of gates becomes one gate, made by a person; the expert names which choice is true | here | Follows D-271, D-399 |
 | D-455 | 2026-11-09 | Send gates pre-picks the person chosen on the row before the subject area's suggestion | here | Amends D-302 |
+| D-449 | 2026-11-09 | Design check-in 11-09: one phone row for a table that stays a table, one rule 5 for picker cells | here | Amends D-394 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2677,6 +2678,7 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/lib/tour/whats-new.ts`.
 
 ## D-394 · 2026-11-06 · Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter
+- **Amended by D-449:** Plan's count line no longer says the usual status (a picker cell says it on every row), and below 36rem Status goes under the task name with Due and Owner.
 - **Why.** The 11-05 design check-in (W-36, X-30, E-35, X-31, X-32). Connor approved all four picks (5 Nov).
 - **Still to fill (W-36, amends D-372).** On Draft › Proposal ten empty fields drew the error-red border on first load. colour.md keeps red for a failed submit, with words and the icon. A field still to fill now looks like any other field, written in `docs/ui/patterns/states.md` ("Still to fill"): the plain surface and its solid border, the example one step lighter as before. No grey fill, which reads as a field that cannot be changed (Design, 5 Nov). Red is only for a save that fails, said with `FormError`. `data-missing` stays as the hook.
 - **Decision times (X-30).** `eventTime` (`src/lib/format/deadline.ts`) reads `momentWords`, so every time on Decision says its zone as a name ("Sep 21, 11:47 PM Central time"), the D-359 form. Decision was the one page left on `monthDayTime`. `dates.test.ts` holds it.
@@ -2864,3 +2866,10 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **What changes.** In the dialog (D-235, D-302), a gate on an instruction row goes in a group with the person chosen on the row, pre-picked, with "Set on the row as who confirms we can comply." The subject area's expert is pre-picked only where nobody was chosen. A question's Writer is never pre-picked: the Writer writes the answer and is not asked about gates (D-302).
 - **Not changed.** The act still needs a person named on each press, and Ask and agents still send a gate only to its suggested expert. No data changes; the dialog only reads the row.
 - **Next.** A reply "This is not ours" with "Who should answer?" on the expert page (plan item E3, from D-409), in its own PR under this decision.
+
+## D-449 · 2026-11-09 · Design check-in 11-09: one phone row for a table that stays a table, one rule 5 for picker cells
+- **Why.** The 11-09 design check-in (E-36, X-33). Connor approved all six picks (9 Nov).
+- **Phone row (E-36).** Plan's Status column had a fixed width beside the task name, so at 400 px the owner was cut ("InfoSec e…"). Now a table that stays a table on a phone draws one line under the row's name for the columns that drop (`TableUnder` in `src/components/ui/table.tsx`): Plan below 36rem keeps only the task name, with More at the end of its line, and Due, Owner and Status come under the name, each whole, wrapping as words do. On a touch screen each picker there is 44 px tall and at least 8 px from the next (layout.md › Hit areas). The two Plan pickers drop the dark fill the select draws by default, so light and dark match. tables.md › Phone row has the rule: no fixed-width cell beside the name.
+- **One rule 5 for picker cells (X-33, amends D-394).** A picker cell shows its value on every row, in quiet grey at the usual value (D-391), and the count line then does not say it again; a read-only column says its norm once over the rows and marks only the rows that differ. Plan's band goes back to "5 tasks, all late". Requirements already follows it: "33 open gates" counts gates, not a norm.
+- **Rows on live.** Nothing is stored or rewritten.
+- No migration, schema, enum or contract change. `src/components/ui/table.tsx`, `src/components/decide/plan-rows.tsx`, `src/app/rfps/[rfp_id]/plan/page.tsx`, `docs/ui/patterns/tables.md`, `docs/ui/pages/charters.md`, `tests/e2e/narrow.spec.ts`, `src/lib/tour/whats-new.ts`.
