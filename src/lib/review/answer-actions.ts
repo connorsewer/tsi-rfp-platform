@@ -14,7 +14,6 @@ import { checkedVersions } from "@/lib/governance/run";
 import { actorName } from "@/lib/shell/people";
 import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
-import { figuresRefusal } from "@/lib/exhibits/figure-work";
 import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-words";
 import { approveRefusal, approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "./states";
 
@@ -214,9 +213,6 @@ export const REVIEW_ANSWER_ACTIONS = {
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
-      // D-459: a graphic new to the answer holds the rules Put a picture in holds.
-      const figures = figuresRefusal(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, before: found.a.response_text, after: i.response_text });
-      if (figures) return { ok: false, message: figures };
       const r = editResponse(db, { response_item_id: found.a.response_item_id, response_text: i.response_text, actor_id: principal.actor_id });
       if (!r.ok) return refused(db, r, found.q.requirement_id);
       // Checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.

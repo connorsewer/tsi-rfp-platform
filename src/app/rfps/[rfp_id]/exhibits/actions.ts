@@ -5,7 +5,7 @@ import { eq } from "drizzle-orm";
 import { serverAction } from "@/lib/actions/server";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { figuresOf, type FigureInfo } from "@/lib/exhibits/read";
+import { figuresOf, isPngOrJpeg, type FigureInfo } from "@/lib/exhibits/read";
 import { addExhibit, addVersion } from "@/lib/exhibits/work";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { hiddenRfp } from "@/lib/shell/missing";
@@ -66,9 +66,11 @@ export async function uploadPicture(rfp_id: string, formData: FormData): Promise
   if (!who.ok) return who;
   const file = formData.get("file");
   if (!file || typeof file === "string" || file.size === 0) return { ok: false, message: "Choose a picture first." };
-  if (file.type !== "image/png" && file.type !== "image/jpeg") return { ok: false, message: `${file.name} is not a PNG or JPEG. Save it as a PNG and add that.` };
+  // The file's own first bytes say what it is, before anything is kept: a PNG or a JPEG, never only its name or type.
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (!isPngOrJpeg(bytes)) return { ok: false, message: `${file.name} is not a PNG or JPEG. Save it as a PNG and add that.` };
   const db = getDb();
-  const r = addExhibit(db, { rfp_id, actor_id: who.actor_id, name: file.name, bytes: Buffer.from(await file.arrayBuffer()), how: "upload" });
+  const r = addExhibit(db, { rfp_id, actor_id: who.actor_id, name: file.name, bytes, how: "upload" });
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   if (!r.ok) return { ok: false, message: r.message };
   const info = figuresOf(db, rfp_id)[r.exhibit_id!];

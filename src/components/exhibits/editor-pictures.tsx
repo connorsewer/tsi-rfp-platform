@@ -159,6 +159,8 @@ export async function addPictureFiles(editor: Editor, box: EditorPictureBox, fil
     putPictureAfter(editor, r.info.exhibit_id, pos);
     toast("Added to Exhibits.", {
       duration: 10_000,
+      // The editor's save bar sits at the bottom of the page; the notice stays clear of it.
+      position: "top-center",
       action: {
         label: "Undo",
         onClick: () => {
