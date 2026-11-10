@@ -99,11 +99,11 @@ describe("agent ops", () => {
   });
 });
 
-/** The 37 ops of D-079 plus D-231's usage_summary, D-392's requirements_hand_work and D-239's feedback ops, as /api/mcp serves them while AGENT_ACTS is off: rolling the switch back serves exactly these (D-189). */
+/** The 37 ops of D-079 plus D-231's usage_summary, D-428's site_health, D-392's requirements_hand_work and D-239's feedback ops, as /api/mcp serves them while AGENT_ACTS is off: rolling the switch back serves exactly these (D-189). */
 const D079 = [
   "whats_on_my_plate", "list_rfps", "get_rfp", "list_questions", "get_answer", "search_library", "get_library_entry", "fact_wording", "count_past_bids", "what_we_told_buyer",
   "activity_since", "list_jobs", "list_sme_questions", "list_open_fields", "spend_status", "my_routines", "list_intake", "get_intake", "get_buyer_qa", "get_addenda",
-  "get_decision_package", "get_contract_terms", "get_compliance_matrix", "get_final_qa", "usage_summary", "requirements_hand_work", "feedback_list", "feedback_picture", "feedback_reply", "draft_answer", "revise_answer", "draft_all", "stop_drafting", "run_checks",
+  "get_decision_package", "get_contract_terms", "get_compliance_matrix", "get_final_qa", "usage_summary", "site_health", "requirements_hand_work", "feedback_list", "feedback_picture", "feedback_reply", "draft_answer", "revise_answer", "draft_all", "stop_drafting", "run_checks",
   "ask_library", "draft_sme_question", "edit_answer", "write_answer", "record_sme_reply", "set_question_owner", "confirm_field", "ask_person", "my_requests",
 ];
 

@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-10", place: "Draft › Answers", text: "Tables in an answer can have merged cells. In Edit answer, drag across cells and press Merge cells in the table bar; press Split cell to undo one. Merged cells stay merged when you paste a table, in the Word copy and its upload, and in the branded proposal.", topic: "revise", ...writers },
+  { date: "2026-11-10", place: "Settings", text: "A read-only agent key made by a super admin can now check the site after each update: whether the new version started, and any errors it had in its first 30 minutes. It cannot change anything.", topic: "agents", ...admins },
   { date: "2026-11-10", place: "Draft › Answers", text: "When someone saves an answer while you edit it, your words stay in the editor. A note says who saved first and when, and you can save your words as the next version or show theirs.", topic: "revise", ...writers },
   { date: "2026-11-10", place: "Export", text: "When Signet no longer has the buyer's workbook, its row says so instead of offering a download that gives you a text file. A download that cannot be made brings you back to this page with a line that says why.", topic: "export", ...writers },
   { date: "2026-11-10", place: "Requirements", text: "Experts can now answer a gate with This is not ours and say who should answer. The gate stays open, and Today shows who they named so you can send it on.", topic: "gates", ...writers },
