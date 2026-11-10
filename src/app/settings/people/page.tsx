@@ -18,6 +18,7 @@ import { signInOn } from "@/lib/shell/actor";
 import { shownMe } from "@/lib/shell/me";
 import { DepartmentsCard, type DepartmentRow } from "@/components/people/departments-card";
 import { departmentsByPerson, departmentsView, onlyFor } from "@/lib/people/departments";
+import { openItems } from "@/lib/people/department-asks";
 import { GROUP_TOPICS, EXPERT_GROUPS, type ExpertGroup } from "@/lib/extract/expert-groups";
 import { addDepartmentMember, archiveDepartmentAction, createDepartmentAction, removeDepartmentMember, renameDepartmentAction, addPersonFile, copyExpertLinkAction, createSubjectArea, newExpertPageAction, removeArea, renameArea, savePerson, setAreaCover, setPersonLeft, stopExpertPageAction } from "./actions";
 import { pageSummary } from "@/lib/review/expert-page";
@@ -117,10 +118,14 @@ export default async function PeoplePage() {
   const deptView = departmentsView(db);
   const deptsOf = departmentsByPerson(deptView);
   const leftIds = new Set(people.filter((p) => p.left).map((p) => p.person_id));
+  // D-409: each department's open items, as its page counts them.
+  const openByDept = new Map<string, number>();
+  for (const it of openItems(db, { viewer: signed.actorId })) openByDept.set(it.department_id, (openByDept.get(it.department_id) ?? 0) + 1);
   const deptRows: DepartmentRow[] = deptView.map((d) => ({
     department_id: d.department_id,
     name: d.name,
     suggested: d.key && (EXPERT_GROUPS as readonly string[]).includes(d.key) ? GROUP_TOPICS[d.key as ExpertGroup] : null,
+    open: openByDept.get(d.department_id) ?? 0,
     members: d.members.map((m) => ({ person_id: m.person_id, name: m.name, title: m.title, only_for_lob: m.only_for_lob, only: m.only_for_lob ? onlyFor(m.only_for_lob) : null, left: leftIds.has(m.person_id) })),
   }));
 

@@ -22,6 +22,8 @@ import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
+import { oneGateSentence, planOneGate } from "./gate-group";
+import { choiceWords } from "./choice-words";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, waitingCount } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
@@ -35,6 +37,7 @@ import { putBackCheck } from "./requirement-undo";
 import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
 import { holdsCopy } from "@/lib/library/artifacts";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -355,7 +358,7 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
   const item = db.select({ origin: content_items.origin }).from(content_items).where(eq(content_items.content_item_id, i.content_item_id)).get();
   const doc = item?.origin === DOCUMENT_ORIGIN ? libraryDocuments(db).find((d) => d.content_item_id === i.content_item_id) : undefined;
   if (!doc) return nope("That file is not in the library. Read the form's line on Requirements for the file the library has.");
-  const state = docState(doc, now.toISOString().slice(0, 10));
+  const state = docState(doc, tsiDay(now));
   if (state === "replaced") return nope(`${doc.title} has been replaced by a newer version. Attach the current one.`);
   if (state === "expired") return nope(`${doc.title} expired on ${doc.valid_through}. The renewed file has to be in the library first.`);
   if (a.provided && a.content_item_id === doc.content_item_id) return nope(`Nothing changed: ${doc.title} is already attached.`);
@@ -614,6 +617,33 @@ export function destinationsReadPreview(db: Db, i: { rfp_id: string }): Preview 
     says: `Read the RFP's ${count(said.length, "instruction")} for where its answers go`,
     shows: { instructions: said.length },
     versions: { [`requirements:${i.rfp_id}:instructions`]: digest(said.map((r) => `${r.id}:${r.text}`).sort()) },
+  };
+}
+
+/** D-402: the "Select one" rows that become one gate: the first keeps its gate and every choice; the others are recorded Not a gate. */
+export function oneGatePreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[] }): Preview {
+  const planned = planOneGate(db, i);
+  if (!planned.ok) return nope(planned.message);
+  const { kept, keptGate, others } = planned.plan;
+  return {
+    says: oneGateSentence(planned.plan).replace(/\.$/, ""),
+    shows: { gate: `${named(kept)} ${choiceWords(kept.requirement_text)}`, choices: others.map((o) => `${named(o.row)} ${choiceWords(o.row.requirement_text)}`).join("; ") },
+    versions: Object.assign({}, gateVersion(keptGate), ...others.map((o) => gateVersion(o.gate))),
+    from: "buyer_file",
+  };
+}
+
+/** D-402: a one-gate group made separate gates again, while no expert is asked about it. */
+export function separateGatesPreview(db: Db, i: { rfp_id: string; gate_id: string }): Preview {
+  const found = gateWithRow(db, i.rfp_id, i.gate_id);
+  if (!found) return nope("That gate is gone. Reload and try again.");
+  const n = found.g.choice_requirement_ids?.length ?? 0;
+  if (!n) return nope("This gate has no choices to make into gates again.");
+  return {
+    says: `Make ${named(found.r)} and its ${n - 1} choices ${n} gates again, each open until someone records its decision`,
+    shows: { gate: named(found.r), gates: String(n) },
+    versions: gateVersion(found.g),
+    from: "buyer_file",
   };
 }
 

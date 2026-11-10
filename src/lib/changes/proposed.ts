@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { questionName } from "@/lib/rfp/source-label";
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
 import type { Role } from "@/lib/auth/accounts";
@@ -35,6 +35,11 @@ export type ProposedChange = typeof proposed_changes.$inferSelect;
 export type TextChange = ProposedChange & { target_type: "response_item" | "content_item" | "proposal_field"; action: null };
 
 const textOnly = isNull(proposed_changes.action);
+/**
+ * D-423: a best guess waits on its own answer, never in a list a person accepts in one press, and it
+ * holds up no other pass: it is withdrawn when the answer moves on.
+ */
+const notGuess = ne(proposed_changes.source, "best_guess");
 
 export interface Proposal {
   /** D-277: `proposal_field`, a line of the branded proposal (proposal/word-fields.ts); its target is `<rfp_id>:<field>`. */
@@ -90,7 +95,8 @@ export function proposedBefore(db: Db, target_id: string, text: string): boolean
 }
 
 /** D-422: the passes that rewrite an answer from its sources, so a rewrite that moved on can be drawn again. */
-const REDRAWN: ReadonlySet<ChangeSource> = new Set<ChangeSource>(["chat", "notes", "consistency"]);
+// D-423: a best guess is drawn from one version too; it is written again on the latest, never redone from a note.
+const REDRAWN: ReadonlySet<ChangeSource> = new Set<ChangeSource>(["chat", "notes", "consistency", "best_guess"]);
 
 /**
  * D-422. The version a rewrite's answer has moved on to since the rewrite was proposed, or null. Its words were
@@ -116,7 +122,7 @@ export const redoFrom = (version: number) => `Version ${version} was saved after
  * whose answer moved on since (each with the version it moved on to). A moved-on rewrite never blocks new words.
  */
 export function waitingOn(db: Db, requirement_id: string): { fresh: ProposedChange[]; moved: Array<{ change: ProposedChange; from: number }> } {
-  const rows = db.select().from(proposed_changes).where(and(eq(proposed_changes.target_id, requirement_id), eq(proposed_changes.decision, "pending"), textOnly)).all();
+  const rows = db.select().from(proposed_changes).where(and(eq(proposed_changes.target_id, requirement_id), eq(proposed_changes.decision, "pending"), textOnly, notGuess)).all();
   const fresh: ProposedChange[] = [];
   const moved: Array<{ change: ProposedChange; from: number }> = [];
   for (const change of rows) {
@@ -134,7 +140,7 @@ export function pendingTargets(db: Db, target_ids: string[]): Set<string> {
     db
       .select({ id: proposed_changes.target_id })
       .from(proposed_changes)
-      .where(and(inArray(proposed_changes.target_id, target_ids), eq(proposed_changes.decision, "pending"), textOnly))
+      .where(and(inArray(proposed_changes.target_id, target_ids), eq(proposed_changes.decision, "pending"), textOnly, notGuess))
       .all()
       .map((r) => r.id),
   );
@@ -154,7 +160,7 @@ export function pendingFor(db: Db, rfp_id: string): TextChange[] {
   return db
     .select()
     .from(proposed_changes)
-    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.decision, "pending"), textOnly))
+    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.decision, "pending"), textOnly, notGuess))
     .orderBy(asc(proposed_changes.created_at), asc(proposed_changes.proposed_change_id))
     .all() as TextChange[];
 }
@@ -200,6 +206,9 @@ export interface Decider {
   ids: readonly string[];
   role: Role;
 }
+
+/** D-423. */
+export const GUESS_MOVED_ON = "The answer changed since this best guess was written. Write a new best guess on the answer as it stands.";
 
 export const OWNER_DECIDES = "This change was sent to the entry's owner. They, or a super admin, accept it.";
 
@@ -306,6 +315,11 @@ export function decideProposed(
   if (change.action !== null || change.target_type === "action") return { ok: false, message: "This change runs an act, so it is accepted from its card, not as words." };
   if (change.decision !== "pending") return { ok: false, message: `This change was already ${change.decision}.`, code: "stale_card" };
   if (input.who && !mayDecide(db, change, input.who)) return { ok: false, message: OWNER_DECIDES, code: "not_allowed" };
+  // D-423: a best guess is kept only against the version it was written on; a newer one gets a new guess.
+  if (input.decision === "accepted" && change.source === "best_guess" && change.target_type === "response_item") {
+    const now = db.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v ?? 0;
+    if (now !== change.base_version) return { ok: false, message: GUESS_MOVED_ON, code: "moved_on" };
+  }
   if (change.rfp_id) {
     const rfp = db.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get();
     if (rfp && isClosed(rfp.s)) return { ok: false, message: closedRefusal(rfp.s).message, code: "rfp_closed" };

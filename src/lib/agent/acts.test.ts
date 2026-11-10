@@ -499,6 +499,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       review_link_withdraw: { ...any, review_id: "r-1" },
       answer_approve: { ...any, requirement_id: "q-1", version: 1, override_reason: null },
       change_accept_approve: { ...any, change_id: "chg-1", seen_version: null },
+      department_member_add: { department_id: "d-1", person_id: "p-1", lob: "all" },
       sme_question_send: { ...any, sme_question_id: "smeq-1", sme_person_id: null },
       sme_question_expert_set: { ...any, sme_question_id: "smeq-1", sme_person_id: "p-1" },
       sme_answer_record: { ...any, sme_question_id: "smeq-1", answer_text: "18% on first placement." },
@@ -519,6 +520,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       final_qa_sign_off: { ...any, note: "Read every answer against the RFP." },
       instruction_confirm: { ...any, requirement_id: "q-1", how: "Cover letter, page 2" },
       submission_no_artifacts: { ...any, note: "Section 5 lists no forms." },
+      gate_make_one_choice: { ...any, requirement_ids: ["q-1", "q-2"] },
       use_expert_copy: { ...any, expert_file_read_id: "file-1", required_artifact_id: "form-1" },
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },

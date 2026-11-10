@@ -1,0 +1,73 @@
+{
+ "key": "cb6ed3580f90e42acbd948acd01e9261",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f4a9ee00b156659006af2e2df963887d294fa1c34008e629c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4a9ee00b156659006af2e2df963887d294fa1c34008e629c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f4a9ee00b156659006af2e2df963887d294fa1c34008e629c",
+   "delta": "The card will add your exact sentence to #12 as a new version when you press it. Check the placement in the card so it goes at the end. The answer has not changed. [[⟨id:5⟩]]\n\nThe sentence is a commitment without a cited source. You can ask an expert to confirm it before it is used."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f4a9ee00b156659006af2e2df963887d294fa1c34008e629c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f4a9ee00b156659006af2e2df963887d294fa1c34008e629c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19677,
+     "noCache": 3,
+     "cacheRead": 19390,
+     "cacheWrite": 284
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19677,
+     "input_tokens_details": {
+      "cache_write_tokens": 284,
+      "cached_tokens": 19390
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19771
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f4a9ee00b156659006af2e2dea17887d289c385adcb57c1bd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -554,6 +554,27 @@
       "when": 1793983692340,
       "tag": "0082_departments",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1794058257735,
+      "tag": "0086_department_asks",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1794237122206,
+      "tag": "0087_job_claimed_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1794240090314,
+      "tag": "0088_gate_choices",
+      "breakpoints": true
     }
   ]
 }

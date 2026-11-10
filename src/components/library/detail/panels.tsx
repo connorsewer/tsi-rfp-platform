@@ -35,6 +35,7 @@ import { plainDetail } from "@/components/tsi/governance-map";
 import { ReqLabel } from "@/components/tsi/req-label";
 import { usedOf, usedWords, type Used } from "@/lib/library/used-count";
 import { sourceTags, type EntryDates } from "@/lib/library/entry-dates";
+import { tsiDay } from "@/lib/time/days";
 
 export { TrustChip };
 
@@ -101,7 +102,7 @@ function fileSize(bytes: number): string {
 function DocumentCard({ item, now = new Date(), replace, correct }: { item: Item; now?: Date; replace?: React.ReactNode; correct?: React.ReactNode }) {
   const m = (item.metadata ?? {}) as DocumentMeta;
   if (!m.file) return null;
-  const expired = !!m.valid_through && m.valid_through < now.toISOString().slice(0, 10);
+  const expired = !!m.valid_through && m.valid_through < tsiDay(now);
   const href = `/content/${item.content_item_id}/file`;
   // Size and pages, whichever are known; no row when neither is.
   const fileLine = [Number.isFinite(m.file.size_bytes) && m.file.size_bytes >= 0 ? fileSize(m.file.size_bytes) : null, m.page_count ? countGrouped(m.page_count, "page") : null].filter(Boolean).join(", ");

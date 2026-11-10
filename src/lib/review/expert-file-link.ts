@@ -10,7 +10,7 @@ import { firstName } from "@/lib/text/first-name";
 import { deskEntries, deskLapsed } from "./expert-desk";
 import { pageLapsed } from "./expert-page";
 import { asksAboutGate } from "./gate-verdicts";
-import { MEETS_WORDS } from "./verdict-words";
+import { MEETS_WORDS, wordsMissing, type VerdictWord } from "./verdict-words";
 import { deskByToken, pageByToken, recordExpertAnswer, resolveReviewLink } from "./review-links";
 import { addExpertFile, EXPERT_FILES_PER_REPLY, markFileSent, readExpertFile, refusalWords, replyFromFiles, type ExpertFileRow } from "./expert-files";
 
@@ -213,20 +213,21 @@ export function sendFileOnLink(
  */
 export function sendGateFiles(
   db: Db,
-  input: { token: string; verdict: "meets" | "cannot" | null; note: string; expert_file_read_ids: readonly string[]; now?: Date },
+  input: { token: string; verdict: VerdictWord | null; note: string; expert_file_read_ids: readonly string[]; gate_choices?: Record<string, string> | null; now?: Date },
 ): { ok: true; rfp_id: string; message: string } | Refused {
   const now = input.now ?? new Date();
   const scope = gateFileScope(db, input.token, now);
   if ("ok" in scope) return scope;
-  if (!input.verdict) return { ok: false, message: "Choose We meet this or We cannot meet this as written first." };
-  if (input.verdict === "cannot" && !input.note.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  if (!input.verdict) return { ok: false, message: "Choose We meet this, We cannot meet this as written, or This is not ours first." };
+  const missing = wordsMissing(input.verdict, input.note);
+  if (missing) return { ok: false, message: missing };
   const rows = replyFiles(db, scope, input.expert_file_read_ids);
   if ("ok" in rows) return rows;
   if (rows.some((r) => r.status !== "kept")) return { ok: false, message: "Send the file again. Signet cannot find it on this link." };
   const q = scope.questions[0];
   const text = replyFromFiles(rows, q.sme_question_id, input.note.trim() || MEETS_WORDS)!;
   const ids = rows.map((r) => r.expert_file_read_id);
-  const done = recordExpertAnswer(db, { token: input.token, answer_text: text, verdict: input.verdict, expert_file_read_ids: ids, now });
+  const done = recordExpertAnswer(db, { token: input.token, answer_text: text, verdict: input.verdict, gate_choices: input.gate_choices, expert_file_read_ids: ids, now });
   if (!done.ok) return { ok: false, message: done.message };
   for (const id of ids) markFileSent(db, id, [q.sme_question_id], now, { [q.sme_question_id]: input.note.trim() || MEETS_WORDS });
   return { ok: true, rfp_id: scope.rfp_id, message: done.message };

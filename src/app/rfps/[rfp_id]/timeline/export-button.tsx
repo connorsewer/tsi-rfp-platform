@@ -2,6 +2,7 @@
 
 import { ExportButton } from "@/components/tsi/export-button";
 import { csvCell } from "@/lib/export/csv";
+import { teamDay } from "@/lib/time/days";
 
 export interface ExportRow {
   sequence: number;
@@ -45,7 +46,7 @@ export function TimelineExport({ rows, rfpId, withAiRuns }: { rows: readonly Exp
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     const link = document.createElement("a");
     link.href = url;
-    link.download = `timeline-${rfpId.slice(0, 8)}-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.download = `timeline-${rfpId.slice(0, 8)}-${teamDay()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
   }

@@ -5,6 +5,7 @@ import { content_items, exhibit_versions, required_artifacts, rfp_exhibits, work
 import { recordEvent } from "@/lib/export/paths";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { docState, libraryDocuments } from "./artifact-match";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * D-021. The three things a person does with a required artifact: attach the library's
@@ -89,7 +90,7 @@ export function attachLibraryDocument(
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
   if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more. Reload and choose another." };
   const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
-  const state = docState(doc, now.toISOString().slice(0, 10));
+  const state = docState(doc, tsiDay(now));
   if (state === "replaced") return { ok: false, message: `${doc.title} has been replaced by a newer version. Attach the current one.` };
   if (state === "expired") return { ok: false, message: `${doc.title} expired on ${doc.valid_through}. Load the renewed file into the library first.` };
 

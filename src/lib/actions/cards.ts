@@ -491,7 +491,9 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     }
     const missing = (def.person ?? []).find((f) => f.required && f.kind !== "leave_out" && askedNow(f, edited, now.offers) && !filled(edited[f.name]));
     if (missing)
-      return missing.kind === "choice" || missing.kind === "picks"
+      return missing.kind === "choice" && missing.noun
+        ? refusal("card_person_unchosen", { noun: missing.noun })
+        : missing.kind === "choice" || missing.kind === "picks"
         ? refusal("card_person_unpicked", { field: missing.label })
         : missing.kind === "check"
           ? refusal("card_person_unticked", { field: missing.label })
@@ -691,6 +693,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   sme_statements_set: (r) => r && `/rfps/${r}/review`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
+  gate_make_one_choice_undo: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   rfp_create: () => "/rfps",
@@ -717,8 +720,12 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   department_create: () => "/people",
   department_rename: () => "/people",
   department_archive: () => "/people",
-  department_member_add: () => "/people",
   department_member_remove: () => "/people",
+  department_send: (r) => r && `/rfps/${r}/requirements`,
+  department_ask_move: () => "/people",
+  department_ask_due: () => "/people",
+  department_ask_take_back: () => "/people",
+  department_reminder_copy: () => "/people",
   area_remove: () => "/people",
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,

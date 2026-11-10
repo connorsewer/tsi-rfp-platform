@@ -3,7 +3,6 @@ import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { accounts, ask_conversations, ask_parts, ask_turn_flags, ask_turns } from "@/lib/domain/schema";
 import { clipAtWord } from "@/lib/text/clip";
-import { SCENARIO_DIR } from "./eval/scenario";
 import { scrub } from "./store";
 import { questionOf } from "./trace";
 
@@ -20,18 +19,27 @@ const EARLIER_TURNS = 4;
 
 const WHO = { super_admin: "SA", writer: "W1", viewer: "V" } as const;
 
-/** The next free `R-` number across scenarios and stubs. */
-export function nextId(dirs: readonly string[] = [SCENARIO_DIR, STUB_DIR]): string {
+/**
+ * A stub's label is FLAG-n, never an R- number: R- numbers are the coordinator's to give (AGENTS.md),
+ * and a stub that took the next free one clashed with a scenario another PR was adding. The scenario
+ * schema refuses a FLAG id, so a stub runs only once a person gives it its R- number.
+ */
+export const flagLabel = (n: number) => `FLAG-${n}`;
+
+/** The next free FLAG label among the stubs. */
+export function nextFlag(dirs: readonly string[] = [STUB_DIR]): string {
   let top = 0;
   for (const dir of dirs) {
     if (!fs.existsSync(dir)) continue;
     for (const f of fs.readdirSync(dir)) {
-      const n = /^R-(\d+)\.json$/.exec(f)?.[1];
+      const n = /^FLAG-(\d+)\.json$/.exec(f)?.[1];
       if (n) top = Math.max(top, Number(n));
     }
   }
-  return `R-${String(top + 1).padStart(2, "0")}`;
+  return flagLabel(top + 1);
 }
+
+export const isFlagLabel = (id: string) => /^FLAG-\d+$/.test(id);
 
 /** A real RFP's id in a page's path becomes the fixture's token for the RFP it should be run against. */
 function pageOf(path: string, rfp_id: string | null | undefined): string {
@@ -98,10 +106,11 @@ export function caseStub(db: Db, turn_id: string, opts: { id?: string; answer?: 
     selection?: string | null;
     question_ids?: string[];
   };
-  const id = opts.id ?? nextId();
+  const id = opts.id ?? nextFlag();
+  if (!isFlagLabel(id)) return { ok: false, message: `A stub is labelled FLAG-n, not ${id}. Its R- number comes from the coordinator when it becomes a scenario.` };
 
   const note = [
-    "Draft from a turn a person flagged as wrong. Fill in expect: what should have happened. Check class, step, acts and who, reword any real name or number, then move this to evals/ask/scenarios and re-record.",
+    "Draft from a turn a person flagged as wrong. Fill in expect: what should have happened. Check class, step, acts and who, and reword any real name or number. Ask the coordinator for its R- number, set id to it, move this to evals/ask/scenarios/<that number>.json, and re-record.",
     turn.flag.note ? `They said: ${scrub(turn.flag.note)}` : null,
     answer && opts.answer !== false ? `Signet said: ${clipAtWord(scrub(answer), 400)}` : null,
     tools.length ? `Tools it called: ${tools.join(", ")}.` : null,

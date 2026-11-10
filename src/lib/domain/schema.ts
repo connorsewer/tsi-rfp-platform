@@ -162,6 +162,35 @@ export const department_members = sqliteTable(
   (t) => [index("department_members_department").on(t.department_id), index("department_members_person").on(t.person_id)],
 );
 
+/**
+ * D-409. A gate sent to a department as a whole: one row per gate per department. It counts as one party in the gate's
+ * roll-up until the department answers (D-410). Rows end (taken back, moved), never deleted; one open row per gate and
+ * department. `send_id` groups the rows of one press, so Download gates can give exactly that send.
+ */
+export const department_asks = sqliteTable(
+  "department_asks",
+  {
+    department_ask_id: uuid().primaryKey(),
+    send_id: text().notNull(),
+    department_id: text().notNull().references(() => departments.department_id),
+    rfp_id: text().notNull(),
+    requirement_id: text().notNull(),
+    state: text({ enum: E.DEPARTMENT_ASK_STATE }).notNull().default("open"),
+    sent_by: text().notNull(),
+    sent_at: now().notNull(),
+    due_at: text(),
+    moved_to: text(),
+    closed_by: text(),
+    closed_at: text(),
+  },
+  (t) => [
+    index("department_asks_department").on(t.department_id),
+    index("department_asks_rfp").on(t.rfp_id),
+    index("department_asks_send").on(t.send_id),
+    uniqueIndex("department_asks_one_open").on(t.requirement_id, t.department_id).where(sql`${t.state} = 'open'`),
+  ],
+);
+
 export const intake_events = sqliteTable("intake_events", {
   intake_event_id: uuid().primaryKey(),
   received_datetime: now().notNull(),
@@ -545,7 +574,7 @@ export const requirements = sqliteTable(
     evaluation_weight: real(),
     source_label: text(),
     /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
-    answer_slot: json<{ sheet: string; cell: string } | null>(),
+    answer_slot: json<{ sheet: string; cell: string; /** D-451: the workbook's checksum when the reader set the slot. */ checksum?: string } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
      * app's suggestion (`lib/extract/destinations.ts`), which is never stored.
@@ -796,6 +825,11 @@ export const requirement_gates = sqliteTable(
     decided_at: text(),
     decision_notes: text(),
     ai_run_id: text(),
+    /**
+     * D-402: a "Select one" group a person made one gate. Every choice row, this gate's own first, in order; null on a
+     * gate with no choices. The other rows' gates are recorded Not a gate. The expert names which choice is true.
+     */
+    choice_requirement_ids: json<string[]>(),
   },
   (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
 );
@@ -1219,6 +1253,8 @@ export const sme_questions = sqliteTable(
     /** D-271: on a gate question, the expert's own verdict; the gate clears only when every expert asked says meets. */
     verdict: text({ enum: E.SME_VERDICT }),
     verdict_at: text(),
+    /** D-402: on a "We meet this", the choice the expert named for each one-choice gate the question covers ({gate row id: chosen row id}). */
+    gate_choices: json<Record<string, string>>(),
   },
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
 );
@@ -1864,6 +1900,9 @@ export const jobs = sqliteTable(
     attempts: integer().notNull().default(0),
     run_after: text(),
     heartbeat_at: text(),
+    // When the queue claimed it. Empty on a row a caller opened and runs itself (`startJob`):
+    // those count toward their kind's limit, not toward the queue's own places.
+    claimed_at: text(),
   },
   (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind)],
 );

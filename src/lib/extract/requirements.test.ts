@@ -344,6 +344,45 @@ describe("decomposeRequirements", () => {
     expect([row.source_label, row.requirement_text, row.answer_slot, row.kind]).toEqual(["1", "Describe your security program.", { sheet: "Questionnaire", cell: "C2" }, "question"]);
   });
 
+  it("puts the workbook's checksum on the slot, and a read of the file again gives a kept row its cell and checksum (D-451)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-sum.xlsx");
+    await makeXlsxFixture(fixture);
+    const item = db
+      .insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-sum.xlsx", normalized_display_name: "questionnaire-sum.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "a".repeat(64) })
+      .returning()
+      .get();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const row = rowsOf(db, rfp_id)[1];
+    expect(row.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "a".repeat(64) });
+
+    // A slot kept from before checksums, and a file stored again under a new checksum.
+    db.update(requirements).set({ answer_slot: { sheet: "Questionnaire", cell: "C2" } }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    db.update(package_items).set({ checksum: "b".repeat(64) }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "b".repeat(64) });
+  });
+
+  it("clears the cell of a kept row that a read of the file again finds no cell for (D-451)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-moved.xlsx");
+    await makeXlsxFixture(fixture);
+    db.insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-moved.xlsx", normalized_display_name: "questionnaire-moved.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "c".repeat(64) })
+      .run();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const header = rowsOf(db, rfp_id)[0];
+    // The header row is no question row, so a read finds no cell for it: a stale cell put on it goes.
+    db.update(requirements).set({ answer_slot: { sheet: "Questionnaire", cell: "C1", checksum: "old" } }).where(eq(requirements.requirement_id, header.requirement_id)).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    const after = rowsOf(db, rfp_id);
+    expect(after.find((x) => x.requirement_id === header.requirement_id)!.answer_slot).toBeNull();
+    expect(after[1].answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "c".repeat(64) });
+  });
+
   it("cuts a file no layout reader takes from its stored page text, and says so", async () => {
     const { db, rfp_id } = setup();
     const id = addItem(db, rfp_id, { name: "Old.pdf", document_type: "solicitation", chunks: [{ locator_value: "page 4", text: "3.2 Service requirements." }] });

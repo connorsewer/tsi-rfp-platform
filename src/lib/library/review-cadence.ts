@@ -7,6 +7,7 @@ import { coverFor } from "@/lib/people/directory";
 import { outOfDateRead } from "./staleness";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { DAY_MS } from "@/lib/time/day";
+import { tsiDay, tsiDayOf } from "@/lib/time/days";
 
 /**
  * D-023. The library keeps itself current: every approved answer comes round for a recheck on
@@ -24,7 +25,6 @@ import { DAY_MS } from "@/lib/time/day";
 /** Statuses a writer can cite: these are the ones whose freshness matters. */
 const IN_USE = ["approved_trusted", "approved_with_conditions", "reference_only"] as const;
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 
 /**
  * The cadences a person can set on one entry, in months. The entry's own cadence wins over
@@ -81,8 +81,8 @@ export interface RecheckItem {
  * each with the person who should recheck it.
  */
 export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
-  const horizon = isoDay(new Date(now.getTime() + policy.library.review_due_window_days.value * DAY_MS));
-  const today = isoDay(now);
+  const horizon = tsiDay(new Date(now.getTime() + policy.library.review_due_window_days.value * DAY_MS));
+  const today = tsiDay(now);
   const rows = db
     .select({
       content_item_id: content_items.content_item_id,
@@ -110,13 +110,15 @@ export function rechecksDue(db: Db, now: Date = new Date()): RecheckItem[] {
     const stale = outOfDateRead(r);
     const early = flags.get(r.content_item_id)?.find((f) => f.at > reviewed) ?? (stale ? { at: stale.at, why: "The fact checker reads it as out of date" } : undefined);
     const due = early?.at ?? recheckDue(r);
-    if (!due || due.slice(0, 10) > horizon) continue;
+    // The due instant's day on the same Eastern clock as today and the horizon.
+    const dueDay = due ? tsiDayOf(due) : null;
+    if (!due || !dueDay || dueDay > horizon) continue;
     const ask = r.owner_id ? null : r.domain_tags.map((d) => cover(d).ask).find(Boolean) ?? null;
     out.push({
       content_item_id: r.content_item_id,
       title: r.title,
       due,
-      overdue: due.slice(0, 10) < today,
+      overdue: dueDay < today,
       owner_id: r.owner_id ?? ask?.person_id ?? null,
       owner_name: ask?.name ?? null,
       cadence_months: cadenceMonths(r.domain_tags, r.review_cadence),

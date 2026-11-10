@@ -19,7 +19,7 @@ import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { cleanLine } from "@/lib/shell/clean-text";
 import { addIntakeToRfp } from "./addenda";
 import { classifyInBackground } from "./auto-classify";
-import { classificationFailures, classifyIntake, convertToRfp, createIntakeEvent, findDuplicateCandidates, intakeDetail, reviewIntake } from "./intake";
+import { classificationFailures, classifyIntake, convertToRfp, createIntakeEvent, flagDuplicates, intakeDetail, reviewIntake } from "./intake";
 import { decisionItem, routeChoices } from "./intake-view";
 import { importedIds, resultLines, type MailboxActResult } from "./mailbox/lines";
 import { configuredMailboxSource, pullMailbox } from "./mailbox/sources";
@@ -187,7 +187,7 @@ export const INTAKE_ACTIONS = {
       }
       const { db, principal } = ctx;
       const row = createIntakeEvent(db, { ...f, files, raw_message_reference: askReference(principal), actor_id: principal.actor_id });
-      findDuplicateCandidates(db, row.intake_event_id);
+      flagDuplicates(db, row.intake_event_id);
       readOnArrival(db, ctx, [row.intake_event_id]);
       return { ok: true, intake_event_id: row.intake_event_id };
     },
@@ -214,7 +214,7 @@ export const INTAKE_ACTIONS = {
       const { db } = ctx;
       if (!itemOf(db, i.intake_event_id)) return { ok: false, error: "That intake item is gone. Reload the page." };
       const result = await classifyIntake(db, gatewayOf(ctx), i.intake_event_id, `intake-${i.intake_event_id}`);
-      findDuplicateCandidates(db, i.intake_event_id);
+      flagDuplicates(db, i.intake_event_id);
       if (result.status === "unavailable") return { ok: true, notice: "The classifier could not read this one. Choose an outcome yourself." };
       if (result.status === "cannot_complete_safely") return { ok: true, notice: `The model declined and sent this to owner review. ${result.message}` };
       return { ok: true };

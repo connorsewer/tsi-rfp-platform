@@ -34,7 +34,7 @@ describe("fact links (D-085)", () => {
     // Without a judge only exact matches link: 4,900 agrees; 10,000+ matches no row by value.
     expect(counts.get("reg-headcount")).toEqual({ answers: 1, disagree: 0 });
     expect(counts.get("reg-certs")?.answers).toBe(1);
-    expect(refreshFactLinks(db).changed).toBe(0);
+    expect(refreshFactLinks(db).changed).toEqual([]);
   });
 
   it("reads every linked answer again when a fact changes, and flags the ones now wrong", async () => {

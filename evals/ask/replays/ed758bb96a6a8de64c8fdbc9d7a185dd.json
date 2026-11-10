@@ -1,0 +1,73 @@
+{
+ "key": "ed758bb96a6a8de64c8fdbc9d7a185dd",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ceca6854fcec6aa006af2e3233f0c87d2af93046a5cb5fb50",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ceca6854fcec6aa006af2e3233f0c87d2af93046a5cb5fb50",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ceca6854fcec6aa006af2e3233f0c87d2af93046a5cb5fb50",
+   "delta": "You can accept the best-guess proposal in this conversation, but its timing blank should stay blank for now. The answer has no draft or source supporting a 24-hour breach-notification promise. [[⟨id:2⟩]]\n\nWould you like to ask the information-security expert to confirm the timing, or add your own exact sentence for review?"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ceca6854fcec6aa006af2e3233f0c87d2af93046a5cb5fb50",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ceca6854fcec6aa006af2e3233f0c87d2af93046a5cb5fb50",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20268,
+     "noCache": 3,
+     "cacheRead": 19811,
+     "cacheWrite": 454
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20268,
+     "input_tokens_details": {
+      "cache_write_tokens": 454,
+      "cached_tokens": 19811
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20361
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ceca6854fcec6aa006af2e3223fd487d28b2d6c6a8a3097db",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

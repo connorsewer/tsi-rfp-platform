@@ -51,6 +51,7 @@ src/lib/
   tsi/           the governance encodings (flags, verdict rollups) components draw
   retention/     the nightly purge of old records by policy keep-times, never the record of work (D-185)
   go-no-go/      the go/no-go summary: the page, shared links, the note added to the CRM record (D-179)
+  measures/      D-450, read only: how long a bid took, question-list fixes, time in Signet, how much of the first AI draft people kept, calibration of bid recommendations, and the bid replay eval case
   deps/ design/ log/  guards and plumbing: the dependency audit gate, design-rule tests, the server logger and client error reports
 src/app/         routes: today, rfps/[rfp_id]/*, intake, content (Library), insights, people, settings, policy, r/[token] (review links), api/mcp
 src/components/  what pages draw; pure helpers live in src/lib and are re-exported here, never the other way (`lib/import-boundary.test.ts`)

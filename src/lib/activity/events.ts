@@ -58,6 +58,7 @@ const EVENT_LABEL: Record<string, string> = {
   "extraction.field_confirmed": "Field confirmed",
   "extraction.requirements_recorded": "Requirements extracted",
   "requirement_gate.disposition_recorded": "Gate decision recorded",
+  "requirement_gate.choices_set": "Gates made one gate",
   "requirement.added": "Question added",
   "requirement.compliance_reopened": "Compliance reopened by an addendum",
   "package_item.addendum_requirements_read": "Addendum read for new questions",
@@ -243,6 +244,11 @@ const EVENT_LABEL: Record<string, string> = {
   "department.archived": "Department archived",
   "department.member_added": "Added to a department",
   "department.member_removed": "Removed from a department",
+  "department.asked": "Sent to a department",
+  "department.ask_moved": "Moved to another department",
+  "department.ask_due_changed": "Department reply-by date changed",
+  "department.ask_taken_back": "Taken back from a department",
+  "department.reminder_copied": "Department reminder copied",
   "content.created": "Library entry added",
   "content.edited": "Library entry edited",
   "content.candidate_dismissed": "Suggested entry dismissed",
@@ -376,6 +382,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-040": "Drafting the executive summary",
   "AI-TASK-041": "Reading what the RFP asks the letter and summary for",
   "AI-TASK-046": "Drafting the proposal letter",
+  "AI-TASK-047": "Writing a best guess",
   JUDGE: "Checks and ranking",
 };
 
