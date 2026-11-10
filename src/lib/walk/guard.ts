@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 /**
@@ -32,6 +33,8 @@ export function linkData(dir: string): string | null {
     // Not there: the usual case in a fresh checkout.
   }
   if (st && !st.isSymbolicLink()) return "data/ already exists in this folder. The walk keeps its files apart: run it in a fresh checkout.";
+  // A link left by an earlier walk goes; a link to anywhere else is someone's own files.
+  if (st && !walkLink()) return "data/ is a link to another folder. The walk keeps its files apart: run it in a fresh checkout.";
   if (st) fs.unlinkSync(DATA);
   const target = path.join(dir, "data");
   fs.mkdirSync(target, { recursive: true });
@@ -39,9 +42,20 @@ export function linkData(dir: string): string | null {
   return null;
 }
 
+/** Whether data/ is a link into a walk's own temp folder (os.tmpdir()/signet-walk-…), the only link the walk removes. */
+export function walkLink(link: string = DATA, tmp: string = os.tmpdir()): boolean {
+  try {
+    if (!fs.lstatSync(link).isSymbolicLink()) return false;
+    const inside = path.relative(path.resolve(tmp), path.resolve(path.dirname(link), fs.readlinkSync(link)));
+    return !inside.startsWith("..") && !path.isAbsolute(inside) && inside.split(path.sep)[0].startsWith("signet-walk-");
+  } catch {
+    return false;
+  }
+}
+
 export function unlinkData() {
   try {
-    if (fs.lstatSync(DATA).isSymbolicLink()) fs.unlinkSync(DATA);
+    if (walkLink()) fs.unlinkSync(DATA);
   } catch {
     // Already gone.
   }
