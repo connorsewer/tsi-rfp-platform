@@ -1,0 +1,54 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "303fc98dd91ca52a646d199215775ebbfc92de85644a84ca85d3daf67cca6ae0",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:48.130Z",
+  "cost_usd": 0.013869999999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada develops client-specific collection processes based on each client’s requirements and portfolio details. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI retains copies of debtor correspondence and other account-related documentation [993272ea-1d07-4022-9ba1-a603e8142e79], and limits access to customer information to associates who need it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada develops client-specific collection processes based on each client’s requirements and portfolio details.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI retains copies of debtor correspondence and other account-related documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "normalized_source"
+        },
+        {
+          "claim_text": "TSI limits access to customer information to associates who need it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.8,
+        "requirement_coverage": 0.2,
+        "freshness": 0.4,
+        "promise_risk": 0.1,
+        "overall": 0.3
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "TSI Canada complaints operations"
+      ],
+      "open_questions": [
+        "What process does TSI Canada use to receive, document, investigate, escalate and respond promptly to verbal and written collection practice complaints?",
+        "When and how does TSI notify SGI of a complaint, and what data elements does it provide?",
+        "How are complaints or tickets transferred between TSI and SGI, including ownership, status updates and closure?"
+      ]
+    },
+    "failure": null
+  }
+}

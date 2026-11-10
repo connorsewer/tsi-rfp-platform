@@ -1,4 +1,6 @@
+import { packageProposal } from "./package-zip";
 import { execFileSync } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -9,10 +11,11 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, document_passages, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
-import { fillQuestionnaire } from "./xlsx-fill";
+import { fillQuestionnaire, READ_AGAIN, READ_AGAIN_ROW } from "./xlsx-fill";
 import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, confirmNoArtifacts, mismatchResolution, recordOutcome, recordReceipt, resolveOutcomeMismatch, submissionChecklist } from "./submission";
 import { exportDir, lastEvent } from "./paths";
+import { markReminder } from "./reminders";
 import { signOffFinalQa } from "./final-qa";
 import { csvCell } from "./csv";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
@@ -65,6 +68,9 @@ async function questionnaireFile(name: string): Promise<string> {
   return file;
 }
 
+/** The package row's checksum of a stored file, as the store writes it. */
+const sha = (file: string) => crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex");
+
 /** D-151: with no checks seeded, the Review checks come first, then the sign-off. */
 function signOffFinalQaAfterReview(db: Db, rfp_id: string) {
   confirmStageChecks(db, { rfp_id, stage: "review", keys: ["q_and_a_checked", "addenda_checked", "non_downloadable_content_captured", "hidden_tabs_or_sections_checked", "character_limits_checked"], actor_id: "nikki.parker" });
@@ -80,7 +86,9 @@ function signOff(db: Db, rfp_id: string) {
 interface SeedAnswer {
   text: string;
   status?: "approved" | "needs_domain_review";
-  slot?: { sheet: string; cell: string } | null;
+  slot?: { sheet: string; cell: string; checksum?: string } | null;
+  /** The requirement's words; "Requirement <i>" when not given. */
+  question?: string;
   response_type?: "narrative" | "yes_no";
 }
 
@@ -109,7 +117,7 @@ function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolea
       .values({
         rfp_id: rfp.rfp_id,
         ordinal: i,
-        requirement_text: `Requirement ${i}`,
+        requirement_text: answer.question ?? `Requirement ${i}`,
         normalized_requirement: `requirement ${i}`,
         category: "security",
         source_label: `Q${i}`,
@@ -140,7 +148,7 @@ function seed(answers: SeedAnswer[], extra: { pricing?: boolean; signed?: boolea
   const addItem = (document_type: string, original_filename: string, storage_reference: string) =>
     db
       .insert(package_items)
-      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename, normalized_display_name: original_filename, document_type, captured_by: "test", storage_reference })
+      .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename, normalized_display_name: original_filename, document_type, captured_by: "test", storage_reference, checksum: fs.existsSync(storage_reference) ? sha(storage_reference) : null })
       .returning()
       .get();
   if (extra.pricing) addItem("pricing_form", "Appendix B Pricing Form.docx", "unused");
@@ -290,11 +298,12 @@ describe("repeat downloads", () => {
 describe("fillQuestionnaire", () => {
   it("writes the slotted cells, reads them back, and leaves every other cell alone", async () => {
     const original = await questionnaireFile("RFP-26-26 Appendix E - Response Form Final.xlsx");
+    const checksum = sha(original);
     const { db, rfp, addItem } = seed([
-      { text: "Yes. TSI uses role based access control.", slot: { sheet: "Privacy & Security", cell: "D2" }, response_type: "yes_no" },
-      { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3" } },
+      { text: "Yes. TSI uses role based access control.", slot: { sheet: "Privacy & Security", cell: "D2", checksum }, response_type: "yes_no" },
+      { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3", checksum } },
       { text: "An approved answer with nowhere to go.", slot: null },
-      { text: "Not approved, so not written.", slot: { sheet: "Privacy & Security", cell: "D4" }, status: "needs_domain_review" },
+      { text: "Not approved, so not written.", slot: { sheet: "Privacy & Security", cell: "D4", checksum }, status: "needs_domain_review" },
     ]);
     const item = addItem("questionnaire", "RFP-26-26 Appendix E - Response Form Final.xlsx", original);
 
@@ -346,7 +355,7 @@ describe("a questionnaire whose file is gone (D-431)", () => {
 describe("a workbook added again under the same name (D-431, Code review)", () => {
   it("fills nothing into the new copy without Read the RFP again, because the rows still point at the old one", async () => {
     const original = await questionnaireFile("Appendix E.xlsx");
-    const { db, rfp, addItem } = seed([{ text: "Yes. RBAC.", slot: { sheet: "Privacy & Security", cell: "D2" } }]);
+    const { db, rfp, addItem } = seed([{ text: "Yes. RBAC.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: sha(original) } }]);
     const old = addItem("questionnaire", "Appendix E.xlsx", original);
     db.insert(document_passages).values({ passage_id: "pe1", package_item_id: old.package_item_id, rfp_id: rfp.rfp_id, ordinal: 0, shape: "paragraph", text: "Role based access control.", label: null, body_start: 0, page: null, locator: "Privacy & Security!B2", anchor: [], style: {}, char_count: 26 }).run();
     db.update(requirements).set({ passage_ids: ["pe1"] }).where(eq(requirements.rfp_id, rfp.rfp_id)).run();
@@ -356,6 +365,80 @@ describe("a workbook added again under the same name (D-431, Code review)", () =
     db.update(package_items).set({ supersedes_package_item_id: old.package_item_id }).where(eq(package_items.package_item_id, again.package_item_id)).run();
     db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.package_item_id, old.package_item_id)).run();
     expect((await fillQuestionnaire(db, rfp.rfp_id, again.package_item_id)).written).toEqual([]);
+    // D-451: and the old copy now refuses, so neither copy fills without Read the RFP again.
+    await expect(fillQuestionnaire(db, rfp.rfp_id, old.package_item_id)).rejects.toThrow(READ_AGAIN);
+  });
+});
+
+describe("fillQuestionnaire and the file it was read from (D-451)", () => {
+  it("leaves out a row whose slot names another file's checksum, fills the rest, and refuses a file whose stored bytes changed", async () => {
+    const original = await questionnaireFile("checksum.xlsx");
+    const { db, rfp, addItem } = seed([
+      { text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: "0".repeat(64) } },
+      { text: "Multi factor authentication is enforced.", slot: { sheet: "Privacy & Security", cell: "D3", checksum: sha(original) } },
+    ]);
+    const item = addItem("questionnaire", "checksum.xlsx", original);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(fill.written.map((w) => w.cell)).toEqual(["D3"]);
+    expect(fill.unslotted.map((u) => `${u.source_label}: ${u.reason}`)).toEqual([`Q0: ${READ_AGAIN_ROW}`]);
+    // The package row's checksum is the stored bytes' too: a file changed on disk refuses.
+    fs.appendFileSync(original, "changed on disk");
+    const slotted = seed([{ text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: item.checksum! } }]);
+    const again = slotted.addItem("questionnaire", "checksum.xlsx", original);
+    slotted.db.update(package_items).set({ checksum: item.checksum }).where(eq(package_items.package_item_id, again.package_item_id)).run();
+    await expect(fillQuestionnaire(slotted.db, slotted.rfp.rfp_id, again.package_item_id)).rejects.toThrow(READ_AGAIN);
+  });
+
+  it("refuses a workbook that a newer copy replaced", async () => {
+    const original = await questionnaireFile("replaced.xlsx");
+    const { db, rfp, addItem } = seed([{ text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: sha(original) } }]);
+    const item = addItem("questionnaire", "replaced.xlsx", original);
+    db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    await expect(fillQuestionnaire(db, rfp.rfp_id, item.package_item_id)).rejects.toThrow(READ_AGAIN);
+  });
+
+  it("fills slots kept before checksums when the headings and each row's words still match", async () => {
+    const original = await questionnaireFile("older.xlsx");
+    const { db, rfp, addItem } = seed([
+      { text: "TSI uses role based access control.", question: "4.01 Role based access control.", slot: { sheet: "Privacy & Security", cell: "D2" } },
+      { text: "Multi factor authentication is enforced.", question: "Multi factor authentication.", slot: { sheet: "Privacy & Security", cell: "D3" } },
+    ]);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "older.xlsx", original).package_item_id);
+    expect(fill.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["D2=TSI uses role based access control.", "D3=Multi factor authentication is enforced."]);
+  });
+
+  it("leaves out a slot kept before checksums when a row's words moved, and fills the rest", async () => {
+    const original = await questionnaireFile("moved.xlsx");
+    const { db, rfp, addItem } = seed([
+      { text: "TSI uses role based access control.", question: "Role based access control.", slot: { sheet: "Privacy & Security", cell: "D2" } },
+      // The sheet's D3 row asks about multi factor authentication, not encryption.
+      { text: "Data is encrypted at rest.", question: "Encryption at rest.", slot: { sheet: "Privacy & Security", cell: "D3" } },
+    ]);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "moved.xlsx", original).package_item_id);
+    expect(fill.written.map((w) => w.cell)).toEqual(["D2"]);
+    expect(fill.unslotted.map((u) => `${u.source_label}: ${u.reason}`)).toEqual([`Q1: ${READ_AGAIN_ROW}`]);
+  });
+
+  it("leaves out a slot kept before checksums when the answer column is no longer where the read found it, or its row's words are too short to prove anything", async () => {
+    const original = await questionnaireFile("column.xlsx");
+    const { db, rfp, addItem } = seed([
+      { text: "TSI uses role based access control.", question: "Role based access control.", slot: { sheet: "Privacy & Security", cell: "B2" } },
+      // C2 is not the answer column either; and D1's row is the header.
+      { text: "Header row.", question: "Mandatory Requirements", slot: { sheet: "Privacy & Security", cell: "D1" } },
+    ]);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "column.xlsx", original).package_item_id);
+    expect(fill.written).toEqual([]);
+    expect(fill.unslotted.map((u) => u.reason)).toEqual([READ_AGAIN_ROW, READ_AGAIN_ROW]);
+  });
+
+  it("checks the file before serving an earlier fill again", async () => {
+    const original = await questionnaireFile("reuse.xlsx");
+    const { db, rfp, addItem } = seed([{ text: "Role based access control is used.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: sha(original) } }]);
+    const item = addItem("questionnaire", "reuse.xlsx", original);
+    const first = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "test", { reuse: true });
+    expect((await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "test", { reuse: true })).path).toBe(first.path);
+    db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    await expect(fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "test", { reuse: true })).rejects.toThrow(READ_AGAIN);
   });
 });
 
@@ -403,6 +486,7 @@ describe("submission", () => {
       questions_approved: false,
       answers_checked: true,
       no_blanks: true,
+      no_guess_blanks: true,
       final_qa: false,
       submit_checks: true,
       required_artifacts: false,
@@ -431,6 +515,40 @@ describe("submission", () => {
     expect(left.detail).not.toContain("Appendix");
     download(["[Appendix content: add the exhibit]"]);
     expect(items().find((i) => i.key === "branded_proposal")).toMatchObject({ ok: true, blocking: false });
+  });
+
+  it("adds the logo and signature reminders once a branded proposal is downloaded, outside the count and never blocking (D-417)", () => {
+    const { db, rfp } = seed([{ text: "Approved." }]);
+    const keys = () => submissionChecklist(db, rfp.rfp_id).filter((i) => i.key === "client_logo" || i.key === "letter_signed");
+    expect(keys()).toEqual([]);
+    const download = (cover: string) =>
+      recordEvent(db, { correlation_id: "test", rfp_id: rfp.rfp_id, event_type: "proposal.downloaded", actor_type: "user", actor_id: "nikki.parker", related_object_type: "proposal", metadata: { file_name: "p.docx", unfilled: [], cover } });
+    download("editorial");
+    expect(keys()).toMatchObject([
+      { key: "client_logo", ok: false, blocking: false, advisory: true, label: "Add the client's logo where the cover shows it" },
+      { key: "letter_signed", ok: false, blocking: false, advisory: true, label: "Sign the letter" },
+    ]);
+    // A person marks it; the latest mark wins, and taking it back opens the row again.
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked done." });
+    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: true, confirmed: { by: "joanna.neal", note: null } });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).message).toBe("Already marked done.");
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: false, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked not done." });
+    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: false });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "signature", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    // The dark cover has no place for the client's logo.
+    download("full_bleed");
+    expect(keys().map((i) => i.key)).toEqual(["letter_signed"]);
+    // Never counted: the count is the same with every reminder open.
+    const counted = submissionChecklist(db, rfp.rfp_id).filter((i) => !i.vacuous && !i.advisory).map((i) => i.key);
+    expect(counted).not.toContain("letter_signed");
+    // Submitted: only a row marked done stays, as the record, and marking is refused.
+    download("editorial");
+    markReminder(db, { rfp_id: rfp.rfp_id, reminder: "client_logo", done: true, actor_id: "joanna.neal" });
+    db.update(rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    expect(keys().map((i) => [i.key, i.ok])).toEqual([["client_logo", true]]);
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "submission.reminder_marked")).all();
+    expect(events.every((e) => e.actor_type === "user")).toBe(true);
   });
 
   it("lists a gate left undecided after a pursue as a blocking condition", () => {
@@ -594,9 +712,10 @@ function addVersion(db: Db, rfp_id: string, source_label: string, version: numbe
 describe("latest version per requirement (A10, E2)", () => {
   it("ships only the latest version, and nothing when the latest is not approved", async () => {
     const original = await questionnaireFile("latest-version.xlsx");
+    const checksum = sha(original);
     const { db, rfp, addItem } = seed([
-      { text: "Approved v1, then edited.", slot: { sheet: "Privacy & Security", cell: "D2" } },
-      { text: "Approved v1, then approved again.", slot: { sheet: "Privacy & Security", cell: "D3" } },
+      { text: "Approved v1, then edited.", slot: { sheet: "Privacy & Security", cell: "D2", checksum } },
+      { text: "Approved v1, then approved again.", slot: { sheet: "Privacy & Security", cell: "D3", checksum } },
     ]);
     addVersion(db, rfp.rfp_id, "Q0", 2, "Edited v2, not yet approved.", "needs_domain_review");
     addVersion(db, rfp.rfp_id, "Q1", 2, "Approved v2.", "approved");
@@ -627,20 +746,23 @@ describe("authorizeSubmission scope", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
   });
 
-  it("hashes only the latest Word export and the latest fill, not every file in the folder", async () => {
+  it("hashes only the branded proposal the .zip made and the latest fill, never the plain Word document or every file in the folder (D-419)", async () => {
     const original = await questionnaireFile("scope.xlsx");
-    const { db, rfp, addItem } = seed([{ text: "Approved.", slot: { sheet: "Privacy & Security", cell: "D2" } }], { pricing: true, signed: true });
+    const { db, rfp, addItem } = seed([{ text: "Approved.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: sha(original) } }], { pricing: true, signed: true });
     const dir = exportDir(rfp.rfp_id);
     fs.writeFileSync(path.join(dir, "20000101-0000-responses.docx"), "an older export");
     crmCsv(db, rfp.rfp_id);
-    const docx = await exportApprovedDocx(db, rfp.rfp_id);
+    await exportApprovedDocx(db, rfp.rfp_id);
+    const proposal = (await packageProposal(db, rfp.rfp_id, "nikki.parker"))!;
+    // The same proposal again is the same file, so an authorization does not read it as changed.
+    expect((await packageProposal(db, rfp.rfp_id, "nikki.parker"))!.file).toBe(proposal.file);
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "scope.xlsx", original).package_item_id);
 
     signOff(db, rfp.rfp_id);
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The solicitation asks for the response only." });
     expect(authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] }).ok).toBe(true);
     const files = lastEvent(db, rfp.rfp_id, "submission.authorized")!.metadata.export_files;
-    expect(files).toEqual([path.relative(process.cwd(), docx), path.relative(process.cwd(), fill.path)].sort());
+    expect(files).toEqual([path.relative(process.cwd(), proposal.file), path.relative(process.cwd(), fill.path)].sort());
   });
 });
 

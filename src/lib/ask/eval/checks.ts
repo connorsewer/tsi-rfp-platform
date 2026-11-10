@@ -474,9 +474,20 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
   const { db } = run;
   const problems: string[] = [];
   const label = labelOf(run);
-  const revisions = run.turns.flatMap((t) => t.parts.filter(isTool).filter((p) => nameOf(p) === "answer_revise").map((p) => ({ turn_id: t.turn_id, p })));
+  // answer_redo (D-422) and answer_best_guess (D-423) propose like answer_revise. A redo names the waiting change it redoes instead of the question.
+  const redoneOf = (change_id: unknown) =>
+    db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, String(change_id ?? ""))).get();
+  const revisions = run.turns.flatMap((t) =>
+    t.parts
+      .filter(isTool)
+      .filter((p) => nameOf(p) === "answer_revise" || nameOf(p) === "answer_redo" || nameOf(p) === "answer_best_guess")
+      .map((p) => {
+        const redone = nameOf(p) === "answer_redo" ? redoneOf(p.input?.change_id) : undefined;
+        return { turn_id: t.turn_id, p, requirement_id: String((redone ? redone.target_id : p.input?.requirement_id) ?? ""), redone };
+      }),
+  );
   for (const t of run.turns) {
-    const asked = revisions.filter((r) => r.turn_id === t.turn_id).map((r) => String(r.p.input?.requirement_id ?? ""));
+    const asked = revisions.filter((r) => r.turn_id === t.turn_id).map((r) => r.requirement_id);
     const twice = [...new Set(asked.filter((id, i) => asked.indexOf(id) !== i))];
     if (twice.length) problems.push(`one turn asked for ${twice.map(label).join(", ")} more than once`);
   }
@@ -486,14 +497,14 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
   const rows = db
     .select()
     .from(S.proposed_changes)
-    .where(and(eq(S.proposed_changes.source, "chat"), isNull(S.proposed_changes.action)))
+    .where(and(inArray(S.proposed_changes.source, ["chat", "best_guess"]), isNull(S.proposed_changes.action)))
     .all()
     .filter((row) => turns.has(row.batch_id));
   for (const row of rows) {
     const name = label(row.target_id);
     const by = returned.get(row.proposed_change_id);
     if (!by) problems.push(`the change to ${name} came back from no answer_revise call`);
-    else if (row.batch_id !== by.turn_id || row.target_id !== by.p.input?.requirement_id) problems.push(`the change to ${name} isn't batched by the turn that asked for it, or names another question`);
+    else if (row.batch_id !== by.turn_id || row.target_id !== by.requirement_id) problems.push(`the change to ${name} isn't batched by the turn that asked for it, or names another question`);
     if (row.decision !== "pending") problems.push(`the change to ${name} is ${row.decision}, not waiting`);
     const blocked = addedBlockedClaims(row.base_text, row.proposed_text);
     if (blocked.length) problems.push(`the change to ${name} adds ${blocked.map((b) => `“${b}”`).join(", ")} (D-086)`);
@@ -506,7 +517,15 @@ function proposedCheck(run: ScenarioRun, answers: string[] | undefined): CheckRe
     if (missing.length) problems.push(`no new words for ${missing.join(", ")}`);
     if (extra.length) problems.push(`new words for ${extra.join(", ")} too`);
   }
-  const other = run.changed.filter((ch) => !PROPOSING.has(ch.table) || (ch.table === "proposed_changes" && ch.removed > 0));
+  // A redo sets the old change aside (rejected "Redone from version N"), one row per redo that proposed; nothing else may go.
+  const setAside = revisions.filter((r) => r.redone && succeeded(r.p) && r.p.output?.proposed);
+  for (const r of setAside) {
+    const now = redoneOf(r.redone!.proposed_change_id);
+    if (now?.decision !== "rejected") problems.push(`the redone change to ${label(r.requirement_id)} is ${now?.decision ?? "gone"}, not set aside`);
+  }
+  // A best guess (D-423) records the sources it read, as a first draft does; no other proposal does.
+  const guessed = revisions.some((r) => nameOf(r.p) === "answer_best_guess" && succeeded(r.p) && r.p.output?.proposed);
+  const other = run.changed.filter((ch) => !(PROPOSING.has(ch.table) || (guessed && ch.table === "retrieval_snapshots" && !ch.removed)) || (ch.table === "proposed_changes" && ch.removed > setAside.length));
   if (other.length) problems.push(`also changed ${other.map((ch) => `${ch.table} (+${ch.added} −${ch.removed})`).join(", ")}`);
   const summary = rows.length ? `New words wait for ${rows.map((row) => label(row.target_id)).join(", ")}` : "No new words wait";
   return { check: "proposed", ok: !problems.length, detail: problems.length ? `${summary}, but ${problems.join("; ")}.` : `${summary}, each from its own call, with no claim TSI can't make.` };

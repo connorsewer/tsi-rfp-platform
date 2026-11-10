@@ -12,10 +12,10 @@ import { scrollBehavior } from "@/lib/shell/motion";
 import { cn } from "@/lib/utils";
 import type { FileReading, ReadingRow, ReplyFile } from "@/lib/review/expert-file-link";
 import { lineWhere } from "@/lib/review/file-reply";
+import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY } from "@/lib/review/expert-file-limits";
 
 /** The types Signet reads, for the file chooser. The server checks the bytes again. */
 export const FILE_ACCEPT = ".pdf,.docx,.xlsx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain";
-const MAX_BYTES = 15 * 1024 * 1024;
 /** How often the page asks for the reading while Signet reads, and for how long. */
 const POLL_MS = 3_000;
 const POLL_FOR_MS = 150_000;
@@ -23,7 +23,7 @@ const POLL_FOR_MS = 150_000;
 type Add = (form: FormData) => Promise<{ ok: boolean; message: string; id?: string }>;
 
 /** D-337b1: files one reply may carry. The server holds the same limit. */
-export const FILES_PER_REPLY = 5;
+export const FILES_PER_REPLY = EXPERT_FILES_PER_REPLY;
 const LIMIT_WORDS = `You can send up to ${FILES_PER_REPLY} files in one reply. Remove a file to add another.`;
 
 /** Posts the file to the link's upload route (`/r/<token>/upload`), which answers JSON. */
@@ -75,7 +75,7 @@ export function useFilePick(add: Add, current: FileReading | null, rfp_id: strin
   const upload = (file: File | undefined) => {
     if (!file) return;
     setError(null);
-    if (file.size > MAX_BYTES) return setError("This file is over 15 MB. Send a smaller file, or write your reply.");
+    if (file.size > EXPERT_FILE_MAX_BYTES) return setError(`This file is over ${EXPERT_FILE_MAX_MB} MB. Send a smaller file, or write your reply.`);
     const form = new FormData();
     form.set("file", file);
     start(async () => {
@@ -103,7 +103,7 @@ export function useFilePick(add: Add, current: FileReading | null, rfp_id: strin
 }
 
 /** The quiet button and its one line of help; at five files, the limit said beside it until a file is removed. */
-export function SendAFile({ pick, label = "Add a file", help = "PDF, Word, Excel file or text. Up to 15 MB." }: { pick: ReturnType<typeof useFilePick>; label?: string; help?: string }) {
+export function SendAFile({ pick, label = "Add a file", help = `PDF, Word, Excel file or text. Up to ${EXPERT_FILE_MAX_MB} MB.` }: { pick: ReturnType<typeof useFilePick>; label?: string; help?: string }) {
   return (
     <div className="flex flex-col gap-1.5">
       {pick.input}

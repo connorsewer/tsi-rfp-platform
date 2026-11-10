@@ -17,10 +17,10 @@ port="$1"
 export DATABASE_PATH="$2"
 export NEXT_TELEMETRY_DISABLED=1 NODE_ENV=production
 # Nothing spends: no model keys. Nothing runs in the background: no queue recovery, routines, CRM sync,
-# portal watch, library sweep (it would run at boot on a fresh fixture and write mid-run), backup or
-# retention purge (its first check, three minutes in, would queue a purge job mid-run).
+# portal watch, library sweep (it would run at boot on a fresh fixture and write mid-run), fact links
+# check, backup or retention purge (its first check, three minutes in, would queue a purge job mid-run).
 export OPENAI_API_KEY="" ANTHROPIC_API_KEY="" TYPESAFE_API_KEY="" GOOGLE_API_KEY="" AZURE_API_KEY="" SAM_API_KEY=""
-export RECOVER_JOBS=off AGENT_ROUTINES=off CRM_SYNC=off PORTAL_WATCH=off LIBRARY_SWEEP=off BACKUP=off RETENTION=off
+export RECOVER_JOBS=off AGENT_ROUTINES=off CRM_SYNC=off PORTAL_WATCH=off LIBRARY_SWEEP=off BACKUP=off RETENTION=off FACT_LINKS_CHECK=off
 unset SMTP_URL
 
 npx tsx scripts/seed-ui-fixture.ts

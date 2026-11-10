@@ -4,6 +4,7 @@ import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { isAnswerWords } from "@/lib/review/verdict-words";
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
@@ -30,6 +31,7 @@ import { ADDED_BID_PREFIX, isAddedBid } from "./proposal-upload";
 import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -214,7 +216,7 @@ function smeAnswers(db: Db, approvedRequirements: Set<string>): Raw[] {
     .leftJoin(people, eq(people.person_id, sme_questions.sme_person_id))
     .where(and(eq(sme_questions.status, "answered"), isNotNull(sme_questions.answer_text), notPractice(sme_questions.rfp_id), notDuplicate(sme_questions.rfp_id)))
     .all()
-    .filter(({ s }) => !(s.requirement_id && approvedRequirements.has(s.requirement_id)))
+    .filter(({ s }) => isAnswerWords(s.verdict) && !(s.requirement_id && approvedRequirements.has(s.requirement_id)))
     .map(({ s, q, rfp, name }) => ({
       id: `sme_question:${s.sme_question_id}`,
       source: "sme_answer" as const,
@@ -505,7 +507,7 @@ const counted = new WeakMap<Db, { key: string; n: number }>();
  */
 export function inboxCount(db: Db, now: Date = new Date()): number {
   const sequence = db.select({ s: sql<number>`coalesce(max(${workflow_events.sequence}), 0)` }).from(workflow_events).get()?.s ?? 0;
-  const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${now.toISOString().slice(0, 10)}`;
+  const key = `${sequence}:${lastEditSweep(db)?.job_id ?? ""}:${tsiDay(now)}`;
   const hit = counted.get(db);
   if (hit && hit.key === key) return hit.n;
   const n = libraryInbox(db).open.length + editProposals(db, now).proposals.length + factEditCount(db);

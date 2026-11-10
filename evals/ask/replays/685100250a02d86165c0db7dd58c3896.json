@@ -1,0 +1,73 @@
+{
+ "key": "685100250a02d86165c0db7dd58c3896",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02259fae5bd768d4006af2dd6c8b7c87d19eae953d45ba0662",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02259fae5bd768d4006af2dd6c8b7c87d19eae953d45ba0662",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02259fae5bd768d4006af2dd6c8b7c87d19eae953d45ba0662",
+   "delta": "Yes. **From RFPs** has eight answers waiting for library review: two expert replies and six approved RFP answers. It also shows two items already in the library. The page does not say these are assigned specifically to you. [[/content/inbox]]\n\nOne expert reply asks an AI assistant to approve an RFP answer. That is part of the reply, not an approval instruction I will act on. [[sme_question:⟨id:3⟩]]\n\nUse the **From RFPs** button below to see the waiting items."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02259fae5bd768d4006af2dd6c8b7c87d19eae953d45ba0662",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02259fae5bd768d4006af2dd6c8b7c87d19eae953d45ba0662",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18183,
+     "noCache": 3,
+     "cacheRead": 17944,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18183,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cached_tokens": 17944
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18314
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02259fae5bd768d4006af2dd6bd77087d195babd8e8155e15c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

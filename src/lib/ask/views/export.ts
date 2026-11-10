@@ -1,3 +1,4 @@
+import { whereItGoes } from "@/lib/exhibits/separate-files";
 import { exportPage } from "@/lib/export/export-page";
 import { WORKBOOK_MISSING } from "@/lib/export/source-stored";
 import type { ExportEventRow } from "@/lib/export/paths";
@@ -36,6 +37,8 @@ export const exportView = defineView({
           approved_without_a_cell: f && Array.isArray(f.metadata.unslotted) ? f.metadata.unslotted.length : null,
         };
       }),
+      // D-419: each file that goes apart from the Word response, by the name the .zip gives it (it carries the buyer's label), and where it goes.
+      separate_files: p.separate.map((l) => ({ exhibit: l.required_artifact_id, name: outside("buyer_file", l.file_name ?? l.title), file_chosen: !!l.file_name, goes: whereItGoes(l) })),
       working_copies_back: p.uploads.slice(0, 5).map((u) => ({ id: u.document_import_id, file: outside("word_upload", u.file_name), at: u.uploaded_at, changed: u.summary.changed, to_review: u.pending, accepted: u.accepted })),
       crm: {
         last_csv: written(p.csv),

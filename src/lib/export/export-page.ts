@@ -1,3 +1,4 @@
+import { appendixLines } from "@/lib/exhibits/separate-files";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -53,7 +54,9 @@ export function exportPage(db: Db, rfp_id: string) {
   const approvedCount = questions.length - open.length;
   // D-250: what goes out where, so each place gets its own file and the pre-flight names suggestions still open.
   const places = exportPlaces(db, rfp_id);
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount, places };
+  // D-419: every file that goes apart from the Word response, named as the proposal lists it, with where it goes.
+  const separate = appendixLines(db, rfp_id).filter((l) => l.place === "upload" && !l.same_file_as);
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount, places, separate };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

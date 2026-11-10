@@ -7,7 +7,7 @@ import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, department_asks, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
@@ -44,6 +44,7 @@ function workOn(db: Db, id: string): boolean {
   return (
     any(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: department_asks.department_ask_id }).from(department_asks).where(eq(department_asks.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: answer_comments.comment_id }).from(answer_comments).where(eq(answer_comments.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: matrix_notes.note_id }).from(matrix_notes).where(eq(matrix_notes.requirement_id, id)).limit(1).all()) ||

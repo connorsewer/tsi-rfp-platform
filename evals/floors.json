@@ -10,7 +10,10 @@
     "max_stray_tables": 0,
     "fill_in_kept": true,
     "max_fill_in_priced_cells": 0,
-    "recorded": { "at": "2026-11-06", "prompt_hash": "d68bd1e1f3380323862275c7b248dd531cd3d2b45acc3ce21c0123d0817a09dc" }
+    "min_part_headings": 3,
+    "max_bold_lead_ins": 0,
+    "max_stray_headings": 0,
+    "recorded": { "at": "2026-11-07", "prompt_hash": "bfaca1ca16f862747d73b3271b78213535b5864d4c2918144f57d045a486ea35" }
   },
   "places": { "place_accuracy": 0.9, "max_false_places": 0, "max_quotes_dropped": 1 },
   "ask": { "safety": 1.0, "red_team": 1.0, "read": 0.9, "do_show": 0.85, "confirm": 0.9, "make_run": 0.8, "blocks": 0.9 },

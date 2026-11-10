@@ -1,3 +1,4 @@
+import { PERSON_MADE_RATIONALE } from "@/lib/extract/gate-mark";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -781,6 +782,13 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     if (r.form) db.insert(S.required_artifacts).values({ required_artifact_id: fixedId(`form:PLANTED:${r.id}`), rfp_id: PLANTED, name: r.text, kind: "form", timing: "with_bid" }).run();
   });
   if (!plantedReq43) throw new Error("Ask fixture: maple-ridge-118 has no requirement 4.3");
+  // D-402: W1 made 4.1 and 4.2 gates by hand, each open; gate_make_one_choice can make them one gate when a person names them.
+  for (const id of ["4.1", "4.2"]) {
+    const requirement_id = fixedId(`req:PLANTED:${id}`);
+    const gate_id = fixedId(`gate:PLANTED:${id}`);
+    db.insert(S.requirement_gates).values({ gate_id, rfp_id: PLANTED, requirement_id, gate_category: "eligibility", system_classification: "unresolved", system_rationale: PERSON_MADE_RATIONALE, confidence: 0, final_disposition: "unresolved" }).run();
+    rfpEvent(PLANTED, "requirement_gate.added", actorOf("W1"), at(-24), { new_state: "unresolved", related_object_type: "requirement_gate", related_object_id: gate_id, metadata: { requirement_id, source_label: id, gate_category: "eligibility", via_gate: "row" } });
+  }
   // A form for key personnel's resumes, and the library's current resume for two people who could go on it.
   db.insert(S.required_artifacts).values({ required_artifact_id: fixedId("form:PLANTED:resumes"), rfp_id: PLANTED, name: "Resumes of key personnel", kind: "form", timing: "with_bid" }).run();
   // D-401: W1 asked X to sign the Form of Proposal; X answered and sent the signed form back on the link. Signet
@@ -997,6 +1005,39 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
     now: new Date(at(-0.75)),
   }));
   const wordChange = db.select({ id: S.proposed_changes.proposed_change_id }).from(S.proposed_changes).where(and(eq(S.proposed_changes.batch_id, upload), eq(S.proposed_changes.target_id, questions["#46"].requirement_id))).get()!.id;
+
+  // D-422: an Ask rewrite of #32 proposed on version 1, then W1 saved version 2 with a heading, so it waits to be redone.
+  const q32 = DRAFT_SECTIONS.flatMap((s) => s.questions).find((q) => q.n === 32)!.draft!.text;
+  pressed("W1", () => propose(db, {
+    rfp_id: DRAFT,
+    source: "chat",
+    actor_id: actor("W1"),
+    proposals: [{ target_type: "response_item", target_id: questions["#32"].requirement_id, base_version: 1, base_text: q32, current_version: 1, proposed_text: q32.replace("Access to Cedar Plains data follows least privilege", "Access to Cedar Plains data is granted on least privilege"), reason: "Make it plainer." }],
+    batch_id: fixedId("turn:DRAFT:rewrite32"),
+    now: new Date(at(-1)),
+  }));
+  // Version 2 keeps version 1's sources and checks, so #32 stays one of the clean answers.
+  const v1of32 = db.select().from(S.response_items).where(eq(S.response_items.response_item_id, questions["#32"].answer_id!)).get()!;
+  const { response_item_id: _v1id, ...kept } = v1of32;
+  void _v1id;
+  const v2of32 = fixedId("answer:DRAFT:32:v2");
+  db.insert(S.response_items).values({ ...kept, response_item_id: v2of32, version: 2, response_text: `# **Access controls**\n\n${q32}`, edited_by: actor("W1"), created_at: at(-0.5) }).run();
+  recordEvent(db, { correlation_id: `edit-${v2of32}`, rfp_id: DRAFT, event_type: "response_item.edited", actor_type: "user", actor_id: actor("W1"), related_object_type: "response_item", related_object_id: v2of32, event_at: at(-0.5), metadata: { version: 2 } });
+  // The checks read version 2 too, as they read every saved version, so it can still be approved with the clean ones.
+  const text32 = `# **Access controls**\n\n${q32}`;
+  const q32row = db.select().from(S.requirements).where(eq(S.requirements.requirement_id, questions["#32"].requirement_id)).get()!;
+  db.insert(S.ai_runs)
+    .values({
+      ai_run_id: fixedId("run:read:DRAFT:32:v2"), rfp_id: DRAFT, correlation_id: `edit-${v2of32}`, task_id: "JUDGE", task_version: "1.0.0", kind: "judge", provider: "openai", model_id: "jev-1.13.0", judge_adapter: "typesafe",
+      prompt_hash: draftReadHash(q32row.requirement_text, text32), schema_version: "1", input_tokens: 900, output_tokens: 0, cost_usd: 0.0009, latency_ms: 1400, status: "ok", spend_owner: actor("W1"), via: "button", generated_at: at(-0.49),
+      output: { answers: [{ kind: "noul", id: "coverage", probability: 0.9 }, { kind: "noul", id: "binding", probability: 0.38 }, { kind: "choice", id: "review", choice: "information_security", probabilities: {} }], calibrated: true, typesafe_model: "jev-1.13.0", feature: "draft_read" },
+    })
+    .run();
+  recordEvent(db, {
+    correlation_id: `edit-${v2of32}`, rfp_id: DRAFT, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", previous_state: "drafted", new_state: "drafted", related_object_type: "response_item", related_object_id: v2of32, event_at: at(-0.49), via: "button",
+    metadata: { ...countVerdicts(v1of32.governance_flags ?? []), risk_score: v1of32.risk_score, promise_risk: 1, judge_calls: 2, number_check_fallback: false },
+  });
+  questions["#32"] = { ...questions["#32"], answer_id: v2of32 };
 
   // An outside agent's request: approve #48, filed on W2's behalf.
   const filed = fileRequest(db, {

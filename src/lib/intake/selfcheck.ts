@@ -13,7 +13,7 @@ import { openDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
 import { gateway } from "@/lib/ai-gateway/index";
 import { handoffCard, prioritize, priorityLevel, riskLevel } from "@/lib/shell/prioritize";
-import { classifyIntake, convertToRfp, findDuplicateCandidates, reviewIntake, rfpSignalCounts } from "./intake";
+import { classifyIntake, convertToRfp, flagDuplicates, reviewIntake, rfpSignalCounts } from "./intake";
 import { seedIntakeQueue } from "./seed";
 
 const ACTOR = "nikki.parker";
@@ -52,7 +52,7 @@ async function main() {
   }
 
   // Deterministic duplicate detection on the resend.
-  const duplicates = findDuplicateCandidates(db, resend.intake_event_id);
+  const duplicates = flagDuplicates(db, resend.intake_event_id);
   console.log(`[selfcheck] duplicate candidates for the resend: ${duplicates.map((d) => d.reason).join(", ") || "none"}`);
 
   // Review, then convert. Conversion is refused without the review.

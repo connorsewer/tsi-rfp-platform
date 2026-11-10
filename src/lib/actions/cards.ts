@@ -24,7 +24,7 @@ import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
-import { MESSAGE, resolveSource, sameQuote, type SourceQuote } from "./wording";
+import { MESSAGE, resolveSource, sameQuote, theirWords, type SourceQuote } from "./wording";
 
 /**
  * A card is an act waiting for a person's press: a typed change, kept in
@@ -232,6 +232,9 @@ export async function mintCard<S extends z.ZodType>(
     const source = def.wording ? (opts.source ?? null) : null;
     const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id, principal.actor_id) : null;
     if (def.wording && !quotes?.length) return refusal("card_no_source", { own: !!def.ownSource });
+    // D-421: the words are the person's own, from their message, never a record Ask read or Ask's rewording of them.
+    if (def.messageOnly && (source !== MESSAGE || !quotes!.every((q) => def.wording!.every((f) => typeof input[f.name] !== "string" || theirWords(input[f.name] as string, q.words)))))
+      return refusal("card_not_their_words");
     const card: Sealed = {
       proposed_change_id: randomUUID(),
       action: def.name,
@@ -488,7 +491,9 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     }
     const missing = (def.person ?? []).find((f) => f.required && f.kind !== "leave_out" && askedNow(f, edited, now.offers) && !filled(edited[f.name]));
     if (missing)
-      return missing.kind === "choice" || missing.kind === "picks"
+      return missing.kind === "choice" && missing.noun
+        ? refusal("card_person_unchosen", { noun: missing.noun })
+        : missing.kind === "choice" || missing.kind === "picks"
         ? refusal("card_person_unpicked", { field: missing.label })
         : missing.kind === "check"
           ? refusal("card_person_unticked", { field: missing.label })
@@ -661,6 +666,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   fact_wording_undo: () => "/content/facts",
   proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
   proposal_summary_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
+  proposal_letter_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
   draft_all: (r) => r && `/rfps/${r}/drafting`,
   // D-298: drafting a matrix's notes and editing one row's notes land on the matrix.
   matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
@@ -687,6 +693,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   sme_statements_set: (r) => r && `/rfps/${r}/review`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
+  gate_make_one_choice_undo: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   rfp_create: () => "/rfps",
@@ -710,6 +717,15 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   person_add: () => "/people",
   area_create: () => "/people",
   area_set_cover: () => "/people",
+  department_create: () => "/people",
+  department_rename: () => "/people",
+  department_archive: () => "/people",
+  department_member_remove: () => "/people",
+  department_send: (r) => r && `/rfps/${r}/requirements`,
+  department_ask_move: () => "/people",
+  department_ask_due: () => "/people",
+  department_ask_take_back: () => "/people",
+  department_reminder_copy: () => "/people",
   area_remove: () => "/people",
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,
@@ -823,7 +839,9 @@ export interface CardView {
    * The fields whose words are the record, as Ask worded them, for the person to read beside `quotes` and
    * change before pressing; null when the card has none. A press sends a field the person changed.
    */
-  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string }> | null;
+  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string; theirs: boolean; heading?: true }> | null;
+  /** What the card says in place of a field it does not ask, such as the one place some words can go; empty when none. */
+  told: string[];
   /** The words the wording came from, read from the record when the card was made; null when it has none. */
   quotes: SourceQuote[] | null;
 }
@@ -866,7 +884,7 @@ function listOf(def: ActionDef, preview: unknown): CardView["items"] {
 /** An always-human card's wording as Ask gave it: each field's value on the card's input. */
 function wordingOf(def: ActionDef, input: Record<string, unknown> | null): NonNullable<CardView["wording"]> {
   // A field Ask left empty keeps what the record has (an entry's title), so the card doesn't draw it.
-  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string }] : []));
+  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string, theirs: !!def.messageOnly, ...(f.heading ? { heading: true as const } : {}) }] : []));
 }
 
 /** What a card says moved on when the words its wording came from changed since it was made. */
@@ -906,6 +924,18 @@ function personOf(def: ActionDef, offers: ActionPreview["offers"], from: string 
     const suggested = f.fromSource ? from : (offer?.suggested ?? null);
     return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested, agrees: offer?.agrees ?? [], when: f.when ?? null }];
   });
+}
+
+/** What a card says in place of the fields its preview does not ask. */
+function toldOf(def: ActionDef, drawn: ActionPreview | null | undefined): string[] {
+  const offers = drawn?.offers;
+  return [
+    ...(def.person ?? []).flatMap((f) => {
+      const offer = offers?.[f.name];
+      return offer?.asked === false && offer.told ? [offer.told] : [];
+    }),
+    ...(drawn?.told ?? []),
+  ];
 }
 
 /**
@@ -1039,6 +1069,7 @@ export async function cardViews(
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
       wording: def && confirmable(def) && def.wording ? wordingOf(def, row.action_input) : null,
       quotes: def && confirmable(def) && def.wording ? storedWording(row.preview).quotes : null,
+      told: def && confirmable(def) ? toldOf(def, drawn) : [],
     };
   }
   return out;

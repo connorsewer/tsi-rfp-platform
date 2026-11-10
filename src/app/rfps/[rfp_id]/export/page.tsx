@@ -15,10 +15,10 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
-import { EXPORT_NOTICES, exportNotice, WORKBOOK_MISSING } from "@/lib/export/source-stored";
+import { cookies } from "next/headers";
+import { EXPORT_NOTICES, exportNotice, REFUSAL_COOKIE, refusalWords, WORKBOOK_MISSING } from "@/lib/export/source-stored";
 import { ExportNotice } from "@/components/export/export-notice";
-import { packageExhibits, packageWords } from "@/lib/exhibits/package";
-import { exhibitsOf } from "@/lib/exhibits/read";
+import { whereItGoes } from "@/lib/exhibits/separate-files";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { uploadEditedCopy } from "./actions";
@@ -91,6 +91,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   const { rfp_id } = await params;
   // D-431: a download that could not be made came back here to say why.
   const notice = exportNotice((await searchParams).notice);
+  const refusal = notice === "workbook_refused" ? refusalWords((await cookies()).get(REFUSAL_COOKIE)?.value) : undefined;
   const db = getDb();
   // Dates in the CRM preview read on the RFP header's clock, zone named.
   const frame = rfpFrameForPage(db, rfp_id);
@@ -98,12 +99,12 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount, places } = page;
+  const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
-  // D-238: the exhibits tied to a requirement go out with the response; the files that aren't pictures go beside the Word document.
-  const exhibits = packageExhibits(db, rfp_id);
-  const anyExhibits = exhibits.length > 0 || exhibitsOf(db, rfp_id).length > 0;
+  // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
+  const withFile = separate.filter((l) => l.file_name);
+  const toChoose = separate.length - withFile.length;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
   // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. A super admin can take it early, marked as a draft (D-225).
@@ -146,7 +147,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   return (
     <PageFrame width="full">
-      {notice && <ExportNotice text={EXPORT_NOTICES[notice]} />}
+      {notice && <ExportNotice text={refusal ?? EXPORT_NOTICES[notice]} />}
       <SectionKeys
         acts={
           word
@@ -218,19 +219,45 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                   )}
                 </FileRow>
               )}
-              {(exhibits.length > 0 || anyExhibits) && (
-                <FileRow name="Exhibits" what={exhibits.length ? packageWords(exhibits) : "None tied to a question yet."}
-                  tip={exhibits.length ? undefined : "Tie an exhibit to a question on Submit › Exhibits and it goes out with the response."}>
-                  {word && exhibits.length > 0 && (
+              {separate.length > 0 && (
+                <FileRow
+                  name="Separate files"
+                  what={`${countLocale(withFile.length, "file")}${toChoose ? `, ${toChoose.toLocaleString()} still to choose` : ""}.`}
+                  tip="Each one goes to the buyer apart from the Word response, under the name the branded proposal lists it by."
+                  line={
+                    <Table className="mt-1" aria-label="Separate files and where each one goes">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Where it goes</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {separate.map((l) => (
+                          <TableRow key={l.required_artifact_id ?? l.title}>
+                            <TableCell className="break-words">{l.file_name ?? l.title}</TableCell>
+                            <TableCell>
+                              {l.file_name ? (
+                                whereItGoes(l)
+                              ) : (
+                                <span className="flex flex-wrap items-baseline gap-x-2">
+                                  <span className="text-muted-foreground">No file yet</span>
+                                  {word && !closed && <TextLink inline href={`/rfps/${rfp_id}/plan#forms-h`}>Choose its file</TextLink>}
+                                </span>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  }
+                >
+                  {word && withFile.length > 0 && (
                     <a id="export-package" href={`/rfps/${rfp_id}/export/package`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download .zip
                     </a>
                   )}
                 </FileRow>
-              )}
-              {/* D-250: exhibits the buyer collects as uploads go to them apart, so they aren't Word appendices. */}
-              {places.uploads.length > 0 && (
-                <FileRow name="Files we upload" what={`${places.uploads.map((u) => u.name).join(", ")}.`} tip={`Upload ${places.uploads.length === 1 ? "this" : "these"} to the buyer separately; ${places.uploads.length === 1 ? "it is not" : "they are not"} in the Word appendices.`} />
               )}
               {places.portal.length > 0 && (
                 <FileRow name="Portal answers" what={`${countLocale(places.portal.length, "answer")} as plain text to copy into the buyer’s portal.`} tip="Each answer with its length against any limit.">

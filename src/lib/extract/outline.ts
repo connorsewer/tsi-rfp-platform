@@ -42,14 +42,14 @@ export function requirementCount(db: Db, rfp_id: string): number {
   );
 }
 
-export function inDocumentOrder(db: Db, rfp_id: string) {
+export function inDocumentOrder(db: Db, rfp_id: string, opts: { removed?: boolean } = {}) {
   return db
     .select()
     .from(requirements)
     .where(eq(requirements.rfp_id, rfp_id))
     .orderBy(asc(requirements.ordinal), sql`rowid`)
     .all()
-    .filter((r) => r.status !== REMOVED_STATUS);
+    .filter((r) => opts.removed || r.status !== REMOVED_STATUS);
 }
 
 /** "3", "3.1" or "1." as its numbers; null for "#70", "A." or no label. */

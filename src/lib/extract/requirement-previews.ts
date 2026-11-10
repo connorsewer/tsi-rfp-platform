@@ -4,7 +4,7 @@ import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
-import { content_items, package_items, required_artifacts, requirement_gates, requirements } from "@/lib/domain/schema";
+import { content_items, exhibit_versions, package_items, required_artifacts, requirement_gates, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
 import { HEADING_PRINT } from "@/lib/domain/enums";
 import { isHeadingPrint, PRINT_WORDS } from "./heading-print-words";
@@ -22,6 +22,8 @@ import { gateFormProps, suggestedDisposition } from "./gate-choices";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
+import { oneGateSentence, planOneGate } from "./gate-group";
+import { choiceWords } from "./choice-words";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, waitingCount } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
@@ -34,6 +36,8 @@ import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
 import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
+import { holdsCopy } from "@/lib/library/artifacts";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * What each Requirements act's card says before anyone presses it, and what it
@@ -354,7 +358,7 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
   const item = db.select({ origin: content_items.origin }).from(content_items).where(eq(content_items.content_item_id, i.content_item_id)).get();
   const doc = item?.origin === DOCUMENT_ORIGIN ? libraryDocuments(db).find((d) => d.content_item_id === i.content_item_id) : undefined;
   if (!doc) return nope("That file is not in the library. Read the form's line on Requirements for the file the library has.");
-  const state = docState(doc, now.toISOString().slice(0, 10));
+  const state = docState(doc, tsiDay(now));
   if (state === "replaced") return nope(`${doc.title} has been replaced by a newer version. Attach the current one.`);
   if (state === "expired") return nope(`${doc.title} expired on ${doc.valid_through}. The renewed file has to be in the library first.`);
   if (a.provided && a.content_item_id === doc.content_item_id) return nope(`Nothing changed: ${doc.title} is already attached.`);
@@ -362,6 +366,25 @@ export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact
     says: `Attach ${doc.title} for ${quoted(a.name)}${a.provided ? `, in place of what is there now` : ""}`,
     shows: { form: a.name, file: doc.title, valid_through: doc.valid_through, replaces: a.provided ? (a.content_item_id ?? "marked provided") : null },
     versions: { ...formVersion(a), [`content_items:${doc.content_item_id}`]: digest(doc.title, doc.valid_through, doc.trust_status) },
+    from: "buyer_file",
+  };
+}
+
+/** D-419: the RFP exhibit a person chose as a buyer's exhibit's file. Refuses what the act refuses, in its words. */
+export function chooseFilePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; exhibit_id: string }): Preview {
+  const a = formOf(db, i.rfp_id, i.required_artifact_id);
+  if (!a) return nope(NO_FORM);
+  if (a.kind !== "document") return nope(`${a.name} is not an exhibit. Move it to Exhibits first.`);
+  const held = holdsCopy(db, a);
+  if (held) return nope(held);
+  const ex = db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, i.exhibit_id)).get();
+  if (!ex || ex.rfp_id !== i.rfp_id || ex.taken_off_at) return nope("That file is not on this RFP's Exhibits. Read the RFP's Exhibits for the files it has, and ask which one.");
+  const file = db.select({ name: exhibit_versions.name }).from(exhibit_versions).where(eq(exhibit_versions.version_id, ex.version_id)).get()?.name ?? "the file";
+  if (a.provided && a.exhibit_id === ex.exhibit_id) return nope(`Nothing changed: ${file} already goes out for ${a.name}.`);
+  return {
+    says: `Send ${file} as the file for ${quoted(a.name)}${a.provided ? ", in place of what is there now" : ""}`,
+    shows: { exhibit: a.name, file, replaces: a.provided ? (a.exhibit_id ?? a.content_item_id ?? "marked provided") : null },
+    versions: { ...formVersion(a), [`rfp_exhibits:${ex.exhibit_id}`]: digest(ex.version_id, ex.taken_off_at) },
     from: "buyer_file",
   };
 }
@@ -522,7 +545,7 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
   if (r.kind !== "heading" && r.kind !== "question") return nope("Only a heading or a question has a place its answer goes.");
-  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a file we upload. Change its answer type to send it somewhere else.");
+  if (r.kind === "question" && r.response_type === "file_upload") return nope("It takes a separate file. Change its answer type to send it somewhere else.");
   const after = i.destination || null;
   if (after !== null && !isDestination(after)) return nope(`Choose where it goes: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
   if (after === r.destination) return nope(after ? `Nothing changed: it already goes in ${placeInSentence(after)}.` : "Nothing changed: nobody had set where it goes.");
@@ -594,6 +617,33 @@ export function destinationsReadPreview(db: Db, i: { rfp_id: string }): Preview 
     says: `Read the RFP's ${count(said.length, "instruction")} for where its answers go`,
     shows: { instructions: said.length },
     versions: { [`requirements:${i.rfp_id}:instructions`]: digest(said.map((r) => `${r.id}:${r.text}`).sort()) },
+  };
+}
+
+/** D-402: the "Select one" rows that become one gate: the first keeps its gate and every choice; the others are recorded Not a gate. */
+export function oneGatePreview(db: Db, i: { rfp_id: string; requirement_ids: readonly string[] }): Preview {
+  const planned = planOneGate(db, i);
+  if (!planned.ok) return nope(planned.message);
+  const { kept, keptGate, others } = planned.plan;
+  return {
+    says: oneGateSentence(planned.plan).replace(/\.$/, ""),
+    shows: { gate: `${named(kept)} ${choiceWords(kept.requirement_text)}`, choices: others.map((o) => `${named(o.row)} ${choiceWords(o.row.requirement_text)}`).join("; ") },
+    versions: Object.assign({}, gateVersion(keptGate), ...others.map((o) => gateVersion(o.gate))),
+    from: "buyer_file",
+  };
+}
+
+/** D-402: a one-gate group made separate gates again, while no expert is asked about it. */
+export function separateGatesPreview(db: Db, i: { rfp_id: string; gate_id: string }): Preview {
+  const found = gateWithRow(db, i.rfp_id, i.gate_id);
+  if (!found) return nope("That gate is gone. Reload and try again.");
+  const n = found.g.choice_requirement_ids?.length ?? 0;
+  if (!n) return nope("This gate has no choices to make into gates again.");
+  return {
+    says: `Make ${named(found.r)} and its ${n - 1} choices ${n} gates again, each open until someone records its decision`,
+    shows: { gate: named(found.r), gates: String(n) },
+    versions: gateVersion(found.g),
+    from: "buyer_file",
   };
 }
 

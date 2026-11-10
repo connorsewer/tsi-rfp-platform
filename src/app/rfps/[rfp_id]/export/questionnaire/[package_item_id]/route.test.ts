@@ -1,3 +1,7 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import ExcelJS from "exceljs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { like } from "drizzle-orm";
 
@@ -19,6 +23,8 @@ import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { SESSION_COOKIE } from "@/lib/shell/actor";
 import { GET } from "./route";
+import { refusalWords } from "@/lib/export/source-stored";
+import { READ_AGAIN } from "@/lib/export/xlsx-fill";
 
 const WORKBOOK_IS_WRITERS = "The filled workbook is for the people who write the answers. You can read every answer on the Draft page.";
 
@@ -87,6 +93,24 @@ describe("the filled questionnaire download", () => {
     const r = await GET(new Request(`http://localhost/rfps/${rfp_id}/export/questionnaire/${item.package_item_id}`), { params: Promise.resolve({ rfp_id, package_item_id: item.package_item_id }) } as never);
     expect(r.status).toBe(303);
     expect(r.headers.get("Location")).toBe(`/rfps/${rfp_id}/export?notice=workbook_not_filled#s-docx`);
+  });
+
+  it("keeps a refusal's own words for Export, in a cookie and never in the address (D-431, D-451)", async () => {
+    const db = getDb();
+    const XLSX = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "refused-")), "Old.xlsx");
+    const book = new ExcelJS.Workbook();
+    book.addWorksheet("Questions").getCell("A1").value = "Q";
+    await book.xlsx.writeFile(XLSX);
+    const rfp_id = rfp();
+    const item = db.insert(S.package_items).values({ rfp_id, source_type: "portal_download", original_filename: "Old.xlsx", normalized_display_name: "Old", document_type: "questionnaire", captured_by: "tester", storage_reference: XLSX, version_status: "superseded" }).returning().get();
+    signIn("writer");
+    const r = await GET(new Request(`http://localhost/rfps/${rfp_id}/export/questionnaire/${item.package_item_id}`), { params: Promise.resolve({ rfp_id, package_item_id: item.package_item_id }) } as never);
+    expect(r.status).toBe(303);
+    expect(r.headers.get("Location")).toBe(`/rfps/${rfp_id}/export?notice=workbook_refused#s-docx`);
+    const cookie = r.headers.get("Set-Cookie")!;
+    expect(cookie).toContain(`Path=/rfps/${rfp_id}/export`);
+    expect(cookie).toContain("HttpOnly");
+    expect(refusalWords(cookie.split(";")[0].split("=")[1])).toBe(READ_AGAIN);
   });
 
   it("sends another RFP's workbook back to Export, never filling it here (D-431)", async () => {

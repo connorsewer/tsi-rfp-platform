@@ -5,7 +5,9 @@ import { getDb } from "@/lib/domain/db";
 import { fileResponse, XLSX_TYPE } from "@/lib/export/download";
 import { exportDir } from "@/lib/export/paths";
 import { fillQuestionnaire } from "@/lib/export/xlsx-fill";
-import { sourceStored, type ExportNotice } from "@/lib/export/source-stored";
+import { CellWriteError } from "@/lib/export/xlsx-cells";
+import { ZipTooLargeError } from "@/lib/ingest/zip-guard";
+import { REFUSAL_COOKIE, sourceStored, type ExportNotice } from "@/lib/export/source-stored";
 import { package_items } from "@/lib/domain/schema";
 import { errorText, log } from "@/lib/log/logger";
 import { writer } from "@/lib/shell/me";
@@ -38,13 +40,17 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
   } catch (err) {
     log.error("export", "questionnaire fill failed", { rfp_id, package_item_id, error: errorText(err) });
     // D-431: a press never saves a note as a file. It comes back to Export, which says what happened.
+    // D-451's refusals already say what to do, so Export shows their words.
+    if (err instanceof CellWriteError || err instanceof ZipTooLargeError) return back(rfp_id, "workbook_refused", err.message);
     return back(rfp_id, (err as NodeJS.ErrnoException).code === "ENOENT" ? "workbook_missing" : "workbook_not_filled");
   }
 }
 
-/** D-431: back to Export with a notice the page shows once. */
-function back(rfp_id: string, notice: ExportNotice): Response {
-  return new Response(null, { status: 303, headers: { Location: `/rfps/${rfp_id}/export?notice=${notice}#s-docx`, "Cache-Control": "no-store" } });
+/** D-431: back to Export with a notice the page shows once; a refusal's own words ride in a one-minute cookie. */
+function back(rfp_id: string, notice: ExportNotice, words?: string): Response {
+  const headers = new Headers({ Location: `/rfps/${rfp_id}/export?notice=${notice}#s-docx`, "Cache-Control": "no-store" });
+  if (words) headers.append("Set-Cookie", `${REFUSAL_COOKIE}=${encodeURIComponent(words)}; Path=/rfps/${rfp_id}/export; Max-Age=60; HttpOnly; SameSite=Lax`);
+  return new Response(null, { status: 303, headers });
 }
 
 const WORKBOOK_IS_WRITERS = "The filled workbook is for the people who write the answers. You can read every answer on the Draft page.";

@@ -282,8 +282,9 @@ export async function pressActRequest(db: Db, principal: Principal, request_id: 
  * it on (`ACT_PAGE`): a confirm act is a person's word, so the request only opens that page. A super
  * admin's act is never asked for by name, and a line act never (it is a person's own).
  */
-export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describe">): boolean {
-  return def.class === "confirm" && def.who === "writer" && !!def.describe && !!ACT_PAGE[def.name];
+export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describe" | "messageOnly">): boolean {
+  // D-421: an act whose words are the person's own message is never filed for them by an agent.
+  return def.class === "confirm" && def.who === "writer" && !!def.describe && !!ACT_PAGE[def.name] && !def.messageOnly;
 }
 
 const ASK_ACT = (names: string[]) =>

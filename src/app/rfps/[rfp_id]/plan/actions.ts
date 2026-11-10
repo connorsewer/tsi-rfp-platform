@@ -21,12 +21,15 @@ export const moveFormAction = serverAction("plan_move_form", (rfp_id: string, re
   kind: kind === "form" ? "form" : "document",
 }));
 
-/** D-250: an exhibit goes in the Word appendices or is a file we upload; an empty value hands it back to the suggestion. */
+/** D-250, D-419: an exhibit goes as a separate file or inside the Word file; an empty value hands it back to the suggestion. */
 export const exhibitPlaceAction = serverAction("exhibit_place_set", (rfp_id: string, required_artifact_id: string, goes_in: string) => ({
   rfp_id,
   required_artifact_id,
   goes_in: goes_in === "upload" || goes_in === "appendix" ? goes_in : null,
 }));
+
+/** D-419: "Choose its file": which of the RFP's exhibit files goes out for a buyer's exhibit. */
+export const chooseFileAction = serverAction("artifact_choose_file", (rfp_id: string, required_artifact_id: string, exhibit_id: string) => ({ rfp_id, required_artifact_id, exhibit_id }));
 
 /** D-210: a writer corrects a form's name, when it is due, or its case. */
 export const editFormAction = serverAction("plan_edit_form", (rfp_id: string, required_artifact_id: string, formData: FormData) => {
