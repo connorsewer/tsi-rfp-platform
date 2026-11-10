@@ -68,7 +68,7 @@ describe("D-450 PR 1b", () => {
     ]);
     const m = measureRfp(db, rfp, personIds(db));
     expect([m.days.first_person_act, m.days.list_first_confirmed, m.days.list_confirmed]).toEqual([0.1, 0.5, 8]);
-    expect(m.minutes).toEqual({ list: 15, extraction: 0, package: 0, writing: 0, other: 0, checking: 15 });
+    expect(m.minutes).toEqual({ list: 15, gates: 0, extraction: 0, package: 0, writing: 0, other: 0, checking: 15 });
   });
 
   it("slots against rows: question rows, rows whose latest answer is approved, and spreadsheet cells", () => {

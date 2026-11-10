@@ -7,7 +7,8 @@
  * the question list and fixes per 100 requirements; time in Signet; how much of the first AI drafts people
  * kept. PR 1b adds where the time went (checking against writing), the first act against the first confirm,
  * slots against rows, and the buyer's files by kind (it opens each stored file read only to count PDF form
- * fields). Then the calibration table: what Signet recommended, what a person decided, how the bid went.
+ * fields; `--no-files` skips that, and on the live site it is best run while no scan is being read). Then the
+ * calibration table: what Signet recommended, what a person decided, how the bid went.
  * Opens the database DATABASE_PATH names read-only, so it runs no migration and writes nothing.
  */
 try {
@@ -34,8 +35,10 @@ const db = drizzle(sqlite, { schema }) as unknown as Db;
 async function main() {
   const rows = measureAll(db);
   const calib = calibration(db);
+  // --no-files skips opening the stored files, so the time tables can run alone.
+  const withFiles = !process.argv.includes("--no-files");
   const files = new Map<string, BuyerFile[]>();
-  for (const m of rows) files.set(m.rfp_id, await buyerFiles(db, m.rfp_id));
+  if (withFiles) for (const m of rows) files.set(m.rfp_id, await buyerFiles(db, m.rfp_id));
   sqlite.close();
 
   if (process.argv.includes("--json")) {
@@ -57,21 +60,23 @@ async function main() {
   }
 
   console.log("\n# Reading (days from the first package file; hours in Signet by the main kind of act in each 5-minute window)\n");
-  console.log(["RFP", "first act by a person", "list first confirmed", "list last confirmed", "hours checking", "of which list", "extraction", "package files", "hours writing", "other", "rows", "question rows", "rows answered", "spreadsheet cells"].join(" | "));
+  console.log(["RFP", "first act by a person", "list first confirmed", "list last confirmed", "hours checking", "of which list", "extraction", "package files", "hours on gates", "hours writing", "other", "rows", "question rows", "rows answered", "spreadsheet cells"].join(" | "));
   for (const m of rows) {
     console.log(
-      [name(m), d(m.days.first_person_act), d(m.days.list_first_confirmed), d(m.days.list_confirmed), h(m.minutes.checking), h(m.minutes.list), h(m.minutes.extraction), h(m.minutes.package), h(m.minutes.writing), h(m.minutes.other), m.requirements, m.rows.questions, m.rows.answered, m.rows.cells].join(" | "),
+      [name(m), d(m.days.first_person_act), d(m.days.list_first_confirmed), d(m.days.list_confirmed), h(m.minutes.checking), h(m.minutes.list), h(m.minutes.extraction), h(m.minutes.package), h(m.minutes.gates), h(m.minutes.writing), h(m.minutes.other), m.requirements, m.rows.questions, m.rows.answered, m.rows.cells].join(" | "),
     );
   }
 
-  console.log("\n# The buyer's files by kind (forms: the files a person marked as a questionnaire, pricing, submission form or attachment)\n");
-  const KINDS = ["fillable_pdf", "flat_pdf", "unreadable_pdf", "word", "spreadsheet", "other", "missing"] as const;
-  console.log(["RFP", "files", ...KINDS, "forms", ...KINDS.map((k) => `forms ${k}`)].join(" | "));
-  for (const m of rows) {
-    const all = files.get(m.rfp_id) ?? [];
-    const forms = all.filter((f) => f.form);
-    const count = (list: BuyerFile[], k: string) => list.filter((f) => f.kind === k).length;
-    console.log([name(m), all.length, ...KINDS.map((k) => count(all, k)), forms.length, ...KINDS.map((k) => count(forms, k))].join(" | "));
+  if (withFiles) {
+    console.log("\n# The buyer's files by kind (forms: the files a person marked as a questionnaire, pricing, submission form or attachment)\n");
+    const KINDS = ["fillable_pdf", "flat_pdf", "unreadable_pdf", "word", "spreadsheet", "other", "missing"] as const;
+    console.log(["RFP", "files", ...KINDS, "forms", ...KINDS.map((k) => `forms ${k}`)].join(" | "));
+    for (const m of rows) {
+      const all = files.get(m.rfp_id) ?? [];
+      const forms = all.filter((f) => f.form);
+      const count = (list: BuyerFile[], k: string) => list.filter((f) => f.kind === k).length;
+      console.log([name(m), all.length, ...KINDS.map((k) => count(all, k)), forms.length, ...KINDS.map((k) => count(forms, k))].join(" | "));
+    }
   }
 
   console.log("\n# Calibration: recommended, decided, outcome (counts, not rates)\n");

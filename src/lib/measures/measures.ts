@@ -135,7 +135,7 @@ export interface RfpMeasures {
   fixes_per_100: number | null;
   /** Minutes a person acted on this RFP in Signet, in TOUCH_WINDOW_MINUTES windows. Work in Word or email is not seen. */
   touch_minutes: number;
-  /** touch_minutes split by family (`reading.ts`); `checking` adds up the list, extraction and package families. */
+  /** touch_minutes split by family (`reading.ts`); `checking` adds up the list, extraction and package families; gates stay apart. */
   minutes: Record<Family, number> & { checking: number };
   people: number;
   survival: { ai_first: number; hand_first: number; ai_first_mean: number | null };
