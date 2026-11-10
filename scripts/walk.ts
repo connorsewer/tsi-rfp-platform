@@ -40,7 +40,10 @@ try {
 }
 
 if (!process.argv.includes("--no-build")) {
-  const built = spawnSync("npm", ["run", "build"], { stdio: "inherit", env: { ...process.env, NODE_OPTIONS: process.env.NODE_OPTIONS ?? "--max-old-space-size=6144" } });
+  // The type check in next build needs more than Node's default heap; add the flag to whatever NODE_OPTIONS the shell has.
+  const opts = process.env.NODE_OPTIONS ?? "";
+  const heap = /--max-old-space-size=/.test(opts) ? opts : `${opts} --max-old-space-size=6144`.trim();
+  const built = spawnSync("npm", ["run", "build"], { stdio: "inherit", env: { ...process.env, NODE_OPTIONS: heap } });
   if (built.status !== 0) finish(didNotRun("main did not build"), 1);
 }
 
