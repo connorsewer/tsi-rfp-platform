@@ -9,7 +9,7 @@ import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { mapLimit } from "@/lib/concurrency";
-import { bestPassage, contentWords } from "@/lib/draft/sentences";
+import { bestPassageIn, contentWords, passageIndex } from "@/lib/draft/sentences";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
 import { dayInZone, timeInZone, validZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
@@ -170,9 +170,10 @@ export interface AddendumCandidate {
 
 export function addendumCandidates(text: string, reqs: Array<{ requirement_id: string; requirement_text: string }>, named: Set<string>): AddendumCandidate[] {
   if (!text.trim()) return [];
+  const index = passageIndex(text, PASSAGE_CHARS);
   return reqs
     .filter((r) => !named.has(r.requirement_id) && new Set(contentWords(r.requirement_text)).size >= 4)
-    .map((r) => ({ r, p: bestPassage(r.requirement_text, text, PASSAGE_CHARS) }))
+    .map((r) => ({ r, p: bestPassageIn(index, r.requirement_text) }))
     .filter(({ p }) => p.overlap >= CANDIDATE_OVERLAP)
     .sort((a, b) => b.p.overlap - a.p.overlap)
     .slice(0, MAX_CANDIDATES)
