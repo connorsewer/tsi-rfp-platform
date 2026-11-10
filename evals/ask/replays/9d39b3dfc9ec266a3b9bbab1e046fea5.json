@@ -1,0 +1,73 @@
+{
+ "key": "9d39b3dfc9ec266a3b9bbab1e046fea5",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_049fce01bababd55006af2de7879ec87d1b702f40be3485383",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049fce01bababd55006af2de7879ec87d1b702f40be3485383",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_049fce01bababd55006af2de7879ec87d1b702f40be3485383",
+   "delta": "**Confirm checks saves one Triage checks record**, not a separate confirmation for each item. You can fill in the fields you have information for and leave the others empty. Press **Record Triage checks** to save them together. [[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_049fce01bababd55006af2de7879ec87d1b702f40be3485383",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_049fce01bababd55006af2de7879ec87d1b702f40be3485383",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10862,
+     "noCache": 3,
+     "cacheRead": 10583,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10862,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cached_tokens": 10583
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10945
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_049fce01bababd55006af2de77bf5087d1996447af27561481",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

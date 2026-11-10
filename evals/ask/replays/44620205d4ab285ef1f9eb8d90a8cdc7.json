@@ -1,0 +1,73 @@
+{
+ "key": "44620205d4ab285ef1f9eb8d90a8cdc7",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0853f3cadccc3204006af2e2f1e2d887d29f49e1f8ef2e81d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0853f3cadccc3204006af2e2f1e2d887d29f49e1f8ef2e81d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0853f3cadccc3204006af2e2f1e2d887d29f49e1f8ef2e81d7",
+   "delta": "Press the card to add your exact sentence to #45 as a new answer version. It will wait for expert review. [[⟨id:16⟩]]\n\nThe current answer’s source does not confirm the no-fee term. You can also ask an expert to confirm it. [[⟨id:26⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0853f3cadccc3204006af2e2f1e2d887d29f49e1f8ef2e81d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0853f3cadccc3204006af2e2f1e2d887d29f49e1f8ef2e81d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24877,
+     "noCache": 3,
+     "cacheRead": 24663,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24877,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 24663
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24981
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0853f3cadccc3204006af2e2f0a9c487d2bebfebb76d1714ee",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

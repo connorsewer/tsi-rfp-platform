@@ -1,0 +1,73 @@
+{
+ "key": "826fb6931fd1bccd0f243b331bc1782f",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01833fa58a19f6a3006af2de6ff52887d1ab316e75ee42edae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01833fa58a19f6a3006af2de6ff52887d1ab316e75ee42edae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01833fa58a19f6a3006af2de6ff52887d1ab316e75ee42edae",
+   "delta": "Under **Compliance**, the three requirements are #40, #41 and #42. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nOn **Requirements**, select those three rows, then press **Join rows**. Open the joined row, press **Make a gate**, choose the **Category**, then press **Make it a gate**. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01833fa58a19f6a3006af2de6ff52887d1ab316e75ee42edae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01833fa58a19f6a3006af2de6ff52887d1ab316e75ee42edae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19458,
+     "noCache": 3,
+     "cacheRead": 19233,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 165,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19458,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 19233
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19623
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01833fa58a19f6a3006af2de6ee0f087d1aee5cc9e1df87dbd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

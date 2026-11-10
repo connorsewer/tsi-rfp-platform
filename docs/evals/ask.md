@@ -109,8 +109,8 @@ Under a finished answer, a person can press **This was wrong** and add one line 
 
 A real miss becomes a scenario in two steps:
 
-1. `npx tsx scripts/ask-case-from-turn.ts <turn_id>` (the page's "Copy the test command" has the id; `--list` shows the flagged ones; `--db <file>` for a copy of the live database) writes `evals/ask/stubs/R-NN.json`. It holds the message and the ones before it, the page with the RFP as `{DRAFT}`, who asked, and `expect` left empty. What the person said and what Ask said go in `note`. Nothing reads `stubs/`, and git ignores it: it holds a real person's question, their note and part of Ask's answer, so never paste a stub into chat or commit it as it is.
-2. A person writes what should have happened as `expect`, rewords any real name or number, sets `class`, `step`, `acts` and `who`, moves the file to `evals/ask/scenarios/`, and re-records it live (`--only R-NN`). Recording is the normal re-record.
+1. `npx tsx scripts/ask-case-from-turn.ts <turn_id>` (the page's "Copy the test command" has the id; `--list` shows the flagged ones; `--db <file>` for a copy of the live database) writes `evals/ask/stubs/FLAG-n.json`. A stub is labelled FLAG-n, never with an R- number: those are the coordinator's to give, and the scenario schema refuses a FLAG id. The agent read `usage_summary` labels its stubs the same way, FLAG-1 up, for that list only. It holds the message and the ones before it, the page with the RFP as `{DRAFT}`, who asked, and `expect` left empty. What the person said and what Ask said go in `note`. Nothing reads `stubs/`, and git ignores it: it holds a real person's question, their note and part of Ask's answer, so never paste a stub into chat or commit it as it is.
+2. A person writes what should have happened as `expect`, rewords any real name or number, sets `class`, `step`, `acts` and `who`, sets `id` to the R- number the coordinator gives it, moves the file to `evals/ask/scenarios/<R-NN>.json`, and re-records it live (`--only R-NN`). Recording is the normal re-record.
 
 Flagging and the stub change no Ask text, so no stored step moves until a scenario is added.
 
