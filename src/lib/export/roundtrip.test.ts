@@ -191,6 +191,17 @@ describe("Word round trip", () => {
     expect((await readTaggedDocx(edited)).items[1].text).toBe("| Module | Course | Topics |\n|---|---|---|\n| Group |  | Detail one |\n|  | Item two | Detail two |");
   });
 
+  it("reads a merged cell that claims more columns than Word allows as Word's limit (D-462)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: "| a | b |\n|---|---|\n| c | d |" }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const cell = [...xml.matchAll(/<w:tc>[\s\S]*?<\/w:tc>/g)].map((m) => m[0])[2];
+    const edited = await editInWord(buffer, [[cell, cell.replace("<w:tcPr>", '<w:tcPr><w:gridSpan w:val="2000000000"/>')]]);
+    const rows = (await readTaggedDocx(edited)).items[1].text.split("\n");
+    expect(rows[2].split("|").length - 2).toBe(64);
+  });
+
   it("reads the words beside a drawing that points at no picture, and raises nothing for it (D-233)", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);

@@ -216,10 +216,13 @@ const isLead = (p: XNode) => {
   return !!styleNode && attr(styleNode, "val") === leadStyle.word;
 };
 
-/** D-462: how many grid columns a `w:tcPr` or `w:trPr` setting covers, 0 when it is not set. */
+/** Word's own limit on a table's columns; an uploaded file that claims more is read as this many. */
+const WORD_MAX_COLUMNS = 63;
+
+/** D-462: how many grid columns a `w:tcPr` or `w:trPr` setting covers, 0 when it is not set, never more than Word allows. */
 function gridCount(props: XNode | undefined, name: string): number {
   const n = props && children(props).find((c) => isW(c, name));
-  return n ? Math.max(0, Number.parseInt(attr(n, "val"), 10) || 0) : 0;
+  return n ? Math.min(WORD_MAX_COLUMNS, Math.max(0, Number.parseInt(attr(n, "val"), 10) || 0)) : 0;
 }
 
 /**
