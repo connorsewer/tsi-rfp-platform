@@ -9,6 +9,8 @@ const Ctx = createContext<ShellState | null>(null);
 const ReloadCtx = createContext<() => void>(() => {});
 
 const JOB_POLL_MS = 4000;
+/** A shell read that takes longer than this is dropped; the next one starts after the usual wait. */
+const SHELL_READ_LIMIT_MS = 30_000;
 
 /**
  * The root layout renders the shell state once and again on router.refresh();
@@ -52,29 +54,41 @@ export function ShellStateProvider({ initial, children }: { initial: ShellState;
   const [asked, setAsked] = useState(0);
   const reload = useCallback(() => setAsked((n) => n + 1), []);
 
+  // D-467: the next read starts only after the last one has landed, as `useRefreshWhile` does for
+  // pages. On a clock, a slow answer let reads overlap and pile up on the server (live, 10 Nov 2026).
   useEffect(() => {
     let live = true;
+    let timer: number | undefined;
+    let stop: AbortController | undefined;
+    const polling = state.jobs.length > 0 || askTurn !== null;
     const load = async () => {
+      stop = new AbortController();
+      const gaveUp = window.setTimeout(() => stop?.abort(), SHELL_READ_LIMIT_MS);
       try {
         const watch = watching.current;
-        const r = await fetch(`/api/shell?path=${encodeURIComponent(pathname)}${watch ? `&turn=${encodeURIComponent(watch)}` : ""}`, { cache: "no-store" });
+        const r = await fetch(`/api/shell?path=${encodeURIComponent(pathname)}${watch ? `&turn=${encodeURIComponent(watch)}` : ""}`, { cache: "no-store", signal: stop.signal });
         if (!r.ok || !live) return;
         const next = (await r.json()) as ShellState;
+        if (!live) return;
         if (next.askEnded?.turn_id === watch) watching.current = next.askRunning?.turn_id ?? null;
         setState(next);
       } catch {
-        // Offline or restarting: keep what we have.
+        // Offline, restarting or too slow: keep what we have.
+      } finally {
+        window.clearTimeout(gaveUp);
+        if (live && polling) timer = window.setTimeout(load, JOB_POLL_MS);
       }
     };
     if (pathname !== state.path || asked > reloaded.current) {
       reloaded.current = asked;
       void load();
+    } else if (polling) {
+      timer = window.setTimeout(load, JOB_POLL_MS);
     }
-    if (!state.jobs.length && !askTurn) return () => void (live = false);
-    const t = window.setInterval(load, JOB_POLL_MS);
     return () => {
       live = false;
-      window.clearInterval(t);
+      window.clearTimeout(timer);
+      stop?.abort();
     };
   }, [pathname, state.path, state.jobs.length, askTurn, asked]);
 

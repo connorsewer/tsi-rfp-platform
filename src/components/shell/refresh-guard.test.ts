@@ -31,4 +31,18 @@ describe("timed page re-reads", () => {
     });
     expect(found, "Use useRefreshWhile from components/shell/use-refresh-while instead").toEqual([]);
   });
+
+  // D-467: the same holds for anything a component asks the server for on a timer. An interval
+  // starts the next ask whether or not the last one has landed; a timeout set when it lands cannot.
+  it("never ask the server on a fixed clock from a component", () => {
+    const found = sources(join(ROOT, "components")).flatMap((file) => {
+      const text = readFileSync(file, "utf8");
+      return [...text.matchAll(/setInterval\(\s*(\w+)?/g)].flatMap((m) => {
+        const named = m[1] && new RegExp(`(const|let)\\s+${m[1]}\\s*=\\s*async\\b|async\\s+function\\s+${m[1]}\\b`).test(text);
+        const inline = !m[1] && /async|await|fetch\(|Action\(|router\.refresh\(\)/.test(text.slice(m.index, m.index + 400).split(/\},\s*[\w.]+\)/)[0]);
+        return named || inline ? [relative(ROOT, file)] : [];
+      });
+    });
+    expect(found, "Set the next ask with setTimeout once the last one lands (see shell-state.tsx)").toEqual([]);
+  });
 });
