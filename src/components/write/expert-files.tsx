@@ -2,7 +2,7 @@
 
 import { Paperclip } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE } from "@/components/tsi/text-link";
@@ -13,6 +13,7 @@ import { linesForBox, type WriterFile, type WriterFiles } from "@/lib/review/wri
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY } from "@/lib/review/expert-file-limits";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 const POLL_MS = 3_000;
 const POLL_FOR_MS = 150_000;
@@ -55,15 +56,7 @@ export function ExpertFiles({ rfpId, questionId, files, onUse, names }: { rfpId:
   const many = files.files.length > 1;
 
   const reading = files.status === "reading";
-  useEffect(() => {
-    if (!reading) return;
-    const began = Date.now();
-    const t = setInterval(() => {
-      if (Date.now() - began > POLL_FOR_MS) return clearInterval(t);
-      router.refresh();
-    }, POLL_MS);
-    return () => clearInterval(t);
-  }, [reading, router]);
+  useRefreshWhile(reading, POLL_MS, { forMs: POLL_FOR_MS });
 
   const choose = () => {
     setError(null);

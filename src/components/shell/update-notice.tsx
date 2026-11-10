@@ -190,15 +190,23 @@ export function UpdateNotice({ build }: { build: string }) {
       if (hiddenAt && Date.now() - hiddenAt >= AWAY_MS) void check();
       hiddenAt = 0;
     };
-    const timer = window.setInterval(check, CHECK_MS);
+    // The next check waits for the last one to land (D-467).
+    let timer: number | undefined;
+    const next = () => {
+      timer = window.setTimeout(async () => {
+        await check();
+        if (!stopped && !notice) next();
+      }, CHECK_MS);
+    };
+    next();
     const stop = subscribe(() => {
-      if (notice) window.clearInterval(timer);
+      if (notice) window.clearTimeout(timer);
     });
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       stopped = true;
       unlisten();
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       stop();
       document.removeEventListener("visibilitychange", onVisible);
     };
