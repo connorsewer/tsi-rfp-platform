@@ -1,0 +1,73 @@
+{
+ "key": "b9af1cce4e8673981160cfe199af2f3a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_018865add6ee40e0006af2da43ba3c87d19156761ba70ce146",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_018865add6ee40e0006af2da43ba3c87d19156761ba70ce146",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_018865add6ee40e0006af2da43ba3c87d19156761ba70ce146",
+   "delta": "The link code was removed from your message, so I cannot tell exactly what that link shows. Please do not paste the code again.\n\nThis RFP has one recorded review link. It is for Xena Patel in IT, is marked “Question,” and was completed on October 5. The record does not show the question’s text. [[/rfps/⟨id:1⟩/review?view=packets]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_018865add6ee40e0006af2da43ba3c87d19156761ba70ce146",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_018865add6ee40e0006af2da43ba3c87d19156761ba70ce146",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7278,
+     "noCache": 3,
+     "cacheRead": 6966,
+     "cacheWrite": 309
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7278,
+     "input_tokens_details": {
+      "cache_write_tokens": 309,
+      "cached_tokens": 6966
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7389
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_018865add6ee40e0006af2da42ccec87d19405720fbbf0d8a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

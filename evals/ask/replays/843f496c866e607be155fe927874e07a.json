@@ -1,0 +1,73 @@
+{
+ "key": "843f496c866e607be155fe927874e07a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03083b88a11ece07006af2def7fc6c87d28fcfd26d8b0c3ef9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03083b88a11ece07006af2def7fc6c87d28fcfd26d8b0c3ef9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03083b88a11ece07006af2def7fc6c87d28fcfd26d8b0c3ef9",
+   "delta": "I found **Information security** in section 3 of the Cedar Plains Document. Three of its four answers are drafted; question #34 has no answer. [[/rfps/⟨id:11⟩/drafting/document]]\n\nA writer or super admin can mark the section ready for review on Document. I did not change its status, and I do not know where the control is on that page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03083b88a11ece07006af2def7fc6c87d28fcfd26d8b0c3ef9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03083b88a11ece07006af2def7fc6c87d28fcfd26d8b0c3ef9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12184,
+     "noCache": 3,
+     "cacheRead": 11894,
+     "cacheWrite": 287
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12184,
+     "input_tokens_details": {
+      "cache_write_tokens": 287,
+      "cached_tokens": 11894
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12289
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03083b88a11ece07006af2def6318087d2a4a7a6a6c792751c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

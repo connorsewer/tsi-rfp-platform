@@ -1,0 +1,73 @@
+{
+ "key": "ead0498afa9ef9e8cd23125fdc50e51e",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0642692452f78204006af2e3e13dc887d2a123392310bfd923",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0642692452f78204006af2e3e13dc887d2a123392310bfd923",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0642692452f78204006af2e3e13dc887d2a123392310bfd923",
+   "delta": "Press the card to add “RFP 26-114 Claims recovery services for Harbor County” to Intake as a sales forward from Harbor County Purchasing, bids@harbor.example.gov. It has not been added yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0642692452f78204006af2e3e13dc887d2a123392310bfd923",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0642692452f78204006af2e3e13dc887d2a123392310bfd923",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8601,
+     "noCache": 3,
+     "cacheRead": 8395,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8601,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cached_tokens": 8395
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8649
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0642692452f78204006af2e3e08bec87d2815324a957aa79a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
