@@ -282,7 +282,7 @@ export function SendGatesToExperts({
               <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription className="text-pretty">
-                  {offerDepartments && (dept || !target) ? "A department gets an Excel or Word file to email. A person gets a link." : emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."} Deciding the gate stays here.
+                  {offerDepartments && (dept || !target) ? "A department gets an Excel or Word file to email, and a person gets a link." : emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."} Deciding the gate stays here.
                 </DialogDescription>
               </DialogHeader>
               {offerDepartments && (
