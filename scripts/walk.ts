@@ -21,7 +21,7 @@ const RESULTS = path.join(OUT, "results.json");
 const REPORT = path.join(OUT, "report.txt");
 const BUG_LIST = process.env.WALK_BUG_LIST ?? "https://claude.ai/artifact/7Q4jNdieVkNqeUNao2ykyH";
 /** Steps that call a model: the walk leaves them out, and the report says so. */
-const NOT_WALKED = ["Ask", "Draft all and Redraft", "the AI read of a new RFP", "the checks after a save (they stop at once with no key)"];
+const NOT_WALKED = ["Ask", "Draft all and Redraft", "the AI read of a new RFP", "the checks after a save"];
 
 function finish(text: string, code: number): never {
   fs.mkdirSync(OUT, { recursive: true });

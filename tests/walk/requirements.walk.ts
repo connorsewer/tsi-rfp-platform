@@ -16,7 +16,7 @@ async function rowMenu(page: Page, no: string, item: string) {
   await page.getByRole("menuitem", { name: item }).click();
 }
 
-flow("Requirements: Split a row, then Join it again", "After Split on Requirements, the second part does not sit right under the first, or Join does not put the words back.", async (page) => {
+flow("Requirements: Split a row, then Join it again", "After Split on Requirements, the second part is not directly under the first, or Join does not put the words back.", async (page) => {
   await requirements(page);
   // 1.01 holds two sentences: a requirement, then a question.
   const first = "The proponent must have a minimum of 5 years of experience as a debt collection service provider in Canada.";

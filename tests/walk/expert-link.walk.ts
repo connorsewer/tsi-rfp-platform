@@ -16,7 +16,7 @@ async function sayWhatToChange(page: Page, reason: string) {
   await page.getByRole("button", { name: /^Record your review/ }).click();
 }
 
-flow("Expert link: an empty reason, then a 10,000-character reason", "On an expert's review link, an empty reason is taken, a long reason breaks the page, or the link can change the review after it was recorded.", async (page) => {
+flow("Expert link: an empty reason, then a 10,000-character reason", "On an expert's review link, an empty reason is taken, a long reason makes the page show an error, or the link can change the review after it was recorded.", async (page) => {
   await sayWhatToChange(page, "");
   // Nothing is recorded without a reason: the sheet stays open and says so.
   await expect(page.getByRole("dialog").getByText("Say why. Your reason stays on the record.")).toBeVisible();

@@ -11,7 +11,7 @@ export function flow(title: string, sees: string, steps: (page: Page) => Promise
     await steps(page);
     // A flow that ends on Signet's error screen, or with a script error, fails.
     await expect(page.getByText("Something went wrong", { exact: false })).toHaveCount(0);
-    expect(broken, "the page threw a script error").toEqual([]);
+    expect(broken, "the page showed a script error").toEqual([]);
   });
 }
 

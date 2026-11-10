@@ -51,7 +51,8 @@ export function flowsOf(json: { suites?: JsonSuite[] }): FlowResult[] {
   return out;
 }
 
-const day = (d: Date) => new Intl.DateTimeFormat("en-GB", { timeZone: "America/Chicago", weekday: "long", day: "numeric", month: "short" }).format(d).replace(",", "");
+/** "Tuesday, Nov 10", as the app writes dates. */
+const day = (d: Date) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "long", day: "numeric", month: "short" }).format(d);
 
 export const MAX_LINES = 10;
 
@@ -62,12 +63,13 @@ export function walkReport(flows: FlowResult[], opts: { at: Date; bugList: strin
   const second = walked.filter((f) => f.status === "Look at this");
   const failed = walked.filter((f) => f.status === "Failed");
   const lines = [`Weekly walk, ${day(opts.at)}: ${passed.length} of ${walked.length} flows passed${second.length ? `, ${second.length} of them on a second try` : ""}.`];
-  for (const f of failed.slice(0, MAX_LINES)) lines.push(`Failed: ${f.sees ?? `${f.title} did not finish.`}${f.shot ? ` Shot: ${f.shot}.` : ""} Flow: ${f.title}.`);
+  // The path goes last with no full stop after it, so it copies whole.
+  for (const f of failed.slice(0, MAX_LINES)) lines.push(`Failed: ${f.sees ?? `${f.title} did not finish.`} Flow: ${f.title}.${f.shot ? ` Screenshot: ${f.shot}` : ""}`);
   if (failed.length > MAX_LINES) lines.push(`And ${failed.length - MAX_LINES} more. The bug list: ${opts.bugList}`);
-  for (const f of second.slice(0, Math.max(0, MAX_LINES - failed.length))) lines.push(`Look at this: ${f.title} failed once, then passed.`);
+  for (const f of second.slice(0, Math.max(0, MAX_LINES - failed.length))) lines.push(`Look at this: ${f.title} failed once, then passed on a second try. Run it again to see if it repeats.`);
   const skipped = flows.filter((f) => f.status === "Skipped");
-  if (skipped.length) lines.push(`Not walked yet: ${skipped.map((f) => f.title).join("; ")}.`);
-  if (opts.notWalked.length) lines.push(`Not walked, because they call AI (Ask is checked by its own replays on every PR): ${opts.notWalked.join(", ")}.`);
+  if (skipped.length) lines.push(`Not walked yet: ${skipped.map((f) => f.title).join(" · ")}.`);
+  if (opts.notWalked.length) lines.push(`Not walked, because they use AI and the walk spends nothing: ${opts.notWalked.join(", ")}. Ask has its own replays on every PR.`);
   return lines.join("\n");
 }
 

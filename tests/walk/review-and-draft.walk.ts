@@ -32,7 +32,7 @@ async function newLine(page: Page, words: string, style?: RegExp) {
   }
 }
 
-flow("Draft: a heading that starts small, and 24/7 Support", "A heading on Draft is not marked when it starts with a small letter, or \"24/7 Support\" is refused as a heading.", async (page) => {
+flow("Draft: a heading that starts with a lowercase letter, and 24/7 Support", "A heading on Draft is not marked when it starts with a lowercase letter, or \"24/7 Support\" is refused as a heading.", async (page) => {
   await openEditor(page);
   await newLine(page, "overview", /^Heading 1/);
   await expect(page.locator("[data-heading-problem]")).toHaveText("overview");
@@ -59,7 +59,7 @@ flow("Review: editing an approved answer", "Saving a change to an approved answe
   await expect(page.getByRole("option", { name: /Version 2/ })).toBeVisible();
 });
 
-flow("Draft: two tabs save the same answer", "When two tabs save the same answer on Draft, one change is lost without a word, or the page breaks.", async (page) => {
+flow("Draft: two tabs save the same answer", "When two tabs save the same answer on Draft, one change is lost without a message, or the page shows an error.", async (page) => {
   // A tab in the background gets no animation frames, so a press there never sees a stable button:
   // each tab is brought to the front before it is used, as a person would.
   const other = await page.context().newPage();

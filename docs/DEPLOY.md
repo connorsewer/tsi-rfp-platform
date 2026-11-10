@@ -153,7 +153,7 @@ It waits up to 30 minutes for that commit to answer, watches it for 30 minutes, 
 
 ## The weekly walk (D-428)
 
-`npm run walk` builds main and walks the main flows in a browser on the fixture, in a folder of its own, never on live. It refuses to start with an AI provider key set (run it as `env -u OPENAI_API_KEY -u TYPESAFE_API_KEY npm run walk` where the shell has one) or with a `data/` folder in the repo. The report is `walk-results/report.txt`, with a shot per failure under `walk-results/`. `--no-build` reuses the last build.
+The weekly walk is a weekly check of the main flows. `npm run walk` builds main and walks those flows in a browser on the fixture, in a folder of its own, never on live. It refuses to start with an AI provider key set (run it as `env -u OPENAI_API_KEY -u TYPESAFE_API_KEY npm run walk` where the shell has one) or with a `data/` folder in the repo. The report is `walk-results/report.txt`, with a screenshot per failure under `walk-results/`. It runs every Monday at 05:47 Central as a scheduled task, which starts its own thread in the project with the report. `--no-build` reuses the last build.
 
 ## Rolling back live (today, while live deploys `main`)
 
