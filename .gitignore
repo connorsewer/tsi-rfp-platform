@@ -47,6 +47,7 @@ next-env.d.ts
 
 # browser checks (G-31)
 /test-results/
+/walk-results/
 /playwright-report/
 
 # Scenario stubs written from real flagged turns hold people's real words (scripts/ask-case-from-turn.ts)
