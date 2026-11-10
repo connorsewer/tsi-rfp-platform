@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction, type ActionPreview } from "@/lib/actions/define";
+import { defineAction, seesLink, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
@@ -272,7 +272,7 @@ export const LINK_ACTIONS = {
     refresh: (i) => [`/rfps/${i.rfp_id}/review`],
     person: [{ name: "requested_action", label: "What the reviewer should check" }],
     preview: (i, { db }) => createPreview(db, i),
-    run: async (i, { db, principal }): Promise<LinkResult> => {
+    run: async (i, { db, principal, forPerson }): Promise<LinkResult> => {
       if (!answerOf(db, i.rfp_id, i.response_item_id)) return { ok: false, message: "No such answer on this RFP." };
       const due = endOfDayOrNull(i.due_at);
       const result = makeExpertRequest(db, {
@@ -289,8 +289,8 @@ export const LINK_ACTIONS = {
       // D-212: they already have a link on this RFP, so the answer is on it. Nothing new to hand over.
       if (!result.path) {
         // D-470: the sender gets that link here to send again, when Signet kept it.
-        const kept = linkAgain(db, { person_id: r.reviewer_person_id, actor_id: principal.actor_id, via: principal.via });
-        if (kept) return { ok: true, message: `On the link ${who} already has. Here it is to send them.`, path: kept.path, expires_at: kept.expires_at, emailed_to: null, again: true };
+        const kept = linkAgain(db, { person_id: r.reviewer_person_id, actor_id: principal.actor_id, sees: seesLink({ principal, forPerson }) });
+        if (kept) return { ok: true, message: `This is on the link ${who} already has. Here it is, to send to them.`, path: kept.path, expires_at: kept.expires_at, emailed_to: null, again: true };
       }
       if (!result.path) return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(result.expires_at)}. Tell them it is there. If they have lost the link, copy it again or make a new one on People › Expert links.`, expires_at: result.expires_at, emailed_to: null };
       const mailed = await emailLink(db, { kind: "answer_review", person_id: r.reviewer_person_id, path: result.path, requested_by: r.requested_by, review_ids: [r.review_id], rfp_id: r.rfp_id, due_at: r.due_at, expires_at: result.expires_at, topic: r.requested_action });

@@ -1,6 +1,6 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction } from "@/lib/actions/define";
+import { defineAction, seesLink } from "@/lib/actions/define";
 import { policy } from "@/config/policy";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -449,7 +449,7 @@ export const SME_ACTIONS = {
     },
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
-    run: async (i, { db, principal }) => {
+    run: async (i, { db, principal, forPerson }) => {
       const existing = questionOn(db, i);
       if (!existing) return { ok: false, message: "No such question." };
       if (existing.status === "pending_dispatch_approval") {
@@ -468,8 +468,8 @@ export const SME_ACTIONS = {
       // D-273: they already have a link, so the question is on it. Nothing new to hand over.
       if (!link.path) {
         // D-470: the sender gets that link here to send again, when Signet kept it.
-        const kept = linkAgain(db, { person_id: q.sme_person_id, actor_id: principal.actor_id, via: principal.via });
-        if (kept) return { ok: true, message: `On the link ${who} already has. Here it is to send them.`, path: kept.path, expires_at: kept.expires_at, emailed_to: null, again: true as const };
+        const kept = linkAgain(db, { person_id: q.sme_person_id, actor_id: principal.actor_id, sees: seesLink({ principal, forPerson }) });
+        if (kept) return { ok: true, message: `This is on the link ${who} already has. Here it is, to send to them.`, path: kept.path, expires_at: kept.expires_at, emailed_to: null, again: true as const };
         return { ok: true, message: `On ${who}'s expert link now, which works until ${monthDay(link.expires_at)}. Tell them it is there. If they have lost the link, copy it again or make a new one on People › Expert links.`, expires_at: link.expires_at, emailed_to: null };
       }
       // D-142: with email on, the expert gets the approved question and the link by email.
@@ -539,7 +539,7 @@ export const SME_ACTIONS = {
     },
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
-    run: async (i, { db, principal }) => {
+    run: async (i, { db, principal, forPerson }) => {
       const sent = askOnGates(db, { rfp_id: i.rfp_id, requirement_ids: i.requirement_ids, sme_person_id: i.sme_person_id, suggested_only: principal.via !== "button", due: i.due, actor_id: principal.actor_id });
       if (!sent.ok) return { ok: false, message: sent.message };
       if (!sent.sent.length) return { ok: false, message: `Nothing was sent. ${leftOut(sent.skipped)}` };
@@ -549,10 +549,10 @@ export const SME_ACTIONS = {
         const gates = s.labels.length === 1 ? `Gate ${s.labels[0]}` : `${s.labels.length} gates`;
         if (!s.path) {
           // D-470: they already have a link, so the gates are on it. The sender gets that link here to send again.
-          const kept = linkAgain(db, { person_id: s.person_id, actor_id: principal.actor_id, via: principal.via });
+          const kept = linkAgain(db, { person_id: s.person_id, actor_id: principal.actor_id, sees: seesLink({ principal, forPerson }) });
           if (kept) {
             packets.push({ path: kept.path, expires_at: kept.expires_at, reviewer: s.name, gates: s.labels.length, emailed_to: null, again: true });
-            lines.push(`${gates} for ${s.name}: on the link they already have. Here it is to send them.`);
+            lines.push(`${gates} ${s.labels.length === 1 ? "is" : "are"} on the link ${s.name} already has. Here it is, to send to them.`);
           } else {
             lines.push(`${gates} on ${s.name}'s expert link, which works until ${monthDay(s.expires_at)}. Tell them it is there.`);
           }

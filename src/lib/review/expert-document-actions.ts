@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { defineAction } from "@/lib/actions/define";
+import { defineAction, seesLink } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
@@ -103,7 +103,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     },
     rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
-    run: async (i, { db, principal }) => {
+    run: async (i, { db, principal, forPerson }) => {
       const target = targetOf(i);
       if (!target) return { ok: false, message: "Choose a file or a heading, not both." };
       const sent = sendDocument(db, { rfp_id: i.rfp_id, target, person_id: i.sme_person_id, actor_id: principal.actor_id, others: i.others ?? "add", ask_kind: i.ask_kind ?? "answer_and_confirm", due: i.due });
@@ -113,8 +113,8 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const left = r.left.length ? ` ${plural(r.left.length, "row")} stayed with their owners.` : "";
       if (!r.path) {
         // D-470: the sender gets that link here to send again, when Signet kept it.
-        const kept = linkAgain(db, { person_id: r.person.person_id, actor_id: principal.actor_id, via: principal.via });
-        if (kept) return { ok: true, message: `Sent. It is on the link ${first} already has. Here it is to send ${first}.${left}`, packets: [{ path: kept.path, expires_at: kept.expires_at, reviewer: r.person.name, gates: r.sent, emailed_to: null, again: true as const }] };
+        const kept = linkAgain(db, { person_id: r.person.person_id, actor_id: principal.actor_id, sees: seesLink({ principal, forPerson }) });
+        if (kept) return { ok: true, message: `Sent. It is on the link ${first} already has. Here it is, to send to ${first}.${left}`, packets: [{ path: kept.path, expires_at: kept.expires_at, reviewer: r.person.name, gates: r.sent, emailed_to: null, again: true as const }] };
       }
       if (!r.path) return { ok: true, message: `Sent. It is on the expert link ${first} already has, which works until ${monthDay(r.expires_at)}. Tell ${first} it is there.${left}` };
       const mailed = await emailLink(db, {

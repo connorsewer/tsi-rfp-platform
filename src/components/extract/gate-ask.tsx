@@ -40,7 +40,7 @@ const SOMEONE = "someone";
 export function linksTitle(packets: GateAskPacket[]): string {
   const n = packets.length;
   if (packets.every((p) => !p.again)) return n === 1 ? "Link made" : `${n} links made`;
-  return n === 1 ? "Their link" : `${n} links to send`;
+  return n === 1 ? `Link for ${packets[0].reviewer}` : `${n} links to send`;
 }
 
 /**
