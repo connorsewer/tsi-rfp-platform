@@ -1,0 +1,79 @@
+{
+ "key": "fe26052abd51cf34079ec123e06b24d6",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d063228a916458c006af2e292981887d2b0f7cc9b74d4614d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d063228a916458c006af2e292981887d2b0f7cc9b74d4614d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d063228a916458c006af2e292981887d2b0f7cc9b74d4614d",
+   "delta": "I marked the Information security section ready for review. One question in the section still needs a draft. [[⟨id:34⟩]][[/rfps/⟨id:11⟩/drafting/document]]\n\nUndo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d063228a916458c006af2e292981887d2b0f7cc9b74d4614d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d063228a916458c006af2e292981887d2b0f7cc9b74d4614d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21768,
+     "noCache": 3,
+     "cacheRead": 21544,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21768,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 21544
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21857
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d063228a916458c006af2e291655c87d282f259c358aca1c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

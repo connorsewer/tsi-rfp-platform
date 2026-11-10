@@ -405,7 +405,7 @@ const THIRTY_DAYS_MS = 30 * 86_400_000;
  * `duplicate_of_intake_event_id` on this event and classifies it
  * `duplicate_candidate`; it never closes anything (BR-001).
  */
-export function findDuplicateCandidates(db: Db, intake_event_id: string): DuplicateCandidate[] {
+export function flagDuplicates(db: Db, intake_event_id: string): DuplicateCandidate[] {
   const found = duplicateCandidates(db, intake_event_id);
   if (found.length > 0) {
     // Point at the earliest match: the original, not another copy.
@@ -418,7 +418,7 @@ export function findDuplicateCandidates(db: Db, intake_event_id: string): Duplic
   return found;
 }
 
-/** Read-only: what `findDuplicateCandidates` would flag. Pages render this; only writes call the other. */
+/** Read-only: what `flagDuplicates` would flag. Pages render this; only writes call the other. */
 export function duplicateCandidates(db: Db, intake_event_id: string): DuplicateCandidate[] {
   const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, intake_event_id)).get();
   if (!row) throw new Error(`duplicateCandidates: no intake event ${intake_event_id}`);

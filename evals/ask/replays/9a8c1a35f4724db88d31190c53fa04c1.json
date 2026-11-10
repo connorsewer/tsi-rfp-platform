@@ -1,0 +1,73 @@
+{
+ "key": "9a8c1a35f4724db88d31190c53fa04c1",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dfedfca9588ee97006af2dec8d19087d1aa22b6d2225c518f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dfedfca9588ee97006af2dec8d19087d1aa22b6d2225c518f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dfedfca9588ee97006af2dec8d19087d1aa22b6d2225c518f",
+   "delta": "I drafted a question for Xena Patel asking whether availability is measured quarterly, what counts as downtime, and whether planned maintenance is excluded. It waits on Review for a person to approve sending it. [[⟨id:28⟩]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dfedfca9588ee97006af2dec8d19087d1aa22b6d2225c518f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dfedfca9588ee97006af2dec8d19087d1aa22b6d2225c518f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17756,
+     "noCache": 3,
+     "cacheRead": 17340,
+     "cacheWrite": 413
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17756,
+     "input_tokens_details": {
+      "cache_write_tokens": 413,
+      "cached_tokens": 17340
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17831
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dfedfca9588ee97006af2dec7546887d18e6513dfb3ae3438",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

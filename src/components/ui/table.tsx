@@ -461,6 +461,27 @@ function columnNorm<T>(values: readonly T[], { quietWhenUsual }: { quietWhenUsua
   return { usual, quiet: quietWhenUsual && usual !== undefined, drop: every };
 }
 
+/** Where a `TableUnder` line shows: below the container size its columns drop at (literal classes, so Tailwind sees them). */
+const UNDER = {
+  xl: "@xl:hidden",
+  "2xl": "@2xl:hidden",
+  "3xl": "@3xl:hidden",
+  "4xl": "@4xl:hidden",
+  "5xl": "@5xl:hidden",
+  "6xl": "@6xl:hidden",
+  "7xl": "@7xl:hidden",
+} as const satisfies Record<TableHide, string>
+
+/**
+ * The phone row of a table that stays a table (tables.md › Phone row, D-449): once the pane is narrower than `below`, the
+ * cells that dropped come under the row's name as one line of quiet meta, in column order, wrapping as words do. A picker
+ * keeps its own words there, so nothing beside the name needs a fixed width to stay whole. Its parts keep at least 8 px
+ * apart across (16 px less a picker's 4 px pull) and down, so two 44 px press areas never touch. It goes inside the name cell.
+ */
+function TableUnder({ below = "xl", className, ...props }: React.ComponentProps<"div"> & { below?: TableHide }) {
+  return <div data-slot="table-under" className={cn("flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 text-meta font-normal text-muted-foreground", UNDER[below], className)} {...props} />
+}
+
 /**
  * A column's norm (rule 7): a row with the usual value draws nothing when it needs nothing done (`quiet`, said once in the
  * header), or one quiet word when it asks for attention, so the eye goes to the rows that differ, which keep their chip.
@@ -485,6 +506,7 @@ export {
   TableGroupRow,
   TableCaption,
   TableNorm,
+  TableUnder,
   columnNorm,
   usualOf,
 }

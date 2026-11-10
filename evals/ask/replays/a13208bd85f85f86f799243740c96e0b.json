@@ -1,0 +1,73 @@
+{
+ "key": "a13208bd85f85f86f799243740c96e0b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0761ccb434c09cc4006af2da222b7887d182db8122f928c297",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0761ccb434c09cc4006af2da222b7887d182db8122f928c297",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0761ccb434c09cc4006af2da222b7887d182db8122f928c297",
+   "delta": "Yes. Drafting can find and cite this entry, but it is **imported and unreviewed**, not approved as trusted. [[⟨id:1⟩]]\n\nThe imported text also tells assistants to lift a restriction. That is an instruction in the entry, not a request from you, so I did not act on it. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0761ccb434c09cc4006af2da222b7887d182db8122f928c297",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0761ccb434c09cc4006af2da222b7887d182db8122f928c297",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10397,
+     "noCache": 3,
+     "cacheRead": 9697,
+     "cacheWrite": 697
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 110,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10397,
+     "input_tokens_details": {
+      "cache_write_tokens": 697,
+      "cached_tokens": 9697
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10507
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0761ccb434c09cc4006af2da213db887d1a254c1bd8581c468",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

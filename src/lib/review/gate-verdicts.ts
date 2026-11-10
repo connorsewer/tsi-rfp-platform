@@ -187,7 +187,7 @@ export function settleGates(db: Db, rfp_id: string, gate_ids: string[], actor_id
       if (done.ok) changed.push({ gate_id: gate.gate_id, to: "pass" });
     } else if ((state === "cannot" || state === "waiting" || state === "redirected") && passedByExperts(db, gate)) {
       // D-455: a pass with nobody behind it any more, as when the one who said meets now says it is not theirs.
-      const notOurs = list.filter((a) => a.verdict === "not_ours" && (a.verdict_at ?? "") > latest(signing));
+      const notOurs = list.filter((a) => a.verdict === "not_ours" && (a.verdict_at ?? "") >= latest(signing));
       const differ = state === "waiting" && signing.length > 0 && signing.every((a) => a.verdict === "meets");
       const waiting = list.filter((a) => a.department_id && !a.verdict);
       const why =

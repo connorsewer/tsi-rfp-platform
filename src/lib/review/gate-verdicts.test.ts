@@ -195,6 +195,20 @@ describe("an expert says a gate is not theirs (D-455)", () => {
     expect(gate(a8).final_disposition).toBe("unresolved");
   });
 
+  it("names who said not ours even when it has the same time as the last meets", () => {
+    const { db, a8, toMike, toLisa, gate } = seed();
+    const m = toMike();
+    const l = toLisa();
+    const confirm = l.page().confirm!.sme_question_id;
+    saveDocumentAnswer(db, { token: m.token, expert_document_id: m.id, sme_question_id: m.item("8.A").sme_question_id, answer: "", verdict: "meets", now: at(1) });
+    saveDocumentAnswer(db, { token: l.token, expert_document_id: l.id, sme_question_id: confirm, answer: "", verdict: "meets", now: at(2) });
+    expect(gate(a8).final_disposition).toBe("pass");
+    saveDocumentAnswer(db, { token: l.token, expert_document_id: l.id, sme_question_id: confirm, answer: "Legal, Dana", verdict: "not_ours", now: at(1) });
+    expect(gate(a8).final_disposition).toBe("unresolved");
+    const reopened = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement_gate.disposition_recorded")).all().at(-1)!;
+    expect(reopened.reason).toBe("Lisa Reese now says it is not theirs.");
+  });
+
   it("A meets, then B says not ours: no settle passes it; a later meets from C does", async () => {
     const { db, rfp, c1, toMike, toLisaWhole, gate } = seed();
     const m = toMike();

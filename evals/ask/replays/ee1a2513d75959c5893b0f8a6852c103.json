@@ -1,0 +1,73 @@
+{
+ "key": "ee1a2513d75959c5893b0f8a6852c103",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ccd3f643a7300c4006af2e439b53c87d2b50ff364663a7222",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ccd3f643a7300c4006af2e439b53c87d2b50ff364663a7222",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ccd3f643a7300c4006af2e439b53c87d2b50ff364663a7222",
+   "delta": "The outcome is already recorded as **lost** by Sadie Adams, and the CRM status agrees. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe card below lets you record the outcome again under your name. Check its fields and press it to record your decision. This cannot be undone."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ccd3f643a7300c4006af2e439b53c87d2b50ff364663a7222",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ccd3f643a7300c4006af2e439b53c87d2b50ff364663a7222",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9784,
+     "noCache": 3,
+     "cacheRead": 9493,
+     "cacheWrite": 288
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9784,
+     "input_tokens_details": {
+      "cache_write_tokens": 288,
+      "cached_tokens": 9493
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9869
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ccd3f643a7300c4006af2e438f12087d2b4e5b1c3c2dc9888",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
