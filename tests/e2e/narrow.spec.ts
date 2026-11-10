@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { open, PAGES, settle, SGI } from "./every-page";
+import { pasteBarb } from "./answer-table";
 import { findBreaks, type Break } from "./overflow";
 
 /**
@@ -268,6 +269,30 @@ test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async 
       expect(n.height, "the task name's press area is 44 px tall").toBeGreaterThanOrEqual(44);
       expect(more.left - n.right, "at least 8 px between the task name and More").toBeGreaterThanOrEqual(8);
     }
+  }
+  await context.close();
+});
+
+test("the table bar on a phone gives each button a 44 px press area, 8 px apart, and wraps as groups (D-463)", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const table = await pasteBarb(page);
+  await table.locator("td", { hasText: "Compliance" }).click();
+  const bar = page.getByRole("toolbar", { name: "Table" });
+  await expect(bar.getByRole("button", { name: "Merge cells" })).toBeVisible();
+  const boxes = await bar.getByRole("button").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+  expect(boxes.length).toBe(7);
+  const frame = await bar.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  for (const b of boxes) {
+    expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    expect(b.width, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    expect(b.right, "inside the bar, which wraps rather than scrolls").toBeLessThanOrEqual(frame.right + 0.5);
+  }
+  for (let i = 1; i < boxes.length; i++) {
+    const [a, b] = [boxes[i - 1], boxes[i]];
+    const across = Math.max(b.left - a.right, a.left - b.right);
+    const down = Math.max(b.top - a.bottom, a.top - b.bottom);
+    expect(Math.max(across, down), "at least 8 px between buttons").toBeGreaterThanOrEqual(8);
   }
   await context.close();
 });
