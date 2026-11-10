@@ -379,7 +379,7 @@ export const WORK_ACTIONS = {
     refresh: everywhere,
     preview: (i, { db }): Preview => {
       const open = openMatch(db, i);
-      if (!open) return nope("That question was already answered, or one of the two RFPs has closed.");
+      if (!open) return nope("That question was already answered, or one of the two RFPs has closed. Reload to see where it stands.");
       const copy = i.same ? copyHolding(db, open.zoho_record_id) : null;
       const closes = copy && copy.rfp_id !== i.rfp_id ? `, and close ${copy.rfp_name}, the copy the CRM sync added, as a duplicate` : "";
       return {
@@ -393,7 +393,7 @@ export const WORK_ACTIONS = {
     lasting: "Nobody is asked again: tied, the next sync links the record here, and kept apart, it comes in as its own RFP.",
     run: (i, { db, principal }): Said => {
       const zoho_record_id = i.zoho_record_id || openMatch(db, i)?.zoho_record_id;
-      if (!zoho_record_id) return { ok: false, message: "That question was already answered, or one of the two RFPs has closed." };
+      if (!zoho_record_id) return { ok: false, message: "That question was already answered, or one of the two RFPs has closed. Reload to see where it stands." };
       return decideMatch(db, { zoho_record_id, rfp_id: i.rfp_id, same: i.same, actor_id: principal.actor_id });
     },
   }),

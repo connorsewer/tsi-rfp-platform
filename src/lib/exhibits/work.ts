@@ -85,7 +85,7 @@ export function addExhibit(
 export function libraryFile(db: Db, content_item_id: string, dir: string = LIBRARY_FILE_DIR): { ok: true; title: string; file: StoredFile; bytes: Buffer } | { ok: false; message: string } {
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
   const file = (item?.metadata as { file?: StoredFile } | null)?.file;
-  if (!item || item.origin !== DOCUMENT_ORIGIN || !file) return { ok: false, message: "That file is not in the library any more." };
+  if (!item || item.origin !== DOCUMENT_ORIGIN || !file) return { ok: false, message: "That file is not in the library any more. Reload and choose another." };
   if (!/^[a-f0-9]{64}(\.[a-z0-9]{1,8})?$/.test(file.stored)) return { ok: false, message: `${item.title}'s file cannot be read.` };
   try {
     return { ok: true, title: item.title, file, bytes: fs.readFileSync(path.join(dir, file.stored)) };

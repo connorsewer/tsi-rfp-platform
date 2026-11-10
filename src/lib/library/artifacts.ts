@@ -88,7 +88,7 @@ export function attachLibraryDocument(
   const held = holdsCopy(db, a);
   if (held) return { ok: false, message: held };
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
-  if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more." };
+  if (!item || item.origin !== DOCUMENT_ORIGIN) return { ok: false, message: "That file is not in the library any more. Reload and choose another." };
   const doc = libraryDocuments(db).find((d) => d.content_item_id === input.content_item_id)!;
   const state = docState(doc, tsiDay(now));
   if (state === "replaced") return { ok: false, message: `${doc.title} has been replaced by a newer version. Attach the current one.` };
