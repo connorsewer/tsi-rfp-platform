@@ -673,11 +673,14 @@ describe("rfpActs (D-469)", () => {
       client.prepare = prepare;
       return n;
     };
-    const before = count();
+    // The first reads fill memos that later reads skip (the library's is keyed on the connection's
+    // change count); measure settled reads only.
+    const settled = () => (count(), count(), count());
+    const before = settled();
     for (let i = 0; i < 9; i++) {
       const more = db.insert(S.rfp_opportunities).values({ rfp_name: `More ${i}`, issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: at(25) }).returning().get();
       db.insert(S.requirements).values({ rfp_id: more.rfp_id, ordinal: 0, requirement_text: "q", normalized_requirement: "q", category: "security", source_label: "1" }).run();
     }
-    expect(count()).toBe(before);
+    expect(settled()).toBe(before);
   });
 });
