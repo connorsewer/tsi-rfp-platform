@@ -640,6 +640,7 @@ function ExpertQuestion({
             record={recordExpertAnswerAction.bind(null, token)}
             file={attached}
             statements={p.question.statements}
+            lists={p.question.choices}
           />
         </ReplyBar>
       )}

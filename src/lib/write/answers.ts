@@ -176,7 +176,7 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       boxes: boxesOf(q),
       category: q.category,
       mandatory_level: q.mandatory_level,
-      answer_slot: q.answer_slot ?? null,
+      answer_slot: q.answer_slot ? { sheet: q.answer_slot.sheet, cell: q.answer_slot.cell } : null,
       character_limit: q.character_limit,
       owner_id: q.proposed_domain_owner_id ?? null,
       // D-342: false when a writer left the question's words out of the response.

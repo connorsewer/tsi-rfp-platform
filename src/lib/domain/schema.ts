@@ -574,7 +574,7 @@ export const requirements = sqliteTable(
     evaluation_weight: real(),
     source_label: text(),
     /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
-    answer_slot: json<{ sheet: string; cell: string } | null>(),
+    answer_slot: json<{ sheet: string; cell: string; /** D-451: the workbook's checksum when the reader set the slot. */ checksum?: string } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
      * app's suggestion (`lib/extract/destinations.ts`), which is never stored.
@@ -825,6 +825,11 @@ export const requirement_gates = sqliteTable(
     decided_at: text(),
     decision_notes: text(),
     ai_run_id: text(),
+    /**
+     * D-402: a "Select one" group a person made one gate. Every choice row, this gate's own first, in order; null on a
+     * gate with no choices. The other rows' gates are recorded Not a gate. The expert names which choice is true.
+     */
+    choice_requirement_ids: json<string[]>(),
   },
   (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
 );
@@ -1248,6 +1253,8 @@ export const sme_questions = sqliteTable(
     /** D-271: on a gate question, the expert's own verdict; the gate clears only when every expert asked says meets. */
     verdict: text({ enum: E.SME_VERDICT }),
     verdict_at: text(),
+    /** D-402: on a "We meet this", the choice the expert named for each one-choice gate the question covers ({gate row id: chosen row id}). */
+    gate_choices: json<Record<string, string>>(),
   },
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
 );

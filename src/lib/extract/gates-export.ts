@@ -57,9 +57,14 @@ function sentGates(db: Db, rfp_id: string, send: NonNullable<ExportChoice["send"
 }
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim();
 const ASK = "For each gate, please say We meet this or We cannot meet this as written. If you cannot meet it, say what you cannot meet. Add a note if needed.";
+/** D-402: what a one-choice gate asks, above its choices. */
+const PICK = "Select one. Say which one is true for TSI:";
+const pickLines = (g: ExportGate) => (g.choices.length ? [PICK, ...g.choices.map((c, i) => `${i + 1}) ${c}`)] : []);
 const SAME = '"Same words as" names gates with exactly the same words in another place, often the same term in two files. One answer can cover both.';
 /** How a gate is named in the file: the RFP's reference when it has one, with Signet's row so it can be found again. */
 const heading = (g: ExportGate) => (g.reference ? `${g.reference} (${g.label})` : g.label);
+/** The gate's assigned person as a line under its words; no line when nobody is assigned. */
+const assignedLine = (g: ExportGate) => (g.assigned ? [`Assigned to: ${g.assigned}`] : []);
 
 /** What a missing RFP, or another person's practice RFP, says: the same words, so one cannot be told from the other. */
 export const RFP_NOT_FOUND = "That RFP cannot be found.";
@@ -94,7 +99,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
     const lines = [`${title} (${gates.length})`, ASK, ""];
     gates.forEach((g, i) => {
       const where = [g.source, g.same.length ? `Same words as ${g.same.join("; ")}` : null].filter(Boolean).join(". ");
-      lines.push(`${i + 1}. ${heading(g)}${g.section ? `, ${g.section}` : ""}${where ? ` (${where})` : ""}`, g.text.trim(), "");
+      lines.push(`${i + 1}. ${heading(g)}${g.section ? `, ${g.section}` : ""}${where ? ` (${where})` : ""}`, g.text.trim(), ...pickLines(g), ...assignedLine(g), "");
     });
     return { name: base, count: gates.length, ids: gates.map((g) => g.id), text: lines.join("\n").trimEnd() };
   }
@@ -104,12 +109,14 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
     const ws = wb.addWorksheet("Gates", { views: [{ state: "frozen", ySplit: 1 }] });
     ws.columns = [
       { header: "Group", width: 13 },
+      { header: "Assigned to", width: 18 },
       { header: "RFP reference", width: 14 },
       { header: "File and page", width: 30 },
       { header: "Section", width: 22 },
       { header: "Requirement (the RFP's words)", width: 80 },
       { header: "Same words as", width: 24 },
       { header: "Can TSI meet this? (We meet this / We cannot meet this as written)", width: 26 },
+      { header: "Which one is true for TSI (Select one gates)", width: 22 },
       { header: "What we cannot meet", width: 30 },
       { header: "Notes", width: 30 },
       { header: "Your name", width: 18 },
@@ -117,7 +124,7 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
       { header: "Signet row", width: 11 },
     ];
     for (const g of gates)
-      ws.addRow([groupName(g), g.reference ?? "", g.source ?? "", g.section ?? "", g.text, g.same.join("; "), "", "", "", "", "", g.label].map((v) => cellSafe(v)));
+      ws.addRow([groupName(g), g.assigned ?? "", g.reference ?? "", g.source ?? "", g.section ?? "", [g.text, ...pickLines(g)].join("\n"), g.same.join("; "), "", "", "", "", "", "", g.label].map((v) => cellSafe(v)));
     ws.getRow(1).font = { bold: true };
     ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE8EDFC" } };
     ws.eachRow((row) => row.eachCell((c) => (c.alignment = { wrapText: true, vertical: "top" })));
@@ -141,7 +148,9 @@ export async function buildGatesExport(db: Db, rfp_id: string, choice: ExportCho
         .trim()
         .split("\n")
         .map((line) => new Paragraph({ children: [new TextRun(line)] })),
+      ...pickLines(g).map((line, i) => new Paragraph({ children: [new TextRun(i ? `☐ ${line.replace(/^\d+\) /, "")}` : line)], spacing: i ? undefined : { before: 120 } })),
     );
+    for (const line of assignedLine(g)) children.push(new Paragraph({ children: [new TextRun({ text: line, size: 18, color: "666666" })] }));
     const where = [g.source, g.same.length ? `Same words as ${g.same.join("; ")}` : null].filter(Boolean).join(" · ");
     if (where) children.push(new Paragraph({ children: [new TextRun({ text: where, size: 18, color: "666666" })] }));
     children.push(

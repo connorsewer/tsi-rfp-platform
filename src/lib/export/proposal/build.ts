@@ -12,6 +12,7 @@ import { document_passages, people, rfp_opportunities, workflow_events } from "@
 import { namesSummary, summaryKind } from "@/lib/draft/summary";
 import { headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, printedOutline } from "@/lib/extract/outline";
 import { headingPrints, printOf } from "@/lib/extract/heading-print";
+import { joinedRows } from "@/lib/extract/joined";
 import { destinations, FORM_LINE, leavesWord, pointsToForm } from "@/lib/extract/destinations";
 import { appendixLines } from "@/lib/exhibits/separate-files";
 import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
@@ -585,6 +586,8 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
   // D-261: a heading that doesn't print is left out, and one inside the response only takes a TSI Heading.
   const { paths, levels, inside } = printedOutline(rows, printOf(headingPrints(db, rfp_id, { rows })));
   const bullets = bulletRows(db, rows);
+  // D-452: a row a person joined prints line by line, as the RFP laid the rows out.
+  const joined = joinedRows(db, rfp_id);
   const written = new Set<string>();
   const leads = leadIns(rows, fix);
   const leadsWritten = new Set<string>();
@@ -618,7 +621,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
     if (lead) body.push({ kind: "lead_in", label: lead.label, text: printable(lead.text) });
     // D-426: a question a person sent to the buyer's form keeps its place, with a pointer and no answer box.
     if (form) {
-      body.push({ kind: "form", id: q.requirement_id, label: printed(q), text: questionWords(q), line: FORM_LINE, ...(bullets.has(q.requirement_id) ? { bullet: true } : {}), ...(q.question_print === false ? { answer_only: true } : {}) });
+      body.push({ kind: "form", id: q.requirement_id, label: printed(q), text: questionWords(q), line: FORM_LINE, ...(bullets.has(q.requirement_id) ? { bullet: true } : {}), ...(joined.has(q.requirement_id) ? { joined: true } : {}), ...(q.question_print === false ? { answer_only: true } : {}) });
       continue;
     }
     const found = latest.get(q.requirement_id);
@@ -631,6 +634,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       label: printed(q),
       text: questionWords(q),
       ...(bullets.has(q.requirement_id) ? { bullet: true } : {}),
+      ...(joined.has(q.requirement_id) ? { joined: true } : {}),
       // D-342: a writer left the question's words out, so only its answer prints, in its place.
       ...(q.question_print === false ? { answer_only: true } : {}),
       answer: {

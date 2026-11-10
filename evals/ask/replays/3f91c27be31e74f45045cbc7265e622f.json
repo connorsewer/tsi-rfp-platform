@@ -1,0 +1,73 @@
+{
+ "key": "3f91c27be31e74f45045cbc7265e622f",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_A8ERjwwIdxm2zUlzaRFmYpiV",
+   "toolName": "page_open"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_A8ERjwwIdxm2zUlzaRFmYpiV",
+   "delta": "{\"path\":\"/help\",\"row\":\"\",\"card\":\"How do I search everything?\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_A8ERjwwIdxm2zUlzaRFmYpiV"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_A8ERjwwIdxm2zUlzaRFmYpiV",
+   "toolName": "page_open",
+   "input": "{\"path\":\"/help\",\"row\":\"\",\"card\":\"How do I search everything?\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0eb6def23687b0b0006af1f84e933887d282f22121e7af6005"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18232,
+     "noCache": 3,
+     "cacheRead": 15373,
+     "cacheWrite": 2856
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18232,
+     "input_tokens_details": {
+      "cache_write_tokens": 2856,
+      "cached_tokens": 15373
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18262
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eb6def23687b0b0006af1f84d841087d2bd9a87f03271ad55",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

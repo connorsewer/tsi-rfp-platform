@@ -1,0 +1,73 @@
+{
+ "key": "332918cb455d35030a7623422cd46811",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03c0e18f1a1a4d33006af1fadc980887d2a6adc7718f6792f0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c0e18f1a1a4d33006af1fadc980887d2a6adc7718f6792f0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03c0e18f1a1a4d33006af1fadc980887d2a6adc7718f6792f0",
+   "delta": "Press the card to close **Riverbend County RFP RC-26-019** by hand. Fill in its fields yourself. The RFP is not closed yet, and this action cannot be undone. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03c0e18f1a1a4d33006af1fadc980887d2a6adc7718f6792f0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03c0e18f1a1a4d33006af1fadc980887d2a6adc7718f6792f0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9355,
+     "noCache": 3,
+     "cacheRead": 9172,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9355,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 9172
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9429
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c0e18f1a1a4d33006af1fadbeaa487d2ab66aa5d13d87967",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

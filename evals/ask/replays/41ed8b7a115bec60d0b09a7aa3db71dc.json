@@ -1,0 +1,93 @@
+{
+ "key": "41ed8b7a115bec60d0b09a7aa3db71dc",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03e7e1324f412514006af1f96dce9c87d29ae5b90fa278e8f6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03e7e1324f412514006af1f96dce9c87d29ae5b90fa278e8f6",
+     "reasoningEncryptedContent": "gAAAAABq8flteH2NxCpMZ4ECBzqwMVE6jJbwZfqNXINUCt9dG7266BByqRWeG0HE2dmyn6ioaXZqC4FqFP788sOZ2U3hFxYHM6_BUH_vACgEpNDDRUC44XYH2y-esC169NpECbRCNEsN0i3zhdUhTVCiOxPVHd2pX9CBSNDNMc1C9JS6HYAwbuVyjl6eVkaG823W219R5ShCnYQbc_yCAL2YjkLyULAyF0_NIO3Vv4IxKuOHhpEKzX4W31fqklOx1zURqKCxGCEBEybKUIO2FYnXI7gLCmKtn9Ll8mXJOZLILp7dpMYS6xOH5p9Q-9z6Wk084cZUGk_nwzXVC9CMPfyCt-S_nyViUVwgUtCnjmynPj9vYhCu0WrzlCqkshZnraBAsfx5i_ySSR_T47_8CLHyFOw0uWoe27uFxIkAPZGLcdf4BGmBgzGKHguMDSOr9LAym-_WU4ulYrKuLnZVXehkT86afjQyjo-F0klrCN9bpE17N4ju6QwNbiQYAIwH3b4ZxV7xS7QjNxyGocpQagcjNrp0uZyC5RQTH2qVZU303Qvv-QlmUuS656FFqCSNyu-AOV39ws_LnzA_f2SYtuMyWq-Nz6j69F95cpWh9lbf3Xgu_rmb0GdscimN06ESYHaHFLoMdtvGlqtqe24bC6C2JGsyxuH1dxqstZ-afhR9KWvK9i9mj7BTDJ8sHTVDR2ZhqfumaNFmJ0rQ_Sxgp-5A1exL8Z1tkwIhxlgZS7xqPpckRtXEMtlw0Gz_Zk2cCdamzcSWqP121c8vct05eNl-yr9M9WrmABIwzFw7akEV-9L-4b2-l9D1Gn7LJLMQrXUlx1qfiB57dduaVxygIScUn-R1UfVQsRlLJSanVrsPeYhT3uRS7lgwEXKS45CfDXPypdYf7joq6ecJEFgArQ1eXpmRUSQEDbaqHxx3BrAmD7c3hyRZ3OaUbxtBsQl-jX_BfIxlwtjk9WJ7CTo0K_wD0uD6ip-_BZkeG3jpabh0y4-T0vr_5rg2MVMPS4hYhA9egymdc7a3RugFhoPTu_WNKTQg1x45gF2zq-T2rpNwLrrZNmwmG4XkuOvdWlpRRtqRvtFQ8prT3VIPBopQ8GDqxXi2FhI0ztIQFNPuZChPhdkccVjiX-cQK7btyLd4nJavV70w_AMYL6a2Riq7cJGQtnLnpoTSwTvtiInyTERBZrzBIZraDix320mC0S7JzrpslOl2z0ihWj2M8C25wpSJk7MYPZm-ZEANL-LhcXvKFsfDOkgfuLGK4aQHLndXN9G2HV8GtyzZaoUsocqfv2PbAI7iy_HTQID6Pv2UxD9ipYxGkCKbHhRVwgSeNaZZQ0qjo01JHNNiTuonD_4ut27PSP6OyBBeXO2gFMBL_fY2FukTsu7jbEQ="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03e7e1324f412514006af1f96dce9c87d29ae5b90fa278e8f6:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03e7e1324f412514006af1f96dce9c87d29ae5b90fa278e8f6",
+     "reasoningEncryptedContent": "gAAAAABq8fltfdFqzxwJeQfiVXUB21G6mvSXrGE4rx4fDVW9WCU9NGfL5rFhTHqyHhm_WEK0uX4mrLEwCoMEx8aDpdwWHUXKZ8qDu_YEa2r7ABePM50d1vQQXAZ0aNHox7RoZ3akMAGUP3eiAsMb22gL08XenVjsm_ZGhA3ViehzJEFVTvzrzoK4s81Y3ktP4HAYyNJK03m4MZ9Dt6y9_pIWxuu4bbA3BqGX31KHzCOX0_P7E6rg_F-QZlSfczQtkui3so2JDHSFFzla5YbbxhSbbk50ViSGT1kLiwoFqLPYa3K2DgbW3CMWlCZ0a3I7rZYXi2DBoEorLMlUIm2Iu2AVSiAZm9Ql7uvZikN02h9cDD0LMk8mNQvC2CYC61HClYTGd4-V5padYzG7SqsHmg9rybYJonHGBs3K2K5wYeYyJ_nMyLvmd6hOjOWaQrttmPme_LKhQ_iQGYGGpeJPBeWY0TZdOoJdHe8MsMhZoq0Ifqb4_oB4kGvPSb6jSuj-Js_tSok7cso7WzEfkMt4vLBNll0NPA1e6jZo0v-_48Fdj7ch2zcRFOLj85WOx0NR7P7jVX7R-Hv0xxE-C73Kmhp93WoA7MGWV4MeDcE1jyUJilyZZ5nbcnFDsnrHsdyhjPOX5suZbyY7wn1OmJjIzL_-muMbdk-UhddX89W7n1nMmjRBNbgcW8x_o8mWh3Oi5phwfaIyUp5DJLoKsGTTo-1GgkXaM8jHxqIL3rtsYXsUMixfn5qfwhXzU9hJci5vvWxuzK_4sUYGzZekGvlBZpreGc8Sp6PSujjLewvnD_JBHhX93sNkDpgotOvM8sIchAtCf_46dbVT_LXXNwrps0d9drp9ZkK-gujU8AdSshLnQjquWIpKAk_hU6HwfAI7uQFkLZdGfbq93LlpJXEwzm4ynrQ45aIuptwh519fRcVEod6PTx282730QENcEACctnzotUkl3vB5W_GASOXZ1cEtfHkbtBNNbI6Vow5Y116Znn0i34kvCwRWrZRKcWm0Z6ktYFAG70zTnd8h_TQL-hCMN_3VJz5ReHyhZp3Jd9CF5cj837R6DZfhEXUZW6JuSgk8_Gws-3ekHQWmJ01iDZ655FatRkCKewqxcmcQ9ZaMSmHRoYgqWQFuntOof08vsJD8qqRasB6MuwhW7Pdu_8o7EUIdbxmPZSeJOaXmZjd7Ylu_5aoFUWcTM7gz18XZU01iGlveKtqbnlFakBbOre2Vg7IewFkVd1yx6u4QaEP8-uiMW4DWIB07kFTXhav2xeHbsm4DO5jau9yhh9tRS5igMmjCJ8-DbjgdG532IRYZjU7N4-iocme-UvmjHDe7zj1EA11IQ1p1UM513lWtGKlD1FmMfIV8JetBYu5GEQbiC7g_16_x1Gnyybd_-dx7kdtduGIG9fdWP_b45xvigeAGM1f7Yn8_GyyZ6dfFOS-qWh1sEBrOK3fxoIo4qdKn0CXqxtLg5sZzU3MAa9enyDIPdfOktmJNGSwl9fi8CuYHBs4NkZ01BItXHV8iegy_598wGJh3J6TcDVTRWDzhoMjLgSyTDBRXLT2ovpS3Go5IcTT_v-ivQzYfFVE_W9Va87xi15KbR4BYsIXvsMsN50noAPE6wb-MCGTo7_GNGAU-nIeKCNrSjhHDlp_OLihBJqO01sc8XCofeZ-YN21zekMychG--Jw9YnAbsssBMFey6J2c6KBMotoPlJE10EBf0tpi_85jN729"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_5nnX3kLd5pONovdjCEFBS5un",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_5nnX3kLd5pONovdjCEFBS5un",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add to #12 that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_5nnX3kLd5pONovdjCEFBS5un"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_5nnX3kLd5pONovdjCEFBS5un",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add to #12 that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03e7e1324f412514006af1f96de87887d2b02bcc99b26b0c60"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19379,
+     "noCache": 3,
+     "cacheRead": 16772,
+     "cacheWrite": 2604
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 120,
+     "reasoning": 11
+    },
+    "raw": {
+     "input_tokens": 19379,
+     "input_tokens_details": {
+      "cache_write_tokens": 2604,
+      "cached_tokens": 16772
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 11
+     },
+     "total_tokens": 19510
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03e7e1324f412514006af1f96c93b887d2aef244200d477021",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
