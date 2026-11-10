@@ -196,6 +196,8 @@ export interface ArtifactView {
   timing: RequiredFormTiming | null;
   condition: string | null;
   citations: CitationRef[];
+  /** D-412: where the form stands on the work list, and where it is in the RFP; null for a plain requirement. */
+  work: FormWorkView | null;
 }
 
 /** Parsing step 2: how much of a file the latest requirements read accounted for; step 3, who confirmed its list. */
@@ -282,6 +284,7 @@ import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/revi
 import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
+import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -481,6 +484,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
 
   const copies = formCopies(db, rfp_id);
+  const works = formWorkViews(db, rfp_id);
   const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);
   return {
     rows,
@@ -502,6 +506,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         timing: a.timing,
         condition: a.condition,
         citations: cite(a.source_reference_ids),
+        work: works.get(a.required_artifact_id) ?? null,
       };
     }),
     facts: {

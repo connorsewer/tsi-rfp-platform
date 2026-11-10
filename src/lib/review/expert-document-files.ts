@@ -4,7 +4,7 @@ import { expert_file_reads, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { actorName } from "@/lib/shell/people";
 import { firstName } from "@/lib/text/first-name";
-import { ANSWERABLE, documentByLink, documentFiles } from "./expert-document-view";
+import { ANSWERABLE, documentByLink, documentFiles, saveDocumentAnswer } from "./expert-document-view";
 import { moot } from "./expert-file-link";
 import { addExpertFile, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY, markFileSent, type AddRefusal, type ExpertFileRow } from "./expert-files";
 
@@ -21,6 +21,7 @@ export { documentFiles };
 type Refused = { ok: false; message: string };
 
 export interface DocumentFileScope {
+  form: boolean;
   rfp_id: string;
   person_id: string;
   requester: string;
@@ -32,7 +33,8 @@ export function documentFileScope(db: Db, token: string, expert_document_id: str
   const found = documentByLink(db, token, expert_document_id, now);
   if ("message" in found) return { ok: false, message: found.message };
   const { doc } = found;
-  if (doc.ask_kind !== "confirm_only") return { ok: false, message: "This review cannot take a file. Ask the person who sent it." };
+  // D-412: a form sent to fill in takes the completed copy the same way.
+  if (doc.ask_kind === "answer_and_confirm") return { ok: false, message: "This review cannot take a file. Ask the person who sent it." };
   if (doc.closed_at) return { ok: false, message: `${actorName(doc.closed_by)} closed this review, so files cannot change. Ask them if something needs to.` };
   if (moot(db, doc.rfp_id, now)) return { ok: false, message: "This RFP is closed or past its deadline, so it cannot take a file now." };
   const q = db
@@ -42,7 +44,7 @@ export function documentFileScope(db: Db, token: string, expert_document_id: str
     .all()
     .find((x) => ANSWERABLE.has(x.status));
   if (!q) return { ok: false, message: "That one was taken off your list." };
-  return { rfp_id: doc.rfp_id, person_id: doc.person_id, requester: doc.created_by, sme_question_id: q.sme_question_id };
+  return { form: doc.ask_kind === "complete_form", rfp_id: doc.rfp_id, person_id: doc.person_id, requester: doc.created_by, sme_question_id: q.sme_question_id };
 }
 
 /** Keeps one file with the send's question, as the person the link names. Never read, so never charged. */
@@ -70,6 +72,11 @@ export function addDocumentFile(
   if (!added.ok) return { ok: false, message: keptRefusal(added.code, writer) };
   // It goes with the section's one question at once: the answer it sits beside saves as it goes too.
   markFileSent(db, added.row.expert_file_read_id, [scope.sme_question_id], now);
+  // D-412: a completed form sent back answers its one question, so it stops counting as waiting or late.
+  if (scope.form) {
+    const saved = saveDocumentAnswer(db, { token: input.token, expert_document_id: input.expert_document_id, sme_question_id: scope.sme_question_id, answer: `Sent back the completed form: ${added.row.file_name}.`, now });
+    if (!saved.ok) return saved;
+  }
   return { ok: true, row: db.select().from(expert_file_reads).where(eq(expert_file_reads.expert_file_read_id, added.row.expert_file_read_id)).get()! };
 }
 

@@ -17,7 +17,24 @@ export const DOCUMENT_FILE_HELP = `Signet keeps it for TSI and does not read it.
  * completed and signed. Each saves when chosen, like the answer; Remove takes it off the answer. The
  * button never turns off: a file over the limit is refused with the reason.
  */
-export function DocumentFiles({ token, documentId, files, readOnly, sender }: { token: string; documentId: string; files: Array<{ id: string; name: string }>; readOnly: boolean; sender: string }) {
+export function DocumentFiles({
+  token,
+  documentId,
+  files,
+  readOnly,
+  sender,
+  label = "Add a file",
+  primary = false,
+}: {
+  token: string;
+  documentId: string;
+  files: Array<{ id: string; name: string }>;
+  readOnly: boolean;
+  sender: string;
+  /** D-412: a form to fill in says "Upload completed copy", the page's one main act. */
+  label?: string;
+  primary?: boolean;
+}) {
   const router = useRouter();
   const ref = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,8 +94,8 @@ export function DocumentFiles({ token, documentId, files, readOnly, sender }: { 
       {!readOnly && (
         <>
           <input ref={ref} type="file" accept={FILE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => upload(e.target.files?.[0])} />
-          <Button type="button" variant="outline" className="min-h-11 w-fit sm:min-h-9" onClick={() => ref.current?.click()} pending={busy}>
-            Add a file
+          <Button type="button" variant={primary && !files.length ? "default" : "outline"} className="min-h-11 w-fit sm:min-h-9" onClick={() => ref.current?.click()} pending={busy}>
+            {files.length && primary ? "Upload another copy" : label}
           </Button>
           <p className="text-meta text-pretty text-muted-foreground">{DOCUMENT_FILE_HELP}</p>
         </>

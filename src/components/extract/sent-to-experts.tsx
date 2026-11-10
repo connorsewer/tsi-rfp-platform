@@ -21,6 +21,8 @@ export interface SentDocument {
   title: string;
   person: { id: string; name: string };
   confirm_only: boolean;
+  /** D-412: one form to fill in and send back, its copy the answer. */
+  form: boolean;
   answered: number;
   total: number;
   open: number;
@@ -82,7 +84,7 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
       </h2>
       <ul className="flex flex-col divide-y divide-border border-y border-border">
         {shown.map((d) => {
-          const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Waiting") : `${d.answered} of ${d.total} answered`;
+          const state = d.closed_at ? "Closed" : d.form ? (d.answered ? "Sent back" : "Not sent back") : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Waiting") : `${d.answered} of ${d.total} answered`;
           const cannot = !d.closed_at && !d.confirm_only && d.cannot ? `${d.cannot} cannot meet this as written` : null;
           return (
             <li key={d.id} data-row={d.id} className="flex flex-col gap-1 py-2 text-table sm:flex-row sm:items-center sm:gap-3">
@@ -92,7 +94,7 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
                   <b className="line-clamp-2 font-semibold">{d.title}</b>
                   <span className="block text-meta text-muted-foreground">
                     {d.person.name}
-                    {d.confirm_only ? ", only to confirm" : ""}
+                    {d.confirm_only ? ", only to confirm" : d.form ? ", to fill in" : ""}
                     {" · "}
                     <span className={cn(d.finished_at && !d.closed_at && "font-semibold text-foreground", d.confirm_only && d.cannot && !d.closed_at && "font-semibold text-attention")}>{state}</span>
                     {cannot && <span className="font-semibold text-attention"> · {cannot}</span>}
@@ -110,7 +112,7 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
                   )}
                   {close && (
                     <Button type="button" size="sm" variant={d.finished_at ? "outline" : "ghost"} disabled={pending} onClick={() => closeHeld(d)}>
-                      Close review
+                      {d.form ? `Close ${first(d.person.name)}'s send` : "Close review"}
                     </Button>
                   )}
                 </span>
@@ -198,7 +200,7 @@ export function ClosedReviewsInMore({ docs }: { docs: SentDocument[] }) {
                 <span className="min-w-0">
                   <b className="line-clamp-2 font-semibold">{d.title}</b>
                   <span className="block text-meta text-muted-foreground">
-                    {d.person.name} · {d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Not answered") : `${d.answered} of ${d.total} answered`} · closed {monthDay(d.closed_at!)}
+                    {d.person.name} · {d.form ? (d.answered ? "Sent back" : "Not sent back") : d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Not answered") : `${d.answered} of ${d.total} answered`} · closed {monthDay(d.closed_at!)}
                   </span>
                 </span>
               </li>

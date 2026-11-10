@@ -807,6 +807,11 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   exhibit_id: text(),
   /** D-250: where a person said it goes out: a Word appendix, or a file we upload. Null takes the suggestion (exhibit-place.ts). */
   goes_in: text({ enum: E.EXHIBIT_PLACE }),
+  /**
+   * D-412: where a person said the form is in the RFP: the heading it sits under (null for a form that is its own
+   * file), the file, and its pages as they chose them. The pages are stored, so Read again never moves them.
+   */
+  form_place: json<{ requirement_id: string | null; package_item_id: string; from_page: number; to_page: number; by: string; at: string }>(),
 });
 
 export const requirement_gates = sqliteTable(
@@ -1530,11 +1535,13 @@ export const expert_documents = sqliteTable(
     mode: text({ enum: ["items", "whole_file"] }).notNull(),
     /**
      * What this person is asked. answer_and_confirm: the range's questions to answer and its gates to
-     * confirm, row by row. confirm_only: one "can TSI meet everything in this section?" for the whole
+     * confirm, row by row. complete_form (D-412): one form to fill in and send back, its pages to download. confirm_only: one "can TSI meet everything in this section?" for the whole
      * range, with the rows shown for context; their answer counts on every gate inside it (D-271).
      * Several people can hold the same file or section, one row each.
      */
-    ask_kind: text({ enum: ["answer_and_confirm", "confirm_only"] }).notNull().default("answer_and_confirm"),
+    ask_kind: text({ enum: ["answer_and_confirm", "confirm_only", "complete_form"] }).notNull().default("answer_and_confirm"),
+    /** D-412: for complete_form, the form on Forms and exhibits the person fills in and sends back. */
+    required_artifact_id: text(),
     /**
      * D-399: for confirm_only, the gate rows the range held when it was sent. The person's one answer counts on
      * these only, so a gate added under the heading later is never passed under their name. Null on a send made

@@ -24,6 +24,9 @@ export const ACT_PAGE: Record<string, string> = {
   expert_document_send: "/rfps/[rfp_id]/requirements",
   expert_document_new_link: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
+  // D-412: the person chooses the place and the expert on Forms and exhibits.
+  artifact_link: "/rfps/[rfp_id]/requirements",
+  form_send: "/rfps/[rfp_id]/requirements",
   gate_make_one_choice: "/rfps/[rfp_id]/requirements",
   gate_make_one_choice_undo: "/rfps/[rfp_id]/requirements",
   use_expert_copy: "/rfps/[rfp_id]/review",

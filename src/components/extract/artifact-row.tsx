@@ -4,7 +4,9 @@ import { CHOICE_INPUT } from "@/components/tsi/human-act";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { attachArtifactFile, attachKeyPersonnelAction, clearArtifactAction, markArtifactProvidedAction, removeArtifactAction } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { attachArtifactFile, attachKeyPersonnelAction, clearArtifactAction, markArtifactProvidedAction, removeArtifactAction, takeBackFormAction } from "@/app/rfps/[rfp_id]/requirements/actions";
+import type { OwnerPerson } from "@/components/write/owner-sheet";
+import { FormWork, type FormReminder } from "./form-work";
 import { CitationList } from "@/components/package/dock";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Button } from "@/components/ui/button";
@@ -28,17 +30,36 @@ function validity(f: ArtifactFileView): string {
  * the file the library would supply, or a way to mark a form provided. Color only when a
  * file is out of date.
  */
-export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { rfpId: string; actorId: string; artifact: ArtifactView; canEdit?: boolean }) {
+export function ArtifactRow({
+  rfpId,
+  actorId,
+  artifact: a,
+  canEdit = false,
+  people = [],
+  reminder,
+}: {
+  rfpId: string;
+  actorId: string;
+  artifact: ArtifactView;
+  canEdit?: boolean;
+  /** D-412: who a form can go to, from People. */
+  people?: OwnerPerson[];
+  reminder?: FormReminder;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const [choosing, setChoosing] = useState(false);
+  // D-412: a form out with an expert asks before it is marked or attached: their send closes first.
+  const [closing, setClosing] = useState<{ act: typeof attachArtifactFile; fields: Record<string, string | string[]> } | null>(null);
+  const out = a.work?.with ?? null;
   // The act running, so only its button shows the Spinner; the others wait disabled.
   const [running, setRunning] = useState<typeof attachArtifactFile | null>(null);
   const busy = (act: typeof attachArtifactFile) => pending && running === act;
 
-  const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>, said?: string) => {
+  const run = (act: typeof attachArtifactFile, fields: Record<string, string | string[]>, said?: string, closed = false) => {
     if (pending) return;
+    if (out && !closed && (act === markArtifactProvidedAction || act === attachArtifactFile || act === attachKeyPersonnelAction)) return setClosing({ act, fields });
     const fd = new FormData();
     fd.set("required_artifact_id", a.id);
     fd.set("actor_id", actorId);
@@ -46,6 +67,10 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
     setError(null);
     setRunning(() => act);
     start(async () => {
+      if (closed) {
+        const back = await takeBackFormAction(rfpId, fd);
+        if (!back.ok) return setError(back.message);
+      }
       const r = await act(rfpId, fd);
       if (!r.ok) return setError(r.message);
       toast(said ?? r.message);
@@ -196,19 +221,34 @@ export function ArtifactRow({ rfpId, actorId, artifact: a, canEdit = false }: { 
         <span className="font-semibold">{a.name}</span>
         {/* D-150: when it is due, once the forms are sorted. */}
         {due && <span className="text-meta text-muted-foreground">{due}</span>}
-        {a.kind === "requirement" ? null : a.provided && !outdated ? (
+        {a.work ? null : a.kind === "requirement" ? null : a.provided && !outdated ? (
           <GovernanceChip family="supports" label="Provided" icon="circle-check" />
         ) : (
           <GovernanceChip family="unverified" label={outdated ? "Out of date" : "Not provided"} icon="circle-dashed" />
         )}
         {/* One the RFP doesn't ask for after all. A provided one is cleared first. */}
-        {canEdit && !a.provided && (
+        {canEdit && !a.provided && !out && (
           <Button size="xs" variant="ghost" className="ml-auto text-muted-foreground" disabled={pending && !busy(removeArtifactAction)} pending={busy(removeArtifactAction)} onClick={() => run(removeArtifactAction, {})}>
             Remove from list
           </Button>
         )}
       </span>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground">{line}</span>
+      {/* D-412: where the form stands, its one main button and More. */}
+      {a.work && <FormWork rfpId={rfpId} formId={a.id} name={a.name} work={a.work} people={people} reminder={reminder} canEdit={canEdit} provided={a.provided} />}
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground empty:hidden">{line}</span>
+      {closing && out && (
+        <span role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-table">
+          <span className="min-w-0 text-pretty">{out.person} still has this form. Close {out.person.split(" ")[0]}&rsquo;s send?</span>
+          <span className="flex gap-2">
+            <Button size="xs" variant="outline" className="pointer-coarse:min-h-11" disabled={pending} onClick={() => (setClosing(null), run(closing.act, closing.fields, undefined, true))}>
+              Close {out.person.split(" ")[0]}&rsquo;s send
+            </Button>
+            <Button size="xs" variant="ghost" className="pointer-coarse:min-h-11" disabled={pending} onClick={() => setClosing(null)}>
+              Cancel
+            </Button>
+          </span>
+        </span>
+      )}
       {error && <FormError inline className="text-meta">{error}</FormError>}
       <CitationList refs={a.citations} />
     </li>

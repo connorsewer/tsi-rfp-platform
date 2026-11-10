@@ -540,6 +540,9 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-270: a file sent whole to an expert, and a new link for it, from Requirements.
       expert_document_send: { ...any, package_item_id: "f-1", heading_requirement_id: null, sme_person_id: "p-1", others: null, ask_kind: null },
       expert_document_new_link: { ...any, expert_document_id: "d-1" },
+      // D-412: a form linked to its pages, and sent to one expert to fill in, from Forms and exhibits.
+      artifact_link: { ...any, required_artifact_id: "form-1", package_item_id: "f-1", heading_requirement_id: null, from_page: 2, to_page: 3 },
+      form_send: { ...any, required_artifact_id: "form-1", sme_person_id: "p-1", due: null },
       // D-273: a person's expert link, from People.
       expert_page_new: { person_id: "p-1" },
       expert_page_stop: { person_id: "p-1" },

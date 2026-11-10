@@ -14,6 +14,7 @@ import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
 import { writingTeam } from "@/lib/write/owners";
 import { gatesExportText, recordGatesCopy } from "./gates-export/actions";
 import { departmentsView, departmentWords } from "@/lib/people/departments";
+import { formReminders } from "@/lib/forms/form-reminders";
 
 export const metadata = { title: "Requirements · Signet" };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
     title: d.document.title,
     person: { id: d.document.person_id, name: d.person_name },
     confirm_only: d.document.ask_kind === "confirm_only",
+    form: d.document.ask_kind === "complete_form",
     answered: d.answered,
     total: d.total,
     open: d.open,
@@ -65,6 +67,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       departments={canWrite ? departmentsView(getDb()).map((d) => ({ id: d.department_id, name: d.name, key: d.key, members: d.members.length })) : undefined}
       gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy, words: departmentWords(getDb()) } : undefined}
       matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: printedMatrix(getDb(), rfp_id)?.rows.length === 0, canWrite }}
+      formReminders={canWrite ? formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id) : undefined}
       experts={canWrite ? { targets: sendTargets(getDb(), rfp_id), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );

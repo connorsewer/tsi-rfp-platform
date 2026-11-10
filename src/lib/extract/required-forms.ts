@@ -7,6 +7,7 @@ import type { Db } from "@/lib/domain/db";
 import { ai_runs, document_chunks, package_items, required_artifacts, source_references } from "@/lib/domain/schema";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 import { headingPaths, headingWords, inDocumentOrder } from "./outline";
+import { formIsOut, outRefusal, personName } from "@/lib/forms/form-place";
 
 /**
  * D-150. Each form is sorted once: what it is (form, document, or a
@@ -149,11 +150,13 @@ export interface FormSort {
  */
 export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort[], ai_run_id: string, rekind: ReadonlySet<string> = new Set()): { sorted: number; moved: number; merged: Merge[] } {
   const order = [...refs.keys()];
+  // D-412: a form out with an expert keeps its kind, and is never merged either way, until it is taken back.
+  const out = new Set([...refs.values()].filter((id) => formIsOut(db, id)));
   let sorted = 0;
   let moved = 0;
   for (const s of sorts) {
     const id = refs.get(s.id.trim());
-    if (!id) continue;
+    if (!id || out.has(id)) continue;
     const row = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
     if (!row) continue;
     const condition = s.timing === "only_if" ? s.condition?.trim().replace(/\.$/, "") || null : null;
@@ -174,7 +177,7 @@ export function applyFormSort(db: Db, refs: Map<string, string>, sorts: FormSort
     const laterId = refs.get(s.id.trim());
     const earlierRef = s.same_as?.trim();
     const earlierId = earlierRef ? refs.get(earlierRef) : undefined;
-    if (!laterId || !earlierId || laterId === earlierId || order.indexOf(earlierRef!) > order.indexOf(s.id.trim())) continue;
+    if (!laterId || !earlierId || out.has(laterId) || out.has(earlierId) || laterId === earlierId || order.indexOf(earlierRef!) > order.indexOf(s.id.trim())) continue;
     const get = (id: string) => db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, id)).get();
     // "F3 is F2" after F2 went into F1 means F3 is F1.
     let earlier = get(earlierId);
@@ -338,6 +341,9 @@ export function setFormKind(db: Db, input: { rfp_id: string; required_artifact_i
   if (!a || a.rfp_id !== input.rfp_id || a.merged_into) return { ok: false, message: "That one is gone. Reload to see the list." };
   const where = input.kind === "form" ? "Forms" : "Exhibits";
   if (a.kind === input.kind) return { ok: true, message: `${a.name} is already under ${where}.` };
+  // D-412: a form out with an expert stays a form until it is taken back.
+  const out = outRefusal(db, input.rfp_id, a.required_artifact_id, personName(db));
+  if (out) return out;
   db.update(required_artifacts)
     .set({ kind: input.kind, timing: a.timing ?? "with_bid", sorted_ai_run_id: null })
     .where(eq(required_artifacts.required_artifact_id, a.required_artifact_id))

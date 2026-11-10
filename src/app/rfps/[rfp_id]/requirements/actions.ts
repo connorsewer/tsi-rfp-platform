@@ -207,3 +207,24 @@ export const addExpertCopyAction = serverAction("use_expert_copy", (rfp_id: stri
 
 /** D-401: that taken back from its own Undo. */
 export const undoExpertCopyAction = serverAction("use_expert_copy_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
+/** D-412: a form linked to its place in the RFP, with the pages the person set. */
+export const linkFormAction = serverAction("artifact_link", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  required_artifact_id: field(formData, "required_artifact_id"),
+  package_item_id: field(formData, "package_item_id"),
+  heading_requirement_id: field(formData, "heading_requirement_id") || null,
+  from_page: Number(field(formData, "from_page")),
+  to_page: Number(field(formData, "to_page")),
+}));
+
+/** D-412: a form sent to one expert to fill in and send back. */
+export const sendFormAction = serverAction("form_send", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  required_artifact_id: field(formData, "required_artifact_id"),
+  sme_person_id: field(formData, "sme_person_id"),
+  due: field(formData, "due") || null,
+}));
+
+/** D-412: a form taken back from the expert who has it. */
+export const takeBackFormAction = serverAction("form_take_back", (rfp_id: string, formData: FormData) => ({ rfp_id, required_artifact_id: field(formData, "required_artifact_id") }));

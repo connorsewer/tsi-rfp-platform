@@ -321,6 +321,11 @@ const CASES: Record<
     before: async (s) => expertDocument(s),
     input: (s) => ({ rfp_id: s.rfp_id, expert_document_id: DOC }),
   },
+  // D-412: the W-9, linked and out with Neil, taken back; reopening puts the send and its link back.
+  form_take_back: {
+    before: async (s) => formOut(s),
+    input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id }),
+  },
   sme_question_edit: {
     before: async (s) => expertQuestion(s),
     input: (s) => ({ rfp_id: s.rfp_id, sme_question_id: SMEQ, subject: "Claims volumes", body: "How many claims a month did the 2025 pilot handle?" }),
@@ -489,6 +494,13 @@ function expertDocument(s: Setup) {
   expertQuestion(s);
   s.db.insert(S.expert_documents).values({ expert_document_id: DOC, rfp_id: s.rfp_id, person_id: "p-neil", title: "References", mode: "items", created_by: "nikki.parker" }).run();
   s.db.update(S.sme_questions).set({ expert_document_id: DOC }).where(eq(S.sme_questions.sme_question_id, SMEQ)).run();
+}
+
+/** D-412: the W-9 linked to pages 3 to 4 of a file and out with Neil to fill in, on the expert document and question above. */
+function formOut(s: Setup) {
+  expertDocument(s);
+  s.db.update(S.required_artifacts).set({ form_place: { requirement_id: null, package_item_id: "pi-forms", from_page: 3, to_page: 4, by: "nikki.parker", at: "2026-11-01T15:00:00.000Z" } }).where(eq(S.required_artifacts.required_artifact_id, s.w9.required_artifact_id)).run();
+  s.db.update(S.expert_documents).set({ ask_kind: "complete_form", required_artifact_id: s.w9.required_artifact_id, title: "W-9" }).where(eq(S.expert_documents.expert_document_id, DOC)).run();
 }
 
 /** A question for the buyer Neil drafted by hand, about 4.2, waiting to send. */

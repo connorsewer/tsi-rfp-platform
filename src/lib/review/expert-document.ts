@@ -175,7 +175,8 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     .from(expert_documents)
     .where(and(eq(expert_documents.rfp_id, input.rfp_id), eq(expert_documents.person_id, person.person_id)))
     .all()
-    .find((d) => !d.closed_at && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
+    // D-412: a form sent to fill in sits on its heading too, but is not a review of the section.
+    .find((d) => !d.closed_at && d.ask_kind !== "complete_form" && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
   if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
   const fix = labelFixer(db, input.rfp_id);
   const section_gates = Object.fromEntries(sectionGates(range.rows, (x) => fix(x.source_label)));

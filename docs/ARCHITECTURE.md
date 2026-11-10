@@ -18,6 +18,7 @@ src/lib/
   changes/       proposed changes (D-178): one store and one redline for Word, notes, the consistency pass and Ask
   governance/    pure TS: number check (flag mode), D3 language, trust status, promise expansion; judge consumers
   review/        response states, SME questions (011), dispatch approval, review links, expert links and document reviews, risk triage
+  forms/         the forms work list (D-412): where each form stands (`form-work.ts`), its place and pages in the RFP (`form-place.ts`), a send to one expert to fill in and take back (`form-send.ts`), the form's own pages cut from the file (`form-pages.ts`, pdf-lib), and the acts (`form-actions.ts`)
   library/       library browse, trust decisions, Inbox, rechecks, cleanup, bulk changes, labels
   facts/         the facts registry: stewardship, edits, proposals from drafts, terms
   export/        DOCX writer, XLSX fill-in-place, branded proposal templates, CRM CSV preview, Word round-trip tags

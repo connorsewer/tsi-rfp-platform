@@ -1,7 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, requirement_gates, requirement_links, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, requirement_gates, requirement_links, requirement_reads, required_artifacts, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -100,6 +100,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   for (const d of db.select({ heading: expert_documents.heading_requirement_id, covered: expert_documents.covered_requirement_ids }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all()) {
     add([{ id: d.heading }, ...(d.covered ?? []).map((id) => ({ id }))]);
   }
+  // D-412: the heading a person linked a form to, so the form keeps its place and its pages.
+  add(db.select({ place: required_artifacts.form_place }).from(required_artifacts).where(eq(required_artifacts.rfp_id, rfp_id)).all().map((a) => ({ id: a.place?.requirement_id ?? null })));
   add(
     db
       .select({ id: requirement_gates.requirement_id, d: requirement_gates.final_disposition, by: requirement_gates.decided_by })

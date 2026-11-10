@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { eq } from "drizzle-orm";
 import { ReviewEntry } from "./entry-view";
 import { DocumentAnswers } from "./document-answers";
+import { FormAnswer } from "./form-answer";
 import { documentByLink, documentPage, type DocPage } from "@/lib/review/expert-document-view";
 import { pageSections, rfpSection, waiting, type DocRow, type RfpSection } from "@/lib/review/expert-page-view";
 import { pageLapsed, type PageRow } from "@/lib/review/expert-page";
@@ -97,6 +98,28 @@ export function ExpertLinkPage({
 
 /** D-270: a document sent whole, on its own page, with the way back to everything on the link. */
 function DocumentView({ token, base, page, locked, preview = false }: { token: string; base: string; page: DocPage; locked: boolean; preview?: boolean }) {
+  const closed = page.document.closed_at ? { by: actorName(page.document.closed_by), on: monthDay(page.document.closed_at) } : null;
+  // D-412: a form to fill in has its own page: its pages to download, and the completed copy to upload.
+  if (page.document.ask_kind === "complete_form" && page.confirm)
+    return (
+      <Frame kind="Form to fill in">
+        <a href={base} className={cn(LINK_ALONE, "w-fit text-meta")}>
+          ‹ Everything on {preview ? "the page" : "your link"}
+        </a>
+        <FormAnswer
+          locked={locked || preview}
+          token={token}
+          documentId={page.document.expert_document_id}
+          title={page.document.title}
+          sender={page.sender.name.split(" ")[0]}
+          due={page.due_at ? `by ${dueWords(page.due_at)}` : null}
+          form={page.form}
+          item={page.confirm}
+          files={page.files}
+          closed={closed}
+        />
+      </Frame>
+    );
   return (
     <Frame kind="Document review">
       <a href={base} className={cn(LINK_ALONE, "w-fit text-meta")}>
@@ -117,7 +140,7 @@ function DocumentView({ token, base, page, locked, preview = false }: { token: s
         answered={page.answered}
         total={page.total}
         file={page.file && !preview}
-        closed={page.document.closed_at ? { by: actorName(page.document.closed_by), on: monthDay(page.document.closed_at) } : null}
+        closed={closed}
         finished={!!page.document.finished_at}
       />
     </Frame>
@@ -163,10 +186,10 @@ function DocRowView({ row: { doc: d, answered, total, open }, base }: { row: Doc
         <a href={`${base}?doc=${d.expert_document_id}`} className={cn(LINK_ALONE, "line-clamp-2")}>
           {d.title}
         </a>
-        <span className="block text-meta text-muted-foreground">{d.ask_kind === "confirm_only" ? "Confirm TSI can comply" : "The whole document, in order"}</span>
+        <span className="block text-meta text-muted-foreground">{d.ask_kind === "complete_form" ? "A form to fill in and send back" : d.ask_kind === "confirm_only" ? "Confirm TSI can comply" : "The whole document, in order"}</span>
       </span>
       <span className={cn("shrink-0 text-meta tabular-nums sm:text-body", open ? "text-foreground" : "text-muted-foreground")}>
-        {d.closed_at ? "Closed" : `${answered} of ${total} answered`}
+        {d.closed_at ? "Closed" : d.ask_kind === "complete_form" ? (answered ? "Sent back" : "Not sent back") : `${answered} of ${total} answered`}
       </span>
     </li>
   );

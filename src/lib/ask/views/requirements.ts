@@ -179,6 +179,18 @@ const form = (a: ArtifactView) => ({
       }
     : null,
   sources: a.citations.map((c) => outside("buyer_file", c.label)),
+  // D-412: where the form stands with an expert, the pages artifact_link stored, and where it could go.
+  ...(a.work && {
+    work: {
+      state: a.work.words,
+      with: a.work.with ? { expert: a.work.with.person, person_id: a.work.with.person_id, since: a.work.with.since, reply_by: a.work.with.due_at, late: a.work.with.late } : null,
+      copies_back: a.work.copies.map((c) => ({ id: c.id, file: outside("expert_reply", c.file_name), from: c.person, sent_at: c.sent_at })),
+      linked_to: a.work.place ? { place: outside("buyer_file", a.work.place.title), package_item_id: a.work.place.package_item_id, heading_requirement_id: a.work.place.requirement_id, from_page: a.work.place.from_page, to_page: a.work.place.to_page, removed: a.work.place.gone } : null,
+      not_ours: a.work.declined ? { expert: a.work.declined.person, said: outside("expert_reply", a.work.declined.words) } : null,
+      // The places artifact_link takes; the person chooses one, and "closest" is Signet's guess, never theirs.
+      form_places: a.work.places.map((c) => ({ package_item_id: c.package_item_id, heading_requirement_id: c.requirement_id, place: outside("buyer_file", c.title), file: outside("buyer_file", c.file), from_page: c.from_page, to_page: c.to_page, pages_in_file: c.page_count, closest: c.best })),
+    },
+  }),
 });
 
 /**
@@ -272,7 +284,7 @@ export const requirementsPageView = defineView({
           id: d.document.expert_document_id,
           document: outside("buyer_file", d.document.title),
           to: d.person_name,
-          asked: d.document.ask_kind === "confirm_only" ? "only to confirm" : "to answer and confirm",
+          asked: d.document.ask_kind === "confirm_only" ? "only to confirm" : d.document.ask_kind === "complete_form" ? "to fill in a form and send it back" : "to answer and confirm",
           answered: d.answered,
           items: d.total,
           state: d.document.closed_at ? "closed" : d.document.finished_at ? "finished" : "waiting",

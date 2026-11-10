@@ -173,6 +173,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-222: the exhibit's row on Exhibits; one taken off is gone, so nothing lights.
   // D-270: the document's line under Sent to experts on Requirements, which stays, marked Closed.
   expert_document_close: { row: "the document sent to an expert", file: "src/components/extract/sent-to-experts.tsx", mark: "data-row={d.id}" },
+  // D-412: a form taken back is a closed send, whose line under Sent to experts stays, marked Closed.
+  form_take_back: { row: "the form's send to an expert", file: "src/components/extract/sent-to-experts.tsx", mark: "data-row={d.id}" },
   exhibit_add_from_library: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_tie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_untie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },

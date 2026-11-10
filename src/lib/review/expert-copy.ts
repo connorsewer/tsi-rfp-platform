@@ -21,6 +21,7 @@ import { normWords } from "./expert-files";
  * at that exhibit (`required_artifacts.exhibit_id`); and the form is marked provided. Undo takes all
  * three back, or none. A person always chooses the form: Signet only puts the closest name first and
  * never reads the file to decide.
+ * D-412: a copy sent back on a form's own send is for that form, which the person chose when they sent it.
  */
 
 type Refused = { ok: false; message: string };
@@ -72,6 +73,20 @@ function sentWith(db: Db, row: FileRow): string[] {
   return docs.map((d) => d.title);
 }
 
+/** D-412: the form a file came back for, when it came back on that form's own send; null for any other file. */
+export function formOfFile(db: Db, row: Pick<FileRow, "results">): string | null {
+  const ids = (row.results ?? []).map((r) => r.sme_question_id);
+  if (!ids.length) return null;
+  const sent = db
+    .select({ form: expert_documents.required_artifact_id, kind: expert_documents.ask_kind })
+    .from(sme_questions)
+    .innerJoin(expert_documents, eq(expert_documents.expert_document_id, sme_questions.expert_document_id))
+    .where(inArray(sme_questions.sme_question_id, ids))
+    .all()
+    .find((d) => d.kind === "complete_form" && d.form);
+  return sent?.form ?? null;
+}
+
 export interface CopyChoice {
   required_artifact_id: string;
   name: string;
@@ -87,6 +102,12 @@ export interface CopyChoice {
 export function copyChoices(db: Db, rfp_id: string, expert_file_read_id: string): CopyChoice[] {
   const row = sentFile(db, rfp_id, expert_file_read_id);
   if (!row) return [];
+  // D-412: a copy sent back on a form's own send is for that form, so there is nothing to choose.
+  const own = formOfFile(db, row);
+  if (own) {
+    const form = formsOn(db, rfp_id).find((a) => a.required_artifact_id === own);
+    return form ? [{ required_artifact_id: form.required_artifact_id, name: form.name, provided: form.provided, best: true }] : [];
+  }
   const hints = [...sentWith(db, row), row.file_name].map(words);
   const score = (name: string) => {
     const w = words(name);
@@ -174,6 +195,11 @@ export function copyCheck(db: Db, input: { rfp_id: string; expert_file_read_id: 
   if (!file) return { ok: false, message: "That file is not one an expert sent on this RFP any more. Reload and try again." };
   const form = formsOn(db, input.rfp_id).find((a) => a.required_artifact_id === input.required_artifact_id);
   if (!form) return { ok: false, message: "That form is not on the list any more. Reload and try again." };
+  const own = formOfFile(db, file);
+  if (own && own !== form.required_artifact_id) {
+    const name = formsOn(db, input.rfp_id).find((a) => a.required_artifact_id === own)?.name ?? "the form it was sent for";
+    return { ok: false, message: `${quoted(file.file_name)} came back for ${quoted(name)}. It goes in for that form only.` };
+  }
   const inBid = copyInBid(db, input.rfp_id, input.expert_file_read_id);
   if (inBid) return { ok: false, message: `Nothing changed: ${quoted(file.file_name)} is already in the bid as ${quoted(inBid.name)}.` };
   if (form.provided) return { ok: false, message: `${quoted(form.name)} is already marked provided. Remove that on Requirements first if this copy takes its place.` };

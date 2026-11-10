@@ -37,6 +37,8 @@ import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { ROLE } from "@/lib/design/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ArtifactRow } from "./artifact-row";
+import type { FormReminder } from "./form-work";
+import { STATE_ORDER } from "@/lib/forms/form-states";
 import { CheckCoverageInMore, LibraryMark, LibraryDetail } from "./library-coverage";
 import { count } from "@/lib/format/count";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
@@ -393,6 +395,7 @@ export function RequirementsView({
   experts,
   matrix,
   gatesExport,
+  formReminders,
 }: {
   rfpId: string;
   data: RequirementsData;
@@ -422,6 +425,8 @@ export function RequirementsView({
   matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
   /** D-395: the gates out to experts as Excel, Word or text, on the Gates view. Left out for a viewer. */
   gatesExport?: GatesExportActs;
+  /** D-412: Copy reminder's message for each expert who has a form out, as Today would copy it. */
+  formReminders?: Record<string, FormReminder>;
 }) {
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
@@ -603,6 +608,10 @@ export function RequirementsView({
   // D-376: the views that list requirement rows; the others list forms, removed rows or passages.
   const rowsView = p.filter === "all" || p.filter === "gates";
   const paged = rowsView && data.reads.length > 0;
+  const pagedForms = useMemo(
+    () => data.artifacts.flatMap((a) => (a.work?.place && !a.work.place.gone ? [{ id: a.id, name: a.name, words: a.work.words, package_item_id: a.work.place.package_item_id, from_page: a.work.place.from_page, to_page: a.work.place.to_page }] : [])),
+    [data.artifacts],
+  );
   // D-375: the counts come from the server, the same numbers Ask reads.
   const gateCount = f.gates;
   const originCounts = useMemo(() => {
@@ -816,7 +825,7 @@ export function RequirementsView({
         </div>
       )}
       {p.filter === "artifacts" ? (
-        <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} />
+        <Artifacts artifacts={data.artifacts} rfpId={rfpId} actorId={actorId} addArtifact={edit?.addArtifact} people={people.filter((x) => x.id !== actorId)} reminders={formReminders} />
       ) : p.filter === "removed" ? (
         <RemovedRows rfpId={rfpId} reads={data.reads} removed={data.removed} putBack={edit?.restore} q={p.q ?? ""} />
       ) : p.filter === "left_off" ? (
@@ -1056,7 +1065,7 @@ export function RequirementsView({
           emailOn={emailOn}
         />
       )}
-      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} picked={picked} onPaint={edit && rowsView ? paint : undefined} />}
+      {paged && <SourcePane rfpId={rfpId} files={data.reads} rows={data.rows} active={activeRow} onPick={select} only={p.file} onFile={(file) => p.file && void setP({ file })} picked={picked} onPaint={edit && rowsView ? paint : undefined} forms={pagedForms} onForm={() => void setP({ filter: "artifacts", req: null })} />}
       </div>
     </div>
   );
@@ -1441,7 +1450,7 @@ function SettleKind({ rfpId, row, change }: { rfpId: string; row: RequirementVie
   );
 }
 
-function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: ArtifactView[]; rfpId: string; actorId: string; addArtifact?: Act }) {
+function Artifacts({ artifacts, rfpId, actorId, addArtifact, people, reminders = {} }: { artifacts: ArtifactView[]; rfpId: string; actorId: string; addArtifact?: Act; people: OwnerPerson[]; reminders?: Record<string, FormReminder> }) {
   const add = addArtifact && <AddArtifact rfpId={rfpId} add={addArtifact} />;
   if (!artifacts.length) {
     return (
@@ -1455,9 +1464,12 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
     <div className="min-h-0 flex-1 overflow-auto border-t border-border">
       {add}
       <ul>
-        {artifacts.map((a) => (
-          <ArtifactRow key={a.id} rfpId={rfpId} actorId={actorId} artifact={a} canEdit={!!addArtifact} />
-        ))}
+        {/* D-412: the forms that need someone first (Copy back, Late, With an expert, Not sent), then the rest, In the bid last. */}
+        {[...artifacts]
+          .sort((x, y) => (x.work ? STATE_ORDER[x.work.state] : 3) - (y.work ? STATE_ORDER[y.work.state] : 3))
+          .map((a) => (
+            <ArtifactRow key={a.id} rfpId={rfpId} actorId={actorId} artifact={a} canEdit={!!addArtifact} people={people} reminder={a.work?.with ? reminders[a.work.with.person_id] : undefined} />
+          ))}
       </ul>
     </div>
   );

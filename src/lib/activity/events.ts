@@ -226,6 +226,7 @@ const EVENT_LABEL: Record<string, string> = {
   "matrix_note.approved": "Matrix notes approved",
   "required_artifact.provided": "Form or exhibit provided",
   "required_artifact.cleared": "Form or exhibit cleared",
+  "required_artifact.placed": "Form linked to its pages in the RFP",
   "bid_decision.revised": "Bid decision revised",
   "response_item.written": "Answer written",
   "response_item.draft_declined": "Draft declined",
