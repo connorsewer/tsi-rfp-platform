@@ -1,0 +1,73 @@
+{
+ "key": "27c52ac2f3cfe81d39b45cef739ff15e",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_044ad0108a5d7d35006af1f17938ac87d19f1475aaae2a09bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044ad0108a5d7d35006af1f17938ac87d19f1475aaae2a09bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_044ad0108a5d7d35006af1f17938ac87d19f1475aaae2a09bb",
+   "delta": "I found **no entry with a confirmed overdue recheck date**. The entry you’re viewing has no recheck due date and is not marked overdue. [[/content/⟨id:1⟩]]\n\nThe Library does count **one stale entry**, about subcontractor oversight. Its record has no recheck due date, so “stale” does not establish that its recheck is overdue. [[/content]][[⟨id:27⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_044ad0108a5d7d35006af1f17938ac87d19f1475aaae2a09bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_044ad0108a5d7d35006af1f17938ac87d19f1475aaae2a09bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28103,
+     "noCache": 3,
+     "cacheRead": 27932,
+     "cacheWrite": 168
+    },
+    "outputTokens": {
+     "total": 131,
+     "text": 131,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28103,
+     "input_tokens_details": {
+      "cache_write_tokens": 168,
+      "cached_tokens": 27932
+     },
+     "output_tokens": 131,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28234
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_044ad0108a5d7d35006af1f1787f1c87d1bfde6ceda9042046",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
