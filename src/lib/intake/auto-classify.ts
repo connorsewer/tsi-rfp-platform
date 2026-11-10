@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
-import { classifyIntake, findDuplicateCandidates } from "./intake";
+import { classifyIntake, flagDuplicates } from "./intake";
 
 /**
  * Mail is read as it arrives: each new intake item is classified in the
@@ -30,7 +30,7 @@ export function classifyInBackground(db: Db, gateway: AiGateway, intake_event_id
         const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, id)).get();
         if (!row || row.review_outcome || row.classification !== "unclassified") continue;
         await classifyIntake(db, gateway, id, `intake-${id}`);
-        findDuplicateCandidates(db, id);
+        flagDuplicates(db, id);
       } catch {
         // classifyIntake records a provider failure itself; anything else leaves the item unclassified.
       } finally {

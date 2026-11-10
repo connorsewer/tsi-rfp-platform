@@ -4,6 +4,8 @@ import type { TRUST_STATUS } from "./enums";
 import { content_items, verification_ledger } from "./schema";
 import { nextRecheckAfter } from "@/lib/library/review-cadence";
 import { recordEvent } from "@/lib/domain/events";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { txDb } from "@/lib/domain/tx";
 
 type TrustStatus = (typeof TRUST_STATUS)[number];
 
@@ -37,6 +39,7 @@ export function promoteContentItem(
       .set({ trust_status: input.to, last_reviewed_at: ledger.at, approver_id: input.actor_id, next_review_due_at, ...(hold ? { metadata } : {}) })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .run();
+    refreshAnswerLinks(txDb(tx), [item.content_item_id]);
     recordEvent(tx, {
       correlation_id: input.correlation_id ?? ledger.ledger_id,
       event_type: "content.trust_status_changed",

@@ -13,6 +13,7 @@ import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB, UPLOAD_TYPES } from "./upload-types";
 import { statements, writeRow } from "@/lib/retrieve/import/index";
 import { recordEvent } from "@/lib/domain/events";
 import { tsiDay } from "@/lib/time/days";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
 
 /**
  * D-097. A document added in the app: a certificate, an insurance form, a resume or bio. It lands
@@ -192,6 +193,7 @@ function retireReplaced(db: Db, input: { old: typeof content_items.$inferSelect;
     .set({ metadata: meta, ...(retire ? { trust_status: "superseded" as const } : {}) })
     .where(eq(content_items.content_item_id, input.old.content_item_id))
     .run();
+  if (retire) refreshAnswerLinks(db, [input.old.content_item_id]);
   if (retire) {
     recordEvent(db, {
       correlation_id: input.correlation_id,
