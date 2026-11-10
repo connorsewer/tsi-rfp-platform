@@ -175,13 +175,13 @@ describe("a person's mark, and the X in the filled file (D-451)", () => {
 
   it("an empty Additional cost writes nothing; No empties the cell", () => {
     const slot = { sheet: "Technical Requirements", cell: "I3", marks: { partial: "E3", fully: "F3", no: "G3", cost: "H3", cost_label: "ADDITIONAL COST" } };
-    expect(markWrites({ answer_slot: slot, sheet_mark: "fully", sheet_cost: null })).toEqual([
+    expect(markWrites({ answer_slot: slot, sheet_mark: "fully", sheet_cost: null, status: "confirmed" })).toEqual([
       { cell: "E3", text: "" },
       { cell: "F3", text: "X" },
       { cell: "G3", text: "" },
     ]);
-    expect(markWrites({ answer_slot: slot, sheet_mark: null, sheet_cost: false })).toEqual([{ cell: "H3", text: "" }]);
-    expect(markWrites({ answer_slot: { sheet: "Technical Requirements", cell: "I3" }, sheet_mark: "fully", sheet_cost: true })).toEqual([]);
+    expect(markWrites({ answer_slot: slot, sheet_mark: null, sheet_cost: false, status: "confirmed" })).toEqual([{ cell: "H3", text: "" }]);
+    expect(markWrites({ answer_slot: { sheet: "Technical Requirements", cell: "I3" }, sheet_mark: "fully", sheet_cost: true, status: "confirmed" })).toEqual([]);
   });
 });
 

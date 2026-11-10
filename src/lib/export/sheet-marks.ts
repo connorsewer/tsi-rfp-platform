@@ -25,7 +25,7 @@ type Said = { ok: boolean; message: string };
  * another) has none: nobody sees it to change its mark, so its cells stay as the buyer's file has them and Export
  * does not count it.
  */
-export function marksOf(r: Pick<Requirement, "answer_slot"> & { status?: Requirement["status"] }): SlotMarks | null {
+export function marksOf(r: Pick<Requirement, "answer_slot" | "status">): SlotMarks | null {
   if (r.status === REMOVED_STATUS) return null;
   return r.answer_slot?.marks ?? null;
 }
@@ -90,7 +90,7 @@ export function setSheetCost(db: Db, principal: Principal, input: { rfp_id: stri
 
 
 /** The X cells to write for one row: an X in the chosen column and in cost when Yes; the other cells empty. Nothing for a row with no mark and no cost. */
-export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "sheet_cost"> & { status?: Requirement["status"] }): Array<{ cell: string; text: string }> {
+export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "sheet_cost" | "status">): Array<{ cell: string; text: string }> {
   const m = marksOf(r);
   if (!m) return [];
   const out: Array<{ cell: string; text: string }> = [];
@@ -101,7 +101,7 @@ export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "
 }
 
 /** Export's check list: rows with mark cells and no mark, and marked rows whose Additional cost is not answered. */
-export function markGaps(rows: Array<Pick<Requirement, "answer_slot" | "sheet_mark" | "sheet_cost"> & { status?: Requirement["status"] }>): { unmarked: number; no_cost: number } {
+export function markGaps(rows: Array<Pick<Requirement, "answer_slot" | "sheet_mark" | "sheet_cost" | "status">>): { unmarked: number; no_cost: number } {
   let unmarked = 0;
   let no_cost = 0;
   for (const r of rows) {
