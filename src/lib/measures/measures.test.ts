@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { recordEvent, recordEvents } from "@/lib/domain/events";
@@ -56,6 +57,38 @@ describe("D-450 day-one cases", () => {
   });
 });
 
+describe("D-450 PR 1b", () => {
+  it("days to the first act by a person, and the first confirm apart from the last after a change sent the list back", () => {
+    const { db, rfp, ev } = seeded();
+    recordEvents(db, [
+      ev("2026-10-27T00:00:00.000Z", "package_item.captured", "intake.email", "system"),
+      ev("2026-10-27T02:24:00.000Z", "requirement.edited", "nikki.parker"),
+      ev("2026-10-27T12:00:00.000Z", "requirements.confirmed", "nikki.parker"),
+      ev("2026-11-04T00:00:00.000Z", "requirements.confirmed", "neil.reforsado"),
+    ]);
+    const m = measureRfp(db, rfp, personIds(db));
+    expect([m.days.first_person_act, m.days.list_first_confirmed, m.days.list_confirmed]).toEqual([0.1, 0.5, 8]);
+    expect(m.minutes).toEqual({ list: 15, extraction: 0, package: 0, writing: 0, other: 0, checking: 15 });
+  });
+
+  it("slots against rows: question rows, rows whose latest answer is approved, and spreadsheet cells", () => {
+    const { db, rfp, requirement, version } = seeded();
+    const a = requirement("Describe your process.");
+    const b = requirement("Rate per account.");
+    db.update(S.requirements).set({ answer_slot: { sheet: "Pricing", cell: "C4" } }).where(eq(S.requirements.requirement_id, b.requirement_id)).run();
+    const c = requirement("Section 3");
+    db.update(S.requirements).set({ kind: "heading" }).where(eq(S.requirements.requirement_id, c.requirement_id)).run();
+    const gone = requirement("Removed");
+    db.update(S.requirements).set({ status: "not_applicable", answer_slot: { sheet: "Pricing", cell: "C5" } }).where(eq(S.requirements.requirement_id, gone.requirement_id)).run();
+    version(a.requirement_id, 1, "draft", "drafted", "run-1");
+    version(a.requirement_id, 2, "final", "approved", null);
+    version(b.requirement_id, 1, "first", "approved", null);
+    version(b.requirement_id, 2, "reopened", "drafted", null); // its latest is not approved any more
+    const m = measureRfp(db, rfp, personIds(db));
+    expect([m.requirements, m.rows]).toEqual([3, { questions: 2, answered: 1, cells: 1 }]);
+  });
+});
+
 describe("the measures", () => {
   it("count the days from the first package file and the fixes per 100 requirements", () => {
     const { db, rfp, ev, requirement } = seeded();
@@ -69,7 +102,7 @@ describe("the measures", () => {
       ev("2026-10-08T12:00:00.000Z", "proposal.downloaded", "nikki.parker"),
     ]);
     const m = measureRfp(db, rfp, personIds(db));
-    expect(m.days).toEqual({ list_confirmed: 4, first_draft: 1, last_draft: 4.5, first_approval: null, last_download: 7, receipt: null });
+    expect(m.days).toEqual({ first_person_act: 0, list_first_confirmed: 4, list_confirmed: 4, first_draft: 1, last_draft: 4.5, first_approval: null, last_download: 7, receipt: null });
     expect(m.requirements).toBe(4);
     expect(m.fixes_per_100).toBe(25);
     expect(m.touch_minutes).toBe(20); // Nikki in three windows, Neil in one

@@ -4,6 +4,7 @@ import { accounts, bid_decisions, people, requirements, response_items, rfp_oppo
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { CHECKING, type Family, minutesByFamily } from "./reading";
 
 /**
  * D-450. The Phase 0 measures: how long a bid took, how much hand work its question list needed, how much of
@@ -95,6 +96,16 @@ export function draftSurvival(db: Db, rfp_id: string): AnswerSurvival[] {
   return out;
 }
 
+/** Requirements whose latest answer version is approved or final. */
+function approvedRequirements(db: Db, rfp_id: string): Set<string> {
+  const latest = new Map<string, { v: number; status: string }>();
+  for (const r of db.select({ id: response_items.requirement_id, v: response_items.version, status: response_items.status }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()) {
+    const seen = latest.get(r.id);
+    if (!seen || r.v > seen.v) latest.set(r.id, r);
+  }
+  return new Set([...latest].filter(([, r]) => APPROVED.has(r.status)).map(([id]) => id));
+}
+
 export interface RfpMeasures {
   rfp_id: string;
   rfp_name: string;
@@ -103,6 +114,10 @@ export interface RfpMeasures {
   /** First package file captured; the clock every "days" figure starts from. Null when no file came in. */
   started_at: string | null;
   days: {
+    /** The first act by a person on this RFP. */
+    first_person_act: number | null;
+    /** The first `requirements.confirmed`; `list_confirmed` is the last one, after any change sent the list back. */
+    list_first_confirmed: number | null;
     list_confirmed: number | null;
     first_draft: number | null;
     last_draft: number | null;
@@ -111,10 +126,17 @@ export interface RfpMeasures {
     receipt: number | null;
   };
   requirements: number;
+  /**
+   * Slots against rows (asked by D-453). The list's rows still on it, against the places an answer was needed:
+   * question rows, rows whose latest answer is approved or final, and spreadsheet cells the list fills.
+   */
+  rows: { questions: number; answered: number; cells: number };
   fixes: number;
   fixes_per_100: number | null;
   /** Minutes a person acted on this RFP in Signet, in TOUCH_WINDOW_MINUTES windows. Work in Word or email is not seen. */
   touch_minutes: number;
+  /** touch_minutes split by family (`reading.ts`); `checking` adds up the list, extraction and package families. */
+  minutes: Record<Family, number> & { checking: number };
   people: number;
   survival: { ai_first: number; hand_first: number; ai_first_mean: number | null };
 }
@@ -138,19 +160,25 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
   const byPeople = events.filter((e) => persons.has(e.actor));
   const fixes = byPeople.filter((e) => FIX_EVENTS.has(e.type)).length;
   const windows = new Set(byPeople.map((e) => `${e.actor}|${Math.floor(Date.parse(e.at) / (TOUCH_WINDOW_MINUTES * 60_000))}`));
-  const reqs = db
-    .select({ status: requirements.status })
+  const byFamily = minutesByFamily(byPeople, TOUCH_WINDOW_MINUTES);
+  const checking = [...CHECKING].reduce((sum, f) => sum + byFamily[f], 0);
+  const rows = db
+    .select({ id: requirements.requirement_id, status: requirements.status, kind: requirements.kind, cell: requirements.answer_slot })
     .from(requirements)
     .where(eq(requirements.rfp_id, rfp.rfp_id))
     .all()
-    .filter((r) => r.status !== REMOVED_STATUS).length;
+    .filter((r) => r.status !== REMOVED_STATUS);
+  const reqs = rows.length;
   const answers = draftSurvival(db, rfp.rfp_id);
+  const answered = approvedRequirements(db, rfp.rfp_id);
   const ai = answers.filter((a) => a.origin === "ai_first");
 
   return {
     ...rfp,
     started_at: started,
     days: {
+      first_person_act: dayOf(byPeople[0]?.at),
+      list_first_confirmed: dayOf(firstOf("requirements.confirmed")),
       list_confirmed: dayOf(lastOf("requirements.confirmed")),
       first_draft: dayOf(firstOf("response_item.drafted")),
       last_draft: dayOf(lastOf("response_item.drafted")),
@@ -159,9 +187,15 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
       receipt: dayOf(firstOf("submission.receipt_recorded")),
     },
     requirements: reqs,
+    rows: {
+      questions: rows.filter((r) => r.kind === "question").length,
+      answered: rows.filter((r) => answered.has(r.id)).length,
+      cells: rows.filter((r) => r.cell).length,
+    },
     fixes,
     fixes_per_100: reqs ? round1((fixes / reqs) * 100) : null,
     touch_minutes: windows.size * TOUCH_WINDOW_MINUTES,
+    minutes: { ...byFamily, checking },
     people: new Set(byPeople.map((e) => e.actor)).size,
     survival: {
       ai_first: ai.length,
