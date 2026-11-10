@@ -3,7 +3,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Entity, LineOfBusiness, RfpLifecycleState, RfxType } from "@/lib/domain/enums";
 import { bid_decisions, outcome_records, people, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
-import { cellText } from "@/lib/ingest/text/xlsx";
+import { cellText } from "@/lib/ingest/text/workbook";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
 import { isClosed, isLive, WENT_OUT_STATES } from "./lifecycle";

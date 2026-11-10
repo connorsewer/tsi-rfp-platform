@@ -65,6 +65,13 @@ export function workbookOf(book: ExcelJS.Workbook, x14: Map<string, ListRule[]> 
     });
     left_out.columns += hiddenCols.size;
   });
+  // A rule over a whole column names one list: read it once per sheet and formula, not once per row.
+  const lists = new Map<string, string[] | null>();
+  const listOf = (sheet: ExcelJS.Worksheet, formula: string) => {
+    const key = `${sheet.name}\u0000${formula}`;
+    if (!lists.has(key)) lists.set(key, listChoices(book, sheet, formula));
+    return lists.get(key)!;
+  };
   return {
     book,
     sheets,
@@ -75,7 +82,7 @@ export function workbookOf(book: ExcelJS.Workbook, x14: Map<string, ListRule[]> 
       const typed = cell.dataValidation;
       const formula =
         typed?.type === "list" ? String(typed.formulae?.[0] ?? "") : (x14.get(sheet.name)?.find((r) => inRanges(r.sqref, row, col))?.formula ?? "");
-      return formula ? listChoices(book, sheet, formula) : null;
+      return formula ? listOf(sheet, formula) : null;
     },
   };
 }

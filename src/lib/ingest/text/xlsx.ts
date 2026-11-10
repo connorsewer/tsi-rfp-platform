@@ -5,7 +5,6 @@ import { package_items } from "@/lib/domain/schema";
 import type { ExtractedChunk } from "./types";
 import { columnLetter, openWorkbook, shownCells, shownText } from "./workbook";
 
-export { cellText, columnLetter } from "./workbook";
 
 export interface XlsxExtractionResult {
   chunks: ExtractedChunk[];
