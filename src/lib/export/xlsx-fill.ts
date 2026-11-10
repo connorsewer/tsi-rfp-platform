@@ -14,7 +14,7 @@ import { textForMode } from "./word-tags";
 import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { destinations, fillsSheet, placeInSentence } from "@/lib/extract/destinations";
 import { fileOfRows } from "@/lib/extract/list-confirm";
-import { markWrites } from "./sheet-marks";
+import { marksOf, markWrites } from "./sheet-marks";
 
 /**
  * WO-export item 2. Fill the client's own questionnaire in place: open the stored
@@ -102,7 +102,7 @@ export async function fillQuestionnaire(
   // FILL_WRITER: a file the earlier writer made is never served again.
   const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
   // D-451: the X marks are a person's word on every row of this file, answered or not.
-  const marked = all.filter((r) => (r.sheet_mark || r.sheet_cost !== null) && r.answer_slot?.marks && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
+  const marked = all.filter((r) => (r.sheet_mark || r.sheet_cost !== null) && marksOf(r) && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
   const key = exportKey([FILL_WRITER, item.storage_reference, bytesNow, ...marked.map((r) => `${r.requirement_id}:mark:${r.sheet_mark ?? ""}:${r.sheet_cost ?? ""}:${r.answer_slot?.checksum ?? ""}:${goes.get(r.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement_id)?.value ?? "")}`), ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.xlsx_filled", key, package_item_id);

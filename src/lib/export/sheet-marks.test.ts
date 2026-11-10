@@ -154,6 +154,16 @@ describe("a person's mark, and the X in the filled file (D-451)", () => {
     expect(fill.unslotted.filter((u) => u.requirement_id === rows["B-1"]).map((u) => u.reason)).toEqual([MARK_READ_AGAIN]);
   });
 
+  it("writes no X for a row a person removed or joined away, and does not count it", async () => {
+    const { db, rfp, item, rows } = await seed();
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-2"], mark: "no" });
+    db.update(requirements).set({ status: "not_applicable", kind: "boilerplate" }).where(eq(requirements.requirement_id, rows["B-2"])).run();
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(fill.written.map((w) => w.cell)).toEqual(["E4"]);
+    expect(exportPage(db, rfp.rfp_id)!.marks.unmarked).toBe(2);
+  });
+
   it("keeps a marked row when the file is read again", async () => {
     const { db, rfp, rows } = await seed();
     expect(touchedRequirementIds(db, rfp.rfp_id).has(rows["B-2"])).toBe(false);

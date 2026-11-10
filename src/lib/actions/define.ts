@@ -193,6 +193,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   readonly lasting?: string;
   /**
+   * D-451: a confirm act whose record a person can change again on its own page (a row's spreadsheet mark), though no
+   * Undo takes it back. Its always-human card says this in place of "Cannot be undone", which would be untrue.
+   */
+  readonly changeable?: string;
+  /**
    * D-398: a press that records nothing itself for this input (the file it hands over records when it downloads), so the
    * decided card's line names no one as having recorded it.
    */

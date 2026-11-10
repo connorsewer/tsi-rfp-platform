@@ -44,6 +44,8 @@ export const SHEET_MARK_ACTIONS = {
       requirement_id,
       mark: z.enum(SHEET_MARK).describe("partial (Yes, partly), fully (Yes, fully) or no (No). Exactly one. Only the person chooses which."),
     }),
+    // No Undo takes a mark back, but the person can change it on the row; the card says so, not "Cannot be undone".
+    changeable: "You can change this mark on the row.",
     // The press alone is the person's word on what the buyer reads.
     person: [],
     preview: (i, { db }) => markPreview(db, i),

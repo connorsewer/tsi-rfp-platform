@@ -34,7 +34,7 @@ export function exportPage(db: Db, rfp_id: string) {
 
   // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
   const latest = latestResponses(db, rfp_id);
-  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type, sheet_mark: requirements.sheet_mark, sheet_cost: requirements.sheet_cost }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type, sheet_mark: requirements.sheet_mark, sheet_cost: requirements.sheet_cost, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const questions = reqs.filter((r) => r.kind === "question");
   // D-222: a File upload row with an exhibit tied to it is done, with no draft.
   const filled = tiedRequirementIds(db, rfp_id);
@@ -44,7 +44,7 @@ export function exportPage(db: Db, rfp_id: string) {
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
   const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
   // D-451: rows of the buyer's spreadsheet with no X yet, and marked rows whose additional cost nobody answered. Neither blocks a download.
-  const marks = questionnaires.length > 0 ? markGaps(reqs.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost }))) : { unmarked: 0, no_cost: 0 };
+  const marks = questionnaires.length > 0 ? markGaps(reqs.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost, status: q.status }))) : { unmarked: 0, no_cost: 0 };
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const fills = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
