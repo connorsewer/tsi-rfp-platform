@@ -30,6 +30,10 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-09", place: "Plan & assign", text: "A task or milestone name is now a link to the page where its work is done, such as Requirements for gates or Submit › Checklist for the submission. A task you added yourself has no link.", topic: "plan", ...writers },
+  { date: "2026-11-09", place: "Plan & assign", text: "On a phone, each task shows its due date, owner and status under its name, so no word is cut. The count line no longer repeats the status.", topic: "plan", ...writers },
+  { date: "2026-11-09", place: "Requirements", text: "Send gates › Someone else now starts with the person in Who confirms we can comply on the row. It suggests the subject area's expert only when the row has nobody.", topic: "gates", ...writers },
+  { date: "2026-11-09", place: "Requirements", text: "When an RFP item says Select one, check its gate rows and use Make one gate…. The expert then says which choice is true for TSI, and the gate passes only when every expert names the same one.", topic: "gate-one-choice", ...writers },
   { date: "2026-11-08", place: "Requirements", text: "Send gates to a whole department, such as Finance, with a reply-by date. Each department has its own page with what is waiting for it, and Today shows a line to remind them.", topic: "department-send", ...writers },
   { date: "2026-11-08", place: "Ask", text: "When Ask adds someone to a department, you choose the line of business on its card. Ask never chooses it for you.", topic: "departments", ...writers },
   { date: "2026-11-08", place: "Library", text: "In the evening, a file no longer shows as expired a day early, and a new fact is no longer dated tomorrow. Dates now use TSI's Eastern time. Dates already saved do not change.", topic: "facts", ...writers },
