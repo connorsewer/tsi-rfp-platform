@@ -38,6 +38,12 @@ describe("the check after each deploy (D-428)", () => {
     expect(report(healthy(), 30, v).split("\n")[0]).toBe("Commit 1c87c75 started 14:02 Central. Watched 30 minutes. No errors. Passed.");
   });
 
+  it("names the time in the team's zone from the server, and Central when the server says none", () => {
+    const v = judge(healthy(), healthy(), 200);
+    expect(report(healthy({ team_zone: "America/New_York" }), 30, v)).toMatch(/^Commit 1c87c75 started 15:02 Eastern\./);
+    expect(report(healthy({ team_zone: "Not/AZone" }), 30, v)).toMatch(/^Commit 1c87c75 started 14:02 Central\./);
+  });
+
   it("fails on Signet's own errors and only shows the ones that start outside it", () => {
     const errors = {
       total: 3,

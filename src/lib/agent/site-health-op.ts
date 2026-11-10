@@ -4,6 +4,7 @@ import { errorCount, failsDeploy } from "@/lib/log/error-count";
 import { runningVersion } from "@/lib/settings/version";
 import { define, type Op } from "./ops";
 import { superAdmin } from "./usage-op";
+import { teamZone } from "@/lib/time/zone";
 
 /**
  * D-428. The check after each deploy reads this: which commit and build this copy of the server runs and
@@ -43,6 +44,7 @@ export const SITE_HEALTH_OP: Op = define({
       build: currentBuild(),
       // When this process started: the same on every read, so the check can tell a restart.
       started_at: new Date(performance.timeOrigin).toISOString(),
+      team_zone: teamZone(),
       key_lanes: [...agent.lanes].sort(),
       health: await deepHealth(db),
       errors: siteHealthErrors(),

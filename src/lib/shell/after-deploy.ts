@@ -6,12 +6,15 @@
  */
 
 import { DISK_LOW_PCT } from "./deep-health";
+import { DEFAULT_TEAM_ZONE, validZone, zoneLabel } from "@/lib/time/zone";
 
 /** What `site_health` returns, as far as the check reads it. */
 export interface SiteHealth {
   commit: string | null;
   build: string;
   started_at: string;
+  /** The team's zone on the server (Settings), so the report names the time the team reads. */
+  team_zone?: string;
   key_lanes: string[];
   health: {
     disk: { used_pct: number } | null;
@@ -90,12 +93,13 @@ export function judge(first: SiteHealth, last: SiteHealth, signInStatus: number)
   return { passed: failed.length === 0, failed, seen };
 }
 
-/** "14:02", in Central time, where the team works. */
-export const clock = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+/** "14:02", in the team's zone. */
+export const clock = (iso: string, zone: string = DEFAULT_TEAM_ZONE) => new Intl.DateTimeFormat("en-US", { timeZone: zone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
 
 /** The report, for example "Commit 1c87c75 started 14:02. Watched 30 minutes. No errors. Passed." */
 export function report(last: SiteHealth, minutes: number, v: Verdict): string {
-  const head = `Commit ${last.commit ?? last.build} started ${clock(last.started_at)} Central. Watched ${count(minutes, "minute")}.`;
+  const zone = validZone(last.team_zone) ?? DEFAULT_TEAM_ZONE;
+  const head = `Commit ${last.commit ?? last.build} started ${clock(last.started_at, zone)} ${zoneLabel(zone)}. Watched ${count(minutes, "minute")}.`;
   const lines = [v.failed.length ? `${head} Failed.` : `${head} ${last.errors.total ? "No errors of its own." : "No errors."} Passed.`];
   lines.push(...v.failed, ...v.seen);
   lines.push("Not counted here: proxy 502s during the restart. Read Railway's logs.");
