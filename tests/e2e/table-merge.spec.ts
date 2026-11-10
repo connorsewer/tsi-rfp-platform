@@ -10,9 +10,17 @@ const BARB = `<table><tr><th colspan="3">New Hire Training Modules</th></tr>
 <tr><td rowspan="2">Collection Fundamentals</td><td>Collections Overview</td><td>Overview of the industry</td></tr>
 <tr><td>Compliance</td><td>Federal collection laws</td></tr></table>`;
 
+if (process.env.SHOTS_DIR)
+  test.use({ viewport: { width: Number(process.env.SHOTS_WIDTH ?? 1280), height: 900 }, colorScheme: process.env.SHOTS_THEME === "dark" ? "dark" : "light", deviceScaleFactor: 2 });
+
 async function openEditor(page: Page) {
+  // The answer list's links read the same at any width only on a wide screen; a phone opens the first answer.
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: 1280, height: size.height });
   await page.goto(`/rfps/${SGI}/drafting`);
-  await page.goto((await page.getByRole("link", { name: /^4\.01 / }).getAttribute("href"))!);
+  const href = (await page.getByRole("link", { name: /^4\.01 / }).getAttribute("href"))!;
+  await page.setViewportSize(size);
+  await page.goto(href);
   const editor = page.getByRole("textbox", { name: "Answer text" });
   await expect(async () => {
     if (!(await editor.isVisible())) await page.getByRole("button", { name: "Edit answer" }).first().click({ timeout: 1_000 });
