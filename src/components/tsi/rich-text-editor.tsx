@@ -11,7 +11,7 @@ import { NodeSelection, Plugin, PluginKey, type EditorState } from "@tiptap/pm/s
 import { Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
-import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, TableCellsMerge, TableCellsSplit, Undo2 } from "lucide-react";
+import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, SquareSplitHorizontal, TableCellsMerge, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import { useId, useLayoutEffect, useMemo, useRef } from "react";
 import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
@@ -517,7 +517,7 @@ function TableBar({ editor }: { editor: Editor }) {
         </div>
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
         <BarButton label={merged ? "Split cell" : "Merge cells"} name={merged ? "Split" : "Merge"} onRun={mergeOrSplit}>
-          {merged ? <TableCellsSplit aria-hidden className="size-4 text-muted-foreground" /> : <TableCellsMerge aria-hidden className="size-4 text-muted-foreground" />}
+          {merged ? <SquareSplitHorizontal aria-hidden className="size-4 text-muted-foreground" /> : <TableCellsMerge aria-hidden className="size-4 text-muted-foreground" />}
         </BarButton>
         <span aria-hidden className="mx-0.5 h-4 w-px shrink-0 bg-border pointer-coarse:hidden" />
         <div className="flex items-center gap-0.5 pointer-coarse:gap-2">
