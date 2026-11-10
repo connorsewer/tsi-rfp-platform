@@ -4,7 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import type { JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
-import { addendaToCheck, addendumCandidates, addendumIndex, addendumMentionsFor, checkAddendum, closestSentence, impactOf, readAddendumChanges, timeAfter } from "./addendum-impact";
+import { addendaToCheck, addendumCandidates, addendumIndex, addendumIndexStats, addendumMentionsFor, checkAddendum, closestSentence, impactOf, readAddendumChanges, timeAfter } from "./addendum-impact";
 
 const NIKKI = "nikki.parker";
 const EARLY = "2026-09-01T12:00:00.000Z";
@@ -210,8 +210,13 @@ describe("changes an addendum makes without naming the question (AI plan phase 3
   });
 
   it("builds a file's word index once, and builds a new one when the words change (D-466)", () => {
-    expect(addendumIndex(TEXT)).toBe(addendumIndex(TEXT));
-    expect(addendumIndex(`${TEXT} More.`)).not.toBe(addendumIndex(TEXT));
+    const words = `${TEXT} Built once.`;
+    const start = addendumIndexStats.built;
+    const first = addendumIndex(words);
+    expect(addendumIndex(words)).toBe(first);
+    expect(addendumIndexStats.built - start).toBe(1);
+    expect(addendumIndex(`${words} More.`)).not.toBe(first);
+    expect(addendumIndexStats.built - start).toBe(2);
   });
 });
 

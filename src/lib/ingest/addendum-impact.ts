@@ -169,9 +169,11 @@ export interface AddendumCandidate {
   state: { question: string; addendum_passage: string };
 }
 
-/** Files whose index is kept: the RFPs with unchecked addenda open at once, each index a few MB at most. */
+/** Files whose index is kept: the RFPs with unchecked addenda open at once. A 400-page file's index is about 7 MB, so 8 stay under 60 MB. */
 const INDEXES_KEPT = 8;
 const indexes = new Map<string, PassageIndex>();
+/** How many indexes were built, not served from memory. Tests read it. */
+export const addendumIndexStats = { built: 0 };
 
 /**
  * D-466: a file's passage index, kept between requests. Today and every page's shell read the
@@ -180,7 +182,7 @@ const indexes = new Map<string, PassageIndex>();
  * text later without a new read time, and a kept index must never miss them.
  */
 export function addendumIndex(text: string): PassageIndex {
-  const key = sha256Hex(text);
+  const key = `${PASSAGE_CHARS}:${sha256Hex(text)}`;
   const kept = indexes.get(key);
   if (kept) {
     // Most recently used goes last, so the oldest is the first to go.
@@ -189,6 +191,7 @@ export function addendumIndex(text: string): PassageIndex {
     return kept;
   }
   const made = passageIndex(text, PASSAGE_CHARS);
+  addendumIndexStats.built++;
   indexes.set(key, made);
   if (indexes.size > INDEXES_KEPT) indexes.delete(indexes.keys().next().value!);
   return made;
