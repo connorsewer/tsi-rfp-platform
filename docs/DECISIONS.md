@@ -377,6 +377,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-402 | 2026-11-06 | A "Select one" group of gates becomes one gate, made by a person; the expert names which choice is true | here | Follows D-271, D-399 |
 | D-455 | 2026-11-09 | Send gates pre-picks the person chosen on the row before the subject area's suggestion | here | Amends D-302 |
 | D-449 | 2026-11-09 | Design check-in 11-09: one phone row for a table that stays a table, one rule 5 for picker cells | here | Amends D-394 |
+| D-450 | 2026-11-09 | Phase 0 measures: how long a bid took, the fixes its question list needed, how much of the first AI draft people kept, and the bid replay | here |  |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -2873,3 +2874,15 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **One rule 5 for picker cells (X-33, amends D-394).** A picker cell shows its value on every row, in quiet grey at the usual value (D-391), and the count line then does not say it again; a read-only column says its norm once over the rows and marks only the rows that differ. Plan's band goes back to "5 tasks, all late". Requirements already follows it: "33 open gates" counts gates, not a norm.
 - **Rows on live.** Nothing is stored or rewritten.
 - No migration, schema, enum or contract change. `src/components/ui/table.tsx`, `src/components/decide/plan-rows.tsx`, `src/app/rfps/[rfp_id]/plan/page.tsx`, `docs/ui/patterns/tables.md`, `docs/ui/pages/charters.md`, `tests/e2e/narrow.spec.ts`, `src/lib/tour/whats-new.ts`.
+## D-450 · 2026-11-09 · Phase 0 measures: how long a bid took, the fixes its question list needed, how much of the first AI draft people kept, and the bid replay
+
+Connor approved Phase 0 of the ambition roadmap (measure before building) on 2026-11-08 and asked to start on 2026-11-09. Every later phase is judged by these numbers. They are computed from the record, never from hours people type in. `src/lib/measures/` holds the definitions; `scripts/measures.ts` and `scripts/export-eval-case.ts` read the database read-only and write nothing to it.
+
+- **Who is a person.** An actor id that is an account's actor id or a People id (D-447's rule). An agent, a system step or a module name is never a person, whatever its actor type says.
+- **Days.** Counted from the first `package_item.captured` event: to the last `requirements.confirmed`, the first and last `response_item.drafted`, the first `response_item.approved`, the last `proposal.downloaded` and the first `submission.receipt_recorded`.
+- **Fixes.** Each event by a person of `requirement.edited`, `.removed`, `.added`, `.moved`, `.heading_print_set`, `.question_print_set` and `requirements.reread` is one fix, so a bulk removal of 50 rows is 50 fixes. Fixes per 100 requirements divides by the rows still on the list.
+- **Time in Signet.** The number of 5-minute windows in which a person made at least one event on that RFP, per person, summed. It sees only work done in Signet, never Word, email or calls, and is always labelled "time in Signet".
+- **Draft survival.** For each question whose latest version is approved or final: the share of the first AI version's words (a version with an `ai_run_id`) still in that latest version, counted as a multiset of lowercase letter and digit runs. Word order is ignored. It compares the FIRST AI version, never the last redraft, so an answer Ask redrafted until it matched reads as the work it was. A question whose first version a person wrote is counted apart ("hand first") and never enters the AI share.
+- **Calibration.** For each RFP with a decision package or a bid decision: the latest recommendation, the latest decision, the override flag and the counted outcome (`countedOutcomes`), shown as counts, never as rates.
+- **The bid replay.** A bid people worked becomes an extraction eval case: the buyer's files requirements are read from, plus addenda, never TSI's answers, filled forms, price sheets or drafts; labels from the list people confirmed, with only the fields the existing cases hold. The script sends the case to stdout as one gzipped tar in base64. A private company's RFP stays out of the repo. New cases get no floor until Phase 1.
+
