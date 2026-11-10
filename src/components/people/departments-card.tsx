@@ -145,13 +145,17 @@ export function DepartmentsCard({
   );
 }
 
-/** The card's count line: how many departments, and once, how many have no members yet (D-449, P-36). */
-export function departmentsMeta(rows: { members: unknown[] }[]): string | number | undefined {
+/**
+ * The card's count line, with its noun (D-449, P-36): how many departments, and once, how many have no members yet.
+ * "5 departments", "5 departments, none has members yet", "3 of 5 departments have no members".
+ */
+export function departmentsMeta(rows: { members: unknown[] }[]): string | undefined {
   if (!rows.length) return undefined;
+  const all = rows.length === 1 ? "1 department" : `${rows.length} departments`;
   const empty = rows.filter((r) => r.members.length === 0).length;
-  if (!empty) return rows.length;
-  if (empty === rows.length) return rows.length === 1 ? "1, no members yet" : `${rows.length}, no members yet`;
-  return `${empty} of ${rows.length} have no members yet`;
+  if (!empty) return all;
+  if (empty === rows.length) return rows.length === 1 ? "1 department, no members yet" : `${all}, none has members yet`;
+  return `${empty} of ${all} ${empty === 1 ? "has" : "have"} no members`;
 }
 
 /** The members, wrapping in the cell; for a writer the whole cell opens the members window. */

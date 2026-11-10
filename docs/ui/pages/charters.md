@@ -111,7 +111,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions, in order:**
   - Title row: People, count line.
   - Subject areas card: the topics sentence and its act, or the empty sentence and Add a subject area inside the body.
-  - Departments card (D-408): each department, its members and, for a writer, Edit members. The count line says once when departments have no members ("5, no members yet", "3 of 5 have no members yet"); when none has members, the rows draw nothing for it (D-449, P-36).
+  - Departments card (D-408): each department, its members and, for a writer, Edit members. The count line says once when departments have no members ("5 departments, none has members yet", "3 of 5 departments have no members"); when none has members, the rows draw nothing for it (D-449, P-36).
   - Everyone card: Name (with department under it at 400), Department, Owns, Backs up, away state. Department shows Signet's departments only, the Departments card's meaning; someone in none says "No department", with what the expert list gave them behind an (i) that names the next step (D-449, P-35).
 - **Not here:** Sign-in, roles and the organization are Settings › Workspace ([app-map](app-map.md#journey-f-leadership-and-admin)). The list of topics with no expert is Library › Owners. A department's open items are its own page.
 - **Budget at 1280:** Three cards (Subject areas, Departments, Everyone). Owns and Backs up are hidden while every value is 0. "Mark away" is a quiet text link or a row menu item, once per row. One primary (Add a person), one secondary.

@@ -263,3 +263,35 @@ test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async 
   }
   await context.close();
 });
+
+// D-449 (Design, P-35, P-36): on a touch screen at 400 the (i) beside "No department" is a 44 px press area with at least 8 px to
+// any other press area, and the Departments count line keeps its noun on one line.
+test("People's (i) beside No department is a 44 px press area, 8 px from the next", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, "/people");
+  const tips = page.getByRole("button", { name: /^About .+'s department$/ }).filter({ visible: true });
+  expect(await tips.count(), "the fixture has someone listed in no department").toBeGreaterThan(0);
+  for (const tip of await tips.all()) {
+    const near = await tip.evaluate((me) => {
+      const r = me.getBoundingClientRect();
+      const others = [...document.querySelectorAll<HTMLElement>('a[href], button, [role="combobox"], input, select, textarea')].filter(
+        (el) => el !== me && !el.contains(me) && !me.contains(el) && el.getClientRects().length > 0,
+      );
+      const gaps = others.map((el) => {
+        const o = el.getBoundingClientRect();
+        return Math.max(o.left - r.right, r.left - o.right, o.top - r.bottom, r.top - o.bottom);
+      });
+      const i = gaps.indexOf(Math.min(...gaps));
+      const o = others[i];
+      return { height: r.height, width: r.width, gap: gaps[i], next: o ? `${o.tagName} ${o.getAttribute("aria-label") ?? o.textContent?.slice(0, 40)}` : "" };
+    });
+    expect(near.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    expect(near.width, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    expect(near.gap, `at least 8 px to the next press area (${near.next})`).toBeGreaterThanOrEqual(8);
+  }
+  const meta = page.getByText(/^\d+ (of \d+ )?departments?\b/).first();
+  await expect(meta).toBeVisible();
+  expect((await meta.boundingBox())!.height, "the count line stays one line").toBeLessThanOrEqual(24);
+  await context.close();
+});

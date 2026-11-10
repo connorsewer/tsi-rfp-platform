@@ -54,7 +54,7 @@ function StartedCell({ progress }: { progress: { done: number; of: number; left:
 
 /**
  * D-408, D-449 (P-35). Everyone's Department column says the departments on People they are in ("Finance, HR"), the one
- * meaning the Departments card has. Someone in none says "No department"; what the expert list gave them is one tap away,
+ * meaning the Departments card has. Someone in none says "No department"; the department listed for them is one tap away,
  * with the next step, and is never turned into a membership.
  */
 function DepartmentCell({ name, departments, listed, className }: { name: string; departments: string[] | null; listed: string | null; className?: string }) {
@@ -62,7 +62,8 @@ function DepartmentCell({ name, departments, listed, className }: { name: string
   return (
     <span className={cn("flex min-w-0 items-center gap-1 text-tertiary", className)}>
       <span className="truncate">No department</span>
-      {listed && <InfoTip label={`About ${name}'s department`} text={`The expert list says ${listed}. Add ${name} to a department to show it here.`} />}
+      {/* On a touch screen the (i) is itself the 44 px press area, so nothing comes within 8 px of it (layout.md › Hit areas). */}
+      {listed && <InfoTip label={`About ${name}'s department`} text={`${listed} is listed for ${name}. Add ${name} to a department to show it here.`} className="pointer-coarse:size-11 pointer-coarse:after:inset-0" />}
     </span>
   );
 }
@@ -337,7 +338,7 @@ export default async function PeoplePage() {
                       )}
                     </span>
                   </Tip>
-                  {(deptsOf.get(p.person_id) ?? p.department) && <DepartmentCell name={p.name} departments={deptsOf.get(p.person_id) ?? null} listed={p.department} className="pl-8 text-meta @3xl:hidden" />}
+                  {(deptsOf.get(p.person_id) ?? p.department) && <DepartmentCell name={p.name} departments={deptsOf.get(p.person_id) ?? null} listed={p.department} className="pl-8 text-meta @3xl:hidden pointer-coarse:mt-2" />}
                 </TableCell>
                 <TableCell hide="3xl" className="max-w-0">
                   <DepartmentCell name={p.name} departments={deptsOf.get(p.person_id) ?? null} listed={p.department} />
