@@ -219,6 +219,8 @@ const EVENT_LABEL: Record<string, string> = {
   "requirement.matrix_link_removed": "Compliance matrix link removed",
   "requirement.matrix_print_set": "Compliance matrix row included or left out",
   "requirement.matrix_comply_set": "Compliance matrix Comply set",
+  "requirement.sheet_mark_set": "Spreadsheet mark set",
+  "requirement.sheet_cost_set": "Spreadsheet additional cost set",
   "requirement.options_chosen_set": "Boxes marked",
   "rfp.matrix_switched": "Compliance matrix turned on or off",
   "matrix_note.drafted": "Matrix notes drafted",

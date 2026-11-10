@@ -17,6 +17,7 @@ import { byLabel, labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
+import { costLabel } from "@/lib/export/sheet-mark-words";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -177,6 +178,18 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       category: q.category,
       mandatory_level: q.mandatory_level,
       answer_slot: q.answer_slot ? { sheet: q.answer_slot.sheet, cell: q.answer_slot.cell } : null,
+      // D-451: the row's X marks in the buyer's spreadsheet, when the reader found the buyer's mark columns.
+      sheet_marks: q.answer_slot?.marks
+        ? {
+            mark: q.sheet_mark,
+            mark_by: q.sheet_mark_by,
+            mark_at: q.sheet_mark_at,
+            cost: q.sheet_cost,
+            cost_by: q.sheet_cost_by,
+            cost_at: q.sheet_cost_at,
+            cost_label: q.answer_slot.marks.cost ? costLabel(q.answer_slot.marks) : null,
+          }
+        : null,
       character_limit: q.character_limit,
       owner_id: q.proposed_domain_owner_id ?? null,
       // D-342: false when a writer left the question's words out of the response.

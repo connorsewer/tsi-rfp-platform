@@ -574,7 +574,14 @@ export const requirements = sqliteTable(
     evaluation_weight: real(),
     source_label: text(),
     /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
-    answer_slot: json<{ sheet: string; cell: string; /** D-451: the workbook's checksum when the reader set the slot. */ checksum?: string } | null>(),
+    answer_slot: json<{
+      sheet: string;
+      cell: string;
+      /** D-451: the workbook's checksum when the reader set the slot. */
+      checksum?: string;
+      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. */
+      marks?: { partial: string; fully: string; no: string; cost?: string; cost_label?: string };
+    } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
      * app's suggestion (`lib/extract/destinations.ts`), which is never stored.
@@ -625,6 +632,14 @@ export const requirements = sqliteTable(
      * from the question (`lib/write/checkbox-options.ts`). Null: no box marked.
      */
     options_chosen: json<string[]>(),
+    /** D-451. The X a person chose for the buyer's spreadsheet: one of its three columns. Null: not marked. */
+    sheet_mark: text({ enum: E.SHEET_MARK }),
+    sheet_mark_by: text(),
+    sheet_mark_at: text(),
+    /** D-451. The buyer's Additional cost column, as a person chose it. Null: not chosen, and the cell stays empty. */
+    sheet_cost: integer({ mode: "boolean" }),
+    sheet_cost_by: text(),
+    sheet_cost_at: text(),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],

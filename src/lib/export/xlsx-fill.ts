@@ -14,6 +14,7 @@ import { textForMode } from "./word-tags";
 import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { destinations, fillsSheet, placeInSentence } from "@/lib/extract/destinations";
 import { fileOfRows } from "@/lib/extract/list-confirm";
+import { markWrites } from "./sheet-marks";
 
 /**
  * WO-export item 2. Fill the client's own questionnaire in place: open the stored
@@ -98,7 +99,9 @@ export async function fillQuestionnaire(
   // S-04: the same approved answers into the same workbook give the same file, so a repeat download reuses it.
   // FILL_WRITER: a file the earlier writer made is never served again.
   const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
-  const key = exportKey([FILL_WRITER, item.storage_reference, bytesNow, ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
+  // D-451: the X marks are a person's word on every row of this file, answered or not.
+  const marked = all.filter((r) => (r.sheet_mark || r.sheet_cost !== null) && r.answer_slot?.marks && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
+  const key = exportKey([FILL_WRITER, item.storage_reference, bytesNow, ...marked.map((r) => `${r.requirement_id}:mark:${r.sheet_mark ?? ""}:${r.sheet_cost ?? ""}`), ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
   if (opts.reuse) {
     const last = reusableExport(db, rfp_id, "export.xlsx_filled", key, package_item_id);
     if (last) {
@@ -179,6 +182,19 @@ export async function fillQuestionnaire(
       characters: short.length,
       read_back: "",
     });
+  }
+
+  // D-451: the X marks. Only on a row read from this exact file, in a sheet it has, and not sent elsewhere.
+  // A mark goes in whether or not the row's answer is approved: the X is the person's own claim.
+  for (const r of marked) {
+    const slot = r.answer_slot!;
+    const placed = goes.get(r.requirement_id);
+    if (placed && placed.from !== "suggested" && !fillsSheet(placed)) continue;
+    if (slot.checksum !== bytesNow || !workbook.getWorksheet(slot.sheet)) continue;
+    for (const m of markWrites(r)) {
+      writes.push({ sheet: slot.sheet, cell: m.cell, text: m.text, optional: true, mark: true });
+      if (m.text) written.push({ requirement_id: r.requirement_id, source_label: r.source_label, sheet: slot.sheet, cell: m.cell, characters: m.text.length, read_back: "" });
+    }
   }
 
   // BR-007: the original filename survives into the export's name.

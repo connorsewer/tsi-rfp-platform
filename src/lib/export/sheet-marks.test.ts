@@ -1,0 +1,212 @@
+import crypto from "node:crypto";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import ExcelJS from "exceljs";
+import JSZip from "jszip";
+import { eq } from "drizzle-orm";
+import { afterAll, describe, expect, it } from "vitest";
+import type { Principal } from "@/lib/actions/principal";
+import { SHEET_MARK_ACTIONS } from "./sheet-mark-actions";
+import { openDb, type Db } from "@/lib/domain/db";
+import { package_items, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { markColumns, sheetLayout } from "@/lib/ingest/text/xlsx";
+import { answerDetail } from "@/lib/write/answers";
+import { njngLikeWorkbook } from "./__fixtures__/njng-like";
+import { exportPage } from "./export-page";
+import { exportDir } from "./paths";
+import { markGaps, markWrites, setSheetCost, setSheetMark } from "./sheet-marks";
+import { fillQuestionnaire } from "./xlsx-fill";
+
+const NEIL: Principal = { person_id: "p-neil", actor_id: "neil", role: "writer", via: "button", correlation_id: "c-1" };
+const dirs: string[] = [];
+afterAll(() => {
+  for (const d of dirs) fs.rmSync(d, { recursive: true, force: true });
+});
+
+const sha = (b: Buffer) => crypto.createHash("sha256").update(b).digest("hex");
+
+/** The made-up NJNG-like workbook on disk, with rows read from it: Business 4, 5 and 7, and Technical 3. */
+async function seed(opts: { approved?: boolean } = {}) {
+  const bytes = await njngLikeWorkbook();
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "sheet-marks-"));
+  dirs.push(dir);
+  const file = path.join(dir, "Appendix 1.xlsx");
+  fs.writeFileSync(file, bytes);
+  const checksum = sha(bytes);
+  const db: Db = openDb(":memory:");
+  const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Marks test", issuer_name: "Sample Utility", lifecycle_state: "drafting", support_tier: "white_glove" }).returning().get();
+  dirs.push(exportDir(rfp.rfp_id));
+  const item = db
+    .insert(package_items)
+    .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Appendix 1.xlsx", normalized_display_name: "Appendix 1", document_type: "questionnaire", captured_by: "test", storage_reference: file, checksum })
+    .returning()
+    .get();
+  const rows: Record<string, string> = {};
+  const add = (label: string, sheet: string, row: number, cols: { answer: string; partial: string; fully: string; no: string; cost?: string }, i: number) => {
+    const r = db
+      .insert(requirements)
+      .values({
+        rfp_id: rfp.rfp_id,
+        ordinal: i,
+        category: "general",
+        requirement_text: `Requirement ${label}`,
+        normalized_requirement: `requirement ${label}`,
+        source_label: label,
+        answer_slot: {
+          sheet,
+          cell: `${cols.answer}${row}`,
+          checksum,
+          marks: { partial: `${cols.partial}${row}`, fully: `${cols.fully}${row}`, no: `${cols.no}${row}`, ...(cols.cost ? { cost: `${cols.cost}${row}`, cost_label: "ADDITIONAL COST" } : {}) },
+        },
+      })
+      .returning()
+      .get();
+    rows[label] = r.requirement_id;
+    if (opts.approved) db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: `Answer for ${label}.`, status: "approved" }).run();
+  };
+  const business = { answer: "G", partial: "D", fully: "E", no: "F" };
+  add("B-1", "Business Requirements", 4, business, 0);
+  add("B-2", "Business Requirements", 5, business, 1);
+  add("B-3", "Business Requirements", 7, business, 2);
+  add("T-1", "Technical Requirements", 3, { answer: "I", partial: "E", fully: "F", no: "G", cost: "H" }, 3);
+  return { db, rfp, item, rows };
+}
+
+async function cellsOf(file: string) {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.readFile(file);
+  return (sheet: string, cell: string) => {
+    const v = wb.getWorksheet(sheet)!.getCell(cell).value;
+    return v === null || v === undefined ? "" : typeof v === "object" && "richText" in v ? v.richText.map((t) => t.text).join("") : String(v);
+  };
+}
+
+describe("the buyer's X columns, as the reader finds them (D-451)", () => {
+  it("finds YES (PARTIAL), YES (FULLY) and NO, and ADDITIONAL COST in the buyer's words", () => {
+    expect(markColumns(["Item", "Area", "Requirement", "YES (PARTIAL)", "YES (FULLY)", "NO", "COMMENTS / EVIDENCE"])).toEqual({ partial: "D", fully: "E", no: "F" });
+    expect(markColumns(["Item", "Area", "Requirement", "Detailed Requirement", "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST", "COMMENTS / EVIDENCE"])).toEqual({ partial: "E", fully: "F", no: "G", cost: "H", cost_label: "ADDITIONAL COST" });
+  });
+
+  it("finds none unless all three are there, each once", () => {
+    expect(markColumns(["Requirement", "YES (FULLY)", "NO", "Comments"])).toBeNull();
+    expect(markColumns(["Requirement", "YES (PARTIAL)", "YES (FULLY)", "NO", "NO", "Comments"])).toBeNull();
+    // A Yes/No answer column is not the buyer's X columns.
+    expect(markColumns(["Requirement", "Proponent Response (Yes/No)", "Substantiation"])).toBeNull();
+  });
+
+  it("reads them from the made-up NJNG workbook's two sheets", async () => {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load((await njngLikeWorkbook()) as unknown as ArrayBuffer);
+    expect(sheetLayout(wb.getWorksheet("Business Requirements")!)?.mark_columns).toEqual({ partial: "D", fully: "E", no: "F" });
+    expect(sheetLayout(wb.getWorksheet("Technical Requirements")!)?.mark_columns).toEqual({ partial: "E", fully: "F", no: "G", cost: "H", cost_label: "ADDITIONAL COST" });
+  });
+});
+
+describe("a person's mark, and the X in the filled file (D-451)", () => {
+  it("writes exactly one X per marked row, X in cost only when Yes, nothing on an unmarked row, and an X even with no approved answer", async () => {
+    const { db, rfp, item, rows } = await seed();
+    expect(setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" }).ok).toBe(true);
+    expect(setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], mark: "no" }).ok).toBe(true);
+    expect(setSheetCost(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], cost: true }).ok).toBe(true);
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    const at = await cellsOf(fill.path);
+    expect(["D4", "E4", "F4"].map((c) => at("Business Requirements", c))).toEqual(["", "X", ""]);
+    expect(["E3", "F3", "G3", "H3"].map((c) => at("Technical Requirements", c))).toEqual(["", "", "X", "X"]);
+    // B-3 (row 7) has no mark: its X cells stay as the buyer sent them.
+    expect(["D7", "E7", "F7"].map((c) => at("Business Requirements", c))).toEqual(["", "", ""]);
+    expect(fill.written.map((w) => `${w.sheet}!${w.cell}`).sort()).toEqual(["Business Requirements!E4", "Technical Requirements!G3", "Technical Requirements!H3"]);
+  });
+
+  it("takes out an X the buyer's file had in another column, and keeps the cell's own format, never a wrapping one", async () => {
+    const { db, rfp, item, rows } = await seed();
+    // The buyer's template came with an X in B-2's NO column.
+    const zip = await JSZip.loadAsync(fs.readFileSync(item.storage_reference));
+    const sheet = (await zip.file("xl/worksheets/sheet1.xml")!.async("string")).replace('<c r="F5" s="1"/>', '<c r="F5" s="1" t="inlineStr"><is><t>X</t></is></c>');
+    zip.file("xl/worksheets/sheet1.xml", sheet);
+    const bytes = await zip.generateAsync({ type: "nodebuffer" });
+    fs.writeFileSync(item.storage_reference, bytes);
+    db.update(package_items).set({ checksum: sha(bytes) }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    for (const id of Object.values(rows)) {
+      const r = db.select().from(requirements).where(eq(requirements.requirement_id, id)).get()!;
+      db.update(requirements).set({ answer_slot: { ...r.answer_slot!, checksum: sha(bytes) } }).where(eq(requirements.requirement_id, id)).run();
+    }
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-2"], mark: "partial" });
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    const at = await cellsOf(fill.path);
+    expect(["D5", "E5", "F5"].map((c) => at("Business Requirements", c))).toEqual(["X", "", ""]);
+    const xml = await (await JSZip.loadAsync(fs.readFileSync(fill.path))).file("xl/worksheets/sheet1.xml")!.async("string");
+    expect(xml).toContain('<c r="D5" s="1" t="inlineStr"><is><t xml:space="preserve">X</t></is></c>');
+    expect(xml).toContain('<c r="F5" s="1"/>');
+  });
+
+  it("writes no X on a row read from another copy of the file", async () => {
+    const { db, rfp, item, rows } = await seed();
+    const r = db.select().from(requirements).where(eq(requirements.requirement_id, rows["B-1"])).get()!;
+    db.update(requirements).set({ answer_slot: { ...r.answer_slot!, checksum: "0".repeat(64) } }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
+    const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
+    expect(fill.written).toEqual([]);
+  });
+
+  it("an empty Additional cost writes nothing; No empties the cell", () => {
+    const slot = { sheet: "Technical Requirements", cell: "I3", marks: { partial: "E3", fully: "F3", no: "G3", cost: "H3", cost_label: "ADDITIONAL COST" } };
+    expect(markWrites({ answer_slot: slot, sheet_mark: "fully", sheet_cost: null })).toEqual([
+      { cell: "E3", text: "" },
+      { cell: "F3", text: "X" },
+      { cell: "G3", text: "" },
+    ]);
+    expect(markWrites({ answer_slot: slot, sheet_mark: null, sheet_cost: false })).toEqual([{ cell: "H3", text: "" }]);
+    expect(markWrites({ answer_slot: { sheet: "Technical Requirements", cell: "I3" }, sheet_mark: "fully", sheet_cost: true })).toEqual([]);
+  });
+});
+
+describe("who sets a mark (D-451)", () => {
+  it("records each choice with its person and time, refuses a row with no mark columns, and refuses a mark that is not one of the three", async () => {
+    const { db, rfp, rows } = await seed();
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
+    const r = db.select().from(requirements).where(eq(requirements.requirement_id, rows["B-1"])).get()!;
+    expect([r.sheet_mark, r.sheet_mark_by, !!r.sheet_mark_at]).toEqual(["fully", "neil", true]);
+    const e = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement.sheet_mark_set")).get()!;
+    expect([e.previous_state, e.new_state]).toEqual([null, "fully"]);
+
+    const plain = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 9, category: "general", requirement_text: "No marks here.", normalized_requirement: "no marks here", source_label: "W-1", answer_slot: { sheet: "Business Requirements", cell: "G9" } }).returning().get();
+    expect(setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: plain.requirement_id, mark: "fully" })).toEqual({ ok: false, message: "W-1 has no mark columns in the buyer's spreadsheet." });
+
+    // Exactly one, by the act's input: two marks, or a word that is not a mark, never reach the row.
+    expect(SHEET_MARK_ACTIONS.sheet_mark.input.safeParse({ rfp_id: rfp.rfp_id, requirement_id: rows["B-2"], mark: "fully,no" }).success).toBe(false);
+    expect(SHEET_MARK_ACTIONS.sheet_mark.input.safeParse({ rfp_id: rfp.rfp_id, requirement_id: rows["B-2"], mark: ["fully", "no"] }).success).toBe(false);
+  });
+
+  it("gives Ask a card for a mark and no way to take one off or answer cost", async () => {
+    const { rfp, rows } = await seed();
+    const { definitions } = await import("@/lib/actions/registry");
+    const acts = new Map(definitions().map((d) => [d.name, d]));
+    expect(acts.get("sheet_mark")?.class).toBe("confirm");
+    expect(acts.get("sheet_mark_clear")?.class).toBe("line");
+    expect(acts.get("sheet_cost")?.class).toBe("line");
+    // A card's mark is only ever the one named: the input has no null, so no card can clear.
+    expect(SHEET_MARK_ACTIONS.sheet_mark.input.safeParse({ rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: null }).success).toBe(false);
+  });
+});
+
+describe("Export's check list and Draft's row (D-451)", () => {
+  it("counts rows with no mark, and marked rows whose additional cost nobody answered", async () => {
+    const { db, rfp, rows } = await seed();
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], mark: "partial" });
+    expect(exportPage(db, rfp.rfp_id)!.marks).toEqual({ unmarked: 2, no_cost: 1 });
+    setSheetCost(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], cost: false });
+    expect(markGaps(db.select().from(requirements).all())).toEqual({ unmarked: 2, no_cost: 0 });
+  });
+
+  it("offers no mark on a question from a sheet without the X columns, and never opens the file to show one", async () => {
+    const { db, rfp, item, rows } = await seed();
+    const plain = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 9, category: "general", requirement_text: "No marks here.", normalized_requirement: "no marks here", source_label: "W-1", answer_slot: { sheet: "Business Requirements", cell: "G9" } }).returning().get();
+    // The file is gone: Draft still shows the marks, from what the reader stored.
+    fs.rmSync(item.storage_reference);
+    expect(answerDetail(db, rfp.rfp_id, plain.requirement_id)!.requirement.sheet_marks).toBeNull();
+    expect(answerDetail(db, rfp.rfp_id, rows["T-1"])!.requirement.sheet_marks).toEqual({ mark: null, mark_by: null, mark_at: null, cost: null, cost_by: null, cost_at: null, cost_label: "ADDITIONAL COST" });
+    expect(answerDetail(db, rfp.rfp_id, rows["B-1"])!.requirement.sheet_marks?.cost_label).toBeNull();
+  });
+});

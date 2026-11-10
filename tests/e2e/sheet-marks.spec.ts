@@ -1,0 +1,71 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * D-451 (seed-marks.ts): the X a person chooses for a row in the buyer's spreadsheet. A segmented radio group with nothing
+ * chosen until a person chooses; arrow keys move between the three parts and choose as they move (a radio group's own
+ * keys); each choice saves at once, and Undo on its notice is the only way a mark comes off. Nothing calls a model.
+ */
+let url = "";
+async function open(page: Page) {
+  if (!url) {
+    await page.goto("/rfps");
+    const href = await page.locator("#main a", { hasText: "Northfield Gas" }).first().getAttribute("href");
+    url = `/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/drafting`;
+  }
+  await page.goto(url);
+  await page.getByRole("button", { name: /^B-13/ }).or(page.getByRole("link", { name: /^B-13/ })).first().click();
+  const marks = page.getByRole("radiogroup", { name: "Mark in the buyer's spreadsheet" });
+  await expect(marks).toBeVisible();
+  return marks;
+}
+
+test.use({ viewport: { width: 1280, height: 900 } });
+
+test("nothing is chosen until a person chooses, and arrow keys move between Yes partly, Yes fully and No", async ({ page }) => {
+  const marks = await open(page);
+  for (const name of ["Yes, partly", "Yes, fully", "No"]) await expect(marks.getByRole("radio", { name })).not.toBeChecked();
+  await expect(page.getByText("Not marked yet")).toBeVisible();
+
+  await marks.getByRole("radio", { name: "Yes, partly" }).click();
+  await expect(marks.getByRole("radio", { name: "Yes, partly" })).toBeChecked();
+  await expect(page.getByText(/is marked Yes, partly in the buyer's spreadsheet/)).toBeVisible();
+
+  await page.keyboard.press("ArrowRight");
+  await expect(marks.getByRole("radio", { name: "Yes, fully" })).toBeChecked();
+  await expect(marks.getByRole("radio", { name: "Yes, fully" })).toBeFocused();
+  await page.keyboard.press("ArrowRight");
+  await expect(marks.getByRole("radio", { name: "No" })).toBeChecked();
+  await page.keyboard.press("ArrowLeft");
+  await expect(marks.getByRole("radio", { name: "Yes, fully" })).toBeChecked();
+
+  // The last press is the last word, after a reload too.
+  // Saves go one after another; the third notice is the last save's.
+  await expect(page.locator("[data-sonner-toast]").filter({ hasText: /is marked Yes, fully in the buyer's spreadsheet/ })).toHaveCount(2);
+  await page.reload();
+  const again = page.getByRole("radiogroup", { name: "Mark in the buyer's spreadsheet" });
+  await expect(again.getByRole("radio", { name: "Yes, fully" })).toBeChecked();
+  await expect(page.getByText(/chose this, /)).toBeVisible();
+});
+
+test("the cost column's own header names its choice, and Undo takes the answer back off", async ({ page }) => {
+  await open(page);
+  const cost = page.getByRole("radiogroup", { name: "ADDITIONAL COST" });
+  await expect(cost).toBeVisible();
+  await cost.getByRole("radio", { name: "No" }).click();
+  await expect(cost.getByRole("radio", { name: "No" })).toBeChecked();
+  const notice = page.locator("[data-sonner-toast]").filter({ hasText: "says No for ADDITIONAL COST" });
+  await notice.getByRole("button", { name: "Undo" }).click();
+  await expect(cost.getByRole("radio", { name: "No" })).not.toBeChecked();
+  await expect(cost.getByRole("radio", { name: "Yes" })).not.toBeChecked();
+  await page.reload();
+  await expect(page.getByRole("radiogroup", { name: "ADDITIONAL COST" }).getByRole("radio", { name: "No" })).not.toBeChecked();
+});
+
+test("Export's check list counts the rows with no mark and the marked rows with no cost answer, without blocking", async ({ page }) => {
+  await open(page);
+  await page.goto(url.replace(/\/drafting$/, "/export"));
+  // B-12 has no mark; B-13 is marked Yes, fully with its cost taken back off (the tests above).
+  await expect(page.getByText("1 row in the buyer's spreadsheet has no mark. A row with no mark goes out with its mark cells empty.")).toBeVisible();
+  await expect(page.getByText("1 row has a mark but no additional cost answer. An empty answer leaves that cell empty.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download .xlsx" })).toBeEnabled();
+});

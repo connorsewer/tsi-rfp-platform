@@ -52,7 +52,39 @@ export interface QuestionnaireLayout {
   yes_no_column: number | null;
   /** 1-based rows that hold a question (have an id or question text and are not a merged section heading). */
   question_rows: number[];
+  /**
+   * D-451: the buyer's X columns (NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", and "ADDITIONAL COST"), as
+   * column letters. Only when the header has all three of partial, fully and no; cost only when it has one.
+   */
+  mark_columns: MarkColumns | null;
   row_count: number;
+}
+
+/** Column letters, plus the cost column's header in the buyer's own words, which Draft shows as its label. */
+export interface MarkColumns { partial: string; fully: string; no: string; cost?: string; cost_label?: string }
+
+const MARK_PARTIAL = /^yes\b.*\bpartial(ly)?\b/i;
+const MARK_FULLY = /^yes\b.*\bfully\b/i;
+const MARK_NO = /^no\.?$/i;
+const MARK_COST = /^additional\s+costs?\b/i;
+
+/** D-451: the exactly-one set of X columns on a header row, and the optional additional cost column. Each must be one column only. */
+export function markColumns(header: string[]): MarkColumns | null {
+  const words = (h: string) => h.replace(/\s+/g, " ").trim();
+  const at = (re: RegExp) => {
+    const found = header.flatMap((h, i) => (re.test(words(h)) ? [i + 1] : []));
+    return found.length === 1 ? found[0] : null;
+  };
+  const one = (re: RegExp) => {
+    const c = at(re);
+    return c ? columnLetter(c) : null;
+  };
+  const partial = one(MARK_PARTIAL);
+  const fully = one(MARK_FULLY);
+  const no = one(MARK_NO);
+  if (!partial || !fully || !no) return null;
+  const cost = at(MARK_COST);
+  return { partial, fully, no, ...(cost ? { cost: columnLetter(cost), cost_label: words(header[cost - 1]) } : {}) };
 }
 
 const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item/i;
@@ -190,6 +222,7 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     answer_column_letter: answer_column ? columnLetter(answer_column) : null,
     yes_no_column,
     question_rows,
+    mark_columns: usingHeader ? markColumns(header) : null,
     row_count: dataRows,
   };
 }

@@ -8,6 +8,7 @@ import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 import { tiedRequirementIds } from "@/lib/exhibits/read";
 import { exportPlaces } from "@/lib/export/places";
+import { markGaps } from "@/lib/export/sheet-marks";
 
 function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
   return db
@@ -33,7 +34,7 @@ export function exportPage(db: Db, rfp_id: string) {
 
   // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
   const latest = latestResponses(db, rfp_id);
-  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type, sheet_mark: requirements.sheet_mark, sheet_cost: requirements.sheet_cost }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const questions = reqs.filter((r) => r.kind === "question");
   // D-222: a File upload row with an exhibit tied to it is done, with no draft.
   const filled = tiedRequirementIds(db, rfp_id);
@@ -42,6 +43,8 @@ export function exportPage(db: Db, rfp_id: string) {
   const open = questions.filter((q) => !approved(q.id));
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
   const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
+  // D-451: rows of the buyer's spreadsheet with no X yet, and marked rows whose additional cost nobody answered. Neither blocks a download.
+  const marks = questionnaires.length > 0 ? markGaps(questions.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost }))) : { unmarked: 0, no_cost: 0 };
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const fills = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
@@ -53,7 +56,7 @@ export function exportPage(db: Db, rfp_id: string) {
   const places = exportPlaces(db, rfp_id);
   // D-419: every file that goes apart from the Word response, named as the proposal lists it, with where it goes.
   const separate = appendixLines(db, rfp_id).filter((l) => l.place === "upload" && !l.same_file_as);
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount, places, separate };
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, marks, docx, filled: fills, csv, preview, uploads, approvedCount, places, separate };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;
