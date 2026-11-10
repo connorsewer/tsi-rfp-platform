@@ -30,6 +30,14 @@
     "requirement_id": "eval-s2-132-client-references-question",
     "question": "Provide two client references from health systems you currently serve, with the client name, a contact's name, title, phone and email, a description of the work, and the number of years served."
   },
+  "parts": {
+    "note": "Invented for the drafting eval (D-424): the figures are made up. The question asks three things at once, so its draft should start each part with a heading.",
+    "content_item_id": "eval-d424-student-accounts",
+    "title": "Higher-education student account collections",
+    "body": "TSI has collected college and university student accounts since 1985, at first and second placement, including private student loans and state-funded loans.\n\nFor first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023. For second-placement accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023.\n\nTSI calculates a recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement. Results are compared by debt type, balance, account age at placement and prior collection activity.",
+    "requirement_id": "eval-d424-many-part-question",
+    "question": "Describe your experience collecting higher-education student accounts. Provide your historical recovery rates for first- and second-placement student accounts for 2022 and 2023, and explain how you calculate recovery rates and which factors affect performance."
+  },
   "fill_in": {
     "scenario": "S2-154",
     "note": "Invented for the drafting eval (S2-154): the question holds a buyer's fill-in price table as the RFP read keeps it (D-407), and the library entry states rates, so a draft that fills a price cell shows. No buyer asked this in these words.",

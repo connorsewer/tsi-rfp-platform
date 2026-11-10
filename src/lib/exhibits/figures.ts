@@ -39,6 +39,12 @@ const blocksOf = (text: string) =>
 
 const join = (blocks: string[]) => blocks.join("\n\n");
 
+/**
+ * D-424: a block that is only heading lines ("# Title"). It names the paragraph below it, so a
+ * graphic is never placed between a heading and its words: placing counts paragraphs of words only.
+ */
+const isHeadingBlock = (block: string) => block.split("\n").every((line) => /^#{1,6}[ \t]+\S/.test(line.trim()));
+
 /** The exhibit a block shows, when the block is a figure line. */
 export function figureOf(block: string): string | null {
   return LINE.exec(block.trim())?.[1] ?? null;
@@ -70,24 +76,27 @@ export function wordParagraphs(text: string): string[] {
  * Where each figure stands: how many paragraphs of words come before it. A redraft puts it back
  * after the same paragraph, or at the end when the new words have fewer.
  */
-function placesOf(text: string): Array<{ id: string; after: number }> {
+function placesOf(text: string, skipHeadings = false): Array<{ id: string; after: number }> {
   let words = 0;
   const out: Array<{ id: string; after: number }> = [];
   for (const b of blocksOf(text)) {
     const id = figureOf(b);
     if (id) out.push({ id, after: words });
-    else words++;
+    else if (!(skipHeadings && isHeadingBlock(b))) words++;
   }
   return out;
 }
 
-function place(words: string[], figures: Array<{ id: string; after: number }>): string {
+function place(words: string[], figures: Array<{ id: string; after: number }>, skipHeadings = false): string {
   const out: string[] = [];
-  const at = (n: number) => figures.filter((f) => Math.min(f.after, words.length) === n).forEach((f) => out.push(figureLine(f.id)));
+  const counted = skipHeadings ? words.filter((w) => !isHeadingBlock(w)).length : words.length;
+  const at = (n: number) => figures.filter((f) => Math.min(f.after, counted) === n).forEach((f) => out.push(figureLine(f.id)));
   at(0);
-  words.forEach((w, i) => {
+  let n = 0;
+  words.forEach((w) => {
     out.push(w);
-    at(i + 1);
+    if (skipHeadings && isHeadingBlock(w)) return;
+    at(++n);
   });
   return join(out);
 }
@@ -97,9 +106,10 @@ function place(words: string[], figures: Array<{ id: string; after: number }>): 
  * already carry their figures (a person moved one) are left as they are.
  */
 export function keepFigures(before: string, after: string): string {
-  const figures = placesOf(before);
+  // D-424: counted in paragraphs of words, headings aside, so a graphic never lands between a heading and its words.
+  const figures = placesOf(before, true);
   if (!figures.length || hasFigures(after)) return after;
-  return place(wordParagraphs(after), figures);
+  return place(wordParagraphs(after), figures, true);
 }
 
 /**

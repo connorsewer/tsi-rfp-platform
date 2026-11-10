@@ -219,3 +219,55 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
     await context.close();
   }
 });
+
+// tables.md › Phone row (D-449, E-36): on a phone Plan's task table keeps only the name; Due, Owner and Status come under it in
+// one line, each whole. A fixed-width cell beside the name cut the owner to "InfoSec e…".
+test("Plan's phone row keeps the owner and status whole under the task name", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, `/rfps/${SGI}/plan`);
+  const table = page.getByRole("table", { name: /^Tasks with owner/ });
+  const heads = await table.locator("thead th").evaluateAll((ths) => ths.filter((th) => getComputedStyle(th).display !== "none").length);
+  expect(heads, "only the name's column stays; More ends the name's line").toBe(1);
+  const rows = table.locator("tbody tr[data-row]");
+  expect(await rows.count(), "the fixture's plan has tasks").toBeGreaterThan(0);
+  for (const row of await rows.all()) {
+    await expect(row.getByRole("button", { name: /^More for / }).filter({ visible: true }), "More sits on the name's line").toHaveCount(1);
+    const under = row.locator('[data-slot="table-under"]');
+    await expect(under).toBeVisible();
+    await expect(under.getByText(/^Due /)).toBeVisible();
+    expect(await under.getByRole("combobox").count(), "owner and status pick under the name").toBe(2);
+    const cut = await under.evaluate((u) =>
+      [...u.querySelectorAll<HTMLElement>("span")].filter((s) => s.getClientRects().length > 0 && s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent),
+    );
+    expect(cut, "nothing under the name is cut").toEqual([]);
+  }
+  await context.close();
+});
+
+// D-449 (Design): on a touch screen each picker under the name is a 44 px press area, and no two press areas come closer than 8 px.
+test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, `/rfps/${SGI}/plan`);
+  const rows = page.getByRole("table", { name: /^Tasks with owner/ }).locator("tbody tr[data-row]");
+  for (const row of await rows.all()) {
+    const boxes = await row.locator('[data-slot="table-under"]').getByRole("combobox").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.length).toBe(2);
+    for (const b of boxes) expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    const [a, b] = boxes;
+    // Apart across when they share a line, apart down when one is under the other.
+    const across = Math.max(b.left - a.right, a.left - b.right);
+    const down = Math.max(b.top - a.bottom, a.top - b.bottom);
+    expect(Math.max(across, down), "at least 8 px between the two pickers").toBeGreaterThanOrEqual(8);
+    // A task name that goes to its page (#974) is a 44 px tall press of its own, at least 8 px short of More.
+    const name = row.locator("td").first().getByRole("link");
+    if (await name.count()) {
+      const n = await name.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+      const more = await row.getByRole("button", { name: /^More for / }).filter({ visible: true }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+      expect(n.height, "the task name's press area is 44 px tall").toBeGreaterThanOrEqual(44);
+      expect(more.left - n.right, "at least 8 px between the task name and More").toBeGreaterThanOrEqual(8);
+    }
+  }
+  await context.close();
+});

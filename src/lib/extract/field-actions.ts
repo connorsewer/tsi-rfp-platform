@@ -33,7 +33,7 @@ const fieldOn = (db: Db, i: { rfp_id: string; extracted_field_id: string }) => {
  */
 function confirmPreview(db: Db, actor_id: string, i: { rfp_id: string; extracted_field_id: string; human_value: string }): ActionPreview | ActionRefusal {
   const row = fieldOn(db, i);
-  if (!row) return refuse("invalid_input", "That extracted field is gone.");
+  if (!row) return refuse("invalid_input", "That extracted field is gone. Reload and try again.");
   if (!i.human_value.trim()) return refuse("invalid_input", "Enter the value you are confirming.");
   const quotes = row.source_reference_ids
     .map((id) => referenceOf(db, id, actor_id))
@@ -91,7 +91,7 @@ export const FIELD_ACTIONS = {
     rfp: (i) => i.rfp_id,
     run: (i, { db, principal }): Said => {
       // The closed check reads the RFP the input names, so the field has to be that RFP's.
-      if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone." };
+      if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone. Reload and try again." };
       const r = confirmField(db, { extracted_field_id: i.extracted_field_id, human_value: i.human_value, confirmed_by: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error ?? "Could not confirm that field." };
       keepWhatItShowed(db, principal, i.extracted_field_id);
@@ -118,7 +118,7 @@ export const FIELD_ACTIONS = {
     person: [],
     preview: (i, { db }) => {
       const row = fieldOn(db, i);
-      if (!row) return refuse("invalid_input", "That extracted field is gone.");
+      if (!row) return refuse("invalid_input", "That extracted field is gone. Reload and try again.");
       if (i.undo) {
         if (row.status !== "not_applicable") return refuse("invalid_input", "This field is not marked as not stated, so there is nothing to undo.");
         return {
@@ -137,7 +137,7 @@ export const FIELD_ACTIONS = {
     },
     rfp: (i) => i.rfp_id,
     run: (i, { db, principal }): Said => {
-      if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone." };
+      if (!fieldOn(db, i)) return { ok: false, message: "That extracted field is gone. Reload and try again." };
       const r = (i.undo ? undoNotStated : markNotStated)(db, { extracted_field_id: i.extracted_field_id, confirmed_by: principal.actor_id });
       if (!r.ok) return { ok: false, message: r.error ?? "Could not record that." };
       return { ok: true, message: i.undo ? `${fieldLabel(r.field_name ?? "")} is asked for again.` : `Recorded. ${fieldLabel(r.field_name ?? "")} is not stated in the RFP.` };

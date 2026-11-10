@@ -154,6 +154,7 @@ const VERDICT_RENDERERS: Record<string, string> = {
   "components/extract/scanned-words.tsx": "words the engine doubted and every number read from a scanned page: unverified until a person checks them against the page (step 4)",
   "components/extract/pdf-page.tsx": "passages whose kind the two reads differ on (D-196)",
   "components/write/answer-body.tsx": "claim marks in an answer",
+  "components/write/best-guess.tsx": "a best guess's blanks: unverified until an expert fills them (D-423)",
   "components/review-link/marked-answer.tsx": "claim marks in the answer an expert checks",
   "components/review-link/checked-statements.tsx": "an expert's Yes, No or Change on each statement (D-338)",
   "components/write/answer-acts.tsx": "the contradicted claims an approval overrides",
@@ -168,6 +169,7 @@ const VERDICT_RENDERERS: Record<string, string> = {
   // Owned by other threads; their audit items are routed to them.
   "components/write/document-view.tsx": "claim marks in the margin",
   "components/export/changes-review.tsx": "redline verdicts (Ask)",
+  "components/write/saved-first-notice.tsx": "the amber \"moved on\" box, as Draft › Changes draws it (D-430)",
 };
 
 function tsSources(dir: string): string[] {

@@ -16,7 +16,7 @@ import { removeDocumentFile } from "@/lib/review/expert-document-files";
 import { STATEMENT_LIMIT, type StatementChoice } from "@/lib/review/statement-words";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
-const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
+const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" || v === "not_ours" ? v : null);
 
 /** D-338: only well-formed choices pass; the server checks each against the question's statements. */
 function choicesOf(v: unknown): StatementChoice[] {
@@ -61,10 +61,10 @@ export async function recordReviewAction(
 }
 
 /** The expert's answer to a drafted question, recorded as the reviewer named on the link. */
-export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown, statements?: unknown): Promise<RecordReviewResult> {
+export async function recordExpertAnswerAction(token: string, answer: string, verdict?: unknown, statements?: unknown, gate_choices?: unknown): Promise<RecordReviewResult> {
   const no = await refused(token);
   if (no) return no;
-  const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict), statements: choicesOf(statements) });
+  const result = recordExpertAnswer(getDb(), { token, answer_text: answer, verdict: verdictOf(verdict), statements: choicesOf(statements), gate_choices: gateChoicesOf(gate_choices) });
   if (!result.ok) return { ok: false, message: result.message };
   revalidatePath(`/r/${token}`);
   if (result.request.rfp_id) {
@@ -99,12 +99,20 @@ export async function replyOnLinkAction(token: string, thread_id: unknown, body:
 }
 
 /** D-270. One answer on a document sent whole, saved as the person the link names; a later save replaces it until the review closes. */
-export async function saveDocumentAnswerAction(token: string, expert_document_id: unknown, sme_question_id: unknown, answer: unknown, verdict?: unknown): Promise<RecordReviewResult> {
+/** D-402: the choices an expert named, as row ids by gate row; anything else reads as none. */
+function gateChoicesOf(v: unknown): Record<string, string> | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const pairs = Object.entries(v as Record<string, unknown>).filter((e): e is [string, string] => typeof e[1] === "string" && e[0].length <= 64 && e[1].length <= 64);
+  // At most 100 lists: more than any section asks; the save keeps only the lists the question has.
+  return pairs.length ? Object.fromEntries(pairs.slice(0, 100)) : null;
+}
+
+export async function saveDocumentAnswerAction(token: string, expert_document_id: unknown, sme_question_id: unknown, answer: unknown, verdict?: unknown, gate_choices?: unknown): Promise<RecordReviewResult> {
   const no = await refused(token);
   if (no) return no;
   if (typeof expert_document_id !== "string" || typeof sme_question_id !== "string" || typeof answer !== "string") return { ok: false, message: "Write your answer first." };
   const db = getDb();
-  const result = saveDocumentAnswer(db, { token, expert_document_id, sme_question_id, answer, verdict: verdictOf(verdict) });
+  const result = saveDocumentAnswer(db, { token, expert_document_id, sme_question_id, answer, verdict: verdictOf(verdict), gate_choices: gateChoicesOf(gate_choices) });
   if (!result.ok) return result;
   const doc = db.select({ rfp_id: expert_documents.rfp_id }).from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
   if (doc) revalidatePath(`/rfps/${doc.rfp_id}`, "layout");
@@ -157,13 +165,13 @@ export async function sendFileAction(token: string, rfp_id: unknown, expert_file
 }
 
 /** D-337b1. A gate verdict sent with supporting files: the verdict is the expert's own, and the files are kept, never read. */
-export async function sendGateFilesAction(token: string, expert_file_read_ids: unknown, note: unknown, verdict: unknown): Promise<RecordReviewResult> {
+export async function sendGateFilesAction(token: string, expert_file_read_ids: unknown, note: unknown, verdict: unknown, gate_choices?: unknown): Promise<RecordReviewResult> {
   const no = await refused(token);
   if (no) return no;
   const ids = fileIds(expert_file_read_ids);
   if (!ids.length) return { ok: false, message: "Send the file again." };
   const db = getDb();
-  const r = sendGateFiles(db, { token, verdict: verdictOf(verdict), note: typeof note === "string" ? note.slice(0, 20_000) : "", expert_file_read_ids: ids });
+  const r = sendGateFiles(db, { token, verdict: verdictOf(verdict), note: typeof note === "string" ? note.slice(0, 20_000) : "", expert_file_read_ids: ids, gate_choices: gateChoicesOf(gate_choices) });
   if (!r.ok) return r;
   revalidatePath(`/r/${token}`);
   revalidatePath(`/rfps/${r.rfp_id}`, "layout");

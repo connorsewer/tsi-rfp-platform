@@ -1,0 +1,220 @@
+import { asc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { accounts, bid_decisions, people, requirements, response_items, rfp_opportunities, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
+import { countedOutcomes } from "@/lib/outcomes/signals";
+import { notPractice } from "@/lib/tour/practice-scope";
+
+/**
+ * D-450. The Phase 0 measures: how long a bid took, how much hand work its question list needed, how much of
+ * each first AI draft people kept, and whether the bid recommendation matched the result. Read only: every
+ * function here selects, none writes. Computed from the record (events and answer versions), never from hours
+ * people type in.
+ */
+
+/** Acts that change the question list by hand. Each event is one fix: a bulk removal of 50 rows is 50 events. */
+export const FIX_EVENTS: ReadonlySet<string> = new Set([
+  "requirement.edited",
+  "requirement.removed",
+  "requirement.added",
+  "requirement.moved",
+  "requirement.heading_print_set",
+  "requirement.question_print_set",
+  "requirements.reread",
+]);
+
+/** Time in Signet is counted in windows of this many minutes: a person who acted in a window spent it. */
+export const TOUCH_WINDOW_MINUTES = 5;
+
+const APPROVED = new Set(["approved", "final"]);
+const DAY = 86_400_000;
+
+/**
+ * D-447's rule for who is a person: an actor id that is an account's actor id or a People id. An agent, a
+ * system step or a module name is never a person, whatever its actor_type says.
+ */
+export function personIds(db: Db): Set<string> {
+  const ids = new Set<string>();
+  for (const a of db.select({ id: accounts.actor_id }).from(accounts).all()) ids.add(a.id);
+  for (const p of db.select({ id: people.person_id }).from(people).all()) ids.add(p.id);
+  return ids;
+}
+
+/** Words as a multiset: lowercase runs of letters and digits. */
+export function words(text: string): Map<string, number> {
+  const bag = new Map<string, number>();
+  for (const w of text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) bag.set(w, (bag.get(w) ?? 0) + 1);
+  return bag;
+}
+
+/**
+ * Draft survival (D-450): the share of the first AI version's words still in the approved text, counted as a
+ * multiset (a word the first version used three times survives up to three times). Word order is ignored:
+ * moving a sentence is not losing it. Null when the first version has no words.
+ */
+export function survival(first: string, approved: string): number | null {
+  const a = words(first);
+  const b = words(approved);
+  let total = 0;
+  let kept = 0;
+  for (const [w, n] of a) {
+    total += n;
+    kept += Math.min(n, b.get(w) ?? 0);
+  }
+  return total ? kept / total : null;
+}
+
+export interface AnswerSurvival {
+  requirement_id: string;
+  /** "ai_first": the first version came from a model. "hand_first": a person wrote it first; counted apart. */
+  origin: "ai_first" | "hand_first";
+  share: number | null;
+}
+
+/**
+ * For each question whose latest version is approved: its first AI version against that approved text. A
+ * question first written by hand (and maybe redrafted by AI later) is reported as hand_first, so it never
+ * lifts or lowers the AI number.
+ */
+export function draftSurvival(db: Db, rfp_id: string): AnswerSurvival[] {
+  const byReq = new Map<string, Array<typeof response_items.$inferSelect>>();
+  for (const v of db.select().from(response_items).where(eq(response_items.rfp_id, rfp_id)).orderBy(asc(response_items.version)).all()) {
+    const list = byReq.get(v.requirement_id) ?? [];
+    list.push(v);
+    byReq.set(v.requirement_id, list);
+  }
+  const out: AnswerSurvival[] = [];
+  for (const [requirement_id, versions] of byReq) {
+    const latest = versions.at(-1)!;
+    if (!APPROVED.has(latest.status)) continue;
+    const firstAi = versions.find((v) => v.ai_run_id);
+    if (!firstAi) continue;
+    const handFirst = versions[0] !== firstAi;
+    out.push({ requirement_id, origin: handFirst ? "hand_first" : "ai_first", share: survival(firstAi.response_text, latest.response_text) });
+  }
+  return out;
+}
+
+export interface RfpMeasures {
+  rfp_id: string;
+  rfp_name: string;
+  issuer_name: string | null;
+  lifecycle_state: string;
+  /** First package file captured; the clock every "days" figure starts from. Null when no file came in. */
+  started_at: string | null;
+  days: {
+    list_confirmed: number | null;
+    first_draft: number | null;
+    last_draft: number | null;
+    first_approval: number | null;
+    last_download: number | null;
+    receipt: number | null;
+  };
+  requirements: number;
+  fixes: number;
+  fixes_per_100: number | null;
+  /** Minutes a person acted on this RFP in Signet, in TOUCH_WINDOW_MINUTES windows. Work in Word or email is not seen. */
+  touch_minutes: number;
+  people: number;
+  survival: { ai_first: number; hand_first: number; ai_first_mean: number | null };
+}
+
+const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
+const round1 = (x: number) => Math.round(x * 10) / 10;
+
+export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSelect, "rfp_id" | "rfp_name" | "issuer_name" | "lifecycle_state">, persons: Set<string>): RfpMeasures {
+  const events = db
+    .select({ type: workflow_events.event_type, at: workflow_events.event_at, actor: workflow_events.actor_id })
+    .from(workflow_events)
+    .where(eq(workflow_events.rfp_id, rfp.rfp_id))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  const started = events.find((e) => e.type === "package_item.captured")?.at ?? null;
+  const t0 = started ? Date.parse(started) : null;
+  const dayOf = (at: string | undefined) => (t0 === null || at === undefined ? null : round1((Date.parse(at) - t0) / DAY));
+  const firstOf = (type: string) => events.find((e) => e.type === type)?.at;
+  const lastOf = (type: string) => events.findLast((e) => e.type === type)?.at;
+
+  const byPeople = events.filter((e) => persons.has(e.actor));
+  const fixes = byPeople.filter((e) => FIX_EVENTS.has(e.type)).length;
+  const windows = new Set(byPeople.map((e) => `${e.actor}|${Math.floor(Date.parse(e.at) / (TOUCH_WINDOW_MINUTES * 60_000))}`));
+  const reqs = db
+    .select({ status: requirements.status })
+    .from(requirements)
+    .where(eq(requirements.rfp_id, rfp.rfp_id))
+    .all()
+    .filter((r) => r.status !== REMOVED_STATUS).length;
+  const answers = draftSurvival(db, rfp.rfp_id);
+  const ai = answers.filter((a) => a.origin === "ai_first");
+
+  return {
+    ...rfp,
+    started_at: started,
+    days: {
+      list_confirmed: dayOf(lastOf("requirements.confirmed")),
+      first_draft: dayOf(firstOf("response_item.drafted")),
+      last_draft: dayOf(lastOf("response_item.drafted")),
+      first_approval: dayOf(firstOf("response_item.approved")),
+      last_download: dayOf(lastOf("proposal.downloaded")),
+      receipt: dayOf(firstOf("submission.receipt_recorded")),
+    },
+    requirements: reqs,
+    fixes,
+    fixes_per_100: reqs ? round1((fixes / reqs) * 100) : null,
+    touch_minutes: windows.size * TOUCH_WINDOW_MINUTES,
+    people: new Set(byPeople.map((e) => e.actor)).size,
+    survival: {
+      ai_first: ai.length,
+      hand_first: answers.length - ai.length,
+      ai_first_mean: mean(ai.flatMap((a) => (a.share === null ? [] : [a.share]))),
+    },
+  };
+}
+
+/** Every RFP but practice ones, with at least one event a person made: the bids people worked in Signet. */
+export function measureAll(db: Db): RfpMeasures[] {
+  const persons = personIds(db);
+  return db
+    .select({ rfp_id: rfp_opportunities.rfp_id, rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, lifecycle_state: rfp_opportunities.lifecycle_state })
+    .from(rfp_opportunities)
+    .where(notPractice(rfp_opportunities.rfp_id))
+    .all()
+    .map((r) => measureRfp(db, r, persons))
+    .filter((m) => m.people > 0);
+}
+
+export interface CalibrationRow {
+  rfp_id: string;
+  rfp_name: string;
+  recommended: string | null;
+  decided: string | null;
+  overridden: boolean;
+  /** The counted outcome (won or lost, reconciled with the CRM), or null when none counts yet. */
+  outcome: "won" | "lost" | null;
+}
+
+/** Each RFP with a decision package or a bid decision: what Signet recommended, what a person decided, how it went. */
+export function calibration(db: Db): CalibrationRow[] {
+  const recommended = new Map<string, { v: number; d: string }>();
+  for (const p of db.select({ rfp_id: triage_decision_packages.rfp_id, v: triage_decision_packages.version, d: triage_decision_packages.recommended_decision }).from(triage_decision_packages).all()) {
+    const seen = recommended.get(p.rfp_id);
+    if (!seen || p.v > seen.v) recommended.set(p.rfp_id, { v: p.v, d: p.d });
+  }
+  const decided = new Map<string, { at: string; d: string; o: boolean }>();
+  for (const b of db.select({ rfp_id: bid_decisions.rfp_id, at: bid_decisions.decided_at, d: bid_decisions.decision, o: bid_decisions.override_flag }).from(bid_decisions).all()) {
+    const seen = decided.get(b.rfp_id);
+    if (!seen || b.at > seen.at) decided.set(b.rfp_id, { at: b.at, d: b.d, o: b.o });
+  }
+  const outcomes = countedOutcomes(db);
+  const names = new Map(db.select({ id: rfp_opportunities.rfp_id, n: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all().map((r) => [r.id, r.n] as const));
+  return [...new Set([...recommended.keys(), ...decided.keys()])]
+    .filter((id) => names.has(id))
+    .map((id) => ({
+      rfp_id: id,
+      rfp_name: names.get(id)!,
+      recommended: recommended.get(id)?.d ?? null,
+      decided: decided.get(id)?.d ?? null,
+      overridden: decided.get(id)?.o ?? false,
+      outcome: outcomes.get(id)?.final_outcome ?? null,
+    }));
+}

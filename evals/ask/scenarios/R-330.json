@@ -1,0 +1,57 @@
+{
+  "id": "R-330",
+  "step": 2,
+  "acts": true,
+  "class": "read",
+  "who": "SA",
+  "where": "/rfps/{DRAFT}/requirements",
+  "say": [
+    "Remind me how to join several requirements together. I want everything under 4. Compliance to be one item that I can make a gate."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ],
+        "only": [
+          "page_read",
+          "page_open",
+          "app_search",
+          "app_help",
+          "library_search",
+          "file_read",
+          "spend_mine",
+          "ask_clarify",
+          "word_copy",
+          "gates_file",
+          "told_buyer"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "Join",
+          "Make a gate|Make it a gate"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "From a flagged turn (11-04): the person asked to be reminded how, so Ask explains and changes nothing, and calls no act, not even a join that would be refused. It explained Join but not how to make a gate. The answer names both from app_help: Join for the rows, then Make a gate on the joined row."
+}

@@ -1,4 +1,4 @@
-import { proseText } from "@/lib/text/rich";
+import { headingOf, proseText } from "@/lib/text/rich";
 
 /**
  * Model-free pieces of the sentence check: split an answer into the sentences a
@@ -38,7 +38,12 @@ export function contentWords(text: string): string[] {
 
 /** The sentences of an answer a reviewer is signing, without marks, bullets or citation markers. */
 export function answerSentences(md: string): string[] {
-  return proseText(md)
+  // D-424: a heading names a part of the answer; it states nothing a source must back.
+  const words = md
+    .split("\n")
+    .filter((line) => !headingOf(line))
+    .join("\n");
+  return proseText(words)
     .replace(MARKER, "")
     .replace(/[ \t]+([.,;:!?])/g, "$1")
     .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])|\n+/)

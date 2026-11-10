@@ -9,7 +9,7 @@ import { startStep } from "@/lib/chain/steps";
 import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
-import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
+import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
@@ -18,6 +18,7 @@ import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
+import { makeOneGate, separateGates } from "./gate-group";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
@@ -132,6 +133,48 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => unmarkGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-402: a "Select one" group a person makes one gate: the first row keeps its gate and lists every choice, and the
+   * others are recorded Not a gate under the person's name. The person names the rows, so it is a card they press.
+   */
+  gate_make_one_choice: defineAction({
+    name: "gate_make_one_choice",
+    title: "Make choose-one gates one gate",
+    describe: "Makes gates that are choices of one Select one item into one gate that lists each choice, and records the others Not a gate.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z
+        .array(z.string().min(1))
+        .min(2)
+        .max(12)
+        .describe("Each choice row's id, from the RFP's Requirements page: the rows the person named or selected, all open gates under one heading. Never guess which rows are choices."),
+    }),
+    preview: (i, { db }) => P.oneGatePreview(db, i),
+    person: [],
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }) => makeOneGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-402: "Undo: make 4 gates again", on the gate and in Ask, while no expert is asked about the one gate. */
+  gate_make_one_choice_undo: defineAction({
+    name: "gate_make_one_choice_undo",
+    title: "Make a one-choice gate separate gates again",
+    describe: "Makes a gate that lists choices into separate gates again, each open, while no expert is asked about it.",
+    lasting: "The gates stay separate until someone makes them one gate again.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, gate_id }),
+    preview: (i, { db }) => P.separateGatesPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => separateGates(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-209: a gate's category, the system's or a person's. */
@@ -319,6 +362,28 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.attachFilePreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => attachLibraryDocument(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-419: the RFP exhibit a person chose as a buyer's exhibit's file, the one the .zip carries under the buyer's name.
+   * The person names the file; a file's name is never their word on which exhibit it is (R-322).
+   */
+  artifact_choose_file: defineAction({
+    name: "artifact_choose_file",
+    title: "Choose which exhibit goes out for a buyer's exhibit",
+    describe: "Sets which of the RFP's own exhibits goes out for one of the buyer's exhibits, under the buyer's name for it.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      required_artifact_id,
+      exhibit_id: z.string().min(1).describe("The RFP exhibit file the person named, by its id from Exhibits. When they named none, ask which file first; never choose one by its name."),
+    }),
+    preview: (i, { db }) => P.chooseFilePreview(db, i),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/plan`, `/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/export`],
+    run: (i, { db, principal }): Said => chooseArtifactExhibit(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-021: provided some other way (a signed form, a notarized page). The person's word is the record (fork 2: confirm). */

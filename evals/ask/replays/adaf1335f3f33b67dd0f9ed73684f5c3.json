@@ -1,0 +1,73 @@
+{
+ "key": "adaf1335f3f33b67dd0f9ed73684f5c3",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08940202cc030d67006af2e22e184c87d2b4ee6a3288cf5311",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08940202cc030d67006af2e22e184c87d2b4ee6a3288cf5311",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08940202cc030d67006af2e22e184c87d2b4ee6a3288cf5311",
+   "delta": "I removed row #3, “Questions due October 9, 2026,” from the Requirements list. Undo this turn reverses it. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08940202cc030d67006af2e22e184c87d2b4ee6a3288cf5311",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08940202cc030d67006af2e22e184c87d2b4ee6a3288cf5311",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16538,
+     "noCache": 3,
+     "cacheRead": 16304,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16538,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 16304
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16598
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08940202cc030d67006af2e22c5eb887d29ec3864974385075",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

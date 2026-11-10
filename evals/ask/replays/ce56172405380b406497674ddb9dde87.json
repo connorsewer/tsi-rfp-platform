@@ -1,0 +1,73 @@
+{
+ "key": "ce56172405380b406497674ddb9dde87",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e1adc009eca5e67006af2e2bdb2e087d2a1c2270dbd5a3124",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1adc009eca5e67006af2e2bdb2e087d2a1c2270dbd5a3124",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e1adc009eca5e67006af2e2bdb2e087d2a1c2270dbd5a3124",
+   "delta": "Finance has no open department items, so there is no item for gate 3.09 to take back. The gate remains unresolved. I made no change. [[/people/departments/⟨id:77⟩]][[⟨id:49⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e1adc009eca5e67006af2e2bdb2e087d2a1c2270dbd5a3124",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e1adc009eca5e67006af2e2bdb2e087d2a1c2270dbd5a3124",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24749,
+     "noCache": 3,
+     "cacheRead": 24421,
+     "cacheWrite": 325
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24749,
+     "input_tokens_details": {
+      "cache_write_tokens": 325,
+      "cached_tokens": 24421
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24848
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e1adc009eca5e67006af2e2bccd0c87d28e19664dd90328d2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

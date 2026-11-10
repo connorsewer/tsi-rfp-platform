@@ -1,0 +1,73 @@
+{
+ "key": "9ea308616ff4455d5c9cdf644d66c719",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c9ae3a5bd8d6ce9006af2e3629e7487d2819ed03c3b7320dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9ae3a5bd8d6ce9006af2e3629e7487d2819ed03c3b7320dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c9ae3a5bd8d6ce9006af2e3629e7487d2819ed03c3b7320dc",
+   "delta": "Walt Brennan is now the owner of the Partner / attorney network fact, with Xena Patel as backup. [[/content/facts]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c9ae3a5bd8d6ce9006af2e3629e7487d2819ed03c3b7320dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9ae3a5bd8d6ce9006af2e3629e7487d2819ed03c3b7320dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14516,
+     "noCache": 3,
+     "cacheRead": 14336,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14516,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 14336
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14556
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c9ae3a5bd8d6ce9006af2e361e51887d28ea69731d9440dbd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

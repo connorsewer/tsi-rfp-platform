@@ -1,3 +1,4 @@
+import { appendixLines } from "@/lib/exhibits/separate-files";
 import { and, desc, eq, like, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -7,6 +8,7 @@ import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
 import { tiedRequirementIds } from "@/lib/exhibits/read";
 import { exportPlaces } from "@/lib/export/places";
+import { sourceStored } from "@/lib/export/source-stored";
 
 function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
   return db
@@ -28,7 +30,9 @@ export function exportPage(db: Db, rfp_id: string) {
     .from(package_items)
     .where(and(eq(package_items.rfp_id, rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
     .all()
-    .filter((q) => q.version_status !== "superseded");
+    .filter((q) => q.version_status !== "superseded")
+    // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row says it cannot be filled and offers no download.
+    .map((q) => ({ ...q, stored: sourceStored(q.storage_reference) }));
 
   // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
   const latest = latestResponses(db, rfp_id);
@@ -50,7 +54,9 @@ export function exportPage(db: Db, rfp_id: string) {
   const approvedCount = questions.length - open.length;
   // D-250: what goes out where, so each place gets its own file and the pre-flight names suggestions still open.
   const places = exportPlaces(db, rfp_id);
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount, places };
+  // D-419: every file that goes apart from the Word response, named as the proposal lists it, with where it goes.
+  const separate = appendixLines(db, rfp_id).filter((l) => l.place === "upload" && !l.same_file_as);
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount, places, separate };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

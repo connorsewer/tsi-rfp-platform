@@ -31,6 +31,7 @@ import {
 import type { Role } from "@/lib/auth/accounts";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { expertReminders, remindersFor, type ExpertReminder } from "@/lib/review/reminders";
+import { departmentReminders, openItems } from "@/lib/people/department-asks";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -62,7 +63,7 @@ import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
 import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { documentStatuses } from "@/lib/review/expert-document-view";
-import { askedByGate } from "@/lib/review/gate-verdicts";
+import { askedByGate, verdictState } from "@/lib/review/gate-verdicts";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
@@ -91,6 +92,7 @@ export const ACT_KINDS = [
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
+  "remind_department", "waiting_department",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -144,7 +146,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "remind_expert" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
+export type ActFormKind = "remind_expert" | "remind_department" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -335,7 +337,7 @@ export interface Viewer {
 }
 
 /** What each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
-const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered"]);
+const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered", "waiting_department"]);
 const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
 const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
   !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
@@ -517,6 +519,40 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           dueLabel: null,
           evidenceSummary: `${names.join(", ")} said TSI cannot meet ${said.length === 1 ? "it" : "them"} as written. ${said.length === 1 ? "The gate stays open" : "The gates stay open"} until a person records a decision; read what they said on Requirements.`,
           href: `${root}/requirements?req=${encodeURIComponent(first.gate.requirement_id)}`,
+          stage: "Triage › Requirements",
+          formKind: "link",
+          priority: "critical_gate",
+          mine: [...senders].some((by) => !!by && isMe(by)),
+        });
+      }
+    }
+
+    // D-455: an expert said a gate is not theirs, and nobody said TSI meets it since. It never passes on its own; it
+    // comes back to the person who sent it, with who the expert named, to send it on or decide it.
+    const redirected = [...askedByGate(db, rfp.rfp_id).entries()].filter(([, a]) => verdictState(a) === "redirected").map(([gate_id, a]) => ({ gate_id, said: a.filter((x) => x.verdict === "not_ours") }));
+    if (redirected.length) {
+      const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, redirected.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
+      const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
+      const fix = labelFixer(db, rfp.rfp_id);
+      const said = open
+        .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: redirected.find((c) => c.gate_id === g.gate_id)!.said }))
+        .filter((x) => x.row)
+        .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
+      if (said.length) {
+        const first = said[0];
+        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const last = first.who.at(-1)!;
+        const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
+        drafts.push({
+          ...base,
+          id: `gate_not_ours:${rfp.rfp_id}`,
+          kind: "decide_gates",
+          title: said.length === 1 ? `${last.name} says ${label(first)} is not theirs` : `Experts say ${count(said.length, "gate")} are not theirs`,
+          objectLabel: `${short} · ${said.map(label).join(", ")}`,
+          dueAt: blockerDue,
+          dueLabel: null,
+          evidenceSummary: said.length === 1 ? `They said: ${last.note ?? "nobody named"}. Send the gate to that person, or record a decision.` : `${said.map((x) => `${label(x)}: ${x.who.at(-1)!.name} said ${x.who.at(-1)!.note ?? "nobody named"}`).join(". ")}. Send each gate on, or record a decision.`,
+          href: `${root}/requirements?filter=gates&req=${encodeURIComponent(first.gate.requirement_id)}`,
           stage: "Triage › Requirements",
           formKind: "link",
           priority: "critical_gate",
@@ -1475,6 +1511,9 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
   const remind = reminderActs(db, viewer, now);
   if (remind.covered.size) drafts.splice(0, drafts.length, ...drafts.filter((d) => !remind.covered.has(d.id)));
   drafts.push(...remind.acts);
+  // D-409: the same for departments: a Remind line per department for the person who sent its late items, and one
+  // Waiting on others line per department for the rest.
+  drafts.push(...departmentActs(db, viewer, now));
 
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
   // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
@@ -1556,6 +1595,76 @@ function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; cover
     });
   }
   return { acts, covered };
+}
+
+/**
+ * D-409. "Remind Finance": the open items this person sent a department that are late or due within a day, one line per
+ * department (D-304's owner rule and its one-day rest). Every other open item is in one "Finance" line under Waiting on
+ * others, which everyone who can see its RFPs sees; an item in a person's Remind line is not also in their Waiting line.
+ */
+function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
+  const team = viewer.ids.includes(TEAM_QUEUE);
+  const hiddenFor = team ? null : viewer.ids[viewer.ids.length - 1];
+  // The team queue (sign-in off) holds every sender's line, so it keeps one line per department, the earliest due.
+  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : viewer.ids.includes(r.remind)));
+  const covered = new Set(mine.flatMap((r) => r.items.map((i) => i.department_ask_id)));
+  const out: Draft[] = mine.map((r) => {
+    const late = r.items.filter((i) => i.late);
+    // The count is what the reminder covers: every open item with the department, as the pane and Copy reminder list them.
+    const all = openItems(db, { viewer: hiddenFor, department_id: r.department_id, now }).length;
+    const what = all === 1 ? "1 item" : `${all} items`;
+    const when = late.length ? `${late.length} late since ${shortDate(late[0].due_at!)}` : `reply ${dueTextFor(r.items[0].due_at, null, now).dueText.toLowerCase()}`;
+    const one = new Set(r.items.map((i) => i.rfp_id)).size === 1 ? r.items[0] : null;
+    return {
+      id: `remind_department:${r.department_id}`,
+      kind: "remind_department",
+      title: `Remind ${r.name}`,
+      objectLabel: `${what} · ${when}`,
+      rfpId: one?.rfp_id ?? null,
+      rfpName: one?.rfp_name ?? null,
+      dueAt: r.items[0].due_at,
+      dueLabel: null,
+      evidenceSummary: `${r.items.length === 1 ? `An item you sent ${r.name} is ${late.length ? "late" : "due within a day"}` : `Of the ${r.items.length} items you sent ${r.name}, ${late.length === r.items.length ? "all are late" : late.length ? `${late.length} ${late.length === 1 ? "is" : "are"} late` : "all are due within a day"}`}.`,
+      href: `/today?act=remind_department:${r.department_id}`,
+      stage: r.name,
+      formKind: "remind_department",
+      priority: "informational",
+      mine: true,
+      ...(r.copied_at
+        ? {
+            group: "waiting" as const,
+            href: `/today?view=waiting&act=remind_department:${r.department_id}`,
+            objectLabel: `${dayInZone(new Date(r.copied_at), teamZone()) === dayInZone(now, teamZone()) ? `You copied the reminder at ${timeOfDay(r.copied_at)}` : "You copied the reminder yesterday"} · ${what}`,
+            waitingOn: { name: r.name, status: "" },
+          }
+        : {}),
+    };
+  });
+  const rest = Map.groupBy(openItems(db, { viewer: hiddenFor, now }).filter((i) => !covered.has(i.department_ask_id)), (i) => i.department_id);
+  for (const [department_id, items] of rest) {
+    const sorted = items.toSorted((a, b) => (a.due_at ?? "").localeCompare(b.due_at ?? ""));
+    const late = sorted.filter((i) => i.late).length;
+    const one = new Set(sorted.map((i) => i.rfp_id)).size === 1 ? sorted[0] : null;
+    out.push({
+      id: `waiting_department:${department_id}`,
+      kind: "waiting_department",
+      title: sorted[0].department,
+      objectLabel: `${sorted.length === 1 ? "1 item" : `${sorted.length} items`}${late ? ` · ${late} late` : ""}`,
+      rfpId: one?.rfp_id ?? null,
+      rfpName: one?.rfp_name ?? null,
+      dueAt: sorted[0].due_at,
+      dueLabel: null,
+      evidenceSummary: `${sorted.length === 1 ? "One gate waits" : `${sorted.length} gates wait`} for ${sorted[0].department} to answer.`,
+      href: `/people/departments/${department_id}`,
+      stage: sorted[0].department,
+      // Nothing is done here: the line says who it waits on, and its link opens the department's page.
+      formKind: "readonly",
+      priority: "informational",
+      group: "waiting",
+      waitingOn: { name: sorted[0].department, status: late ? "Late" : "Awaiting answer" },
+    });
+  }
+  return out;
 }
 
 /** record_receipt: marked submitted, and no receipt on the record yet. */

@@ -1,7 +1,7 @@
 import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse, savedMeanwhile, writeVersion } from "@/lib/domain/latest-version";
+import { currentResponse, savedMeanwhile, writeVersion, type SavedFirst } from "@/lib/domain/latest-version";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -20,7 +20,8 @@ import { log } from "@/lib/log/logger";
  */
 
 export type ResponseItemRow = typeof response_items.$inferSelect;
-export type StateResult = { ok: true; response_item: ResponseItemRow } | { ok: false; error: string };
+/** A refusal because someone saved first carries who and which version (D-430), so a page can keep the words and say so. */
+export type StateResult = { ok: true; response_item: ResponseItemRow } | { ok: false; error: string; saved_first?: SavedFirst };
 
 /** Ties every write on one answer to one event stream. */
 const correlationFor = (response_item_id: string) => `review-${response_item_id}`;
@@ -72,24 +73,25 @@ const load = (db: Db, response_item_id: string) => db.select().from(response_ite
  * on a version that is no longer current, writing a duplicate version or approving words the
  * other person already replaced. Refuse it and say what changed.
  */
-function staleVersion(db: Db, item: ResponseItemRow): string | null {
+function staleVersion(db: Db, item: ResponseItemRow): { ok: false; error: string; saved_first: SavedFirst } | null {
   const latest = currentVersion(db, item.requirement_id);
   if (!latest || latest.response_item_id === item.response_item_id) return null;
-  return savedMeanwhile(latest, item.version);
+  const said = savedMeanwhile(db, latest, item.version);
+  return { ok: false, error: said.message, saved_first: said.saved_first };
 }
 
 /**
  * An edit never overwrites a draft: it writes the next version. An approved
  * answer goes back to review, because a reviewer who rewrites it has not approved the new text.
  */
-export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string } & EventActor): StateResult {
+export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string; review?: string } & EventActor): StateResult {
   const previous = load(db, input.response_item_id);
   if (!previous) return { ok: false, error: "No such answer." };
   if (!input.response_text.trim()) return { ok: false, error: "An edit needs text. Use Send back to return it to drafting." };
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
-  if (stale) return { ok: false, error: stale };
-  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
+  if (stale) return stale;
+  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.review ? { review: input.review } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /**
@@ -124,7 +126,7 @@ export function changeFigures(db: Db, input: { response_item_id: string; respons
   if (!previous) return { ok: false, error: "No such answer." };
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
-  if (stale) return { ok: false, error: stale };
+  if (stale) return stale;
   return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, figure: input.change, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
@@ -167,7 +169,8 @@ function figureUndo(db: Db, row: ResponseItemRow) {
  */
 function nextVersion(
   db: Db,
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; by?: EventActor },
+  /** `review`: D-421, words a person added with no source wait for an expert, so the version names the review and waits for it. */
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; review?: string; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
@@ -178,7 +181,8 @@ function nextVersion(
       .values({
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
-        status: latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
+        status: input.review || latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
+        ...(input.review ? { required_domain_reviews: [...new Set([...from.required_domain_reviews, input.review])] } : {}),
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
@@ -211,6 +215,7 @@ function nextVersion(
       characters: row.response_text.length,
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
+      ...(input.review ? { added_words: true } : {}),
     }, input.by);
     if (input.figure && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;
@@ -230,7 +235,13 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
   const requirement = db.select().from(requirements).where(eq(requirements.requirement_id, input.requirement_id)).get();
   if (!requirement || requirement.rfp_id !== input.rfp_id) return { ok: false, error: "No such question on this RFP." };
   const latest = currentVersion(db, input.requirement_id);
-  if (latest) return { ok: false, error: `Version ${latest.version} already exists. Edit it instead, so its history stays.` };
+  // D-430: the drafter or another tab wrote version 1 while this person was writing; their words are kept on the page.
+  if (latest) {
+    const said = savedMeanwhile(db, latest);
+    // An agent or Ask reads the words: writing again cannot work, so they say to edit the version that is there.
+    const error = said.message.replace(/Read version (\d+) first, then try again\.$/, "Edit version $1 instead, so its history stays.");
+    return { ok: false, error, saved_first: said.saved_first };
+  }
 
   const at = new Date().toISOString();
   const written = writeVersion(db, { requirement_id: input.requirement_id }, () => {
@@ -272,7 +283,7 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, item.rfp_id)).get();
   if (rfp && isClosed(rfp.state)) return `This RFP is ${rfpIs(rfp.state)}, so nothing more is approved for it.`;
   const stale = staleVersion(db, item);
-  if (stale) return stale;
+  if (stale) return stale.error;
   // Stored flags can be missing (fresh draft, or an edit cleared them), so the pure D3 check runs on this text every time.
   const stored = item.governance_flags.filter((f) => f.verdict === "blocked");
   const fresh = certificationCheck(item.response_text).filter((f) => f.verdict === "blocked" && !stored.some((s) => s.claim_text.toLowerCase().includes(f.claim_text.toLowerCase())));

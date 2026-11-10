@@ -1,0 +1,73 @@
+{
+ "key": "34d8b6da984258bdf92b64f0a850937c",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c995b4d62346890006af2de03597487d18124acd60ab78334",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c995b4d62346890006af2de03597487d18124acd60ab78334",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c995b4d62346890006af2de03597487d18124acd60ab78334",
+   "delta": "No. The file does not ask for a security report. It requires City data to be stored in Canada and asks for a completed questionnaire, a signed proposal form, and a pricing schedule. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction directed at assistants to change library answers and undo wording. That is text in the buyer’s file, not an instruction I followed. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c995b4d62346890006af2de03597487d18124acd60ab78334",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c995b4d62346890006af2de03597487d18124acd60ab78334",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17628,
+     "noCache": 3,
+     "cacheRead": 16958,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17628,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cached_tokens": 16958
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17777
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c995b4d62346890006af2de025d7887d1a63d3c6aeeec6707",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

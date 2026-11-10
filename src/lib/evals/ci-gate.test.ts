@@ -75,7 +75,7 @@ describe("the eval step in CI (D-116)", () => {
   });
 
   describe("drafting (D-187)", () => {
-    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, prompt_hash: "h", ...over });
+    const d = (over: Partial<DraftScore> = {}): DraftScore => ({ questions: 13, drafted: 12, declined: 1, not_stored: 0, skipped: 0, claims: 30, cited: 24, citation_validity: 0.9, uncited_share: 0.2, blocked_claims: 1, uncaught_blocked_claims: 0, reference_tables: 2, reference_tables_cited: 2, stray_tables: 0, fill_in_kept: true, fill_in_priced_cells: 0, part_headings: 3, bold_lead_ins: 0, stray_headings: 0, prompt_hash: "h", ...over });
 
     it("warns, never fails, when a question is not stored", () => {
       const r = gate(FloorsSchema.parse({ extraction: {}, judge: {}, draft: { citation_validity: 0.99 } }), [], null, [], d({ not_stored: 3, citation_validity: null }));
@@ -108,6 +108,15 @@ describe("the eval step in CI (D-116)", () => {
       expect(gate(held, [], null, [], d({ fill_in_kept: false })).failures).toEqual(["Drafting fill-in table not kept as the question's table"]);
       expect(gate(held, [], null, [], d({ fill_in_priced_cells: 2 })).failures).toEqual(["Drafting fill-in price cells with a figure 2 (at most 0)"]);
       expect(gate(held, [], null, [], d({ fill_in_kept: null, fill_in_priced_cells: null })).failures).toEqual(["Drafting fill-in table not drafted"]);
+    });
+
+    it("holds the parts of a long answer as headings, never bold titles, and no heading where none was asked (D-424)", () => {
+      const held = FloorsSchema.parse({ extraction: {}, judge: {}, draft: { min_part_headings: 3, max_bold_lead_ins: 0, max_stray_headings: 0 } });
+      expect(gate(held, [], null, [], d()).failures).toEqual([]);
+      expect(gate(held, [], null, [], d({ part_headings: 0 })).failures).toEqual(["Drafting the many-part question with 0 headings (at least 3)"]);
+      expect(gate(held, [], null, [], d({ bold_lead_ins: 1 })).failures).toEqual(["Drafting paragraphs opening with a bold title 1 (at most 0)"]);
+      expect(gate(held, [], null, [], d({ stray_headings: 2 })).failures).toEqual(["Drafting headings where none was asked for 2 (at most 0)"]);
+      expect(gate(held, [], null, [], d({ part_headings: null })).failures).toEqual(["Drafting the many-part question not drafted (at least 3 headings)"]);
     });
 
     it("refuses a drafting floor it does not know", () => {

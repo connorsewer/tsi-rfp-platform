@@ -51,7 +51,8 @@ import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
-import { SendGatesToExperts, type AskableGate, type GateAskAct } from "./gate-ask";
+import { SendGatesToExperts, type AskableGate, type DepartmentSendAct, type GateAskAct } from "./gate-ask";
+import { expertGroup } from "@/lib/extract/expert-groups";
 import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
@@ -62,6 +63,8 @@ import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
 import type { Paint } from "./pdf-page";
 import { Checkbox } from "@/components/ui/checkbox";
+import { ChoiceOfLine, GateChoicesLine, MakeOneGate, type OneGateAct, type SeparateAct } from "./one-gate";
+import { choiceWords } from "@/lib/extract/choice-words";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -95,6 +98,9 @@ export interface EditActs {
   /** D-282: a run of picked rows made one, and its toast's Undo. */
   joinRows?: Act;
   unjoinRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
+  /** D-402: picked "Select one" gates made one gate, and made separate again. */
+  oneGate?: OneGateAct;
+  separateGates?: SeparateAct;
   moveRows?: Act;
   /** D-349: a passage left off the list as a page number or header, put on it as a boilerplate row. */
   addPassage?: Act;
@@ -111,6 +117,8 @@ export interface EditActs {
   gateCategory?: Act;
   /** D-235: open gates to the experts who own their rows, one link per person. */
   askExperts?: GateAskAct;
+  /** D-409: open gates to a whole department. */
+  sendDepartment?: DepartmentSendAct;
   /** D-243: where a heading's questions or one question go, and the suggestions confirmed. */
   place?: Act;
   confirmPlaces?: Act;
@@ -205,16 +213,30 @@ const isGate = (r: RequirementView) => listedGate(r.gate?.disposition);
  * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",
  * and a "can't as written" said louder, since it comes back to the person who sent it.
  */
-function askedLine(gate: NonNullable<RequirementView["gate"]>): { text: string; cannot: boolean } | null {
+export function askedLine(gate: Pick<NonNullable<RequirementView["gate"]>, "experts" | "redirected">): { text: string; cannot: boolean } | null {
   const all = gate.experts;
   if (!all.length) return null;
   const cannot = all.filter((e) => e.verdict === "cannot");
   if (cannot.length) return { text: cannot.length === 1 ? `${cannot[0].name} cannot meet it as written` : `${cannot.length} cannot meet this as written`, cannot: true };
+  // D-455: "not ours" comes back to the person who sent it, like a "cannot", with who the expert named.
+  const notOurs = all.filter((e) => e.verdict === "not_ours");
   const meets = all.filter((e) => e.verdict === "meets").length;
+  if (notOurs.length && gate.redirected) {
+    const last = notOurs.at(-1)!;
+    const said = notOurs.length === 1 ? `1 said not ours${last.answer?.trim() ? `: ${last.answer.trim()}` : ""}` : `${notOurs.length} said not ours`;
+    return { text: meets ? `${meets} of ${all.length - notOurs.length} say we meet it · ${said}` : `${last.name}: not ours`, cannot: true };
+  }
+  // D-409: a department asked as a whole reads by its name: "with Finance", or "Finance is late" once its reply-by date passed.
+  const late = all.filter((e) => e.department_id && !e.verdict && e.due_at && e.due_at < new Date().toISOString());
+  if (late.length) return { text: `${late.map((e) => e.name).join(" and ")} ${late.length === 1 ? "is" : "are"} late`, cannot: false };
+  if (!meets && all.some((e) => e.department_id) && all.every((e) => !e.verdict && e.status === "out")) return { text: `with ${joinNames(all.map((e) => e.name))}`, cannot: false };
   if (all.length > 1) return { text: meets ? `${meets} of ${all.length} say we meet it` : `asked ${all.length} experts`, cannot: false };
   const e = all[0];
   return { text: e.status === "answered" ? `${e.name} answered` : `asked ${e.name}`, cannot: false };
 }
+
+/** "Finance", "Finance and Mike Morris", "Finance, HR and Mike Morris". */
+const joinNames = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 /** D-297: a person in a cell, by first name; the full name is the hover. */
 const firstName = (name: string) => name.split(" ")[0] || name;
@@ -367,6 +389,7 @@ export function RequirementsView({
   people = [],
   writers = people,
   emailOn = false,
+  departments,
   experts,
   matrix,
   gatesExport,
@@ -392,6 +415,8 @@ export function RequirementsView({
   writers?: OwnerPerson[];
   /** D-142: a link the app makes goes by email, so a button says "Email" rather than "Make". */
   emailOn?: boolean;
+  /** D-409: the departments the send dialog offers first, with the key a gate's category suggests. */
+  departments?: Array<{ id: string; name: string; key: string | null; members: number }>;
   experts?: ExpertDocs;
   /** D-298: whether the response carries a compliance matrix, and where; its switch is on Draft › Compliance matrix (D-332). */
   matrix?: { on: boolean; after: string | null; empty: boolean; canWrite: boolean };
@@ -453,7 +478,10 @@ export function RequirementsView({
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id) }] : []));
+  // D-455: an instruction's "Who confirms we can comply" goes with it and is pre-picked first; a question's Writer never is.
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, confirms: r.kind === "instruction" ? r.owner : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: departments?.find((d) => d.key === expertGroup(r.gate!.category, r.category))?.id ?? null }] : []));
+  // D-402: the picked open gates, in the list's order, that "Make one gate…" can take; the server checks the rest.
+  const pickedOpenGates = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition !== "not_a_gate" ? [{ id: r.id, name: r.label, text: r.text }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
   // The last row picked one at a time, where a Shift press runs from.
   const anchor = useRef<string | null>(null);
@@ -774,9 +802,10 @@ export function RequirementsView({
           {picked.size > 0 && (
           <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
             {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={assignable} assign={edit.owner} onDone={() => setPicked(new Set())} />}
-            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} onDone={() => setPicked(new Set())} />}
+            {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
+            {pickedOpenGates.length > 1 && edit.oneGate && <MakeOneGate rfpId={rfpId} rows={pickedOpenGates} make={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />}
             {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
             {/* Mark as and Set requirement level lead on a narrow page, where the rest of the bar scrolls sideways. */}
             <span className="order-first shrink-0 @2xl:order-last">
@@ -931,6 +960,9 @@ export function RequirementsView({
                             {r.words && <span className="whitespace-nowrap">Words changed</span>}
                           </span>
                         )}
+                        {/* D-402: a one-choice gate says how many choices it holds; a choice row says whose gate it is in. */}
+                        {r.gate?.choices && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">One of {r.gate.choices.length} choices</span>}
+                        {r.gate?.choice_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">A choice in the gate on {r.gate.choice_of.name}</span>}
                         {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
                         {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
                           <span className="block truncate font-normal [&>span]:mr-2">
@@ -1210,8 +1242,10 @@ function Detail({
                   {g.decided_at ? `, ${formatDateTime(g.decided_at, zone)}` : ""}.
                 </>
               )}
-              {g.notes && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
+              {/* D-402: a choice row's note says what its own line below says, with the link, so it shows once. */}
+              {g.notes && !g.choice_of && <span className="block text-muted-foreground">&ldquo;{g.notes}&rdquo;</span>}
             </p>
+            {g.choice_of && <ChoiceOfLine keptName={g.choice_of.name} href={`/rfps/${rfpId}/requirements?req=${encodeURIComponent(g.choice_of.id)}`} />}
             {g.experts.length > 0 && <GateExperts experts={g.experts} rfpId={rfpId} />}
             {/* D-240: Make a gate opens this gate again and the record keeps the Not a gate decision. The link names this row, so it shows with rows picked too. */}
             {!GATEABLE_KINDS.includes(row.kind) ? null : edit?.markGate ? (
@@ -1247,6 +1281,8 @@ function Detail({
                 )}
               </div>
             )}
+            {g.choices && <GateChoicesLine rfpId={rfpId} gateId={g.gate_id} choices={g.choices} split={g.split} separate={g.disposition === "unresolved" && !g.decided_by && !g.experts.some((e) => e.via) ? edit?.separateGates : undefined} />}
+            {g.chosen && <p className="text-table text-pretty">The experts named: {choiceWords(g.chosen)}</p>}
             {g.decided_by && (
               <p className="border-l-2 border-border pl-3 text-table">
                 <b className={cn("font-semibold", GOV_TEXT[encode("gate_disposition", g.disposition).family])}>{encode("gate_disposition", g.disposition).label}</b> by {g.decided_by}
@@ -1283,7 +1319,9 @@ function Detail({
 function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string }) {
   const zone = useZone();
   const meets = experts.filter((e) => e.verdict === "meets").length;
-  const said = experts.length > 1 ? ` · ${meets} of ${experts.length} say we meet it` : "";
+  // D-455: someone who said it is not theirs is not counted among those who sign it off.
+  const signing = experts.filter((e) => e.verdict !== "not_ours").length;
+  const said = experts.length > 1 && signing > 0 ? ` · ${meets} of ${signing} say we meet it` : "";
   return (
     <div>
       <h3 className="mb-1 text-meta font-semibold text-muted-foreground">Asked{said}</h3>
@@ -1297,15 +1335,20 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
                 <>
                   {e.name}
                   {section}:{" "}
-                  <b className={cn("font-semibold", e.verdict === "cannot" ? "text-attention" : GOV_TEXT.supports)}>{VERDICT_LABEL[e.verdict]}</b>
+                  <b className={cn("font-semibold", e.verdict === "meets" ? GOV_TEXT.supports : "text-attention")}>{VERDICT_LABEL[e.verdict]}</b>
                   {e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}
-                  {words && <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{words}</span>}
+                  {words && <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.verdict === "not_ours" ? `Named: ${words}` : words}</span>}
                 </>
               ) : e.status === "answered" ? (
                 <>
                   {e.name}
                   {section} answered{e.answered_at ? `, ${monthDay(e.answered_at, zone)}` : ""}, and has not said whether we meet it:
                   <span className="mt-0.5 block border-l-2 border-border pl-3 whitespace-pre-line">{e.answer}</span>
+                </>
+              ) : e.department_id ? (
+                <>
+                  With {e.name}
+                  {e.due_at ? (e.due_at < new Date().toISOString() ? `, late since ${monthDay(e.due_at, zone)}` : `, reply by ${monthDay(e.due_at, zone)}`) : ""}. <TextLink inline href={`/people/departments/${e.department_id}`}>{e.name}&rsquo;s page</TextLink>
                 </>
               ) : (
                 <>
@@ -1316,9 +1359,12 @@ function GateExperts({ experts, rfpId }: { experts: GateExpert[]; rfpId: string 
           );
         })}
       </ul>
+      {/* A department's item lives on its page, linked above; Review lists only the experts' questions. */}
+      {experts.some((e) => !e.department_id) && (
       <TextLink inline href={`/rfps/${rfpId}/review`} className="mt-1 inline-block text-meta">
         Expert questions on Review
       </TextLink>
+      )}
     </div>
   );
 }

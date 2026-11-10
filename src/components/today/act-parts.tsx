@@ -34,6 +34,7 @@ import {
   type LucideIcon,
   FileDown,
   BellRing,
+  Building2,
 } from "lucide-react";
 import { ActStack, RecordsAs } from "@/components/tsi/human-act";
 import type { ActKind } from "@/lib/today/acts";
@@ -76,6 +77,8 @@ export const ACT_ICON: Record<ActKind, LucideIcon> = {
   directory_gaps: UsersRound,
   waiting_sme: UserRound,
   remind_expert: BellRing,
+  remind_department: BellRing,
+  waiting_department: Building2,
   waiting_buyer: MessagesSquare,
   agent_request: Bot,
   crm_match: Link2,

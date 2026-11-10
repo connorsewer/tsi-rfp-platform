@@ -279,7 +279,7 @@ describe("a link the press makes reaches the card's maker alone (contract 8, H4)
 });
 
 /** The acts whose words are the record, on the card with Ask's wording beside its source. */
-const WORDED = ["sme_answer_record", "buyer_answer_record", "addendum_answer_record", "extracted_field_confirm", "fact_change_value", "fact_adopt_proposal", "library_entry_edit_approve"];
+const WORDED = ["sme_answer_record", "buyer_answer_record", "addendum_answer_record", "extracted_field_confirm", "fact_change_value", "fact_adopt_proposal", "library_entry_edit_approve", "answer_add_words"];
 
 /** A field named like a reason, a choice or a note: only the person fills it on an always-human card (contract 1). */
 const REASON_LIKE = /^(rationale|note|notes|.+_note|reason|.+_reason|how|choice|decision|final_.+|tier|review_outcome|act|leave_out)$/;
@@ -288,13 +288,13 @@ describe("every confirm act's card (guards)", () => {
   const confirms = definitions().filter((d) => d.class === "confirm");
 
   it("finds the confirm acts", () => {
-    expect(confirms.length).toBe(63);
+    expect(confirms.length).toBe(66);
   });
 
   it("names the person's fields on every confirm act, and the bulk trust decision gets no card", () => {
     const missing = confirms.filter((d) => !d.person && !NO_CONFIRM_CARD.includes(d.name)).map((d) => d.name);
     expect(missing).toEqual([]);
-    expect(confirms.filter((d) => confirmable(d)).length).toBe(60);
+    expect(confirms.filter((d) => confirmable(d)).length).toBe(63);
   });
 
   it("words the record only on the acts whose words are the record, never in a field like a reason (2c)", () => {

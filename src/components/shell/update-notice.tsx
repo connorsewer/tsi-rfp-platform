@@ -52,6 +52,9 @@ const subscribe = (fn: () => void) => {
   listeners.add(fn);
   return () => void listeners.delete(fn);
 };
+/** D-430: an act is being sent again, or is held, so a page in the middle of an edit does not read itself again yet. */
+export const sendingNow = (): boolean => resending > 0 || isHeld(notice);
+
 /** The line shown: a held act's, else the resend's while one runs, else a found build's. */
 const current = (): Notice => (isHeld(notice) ? notice : resending > 0 ? "resending" : notice);
 

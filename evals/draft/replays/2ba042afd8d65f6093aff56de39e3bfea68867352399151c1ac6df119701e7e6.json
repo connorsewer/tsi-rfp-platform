@@ -1,0 +1,20 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "2ba042afd8d65f6093aff56de39e3bfea68867352399151c1ac6df119701e7e6",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:26.225Z",
+  "cost_usd": 0.008182499999999999,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish that TSI hosts the proposed data in Canada. A response confirming this requirement would invent a TSI commitment.",
+      "missing_inputs": [
+        "Confirmation of where TSI will host Saskatchewan Government Insurance data for the proposed service, with a source that can support the proposal response."
+      ],
+      "required_human_action": "Confirm the proposed data-hosting location and provide supporting documentation before drafting the response."
+    }
+  }
+}

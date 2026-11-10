@@ -42,6 +42,8 @@ const AI_TASK_IDS = [
   "AI-TASK-042", // expert_file_reader (D-337: an expert's file read against their open questions, each answer with the file's own lines)
   "AI-TASK-043", // statement_splitter (D-338: short statements from a draft answer for an expert to check, each with the draft's words)
   "AI-TASK-045", // unclear_spot_reader (D-397: the places in one RFP file worth a question to the buyer, by passage id)
+  "AI-TASK-046", // proposal_letter_writer (D-414: the proposal's letter body from the bid's answers)
+  "AI-TASK-047", // best_guess_writer (D-423: a best guess for the parts of a question the library does not cover, every TSI fact a blank)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 

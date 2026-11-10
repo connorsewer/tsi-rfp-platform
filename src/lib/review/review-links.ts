@@ -10,11 +10,16 @@ import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
 import { recordAnswer } from "./sme";
 import { asksAboutGate, MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
+import { wordsMissing } from "./verdict-words";
+import { choiceLists, choiceProblem, keptChoices } from "./gate-choice-ask";
 import { editResponse } from "./states";
 import { answerStatements, choicesProblem, sentLine, statementLines, type StatementChoice } from "./statements";
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
 
+
+/** D-430: an expert's edit refused because the answer changed at TSI after the link was made. */
+export const EXPERT_SAVED_FIRST = "This answer was changed at TSI after your link was made. Your words are still in the box. Copy them, and ask the person who sent the link for a new one.";
 /**
  * D-018 review links. Until Entra, a link is the credential for one review: 32 random
  * bytes, stored only as a sha256 hash, scoped to one target at one version, and spent
@@ -256,7 +261,8 @@ export function recordReview(
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
-  if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
+  // D-430: an expert who typed an edit keeps it in the box; copying it and asking for a new link is their only way.
+  if (link.superseded) return { ok: false, message: input.action === "edit_and_approve" ? EXPERT_SAVED_FIRST : `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
   if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
   if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There is nothing to record on it." };
@@ -281,6 +287,9 @@ export function recordReview(
     if (!edited.trim()) return { ok: false, message: "An edit needs text." };
     if (request.target_type === "response_item") {
       const edit = editResponse(db, { response_item_id: request.target_id, response_text: edited, actor_id: reviewer });
+      // D-430: someone at TSI saved a newer version after the link was made. The expert cannot see Signet, so the words
+      // stay in their box and they ask for a new link; copying them is their only way, and nothing says Reload.
+      if (!edit.ok && edit.saved_first) return { ok: false, message: EXPERT_SAVED_FIRST };
       if (!edit.ok) return { ok: false, message: edit.error };
       resultId = edit.response_item.response_item_id;
     } else {
@@ -342,7 +351,7 @@ export function recordReview(
  * may run for a link, to read a file the expert sent (charged to who asked, ten a day); its reading
  * is shown as Signet's, and `expert_file_read_ids` name the files on the event (D-337b1: up to five).
  */
-export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; expert_file_read_ids?: readonly string[]; statements?: readonly StatementChoice[]; now?: Date }): RecordResult {
+export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; gate_choices?: Record<string, string> | null; expert_file_read_ids?: readonly string[]; statements?: readonly StatementChoice[]; now?: Date }): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
   if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
@@ -354,7 +363,13 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   const verdict = input.verdict ?? null;
   const question = verdict ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() : undefined;
   if (verdict && (!question || !asksAboutGate(db, question))) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  const missing = wordsMissing(verdict, input.answer_text);
+  if (missing) return { ok: false, message: missing };
+  // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.
+  const lists = question && verdict ? choiceLists(db, question) : [];
+  const unchosen = choiceProblem(lists, verdict, input.gate_choices);
+  if (unchosen) return { ok: false, message: unchosen };
+  const gate_choices = keptChoices(lists, verdict, input.gate_choices);
   // D-338: choices on the question's statements, each checked here; the words may go without them.
   const choices = verdict ? [] : (input.statements ?? []);
   if (choices.length) {
@@ -363,7 +378,7 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   }
   const text = input.answer_text.trim() || (verdict === "meets" ? MEETS_WORDS : "");
   if (!text && !choices.length) return { ok: false, message: "Write your answer first." };
-  if (!choices.length) return db.transaction(() => recordOnce(db, request, text, question && verdict ? { question, verdict } : null, now, input.expert_file_read_ids));
+  if (!choices.length) return db.transaction(() => recordOnce(db, request, text, question && verdict ? { question, verdict, gate_choices } : null, now, input.expert_file_read_ids));
 
   // A refused record undoes the choices with it: the transaction throws, and the refusal is returned.
   let refused: RecordResult | null = null;
@@ -388,7 +403,7 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   }
 }
 
-function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: string, verdict: { question: typeof sme_questions.$inferSelect; verdict: Verdict } | null, now: Date, files?: readonly string[]): RecordResult {
+function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: string, verdict: { question: typeof sme_questions.$inferSelect; verdict: Verdict; gate_choices?: Record<string, string> | null } | null, now: Date, files?: readonly string[]): RecordResult {
   const answered = recordAnswer(db, { sme_question_id: request.target_id, answer_text: text, actor_id: request.reviewer_person_id });
   if (!answered.ok) return { ok: false, message: answered.error };
   const done = db
@@ -398,7 +413,7 @@ function recordOnce(db: Db, request: typeof review_requests.$inferSelect, text: 
     .returning()
     .get();
   if (!done) return { ok: false, message: "Your answer is already recorded." };
-  if (verdict) recordVerdict(db, { question: verdict.question, verdict: verdict.verdict, person_id: request.reviewer_person_id, now });
+  if (verdict) recordVerdict(db, { question: verdict.question, verdict: verdict.verdict, person_id: request.reviewer_person_id, now, gate_choices: verdict.gate_choices });
   event(db, done, "review_request.recorded", request.reviewer_person_id, "open", null, { via: "review_link", answered_question: true, characters: text.length, ...(files?.length ? { expert_file_read_ids: [...files] } : {}) });
   const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, request.reviewer_person_id)).get()?.name ?? "you";
   const first = firstName(name);

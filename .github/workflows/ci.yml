@@ -49,8 +49,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       image: ${{ steps.image.outputs.build }}
-    # 30 until 10-23, 35 until 10-27; a slow apt mirror or runner can add minutes with no change to what is tested.
-    timeout-minutes: 40
+    # 30 until 10-23, 35 until 10-27, 40 until 11-09; e2e alone now runs past 40 minutes with every test passing.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:

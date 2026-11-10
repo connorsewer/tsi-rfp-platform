@@ -50,6 +50,9 @@ import type { QuestionOption } from "@/components/exhibits/requirement-find";
 import type { ExhibitView } from "@/lib/exhibits/read";
 import { RedraftConfirm } from "./redraft-confirm";
 import { NextUndrafted } from "./write-split";
+import { SavedFirstNotice, type SavedFirstShown } from "./saved-first-notice";
+import { sameWords } from "@/lib/write/saved-first-parts";
+import { sendingNow } from "@/components/shell/update-notice";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -104,6 +107,16 @@ interface ActsState {
   clearSeed: () => void;
   /** What Esc typed in the answer editor does: the bar sets it to its Cancel. */
   editorEscapeRef: React.RefObject<(() => void) | null>;
+  /**
+   * D-430. The version the editor opened, kept in the editor's own state while editing, never taken from the newest
+   * page props: Save sends it, and the server refuses it when someone saved since.
+   */
+  base: { response_item_id: string; text: string } | null;
+  /** D-430. Someone saved first while this person was editing: their words stay, and the notice says who and which version. */
+  savedFirst: SavedFirstShown | null;
+  setSavedFirst: (s: SavedFirstShown | null) => void;
+  /** D-430. A save of these words is on its way: the tab's return does not read the page again until it settles. */
+  savingRef: React.RefObject<boolean>;
 }
 
 const ActsContext = createContext<ActsState | null>(null);
@@ -123,26 +136,74 @@ function leavesAnswer(to: URL) {
  * Edit mode is shared by the body (which becomes a textarea) and the bar (which becomes Save).
  * The page keys it by answer, and an unsaved edit asks before the page moves on.
  */
-export function ActsProvider({ text, domain = null, children }: { text: string; domain?: string | null; children: React.ReactNode }) {
+export function ActsProvider({
+  text,
+  domain = null,
+  shown = null,
+  latest = null,
+  children,
+}: {
+  text: string;
+  domain?: string | null;
+  /** The version on screen, which an edit opens from. */
+  shown?: { response_item_id: string } | null;
+  /** D-430. The newest version as the page last read it: who saved it, when, and its words. */
+  latest?: SavedFirstShown | null;
+  children: React.ReactNode;
+}) {
+  const router = useRouter();
   const [mode, setMode] = useState<Mode>("idle");
   const [draft, setDraft] = useState(text);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [asking, setAsking] = useState<AskPrefill | null>(null);
   const [seed, setSeed] = useState<string | null>(null);
   const editorEscapeRef = useRef<(() => void) | null>(null);
-  // A new version or a different answer resets the editor.
+  const savingRef = useRef(false);
+  // D-430: the version an edit opened. It follows the page while nobody edits, and holds still while someone does.
+  const [base, setBase] = useState<{ response_item_id: string; text: string } | null>(shown ? { response_item_id: shown.response_item_id, text } : null);
+  const [savedFirst, setSavedFirst] = useState<SavedFirstShown | null>(null);
+  // A new version or a different answer resets the editor, unless it holds words not yet saved (D-430): those stay,
+  // and the notice says someone saved first. Words that already match the newer version need no notice.
   const [seen, setSeen] = useState(text);
   if (seen !== text) {
     setSeen(text);
-    setDraft(text);
-    setHeadingProblem(null);
-    setMode("idle");
+    const editing = mode === "edit";
+    const unsaved = editing && draft !== (base?.text ?? seen);
+    if (unsaved && !(latest && sameWords(draft, latest.words))) {
+      if (latest && latest.response_item_id !== base?.response_item_id) setSavedFirst(latest);
+    } else {
+      setDraft(text);
+      setHeadingProblem(null);
+      setSavedFirst(null);
+      setBase(shown ? { response_item_id: shown.response_item_id, text } : null);
+      setMode(editing ? "edit" : "idle");
+    }
   }
+  // An edit starting opens from the version on screen; leaving it lets the page lead again.
+  const changeMode = useCallback(
+    (m: Mode) => {
+      if (m === "edit" && mode !== "edit") setBase(shown ? { response_item_id: shown.response_item_id, text } : null);
+      if (m !== "edit") setSavedFirst(null);
+      setMode(m);
+    },
+    [mode, shown, text],
+  );
+  // D-430: coming back to the tab during an edit reads the page once, so a version saved in another tab shows before
+  // Save is pressed. Never while a save is on its way, nor while Signet sends a change again or holds one (D-387).
+  useEffect(() => {
+    if (mode !== "edit") return;
+    const back = () => {
+      if (document.visibilityState !== "visible" || savingRef.current || sendingNow()) return;
+      router.refresh();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
+  }, [mode, router]);
   useUnsavedGuard(mode === "edit" && draft !== text, "Discard your changes to this answer?", leavesAnswer);
   const value = useMemo<ActsState>(
     () => ({
       mode,
-      setMode,
+      setMode: changeMode,
       text: draft,
       setText: (t, problem = null) => {
         setDraft(t);
@@ -157,13 +218,17 @@ export function ActsProvider({ text, domain = null, children }: { text: string; 
       startFrom: (words) => {
         if (text) {
           setDraft((d) => `${(mode === "edit" ? d : text).trimEnd()}\n\n${words.trim()}`);
-          setMode("edit");
+          changeMode("edit");
         } else setSeed(words.trim());
       },
       clearSeed: () => setSeed(null),
       editorEscapeRef,
+      base,
+      savedFirst,
+      setSavedFirst,
+      savingRef,
     }),
-    [mode, draft, headingProblem, text, asking, seed, domain],
+    [mode, changeMode, draft, headingProblem, text, asking, seed, domain, base, savedFirst],
   );
   return <ActsContext.Provider value={value}>{children}</ActsContext.Provider>;
 }
@@ -184,13 +249,14 @@ export function EditableBody({
   /** The checks' marks the body shows, kept on the words while they are edited. */
   flagged?: ReadonlyArray<{ phrase: string; tone: MarkTone; detail?: string }>;
 }) {
-  const { mode, text, setText, editorEscapeRef } = useActs();
+  const { mode, text, setText, editorEscapeRef, savedFirst, base } = useActs();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
   const marks = useMemo(() => editorMarks(flagged), [flagged]);
   if (mode !== "edit") return <>{children}</>;
   const count = stripMarkers(plainText(text)).length;
   return (
     <div data-answer-editor className="flex flex-col gap-1.5" onKeyDown={(e) => onEditorEscape(e, editorEscapeRef.current)}>
+      {savedFirst && <SavedFirstNotice first={savedFirst} opened={base?.text ?? ""} />}
       <RichTextEditor ariaLabel="Answer text" autoFocus value={text} onChange={setText} atoms={atoms} figures={figures} marks={marks} contentClassName="min-h-80 font-reading text-reading" />
       <p className="text-meta tabular-nums text-tertiary">
         <Count count={count} limit={characterLimit} />. Citations move and delete as one piece{hasFigures(text) ? "; drag a graphic to move it" : ""}.
@@ -220,7 +286,7 @@ function useAct(onDone?: () => void) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = useCallback(
-    (act: Act, fields: Record<string, string>, onFail?: (message: string) => void, onOk?: (result: ReviewActionResult) => void) => {
+    (act: Act, fields: Record<string, string>, onFail?: (message: string, result: ReviewActionResult) => void, onOk?: (result: ReviewActionResult) => void) => {
       setError(null);
       const fd = new FormData();
       for (const [k, v] of Object.entries(fields)) fd.set(k, v);
@@ -228,7 +294,7 @@ function useAct(onDone?: () => void) {
         const result = await act(fd);
         if (!result.ok) {
           setError(result.message);
-          onFail?.(result.message);
+          onFail?.(result.message, result);
           return;
         }
         toast(result.message);
@@ -315,7 +381,7 @@ const NARROW = "hidden @max-xl/acts:inline-flex";
 
 export function ActionBar(props: ActionBarProps) {
   const { rfpId, responseItemId, version, latestVersion, status, overrides, nextHref, extras } = props;
-  const { mode, setMode, text, original, headingProblem, asking, ask, closeAsk, editorEscapeRef } = useActs();
+  const { mode, setMode, text, original, headingProblem, asking, ask, closeAsk, editorEscapeRef, base, savedFirst, setSavedFirst, savingRef } = useActs();
   // The dialog of the act picked from More, opened outside the menu so it stays when the menu closes.
   const [extra, setExtra] = useState<"redraft" | "tie" | "graphic" | null>(null);
   const [reason, setReason] = useState("");
@@ -327,6 +393,10 @@ export function ActionBar(props: ActionBarProps) {
     setEarly(false);
   }, [setMode]);
   const act = useAct(idle);
+  // D-430: the tab's return waits while a save is on its way.
+  useEffect(() => {
+    savingRef.current = act.pending;
+  }, [act.pending, savingRef]);
   const { hold } = useUndo();
   const [starting, startChecks] = useTransition();
   const checking = starting || !!props.checkingNow;
@@ -435,9 +505,23 @@ export function ActionBar(props: ActionBarProps) {
   const save = useCallback(() => {
     // D-425: a heading that would come back as words is refused before anything else; the edits stay.
     if (headingProblem) return act.setError(FIX_MARKED_HEADING);
-    if (!dirty) return setEarly(true);
-    act.run(props.save, { response_item_id: responseItemId, response_text: text });
-  }, [headingProblem, dirty, act, props.save, responseItemId, text]);
+    if (!dirty && !savedFirst) return setEarly(true);
+    // D-430: the version the editor opened, or the newer one the notice showed; never the page's newest props.
+    const from = savedFirst?.response_item_id ?? base?.response_item_id ?? responseItemId;
+    act.run(props.save, { response_item_id: from, response_text: text }, (_m, r) => {
+      if (!r.saved_first) return;
+      act.setError(null);
+      // The typed words already are the newer version's: nothing to tell, and nothing to save.
+      if (sameWords(text, r.saved_first.words)) {
+        idle();
+        router.refresh();
+        return;
+      }
+      setSavedFirst(r.saved_first);
+      // The page catches up (version picker, history) while the words and the notice stay; the editor keeps its base.
+      router.refresh();
+    });
+  }, [headingProblem, dirty, savedFirst, base, act, props.save, responseItemId, text, setSavedFirst, idle, router]);
 
   const restore = useCallback(() => {
     if (canRestore) act.run(props.restore!, { response_item_id: responseItemId });
@@ -447,12 +531,16 @@ export function ActionBar(props: ActionBarProps) {
   // Leaving the editor puts focus back on Edit answer, not on the page's top.
   const editRef = useRef<HTMLButtonElement>(null);
   const leave = useCallback(async () => {
-    if (mode === "edit" && dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
+    // D-430: someone saved first; Cancel drops the words and reads the page again.
+    const behind = mode === "edit" && savedFirst;
+    if (behind && !(await discard.ask(`Discard your words and show version ${savedFirst.version}?`))) return;
+    if (!behind && mode === "edit" && dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
     act.setError(null);
     const wasEditing = mode === "edit";
     idle();
+    if (behind) router.refresh();
     if (wasEditing) requestAnimationFrame(() => editRef.current?.focus());
-  }, [mode, dirty, act, idle, discard]);
+  }, [mode, dirty, savedFirst, act, idle, discard, router]);
 
   const barRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -488,7 +576,7 @@ export function ActionBar(props: ActionBarProps) {
     { group: "Draft › Answers" },
   );
 
-  const nextVersion = latestVersion + 1;
+  const nextVersion = (savedFirst?.version ?? latestVersion) + 1;
   const overrideCount = contradicted.length;
 
   usePaletteActs(
@@ -636,10 +724,14 @@ export function ActionBar(props: ActionBarProps) {
         )}
         {mode === "edit" && (
           <>
-            <p className="min-w-0 flex-1 text-table text-muted-foreground">
-              Saving writes version {nextVersion}
-              {approved ? " and clears the approval" : ""}. The old version stays.
-            </p>
+            {savedFirst ? (
+              <span className="flex-1" />
+            ) : (
+              <p className="min-w-0 flex-1 text-table text-muted-foreground">
+                Saving writes version {nextVersion}
+                {approved ? " and clears the approval" : ""}. The old version stays.
+              </p>
+            )}
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
@@ -975,6 +1067,7 @@ export function DraftThisAnswer({
   askExpert,
   linkQuestion,
   write,
+  edit,
   characterLimit,
   declined,
   held,
@@ -991,6 +1084,8 @@ export function DraftThisAnswer({
   linkQuestion: Act;
   /** Saves the person's own words as version 1. */
   write: Act;
+  /** D-430: saves them on top of a version someone else wrote first. */
+  edit?: Act;
   characterLimit: number | null;
   /** The saved decline, in words: why drafting stopped and when. */
   declined?: string | null;
@@ -1051,6 +1146,7 @@ export function DraftThisAnswer({
         requirementId={requirementId}
         characterLimit={characterLimit}
         write={write}
+        edit={edit}
         onCancel={() => {
           setWriting(false);
           clearSeed();
@@ -1186,33 +1282,55 @@ function WriteYourself({
   requirementId,
   characterLimit,
   write,
+  edit,
   onCancel,
 }: {
   initial: string;
   requirementId: string;
   characterLimit: number | null;
   write: Act;
+  /** D-430: saves these words on top of a version someone else wrote first, as the next version. */
+  edit?: Act;
   onCancel: () => void;
 }) {
+  const router = useRouter();
   const [text, setText] = useState(initial);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
+  // D-430: the drafter or another tab wrote version 1 while this person was writing. Their words stay.
+  const [savedFirst, setSavedFirst] = useState<SavedFirstShown | null>(null);
   const act = useAct();
   const id = useId();
+  const onRefused = useCallback(
+    (_m: string, r: ReviewActionResult) => {
+      if (!r.saved_first) return;
+      act.setError(null);
+      if (sameWords(text, r.saved_first.words)) return router.refresh();
+      setSavedFirst(r.saved_first);
+    },
+    [act, text, router],
+  );
   const save = useCallback(() => {
     if (!text.trim() || act.pending) return;
     if (headingProblem) return act.setError(FIX_MARKED_HEADING);
-    act.run(write, { requirement_id: requirementId, response_text: text });
-  }, [text, headingProblem, act, write, requirementId]);
+    if (savedFirst && edit) return act.run(edit, { response_item_id: savedFirst.response_item_id, response_text: text }, onRefused);
+    act.run(write, { requirement_id: requirementId, response_text: text }, onRefused);
+  }, [text, headingProblem, act, write, edit, savedFirst, requirementId, onRefused]);
   const discard = useDiscardConfirm();
   const cancel = useCallback(async () => {
+    if (savedFirst) {
+      if (!(await discard.ask(`Discard your words and show version ${savedFirst.version}?`))) return;
+      onCancel();
+      return router.refresh();
+    }
     if (text.trim() && !(await discard.ask("Discard what you wrote?"))) return;
     onCancel();
-  }, [text, onCancel, discard]);
+  }, [text, onCancel, discard, savedFirst, router]);
+  const next = savedFirst ? savedFirst.version + 1 : 1;
 
   const formRef = useRef<HTMLFormElement>(null);
   useKeys(
     [
-      { keys: "mod+enter", label: "Save as version 1", run: () => formRef.current?.requestSubmit() },
+      { keys: "mod+enter", label: `Save as version ${next}`, run: () => formRef.current?.requestSubmit() },
       { keys: "escape", label: "Stop writing", run: () => void cancel() },
     ],
     { layer: "page", within: formRef, group: "Draft › Answers" },
@@ -1233,8 +1351,9 @@ function WriteYourself({
       }}
     >
       {discard.dialog}
-      <label id={id} className="mb-2 block text-table text-muted-foreground">
-        Your answer, saved as version 1 under your name
+      {savedFirst && <SavedFirstNotice first={savedFirst} opened="" writing />}
+      <label id={id} className={cn("mb-2 block text-table text-muted-foreground", savedFirst && "mt-3")}>
+        Your answer, saved as version {next} under your name
       </label>
       <RichTextEditor
         ariaLabelledBy={id}
@@ -1258,7 +1377,7 @@ function WriteYourself({
           Cancel
         </Button>
         <SubmitButton missing={text.trim() ? null : "Write the answer first."} pending={act.pending} primary={false} hintClassName="order-first">
-          Save as version 1
+          Save as version {next}
         </SubmitButton>
       </div>
     </form>

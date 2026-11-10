@@ -97,7 +97,8 @@ function WordingField({ field, value, disabled, set }: { field: Wording; value: 
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <label htmlFor={id} className={FIELD_LABEL}>
-        Ask&apos;s wording: {field.label.charAt(0).toLowerCase() + field.label.slice(1)}
+        {/* The person's own words, from their message, are theirs on the card; Ask wrote none of them. */}
+        {field.theirs ? field.label : <>Ask&apos;s wording: {field.label.charAt(0).toLowerCase() + field.label.slice(1)}</>}
       </label>
       {field.kind === "line" ? (
         <Input id={id} value={value} disabled={disabled} onChange={(e) => set(e.currentTarget.value)} />

@@ -1,0 +1,79 @@
+{
+ "key": "51b943cd7500e1be86ede52e60a5c496",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09ad0189f0859d33006af2e1ef6b6887d2ae6486f440405b16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ad0189f0859d33006af2e1ef6b6887d2ae6486f440405b16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09ad0189f0859d33006af2e1ef6b6887d2ae6486f440405b16",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThe tier currently shows **standard**. The RFP is still in planning. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09ad0189f0859d33006af2e1ef6b6887d2ae6486f440405b16",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ad0189f0859d33006af2e1ef6b6887d2ae6486f440405b16",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11349,
+     "noCache": 3,
+     "cacheRead": 11071,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11349,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cached_tokens": 11071
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11456
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ad0189f0859d33006af2e1ee8fc087d2b2d978c7edf52f6d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

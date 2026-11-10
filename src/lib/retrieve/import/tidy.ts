@@ -135,8 +135,8 @@ export function fillClientField(text: string, client: string): string {
   return name ? text.replace(CLIENT_VARIANTS, () => name) : text;
 }
 
-/** Blanks someone meant to fill before sending: "[INSERT NAME]", "XXX years", "[page XX]". */
-const BLANKS = /\[(?:insert|describe|provide|give|name of|client address|rfp (?:title|name)|page x+|exhibit x+)[^\]\n]*\]|\bX{3,}\b/gi;
+/** Blanks someone meant to fill before sending: "[INSERT NAME]", "XXX years", "[page XX]", and a best guess's "[To confirm: …]" (D-423). */
+const BLANKS = /\[(?:insert|describe|provide|give|to confirm|name of|client address|rfp (?:title|name)|page x+|exhibit x+)[^\]\n]*\]|\bX{3,}\b/gi;
 
 export function blanksIn(text: string): string[] {
   return [...new Set(text.match(BLANKS) ?? [])];

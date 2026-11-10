@@ -1,0 +1,73 @@
+{
+ "key": "8a067f567208d2852d156a68da02015d",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_041cb976785dfbbd006af2da555d9887d18b5a5abd3a962270",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041cb976785dfbbd006af2da555d9887d18b5a5abd3a962270",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_041cb976785dfbbd006af2da555d9887d18b5a5abd3a962270",
+   "delta": "**Not an exact duplicate.** “Patient payment options” already says patients can set up a payment plan with an agent. This entry adds a narrower point: for patients who cannot pay in full, the plan’s terms follow the client’s financial assistance policy. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThat makes it overlapping, but worth keeping separate unless the policy-specific point is added to the other entry. I did not find another close match in the library search."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_041cb976785dfbbd006af2da555d9887d18b5a5abd3a962270",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041cb976785dfbbd006af2da555d9887d18b5a5abd3a962270",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14356,
+     "noCache": 3,
+     "cacheRead": 11502,
+     "cacheWrite": 2851
+    },
+    "outputTokens": {
+     "total": 137,
+     "text": 137,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14356,
+     "input_tokens_details": {
+      "cache_write_tokens": 2851,
+      "cached_tokens": 11502
+     },
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14493
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041cb976785dfbbd006af2da54036087d1a6b591a65bb361ed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -62,6 +62,16 @@ export interface GateView {
   recategorizable: boolean;
   /** D-235: the experts asked about this row, oldest first: out on their link, or what they answered. */
   experts: GateExpert[];
+  /** D-455: an expert said it is not theirs and nobody said TSI meets it since; it waits for the person who sent it. */
+  redirected: boolean;
+  /** D-402: a "Select one" group made one gate: every choice, this row first; null on any other gate. */
+  choices: Array<{ name: string; text: string }> | null;
+  /** D-402: experts who named different choices, each choice in the RFP's words with who named it; empty unless they differ. */
+  split: Array<{ choice: string; names: string[] }>;
+  /** D-402: on a gate recorded Not a gate because it is a choice in another, that gate's row. */
+  choice_of: { id: string; name: string } | null;
+  /** D-402: the choice the experts named, in the RFP's words, once the gate passed on it. */
+  chosen: string | null;
 }
 
 export interface GateExpert {
@@ -75,6 +85,8 @@ export interface GateExpert {
   verdict: Verdict | null;
   /** Asked on this row, or confirming the whole section it sits in. */
   via: "row" | "section";
+  /** D-409: a department asked as a whole, by its id; then `name` is the department's name. */
+  department_id?: string;
 }
 
 /** D-342: whether a question's words are included above its answer in the Word response. */
@@ -266,7 +278,7 @@ import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
-import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
+import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/review/gate-verdicts";
 import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
@@ -357,7 +369,26 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
   const asked = askedByGate(db, rfp_id);
   const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
-    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: actorName(a.person_id, roster), status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
+    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: a.department_id ? a.name : actorName(a.person_id, roster), department_id: a.department_id, status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
+  // D-402: a one-choice gate's choices, who named which, and the gate each choice row belongs to.
+  const textById = new Map(reqs.map((r) => [r.requirement_id, r.requirement_text] as const));
+  const liveRow = new Set(reqs.filter((r) => r.status !== REMOVED_STATUS).map((r) => r.requirement_id));
+  const keptOf = new Map(gates.flatMap((g) => (g.choice_requirement_ids ?? []).filter((id) => id !== g.requirement_id).map((id) => [id, g.requirement_id] as const)));
+  const choicesView = (g: typeof requirement_gates.$inferSelect) => {
+    const list = asked.get(g.gate_id);
+    const ids = (g.choice_requirement_ids ?? []).filter((id) => liveRow.has(id));
+    const live = ids.length >= 2 ? ids : [];
+    const named = live.length && verdictState(list, live) === "meets" ? (list!.find((a) => a.verdict === "meets")?.choice ?? null) : null;
+    const kept = keptOf.get(g.requirement_id);
+    return {
+      // D-455: read with the gate's choices, as the settle reads it.
+      redirected: verdictState(list, live) === "redirected",
+      choices: live.length ? live.map((id) => ({ name: labelById.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
+      split: live.length ? choiceSplit(list).map((c) => ({ choice: textById.get(c.choice) ?? "", names: c.names })) : [],
+      choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: labelById.get(kept) ?? "" } : null,
+      chosen: named ? (textById.get(named) ?? null) : null,
+    };
+  };
   const fileOf = fileOfRows(db, rfp_id, reqs);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
@@ -390,7 +421,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       character_limit: r.character_limit,
       page_limit: r.page_limit,
       evaluation_weight: r.evaluation_weight,
-      answer_slot: r.answer_slot ?? null,
+      answer_slot: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       goes: goes.get(r.requirement_id) ?? null,
       prints: prints.get(r.requirement_id) ?? null,
@@ -439,6 +470,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             experts: gateExperts(g),
+            ...choicesView(g),
           }
         : null,
     };

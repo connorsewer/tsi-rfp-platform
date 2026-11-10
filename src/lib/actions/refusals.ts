@@ -185,6 +185,12 @@ export const REFUSALS = {
       : 'This card shows your wording only beside the words it came from. Call it again with `source`: the id of the record you read them in this conversation, or "message" when they are in the person\'s message this turn. If nothing you read holds them, ask the person where they come from and make no card.',
     code: "invalid_input",
   }),
+  /** D-421: a card whose words must be the person's own, from their message this turn, named another source or reworded them. */
+  card_not_their_words: () => ({
+    machine:
+      'This card holds only the person\'s own words from their message this turn, as they wrote them: trim them or fix a typo, never reword, and name `source` "message". If their message this turn does not hold the words, make no card: ask them to send the words they want in the answer.',
+    code: "invalid_input",
+  }),
   /** The same, for a fresh card: the record the card's wording came from holds no words any more. */
   card_source_gone: () => ({ code: "moved_on", did: "No fresh card was made", why: "the words this card's wording came from are gone", next: "Make the change on its page." }),
   card_confirm_ask_only: () => ({ code: "not_allowed", did: "No card was made", why: "an always-human act goes on a card only in a person's own Ask conversation", next: "Do it on its page." }),
@@ -192,6 +198,8 @@ export const REFUSALS = {
   card_person_missing: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the card's field "${a.field}" is empty`, next: "Fill it in and press again." }),
   /** The same, for a choice nothing is picked in, or a box the act needs ticked. */
   card_person_unpicked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `nothing is picked for "${a.field}"`, next: "Choose one and press again." }),
+  /** D-435: the same, for a choice that names its thing (`PersonField.noun`): the words name it. */
+  card_person_unchosen: (a: { noun: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `no ${a.noun} is chosen`, next: `Choose ${/^[aeiou]/i.test(a.noun) ? "an" : "a"} ${a.noun}, then press the button again.` }),
   card_person_unticked: (a: { field: string }) => ({ code: "invalid_input", did: "Nothing was recorded", why: `the box "${a.field}" is not selected`, next: "Select the box if this is true, and press again." }),
   /** The person unchecked every record a card listed: nothing is left to run on. */
   card_items_none: () => ({ code: "invalid_input", did: "Nothing was recorded", why: "every item on the card is unchecked", next: "Check at least one, or dismiss the card." }),

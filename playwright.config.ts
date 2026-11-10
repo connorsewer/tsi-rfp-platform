@@ -28,6 +28,7 @@ export const E2E = {
   baseURL: `http://127.0.0.1:${port}`,
   db: path.join(dir, "e2e.sqlite"),
   reviewLinkFile: path.join(dir, "review-link.txt"),
+  inviteFile: path.join(dir, "invite.txt"),
   seededFile: path.join(dir, "seeded.json"),
   storageState: path.join(dir, "signed-in.json"),
 };
@@ -72,6 +73,7 @@ export default defineConfig({
       ADMIN_PASSWORD: "",
       FIXTURE_SEED_EXTRA: "tests/e2e/seed.ts",
       E2E_REVIEW_LINK_FILE: E2E.reviewLinkFile,
+      E2E_INVITE_FILE: E2E.inviteFile,
       E2E_SEEDED_FILE: E2E.seededFile,
     },
   },

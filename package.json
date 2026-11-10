@@ -22,7 +22,8 @@
     "eval:extraction": "tsx scripts/eval-extraction.ts",
     "eval:policy": "tsx scripts/eval-policy-lines.ts",
     "eval:ci": "tsx scripts/eval-ci.ts",
-    "after-deploy": "tsx scripts/after-deploy.ts"
+    "after-deploy": "tsx scripts/after-deploy.ts",
+    "check:push": "NODE_OPTIONS=--max-old-space-size=4096 npm run typecheck && npm run lint && vitest run && EMBEDDINGS=off npm run eval:ci && npm run audit:gate"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "^4.0.58",

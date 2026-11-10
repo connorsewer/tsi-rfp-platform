@@ -1,6 +1,7 @@
 import { and, desc, eq, isNull, or } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { buyer_questions, requirements, sme_questions } from "@/lib/domain/schema";
+import { isAnswerWords } from "@/lib/review/verdict-words";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { kickoffAnswers } from "@/lib/decide/kickoff";
 import { latestWinThemes } from "@/lib/decide/win-themes";
@@ -63,13 +64,13 @@ export function bidContext(db: Db, rfp_id: string, requirement_id: string): BidC
   }));
 
   const expert_replies = db
-    .select({ id: sme_questions.sme_question_id, subject: sme_questions.subject, body: sme_questions.body, reply: sme_questions.answer_text })
+    .select({ id: sme_questions.sme_question_id, subject: sme_questions.subject, body: sme_questions.body, reply: sme_questions.answer_text, verdict: sme_questions.verdict })
     .from(sme_questions)
     .where(and(eq(sme_questions.rfp_id, rfp_id), eq(sme_questions.requirement_id, requirement_id), eq(sme_questions.status, "answered")))
     .orderBy(desc(sme_questions.answered_at))
     .limit(EXPERT_REPLIES)
     .all()
-    .filter((q) => q.reply?.trim())
+    .filter((q) => q.reply?.trim() && isAnswerWords(q.verdict))
     .map((q) => ({ source_object_type: "expert_reply", source_object_id: q.id, text: `Asked: ${clip(`${q.subject}. ${q.body}`, 600)}\nThe expert replied: ${clip(q.reply!)}` }));
 
   return { positioning, buyer_answers, expert_replies };

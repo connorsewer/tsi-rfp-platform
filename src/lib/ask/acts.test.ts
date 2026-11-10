@@ -196,6 +196,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-210: a form corrected or separated lands on its row on Plan & assign.
   plan_edit_form: { row: "the form", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   plan_unmerge_form: { row: "the form listed on its own", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
+  artifact_choose_file: { row: "the exhibit", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   exhibit_place_set: { row: "the exhibit", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_add_passage: { row: "the new row", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

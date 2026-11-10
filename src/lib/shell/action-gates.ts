@@ -164,6 +164,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     checkConsistencyAction: ["writer"],
     copySameAnswerAction: ["writer"],
     decideRfpChange: ["writer"],
+    redoRfpChange: ["writer"],
     acceptApproveRfpChange: ["writer"],
     placeChangeAction: ["writer"],
     placeFactAction: ["writer"],
@@ -175,6 +176,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     stopDraftingRun: ["writer"],
     undoRevision: ["writer"],
     unlinkSameQuestionAction: ["writer"],
+    writeBestGuessAction: ["writer"],
     markOptionsAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/governance-actions.ts": {
@@ -201,9 +203,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts": {
     checkAsksAction: ["writer"],
+    confirmLetterWordsAction: ["writer"],
     confirmSummaryWordsAction: ["writer"],
     editAsksAction: ["writer"],
     markAskAction: ["writer"],
+    redraftLetterAct: ["writer"],
     redraftSummaryAct: ["writer"],
     saveProposalAct: ["writer"],
     undoAsksEditAction: ["writer"],
@@ -260,6 +264,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],
     exhibitPlaceAction: ["writer"],
+    chooseFileAction: ["writer"],
     editFormAction: ["writer"],
     unmergeFormAction: ["writer"],
     runPlanGeneration: ["writer"],
@@ -294,6 +299,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
     askGateExpertsAction: ["writer"],
+    sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
@@ -319,6 +325,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     joinRowsAction: ["writer"],
     setLevelsAction: ["writer"],
     unjoinRowsAction: ["writer"],
+    makeOneGateAction: ["writer"],
+    separateGatesAction: ["writer"],
     addExpertCopyAction: ["writer"],
     undoExpertCopyAction: ["writer"],
     moveRowsAction: ["writer"],
@@ -355,6 +363,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/submission/actions.ts": {
     confirmInstructionAction: ["writer"],
+    markReminderAction: ["writer"],
     readResponseAgain: ["writer"],
     submitAuthorization: ["writer"],
     submitMismatchResolution: ["writer"],
@@ -403,6 +412,12 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setCrmOwnedWritesAction: ["operator"],
   },
   // A person's own password, any role.
+  "app/people/departments/actions.ts": {
+    changeDepartmentItemDue: ["writer"],
+    copyDepartmentReminder: ["writer"],
+    moveDepartmentItem: ["writer"],
+    takeBackDepartmentItem: ["writer"],
+  },
   "app/settings/password-actions.ts": {
     changePasswordAction: ["reader"],
   },
@@ -415,13 +430,18 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     unlockAccountAction: ["superAdmin"],
   },
   "app/settings/people/actions.ts": {
+    addDepartmentMember: ["writer"],
     addPersonFile: ["superAdmin"],
     addPersonFromPicker: ["superAdmin"],
+    archiveDepartmentAction: ["superAdmin"],
     copyExpertLinkAction: ["writer"],
+    createDepartmentAction: ["superAdmin"],
     createSubjectArea: ["superAdmin"],
     newExpertPageAction: ["writer"],
     removeArea: ["superAdmin"],
+    removeDepartmentMember: ["writer"],
     renameArea: ["superAdmin"],
+    renameDepartmentAction: ["superAdmin"],
     savePerson: ["operator", "superAdmin"],
     setAreaCover: ["superAdmin"],
     setPersonLeft: ["operator", "superAdmin"],
