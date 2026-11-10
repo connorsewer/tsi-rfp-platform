@@ -381,6 +381,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-449 | 2026-11-09 | Design check-in 11-09: one phone row for a table that stays a table, one rule 5 for picker cells | here | Amends D-394 |
 | D-450 | 2026-11-09 | Phase 0 measures: how long a bid took, the fixes its question list needed, how much of the first AI draft people kept, and the bid replay | here |  |
 | D-452 | 2026-11-09 | Rows a person joined print in the branded proposal as the RFP laid them out: a line each, one bullet each, one answer box | here | Amends D-282 |
+| D-458 | 2026-11-10 | A question that starts with a typed bullet prints in TSI Question Bullet without the typed mark, so a question added by hand can be a bullet | here | Follows D-452 |
 | D-431 | 2026-11-07 | Export never offers a workbook Signet no longer has, and a download that cannot be made comes back to Export instead of saving a note | here | |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
@@ -2906,6 +2907,12 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Only joined rows.** `joinedRows` (`src/lib/extract/joined.ts`) reads the join events of Join rows (a list of ids) and Join with next (one id): a join Undo took back, or a joined row split again, no longer counts; a person's edit of the joined words after the join keeps it. Words with a line break that nobody joined (a table, a passage the reader kept on several lines) print as before, byte for byte; `joined-lines.test.ts` holds that against a response taken from main.
 - **Why.** Nikki, NJNG (9 Nov): Exhibit A asks three things for one executive summary, and Exhibit B two for one "see Appendix 1" line. Joined, they printed as one run-on paragraph with two bullets on its first line. Connor said go on the decision card (9 Nov, 16:52Z).
 - **Not in this step.** Lead-ins (D-221) are not split: they carry no row id, so a joined row that is a lead-in prints as before. Nesting: a PDF does not say which bullets are indented, so sub-bullets print at the bullet level of the line above. The Word working copy and the approved export still print a joined question as one heading. A joined row stored as a list of parts, not one text with line breaks, is a separate proposal for after Oregon.
+
+## D-458 · 2026-11-10 · A question that starts with a typed bullet prints in TSI Question Bullet
+- **What.** In the branded proposal, a one-paragraph question whose words start with a typed bullet (•, ●, ▪ and the rest of `TYPED_BULLET` in `src/lib/export/proposal/fill.ts`) prints in TSI Question Bullet, and the typed mark comes off, so Word shows one bullet. The label stays in front ("A.  words"). This is the rule D-452 already used for each line of a joined row; `questionParagraphs` now applies it to every question and to a question sent to the buyer's form.
+- **Why.** Joana, State of Minnesota (10 Nov): Attachment A: Responder Declarations was added by hand on Requirements. A question gets TSI Question Bullet only when its first RFP passage was a bullet (`bulletRows`), and a question a person adds has no passage, so it always printed in TSI Question; the "●" she typed printed as text with no indent, unlike B, D and E. Connor said go on the decision card (10 Nov, 15:21Z).
+- **Not a new setting.** No column, no control: a person bullets a question by typing a bullet in front of its words, as the RFP would. A question with no typed bullet prints byte for byte as before.
+- **Not in this step.** The Word working copy and the approved export keep the question's words as they are.
 
 ## D-431 · 2026-11-07 · Export never offers a workbook Signet no longer has, and a download that cannot be made comes back to Export instead of saving a note
 - **Why.** The D-428 weekly walk: Submit › Export offered "Download .xlsx" for a buyer's workbook whose file was not on the site's disk. The route answered 404 with a text note, and the link's `download` attribute saved that note as a file, so the person pressed "Download .xlsx" and got a small text file.
