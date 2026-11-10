@@ -690,7 +690,7 @@ function questionParagraphs(item: { label: string | null; text: string; bullet?:
   };
   // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as one paragraph.
   if (!item.joined || !item.text.includes("\n")) {
-    const { proto, words } = typedOff(item.text);
+    const { proto, words } = typedOff(item.text.trim());
     return [protoParagraph(proto, [{ text: xmlChars([item.label, words].filter(Boolean).join("  ")) }])];
   }
   const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
