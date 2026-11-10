@@ -393,6 +393,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-461 | 2026-11-10 | Excel files are read as the bidder sees them: hidden sheets, rows and columns are left out and named, and each row carries its dropdown choices | here | |
 | D-506 | 2026-11-11 | First drafts are safe to start on their own: their cap counts what every run really spent, they never take the system reserve, one drafting run per RFP, and each question is checked again just before it is drafted (step 1 of the first switch) | here | |
 | D-505 | 2026-11-11 | An answer can be edited in the buyer's spreadsheet in Excel and brought back: each changed answer is a proposed change, and the final file is always made again from the original | here | |
+| D-460 | 2026-11-10 | A Word copy's older pictures are read, and a picture or chart an answer cannot show is named, not offered | here | Amends D-233 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3048,3 +3049,9 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Listed, not proposed.** A cleared answer (Send back returns a question), a number, date or formula, an unmatched row, typing outside the answers, a short Yes or No that disagrees, and comments. The review page lists each under Not brought back. None of it reaches the final file, which is made again from the buyer's original and the approved answers.
 - **Ask.** `rfp_upload_edited_copy` takes an attached .xlsx the same way, with the same checks before anything is kept (`readExcelCopy`).
 - Migration 0093: `document_imports.kind` ("word" or "excel") and `package_item_id`. New event `export.xlsx_working_copy`; proposed change source `excel`. Tests: `src/lib/export/excel-back.test.ts`.
+
+## D-460 · 2026-11-10 · A Word copy's older pictures are read, and a picture or chart an answer cannot show is named, not offered
+- **Why.** Found while looking at Nikki's report (D-459). The Word upload read only the pictures Word writes today (`w:drawing`). A picture kept in the older form (`w:pict`, `v:imagedata`, which Word still writes for some pasted and older pictures) never came back. A picture in another type (EMF, WMF, GIF, TIFF) was offered as a new picture to accept, and Accept then failed with "cannot be read … Upload the copy again", which is not true. Charts and SmartArt were passed over without a word.
+- **What changes.** `picturesIn` (`lib/export/upload.ts`) reads both forms and skips the copy Word keeps in `mc:Fallback`, so one picture is read once. Only a PNG or JPEG becomes a picture to decide, as D-233 says. Any other picture type, a chart (`c:chart`) and SmartArt are counted per answer instead (`pictures_unshown`), and the outcome line after the upload says so: "1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture." None of them becomes a row to accept. A box with no base version, or a library entry, that holds any of them counts in `pictures_left` as before.
+- **Not done.** Signet does not turn an EMF or a chart into a PNG. The person saves it as a picture in Word and uses Picture (D-459).
+- No migration, schema, enum, event or Ask change. `src/lib/export/{upload,upload-lines}.ts`; test in `roundtrip.test.ts`.

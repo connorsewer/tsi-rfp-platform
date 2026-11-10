@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-12", place: "Changes from Word", text: "Pictures Word keeps in its older form now come back. A picture or chart Signet cannot show is named in the line after the upload, not offered to accept.", topic: "word-changes", ...writers },
   { date: "2026-11-11", place: "Send", text: "You can now edit answers in the buyer's spreadsheet in Excel. Choose Work in Excel, then Download for Excel, and bring the file back. Each changed answer waits for you to accept it.", topic: "excel-changes", ...writers },
   { date: "2026-11-11", place: "Requirements", text: "Signet now reads an Excel file the way you see it in Excel. It leaves out hidden sheets, columns and rows, and it shows each row's dropdown choices. Press Read again on the file to use it.", topic: "reread", ...writers },
   { date: "2026-11-11", place: "Answers", text: "When the buyer's spreadsheet has Yes, partly, Yes, fully and No columns, each answer shows them. Choose one, and the filled file gets an X in that column.", topic: "export", ...writers },

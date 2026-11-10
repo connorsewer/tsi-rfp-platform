@@ -326,6 +326,38 @@ describe("Word round trip", () => {
     expect(contentVersions(db, entry.content_item_id).at(-1)).toMatchObject({ via: "document_import", body: "Mail, phone, online and ACH.", related_object_id: r.document_import_id });
   });
 
+  it("reads an old Word picture once, and names a picture or chart an answer cannot show instead of offering it (D-460)", async () => {
+    const { db, rfp_id } = seed();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const zip = await JSZip.loadAsync(buffer);
+    const rels = await zip.file("word/_rels/document.xml.rels")!.async("string");
+    const png = /<Relationship\b[^>]*Id="([^"]+)"[^>]*Target="media\/[^"]+\.png"/.exec(rels)?.[1];
+    expect(png).toBeTruthy();
+    // An EMF picture, as a chart pasted from Excel often is.
+    zip.file("word/media/chart1.emf", Buffer.from([1, 0, 0, 0, 0x20, 0x45, 0x4d, 0x46]));
+    zip.file("word/_rels/document.xml.rels", rels.replace("</Relationships>", '<Relationship Id="rIdEmf" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/chart1.emf"/></Relationships>'));
+    const R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
+    const drawing = (inner: string) => `<w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:docPr id="98" name="x"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData>${inner}</a:graphicData></a:graphic></wp:inline></w:drawing>`;
+    const blip = (rId: string) => `<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:blipFill><a:blip ${R} r:embed="${rId}"/></pic:blipFill></pic:pic>`;
+    const vml = `<w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml" alt="Org chart"><v:imagedata ${R} r:id="${png}"/></v:shape></w:pict>`;
+    // Word 2010 and later: the drawing in mc:Choice, and the same picture again in mc:Fallback for older readers.
+    const both = `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wps">${drawing(blip(png!))}</mc:Choice><mc:Fallback>${vml}</mc:Fallback></mc:AlternateContent>`;
+    const chart = drawing(`<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" ${R} r:id="rIdChart"/>`);
+    let xml = await zip.file("word/document.xml")!.async("string");
+    xml = xml.replace("MFA for every account.</w:t></w:r>", `MFA for every account.</w:t></w:r><w:r>${vml}</w:r><w:r>${both}</w:r>`);
+    xml = xml.replace("Access is reviewed quarterly.", "Access is reviewed quarterly.</w:t></w:r><w:r>" + drawing(blip("rIdEmf")) + "</w:r><w:r>" + chart + "</w:r><w:r><w:t>");
+    zip.file("word/document.xml", xml);
+    const file = await zip.generateAsync({ type: "nodebuffer" });
+
+    const { items } = await readTaggedDocx(file);
+    expect(items.map((i) => [i.pictures.length, i.unshown])).toEqual([[0, 2], [2, 0], [0, 0]]);
+    const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
+    // 4.02's two pictures (the VML one, and the one Word kept twice) wait to be decided; 4.01's EMF and chart are named, not offered.
+    expect(r).toMatchObject({ ok: true, pictures: 2, pictures_left: 0, pictures_unshown: 1 });
+    if (!r.ok) throw new Error(r.message);
+    expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toContain("1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture.");
+  });
+
   it("exports a library entry's own rows as a table and reads an unchanged file back as no change (D-278)", async () => {
     const { db } = seed();
     const body = "TSI served ChristianaCare.\n\nClient Name | ChristianaCare\nYears Served | 7 years";

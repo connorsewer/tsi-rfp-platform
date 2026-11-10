@@ -36,6 +36,8 @@ export interface ReadItem<T extends Tag | FieldTag = Tag> {
   authors: string[];
   /** D-233: the pictures inside the control, in order, each with where it stands among the words. */
   pictures: WordPicture[];
+  /** D-460: pictures and charts in the box Signet cannot show in an answer. */
+  unshown: number;
 }
 
 /** A picture in an answer's box: the graphic its alt text names, if any, its part in the file, and its fingerprint. */
@@ -118,24 +120,51 @@ async function relsOf(zip: JSZip): Promise<Map<string, string>> {
   return out;
 }
 
+/** D-460: the picture types an answer can show (D-233); Word also keeps EMF, WMF, GIF, TIFF and BMP. */
+const SHOWN = /\.(png|jpe?g)$/i;
+
+/** True inside `mc:Fallback`: the copy Word keeps for an old reader of a drawing already read from `mc:Choice`. */
+function inFallback(n: XNode): boolean {
+  for (let p = n.parentNode as XNode | null; p; p = p.parentNode as XNode | null) if (p.nodeType === 1 && p.localName === "Fallback") return true;
+  return false;
+}
+
 /**
- * D-233: the pictures in a box, each with the graphic its alt text names (word.ts and fill.ts write
- * it), its part, the sha256 of its bytes, and how many paragraphs of words stand before it.
+ * D-233, D-460: the pictures in a box, each with the graphic its alt text names (word.ts and fill.ts
+ * write it), its part, the sha256 of its bytes, and how many paragraphs of words stand before it.
+ * A DrawingML picture and a legacy VML one (`w:pict`, `v:imagedata`) both count. `unshown` counts
+ * what Signet cannot show in an answer: a picture of another type, a Word chart, a SmartArt drawing.
  */
-async function picturesIn(content: XNode, zip: JSZip, rels: Map<string, string>): Promise<WordPicture[]> {
+async function picturesIn(content: XNode, zip: JSZip, rels: Map<string, string>): Promise<{ pictures: WordPicture[]; unshown: number }> {
   const out: WordPicture[] = [];
+  let unshown = 0;
   let words = 0;
   let inList = false;
+  const take = async (embed: string, alt: string, name: string | null) => {
+    const media = rels.get(embed);
+    const bytes = media ? await zip.file(media)?.async("nodebuffer") : undefined;
+    if (!media || !bytes) return;
+    if (!SHOWN.test(media)) return void unshown++;
+    out.push({ exhibit_id: figureOfAlt(alt), media, sha256: createHash("sha256").update(bytes).digest("hex"), after: words, name });
+  };
   for (const p of paragraphs(content)) {
     for (const d of under(p, "drawing")) {
+      if (inFallback(d)) continue;
       const docPr = under(d, "docPr")[0];
       const blip = under(d, "blip")[0];
-      const embed = blip?.getAttributeNS?.(R, "embed") || blip?.getAttribute?.("r:embed") || "";
-      const media = rels.get(embed);
-      const bytes = media ? await zip.file(media)?.async("nodebuffer") : undefined;
-      if (!media || !bytes) continue;
+      if (!blip) {
+        if (under(d, "chart").length || under(d, "relIds").length) unshown++;
+        continue;
+      }
       const alt = `${docPr?.getAttribute?.("descr") ?? ""} ${docPr?.getAttribute?.("title") ?? ""}`;
-      out.push({ exhibit_id: figureOfAlt(alt), media, sha256: createHash("sha256").update(bytes).digest("hex"), after: words, name: docPr?.getAttribute?.("name") || null });
+      await take(blip.getAttributeNS?.(R, "embed") || blip.getAttribute?.("r:embed") || "", alt, docPr?.getAttribute?.("name") || null);
+    }
+    for (const v of under(p, "pict")) {
+      if (inFallback(v)) continue;
+      const data = under(v, "imagedata")[0];
+      const shape = under(v, "shape")[0];
+      if (!data) continue;
+      await take(data.getAttributeNS?.(R, "id") || data.getAttribute?.("r:id") || "", `${shape?.getAttribute?.("alt") ?? ""} ${data.getAttribute?.("o:title") ?? ""}`, null);
     }
     // A list is one block of words however many lines it has, as the answer's text counts it.
     const said = paragraphText(p, new Set());
@@ -143,7 +172,7 @@ async function picturesIn(content: XNode, zip: JSZip, rels: Map<string, string>)
     if (said.trim() && !(list && inList)) words++;
     inList = list;
   }
-  return out;
+  return { pictures: out, unshown };
 }
 
 /** Every `w:p` under a node in order, including those inside a table or a nested control. */
@@ -369,10 +398,11 @@ export async function readTaggedDocx(buffer: Buffer): Promise<{ items: ReadItem[
           ? paragraphText(content, authors) || typedBeside(sdt, authors)
           : controlText(content, authors);
     if (tag.target_type === "proposal_field") {
-      lines.push({ tag, text: normalizeText(text), authors: [...authors], pictures: [] });
+      lines.push({ tag, text: normalizeText(text), authors: [...authors], pictures: [], unshown: 0 });
       continue;
     }
-    items.push({ tag, text: normalizeText(text), authors: [...authors], pictures: !showing && content && hasPicture(content) ? await picturesIn(content, zip, rels) : [] });
+    const found = !showing && content && hasPicture(content) ? await picturesIn(content, zip, rels) : { pictures: [], unshown: 0 };
+    items.push({ tag, text: normalizeText(text), authors: [...authors], ...found });
   }
   return { items, lines, unknownTags };
 }
@@ -394,6 +424,8 @@ export type UploadResult =
       pictures: number;
       /** Answers or entries whose box held a picture the upload can't bring back, so the words say so (D-236). */
       pictures_left: number;
+      /** D-460: answers whose box held a picture or chart Signet cannot show (EMF, a Word chart, SmartArt). */
+      pictures_unshown: number;
     }
   | { ok: false; message: string };
 
@@ -437,6 +469,7 @@ export async function importEditedDocument(
   // D-236: a box whose picture has nothing to be decided against (a library entry, or an answer the
   // copy had no version of) keeps its words only; the upload counts it so nobody thinks it was saved.
   let left = 0;
+  let unshownIn = 0;
   const proposals: Proposal[] = [];
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
@@ -488,7 +521,8 @@ export async function importEditedDocument(
         continue;
       }
       // D-233: the box's pictures are compared with the answer's graphics on their own rows; the words without them.
-      if (!base && item.pictures.length) left++;
+      if (!base && (item.pictures.length || item.unshown)) left++;
+      else if (item.unshown) unshownIn++;
       const shown = base?.response_text ?? "";
       const pics = base ? picturesToDecide(db, { rfp_id: req.rfp_id, requirement_id: req.requirement_id, base_text: shown, base_version: base.version, pictures: item.pictures }) : [];
       pictureRows.push(...pics);
@@ -518,7 +552,7 @@ export async function importEditedDocument(
         unknown++;
         continue;
       }
-      if (item.pictures.length) left++;
+      if (item.pictures.length || item.unshown) left++;
       if (sameAnswer(item.text, textForMode(baseWords, item.tag.mode))) {
         unchanged++;
         continue;
@@ -581,7 +615,7 @@ export async function importEditedDocument(
     }
     return imp;
   });
-  return { ok: true, document_import_id: row.document_import_id, ...summary, lines_changed, pictures: pictureRows.length, pictures_left: left };
+  return { ok: true, document_import_id: row.document_import_id, ...summary, lines_changed, pictures: pictureRows.length, pictures_left: left, pictures_unshown: unshownIn };
 }
 
 /** One upload with its proposed changes, for the review page. */
