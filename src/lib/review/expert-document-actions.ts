@@ -12,6 +12,7 @@ import { policy } from "@/config/policy";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
 import { LOST_LINK } from "./link-words";
 import { makeExpertRequest } from "./expert-desk";
+import { linkAgain } from "./expert-page";
 import { planDocumentSend, sendDocument, type AskKind, type DocumentPlan, type DocumentTarget, type OthersRows } from "./expert-document";
 import { closeDocument } from "./expert-document-view";
 
@@ -110,6 +111,11 @@ export const EXPERT_DOCUMENT_ACTIONS = {
       const r = sent.result;
       const first = r.person.name.split(" ")[0];
       const left = r.left.length ? ` ${plural(r.left.length, "row")} stayed with their owners.` : "";
+      if (!r.path) {
+        // D-470: the sender gets that link here to send again, when Signet kept it.
+        const kept = linkAgain(db, { person_id: r.person.person_id, actor_id: principal.actor_id, via: principal.via });
+        if (kept) return { ok: true, message: `Sent. It is on the link ${first} already has. Here it is to send ${first}.${left}`, packets: [{ path: kept.path, expires_at: kept.expires_at, reviewer: r.person.name, gates: r.sent, emailed_to: null, again: true as const }] };
+      }
       if (!r.path) return { ok: true, message: `Sent. It is on the expert link ${first} already has, which works until ${monthDay(r.expires_at)}. Tell ${first} it is there.${left}` };
       const mailed = await emailLink(db, {
         kind: "expert_question",

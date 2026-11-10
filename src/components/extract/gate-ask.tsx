@@ -14,7 +14,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ExpertDue, useUsualDueDay } from "@/components/write/expert-due";
 import { LinkBox } from "@/components/write/link-box";
 
-export type GateAskPacket = { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null };
+/** `again` (D-470): the link the expert already had, handed back to send again; it can be copied again on People. */
+export type GateAskPacket = { path: string; expires_at: string; reviewer: string; gates: number; emailed_to: string | null; again?: boolean };
 export type GateAskAct = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; packets?: GateAskPacket[] }>;
 
 /** A picked open gate and the expert its subject area suggests, if anyone is on file (D-302). */
@@ -34,6 +35,13 @@ export type AskableGate = {
 export type DepartmentChoice = { id: string; name: string; members: number };
 export type DepartmentSendAct = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; send_id?: string | null; department_id?: string }>;
 const SOMEONE = "someone";
+
+/** D-470: the result names what it hands over. A link the expert already had is not "made". */
+export function linksTitle(packets: GateAskPacket[]): string {
+  const n = packets.length;
+  if (packets.every((p) => !p.again)) return n === 1 ? "Link made" : `${n} links made`;
+  return n === 1 ? "Their link" : `${n} links to send`;
+}
 
 /**
  * One press: a call per person, in order. A person's refusal doesn't stop the rest; gates already out to the person
@@ -250,11 +258,11 @@ export function SendGatesToExperts({
           ) : sent ? (
             <div className="grid gap-4">
               <DialogHeader>
-                <DialogTitle>{sent.packets.length === 1 ? "Link made" : `${sent.packets.length} links made`}</DialogTitle>
+                <DialogTitle>{linksTitle(sent.packets)}</DialogTitle>
                 <DialogDescription className="text-pretty">{sent.message}</DialogDescription>
               </DialogHeader>
               {sent.packets.map((p) => (
-                <LinkBox key={p.path} path={p.path} expiresAt={p.expires_at} who={p.reviewer} emailedTo={p.emailed_to} desk />
+                <LinkBox key={p.path} path={p.path} expiresAt={p.expires_at} who={p.reviewer} emailedTo={p.emailed_to} desk kept={p.again} />
               ))}
               {error && <FormError>{error}</FormError>}
               <DialogFooter>
@@ -274,7 +282,7 @@ export function SendGatesToExperts({
               <DialogHeader>
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription className="text-pretty">
-                  {offerDepartments && (dept || !target) ? "Choose who answers." : emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."} Deciding the gate stays here.
+                  {offerDepartments && (dept || !target) ? "A department gets an Excel or Word file to email. A person gets a link." : emailOn ? "The app emails them the link." : "Nothing sends: you paste the link."} Deciding the gate stays here.
                 </DialogDescription>
               </DialogHeader>
               {offerDepartments && (
@@ -297,7 +305,8 @@ export function SendGatesToExperts({
                           hint: [n && n < rows.length ? `Suggested for ${n} of ${rows.length}` : null, d.members ? null : "No members on People yet. You can still send."].filter(Boolean).join(" · ") || undefined,
                         };
                       }),
-                      { value: SOMEONE, label: "Someone else" },
+                      // D-470: the person choice says it makes a link, so the link is never one guess away (Nikki, 10 Nov).
+                      { value: SOMEONE, label: "A person", hint: "Signet makes a link to copy." },
                     ]}
                   />
                 </div>
