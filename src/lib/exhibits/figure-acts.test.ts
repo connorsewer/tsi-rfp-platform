@@ -179,3 +179,33 @@ describe("Undo this turn on a graphic's acts", () => {
     expect(text(s)).toContain(figureLine(s.chart));
   });
 });
+
+// D-459: an edit save holds the same rules for a graphic as Put a picture in, so the editor can put one in.
+describe("a graphic saved with an edit", () => {
+  const edit = (s: ReturnType<typeof setup>, response_text: string) =>
+    runAction(REGISTRY.answer_edit as unknown as ActionDef, { ...JOANNA, via: "button", correlation_id: "edit" }, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, version: currentResponse(s.db, s.security.requirement_id)!.version, response_text }, { db: s.db });
+
+  it("keeps a picture on the RFP", async () => {
+    const s = setup();
+    expect(await edit(s, `${WORDS}\n\n${figureLine(s.chart)}`)).toMatchObject({ ok: true });
+    expect(text(s)).toContain(figureLine(s.chart));
+  });
+
+  it("refuses a file that is not a picture, another RFP's graphic, one taken off, and the same graphic twice", async () => {
+    const s = setup();
+    const pdf = s.add("Audit.pdf", PDF);
+    expect(await edit(s, `${WORDS}\n\n${figureLine(pdf)}`)).toMatchObject({ ok: false, message: expect.stringContaining("is not a picture") });
+    expect(await edit(s, `${WORDS}\n\n${figureLine("not-on-this-rfp")}`)).toMatchObject({ ok: false, message: expect.stringContaining("not on this RFP") });
+    expect(await edit(s, `${figureLine(s.chart)}\n\n${WORDS}\n\n${figureLine(s.chart)}`)).toMatchObject({ ok: false, message: expect.stringContaining("only once") });
+    const off = s.add("Old chart.png", Buffer.concat([PNG, Buffer.from([0])]));
+    takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: off, actor_id: "joanna.neal" });
+    expect(await edit(s, `${WORDS}\n\n${figureLine(off)}`)).toMatchObject({ ok: false, message: expect.stringContaining("not on this RFP") });
+    expect(currentResponse(s.db, s.security.requirement_id)!.version).toBe(1);
+  });
+
+  it("leaves a graphic the answer already had as it is", async () => {
+    const s = setup();
+    put(s);
+    expect(await edit(s, `${text(s)}\n\nOne more line.`)).toMatchObject({ ok: true });
+  });
+});

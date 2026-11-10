@@ -1,4 +1,5 @@
 
+import { takeOffExhibitAction, uploadPicture } from "../exhibits/actions";
 import { ClipboardCheck, PenLine } from "lucide-react";
 import { Card } from "@/components/tsi/card";
 import { AnswerExhibits, UploadSlot } from "@/components/exhibits/answer-exhibits";
@@ -653,7 +654,7 @@ export default async function WriteAnswersPage({
                         <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {revision && canWrite && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
                         {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
-                        {/* A writer finds Redraft, Tie an exhibit, Put a graphic in and Word copy in the bar's More; with no bar, Word copy stays here. */}
+                        {/* A writer finds Redraft, Tie an exhibit, Put a picture in and Word copy in the bar's More; with no bar, Word copy stays here. */}
                         {takesWord(signed.role) && !canWrite && (
                           <a
                             href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
@@ -685,7 +686,7 @@ export default async function WriteAnswersPage({
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
-                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures }} flagged={marks}>
+                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures, add: { upload: uploadPicture.bind(null, rfp_id), takeOff: takeOffExhibitAction.bind(null, rfp_id) } }} flagged={marks}>
                         <AnswerFigures requirementId={r.requirement_id} text={item.response_text} canWrite={canWrite && item.version === detail.latestVersion}>
                         <AnswerBody
                           text={item.response_text}

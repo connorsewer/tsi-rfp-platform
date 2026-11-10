@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { serverAction } from "@/lib/actions/server";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
+import { figuresOf, type FigureInfo } from "@/lib/exhibits/read";
 import { addExhibit, addVersion } from "@/lib/exhibits/work";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { hiddenRfp } from "@/lib/shell/missing";
@@ -54,6 +55,24 @@ export async function uploadExhibits(rfp_id: string, formData: FormData): Promis
   }
   revalidatePath(`/rfps/${rfp_id}`, "layout");
   return { ok: true, message: ids.length === 1 ? `${files[0].name} added${requirement_id ? " and tied" : ""}.` : `${ids.length} exhibits added.`, exhibit_ids: ids };
+}
+
+/**
+ * D-459: a picture pasted, dropped or uploaded in the answer editor becomes one of the RFP's exhibits,
+ * then sits in the answer as a picture, saved with the edit. Only a PNG or JPEG goes inside an answer.
+ */
+export async function uploadPicture(rfp_id: string, formData: FormData): Promise<{ ok: true; info: FigureInfo } | { ok: false; message: string }> {
+  const who = await open(rfp_id);
+  if (!who.ok) return who;
+  const file = formData.get("file");
+  if (!file || typeof file === "string" || file.size === 0) return { ok: false, message: "Choose a picture first." };
+  if (file.type !== "image/png" && file.type !== "image/jpeg") return { ok: false, message: `${file.name} is not a PNG or JPEG. Save it as a PNG and add that.` };
+  const db = getDb();
+  const r = addExhibit(db, { rfp_id, actor_id: who.actor_id, name: file.name, bytes: Buffer.from(await file.arrayBuffer()), how: "upload" });
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  if (!r.ok) return { ok: false, message: r.message };
+  const info = figuresOf(db, rfp_id)[r.exhibit_id!];
+  return info?.image ? { ok: true, info } : { ok: false, message: `${file.name} is not a picture Signet can show. Save it as a PNG and add that.` };
 }
 
 /** Upload a new version (and Replace on a File upload slot): the file takes the old one's place everywhere; the old stays a version. */

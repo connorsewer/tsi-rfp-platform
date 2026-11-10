@@ -38,18 +38,51 @@ export function answersWords(labels: string[]): string {
   return `${own.slice(0, -1).join(", ")} and ${own.at(-1)} answers`;
 }
 
+/**
+ * D-459: why one exhibit can't go inside this answer, or null. The one rule set for a picture in an
+ * answer: Put a picture in, the editor's Picture and an edit save all hold it.
+ */
+function pictureRefusal(db: Db, rfp_id: string, req: { requirement_id: string; label: string }, exhibit_id: string): string | null {
+  const e = exhibitRow(db, rfp_id, exhibit_id);
+  if (!e || e.taken_off_at) return "That picture is not on this RFP any more. Reload and try again.";
+  const name = exhibitName(db, e);
+  const mime = db.select({ mime: exhibit_versions.mime }).from(exhibit_versions).where(eq(exhibit_versions.version_id, e.version_id)).get()?.mime ?? "";
+  if (kindOf(mime) !== "image") return `${name} is not a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead.`;
+  const type = db.select({ t: requirements.response_type }).from(requirements).where(eq(requirements.requirement_id, req.requirement_id)).get()?.t;
+  if (type === "file_upload") return `${req.label} takes a file, not words. Tie ${name} to it instead.`;
+  return null;
+}
+
+/**
+ * D-459: why an answer's new text can't be saved for its graphics, or null. A graphic the answer
+ * already had stays as it is; each one new to it must be a picture on this RFP; each shows once.
+ */
+export function figuresRefusal(db: Db, input: { rfp_id: string; requirement_id: string; before: string; after: string }): string | null {
+  const ids = figureIds(input.after);
+  if (!ids.length) return null;
+  const req = requirementOf(db, input.rfp_id, input.requirement_id);
+  if (!req) return "That requirement is not on this RFP. Reload and try again.";
+  const twice = ids.find((id, i) => ids.indexOf(id) !== i);
+  if (twice) return "A picture can stand in an answer only once. Take out the second one and save again.";
+  const had = new Set(figureIds(input.before));
+  for (const id of ids) {
+    if (had.has(id)) continue;
+    const refused = pictureRefusal(db, input.rfp_id, req, id);
+    if (refused) return refused;
+  }
+  return null;
+}
+
 /** The answer a graphic goes into, the exhibit, and its name; or why not. */
 function target(db: Db, input: { rfp_id: string; requirement_id: string; exhibit_id: string }, putting: boolean) {
   const req = requirementOf(db, input.rfp_id, input.requirement_id);
   if (!req) return { ok: false as const, message: "That requirement is not on this RFP. Reload and try again." };
   const e = exhibitRow(db, input.rfp_id, input.exhibit_id);
-  if (!e || (putting && e.taken_off_at)) return { ok: false as const, message: "That graphic is not on this RFP any more. Reload and try again." };
+  if (!e) return { ok: false as const, message: "That picture is not on this RFP any more. Reload and try again." };
   const name = exhibitName(db, e);
   if (putting) {
-    const mime = db.select({ mime: exhibit_versions.mime }).from(exhibit_versions).where(eq(exhibit_versions.version_id, e.version_id)).get()?.mime ?? "";
-    if (kindOf(mime) !== "image") return { ok: false as const, message: `${name} is not a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead.` };
-    const type = db.select({ t: requirements.response_type }).from(requirements).where(eq(requirements.requirement_id, req.requirement_id)).get()?.t;
-    if (type === "file_upload") return { ok: false as const, message: `${req.label} takes a file, not words. Tie ${name} to it instead.` };
+    const refused = pictureRefusal(db, input.rfp_id, req, input.exhibit_id);
+    if (refused) return { ok: false as const, message: refused };
   }
   const answer = currentResponse(db, req.requirement_id);
   if (!answer) return { ok: false as const, message: `${req.label} has no answer yet. Draft or write it first.` };
