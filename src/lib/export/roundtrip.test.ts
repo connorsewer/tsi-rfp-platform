@@ -174,6 +174,23 @@ describe("Word round trip", () => {
     expect((await readTaggedDocx(edited)).items[1].text).toBe(text.replace("ChristianaCare |", "ChristianaCare Health |"));
   });
 
+  it("keeps each cell under its own column when a writer merges cells in Word (D-462)", async () => {
+    const { db, rfp_id, q2 } = seed();
+    const text = "| Module | Course | Topics |\n|---|---|---|\n| Group | Item one | Detail one |\n| Fundamentals | Item two | Detail two |";
+    db.insert(S.response_items).values({ rfp_id, requirement_id: q2.requirement_id, version: 3, response_text: text }).run();
+    const { buffer } = await answersWorkingCopy(db, rfp_id);
+    const xml = await (await JSZip.loadAsync(buffer)).file("word/document.xml")!.async("string");
+    const cells = [...xml.matchAll(/<w:tc>[\s\S]*?<\/w:tc>/g)].map((m) => m[0]);
+    // Word merges "Group" with "Item one" (one cell two columns wide), and "Fundamentals" with the cell above it.
+    const across = cells[3].replace("<w:tcPr>", '<w:tcPr><w:gridSpan w:val="2"/>');
+    const down = cells[6].replace("<w:tcPr>", "<w:tcPr><w:vMerge/>").replace(">Fundamentals<", "><");
+    const edited = await editInWord(buffer, [
+      [cells[3] + cells[4], across],
+      [cells[6], down],
+    ]);
+    expect((await readTaggedDocx(edited)).items[1].text).toBe("| Module | Course | Topics |\n|---|---|---|\n| Group |  | Detail one |\n|  | Item two | Detail two |");
+  });
+
   it("reads the words beside a drawing that points at no picture, and raises nothing for it (D-233)", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await answersWorkingCopy(db, rfp_id);
