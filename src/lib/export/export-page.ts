@@ -44,7 +44,7 @@ export function exportPage(db: Db, rfp_id: string) {
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
   const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
   // D-451: rows of the buyer's spreadsheet with no X yet, and marked rows whose additional cost nobody answered. Neither blocks a download.
-  const marks = questionnaires.length > 0 ? markGaps(questions.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost }))) : { unmarked: 0, no_cost: 0 };
+  const marks = questionnaires.length > 0 ? markGaps(reqs.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost }))) : { unmarked: 0, no_cost: 0 };
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const fills = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));

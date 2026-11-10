@@ -67,5 +67,6 @@ test("Export's check list counts the rows with no mark and the marked rows with 
   // B-12 has no mark; B-13 is marked Yes, fully with its cost taken back off (the tests above).
   await expect(page.getByText("1 row in the buyer's spreadsheet has no mark. A row with no mark goes out with its mark cells empty.")).toBeVisible();
   await expect(page.getByText("1 row has a mark but no additional cost answer. An empty answer leaves that cell empty.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Download .xlsx" })).toBeEnabled();
+  // Not blocking: the download is still offered.
+  await expect(page.getByText("Download .xlsx", { exact: true })).toBeVisible();
 });

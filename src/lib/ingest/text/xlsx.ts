@@ -65,7 +65,8 @@ export interface MarkColumns { partial: string; fully: string; no: string; cost?
 
 const MARK_PARTIAL = /^yes\b.*\bpartial(ly)?\b/i;
 const MARK_FULLY = /^yes\b.*\bfully\b/i;
-const MARK_NO = /^no\.?$/i;
+// "NO" exactly: "No." heads an item number column (ID_HEADER), never a mark.
+const MARK_NO = /^no$/i;
 const MARK_COST = /^additional\s+costs?\b/i;
 
 /** D-451: the exactly-one set of X columns on a header row, and the optional additional cost column. Each must be one column only. */

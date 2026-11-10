@@ -4,11 +4,12 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { costWords, MARK_WORDS, SHEET_MARKS, type SheetMark } from "@/lib/export/sheet-mark-words";
 import { toast } from "sonner";
 
 type Said = { ok: boolean; message: string };
-export type SheetMarkValue = "partial" | "fully" | "no";
+export type SheetMarkValue = SheetMark;
 
 /** What the Draft row knows about its X marks; built on the server from `answer_slot.marks`, so no file is opened. */
 export interface SheetMarksView {
@@ -20,11 +21,7 @@ export interface SheetMarksView {
   chose: string | null;
 }
 
-const MARKS: Array<{ value: SheetMarkValue; label: string }> = [
-  { value: "partial", label: "Yes, partly" },
-  { value: "fully", label: "Yes, fully" },
-  { value: "no", label: "No" },
-];
+const MARKS = SHEET_MARKS.map((value) => ({ value, label: MARK_WORDS[value] }));
 const COSTS: Array<{ value: "yes" | "no"; label: string }> = [
   { value: "yes", label: "Yes" },
   { value: "no", label: "No" },
@@ -33,8 +30,7 @@ const PART =
   "flex min-h-9 items-center justify-center gap-1.5 border-r border-border bg-surface px-3 text-table font-medium whitespace-nowrap outline-none transition-colors duration-(--dur-1) last:border-r-0 hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 data-checked:bg-surface-selected data-checked:text-foreground data-checked:shadow-[inset_0_0_0_2px_var(--color-primary)] data-disabled:cursor-default pointer-coarse:min-h-11";
 const GROUP = "grid w-full overflow-hidden rounded-md border border-border @md:w-auto";
 
-const word = (m: SheetMarkValue | null) => MARKS.find((x) => x.value === m)?.label ?? "Not marked yet";
-const costWord = (c: boolean | null) => (c === null ? "Not answered" : c ? "Yes" : "No");
+const word = (m: SheetMarkValue | null) => (m ? MARK_WORDS[m] : "Not marked yet");
 
 /**
  * D-451. The X a person chooses for this question's row in the buyer's spreadsheet, and the buyer's
@@ -62,6 +58,18 @@ export function SheetMarks({
   const router = useRouter();
   const [chosen, setChosen] = useState(view.mark);
   const [costNow, setCostNow] = useState(view.cost);
+  // A choice saved elsewhere (another writer, Ask's card) arrives with the refresh and replaces what this row shows.
+  const [seen, setSeen] = useState({ mark: view.mark, cost: view.cost });
+  if (seen.mark !== view.mark || seen.cost !== view.cost) {
+    setSeen({ mark: view.mark, cost: view.cost });
+    setChosen(view.mark);
+    setCostNow(view.cost);
+  }
+  // What the row holds now, for Undo and a failed save, read when they run rather than when the press was made.
+  const now = useRef({ mark: view.mark, cost: view.cost });
+  useEffect(() => {
+    now.current = { mark: chosen, cost: costNow };
+  }, [chosen, costNow]);
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const markId = useId();
   const costId = useId();
@@ -76,16 +84,16 @@ export function SheetMarks({
         {view.cost_label && (
           <span>
             <span className="text-muted-foreground">{view.cost_label}: </span>
-            {costWord(view.cost)}
+            {costWords(view.cost)}
           </span>
         )}
       </p>
     );
 
-  // Saves go one after another, so the last press is the last word.
+  // Saves go one after another, so the last press is the last word. A save that throws is said, and the queue goes on.
   const run = (save: () => Promise<Said>, undo: (() => void) | null, back: () => void) => {
     queue.current = queue.current.then(async () => {
-      const r = await save();
+      const r = await save().catch((): Said => ({ ok: false, message: "That did not save. Reload the page and try again." }));
       if (!r.ok) {
         back();
         toast.error(r.message);
@@ -96,19 +104,26 @@ export function SheetMarks({
     });
   };
 
+  // Undo takes back this press only while it is still the row's choice; a later press has replaced it otherwise.
   const pickMark = (next: SheetMarkValue | null, said = true) => {
-    const before = chosen;
+    const before = now.current.mark;
+    now.current = { ...now.current, mark: next };
     setChosen(next);
     run(
       () => (next ? mark(rfpId, requirementId, next) : clear(rfpId, requirementId)),
-      said ? () => pickMark(before, false) : null,
-      () => setChosen(before),
+      said ? () => (now.current.mark === next ? pickMark(before, false) : toast("A later choice replaced this one, so there is nothing to undo.")) : null,
+      () => now.current.mark === next && setChosen(before),
     );
   };
   const pickCost = (next: boolean | null, said = true) => {
-    const before = costNow;
+    const before = now.current.cost;
+    now.current = { ...now.current, cost: next };
     setCostNow(next);
-    run(() => cost(rfpId, requirementId, next), said ? () => pickCost(before, false) : null, () => setCostNow(before));
+    run(
+      () => cost(rfpId, requirementId, next),
+      said ? () => (now.current.cost === next ? pickCost(before, false) : toast("A later choice replaced this one, so there is nothing to undo.")) : null,
+      () => now.current.cost === next && setCostNow(before),
+    );
   };
 
   return (

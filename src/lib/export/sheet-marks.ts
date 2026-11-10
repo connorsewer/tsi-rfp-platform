@@ -2,12 +2,11 @@ import { and, eq } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import type { Db } from "@/lib/domain/db";
-import type { SHEET_MARK } from "@/lib/domain/enums";
 import { requirements } from "@/lib/domain/schema";
 import { named } from "@/lib/extract/requirement-previews";
-import { COST_WORDS, costLabel, type SlotMarks } from "./sheet-mark-words";
+import { COST_WORDS, costLabel, costWords, MARK_WORDS, SHEET_MARKS, type SheetMark, type SlotMarks } from "./sheet-mark-words";
 
-export { costLabel };
+export { costLabel, MARK_WORDS, SHEET_MARKS, type SheetMark };
 
 /**
  * D-451. The X marks a buyer's spreadsheet asks for beside each answer (NJNG Appendix 1: YES (PARTIAL),
@@ -16,20 +15,17 @@ export { costLabel };
  * clears a mark. The cells come from the reader (`answer_slot.marks`), so nothing here opens a file.
  */
 
-export type SheetMark = (typeof SHEET_MARK)[number];
 type Requirement = typeof requirements.$inferSelect;
 type Said = { ok: boolean; message: string };
 
-/** The words a person sees for each mark, in the buyer's column order. */
-export const MARK_WORDS: Record<SheetMark, string> = { partial: "Yes, partly", fully: "Yes, fully", no: "No" };
-export const SHEET_MARKS: SheetMark[] = ["partial", "fully", "no"];
 
 /** The row's X cells, when the reader found the buyer's mark columns for it. */
 export function marksOf(r: Pick<Requirement, "answer_slot">): SlotMarks | null {
   return r.answer_slot?.marks ?? null;
 }
 
-function markRow(db: Db, rfp_id: string, requirement_id: string): Requirement | { refusal: string } {
+/** The row, when it has the buyer's mark columns; otherwise the words that say why not. */
+export function markRow(db: Db, rfp_id: string, requirement_id: string): Requirement | { refusal: string } {
   const r = db.select().from(requirements).where(and(eq(requirements.requirement_id, requirement_id), eq(requirements.rfp_id, rfp_id))).get();
   if (!r) return { refusal: "That question is gone. Reload the page and try again." };
   if (!marksOf(r)) return { refusal: `${named(r)} has no mark columns in the buyer's spreadsheet.` };
@@ -66,7 +62,7 @@ export function setSheetCost(db: Db, principal: Principal, input: { rfp_id: stri
   if ("refusal" in r) return { ok: false, message: r.refusal };
   const m = marksOf(r)!;
   if (!m.cost) return { ok: false, message: `The buyer's spreadsheet has no ${COST_WORDS.toLowerCase()} column for ${named(r)}.` };
-  if (r.sheet_cost === input.cost) return { ok: true, message: `${named(r)} already says ${costWords(input.cost)}.` };
+  if (r.sheet_cost === input.cost) return { ok: true, message: `${named(r)} already says ${input.cost === null ? "nothing" : costWords(input.cost)}.` };
   const at = new Date().toISOString();
   db.transaction((tx) => {
     tx.update(requirements)
@@ -83,12 +79,9 @@ export function setSheetCost(db: Db, principal: Principal, input: { rfp_id: stri
       metadata: { label: r.source_label, before: r.sheet_cost, after: input.cost, was_by: r.sheet_cost_by, was_at: r.sheet_cost_at },
     });
   });
-  return { ok: true, message: `${named(r)} says ${costWords(input.cost)} for ${costLabel(m)}.` };
+  return { ok: true, message: `${named(r)} says ${input.cost === null ? "nothing" : costWords(input.cost)} for ${costLabel(m)}.` };
 }
 
-function costWords(c: boolean | null): string {
-  return c === null ? "nothing" : c ? "Yes" : "No";
-}
 
 /** The X cells to write for one row: an X in the chosen column and in cost when Yes; the other cells empty. Nothing for a row with no mark and no cost. */
 export function markWrites(r: Pick<Requirement, "answer_slot" | "sheet_mark" | "sheet_cost">): Array<{ cell: string; text: string }> {

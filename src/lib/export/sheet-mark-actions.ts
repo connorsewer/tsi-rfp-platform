@@ -1,13 +1,11 @@
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { SHEET_MARK } from "@/lib/domain/enums";
-import { requirements } from "@/lib/domain/schema";
 import { named } from "@/lib/extract/requirement-previews";
-import { MARK_WORDS, marksOf, setSheetCost, setSheetMark, type SheetMark } from "./sheet-marks";
+import { MARK_WORDS, markRow, setSheetCost, setSheetMark, type SheetMark } from "./sheet-marks";
 
 /**
  * D-451. The X marks in the buyer's spreadsheet. Choosing a mark is a person's word on what the buyer
@@ -16,21 +14,14 @@ import { MARK_WORDS, marksOf, setSheetCost, setSheetMark, type SheetMark } from 
  * clears a mark and never answers cost.
  */
 type Said = { ok: boolean; message: string };
-type Requirement = typeof requirements.$inferSelect;
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 const requirement_id = z.string().min(1).describe("The question's id, from the RFP's Answers page (get_answer shows its spreadsheet mark).");
 const refresh = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}/drafting`, `/rfps/${i.rfp_id}/review/approve`];
 
-function row(db: Db, i: { rfp_id: string; requirement_id: string }): Requirement | { refusal: string } {
-  const r = db.select().from(requirements).where(and(eq(requirements.requirement_id, i.requirement_id), eq(requirements.rfp_id, i.rfp_id))).get();
-  if (!r) return { refusal: "That question is gone. Reload the page and try again." };
-  if (!marksOf(r)) return { refusal: `${named(r)} has no mark columns in the buyer's spreadsheet.` };
-  return r;
-}
 
 function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; mark: SheetMark }): ActionPreview | ActionRefusal {
-  const r = row(db, i);
+  const r = markRow(db, i.rfp_id, i.requirement_id);
   if ("refusal" in r) return refuse("invalid_input", r.refusal);
   if (r.sheet_mark === i.mark) return refuse("invalid_input", `${named(r)} is already marked ${MARK_WORDS[i.mark]}.`);
   return {

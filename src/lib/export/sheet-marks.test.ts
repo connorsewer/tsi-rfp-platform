@@ -16,7 +16,8 @@ import { njngLikeWorkbook } from "./__fixtures__/njng-like";
 import { exportPage } from "./export-page";
 import { exportDir } from "./paths";
 import { markGaps, markWrites, setSheetCost, setSheetMark } from "./sheet-marks";
-import { fillQuestionnaire } from "./xlsx-fill";
+import { fillQuestionnaire, MARK_READ_AGAIN } from "./xlsx-fill";
+import { touchedRequirementIds } from "@/lib/extract/reread";
 
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil", role: "writer", via: "button", correlation_id: "c-1" };
 const dirs: string[] = [];
@@ -93,6 +94,8 @@ describe("the buyer's X columns, as the reader finds them (D-451)", () => {
     expect(markColumns(["Requirement", "YES (PARTIAL)", "YES (FULLY)", "NO", "NO", "Comments"])).toBeNull();
     // A Yes/No answer column is not the buyer's X columns.
     expect(markColumns(["Requirement", "Proponent Response (Yes/No)", "Substantiation"])).toBeNull();
+    // "No." heads an item number column, never the NO mark column.
+    expect(markColumns(["No.", "Requirement", "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"])).toEqual({ partial: "C", fully: "D", no: "E", cost: "F", cost_label: "ADDITIONAL COST" });
   });
 
   it("reads them from the made-up NJNG workbook's two sheets", async () => {
@@ -147,6 +150,17 @@ describe("a person's mark, and the X in the filled file (D-451)", () => {
     setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-1"], mark: "fully" });
     const fill = await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id);
     expect(fill.written).toEqual([]);
+    // The person is told the mark is not in the file, once for the row.
+    expect(fill.unslotted.filter((u) => u.requirement_id === rows["B-1"]).map((u) => u.reason)).toEqual([MARK_READ_AGAIN]);
+  });
+
+  it("keeps a marked row when the file is read again", async () => {
+    const { db, rfp, rows } = await seed();
+    expect(touchedRequirementIds(db, rfp.rfp_id).has(rows["B-2"])).toBe(false);
+    setSheetCost(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["T-1"], cost: true });
+    setSheetMark(db, NEIL, { rfp_id: rfp.rfp_id, requirement_id: rows["B-2"], mark: "no" });
+    const kept = touchedRequirementIds(db, rfp.rfp_id);
+    expect([kept.has(rows["B-2"]), kept.has(rows["T-1"]), kept.has(rows["B-3"])]).toEqual([true, true, false]);
   });
 
   it("an empty Additional cost writes nothing; No empties the cell", () => {
