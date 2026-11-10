@@ -12,7 +12,7 @@ export const PROVIDER_KEYS = ["OPENAI_API_KEY", "ANTHROPIC_API_KEY", "TYPESAFE_A
 export function walkRefusal(env: Record<string, string | undefined>, where: { baseURL: string; db: string; dir: string }): string | null {
   const keys = PROVIDER_KEYS.filter((k) => env[k]?.trim());
   if (keys.length) return `An AI provider key is set (${keys.join(", ")}). The walk spends nothing: run it without one.`;
-  if (new URL(where.baseURL).hostname !== "127.0.0.1") return `The walk runs only on its own server at 127.0.0.1, never on ${new URL(where.baseURL).hostname}.`;
+  if (new URL(where.baseURL).hostname !== "127.0.0.1") return `The walk runs only on a local server at 127.0.0.1, never on ${new URL(where.baseURL).hostname}.`;
   const inside = path.relative(path.resolve(where.dir), path.resolve(where.db));
   if (!where.dir || inside.startsWith("..") || path.isAbsolute(inside)) return "The walk's database must be inside its own temp folder.";
   return null;
