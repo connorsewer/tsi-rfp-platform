@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-10", place: "Requirements", text: "Experts can now answer a gate with This is not ours and say who should answer. The gate stays open, and Today shows who they named so you can send it on.", topic: "gates", ...writers },
   { date: "2026-11-10", place: "Ask", text: "Ask now explains how to make a gate, how to download the gates, and what the Confirm checks button on Files and checks records. When you ask how to do something, Ask gives the steps and changes nothing.", topic: "make-gate", ...writers },
   { date: "2026-11-10", place: "Requirements", text: "Download gates shows who is assigned to each gate: an Assigned to column in Excel, and a line under each gate in Word and in the text to copy. It is empty when nobody is assigned.", topic: "gate-review", ...writers },
   { date: "2026-11-10", place: "Draft › Proposal", text: "Rows you join on Requirements now show in the branded proposal as the RFP shows them. Each joined row is its own line or bullet, with one answer box under the last one.", topic: "proposal", ...writers },

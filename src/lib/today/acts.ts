@@ -63,7 +63,7 @@ import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
 import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { documentStatuses } from "@/lib/review/expert-document-view";
-import { askedByGate } from "@/lib/review/gate-verdicts";
+import { askedByGate, verdictState } from "@/lib/review/gate-verdicts";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
@@ -519,6 +519,40 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           dueLabel: null,
           evidenceSummary: `${names.join(", ")} said TSI cannot meet ${said.length === 1 ? "it" : "them"} as written. ${said.length === 1 ? "The gate stays open" : "The gates stay open"} until a person records a decision; read what they said on Requirements.`,
           href: `${root}/requirements?req=${encodeURIComponent(first.gate.requirement_id)}`,
+          stage: "Triage › Requirements",
+          formKind: "link",
+          priority: "critical_gate",
+          mine: [...senders].some((by) => !!by && isMe(by)),
+        });
+      }
+    }
+
+    // D-455: an expert said a gate is not theirs, and nobody said TSI meets it since. It never passes on its own; it
+    // comes back to the person who sent it, with who the expert named, to send it on or decide it.
+    const redirected = [...askedByGate(db, rfp.rfp_id).entries()].filter(([, a]) => verdictState(a) === "redirected").map(([gate_id, a]) => ({ gate_id, said: a.filter((x) => x.verdict === "not_ours") }));
+    if (redirected.length) {
+      const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, redirected.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
+      const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
+      const fix = labelFixer(db, rfp.rfp_id);
+      const said = open
+        .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: redirected.find((c) => c.gate_id === g.gate_id)!.said }))
+        .filter((x) => x.row)
+        .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
+      if (said.length) {
+        const first = said[0];
+        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const last = first.who.at(-1)!;
+        const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
+        drafts.push({
+          ...base,
+          id: `gate_not_ours:${rfp.rfp_id}`,
+          kind: "decide_gates",
+          title: said.length === 1 ? `${last.name} says ${label(first)} is not theirs` : `Experts say ${count(said.length, "gate")} are not theirs`,
+          objectLabel: `${short} · ${said.map(label).join(", ")}`,
+          dueAt: blockerDue,
+          dueLabel: null,
+          evidenceSummary: said.length === 1 ? `They said: ${last.note ?? "nobody named"}. Send the gate to that person, or record a decision.` : `${said.map((x) => `${label(x)}: ${x.who.at(-1)!.name} said ${x.who.at(-1)!.note ?? "nobody named"}`).join(". ")}. Send each gate on, or record a decision.`,
+          href: `${root}/requirements?filter=gates&req=${encodeURIComponent(first.gate.requirement_id)}`,
           stage: "Triage › Requirements",
           formKind: "link",
           priority: "critical_gate",
