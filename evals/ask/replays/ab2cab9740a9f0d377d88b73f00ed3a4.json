@@ -1,0 +1,79 @@
+{
+ "key": "ab2cab9740a9f0d377d88b73f00ed3a4",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ea458ca632f3033006af1f817624c87d2a08d9b9515eb0cec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea458ca632f3033006af1f817624c87d2a08d9b9515eb0cec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ea458ca632f3033006af1f817624c87d2a08d9b9515eb0cec",
+   "delta": "Press the card to change this RFP’s support tier from standard. Choose **white glove** on the card; the change is not recorded until you press it. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ea458ca632f3033006af1f817624c87d2a08d9b9515eb0cec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ea458ca632f3033006af1f817624c87d2a08d9b9515eb0cec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11027,
+     "noCache": 3,
+     "cacheRead": 10821,
+     "cacheWrite": 203
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11027,
+     "input_tokens_details": {
+      "cache_write_tokens": 203,
+      "cached_tokens": 10821
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11095
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ea458ca632f3033006af1f8166ee487d2a4d4c0e152f5ffa2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

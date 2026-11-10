@@ -1,4 +1,5 @@
 import { ClipboardList } from "lucide-react";
+import { planGoTo } from "@/lib/decide/plan-go-to";
 import Link from "next/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
@@ -78,8 +79,12 @@ export const dynamic = "force-dynamic";
  * keeps the task and its status: the owner picker moves under the task's name (plan-rows.tsx) and
  * the due date into the row's edit form.
  */
-const DROP: Record<string, TableHide> = { Type: "5xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl" };
-/** Fixed widths, so the owner picker truncates inside its column and the task name keeps the rest. Status is wide enough for its longest word at 400 px (D-394, E-35). */
+const UNDER_PICK = "-ml-1 min-w-0 [&_button]:max-w-full pointer-coarse:[&_button]:h-11";
+const DROP: Record<string, TableHide> = { Type: "5xl", Starts: "2xl", Effort: "4xl", Due: "xl", Owner: "xl", Status: "xl" };
+/**
+ * Fixed widths, so the owner picker truncates inside its column and the task name keeps the rest. Below 36rem every column
+ * but the name drops and Due, Owner and Status come under it (tables.md › Phone row), so no fixed width sits beside the name.
+ */
 const WIDTH: Record<string, string> = { Type: "w-28", Owner: "w-40", Starts: "w-24", Due: "w-24", Effort: "w-28", Status: "w-40" };
 
 /**
@@ -166,15 +171,13 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const openMilestone = (m: (typeof milestones)[number]) => m.status === "not_started" || m.status === "in_progress" || m.status === "at_risk";
   const milestoneLate = new Map(milestones.filter(openMilestone).flatMap((m) => { const d = plannedLateDays(m.planned_at, now); return d === null ? [] : [[m.milestone_id, lateWords(d)] as const]; }));
   const allMilestonesLate = milestoneLate.size > 1 && milestoneLate.size === milestones.filter(openMilestone).length;
-  // D-394 (E-35): the Status column says its usual state once. Where most tasks are Not started (or Done), the count line
-  // names it ("none started", "3 not started", "2 of 5 done") and those rows read it in quiet grey (as D-391); the tasks
-  // that differ keep their pill.
+  // Rule 5 for a picker cell (tables.md, D-449 X-33): Status shows its word on every row, in quiet grey at the usual state
+  // (D-391), so the count line does not say it again; the tasks that differ keep their pill.
   // The usual state is the one more than half the tasks share (the Table's `columnNorm` rule; that helper is client-side).
   const notStarted = tasks.filter((t) => t.status === "not_started").length;
   const quietStatus = tasks.length < 2 ? undefined : notStarted * 2 > tasks.length ? "not_started" : tasksDone * 2 > tasks.length ? "complete" : undefined;
   const tasksCount = allTasksLate ? (tasksDone ? `${tasksDone} of ${tasks.length} done · ${taskLate.size} late` : taskLate.size === tasks.length ? `${tasks.length} tasks, all late` : `${tasks.length} tasks · ${taskLate.size} late`) : tasksDone ? `${tasksDone} of ${tasks.length} done` : `${tasks.length} tasks`;
-  const tasksMeta =
-    quietStatus !== "not_started" ? (tasksCount === `${tasks.length} tasks` ? tasks.length : tasksCount) : notStarted === tasks.length ? `${tasksCount}, none started` : `${tasksCount} · ${notStarted} not started`;
+  const tasksMeta = tasksCount === `${tasks.length} tasks` ? tasks.length : tasksCount;
   // A task can exist before the plan does (one added by a person or through Ask); the empty plan never hides it.
   const tasksSection = (
     <Card id="tasks-h" title="Proposal gaps and assignments" meta={tasksMeta}>
@@ -186,14 +189,15 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 {h}
               </TableHead>
             ))}
-            <TableHead className="w-17">
+            {/* Wide enough for More's 44 px press area on a touch screen, inside the card's inset; below 36rem More ends the name's line. */}
+            <TableHead hide="xl" className="w-18">
               <span className="sr-only">Row actions</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {tasks.map((t) => {
-            // Its own column on a wider pane, under the task's name on a narrow one.
+            // Owner and status: their own columns on a wider pane, under the task's name on a narrow one.
             const ownerSelect = (
               <TaskOwnerSelect
                 taskId={t.task_id}
@@ -204,10 +208,11 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                 assign={submitTaskOwner.bind(null, rfp_id)}
               />
             );
+            const statusSelect = <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} usual={quietStatus} setStatus={submitTaskStatus.bind(null, rfp_id)} />;
             return (
               <TaskRow
                 key={t.task_id}
-                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), late: allTasksLate ? null : (taskLate.get(t.task_id) ?? null) }}
+                task={{ task_id: t.task_id, title: t.title, due_at: t.due_at, removable: canRemoveTask(t), late: allTasksLate ? null : (taskLate.get(t.task_id) ?? null), goTo: planGoTo("task", t.task_type, rfp_id) }}
                 canEdit={canEdit}
                 lastDay={lastDay}
                 edit={submitTaskEdit.bind(null, rfp_id)}
@@ -231,12 +236,18 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                       <TableCell hide="4xl" numeric className="whitespace-nowrap">
                         {t.effort_hours_low === null || t.effort_hours_high === null ? <span className="text-tertiary">Not estimated</span> : `${t.effort_hours_low} to ${t.effort_hours_high} h`}
                       </TableCell>
-                      <TableCell className="py-0 whitespace-nowrap">
-                        <TaskStatusSelect taskId={t.task_id} title={t.title} status={t.status} usual={quietStatus} setStatus={submitTaskStatus.bind(null, rfp_id)} />
+                      <TableCell hide="xl" className="py-0 whitespace-nowrap">
+                        {statusSelect}
                       </TableCell>
                     </>
                   ),
-                  under: ownerSelect,
+                  under: (
+                    <>
+                      {/* Under the name a picker keeps its whole words, and on a touch screen grows to a 44 px press area (layout.md › Hit areas). */}
+                      <span className={UNDER_PICK}>{ownerSelect}</span>
+                      <span className={UNDER_PICK}>{statusSelect}</span>
+                    </>
+                  ),
                 }}
               />
             );
@@ -570,6 +581,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     roleText: m.owner_role ? roleLabel(m.owner_role) : null,
                     afterDeadline: deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs,
                     late: allMilestonesLate ? null : (milestoneLate.get(m.milestone_id) ?? null),
+                    goTo: planGoTo("milestone", m.milestone_type, rfp_id),
                   }}
                   canEdit={canEdit}
                   lastDay={lastDay}

@@ -325,6 +325,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     joinRowsAction: ["writer"],
     setLevelsAction: ["writer"],
     unjoinRowsAction: ["writer"],
+    makeOneGateAction: ["writer"],
+    separateGatesAction: ["writer"],
     addExpertCopyAction: ["writer"],
     undoExpertCopyAction: ["writer"],
     moveRowsAction: ["writer"],

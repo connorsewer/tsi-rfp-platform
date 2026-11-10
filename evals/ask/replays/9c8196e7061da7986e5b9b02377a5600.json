@@ -1,0 +1,73 @@
+{
+ "key": "9c8196e7061da7986e5b9b02377a5600",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a88e0e496a07384006af1f1aed95887d19164edb90d1bcf7e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a88e0e496a07384006af1f1aed95887d19164edb90d1bcf7e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a88e0e496a07384006af1f1aed95887d19164edb90d1bcf7e",
+   "delta": "No figures appear in this entry. It describes payment plans but gives no amounts, percentages, dates, or payment terms to check. [[⟨id:1⟩]]\n\nThe entry is imported and has not been reviewed, so its claim about payment plans is not yet approved for reuse. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a88e0e496a07384006af1f1aed95887d19164edb90d1bcf7e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a88e0e496a07384006af1f1aed95887d19164edb90d1bcf7e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9543,
+     "noCache": 3,
+     "cacheRead": 9176,
+     "cacheWrite": 364
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9543,
+     "input_tokens_details": {
+      "cache_write_tokens": 364,
+      "cached_tokens": 9176
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9642
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a88e0e496a07384006af1f1adb4ac87d1ba0edc91e145d17c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

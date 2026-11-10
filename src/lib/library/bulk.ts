@@ -11,6 +11,8 @@ import { approvalHoldFrom, cleanupFlags, type CleanupSource } from "./cleanup";
 import { beforeApproveMany } from "./before-approve";
 import { APPROVE_OVER_FLAGS, CONDITIONS_PREFIX } from "./trust-decision";
 import { recordEvent } from "@/lib/domain/events";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { txDb } from "@/lib/domain/tx";
 
 export { BULK_TRUST_CHOICES, BULK_TRUST_SPEC, TAG_FIELDS, isApproval, type BulkTrustChoice, type TagField };
 
@@ -260,6 +262,7 @@ export function undoBulkChange(db: Db, input: { batch_id: string; actor_id: stri
       if (!item) continue;
       const write = (set: Partial<typeof content_items.$inferInsert>, previous_state: string | null, new_state: string | null, metadata: Record<string, unknown>) => {
         tx.update(content_items).set(set).where(eq(content_items.content_item_id, item.content_item_id)).run();
+        if ("trust_status" in set) refreshAnswerLinks(txDb(tx), [item.content_item_id]);
         recordEvent(tx, { correlation_id: batch_id, event_type: e.event_type, previous_state, new_state, actor_type: "user", actor_id: input.actor_id, reason: "Undid a change just made", related_object_type: "content_item", related_object_id: item.content_item_id, metadata: { ...metadata, undo_of: input.batch_id } });
         changed += 1;
       };
