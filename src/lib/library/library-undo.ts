@@ -9,6 +9,7 @@ import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/ret
 import type { SetInApp } from "./bulk";
 import type { EntryCadence } from "./review-cadence";
 import { documentRowFor, sideNow, type DocumentSide } from "./document-details";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
 
 /**
  * The reverses of a library entry's field changes, for Undo this turn
@@ -85,6 +86,8 @@ const reverseRetag: Reverser = (db, e, by) => {
     .set({ [field]: value, metadata: inAppBack(item.metadata as Meta, field, m.set_in_app_before) })
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
+  // The type decides whether the entry is an answer the Facts registry counts.
+  if (field === "content_type") refreshAnswerLinks(db, [item.content_item_id]);
   appendEvent(db, by.principal, {
     event_type: "content.retagged",
     previous_state: now.join(",") || null,
@@ -278,6 +281,7 @@ const reverseSave: Reverser = (db, e, by) => {
     .set({ title: before.title, content_text_or_reference: before.body, content_hash: before.content_hash, version, metadata, ...(back ? { trust_status: back as Item["trust_status"] } : {}) })
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
+  refreshAnswerLinks(db, [item.content_item_id]);
   appendEvent(db, by.principal, {
     event_type: "content.edited",
     previous_state: String(item.version),

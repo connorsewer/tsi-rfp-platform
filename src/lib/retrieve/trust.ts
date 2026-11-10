@@ -3,6 +3,8 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, verification_ledger } from "@/lib/domain/schema";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { txDb } from "@/lib/domain/tx";
 
 export { APPROVED_TRUST };
 
@@ -21,6 +23,7 @@ export function demoteToReview(db: Db, input: { content_item_id: string; actor_i
       .returning()
       .get();
     tx.update(content_items).set({ trust_status: "review_needed" }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+    refreshAnswerLinks(txDb(tx), [item.content_item_id]);
     recordEvent(tx, {
       correlation_id: input.correlation_id,
       event_type: "content.trust_status_changed",
