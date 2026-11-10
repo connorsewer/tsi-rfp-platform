@@ -22,6 +22,7 @@ export const PLACE_HUE: Record<NavPlace["icon"], TileHue> = {
   people: "cyan",
   insights: "violet",
   settings: "slate",
+  help: "slate",
 };
 
 /** Kinds of work on Today: intake teal, decisions violet, people and assignments cyan, library orchid, files and checks slate. */

@@ -14,7 +14,7 @@
  *
  * `--wave` shoots the pages src/lib/design/v2-coverage.ts gives that wave (`--wave v2` the ones done);
  * with neither flag it shoots every page. A page with an id in its path other than the fixture's RFP
- * is skipped unless named in `--pages`. Files are named <page>-<width>-<theme>.png.
+ * or its department page (Finance, named `people-departments-finance`) is skipped unless named in `--pages`. Files are named <page>-<width>-<theme>.png.
  *
  * Signed-out pages (P-14). Every shot is taken in a fresh context with no session, so /sign-in shows only
  * when the server has sign-in on; with it off the page redirects to Today and used to be saved as if it
@@ -98,10 +98,14 @@ function moved(before: Counts, after: Counts) {
 }
 const wave = arg("wave");
 
+// A department's page (D-409), shot by a stable key, never by whatever id a fresh fixture mints (D-449, X-36): Finance, or the
+// first department by its order when the fixture has none with that key.
+const department = fixture.prepare(`select department_id, coalesce(key, name) as key from departments where archived_at is null order by (key = 'finance') desc, sort, name limit 1`).get() as { department_id: string; key: string } | undefined;
+
 function pagesFromCoverage(): string[] {
   return Object.entries(PAGE_COVERAGE)
     .filter(([, c]) => c !== "redirect" && (wave === undefined || String(c) === wave))
-    .map(([route]) => `/${route.replace("[rfp_id]", SGI)}`)
+    .map(([route]) => `/${route.replace("[rfp_id]", SGI).replace("[department_id]", department?.department_id ?? "[department_id]")}`)
     .filter((url) => !/\[/.test(url));
 }
 
@@ -109,7 +113,7 @@ const packet = arg("packet");
 const pages = [...(arg("pages")?.split(",") ?? pagesFromCoverage()), ...(packet ? [packet] : [])];
 // Pages a signed-in person is redirected away from: a shot of where they land is not a shot of the page.
 const SIGNED_OUT = /^\/(sign-in|welcome|r)(\/|$|\?)/;
-const name = (url: string) => (packet && url === packet ? "expert-packet" : url).replace(/^\//, "").replace(`rfps/${SGI}/`, "rfp-").replace(/[/?=&]+/g, "_") || "root";
+const name = (url: string) => (packet && url === packet ? "expert-packet" : department ? url.replace(department.department_id, department.key.toLowerCase().replace(/\W+/g, "-")) : url).replace(/^\//, "").replace(`rfps/${SGI}/`, "rfp-").replace(/[/?=&]+/g, "_") || "root";
 
 type Measured = { styles: number; small: number; tiny: number; grey: number; rowY: number | null; actY: number | null };
 

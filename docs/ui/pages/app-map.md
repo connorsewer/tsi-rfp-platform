@@ -29,7 +29,7 @@ This describes the app as it should be under rule 6 across pages. Where the cros
 Nikki and the writers. The job is to see what needs me and clear it without losing the thread.
 
 1. **[Today](charters.md#today--today)** owns the person's queue (Needs me, Waiting, Done today), its order and the late mark (D-332). Each row opens the act's home page or embeds that page's form for the intake, pursue and trust decisions. It never keeps a copy of the decision.
-2. **The act's home page** (Intake item, Decision, Library › To review, Plan, Review) owns the act and its evidence. Today only points in.
+2. **The act's home page** (Intake item, Decision, Library › To review, Plan, Review, a department's page) owns the act and its evidence. Today only points in: a "Remind <expert>" or "Remind Finance" line (D-304, D-409) opens the expert question or the department's page.
 3. **Rail "Your RFPs"** is links only.
 4. **Rail footer** owns density. Settings does not repeat them.
 5. **[Help](charters.md#help--help)** (`/help`, from the rail footer) owns the "How do I…" answers and the What is new list (D-345). The person menu, ⌘K and Ask's `app_help` point to it or read the same lists.
@@ -94,7 +94,7 @@ Triage, Plan & assign, Draft, Review, Submit, Debrief, with Overview and Activit
 
 1. **RFPs** owns the portfolio table and "Add RFP".
 2. **Insights** (Leadership, Library, Team views) owns trends and KPIs. It restates no live RFP fact beyond the 30-day list.
-3. **People** owns the directory, subject areas, who owns what and away status.
+3. **People** owns the directory, subject areas, who owns what, away status and the departments with their members (D-408). **A department's page** (`/people/departments/[id]`) owns what is with that department now and its Copy reminder (D-409); Requirements owns sending a gate to a department and recording its answer, and Today's "Remind Finance" line points to the department's page.
 4. **Settings › Workspace** (was Team, D-251) owns the organization, sign-in, roles, the admin-edit switch and time zone. Row density is in the rail footer.
 5. **Settings › Policy** owns policy values and their approvers.
 6. **Settings › CRM** owns the CRM import.
