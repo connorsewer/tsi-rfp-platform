@@ -14,6 +14,7 @@ import { PRINT_WORDS, type HeadingPrintView } from "@/lib/extract/heading-print-
 import { documentStatuses } from "@/lib/review/expert-document-view";
 import { VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { label } from "@/lib/rfp/labels";
+import { askKind } from "@/lib/review/ask-kinds";
 
 /**
  * D-261: how a heading prints in the Word response, said only when it isn't the table of contents or a person
@@ -284,7 +285,7 @@ export const requirementsPageView = defineView({
           id: d.document.expert_document_id,
           document: outside("buyer_file", d.document.title),
           to: d.person_name,
-          asked: d.document.ask_kind === "confirm_only" ? "only to confirm" : d.document.ask_kind === "complete_form" ? "to fill in a form and send it back" : "to answer and confirm",
+          asked: askKind(d.document.ask_kind).asked,
           answered: d.answered,
           items: d.total,
           state: d.document.closed_at ? "closed" : d.document.finished_at ? "finished" : "waiting",

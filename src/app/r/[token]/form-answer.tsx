@@ -84,7 +84,7 @@ export function FormAnswer({
           </a>
         )}
         {!readOnly && !declining && !said && (
-          <Button type="button" variant="ghost" className="min-h-11 sm:min-h-9" onClick={() => setDeclining(true)}>
+          <Button type="button" variant="secondary" className="min-h-11 sm:min-h-9" onClick={() => setDeclining(true)}>
             I cannot fill this in
           </Button>
         )}

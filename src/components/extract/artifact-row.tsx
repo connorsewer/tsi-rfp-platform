@@ -6,7 +6,7 @@ import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { attachArtifactFile, attachKeyPersonnelAction, clearArtifactAction, markArtifactProvidedAction, removeArtifactAction, takeBackFormAction } from "@/app/rfps/[rfp_id]/requirements/actions";
 import type { OwnerPerson } from "@/components/write/owner-sheet";
-import { FormWork, type FormReminder } from "./form-work";
+import { FormWork, type FormReminder, type MoreAct } from "./form-work";
 import { CitationList } from "@/components/package/dock";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Button } from "@/components/ui/button";
@@ -79,29 +79,25 @@ export function ArtifactRow({
     });
   };
 
-  const attach = (f: ArtifactFileView) => (
-    <Button size="xs" variant="outline" disabled={pending && !busy(attachArtifactFile)} pending={busy(attachArtifactFile)} onClick={() => run(attachArtifactFile, { content_item_id: f.content_item_id })}>
-      Attach
-    </Button>
-  );
-  const remove = (
-    <Button size="xs" variant="ghost" disabled={pending && !busy(clearArtifactAction)} pending={busy(clearArtifactAction)} onClick={() => run(clearArtifactAction, {})}>
-      Remove
-    </Button>
-  );
+  // D-412: a form on the work list has one main button, and its row's other acts go under its More. Elsewhere each act
+  // is a button on the row's quiet line, as before.
+  const acts: MoreAct[] = [];
+  const act = (label: string, onClick: () => void, which: typeof attachArtifactFile | null, variant: "outline" | "ghost" = "ghost") => {
+    if (a.work) {
+      acts.push({ label, onClick });
+      return null;
+    }
+    return (
+      <Button size="xs" variant={variant} disabled={pending && !(which && busy(which))} pending={!!which && busy(which)} onClick={onClick}>
+        {label}
+      </Button>
+    );
+  };
+  const attach = (f: ArtifactFileView) => act(a.work ? `Attach ${f.title}` : "Attach", () => run(attachArtifactFile, { content_item_id: f.content_item_id }), attachArtifactFile, "outline");
+  const remove = () => act("Remove", () => run(clearArtifactAction, {}), clearArtifactAction);
 
   // D-401: Remove on an expert's copy says what it takes off: the form's mark and its link to the copy. The exhibit stays.
-  const removeCopy = (
-    <Button
-      size="xs"
-      variant="ghost"
-      disabled={pending && !busy(clearArtifactAction)}
-      pending={busy(clearArtifactAction)}
-      onClick={() => run(clearArtifactAction, {}, "Removed. The file is still in Exhibits.")}
-    >
-      Remove copy
-    </Button>
-  );
+  const removeCopy = () => act("Remove copy", () => run(clearArtifactAction, {}, "Removed. The file is still in Exhibits."), clearArtifactAction);
 
   // D-024: resumes and bios are chosen per person, so a single suggested file doesn't apply.
   const team = a.personnel;
@@ -109,11 +105,7 @@ export function ArtifactRow({
   const teamStale = teamAttached.filter((f) => f.state !== "current");
   const outdated = (a.attached && (a.attached.state === "expired" || a.attached.state === "replaced")) || teamStale.length > 0;
   const usable = !team && a.suggestion && a.suggestion.state !== "expired" ? a.suggestion : null;
-  const choose = (label: string) => (
-    <Button size="xs" variant="outline" disabled={pending} onClick={() => setChoosing(true)}>
-      {label}
-    </Button>
-  );
+  const choose = (label: string) => act(a.work ? `${label} people…` : label, () => setChoosing(true), null, "outline");
 
   const due = whenDue(a);
   let line: React.ReactNode = null;
@@ -138,7 +130,7 @@ export function ArtifactRow({
           {fileWord(team!.kind, teamAttached.length)}: {teamAttached.map((f) => f.person).join(", ")}
         </span>
         {choose("Change")}
-        {remove}
+        {remove()}
       </>
     );
   } else if (team && !a.provided && team.proposals.length) {
@@ -159,7 +151,7 @@ export function ArtifactRow({
         <span className={a.attached.state === "expiring" ? "text-attention" : undefined}>
           From the library: {a.attached.title}, {validity(a.attached)}
         </span>
-        {remove}
+        {remove()}
       </>
     );
   } else if (outdated && a.attached) {
@@ -180,17 +172,19 @@ export function ArtifactRow({
           {a.expert_copy.expert ? `Copy from ${a.expert_copy.expert}` : "Copy from an expert"}
           {a.expert_copy.on_link ? ", sent on the expert link" : ""}
         </span>
-        <a href={`/rfps/${rfpId}/exhibits`} className={LINK_INLINE}>
-          Open in Exhibits
-        </a>
-        {removeCopy}
+        {a.work ? (acts.push({ label: "Open in Exhibits", onClick: () => router.push(`/rfps/${rfpId}/exhibits`) }), null) : (
+          <a href={`/rfps/${rfpId}/exhibits`} className={LINK_INLINE}>
+            Open in Exhibits
+          </a>
+        )}
+        {removeCopy()}
       </>
     );
   } else if (a.provided) {
     line = (
       <>
         <span>Marked provided{a.provided_note ? ` by ${a.provided_note}` : ""}</span>
-        {remove}
+        {remove()}
       </>
     );
   } else if (usable) {
@@ -208,9 +202,7 @@ export function ArtifactRow({
     line = (
       <>
         {a.wanted && <span>No current {a.wanted} in the library</span>}
-        <Button size="xs" variant="ghost" disabled={pending && !busy(markArtifactProvidedAction)} pending={busy(markArtifactProvidedAction)} onClick={() => run(markArtifactProvidedAction, {})}>
-          Mark provided
-        </Button>
+        {act("Mark provided", () => run(markArtifactProvidedAction, {}), markArtifactProvidedAction)}
       </>
     );
   }
@@ -220,21 +212,34 @@ export function ArtifactRow({
       <span className="flex items-center gap-2 text-table">
         <span className="font-semibold">{a.name}</span>
         {/* D-150: when it is due, once the forms are sorted. */}
-        {due && <span className="text-meta text-muted-foreground">{due}</span>}
+        {/* A form on the work list says where it stands in its chip, so when it is due stays off its row. */}
+        {due && !a.work && <span className="text-meta text-muted-foreground">{due}</span>}
         {a.work ? null : a.kind === "requirement" ? null : a.provided && !outdated ? (
           <GovernanceChip family="supports" label="Provided" icon="circle-check" />
         ) : (
           <GovernanceChip family="unverified" label={outdated ? "Out of date" : "Not provided"} icon="circle-dashed" />
         )}
         {/* One the RFP doesn't ask for after all. A provided one is cleared first. */}
-        {canEdit && !a.provided && !out && (
+        {canEdit && !a.provided && !out && !a.work && (
           <Button size="xs" variant="ghost" className="ml-auto text-muted-foreground" disabled={pending && !busy(removeArtifactAction)} pending={busy(removeArtifactAction)} onClick={() => run(removeArtifactAction, {})}>
             Remove from list
           </Button>
         )}
       </span>
       {/* D-412: where the form stands, its one main button and More. */}
-      {a.work && <FormWork rfpId={rfpId} formId={a.id} name={a.name} work={a.work} people={people} reminder={reminder} canEdit={canEdit} provided={a.provided} />}
+      {a.work && (
+        <FormWork
+          rfpId={rfpId}
+          formId={a.id}
+          name={a.name}
+          work={a.work}
+          people={people}
+          reminder={reminder}
+          canEdit={canEdit}
+          provided={a.provided}
+          more={canEdit ? [...acts, ...(!a.provided && !out ? [{ label: "Remove from list", onClick: () => run(removeArtifactAction, {}) }] : [])] : []}
+        />
+      )}
       <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-meta text-muted-foreground empty:hidden">{line}</span>
       {closing && out && (
         <span role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2 text-table">
@@ -250,7 +255,8 @@ export function ArtifactRow({
         </span>
       )}
       {error && <FormError inline className="text-meta">{error}</FormError>}
-      <CitationList refs={a.citations} />
+      {/* D-412: a form on the work list shows where the RFP asks for it only when it has a citation. */}
+      {(!a.work || a.citations.length > 0) && <CitationList refs={a.citations} />}
     </li>
   );
 }

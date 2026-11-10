@@ -1539,7 +1539,7 @@ export const expert_documents = sqliteTable(
      * range, with the rows shown for context; their answer counts on every gate inside it (D-271).
      * Several people can hold the same file or section, one row each.
      */
-    ask_kind: text({ enum: ["answer_and_confirm", "confirm_only", "complete_form"] }).notNull().default("answer_and_confirm"),
+    ask_kind: text({ enum: E.EXPERT_ASK_KIND }).notNull().default("answer_and_confirm"),
     /** D-412: for complete_form, the form on Forms and exhibits the person fills in and sends back. */
     required_artifact_id: text(),
     /**

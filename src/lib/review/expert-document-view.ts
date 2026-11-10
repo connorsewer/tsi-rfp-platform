@@ -19,6 +19,7 @@ import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices, sameChoices, type ChoiceList } from "./gate-choice-ask";
 import { recordAnswer } from "./sme";
 import { rowsAsWords } from "@/lib/text/rich";
+import { askKind } from "./ask-kinds";
 
 /**
  * D-270. What the expert's link shows for a document sent whole, and the acts on it: an answer saved
@@ -103,7 +104,7 @@ export const itemDone = (item: { kind: DocItem["kind"]; answer: string | null; v
 
 /** The questions among these that ask about a gate: on a gate's row, or the one item of an "only confirm" send. */
 function gateQuestions(db: Db, qs: Array<typeof sme_questions.$inferSelect>, docs: ExpertDocumentRow[]): Set<string> {
-  const confirming = new Set(docs.filter((d) => d.ask_kind === "confirm_only").map((d) => d.expert_document_id));
+  const confirming = new Set(docs.filter((d) => askKind(d.ask_kind).coversGates).map((d) => d.expert_document_id));
   const rows = qs.map((q) => q.requirement_id).filter((x): x is string => !!x);
   const gated = new Set(
     rows.length
@@ -140,12 +141,12 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
     const r = reviews.get(q.sme_question_id);
     // A question passed to someone else leaves this person's document.
     if (!r || q.sme_person_id !== doc.person_id) continue;
-    if (!q.requirement_id && doc.ask_kind === "answer_and_confirm") continue;
+    if (!q.requirement_id && askKind(doc.ask_kind).rowByRow) continue;
     out.set(q.requirement_id ?? WHOLE, {
       sme_question_id: q.sme_question_id,
       review_id: r.review_id,
       entry: entryRef(token, r.review_id),
-      kind: doc.ask_kind === "complete_form" ? "form" : gates.has(q.sme_question_id) ? "gate" : "question",
+      kind: askKind(doc.ask_kind).form ? "form" : gates.has(q.sme_question_id) ? "gate" : "question",
       answer: q.answer_text,
       answered_at: q.answered_at,
       verdict: q.verdict ?? null,
@@ -164,7 +165,7 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
   const found = itemsOf(db, doc, token);
   // Confirm only: the one item stands above the range, and its rows are there to read.
   // D-412: a form to fill in is one item the same way, with the section's rows to read beside it.
-  const confirm = doc.ask_kind !== "answer_and_confirm" ? ([...found.values()][0] ?? null) : null;
+  const confirm = !askKind(doc.ask_kind).rowByRow ? ([...found.values()][0] ?? null) : null;
   const items = confirm ? new Map<string, DocItem>() : found;
   const all = inDocumentOrder(db, doc.rfp_id);
   const fix = labelFixer(db, doc.rfp_id);
@@ -238,7 +239,7 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     closed: !!doc.closed_at,
     file: !!doc.package_item_id,
     confirm,
-    form: doc.ask_kind === "complete_form" ? formOfSend(db, doc) : null,
+    form: askKind(doc.ask_kind).form ? formOfSend(db, doc) : null,
     files: confirm ? documentFiles(db, { rfp_id: doc.rfp_id, person_id: doc.person_id, sme_question_id: confirm.sme_question_id }).map((f) => ({ id: f.expert_file_read_id, name: f.file_name })) : [],
   };
 }
@@ -301,10 +302,10 @@ export function saveDocumentAnswer(db: Db, input: { token: string; expert_docume
   if (!q || q.expert_document_id !== found.doc.expert_document_id || q.sme_person_id !== found.desk.person_id) return { ok: false, message: "That item is not on this document." };
   if (!ANSWERABLE.has(q.status)) return { ok: false, message: "That one was taken off your list." };
   const verdict = input.verdict ?? null;
-  // D-412: on a form to fill in, the expert can say it is not theirs (and who should), never that TSI meets it.
-  const formItem = found.doc.ask_kind === "complete_form";
-  if (verdict && formItem && verdict !== "not_ours") return { ok: false, message: "Upload the completed copy, or say who should fill it in." };
-  if (verdict && !formItem && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
+  // D-412: the kind says which verdicts its one item takes; otherwise a verdict goes only on a gate's question.
+  const allowed = askKind(found.doc.ask_kind).verdicts;
+  if (verdict && allowed && !allowed.only.includes(verdict)) return { ok: false, message: allowed.refusal };
+  if (verdict && !allowed && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
   const missing = wordsMissing(verdict, input.answer);
   if (missing) return { ok: false, message: missing };
   // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.

@@ -19,6 +19,7 @@ import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme"
 import { dueRefusal } from "./due-choice";
 import { sectionGates, wholeFileText } from "./section-gate";
 import { rowsAsWords } from "@/lib/text/rich";
+import { askKind } from "./ask-kinds";
 
 export { sectionGates, wholeFileText };
 
@@ -176,7 +177,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     .where(and(eq(expert_documents.rfp_id, input.rfp_id), eq(expert_documents.person_id, person.person_id)))
     .all()
     // D-412: a form sent to fill in sits on its heading too, but is not a review of the section.
-    .find((d) => !d.closed_at && d.ask_kind !== "complete_form" && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
+    .find((d) => !d.closed_at && askKind(d.ask_kind).holdsRange && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
   if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
   const fix = labelFixer(db, input.rfp_id);
   const section_gates = Object.fromEntries(sectionGates(range.rows, (x) => fix(x.source_label)));
@@ -196,7 +197,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
   }
   // D-353: "only confirm" on a section with no gate and no gate row of its own asks one thing, on one gate row
   // added under its heading, as D-312 does; the compliance matrix then counts the section's mandatory rows by it.
-  if (input.ask_kind === "confirm_only" && range.heading && confirmAddsGate(range.rows, range.heading, gates, (x) => fix(x.source_label))) {
+  if (askKind(input.ask_kind).coversGates && range.heading && confirmAddsGate(range.rows, range.heading, gates, (x) => fix(x.source_label))) {
     const title = headingWords(range.heading, (x) => fix(x.source_label));
     return { ok: true, plan: { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], adds_gate: { text: wholeFileText(title), title }, one_ask: true, covers_section: true } };
   }
@@ -271,7 +272,7 @@ export function sendDocument(
   const others = input.others ?? "add";
   // A section that goes as one gate row asks one thing whichever way it was sent (D-312).
   const ask_kind: AskKind = plan.one_ask ? "answer_and_confirm" : (input.ask_kind ?? "answer_and_confirm");
-  const confirming = ask_kind === "confirm_only" && plan.mode === "items";
+  const confirming = askKind(ask_kind).coversGates && plan.mode === "items";
   const moving = others !== "leave" ? plan.owned_elsewhere.map((o) => ({ requirement: o.requirement, label: o.label, kind: (o.requirement.kind === "question" ? "question" : "gate") as DocumentItem["kind"] })) : [];
   if (confirming && !plan.items.length && !plan.owned_elsewhere.length && !plan.already.length) return { ok: false, message: "Nothing there is open to confirm: every gate is decided." };
   if (plan.mode === "items" && !confirming && !plan.adds_gate && !plan.items.length && !moving.length && !plan.already.length) {

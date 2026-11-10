@@ -21,6 +21,7 @@ import { Frame, Notice, firstName, isPast } from "./frame";
 import { CardFileReply } from "@/components/review-link/expert-file-reply";
 import { fileReading, fileScope } from "@/lib/review/expert-file-link";
 import { sendFileAction } from "./actions";
+import { askKind } from "@/lib/review/ask-kinds";
 
 /**
  * D-212. An expert's one link for one RFP: every question and answer review routed to them on it,
@@ -100,7 +101,7 @@ export function ExpertLinkPage({
 function DocumentView({ token, base, page, locked, preview = false }: { token: string; base: string; page: DocPage; locked: boolean; preview?: boolean }) {
   const closed = page.document.closed_at ? { by: actorName(page.document.closed_by), on: monthDay(page.document.closed_at) } : null;
   // D-412: a form to fill in has its own page: its pages to download, and the completed copy to upload.
-  if (page.document.ask_kind === "complete_form" && page.confirm)
+  if (askKind(page.document.ask_kind).form && page.confirm)
     return (
       <Frame kind="Form to fill in">
         <a href={base} className={cn(LINK_ALONE, "w-fit text-meta")}>
@@ -186,10 +187,10 @@ function DocRowView({ row: { doc: d, answered, total, open }, base }: { row: Doc
         <a href={`${base}?doc=${d.expert_document_id}`} className={cn(LINK_ALONE, "line-clamp-2")}>
           {d.title}
         </a>
-        <span className="block text-meta text-muted-foreground">{d.ask_kind === "complete_form" ? "A form to fill in and send back" : d.ask_kind === "confirm_only" ? "Confirm TSI can comply" : "The whole document, in order"}</span>
+        <span className="block text-meta text-muted-foreground">{askKind(d.ask_kind).linkLine}</span>
       </span>
       <span className={cn("shrink-0 text-meta tabular-nums sm:text-body", open ? "text-foreground" : "text-muted-foreground")}>
-        {d.closed_at ? "Closed" : d.ask_kind === "complete_form" ? (answered ? "Sent back" : "Not sent back") : `${answered} of ${total} answered`}
+        {d.closed_at ? "Closed" : askKind(d.ask_kind).onLink({ answered, total })}
       </span>
     </li>
   );

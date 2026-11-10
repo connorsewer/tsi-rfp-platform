@@ -13,6 +13,7 @@ import { recordEvent } from "@/lib/export/paths";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { normWords } from "./expert-files";
+import { askKind } from "./ask-kinds";
 
 /**
  * D-401. "Use this copy": a writer puts the file an expert sent back (most often the buyer's form,
@@ -83,7 +84,7 @@ export function formOfFile(db: Db, row: Pick<FileRow, "results">): string | null
     .innerJoin(expert_documents, eq(expert_documents.expert_document_id, sme_questions.expert_document_id))
     .where(inArray(sme_questions.sme_question_id, ids))
     .all()
-    .find((d) => d.kind === "complete_form" && d.form);
+    .find((d) => askKind(d.kind).form && d.form);
   return sent?.form ?? null;
 }
 

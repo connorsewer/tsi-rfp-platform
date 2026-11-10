@@ -399,6 +399,8 @@ export const SME_QUESTION_STATUS = [
 export const SME_VERDICT = ["meets", "cannot", "not_ours"] as const;
 
 /** D-337: who put a file in for Signet to read against expert questions: the expert on their link, or a writer with a file the expert emailed. */
+/** What a send to an expert asks (D-270, D-271, D-412); the rules of each are in src/lib/review/ask-kinds.ts. */
+export const EXPERT_ASK_KIND = ["answer_and_confirm", "confirm_only", "complete_form"] as const;
 export const EXPERT_FILE_VIA = ["expert_link", "writer"] as const;
 /** D-337: a reading of an expert's file. A failed one names why in `failure`. D-337b1: `kept` is a file sent with a gate verdict, kept and never read. D-337b2: `removed` is a writer's file taken out of the reading; an answer recorded with it keeps it. */
 export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed", "kept", "removed"] as const;

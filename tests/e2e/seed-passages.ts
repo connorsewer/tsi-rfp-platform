@@ -84,7 +84,8 @@ async function seed() {
 }
 
 // Not awaited at the top: the seed runs as CommonJS. Node stays up until the read is done, and a failure fails the seed.
-seed().catch((e) => {
+// seed-forms.ts waits on it: its forms link to the pages this puts on FAU.
+export const passagesSeeded = seed().catch((e) => {
   console.error(e);
   process.exit(1);
 });

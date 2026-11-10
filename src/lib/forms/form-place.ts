@@ -7,6 +7,10 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
 import { headingWords, inDocumentOrder } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { normWords } from "@/lib/review/expert-files";
+import { askKindsWhere } from "@/lib/review/ask-kinds";
+
+/** The kinds of send that are a form to fill in (ask-kinds.ts). */
+const FORM_KINDS = askKindsWhere((k) => k.form);
 
 /**
  * D-412. Where a form is in the RFP, as a person said: the heading it sits under, or a file of its own,
@@ -126,7 +130,7 @@ export function openFormSend(db: Db, rfp_id: string, required_artifact_id: strin
   const sends = db
     .select()
     .from(expert_documents)
-    .where(and(eq(expert_documents.rfp_id, rfp_id), eq(expert_documents.required_artifact_id, required_artifact_id), eq(expert_documents.ask_kind, "complete_form")))
+    .where(and(eq(expert_documents.rfp_id, rfp_id), eq(expert_documents.required_artifact_id, required_artifact_id), inArray(expert_documents.ask_kind, FORM_KINDS)))
     .all()
     .filter((d) => !d.closed_at);
   if (!sends.length) return undefined;

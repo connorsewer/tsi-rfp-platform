@@ -13,6 +13,10 @@ import { pagesWords, placeBase, placeChoices, placeGone, type FormPlace, type Pl
  */
 
 import type { FormState } from "./form-states";
+import { askKindsWhere } from "@/lib/review/ask-kinds";
+
+/** The kinds of send that are a form to fill in (ask-kinds.ts). */
+const FORM_KINDS = askKindsWhere((k) => k.form);
 export { STATE_ORDER, type FormState } from "./form-states";
 
 export interface FormCopyBack {
@@ -45,7 +49,7 @@ export function formWork(db: Db, rfp_id: string, now: Date = new Date()): Map<st
   const sends = db
     .select()
     .from(expert_documents)
-    .where(and(eq(expert_documents.rfp_id, rfp_id), eq(expert_documents.ask_kind, "complete_form")))
+    .where(and(eq(expert_documents.rfp_id, rfp_id), inArray(expert_documents.ask_kind, FORM_KINDS)))
     .all()
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
   const qs = sends.length ? db.select().from(sme_questions).where(inArray(sme_questions.expert_document_id, sends.map((d) => d.expert_document_id))).all() : [];

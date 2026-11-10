@@ -4,6 +4,7 @@ import { expert_documents, required_artifacts } from "@/lib/domain/schema";
 import { storedPdf } from "@/lib/extract/source-pages";
 import { cutFormPages } from "@/lib/forms/form-pages";
 import { expertLinkByToken, linkCovers, pageLapsed } from "@/lib/review/expert-page";
+import { askKind } from "@/lib/review/ask-kinds";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +20,7 @@ export async function GET(_request: Request, ctx: RouteContext<"/r/[token]/docum
   const link = expertLinkByToken(db, token);
   if (!link || link.status === "revoked" || pageLapsed(link)) return text("This link does not open files any more.", 404);
   const doc = db.select().from(expert_documents).where(eq(expert_documents.expert_document_id, expert_document_id)).get();
-  if (!doc || !linkCovers(link, doc) || doc.ask_kind !== "complete_form" || !doc.package_item_id || !doc.required_artifact_id) return text("That form is not on this link.", 404);
+  if (!doc || !linkCovers(link, doc) || !askKind(doc.ask_kind).form || !doc.package_item_id || !doc.required_artifact_id) return text("That form is not on this link.", 404);
   if (doc.closed_at) return text("This form was taken back. Ask the person who sent it.", 404);
   const place = db.select({ place: required_artifacts.form_place }).from(required_artifacts).where(eq(required_artifacts.required_artifact_id, doc.required_artifact_id)).get()?.place;
   if (!place || place.package_item_id !== doc.package_item_id) return text("That form is not on this link.", 404);

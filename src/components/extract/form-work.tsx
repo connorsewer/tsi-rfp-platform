@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { addExpertCopyAction, linkFormAction, sendFormAction, takeBackFormAction } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { copyExpertReminder } from "@/app/today/remind-actions";
 import { FormError } from "@/components/tsi/form-error";
+import { LateMark } from "@/components/tsi/deadline-chip";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -19,6 +20,9 @@ import { LinkBox } from "@/components/write/link-box";
 import type { OwnerPerson } from "@/components/write/owner-sheet";
 import type { FormWorkView } from "@/lib/forms/form-work";
 import type { GateAskPacket } from "./gate-ask";
+
+/** One of the row's own acts (Mark provided, Attach, Remove from list…), listed under More so the row keeps one main button. */
+export type MoreAct = { label: string; onClick: () => void };
 
 /** Copy reminder's message for the expert who has the form, as Today would copy it (D-304). */
 export type FormReminder = { text: string; copied: boolean };
@@ -34,7 +38,27 @@ type Refusal = { message: string; act: "take_back" | "link" } | null;
  * With an expert keeps Copy reminder quiet until it is near or late; Not sent takes Send…, or Link to the RFP…
  * while it has no pages. A refusal carries its next step as a button in the message itself.
  */
-export function FormWork({ rfpId, formId, name, work: w, people, reminder, canEdit, provided }: { rfpId: string; formId: string; name: string; work: FormWorkView; people: OwnerPerson[]; reminder?: FormReminder; canEdit: boolean; provided: boolean }) {
+export function FormWork({
+  rfpId,
+  formId,
+  name,
+  work: w,
+  people,
+  reminder,
+  canEdit,
+  provided,
+  more = [],
+}: {
+  rfpId: string;
+  formId: string;
+  name: string;
+  work: FormWorkView;
+  people: OwnerPerson[];
+  reminder?: FormReminder;
+  canEdit: boolean;
+  provided: boolean;
+  more?: MoreAct[];
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -107,9 +131,14 @@ export function FormWork({ rfpId, formId, name, work: w, people, reminder, canEd
   return (
     <>
       <span className="flex flex-wrap items-center gap-2">
-        <GovernanceChip family={w.state === "in_bid" ? "supports" : w.state === "late" ? "contradicts" : w.state === "not_sent" ? "unverified" : "neutral"} label={w.words} icon={w.state === "in_bid" ? "circle-check" : "circle-dashed"} />
+        {/* Late is the app's one late mark (D-332); the other states are quiet chips, In the bid the supports one. */}
+        {w.state === "late" ? (
+          <LateMark words={w.words} />
+        ) : (
+          <GovernanceChip family={w.state === "in_bid" ? "supports" : "neutral"} label={w.words} icon={w.state === "in_bid" ? "circle-check" : "circle-dashed"} />
+        )}
         {main && (
-          <Button size="xs" variant={main.solid ? "default" : "outline"} className="pointer-coarse:min-h-11" disabled={pending} onClick={main.act}>
+          <Button size="xs" variant={main.solid ? "default" : "outline"} className="pointer-coarse:min-h-11 pointer-coarse:px-3" disabled={pending} onClick={main.act}>
             {main.label}
           </Button>
         )}
@@ -125,6 +154,11 @@ export function FormWork({ rfpId, formId, name, work: w, people, reminder, canEd
               {!provided && !w.with && w.place && !w.place.gone && <DropdownMenuItem onClick={sendElsewhere}>{w.declined || w.copies.length ? "Send to someone else…" : "Send…"}</DropdownMenuItem>}
               {w.with && <DropdownMenuItem onClick={takeBack}>{provided ? `Close ${who}'s send` : "Take back"}</DropdownMenuItem>}
               {w.state !== "copy_back" && w.copies.length > 0 && !provided && w.copies.map((c) => <DropdownMenuItem key={c.id} onClick={() => putCopy(c.id)}>Use {c.file_name}</DropdownMenuItem>)}
+              {more.map((m) => (
+                <DropdownMenuItem key={m.label} onClick={m.onClick}>
+                  {m.label}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
         )}

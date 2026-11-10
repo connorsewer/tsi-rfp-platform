@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { open, PAGES, settle, SGI } from "./every-page";
@@ -270,4 +271,43 @@ test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async 
     }
   }
   await context.close();
+});
+
+// D-412 (Design): on a touch screen each form row's main button and More are 44 px press areas, at least 8 px apart,
+// and so are the form's buttons on the expert's link: Download, I cannot fill this in, and Upload completed copy.
+test("a form's buttons are 44 px press areas, 8 px apart, on the work list and the expert's link", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, "/rfps");
+  const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
+  await open(page, `/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/requirements?filter=artifacts`);
+  const apart = (a: DOMRect, b: DOMRect) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+  const presses = async (scope: import("@playwright/test").Locator, names: RegExp) => {
+    const boxes = await scope.getByRole("button", { name: names }).filter({ visible: true }).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    for (const b of boxes) expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    for (let i = 1; i < boxes.length; i++) expect(apart(boxes[i - 1], boxes[i]), "at least 8 px between two presses").toBeGreaterThanOrEqual(8);
+    return boxes.length;
+  };
+  // Every state the seed makes (seed-forms.ts): Use this copy, Send…, Link to the RFP…, and More on each of the six rows.
+  // Copy reminder shows only to the person who sent the form (Joana in the seed), so the signed-in check sees none.
+  const MAIN = /^(Use this copy|Copy reminder|Remind again|Send…|Link to the RFP…|More for .+)$/;
+  let seen = 0;
+  for (const row of await page.locator("li[data-row]").all()) seen += await presses(row, MAIN);
+  for (const name of ["Use this copy", "Send…", "Link to the RFP…"]) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  expect(seen, "three main buttons and six More buttons").toBe(9);
+
+  await context.close();
+
+  // The expert is not signed in to Signet: a signed-in writer sees the link but cannot answer on it.
+  const expert = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const link = await expert.newPage();
+  await open(link, fs.readFileSync(E2E.formLinkFile, "utf8").trim());
+  await link.getByRole("link", { name: "Vendor Information Form" }).click();
+  const download = await link.getByRole("link", { name: /^Download / }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  const cannot = await link.getByRole("button", { name: "I cannot fill this in" }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  const upload = await link.getByRole("button", { name: "Upload completed copy" }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  for (const b of [download, cannot, upload]) expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+  expect(apart(download, cannot), "at least 8 px between Download and I cannot fill this in").toBeGreaterThanOrEqual(8);
+  expect(apart(cannot, upload), "at least 8 px between I cannot fill this in and Upload").toBeGreaterThanOrEqual(8);
+  await expert.close();
 });

@@ -14,6 +14,7 @@ import { LOST_LINK } from "./link-words";
 import { makeExpertRequest } from "./expert-desk";
 import { planDocumentSend, sendDocument, type AskKind, type DocumentPlan, type DocumentTarget, type OthersRows } from "./expert-document";
 import { closeDocument } from "./expert-document-view";
+import { askKind } from "./ask-kinds";
 
 /**
  * D-270. Send a file, or a heading's section, whole to one expert; close the review; make a new link
@@ -54,7 +55,7 @@ export function sendSummary(plan: DocumentPlan, others: OthersRows, ask_kind: As
     const open = plan.items.length + plan.owned_elsewhere.length + plan.already.length;
     return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their expert link: can TSI accept ${plan.title} as written? ${first} sees the section's rows to read.${others !== "move" ? owners : ""}` };
   }
-  if (ask_kind === "confirm_only" && plan.mode === "items") {
+  if (askKind(ask_kind).coversGates && plan.mode === "items") {
     const open = plan.items.length + plan.owned_elsewhere.length + plan.already.length;
     return { total: open ? 1 : 0, gates: open ? 1 : 0, questions: 0, says: `Ask ${plan.person.name} one thing on their expert link: can TSI meet everything in ${plan.title}? ${first} sees its rows for context and answers nothing else; no row changes owner.` };
   }

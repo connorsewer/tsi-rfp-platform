@@ -14,15 +14,15 @@ import { monthDay } from "@/lib/format/date";
 import { cn } from "@/lib/utils";
 import type { GateAskPacket } from "./gate-ask";
 import type { SendAct } from "./send-to-expert";
+import { askKind, type AskKind } from "@/lib/review/ask-kinds";
 
 /** One document sent to an expert, as the Requirements page lists it. */
 export interface SentDocument {
   id: string;
   title: string;
   person: { id: string; name: string };
-  confirm_only: boolean;
-  /** D-412: one form to fill in and send back, its copy the answer. */
-  form: boolean;
+  /** What the expert was asked; its words and buttons come from the kind's rules (ask-kinds.ts). */
+  kind: AskKind;
   answered: number;
   total: number;
   open: number;
@@ -84,8 +84,9 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
       </h2>
       <ul className="flex flex-col divide-y divide-border border-y border-border">
         {shown.map((d) => {
-          const state = d.closed_at ? "Closed" : d.form ? (d.answered ? "Sent back" : "Not sent back") : d.finished_at ? `${first(d.person.name)} is done` : d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Waiting") : `${d.answered} of ${d.total} answered`;
-          const cannot = !d.closed_at && !d.confirm_only && d.cannot ? `${d.cannot} cannot meet this as written` : null;
+          const rules = askKind(d.kind);
+          const state = d.closed_at ? "Closed" : d.finished_at ? `${first(d.person.name)} is done` : rules.progress(d);
+          const cannot = !d.closed_at && !rules.coversGates && d.cannot ? `${d.cannot} cannot meet this as written` : null;
           return (
             <li key={d.id} data-row={d.id} className="flex flex-col gap-1 py-2 text-table sm:flex-row sm:items-center sm:gap-3">
               <span className="flex min-w-0 flex-1 items-start gap-2">
@@ -94,9 +95,9 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
                   <b className="line-clamp-2 font-semibold">{d.title}</b>
                   <span className="block text-meta text-muted-foreground">
                     {d.person.name}
-                    {d.confirm_only ? ", only to confirm" : d.form ? ", to fill in" : ""}
+                    {rules.nameNote}
                     {" · "}
-                    <span className={cn(d.finished_at && !d.closed_at && "font-semibold text-foreground", d.confirm_only && d.cannot && !d.closed_at && "font-semibold text-attention")}>{state}</span>
+                    <span className={cn(d.finished_at && !d.closed_at && "font-semibold text-foreground", rules.coversGates && d.cannot && !d.closed_at && "font-semibold text-attention")}>{state}</span>
                     {cannot && <span className="font-semibold text-attention"> · {cannot}</span>}
                     {!d.closed_at && !d.finished_at && d.due_at ? ` · due ${monthDay(d.due_at)}` : ""}
                   </span>
@@ -112,7 +113,7 @@ export function SentToExperts({ rfpId, docs, close, newLink }: { rfpId: string; 
                   )}
                   {close && (
                     <Button type="button" size="sm" variant={d.finished_at ? "outline" : "ghost"} disabled={pending} onClick={() => closeHeld(d)}>
-                      {d.form ? `Close ${first(d.person.name)}'s send` : "Close review"}
+                      {rules.close(first(d.person.name))}
                     </Button>
                   )}
                 </span>
@@ -200,7 +201,7 @@ export function ClosedReviewsInMore({ docs }: { docs: SentDocument[] }) {
                 <span className="min-w-0">
                   <b className="line-clamp-2 font-semibold">{d.title}</b>
                   <span className="block text-meta text-muted-foreground">
-                    {d.person.name} · {d.form ? (d.answered ? "Sent back" : "Not sent back") : d.confirm_only ? (d.cannot ? "Cannot meet this as written" : d.answered ? "Meets it" : "Not answered") : `${d.answered} of ${d.total} answered`} · closed {monthDay(d.closed_at!)}
+                    {d.person.name} · {askKind(d.kind).progress({ ...d, closed: true })} · closed {monthDay(d.closed_at!)}
                   </span>
                 </span>
               </li>
