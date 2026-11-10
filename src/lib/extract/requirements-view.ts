@@ -417,7 +417,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       character_limit: r.character_limit,
       page_limit: r.page_limit,
       evaluation_weight: r.evaluation_weight,
-      answer_slot: r.answer_slot ?? null,
+      answer_slot: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       goes: goes.get(r.requirement_id) ?? null,
       prints: prints.get(r.requirement_id) ?? null,

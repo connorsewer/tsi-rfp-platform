@@ -231,6 +231,7 @@ export async function decomposeRequirements(
       const s = starts.get(id);
       if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
+    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
     const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number }> = [];
@@ -245,6 +246,14 @@ export async function decomposeRequirements(
           byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
           db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
         }
+        // D-451: a kept row with a cell takes its cell from this read of the spreadsheet, with this file's
+        // checksum, so reading a file again is what lets its fill run after the file changed.
+        if (layouts.length) {
+          const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
+          const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
+          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell.
+          if (kept?.answer_slot && JSON.stringify(kept.answer_slot) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+        }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);
         // A row from before, met again: it takes this place in the reading order.
@@ -258,7 +267,6 @@ export async function decomposeRequirements(
       plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++ });
     }
 
-    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     let fileDisagreements = 0;
     let readOnce = 0;
     // The rows of this file in reading order, as written: a lead-in is told by the row after it.
@@ -277,7 +285,7 @@ export async function decomposeRequirements(
       if (split) fileDisagreements++;
       // Where the reads differ, the row is a question until a person says otherwise: a question left
       // off Draft costs more than one a writer skips.
-      const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts);
+      const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts, item.checksum);
       if (answer_slot) answer_slots_set++;
       const text = bodyOf(ps);
       // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
@@ -429,6 +437,7 @@ export function readSentence(files: Array<Pick<FileAccount, "name" | "passages" 
 interface ReadableFile {
   package_item_id: string;
   name: string;
+  checksum: string | null;
   document_type: string;
   coverage: FileCoverage;
   passages: PassageRow[];
@@ -442,7 +451,7 @@ async function readable(db: Db, rfp_id: string, ids: string[]): Promise<Readable
   const out: ReadableFile[] = [];
   for (const r of rows) {
     const coverage = await ensurePassages(db, r.package_item_id);
-    out.push({ package_item_id: r.package_item_id, name: r.original_filename ?? r.normalized_display_name, document_type: r.document_type, coverage, passages: coverage.status === "read" ? passagesOf(db, r.package_item_id) : [] });
+    out.push({ package_item_id: r.package_item_id, name: r.original_filename ?? r.normalized_display_name, checksum: r.checksum, document_type: r.document_type, coverage, passages: coverage.status === "read" ? passagesOf(db, r.package_item_id) : [] });
   }
   return out;
 }
@@ -593,7 +602,7 @@ async function layoutsFor(db: Db, package_item_id: string, name: string): Promis
 }
 
 /** "Mandatory Requirements row 12" or a label of "row 12" -> {sheet, cell: "D12"}. */
-function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[]): { sheet: string; cell: string } | null {
+function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], checksum: string | null): { sheet: string; cell: string; checksum?: string } | null {
   if (layouts.length === 0) return null;
   for (const candidate of candidates) {
     const row = rowNumber(candidate);
@@ -601,7 +610,8 @@ function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[]): { 
     const layout = layouts.find((l) => candidate.toLowerCase().includes(l.sheet.toLowerCase())) ?? (layouts.length === 1 ? layouts[0] : null);
     if (!layout || !layout.answer_column_letter) continue;
     if (!layout.question_rows.includes(row)) continue;
-    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}` };
+    // D-451: the slot names the exact file it was read from, so a fill of any other copy refuses.
+    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}`, ...(checksum ? { checksum } : {}) };
   }
   return null;
 }

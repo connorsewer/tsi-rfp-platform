@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-09", place: "Export", text: "The filled spreadsheet now keeps everything else in the buyer's file exactly as they sent it. If the buyer's file changed after Signet read it, the download says to press Read this file again first.", topic: "export", ...writers },
   { date: "2026-11-09", place: "Plan & assign", text: "A task or milestone name is now a link to the page where its work is done, such as Requirements for gates or Submit › Checklist for the submission. A task you added yourself has no link.", topic: "plan", ...writers },
   { date: "2026-11-09", place: "Plan & assign", text: "On a phone, each task shows its due date, owner and status under its name, so no word is cut. The count line no longer repeats the status.", topic: "plan", ...writers },
   { date: "2026-11-09", place: "Requirements", text: "Send gates › Someone else now starts with the person in Who confirms we can comply on the row. It suggests the subject area's expert only when the row has nobody.", topic: "gates", ...writers },
