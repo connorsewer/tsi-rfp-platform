@@ -41,6 +41,14 @@ describe("merged cells in stored tables (D-463)", () => {
     expect(docToMd(mdToDoc(md))).toBe(md);
   });
 
+  it("reads a lone ^ under a body row as a merge mark, not a ditto: such old cells are escaped before this reader ships", () => {
+    const t = tableAt("| A | B |\n| 1 | 2 |\n| ^ | 3 |".split("\n"), 0)!.block;
+    expect(t.merges).toEqual([{ row: 1, col: 0, across: 1, down: 2 }]);
+    expect(t.rows[2]).toEqual(["", "3"]);
+    // Escaped, the same ditto stays words.
+    expect(tableAt("| A | B |\n| 1 | 2 |\n| \\^ | 3 |".split("\n"), 0)!.block.rows[2]).toEqual(["^", "3"]);
+  });
+
   it("reads marks that make no rectangle, or join the header row to the body, as empty cells", () => {
     expect(readSpans([["^", "<"], ["a", "b"]], false)).toEqual({ rows: [["", ""], ["a", "b"]], merges: [] });
     expect(readSpans([["a", "b"], ["^", "c"]], true)).toEqual({ rows: [["a", "b"], ["", "c"]], merges: [] });
