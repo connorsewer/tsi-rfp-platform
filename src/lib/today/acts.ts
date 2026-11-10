@@ -343,17 +343,48 @@ const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
   !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
 export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
 
-export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
-  const viewer = asViewer(who);
-  const isMe = (id: string | null | undefined) => !!id && viewer.ids.includes(id);
-  const drafts: Draft[] = [];
-  const today = startOfDay(now).getTime();
+/** The open RFPs a viewer's acts come from, and the practice RFPs left out of every act. */
+interface OpenRfps {
+  rfps: Array<typeof rfp_opportunities.$inferSelect>;
+  hidden: Set<string>;
+}
 
+function openRfps(db: Db, viewer: Viewer): OpenRfps {
   // CRM-imported bids with no work here are pipeline, not a to-do list (crm-tracked.ts).
   const tracked = trackedOnlyRfpIds(db);
   // D-132: someone's practice RFP is on their Today only.
   const hidden = hiddenPractice(db, viewer.ids);
   const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED_STATES.has(r.lifecycle_state) && !tracked.has(r.rfp_id) && !hidden.has(r.rfp_id));
+  return { rfps, hidden };
+}
+
+const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && viewer.ids.includes(id);
+
+/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these. */
+export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
+  const viewer = asViewer(who);
+  const open = openRfps(db, viewer);
+  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now), ...teamDrafts(db, viewer, open.rfps, now)], now);
+}
+
+/**
+ * D-469: one RFP's acts, exactly as `openActs` has them, without working out every other open RFP's.
+ * The team-wide acts are still read whole, because some belong to an RFP and the Remind rows take the
+ * place of acts across RFPs; only the per-RFP work is scoped.
+ */
+export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date = new Date()): Act[] {
+  const viewer = asViewer(who);
+  const open = openRfps(db, viewer);
+  const one = open.rfps.filter((r) => r.rfp_id === rfp_id);
+  const team = teamDrafts(db, viewer, open.rfps, now).filter((d) => d.rfpId === rfp_id);
+  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, one, now), ...team], now).filter((a) => a.rfpId === rfp_id);
+}
+
+/** The acts that belong to each of these RFPs: their stages, asks and comments. */
+function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+  const isMe = isMeFor(viewer);
+  const drafts: Draft[] = [];
+  const today = startOfDay(now).getTime();
   const rfpIds = rfps.map((r) => r.rfp_id);
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
 
@@ -371,6 +402,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     if (!j) return null;
     return `${j.progress_message ?? `${label(kind)} running`}${j.progress ? `, ${Math.round(j.progress * 100)}%` : ""}`;
   };
+
 
   for (const rfp of rfps) {
     const short = rfpShortName(rfp);
@@ -1173,6 +1205,14 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     }
   }
 
+  return drafts;
+}
+
+/** The acts read once for the whole team: intake, the library, upkeep, the CRM and agent asks. Some name an RFP. */
+function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+  const isMe = isMeFor(viewer);
+  const drafts: Draft[] = [];
+
   // classify_intake: one act for the whole intake queue, read or not (I-01), until a person decides.
   const received = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
   // Connor 10-21: the unrouted queue is Nikki's and the super admins'; a writer sees an item once it is routed to them (routed_intake).
@@ -1504,6 +1544,14 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       mine: true,
     });
   }
+
+  return drafts;
+}
+
+/** Remind rows in place of the waits they cover, then whose each act is, what the role can do, and the order. */
+function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Draft[], now: Date): Act[] {
+  const isMe = isMeFor(viewer);
+  const drafts = [...made];
 
   // remind_expert (D-304): the asks this person sent that are late or due within a day, one row per expert across
   // RFPs. An ask in a Remind row leaves this person's "Waiting on others" (one place per ask); everyone else still

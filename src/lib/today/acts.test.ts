@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
-import { ACT_KINDS, compareActs, doneToday, openActs, type Act } from "./acts";
+import { ACT_KINDS, compareActs, doneToday, openActs, REMIND_ROWS, rfpActs, type Act, type Viewer } from "./acts";
+import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { confirmFieldsDetail, intakeQueue } from "./detail";
 import { reviewIntake } from "@/lib/intake/intake";
 import { handClose } from "@/lib/rfp/close";
@@ -614,4 +615,72 @@ describe("doneToday", () => {
     expect(openActs(db, viewer, NOW).some((a) => a.kind === "routed_intake")).toBe(false);
   });
 
+});
+
+/**
+ * D-469: an RFP page works out its own RFP's acts, not every open RFP's. The acts must be exactly the ones
+ * Today has for that RFP, for every viewer: the same rows, the same words, the same order.
+ */
+function seedWide() {
+  const s = seed();
+  const { db, sgi, qaReady } = s;
+  const rfp = (values: Partial<typeof S.rfp_opportunities.$inferInsert>) =>
+    db.insert(S.rfp_opportunities).values({ rfp_name: "Other RFP", issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: at(20), ...values }).returning().get();
+  // Left out by the gate: a closed RFP, one tracked only in the CRM, and someone else's practice RFP.
+  const closed = rfp({ rfp_name: "Closed RFP", lifecycle_state: "lost_closed" });
+  const tracked = rfp({ rfp_name: "CRM only RFP" });
+  db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-1", rfp_id: tracked.rfp_id }).run();
+  const practice = rfp({ rfp_name: "Practice RFP" });
+  db.insert(S.practice_rfps).values({ rfp_id: practice.rfp_id, actor_id: "someone.else" }).run();
+  // Seven experts with late asks from Nikki, more than the Remind rows hold; the first has asks on two RFPs.
+  const experts = Array.from({ length: REMIND_ROWS + 2 }, (_, i) => db.insert(S.people).values({ name: `Expert ${i + 1}` }).returning().get());
+  for (const [i, e] of experts.entries()) {
+    for (const on of i === 0 ? [sgi, qaReady] : [sgi]) {
+      db.insert(S.sme_questions).values({ rfp_id: on.rfp_id, domain: "security", sme_person_id: e.person_id, subject: `Ask ${i + 1}`, body: "Please answer.", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(-2) }).run();
+    }
+  }
+  return { ...s, closed, tracked, practice };
+}
+
+describe("rfpActs (D-469)", () => {
+  it("gives each RFP exactly the acts Today has for it, for every viewer", () => {
+    const { db } = seedWide();
+    const ids = db.select({ id: S.rfp_opportunities.rfp_id }).from(S.rfp_opportunities).all().map((r) => r.id);
+    const viewers: Array<string | Viewer> = [TEAM_QUEUE, NIKKI, "someone", "someone.else", { ids: [NIKKI], keeper: false, role: "writer" }, { ids: [NIKKI], keeper: false, role: "viewer" }];
+    let compared = 0;
+    for (const v of viewers) {
+      const all = openActs(db, v, NOW);
+      for (const id of ids) {
+        const want = all.filter((a) => a.rfpId === id);
+        expect(rfpActs(db, v, id, NOW)).toEqual(want);
+        compared += want.length;
+      }
+    }
+    // The seed must reach the hard cases, or the equality above proves little.
+    const team = openActs(db, TEAM_QUEUE, NOW);
+    expect(team.some((a) => a.id === "remind_expert:more")).toBe(true);
+    expect(compared).toBeGreaterThan(20);
+  });
+
+  it("reads the same number of statements for one RFP with 1 open RFP and with 10", () => {
+    const { db, sgi } = seedWide();
+    const client = (db as unknown as { $client: { prepare: (q: string) => unknown } }).$client;
+    const count = () => {
+      const prepare = client.prepare.bind(client);
+      let n = 0;
+      client.prepare = (q: string) => (n++, prepare(q));
+      rfpActs(db, TEAM_QUEUE, sgi.rfp_id, NOW);
+      client.prepare = prepare;
+      return n;
+    };
+    // The first reads fill memos that later reads skip (the library's is keyed on the connection's
+    // change count); measure settled reads only.
+    const settled = () => (count(), count(), count());
+    const before = settled();
+    for (let i = 0; i < 9; i++) {
+      const more = db.insert(S.rfp_opportunities).values({ rfp_name: `More ${i}`, issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: at(25) }).returning().get();
+      db.insert(S.requirements).values({ rfp_id: more.rfp_id, ordinal: 0, requirement_text: "q", normalized_requirement: "q", category: "security", source_label: "1" }).run();
+    }
+    expect(settled()).toBe(before);
+  });
 });

@@ -11,7 +11,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { labelInSentence } from "@/lib/rfp/state-words";
-import { myActs } from "@/lib/shell/me";
+import { myRfpActs } from "@/lib/shell/me";
 import { isMyMove } from "@/lib/today/acts";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const db = getDb();
   const frame = rfpFrameForPage(db, rfp_id);
   if (!frame) notFound();
-  const acts = await myActs();
+  const acts = await myRfpActs(rfp_id);
   const ov = rfpOverview(db, rfp_id, { frame, yours: acts });
   if (!ov) notFound();
   const move = ov.closed ? null : yourMove(ov.next);
