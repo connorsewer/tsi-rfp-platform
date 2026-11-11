@@ -412,7 +412,6 @@ export const SME_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    back: { act: "review_link_withdraw" },
     input: z.object({
       rfp_id,
       sme_question_id: z.string().min(1),

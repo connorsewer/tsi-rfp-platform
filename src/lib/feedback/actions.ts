@@ -20,7 +20,6 @@ export const FEEDBACK_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    back: { outside: "The note reaches the team as soon as it is sent." },
     lasting: "The note goes to the team, who answer it on My feedback.",
     input: z.object({
       kind: z.enum(FEEDBACK_KIND).describe("bug: something in Signet is broken or wrong. idea: something the person would like it to do."),
