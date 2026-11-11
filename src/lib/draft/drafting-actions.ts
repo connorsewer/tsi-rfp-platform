@@ -142,6 +142,7 @@ export const DRAFTING_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "answer_send_back" },
     input: z.object({ rfp_id, leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose.") }),
     person: [{ name: "leave_out", label: "Answers to leave out", kind: "leave_out" }],
     preview: (i, { db }) => P.approveCleanPreview(db, i),
@@ -349,6 +350,7 @@ export const DRAFTING_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "answer_send_back" },
     input: z.object({ rfp_id, change_id: z.string().min(1).describe("The proposed change's id, from the changes page."), seen_version: z.number().int().nonnegative().nullish().describe("The version the person saw the proposal against, or null when not known.") }),
     // The press is the person's approval; the card asks nothing more, as a contradicted claim sends it to Review for the reason.
     person: [],
