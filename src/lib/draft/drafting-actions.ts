@@ -34,7 +34,7 @@ import * as P from "./drafting-previews";
  * the Changes pages serve these through `serverAction` in `app/rfps/[rfp_id]/drafting/*actions.ts`;
  * Ask and outside agents run the same definitions. A draft, a restore and a copy write the
  * question's next version, which Undo this turn withdraws while nobody has touched it since
- * (`lib/ask/draft-undo.ts`); the checks that read each new version are the person's (D-182), so
+ * (`lib/draft/draft-undo.ts`); the checks that read each new version are the person's (D-182), so
  * Undo waits for them. Approving the clean answers is a person's claim (confirm), and writing a
  * revision straight into a version, or deciding a proposed change, stays on the page (line).
  */

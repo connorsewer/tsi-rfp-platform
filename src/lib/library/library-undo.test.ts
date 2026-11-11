@@ -7,7 +7,8 @@ import { shownLabel } from "@/lib/activity/undid";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
-import { reverserOf, undoTurn } from "@/lib/ask/undo";
+import { undoTurn } from "@/lib/ask/undo";
+import { reverserOf } from "@/lib/actions/reversers";
 import { contentHash } from "@/lib/text/hash";
 
 // WO-ask slice B: what Undo this turn does with the Library's acts. The CASES in ask/undo.test.ts show

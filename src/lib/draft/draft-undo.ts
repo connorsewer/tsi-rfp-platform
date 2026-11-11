@@ -108,7 +108,7 @@ export const withdrawDraft: Reverser = (db, e, by) => {
     event_type: "response_item.draft_withdrawn",
     previous_state: row.status,
     new_state: null,
-    reason: UNDID,
+    reason: by.reason ?? UNDID,
     related_object_type: "response_item",
     related_object_id: row.response_item_id,
     metadata: { requirement_id: row.requirement_id, version: row.version, requirement_status: before, sources_removed: sources.length, ...reverses(e, by) },

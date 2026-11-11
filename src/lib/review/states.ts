@@ -133,7 +133,7 @@ export function changeFigures(db: Db, input: { response_item_id: string; respons
 
 /**
  * Words restored in an Ask turn record what Undo this turn checks before it withdraws
- * them (`lib/ask/draft-undo.ts`): the text it left, and the question's status, which a restore
+ * them (`lib/draft/draft-undo.ts`): the text it left, and the question's status, which a restore
  * leaves as it was, so there is no status to put back.
  */
 function restoredInTurn(db: Db, row: ResponseItemRow): { text_sha256: string; requirement_status: string | null } | Record<string, never> {
