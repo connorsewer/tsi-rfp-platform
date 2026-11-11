@@ -44,7 +44,7 @@ describe("lifecycle states", () => {
         .forEach((line, i) => {
           // A list of two or more states is a copy of a group or of a part of the work: use the
           // groups above or `span`. One state beside a span ("no_pursue_closed") is not a list.
-          for (const list of line.matchAll(/\[([^[\]]*)\]/g)) {
+          for (const list of line.replace(/\bspan\([^)]*\)/g, "span()").matchAll(/\[([^[\]]*)\]/g)) {
             const named = [...list[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]).filter((s) => STATE.has(s));
             if (named.length >= 2) copies.push(`${rel}:${i + 1}`);
           }

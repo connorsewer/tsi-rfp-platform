@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, jobs, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { isClosed, isLive } from "@/lib/rfp/lifecycle";
+import { isClosed, isLive, span } from "@/lib/rfp/lifecycle";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
@@ -33,7 +33,7 @@ export interface RunExtractionResult {
   cost_usd: number;
 }
 
-const RUNNABLE_STATES = ["package_ready", "analysis_in_progress"];
+const RUNNABLE_STATES = span("package_ready", "analysis_in_progress");
 
 export interface RunExtractionOptions {
   /** Caps the untrusted context. The self-check uses it to keep an OpenAI pass small. */

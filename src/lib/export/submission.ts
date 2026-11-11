@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { span } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -499,7 +500,7 @@ export function packageChecksum(db: Db, rfp_id: string): { checksum: string; fil
  * checklist item: skipping it takes a written condition, like any other unmet item. submission_ready
  * allows a re-authorization.
  */
-const AUTHORIZABLE_STATES: readonly E.RfpLifecycleState[] = ["drafting", "owner_review", "domain_review", "final_qa", "submission_ready"];
+const AUTHORIZABLE_STATES = span("drafting", "submission_ready");
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 
