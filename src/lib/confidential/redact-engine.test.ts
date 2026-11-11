@@ -23,6 +23,7 @@ const around = (font: PDFFont, page: number, text: string, x: number, y: number)
 
 let source: string;
 let blurred: string;
+let banner: string;
 const items: RedactItem[] = [];
 
 const BODY = ["TSI has served public agencies since 1997 and keeps every", "account in two secure data centers with quarterly access reviews."];
@@ -102,6 +103,16 @@ beforeAll(async () => {
   bdoc.addPage([612, 792]).drawImage(await bdoc.embedJpg(bad.toBuffer("image/jpeg", 60)), { x: 0, y: 0, width: 612, height: 792 });
   blurred = path.join(dir, "blurred.pdf");
   fs.writeFileSync(blurred, await bdoc.save());
+
+  // A client's name in white on a dark band (a table header bar), with no box over it.
+  const hdoc = await PDFDocument.create();
+  const hfont = await hdoc.embedFont(StandardFonts.HelveticaBold);
+  const hp = hdoc.addPage([612, 792]);
+  BODY.forEach((line, i) => hp.drawText(line, { x: 72, y: 720 - i * 16, size: SIZE, font: hfont }));
+  hp.drawRectangle({ x: 72, y: 600, width: 468, height: 28, color: rgb(0.08, 0.16, 0.35) });
+  hp.drawText("Harborview Medical Group", { x: 84, y: 609, size: SIZE, font: hfont, color: rgb(1, 1, 1) });
+  banner = path.join(dir, "banner.pdf");
+  fs.writeFileSync(banner, await hdoc.save());
 }, 60_000);
 
 async function textOf(file: string): Promise<string> {
@@ -143,6 +154,14 @@ describe("the public copy", () => {
     const r = await redactPdf(source, out, [...items, { id: "edge", label: "Logo at the edge", boxes: [{ page: 1, x0: 640, y0: 100, x1: 700, y1: 102 }] }]);
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.problems).toContainEqual(expect.objectContaining({ kind: "not_covered", item_id: "edge" }));
+  }, 180_000);
+
+  it("refuses white writing on a dark band that is not blacked out", async () => {
+    const out = path.join(dir, "banner-public.pdf");
+    const r = await redactPdf(banner, out, [{ id: "client", label: "Client name", words: "Harborview Medical Group", boxes: [{ page: 1, x0: 72, y0: 300, x1: 200, y1: 312 }] }]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problems.some((p) => (p.kind === "readable" && p.item_id === "client") || p.kind === "unclear")).toBe(true);
+    expect(fs.existsSync(out)).toBe(false);
   }, 180_000);
 
   it("refuses a page it cannot read back", async () => {

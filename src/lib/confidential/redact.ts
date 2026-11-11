@@ -54,6 +54,8 @@ export const REDACT_LIMITS = {
   memoryLimitMb: 1536,
   /** A page the engine read with less sureness than this (0 to 100) cannot prove what is gone from it. */
   confidenceFloor: 60,
+  /** A word read with less sureness than this accounts for none of its ink and stays out of the layer; it is still checked for leaks. */
+  wordFloor: 30,
   /** Ink pixels (at 200 dpi) that make a place on the page writing, about one small character. A page with such a place the engine could not read, outside every box and every picture a person kept, is refused. */
   placeInk: 80,
   /** A box must be at least this share dark when the copy's page is drawn again. */
@@ -76,7 +78,7 @@ export interface DrawnPage {
   page: number;
   confidence: number;
   words: Array<{ text: string; conf: number }>;
-  /** The words written as the invisible layer, exactly. */
+  /** The words written as the invisible layer, exactly: the ones read with at least `wordFloor` sureness. */
   layer: string;
   /** The copy's own text, read from its bytes. */
   text: string;
@@ -103,7 +105,8 @@ export function beforeRun(items: readonly RedactItem[]): RedactProblem[] {
   return problems;
 }
 
-const squash = (s: string) => s.replace(/\s+/g, " ").trim();
+/** Spacing aside: pdf.js joins two words of the layer whose boxes touch, and that is the same text. */
+const squash = (s: string) => s.replace(/\s+/g, "");
 
 /** The judgment on a drawn copy. Pure: the child's report and the items in, every problem out. */
 export function judge(items: readonly RedactItem[], drawn: DrawnFile, limits = REDACT_LIMITS): RedactProblem[] {
@@ -192,7 +195,7 @@ export async function redactPdf(
   output: string,
   items: readonly RedactItem[],
   opts: {
-    /** Pictures a person chose to keep (a logo, a chart): their ink is not writing to be read back. */
+    /** Pictures a person chose to keep (a logo, a chart). Trusted whole: their ink is never counted as unread writing, but words read inside them still go to the leak check. */
     keep?: readonly RedactBox[];
     limits?: typeof REDACT_LIMITS;
     env?: NodeJS.ProcessEnv;
@@ -210,7 +213,7 @@ export async function redactPdf(
   try {
     const run = await runGuardedChild<{ type: "page" }, DrawnFile>(
       CHILD,
-      { input, output: draft, boxes, keep, placeInk: limits.placeInk, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels, jpegQuality: limits.jpegQuality },
+      { input, output: draft, boxes, keep, placeInk: limits.placeInk, wordFloor: limits.wordFloor, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels, jpegQuality: limits.jpegQuality },
       { pageTimeoutMs: limits.pageTimeoutMs, totalTimeoutMs: limits.totalTimeoutMs, memoryLimitMb: limits.memoryLimitMb },
       WORDS,
       () => {},
