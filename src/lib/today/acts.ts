@@ -57,6 +57,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, BEFORE_DECISION, CLOSED_STATES, isAwaiting, span } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { crmSays, type CrmSays } from "@/lib/rfp/crm-says";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
@@ -93,7 +94,7 @@ export const ACT_KINDS = [
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
-  "remind_department", "waiting_department",
+  "remind_department", "waiting_department", "record_outcome",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -405,17 +406,22 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   };
 
 
+  const crm = crmSays(db, rfps);
+
   for (const rfp of rfps) {
     const short = rfpShortName(rfp);
     const base = { rfpId: rfp.rfp_id, rfpName: rfp.rfp_name };
     const root = `/rfps/${rfp.rfp_id}`;
     const next = nextMilestone(rfp.rfp_id);
     const blockerDue = next?.planned_at ?? rfp.submission_deadline ?? null;
+    const said = crm.get(rfp.rfp_id);
 
-    // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for.
+    // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for, and the
+    // result when the CRM already has one (D-497: the CRM never records it here by itself).
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
     }
 
@@ -430,13 +436,32 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         objectLabel: `${short} · due ${shortDate(rfp.submission_deadline!)}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
+        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}.${said ? ` The CRM says "${said.said}".` : ""} Record what happened, and its fields, gates and answers stop asking for work.`,
         href: `${root}/submission`,
         stage: "Submit",
         formKind: "past_deadline",
         priority: "deadline_risk",
       });
       continue;
+    }
+
+    // D-497 (B17): before the deadline, the CRM says the bid went out or was passed. The same question
+    // asks a person, and the RFP's other acts stay: the CRM's word alone never takes work off a list.
+    if (said) {
+      drafts.push({
+        ...base,
+        id: `confirm_sent:${rfp.rfp_id}`,
+        kind: "confirm_sent",
+        title: said.word === "passed" ? "The CRM says TSI passed" : "The CRM says this went out",
+        objectLabel: `${short} · CRM: ${said.said}`,
+        dueAt: null,
+        dueLabel: null,
+        evidenceSummary: `The CRM says "${said.said}", and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Signet does not change it until a person says what happened. If the CRM is wrong, keep working and fix the CRM.`,
+        href: `${root}/submission`,
+        stage: "Submit",
+        formKind: "past_deadline",
+        priority: "deadline_risk",
+      });
     }
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
@@ -1714,6 +1739,24 @@ function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
     });
   }
   return out;
+}
+
+/** record_outcome (D-497, B17): sent, and the CRM already has the result. A person records it on Debrief. */
+function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, said: CrmSays): Draft {
+  return {
+    ...base,
+    id: `record_outcome:${rfp.rfp_id}`,
+    kind: "record_outcome",
+    title: `The CRM says this was ${said.word}`,
+    objectLabel: `${short} · CRM: ${said.said}`,
+    dueAt: null,
+    dueLabel: null,
+    evidenceSummary: `The CRM says "${said.said}". Signet records a result only when a person does, so record it on Debrief if it is right.`,
+    href: `${root}/submission/debrief#d-outcome`,
+    stage: "Debrief",
+    formKind: "stage_form",
+    priority: "informational",
+  };
 }
 
 /** record_receipt: marked submitted, and no receipt on the record yet. */

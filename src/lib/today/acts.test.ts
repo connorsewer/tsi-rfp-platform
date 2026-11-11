@@ -209,6 +209,10 @@ describe("openActs", () => {
       { send_id: "s1", department_id: dept("Finance"), rfp_id: sgiId, requirement_id: gateRow("4.01"), sent_by: NIKKI, due_at: at(-1) },
       { send_id: "s2", department_id: dept("HR"), rfp_id: sgiId, requirement_id: gateRow("4.02"), sent_by: "neil.carter", due_at: at(5) },
     ]).run();
+    // record_outcome needs a sent RFP the team worked on whose CRM record already has the result (D-497).
+    const sent = db.insert(S.rfp_opportunities).values({ rfp_name: "Sent and won in the CRM", issuer_name: "Prairie Insurance", lifecycle_state: "awaiting_outcome", submission_deadline: at(-3) }).returning().get();
+    db.insert(S.package_items).values({ rfp_id: sent.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: NIKKI, storage_reference: "x" }).run();
+    db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-won", rfp_id: sent.rfp_id, status: "Submitted", disposition: "Won" }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
