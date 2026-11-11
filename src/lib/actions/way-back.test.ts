@@ -23,11 +23,17 @@ describe("a way back", () => {
     expect(new Set(UNDO_GAPS).size).toBe(UNDO_GAPS.length);
   });
 
-  it("is an act a person can run by name, a do or confirm act", () => {
+  // Lower this number whenever an act leaves the list; it never goes up.
+  it("leaves the list of gaps no longer than it was", () => {
+    expect(UNDO_GAPS.length).toBeLessThanOrEqual(127);
+  });
+
+  it("is an act a person can run by name, a do or confirm act, open to everyone who may run the act it takes back", () => {
     const bad = defs.flatMap((d) => {
       if (!d.back || !("act" in d.back)) return [];
       const to = byName.get(d.back.act);
-      return to && (to.class === "do" || to.class === "confirm") && !to.toastOnly ? [] : [`${d.name} -> ${d.back.act}`];
+      const open = to !== undefined && (to.who === "writer" || d.who === "super_admin");
+      return to && open && (to.class === "do" || to.class === "confirm") && !to.toastOnly ? [] : [`${d.name} -> ${d.back.act}`];
     });
     expect(bad).toEqual([]);
   });

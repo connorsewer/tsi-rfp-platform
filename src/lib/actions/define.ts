@@ -196,11 +196,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   readonly lasting?: string;
   /**
-   * D-488: how a person takes back a do or confirm act that Undo this turn cannot reverse, since
-   * nothing is final until the RFP is sent. `act` names the registered act that undoes it (the act
-   * itself when recording again replaces the record); `outside` says, in one plain sentence, what
-   * left Signet and so cannot be called back. `way-back.test.ts` holds every such act to one of the two, or to
-   * the baseline of gaps that may only shrink.
+   * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
+   * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
+   * itself where recording again replaces the record), which anyone who may run this act may run too;
+   * `outside` says, in one plain sentence, what left Signet and so cannot be called back.
+   * `way-back.test.ts` holds every such act to one of the two, or to the list of gaps (`undo-gaps.ts`).
    */
   readonly back?: WayBack;
   /**

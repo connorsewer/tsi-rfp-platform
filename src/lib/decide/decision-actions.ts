@@ -199,7 +199,6 @@ export const DECISION_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    back: { act: "bid_decision_revise" },
     input: decisionInput,
     person: decisionPerson,
     form: "pursue",

@@ -14,6 +14,7 @@ export const UNDO_GAPS: readonly string[] = [
   "area_remove",
   "area_set_cover",
   "ask_note_edit",
+  "bid_decision_record",
   "buyer_answer_record",
   "buyer_questions_mark_sent",
   "buyer_questions_suggest",
