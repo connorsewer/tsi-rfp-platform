@@ -426,7 +426,7 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
   const withdrawals = tx
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.event_type, "sme_question.withdrawn"), eq(workflow_events.related_object_type, "sme_question")))
+    .where(and(eq(workflow_events.rfp_id, row.rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn"), eq(workflow_events.related_object_type, "sme_question")))
     .all()
     .filter((e) => e.metadata?.reason === WITHDRAWN_BY_APPROVAL && e.metadata?.response_item_id === row.response_item_id);
   for (const e of withdrawals) {
