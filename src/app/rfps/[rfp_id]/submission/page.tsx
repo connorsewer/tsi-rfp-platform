@@ -303,8 +303,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       <SectionKeys
         acts={pastSubmission || overdue ? [] : [{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]}
       />
-      {/* X-17: past the deadline the page's one act is card 1, so no rail stacks above it on a phone. */}
-      <StageColumns rail={overdue ? null : rail} railLabel="Readiness and the next act">
+      {/* X-17: past the deadline, or when the CRM says it went out (D-497), the page's one act is card 1, so no rail stacks above it on a phone. */}
+      <StageColumns rail={overdue || crm ? null : rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
         {(overdue || crm) && (
           <Section n={1} id="s-sent" title="Did this go out?">
