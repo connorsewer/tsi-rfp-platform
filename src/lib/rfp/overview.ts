@@ -1,9 +1,9 @@
 import { asksLive } from "./deadline-state";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { fieldRow, settledField, settledValue } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
 import {
   ai_runs,
-  extracted_fields,
   package_items,
   proposed_changes,
   requirement_gates,
@@ -323,10 +323,7 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
 function brief(db: Db, frame: RfpFrame): OverviewBrief {
   const { rfp } = frame;
   const crm = crmLine(db, rfp.rfp_id);
-  const fieldValue = (name: string) => {
-    const f = db.select().from(extracted_fields).where(and(eq(extracted_fields.rfp_id, rfp.rfp_id), eq(extracted_fields.field_name, name))).orderBy(desc(extracted_fields.created_at)).get();
-    return f && (f.status === "found" || f.status === "human_confirmed") ? (f.human_value ?? f.normalized_value ?? f.extracted_value) : null;
-  };
+  const fieldValue = (name: string) => settledField(db, rfp.rfp_id, name);
   const facts: BriefFact[] = [];
   const tcv = db.select({ tcv: zoho_rfp_records.tcv_usd }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).get()?.tcv ?? null;
   const annual = rfp.estimated_annual_value_usd;
@@ -365,16 +362,12 @@ function brief(db: Db, frame: RfpFrame): OverviewBrief {
 
 /**
  * The buyer's own words for what they are buying: the first sentence of the service scope extraction
- * read, with the page it came from. A scope with no page behind it stays out (the citation rule).
+ * read, with the page it came from. A scope with no page behind it stays out (the citation rule), and so
+ * does one the read was not sure of until a person settles it on Fields (D-485).
  */
 function scopeSentence(db: Db, rfp_id: string): OverviewBrief["scope"] {
-  const f = db
-    .select()
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, "service_scope")))
-    .orderBy(desc(extracted_fields.created_at))
-    .get();
-  const value = f && f.status !== "missing" && f.status !== "not_applicable" ? (f.human_value ?? f.normalized_value ?? f.extracted_value) : null;
+  const f = fieldRow(db, rfp_id, "service_scope");
+  const value = settledValue(f);
   if (!f || !value?.trim()) return null;
   const refId = f.source_reference_ids[0];
   const ref = refId ? db.select().from(source_references).where(eq(source_references.source_reference_id, refId)).get() : undefined;
