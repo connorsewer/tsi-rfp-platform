@@ -55,7 +55,7 @@ import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
-import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
+import { AWAITING_STATES, BEFORE_DECISION, CLOSED_STATES, isAwaiting, span } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
@@ -202,11 +202,11 @@ export interface DoneAct {
 }
 
 /** Drafting is over once final QA starts. */
-const PAST_DRAFTING = new Set(["final_qa", "submission_ready", "submitted", "awaiting_outcome"]);
+const PAST_DRAFTING = new Set<string>(span("final_qa", "awaiting_outcome"));
 /** Where a final QA act can come from: the states it starts from, and final QA itself. */
-const QA_STATES = new Set(["drafting", "owner_review", "domain_review", "final_qa"]);
+const QA_STATES = new Set<string>(span("drafting", "final_qa"));
 /** Before the bid decision: where the Triage checks are the next thing a pursue waits on (D-151). */
-const TRIAGE_STATES = new Set(["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending"]);
+const TRIAGE_STATES = new Set<string>(BEFORE_DECISION);
 
 const hasAuthorization = (db: Db, rfp_id: string) =>
   !!db

@@ -1,4 +1,5 @@
 import { tiedRequirementIds } from "@/lib/exhibits/read";
+import { CLOSED_STATES, span, states } from "@/lib/rfp/lifecycle";
 import { destinations, pointsToForm } from "@/lib/extract/destinations";
 import { count } from "@/lib/format/count";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -52,13 +53,14 @@ export function questionsNotDrafted(db: Db, rfp_id: string): number {
 }
 
 /** Final QA can start from here: drafting and the review states before it. */
-const STARTABLE: readonly RfpLifecycleState[] = ["drafting", "owner_review", "domain_review"];
+const STARTABLE = span("drafting", "domain_review");
 /** Final QA starts from this state once every question is approved. */
 export function qaStartable(state: RfpLifecycleState): boolean {
   return STARTABLE.includes(state);
 }
 /** A sign-off counts from final QA on. */
-const AFTER_START: readonly RfpLifecycleState[] = ["final_qa", "submission_ready", "submitted", "awaiting_outcome", "won_closed", "lost_closed", "cancelled_closed", "withdrawn_closed"];
+// Every closed state but a pass: a passed RFP never reached drafting, so it reads as before it.
+const AFTER_START: readonly RfpLifecycleState[] = [...span("final_qa", "awaiting_outcome"), ...states(CLOSED_STATES).filter((s) => s !== "no_pursue_closed")];
 
 export type FinalQaStatus =
   | { state: "not_ready"; questions: number; unapproved: number; reason: string }

@@ -1,4 +1,5 @@
 import { and, asc, desc, eq } from "drizzle-orm";
+import { span } from "@/lib/rfp/lifecycle";
 import type { Db } from "@/lib/domain/db";
 import { project_milestones, tasks, workflow_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
@@ -27,7 +28,7 @@ export const ACTOR_ID = "decide.generatePlan";
 export type MilestoneRow = typeof project_milestones.$inferSelect;
 export type TaskRow = typeof tasks.$inferSelect;
 
-export const PLANNABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "planning", "drafting"] as const;
+export const PLANNABLE_STATES = span("pursue_approved", "drafting");
 
 /** The submission milestone is the deadline itself and is never moved by a model. */
 const SUBMISSION_MILESTONE_TYPE = "submission";
@@ -317,7 +318,7 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     patch: { next_action: "Draft the responses", next_action_due_at: earliestMilestone(milestones) },
   });
 
-  return { states: ["kickoff_pending", "planning", "drafting"], kickoff_waived: !!waiver };
+  return { states: [...span("kickoff_pending", "drafting")], kickoff_waived: !!waiver };
 }
 
 export interface ConfirmTierAndPlanInput {
@@ -348,7 +349,7 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
   const confirmed_by = input.confirmed_by?.trim();
   if (!confirmed_by) throw new Error("Confirming the tier and plan needs the person confirming them.");
   const rfp = loadRfp(db, input.rfp_id);
-  requireState(rfp, ["pursue_approved", "tier_assigned"], "Confirming the tier and plan");
+  requireState(rfp, span("pursue_approved", "tier_assigned"), "Confirming the tier and plan");
   if (!db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).get()) {
     throw new Error("The plan is not drafted yet. Draft it from this page, then confirm.");
   }
@@ -370,7 +371,7 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
  * D-220. Where the tier is set on its own, once the tier and plan were confirmed (or the RFP came in from the
  * CRM already planning): from Plan & assign until the package goes out. Before that it is confirmed with the plan.
  */
-export const TIER_CHANGE_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready"] as const;
+export const TIER_CHANGE_STATES = span("planning", "submission_ready");
 
 export interface SetTierInput {
   rfp_id: string;
