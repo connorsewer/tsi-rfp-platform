@@ -14,6 +14,7 @@ import { withoutMarkers } from "@/lib/export/word-tags";
 import { response_items } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
 import { peopleNames } from "@/lib/people/roster";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-036. The contract exceptions library, read from answers TSI already approved: a contract
@@ -146,7 +147,7 @@ function positionsByClause(db: Db, rfp_id: string): Map<ClauseKey, PriorPosition
     const fix = labelFixer(db, rfp.rfp_id);
     for (const r of reqs) {
       const a = answers.get(r.requirement_id);
-      if (!a || (a.status !== "approved" && a.status !== "final") || !a.response_text.trim()) continue;
+      if (!a || !isApprovedStatus(a.status) || !a.response_text.trim()) continue;
       const clause = clauseOf(r.requirement_text, r.category);
       if (!clause) continue;
       const list = by.get(clause.key) ?? by.set(clause.key, []).get(clause.key)!;

@@ -12,6 +12,7 @@ import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
 import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { log } from "@/lib/log/logger";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -181,7 +182,7 @@ function nextVersion(
       .values({
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
-        status: input.review || latest.status === "approved" || latest.status === "final" ? "needs_domain_review" : latest.status,
+        status: input.review || isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
         ...(input.review ? { required_domain_reviews: [...new Set([...from.required_domain_reviews, input.review])] } : {}),
         owner_approved_by: null,
         owner_approved_at: null,
@@ -279,7 +280,7 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
 export const RED_NEEDS_REASON = "A check found a statement in it that may not be correct, so approve it on Review with your reason.";
 
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
-  if (item.status === "approved") return "This version is already approved.";
+  if (isApprovedStatus(item.status)) return "This version is already approved.";
   const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, item.rfp_id)).get();
   if (rfp && isClosed(rfp.state)) return `This RFP is ${rfpIs(rfp.state)}, so nothing more is approved for it.`;
   const stale = staleVersion(db, item);

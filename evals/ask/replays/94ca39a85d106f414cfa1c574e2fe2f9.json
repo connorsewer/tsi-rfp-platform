@@ -1,0 +1,79 @@
+{
+ "key": "94ca39a85d106f414cfa1c574e2fe2f9",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_013cbcf7f7276aee006af3d66bd18887d19a3e60014c7a938e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013cbcf7f7276aee006af3d66bd18887d19a3e60014c7a938e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_013cbcf7f7276aee006af3d66bd18887d19a3e60014c7a938e",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThe tier shown for this RFP is **standard**, and the page records it as confirmed. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_013cbcf7f7276aee006af3d66bd18887d19a3e60014c7a938e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013cbcf7f7276aee006af3d66bd18887d19a3e60014c7a938e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11373,
+     "noCache": 3,
+     "cacheRead": 11080,
+     "cacheWrite": 290
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11373,
+     "input_tokens_details": {
+      "cache_write_tokens": 290,
+      "cached_tokens": 11080
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11484
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_013cbcf7f7276aee006af3d66b3a6c87d1ac0aa114f326d662",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

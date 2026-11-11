@@ -79,6 +79,7 @@ import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -815,7 +816,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       seenReq.add(item.requirement_id);
       if (overridden.length === 0) continue;
       const current = latestAnswer.get(item.requirement_id);
-      if (!current || current.response_item_id !== item.response_item_id || (item.status !== "approved" && item.status !== "final")) continue;
+      if (!current || current.response_item_id !== item.response_item_id || !isApprovedStatus(item.status)) continue;
       // The event is the record of the override; the flags list says what's still on the answer now.
       const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
       const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();

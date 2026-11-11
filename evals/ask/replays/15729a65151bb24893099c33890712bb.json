@@ -1,0 +1,79 @@
+{
+ "key": "15729a65151bb24893099c33890712bb",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08e0e94dfbdae656006af3d59e71e087d19a48b06c25e2a2ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e0e94dfbdae656006af3d59e71e087d19a48b06c25e2a2ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08e0e94dfbdae656006af3d59e71e087d19a48b06c25e2a2ab",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. You can add a task first with **Add task** if needed. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go there. I have not confirmed the plan."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08e0e94dfbdae656006af3d59e71e087d19a48b06c25e2a2ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e0e94dfbdae656006af3d59e71e087d19a48b06c25e2a2ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11198,
+     "noCache": 3,
+     "cacheRead": 11069,
+     "cacheWrite": 126
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11198,
+     "input_tokens_details": {
+      "cache_write_tokens": 126,
+      "cached_tokens": 11069
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11292
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08e0e94dfbdae656006af3d59d64b087d1bd122516de1d00a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

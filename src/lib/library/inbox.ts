@@ -32,6 +32,7 @@ import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
+import { APPROVED_STATUSES } from "@/lib/review/approved";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -177,7 +178,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
     .innerJoin(response_items, eq(response_items.response_item_id, ranked.id))
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(eq(ranked.n, 1), inArray(response_items.status, ["approved", "final"]), only ? inArray(response_items.response_item_id, only) : undefined))
+    .where(and(eq(ranked.n, 1), inArray(response_items.status, [...APPROVED_STATUSES]), only ? inArray(response_items.response_item_id, only) : undefined))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
   const roster = peopleNames(db);

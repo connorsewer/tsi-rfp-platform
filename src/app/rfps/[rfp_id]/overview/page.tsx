@@ -55,7 +55,7 @@ export default async function OverviewPage({ params }: PageProps<"/rfps/[rfp_id]
   const runFooter = !!ov.run && runHeld(ov.run) && hasMeasures;
   // Closed, a held run says only how it ended, which the lead already says.
   const runSaid = !!ov.run && !(ov.closed && ov.run.sentence === ov.run.lead);
-  const progress = ov.run && ov.run.total > 0 ? { approved: ov.run.approved.at(-1)?.[1] ?? 0, drafted: ov.run.drafted.at(-1)?.[1] ?? 0, total: ov.run.total } : null;
+  const progress = ov.run && ov.run.total > 0 ? { done: ov.run.done.at(-1)?.[1] ?? 0, drafted: ov.run.drafted.at(-1)?.[1] ?? 0, total: ov.run.total } : null;
   let i = 0;
   return (
     <PageFrame width="full" className="@container/ov gap-card-gap @4xl:grid @4xl:grid-cols-[minmax(0,1fr)_theme(--spacing-side-column)] @4xl:items-start">

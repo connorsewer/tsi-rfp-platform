@@ -23,6 +23,7 @@ import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
 import { finalQaStatus, signOffFinalQa, startFinalQa } from "./final-qa";
 import { shortPath } from "./paths";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 const rule = (title: string) => console.log(`\n${"=".repeat(78)}\n${title}`);
 const say = (ok: boolean, text: string) => console.log(`  ${ok ? "ok     " : "refused"} ${text}`);
@@ -38,7 +39,7 @@ async function main() {
 
   rule("Approve two drafts");
   const drafts = db.select().from(response_items).where(eq(response_items.rfp_id, rfp.rfp_id)).all();
-  const approved = drafts.filter((d) => d.status === "approved");
+  const approved = drafts.filter((d) => isApprovedStatus(d.status));
   if (approved.length > 0) {
     say(true, `${approved.length} answer(s) were already approved; nothing to do.`);
   } else {

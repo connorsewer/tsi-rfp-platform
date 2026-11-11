@@ -10,6 +10,7 @@ import { changeOrder, displayMarkers, numberedMarkers } from "./word-tags";
 import { fieldMark, LETTER_MAX, lineLeadIn, printedNow } from "./proposal/build";
 import { fieldOfTarget, LETTER_OUTSIDE, WORD_FIELD_LABEL } from "./proposal/word-fields";
 import { rowsAsWords } from "@/lib/text/rich";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 export type DiffPart = { kind: "same" | "add" | "del"; text: string };
 
@@ -87,7 +88,7 @@ export function changeRows(db: Db, changes: TextChange[]): ChangeRow[] {
           current_text = displayMarkers(now.response_text, base);
           current_version = now.version;
         }
-        approved = now?.status === "approved" && now.version <= c.base_version;
+        approved = isApprovedStatus(now?.status) && !!now && now.version <= c.base_version;
       }
     } else if (c.target_type === "proposal_field") {
       // D-277: a line of the branded proposal, read against what Draft › Proposal says now.

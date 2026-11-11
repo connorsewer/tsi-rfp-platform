@@ -5,6 +5,7 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
+import { APPROVED_SQL_LIST } from "@/lib/review/approved";
 
 /**
  * D-132. A practice RFP: made from the app for one person when they ask for it, so the tour can
@@ -186,7 +187,7 @@ export function practiceProgress(db: Db, rfp_id: string): Record<PracticeTask, b
   return {
     decide: has(sql`select 1 from ${bid_decisions} where rfp_id = ${rfp_id} limit 1`),
     lead: has(sql`select 1 from ${rfp_opportunities} where rfp_id = ${rfp_id} and rfp_lead_id is not null`),
-    approve: has(sql`select 1 from ${response_items} where rfp_id = ${rfp_id} and status = 'approved' limit 1`),
+    approve: has(sql`select 1 from ${response_items} where rfp_id = ${rfp_id} and status in ${sql.raw(APPROVED_SQL_LIST)} limit 1`),
     ask: has(sql`select 1 from ${sme_questions} where rfp_id = ${rfp_id} limit 1`),
   };
 }
