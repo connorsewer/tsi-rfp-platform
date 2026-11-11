@@ -261,6 +261,7 @@ export const LINK_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "review_link_withdraw" },
     input: z.object({
       rfp_id,
       response_item_id: z.string().min(1).describe("The answer version's id, from the RFP's Draft page."),

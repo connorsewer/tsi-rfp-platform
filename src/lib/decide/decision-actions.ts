@@ -216,6 +216,7 @@ export const DECISION_ACTIONS = {
     class: "confirm",
     who: "super_admin",
     undo: "none",
+    back: { act: "bid_decision_revise" },
     input: decisionInput,
     person: decisionPerson,
     form: "pursue",
