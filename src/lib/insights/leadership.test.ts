@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { RFP_LIFECYCLE_STATE, type RfpLifecycleState } from "@/lib/domain/enums";
 import { intake_events, outcome_records, requirements, response_items, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
+import { stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
 import { lastQuarters, leadershipInsights, median, STAGE_GROUPS } from "./leadership";
 
 const NOW = new Date("2026-09-23T12:00:00Z");
@@ -36,6 +37,14 @@ describe("STAGE_GROUPS", () => {
     expect(new Set(grouped).size).toBe(grouped.length);
     const open = RFP_LIFECYCLE_STATE.filter((s) => !s.endsWith("_closed"));
     expect([...grouped].sort()).toEqual([...open].sort());
+  });
+
+  // D-482: "Pursue approved" and "Tier assigned" sat under Triage here and under Plan & assign on the stage bar.
+  it("puts each state in the stage the stage bar shows it in", () => {
+    for (const g of STAGE_GROUPS.filter((g) => g.key !== "awaiting")) {
+      for (const s of g.states) expect([s, stageOfState(s)]).toEqual([s, g.key]);
+      expect(g.label).toBe(stageLabel(g.key as StageKey));
+    }
   });
 });
 

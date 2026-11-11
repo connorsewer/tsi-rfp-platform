@@ -8,7 +8,8 @@ import { winRate, type WinRate } from "@/lib/outcomes/outcomes";
 import { portfolioRows } from "@/lib/rfp/portfolio";
 import { calendarDaysBetween, readInstant, teamZone, zoneOr } from "@/lib/time/zone";
 import type { RiskLevel } from "@/lib/shell/prioritize";
-import { AWAITING_STATES, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
+import { AWAITING_STATES, BEFORE_DECISION, span, states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
+import { stageLabel, stageOfState } from "@/lib/rfp/stages";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
 import { inRange, keeps, lastQuarters, NO_FILTER, periodRange, previousRange, scopeOf, type InsightsFilter, type Range } from "./filter";
@@ -31,15 +32,11 @@ export { lastQuarters } from "./filter";
  * the same names as the stage bar. Submitted bids wait apart; closed states sit outside.
  */
 export const STAGE_GROUPS: ReadonlyArray<{ key: string; label: string; states: readonly RfpLifecycleState[] }> = [
-  {
-    key: "triage",
-    label: "Triage",
-    states: ["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending", "pursue_approved", "tier_assigned"],
-  },
-  { key: "plan", label: "Plan & assign", states: ["kickoff_pending", "planning"] },
-  { key: "draft", label: "Draft", states: ["drafting"] },
-  { key: "review", label: "Review", states: ["owner_review", "domain_review", "final_qa"] },
-  { key: "submit", label: "Submit", states: ["submission_ready"] },
+  ...(["triage", "plan", "draft", "review", "submit"] as const).map((key) => ({
+    key,
+    label: stageLabel(key),
+    states: span("package_acquisition", "submission_ready").filter((s) => stageOfState(s) === key),
+  })),
   { key: "awaiting", label: "Awaiting outcome", states: states(AWAITING_STATES) },
 ];
 
@@ -207,7 +204,7 @@ function quarters(db: Db, now: Date, ids: Set<string> | null = null, m?: Members
   return qs.map(({ label, won, lost }) => ({ label, won, lost }));
 }
 
-const PRE_DECISION = new Set<string>(["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending"]);
+const PRE_DECISION = new Set<string>(BEFORE_DECISION);
 const SUBMITTED = WENT_OUT_STATES;
 const PASS_REASON = /^Reason for pass: ([^.]+)\./;
 

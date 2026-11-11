@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-10", place: "Insights", text: "On Leadership, an RFP that is pursued but has no plan yet now counts under Plan & assign, as it does on the RFP's stage bar. It used to count under Triage.", topic: "insights", ...anyone },
   { date: "2026-11-10", place: "Changes from Word", text: "When you merge cells in a table in the Word copy, each cell now comes back under its own column. Signet still splits the merged cells, with the words in the first one.", topic: "word-changes", ...writers },
   { date: "2026-11-10", place: "Requirements", text: "When you send work to an expert who already has a link, Signet now shows you that link right away, to send again. You do not need to copy it from People.", topic: "send-gates", ...writers },
   { date: "2026-11-10", place: "Requirements", text: "In Send gates, Someone else is now called A person, and it says that Signet makes a link to copy. A department gets an Excel or Word file to email instead.", topic: "send-gates", ...writers },

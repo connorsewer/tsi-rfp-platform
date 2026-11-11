@@ -1,4 +1,5 @@
 import { and, asc, eq, sql } from "drizzle-orm";
+import { span } from "@/lib/rfp/lifecycle";
 import type { Me } from "@/lib/auth/accounts";
 import { latestStepJob } from "@/lib/chain/steps";
 import { latestPackage } from "@/lib/decide/context";
@@ -17,7 +18,7 @@ import { keyDates } from "@/lib/rfp/key-dates";
 import { dayInZone, readInstant, zoneOr } from "@/lib/time/zone";
 import { outlineFor } from "@/lib/write/answers";
 
-const APPROVED_STATES = ["planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready", "submitted", "awaiting_outcome"];
+const APPROVED_STATES = span("planning", "awaiting_outcome");
 
 /**
  * What Plan & assign shows one person: the page renders it, and Ask reads

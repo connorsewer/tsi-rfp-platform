@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { rfp_opportunities } from "@/lib/domain/schema";
-import { isLive } from "@/lib/rfp/lifecycle";
+import { isLive, span } from "@/lib/rfp/lifecycle";
 import { toRecord } from "@/lib/rfp/zoho-import";
 import { formatDeadline } from "@/lib/rfp/dates";
 import { notPractice } from "@/lib/tour/practice-scope";
@@ -64,7 +64,7 @@ export function freshnessChecks(db: Db): FreshnessItem[] {
     group by d.rfp_id`);
   for (const l of late) {
     const rfp = rfps.get(l.rfp_id);
-    if (!rfp || !["decision_package_ready", "decision_pending", "work_started_decision_pending"].includes(rfp.lifecycle_state)) continue;
+    if (!rfp || !span("decision_package_ready", "work_started_decision_pending").includes(rfp.lifecycle_state)) continue;
     items.push({
       id: `summary:${rfp.rfp_id}`,
       rfp_id: rfp.rfp_id,

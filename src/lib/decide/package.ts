@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/domain/db";
+import { span } from "@/lib/rfp/lifecycle";
 import { coverageSummary } from "@/lib/library/coverage";
 import { triage_decision_packages } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
@@ -36,7 +37,7 @@ import { packageNotes, teamNotes } from "./team-notes";
 export const ACTOR_ID = "decide.generateDecisionPackage";
 
 /** Runs from analysis; re-runs from the decision states and bump the version. */
-const RUNNABLE_STATES = ["analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending"] as const;
+const RUNNABLE_STATES = span("analysis_in_progress", "work_started_decision_pending");
 
 const SCALE_LABELS = ["disqualifying", "serious doubt", "mixed", "solid", "strong"];
 
