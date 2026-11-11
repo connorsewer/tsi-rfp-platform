@@ -1,10 +1,10 @@
 import { cache } from "react";
 import { triageAttested } from "@/lib/ingest/stage-checks";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
+import { fieldRow, valueOf } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
 import {
   bid_decisions,
-  extracted_fields,
   facts_registry,
   rfp_opportunities,
   support_tier_assignments,
@@ -26,11 +26,7 @@ export function rfpFrame(db: Db, rfpId: string) {
   const roster = pickerRoster(db);
   const decision = db.select().from(bid_decisions).where(eq(bid_decisions.rfp_id, rfpId)).orderBy(desc(bid_decisions.decided_at), sql`rowid desc`).get() ?? null;
   const tier = db.select().from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfpId)).orderBy(desc(support_tier_assignments.assigned_at)).get() ?? null;
-  const deadlineField = db
-    .select()
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfpId), eq(extracted_fields.field_name, "submission_deadline")))
-    .get();
+  const deadlineField = fieldRow(db, rfpId, "submission_deadline");
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // D-480: one rule for a finished question, read once.
   // The states go out with the frame, so a page that also draws them (Overview's chart) does not read them again.
@@ -75,7 +71,7 @@ export function rfpFrame(db: Db, rfpId: string) {
     decision,
     tier,
     /** The deadline as a person confirmed or extraction read it, with its offset when the source had one. */
-    deadlineSource: deadlineField ? (deadlineField.human_value ?? deadlineField.normalized_value ?? deadlineField.extracted_value) : null,
+    deadlineSource: valueOf(deadlineField),
     /** D-259: whether a person stands behind the deadline as it is now, so the header says so the way Fields and the checklist do. */
     deadlineConfirmed: !!deadlineConfirmation(db, rfp),
     facts,

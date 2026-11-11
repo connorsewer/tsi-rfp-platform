@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-11", place: "Today", text: "The CRM no longer moves an RFP your team works on. When it says a bid went out or has a result, Today asks a person to record it.", topic: "crm", ...writers },
+  { date: "2026-11-11", place: "Overview", text: "The Overview shows the buyer's scope only when the read found it or a person confirmed it, the same as the other facts.", topic: "overview", ...anyone },
   { date: "2026-11-10", place: "Overview", text: "Counts of finished questions now include file uploads and buyer forms that are attached, so the Overview, the stage bar, People and Leadership match Send.", topic: "overview", ...anyone },
   { date: "2026-11-10", place: "Insights", text: "On Leadership, an RFP that is pursued but has no plan yet now counts under Plan & assign, as it does on the RFP's stage bar. It used to count under Triage.", topic: "insights", ...anyone },
   { date: "2026-11-10", place: "Changes from Word", text: "When you merge cells in a table in the Word copy, each cell now comes back under its own column. Signet still splits the merged cells, with the words in the first one.", topic: "word-changes", ...writers },
