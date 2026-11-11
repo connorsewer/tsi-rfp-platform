@@ -23,8 +23,12 @@ const digitsOf = (s: string) => s.replace(/\D+/g, "");
 /** Below this many letters and digits, words cannot be searched for safely: they would be found everywhere, or nowhere. */
 export const MIN_CHECKABLE = 4;
 
-/** How many wrong characters a match of `n` letters and digits may have: none up to 7, then about one in seven. */
-export const allowedEdits = (n: number) => (n < 8 ? 0 : Math.floor(n / 7));
+/**
+ * How many wrong characters a match of `n` letters and digits may have: none up to 5, then one, then
+ * about one in seven from 14. Not one at 5: common words sit one letter from short names ("every" and
+ * "Avery"), and a false alarm refuses the whole copy.
+ */
+export const allowedEdits = (n: number) => (n < 6 ? 0 : Math.max(1, Math.floor(n / 7)));
 
 /**
  * The fewest edits that turn `needle` into some run of `hay` (Sellers' approximate substring match).

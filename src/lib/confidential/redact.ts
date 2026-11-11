@@ -10,7 +10,7 @@ import { checkable, readableIn } from "./leak-match";
  * as an invisible layer (Connor's choice C-3). Then the copy is checked, and refused, never
  * passed, when anything fails: a blacked-out item can still be read (in the read-back or in the
  * file's own text, exactly or near enough to be a misread), a box is not solid on the page drawn
- * again, a page cannot be read back clearly enough to check it, or the file holds anything but
+ * again, a page shows writing the engine could not read or reads it with too little sureness, or the file holds anything but
  * the pictures and that layer (forms, links, attachments, properties, other fonts).
  */
 
@@ -54,8 +54,8 @@ export const REDACT_LIMITS = {
   memoryLimitMb: 1536,
   /** A page the engine read with less sureness than this (0 to 100) cannot prove what is gone from it. */
   confidenceFloor: 60,
-  /** A page with no words read back may show at most this share of ink outside its boxes. More is text the engine could not read. */
-  maxUnreadInk: 0.004,
+  /** Ink pixels (at 200 dpi) that make a place on the page writing, about one small character. A page with such a place the engine could not read, outside every box and every picture a person kept, is refused. */
+  placeInk: 80,
   /** A box must be at least this share dark when the copy's page is drawn again. */
   minBoxDark: 0.98,
 };
@@ -80,8 +80,8 @@ export interface DrawnPage {
   layer: string;
   /** The copy's own text, read from its bytes. */
   text: string;
-  /** Share of ink outside the boxes. */
-  ink: number;
+  /** Places on the page with ink the engine could not read, even on a second read of each place alone. */
+  unread: number;
   boxes: Array<{ item: string; dark: number }>;
 }
 
@@ -113,8 +113,10 @@ export function judge(items: readonly RedactItem[], drawn: DrawnFile, limits = R
       if (b.page < 1 || b.page > drawn.pageCount) problems.push({ kind: "no_page", item_id: item.id, page: b.page, message: `${quoteLabel(item)} names page ${b.page}, and the file has ${drawn.pageCount}.` });
 
   for (const p of drawn.pages) {
-    const sure = p.words.length ? p.confidence >= limits.confidenceFloor : p.ink <= limits.maxUnreadInk;
-    if (!sure) problems.push({ kind: "unclear", page: p.page, message: `Signet could not read page ${p.page} back clearly enough to check it.` });
+    if (p.unread > 0)
+      problems.push({ kind: "unclear", page: p.page, message: `Page ${p.page} shows writing or marks Signet could not read (${p.unread} ${p.unread === 1 ? "place" : "places"}). Black them out, or keep them as a picture.` });
+    else if (p.words.length && p.confidence < limits.confidenceFloor)
+      problems.push({ kind: "unclear", page: p.page, message: `Signet could not read page ${p.page} back clearly enough to check it.` });
     // The layer is exactly what was read back and checked; the file must say nothing else.
     if (squash(p.text) !== squash(p.layer)) problems.push({ kind: "not_clean", page: p.page, message: `Page ${p.page} of the copy holds text that was not read back off its picture.` });
     for (const box of p.boxes)
@@ -134,6 +136,7 @@ export function judge(items: readonly RedactItem[], drawn: DrawnFile, limits = R
 
 const CLEAN_CATALOG = new Set(["Type", "Pages"]);
 const CLEAN_PAGE = new Set(["Type", "Parent", "MediaBox", "Contents", "Resources"]);
+const CLEAN_IMAGE = new Set(["Type", "Subtype", "Width", "Height", "ColorSpace", "BitsPerComponent", "Filter", "Length", "Decode"]);
 
 /** What the copy's file holds besides its pictures and their invisible layer. Empty when clean. */
 export async function notClean(bytes: Uint8Array): Promise<string[]> {
@@ -161,6 +164,7 @@ export async function notClean(bytes: Uint8Array): Promise<string[]> {
       const x = xobjects!.lookup(name);
       const dict = x instanceof PDFRawStream || x instanceof PDFStream ? x.dict : null;
       if (dict?.lookup(PDFName.of("Subtype"))?.toString() !== "/Image") found.push(`page ${i + 1}'s ${name.decodeText()}`);
+      else for (const k of keys(dict)) if (!CLEAN_IMAGE.has(k)) found.push(`page ${i + 1}'s picture ${name.decodeText()} ${k}`);
     }
   });
   // Nothing hidden outside the pages either: every object is reachable from them.
@@ -183,18 +187,30 @@ export async function notClean(bytes: Uint8Array): Promise<string[]> {
  * Makes the public copy of `input` at `output`, blacking out `items`. The copy is written only
  * when every check passes; otherwise nothing is written and every problem comes back named.
  */
-export async function redactPdf(input: string, output: string, items: readonly RedactItem[], opts: { limits?: typeof REDACT_LIMITS; env?: NodeJS.ProcessEnv } = {}): Promise<RedactResult> {
+export async function redactPdf(
+  input: string,
+  output: string,
+  items: readonly RedactItem[],
+  opts: {
+    /** Pictures a person chose to keep (a logo, a chart): their ink is not writing to be read back. */
+    keep?: readonly RedactBox[];
+    limits?: typeof REDACT_LIMITS;
+    env?: NodeJS.ProcessEnv;
+  } = {},
+): Promise<RedactResult> {
   const limits = opts.limits ?? REDACT_LIMITS;
   const first = beforeRun(items);
   if (first.length) return { ok: false, problems: first };
 
   const boxes: Record<number, Array<RedactBox & { item: string }>> = {};
   for (const item of items) for (const b of item.boxes) (boxes[b.page] ??= []).push({ ...b, item: item.id });
+  const keep: Record<number, RedactBox[]> = {};
+  for (const b of opts.keep ?? []) (keep[b.page] ??= []).push(b);
   const draft = `${output}.${process.pid}.making`;
   try {
     const run = await runGuardedChild<{ type: "page" }, DrawnFile>(
       CHILD,
-      { input, output: draft, boxes, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels, jpegQuality: limits.jpegQuality },
+      { input, output: draft, boxes, keep, placeInk: limits.placeInk, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels, jpegQuality: limits.jpegQuality },
       { pageTimeoutMs: limits.pageTimeoutMs, totalTimeoutMs: limits.totalTimeoutMs, memoryLimitMb: limits.memoryLimitMb },
       WORDS,
       () => {},

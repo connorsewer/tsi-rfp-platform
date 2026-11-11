@@ -1,4 +1,4 @@
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { beforeRun, judge, notClean, REDACT_LIMITS, type DrawnFile, type DrawnPage, type RedactItem } from "./redact";
 
@@ -9,7 +9,7 @@ const signature: RedactItem = { id: "b", label: "Signature", boxes: [{ ...box, y
 const page = (over: Partial<DrawnPage> = {}): DrawnPage => {
   const words = over.words ?? [{ text: "TSI", conf: 92 }, { text: "serves", conf: 93 }, { text: "public", conf: 95 }, { text: "agencies.", conf: 91 }];
   const layer = words.map((w) => w.text).join(" ");
-  return { page: 1, confidence: 92, words, layer, text: layer, ink: 0.02, boxes: [{ item: "a", dark: 1 }, { item: "b", dark: 0.995 }], ...over };
+  return { page: 1, confidence: 92, words, layer, text: layer, unread: 0, boxes: [{ item: "a", dark: 1 }, { item: "b", dark: 0.995 }], ...over };
 };
 const file = (...pages: DrawnPage[]): DrawnFile => ({ pageCount: pages.length, pages });
 const kinds = (items: RedactItem[], f: DrawnFile) => judge(items, f).map((p) => p.kind);
@@ -36,10 +36,11 @@ describe("judge", () => {
   it("refuses a box that is not solid", () => {
     expect(kinds([phone, signature], file(page({ boxes: [{ item: "a", dark: 1 }, { item: "b", dark: 0.9 }] })))).toEqual(["not_covered"]);
   });
-  it("refuses a page read back without enough sureness, or with ink and no words", () => {
+  it("refuses a page read back without enough sureness, or with writing it could not read", () => {
     expect(kinds([], file(page({ confidence: REDACT_LIMITS.confidenceFloor - 1 })))).toEqual(["unclear"]);
-    expect(kinds([], file(page({ words: [], ink: 0.05 })))).toEqual(["unclear"]);
-    expect(kinds([], file(page({ words: [], ink: 0 })))).toEqual([]);
+    expect(kinds([], file(page({ words: [], unread: 2 })))).toEqual(["unclear"]);
+    expect(kinds([], file(page({ unread: 1 })))).toEqual(["unclear"]);
+    expect(kinds([], file(page({ words: [], confidence: 0 })))).toEqual([]);
   });
   it("refuses a box on a page the file does not have", () => {
     expect(kinds([{ ...signature, boxes: [{ ...box, page: 3 }] }], file(page()))).toContain("no_page");
@@ -58,6 +59,18 @@ describe("notClean", () => {
     const found = await notClean(await doc.save());
     expect(found).toEqual(expect.arrayContaining(["document properties", "the file's AcroForm"]));
     expect(found.some((f) => f.includes("Annots"))).toBe(true);
+  });
+  it("finds anything on a picture besides the picture itself", async () => {
+    const doc = await PDFDocument.create({ updateMetadata: false });
+    const page = doc.addPage([612, 792]);
+    const png = await doc.embedPng(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"));
+    page.drawImage(png, { x: 0, y: 0, width: 10, height: 10 });
+    const bytes = await doc.save({ useObjectStreams: false });
+    const again = await PDFDocument.load(bytes, { updateMetadata: false });
+    const x = again.context.lookup(png.ref) as PDFRawStream;
+    x.dict.set(PDFName.of("Metadata"), again.context.obj({}));
+    const found = await notClean(await again.save({ useObjectStreams: false }));
+    expect(found.some((f) => f.endsWith("Metadata"))).toBe(true);
   });
   it("passes a page that holds only a picture", async () => {
     const doc = await PDFDocument.create({ updateMetadata: false });

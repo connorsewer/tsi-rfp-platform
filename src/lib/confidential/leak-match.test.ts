@@ -29,8 +29,9 @@ describe("kindOf and checkable", () => {
     expect(checkable("555-0142")).toBe(true);
     expect(checkable("Avery")).toBe(true);
   });
-  it("allows no misreads in short words and about one in seven in long ones", () => {
-    expect(allowedEdits(7)).toBe(0);
+  it("allows no misreads up to 5 letters, then one, then about one in seven", () => {
+    expect(allowedEdits(5)).toBe(0);
+    expect(allowedEdits(6)).toBe(1);
     expect(allowedEdits(14)).toBe(2);
   });
 });

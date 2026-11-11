@@ -123,6 +123,8 @@ describe("the public copy", () => {
     for (const gone of ["555", "0142", "Pinewood", "Cedar Valley"]) expect(text).not.toContain(gone);
     expect(text).toMatch(/public\s+agencies/);
     expect(text).toMatch(/available\s+on\s+weekdays/);
+    // The table's cells are read too, on a second read of each place the first read passed over.
+    expect(text).toMatch(/Since\s+2019/);
     expect(await notClean(new Uint8Array(fs.readFileSync(out)))).toEqual([]);
     expect(fs.readdirSync(dir).filter((f) => f.endsWith(".making"))).toEqual([]);
   }, 180_000);
@@ -134,6 +136,13 @@ describe("the public copy", () => {
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.problems).toContainEqual(expect.objectContaining({ kind: "readable", item_id: "client", page: 1 }));
     expect(fs.existsSync(out)).toBe(false);
+  }, 180_000);
+
+  it("refuses a box that cannot be checked, such as one off the page", async () => {
+    const out = path.join(dir, "edge.pdf");
+    const r = await redactPdf(source, out, [...items, { id: "edge", label: "Logo at the edge", boxes: [{ page: 1, x0: 640, y0: 100, x1: 700, y1: 102 }] }]);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.problems).toContainEqual(expect.objectContaining({ kind: "not_covered", item_id: "edge" }));
   }, 180_000);
 
   it("refuses a page it cannot read back", async () => {
