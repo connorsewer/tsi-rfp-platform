@@ -1,0 +1,73 @@
+{
+ "key": "f7e9edabdb6084c6802955621e969590",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ba11c387b4e3ad2006af2e231d07087d2b4fe42b88bd9c2f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba11c387b4e3ad2006af2e231d07087d2b4fe42b88bd9c2f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ba11c387b4e3ad2006af2e231d07087d2b4fe42b88bd9c2f1",
+   "delta": "I put #3, “Questions due October 9, 2026,” back on the Requirements list. Undo this turn reverses it. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ba11c387b4e3ad2006af2e231d07087d2b4fe42b88bd9c2f1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ba11c387b4e3ad2006af2e231d07087d2b4fe42b88bd9c2f1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18540,
+     "noCache": 3,
+     "cacheRead": 18313,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18540,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cached_tokens": 18313
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18600
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ba11c387b4e3ad2006af2e230d8b087d2b06ee931e49b1b6c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

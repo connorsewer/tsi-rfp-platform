@@ -146,6 +146,7 @@ export const REQUIREMENT_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "gate_make_one_choice_undo" },
     input: z.object({
       rfp_id,
       requirement_ids: z
@@ -170,6 +171,7 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "gate_make_one_choice" },
     input: z.object({ rfp_id, gate_id }),
     preview: (i, { db }) => P.separateGatesPreview(db, i),
     rfp: onRfp,
@@ -394,6 +396,7 @@ export const REQUIREMENT_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "artifact_clear" },
     input: z.object({ rfp_id, required_artifact_id }),
     preview: (i, { db }) => P.markProvidedPreview(db, i),
     // The press is the person's word; there is nothing else for them to fill.

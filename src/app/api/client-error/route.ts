@@ -1,4 +1,5 @@
 import { log } from "@/lib/log/logger";
+import { isStaleBuild } from "@/lib/log/stale-build";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
     return new Response(null, { status: 400 });
   }
   const err = { name: text(body.name, 100) ?? "Error", message: text(body.message, 1_000) ?? "", stack: text(body.stack, 4_000) };
-  log.error("client", "error boundary", { ref: text(body.ref, 40) ?? null, path: text(body.path, 300)?.split("?")[0] ?? null, err });
+  // D-428: a tab open across a deploy that calls code the new build no longer has is expected after every
+  // deploy, not a fault of the new copy: its own scope, which the check after each deploy shows but does not fail on.
+  log.error(isStaleBuild(err) ? "client_stale" : "client", "error boundary", { ref: text(body.ref, 40) ?? null, path: text(body.path, 300)?.split("?")[0] ?? null, err });
   return new Response(null, { status: 204 });
 }

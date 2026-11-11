@@ -116,15 +116,18 @@ export function TourCard() {
   useEffect(() => {
     if (!practiceRfp || !task) return;
     let live = true;
+    let t: number | undefined;
+    // The next check waits for the last one to land (D-467).
     const check = async () => {
       const p = await practiceProgressAction(practiceRfp).catch(() => null);
-      if (live && p) setDone(p);
+      if (!live) return;
+      if (p) setDone(p);
+      t = window.setTimeout(check, 2500);
     };
     void check();
-    const t = window.setInterval(check, 2500);
     return () => {
       live = false;
-      window.clearInterval(t);
+      window.clearTimeout(t);
     };
   }, [practiceRfp, task]);
 

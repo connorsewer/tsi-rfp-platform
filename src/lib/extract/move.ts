@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { and, asc, desc, eq, getTableColumns, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
-import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
+import { alreadyReversed, reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { requirements, workflow_events } from "@/lib/domain/schema";
@@ -238,12 +238,7 @@ export function unmoveRequirements(db: Db, principal: Principal, input: { rfp_id
     .orderBy(desc(workflow_events.sequence))
     .get() as WorkflowEventRow | undefined;
   if (!e) return { ok: false, message: "There is no move to undo." };
-  const undone = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${e.event_id}`))
-    .get();
-  if (undone) return { ok: false, message: "That move is already undone." };
+  if (alreadyReversed(db, input.rfp_id, e.event_id)) return { ok: false, message: "That move is already undone." };
   const done = db.transaction((tx) => reverseMoved(txDb(tx), e, { principal, undoes_turn: input.batch, reason: UNMOVED }));
   return done.ok ? { ok: true, message: "The rows are back where they were." } : { ok: false, message: done.why };
 }

@@ -216,6 +216,32 @@ const isLead = (p: XNode) => {
   return !!styleNode && attr(styleNode, "val") === leadStyle.word;
 };
 
+/** Word's own limit on a table's columns; an uploaded file that claims more is read as this many. */
+const WORD_MAX_COLUMNS = 63;
+
+/** D-462: how many grid columns a `w:tcPr` or `w:trPr` setting covers, 0 when it is not set, never more than Word allows. */
+function gridCount(props: XNode | undefined, name: string): number {
+  const n = props && children(props).find((c) => isW(c, name));
+  return n ? Math.min(WORD_MAX_COLUMNS, Math.max(0, Number.parseInt(attr(n, "val"), 10) || 0)) : 0;
+}
+
+/**
+ * D-462: a row's cells, one for each grid column. A cell Word merged across columns keeps its words in
+ * its first column and leaves the columns it covers empty, as does a row Word starts or ends short,
+ * so every cell stays under its own column. (A cell merged down already comes back empty.)
+ */
+function rowCells(tr: XNode, authors: Set<string>): string[] {
+  const trPr = children(tr).find((c) => isW(c, "trPr"));
+  const out: string[] = Array.from({ length: gridCount(trPr, "gridBefore") }, () => "");
+  for (const tc of children(tr).filter((c) => isW(c, "tc"))) {
+    out.push(paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim());
+    const span = gridCount(children(tc).find((c) => isW(c, "tcPr")), "gridSpan");
+    for (let i = 1; i < span; i++) out.push("");
+  }
+  for (let i = 0; i < gridCount(trPr, "gridAfter"); i++) out.push("");
+  return out;
+}
+
 /**
  * D-278: a table in an answer as its stored lines. The first row is a header when Word repeats it on
  * each page or its look marks a header row in TSI Table, as the exports write it. A header cell or a
@@ -230,7 +256,7 @@ function tableText(tbl: XNode, authors: Set<string>): string {
   const trPr = rows[0] && children(rows[0]).find((c) => isW(c, "trPr"));
   const repeats = !!trPr && children(trPr).some((c) => isW(c, "tblHeader"));
   const header = repeats || (!!style && attr(style, "val") === "TSITable" && !!look && attr(look, "firstRow") === "1");
-  const cells = rows.map((r) => children(r).filter((c) => isW(c, "tc")).map((tc) => paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim()));
+  const cells = rows.map((r) => rowCells(r, authors));
   const width = Math.max(1, ...cells.map((r) => r.length));
   const plain = (cell: string) => {
     const m = /^\*\*([^*]+)\*\*$/.exec(cell);

@@ -15,6 +15,7 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { notFound } from "next/navigation";
 import { label } from "@/components/rfp/labels";
 import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { currentResponse, savedFirst } from "@/lib/domain/latest-version";
 import { Settle } from "@/components/write/settle";
 import { encodeFlag } from "@/components/tsi/governance-map";
 import {
@@ -104,6 +105,7 @@ import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { notDrafted } from "@/lib/write/not-drafted";
 import { teamDay } from "@/lib/time/days";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 
 export const metadata = { title: "Answers · Signet" };
@@ -156,12 +158,13 @@ export default async function WriteAnswersPage({
   // D-15 (rule 14): To approve with nothing waiting is one count line and one sentence, with no list column or filter beside a blank pane.
   if (approveView && emptyFilter && filter === "review" && !query.q) {
     const todraft = rows.filter((row) => filterOf(row) === "todraft").length;
-    const approved = rows.filter((row) => filterOf(row) === "approved").length;
+    // D-480: the Draft list's "approved" state is done (a filled slot counts), so the line says done.
+    const done = rows.filter((row) => filterOf(row) === "approved").length;
     return (
       <div className="flex flex-col gap-1 pt-4">
         {/* A Draft all run elsewhere still lands here without a reload. */}
         <AutoRefresh active={drafting || checkingNow} />
-        <p className="text-meta text-tertiary tabular-nums">{approved} of {rows.length} approved</p>
+        <p className="text-meta text-tertiary tabular-nums">{done} of {rows.length} done</p>
         {todraft === rows.length ? (
           <EmptyState icon={ClipboardCheck} className="px-0" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
         ) : (
@@ -180,6 +183,9 @@ export default async function WriteAnswersPage({
 
   const item = detail.item;
   const carry = item ? carryLine(db, item.response_item_id) : null;
+  // D-430: the newest version, who saved it and its words, so an edit open when it arrives keeps its words and says so.
+  const newest = item && selectedId ? currentResponse(db, selectedId) : undefined;
+  const latestSaved = newest ? { ...savedFirst(db, newest), words: newest.response_text } : null;
   const declined = declines.size;
   const me = signed.name;
   // A viewer reads the answers; every act on them is a writer's (ListActs says so once).
@@ -476,7 +482,8 @@ export default async function WriteAnswersPage({
           // Change 7: the list says why it is empty; the answer pane holds nothing rather than a second empty state.
           <div className="min-h-0 min-w-0 flex-1" />
         ) : (
-        <ActsProvider key={item?.response_item_id ?? selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null}>
+        // D-430: keyed by the question, not the version, so a newer version arriving mid-edit never throws the typed words away.
+        <ActsProvider key={selectedId} text={item?.response_text ?? ""} domain={cover?.domain ?? null} shown={item ? { response_item_id: item.response_item_id } : null} latest={latestSaved}>
           <div className="@container/col flex min-h-0 min-w-0 flex-1 flex-col">
             <div className="relative min-h-0 flex-1 overflow-y-auto">
               <article
@@ -594,6 +601,7 @@ export default async function WriteAnswersPage({
                     askExpert={draftQuestion.bind(null, rfp_id)}
                     linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
                     write={writeAnswer.bind(null, rfp_id)}
+                    edit={saveEdit.bind(null, rfp_id)}
                     characterLimit={r.character_limit}
                   />
                 ) : null}
@@ -612,8 +620,7 @@ export default async function WriteAnswersPage({
                 {r.response_type === "file_upload" || !item ? null : (
                   <>
                     {detail.approval &&
-                      (item.status === "approved" ||
-                        item.status === "final") && (
+                      isApprovedStatus(item.status) && (
                         <Settle at={detail.approval.at}>
                           <DecisionBanner
                             approval={detail.approval}
@@ -720,7 +727,7 @@ export default async function WriteAnswersPage({
                       flags={item.flags}
                       riskScore={item.risk_score}
                       checked={checked}
-                      approved={item.status === "approved" || item.status === "final"}
+                      approved={isApprovedStatus(item.status)}
                       checking={
                         checkingNow && (
                           <span role="status" className="inline-flex items-center gap-1 text-meta text-activity">
@@ -767,7 +774,7 @@ export default async function WriteAnswersPage({
                 save={saveEdit.bind(null, rfp_id)}
                 restore={restoreAnswer.bind(null, rfp_id)}
                 restorable={detail.restorable}
-                latestApproved={detail.versions[0]?.status === "approved" || detail.versions[0]?.status === "final"}
+                latestApproved={isApprovedStatus(detail.versions[0]?.status)}
                 sendBack={sendAnswerBack.bind(null, rfp_id)}
                 askExpert={draftQuestion.bind(null, rfp_id)}
                 linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}

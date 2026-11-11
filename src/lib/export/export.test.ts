@@ -8,7 +8,7 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { content_items, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { content_items, document_passages, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire, READ_AGAIN, READ_AGAIN_ROW } from "./xlsx-fill";
@@ -22,6 +22,8 @@ import { confirmStageChecks } from "@/lib/ingest/stage-checks";
 import { recordEvent } from "@/lib/domain/events";
 import { policy } from "@/config/policy";
 import { answersWorkingCopy } from "./word";
+import { exportPage } from "./export-page";
+import { exportView } from "@/lib/ask/views/export";
 
 /** D-151: every stage's portal checks confirmed, so the gates under test are the only ones in the way. */
 const ALL_CHECKS = {
@@ -335,6 +337,39 @@ describe("fillQuestionnaire", () => {
   });
 });
 
+describe("a questionnaire whose file is gone (D-431)", () => {
+  it("reads as not stored, so Export and Ask never offer its download", async () => {
+    const original = await questionnaireFile("Kept.xlsx");
+    const { db, rfp, addItem } = seed([{ text: "Yes.", slot: { sheet: "Privacy & Security", cell: "D2" } }]);
+    const kept = addItem("questionnaire", "Kept.xlsx", original);
+    const gone = addItem("questionnaire", "Gone.xlsx", path.join(tmp, "not-here.xlsx"));
+    const stored = new Map(exportPage(db, rfp.rfp_id)!.questionnaires.map((q) => [q.package_item_id, q.stored]));
+    expect(stored).toEqual(new Map([[kept.package_item_id, true], [gone.package_item_id, false]]));
+    const view = exportView.read({ db, params: { rfp_id: rfp.rfp_id } } as never) as { questionnaires: { id: string; stored: boolean; fix?: string }[] };
+    expect(view.questionnaires.find((q) => q.id === gone.package_item_id)).toMatchObject({ stored: false, fix: "Signet no longer has this workbook, so it cannot fill it. Ask a super admin." });
+    expect(view.questionnaires.find((q) => q.id === kept.package_item_id)).toMatchObject({ stored: true });
+    expect(view.questionnaires.find((q) => q.id === kept.package_item_id)).not.toHaveProperty("fix");
+  });
+});
+
+describe("a workbook added again under the same name (D-431, Code review)", () => {
+  it("fills nothing into the new copy without Read the RFP again, because the rows still point at the old one", async () => {
+    const original = await questionnaireFile("Appendix E.xlsx");
+    const { db, rfp, addItem } = seed([{ text: "Yes. RBAC.", slot: { sheet: "Privacy & Security", cell: "D2", checksum: sha(original) } }]);
+    const old = addItem("questionnaire", "Appendix E.xlsx", original);
+    db.insert(document_passages).values({ passage_id: "pe1", package_item_id: old.package_item_id, rfp_id: rfp.rfp_id, ordinal: 0, shape: "paragraph", text: "Role based access control.", label: null, body_start: 0, page: null, locator: "Privacy & Security!B2", anchor: [], style: {}, char_count: 26 }).run();
+    db.update(requirements).set({ passage_ids: ["pe1"] }).where(eq(requirements.rfp_id, rfp.rfp_id)).run();
+    expect((await fillQuestionnaire(db, rfp.rfp_id, old.package_item_id)).written.length).toBeGreaterThan(0);
+    // The same file added again: a new item that supersedes the old one.
+    const again = addItem("questionnaire", "Appendix E.xlsx", original);
+    db.update(package_items).set({ supersedes_package_item_id: old.package_item_id }).where(eq(package_items.package_item_id, again.package_item_id)).run();
+    db.update(package_items).set({ version_status: "superseded" }).where(eq(package_items.package_item_id, old.package_item_id)).run();
+    expect((await fillQuestionnaire(db, rfp.rfp_id, again.package_item_id)).written).toEqual([]);
+    // D-451: and the old copy now refuses, so neither copy fills without Read the RFP again.
+    await expect(fillQuestionnaire(db, rfp.rfp_id, old.package_item_id)).rejects.toThrow(READ_AGAIN);
+  });
+});
+
 describe("fillQuestionnaire and the file it was read from (D-451)", () => {
   it("leaves out a row whose slot names another file's checksum, fills the rest, and refuses a file whose stored bytes changed", async () => {
     const original = await questionnaireFile("checksum.xlsx");
@@ -463,7 +498,7 @@ describe("submission", () => {
       authorization: false,
       receipt: false,
     });
-    expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
+    expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 question is not done yet. 1 written answer is not approved yet.");
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
   });
 
@@ -570,7 +605,7 @@ describe("submission", () => {
 
     const refused = authorizeSubmission(db, input);
     expect(refused.ok).toBe(false);
-    expect(refused.ok === false && refused.error).toContain("every question is approved");
+    expect(refused.ok === false && refused.error).toContain("every question is done");
 
     await exportApprovedDocx(db, rfp.rfp_id);
     const accepted = authorizeSubmission(db, { ...input, conditions: ["Q1 is answered by the pricing appendix and does not need a narrative."] });
@@ -698,7 +733,7 @@ describe("latest version per requirement (A10, E2)", () => {
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "latest-version.xlsx", original).package_item_id);
     expect(fill.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["D3=Approved v2."]);
 
-    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
+    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toBe("1 question is not done yet. 1 written answer is not approved yet.");
   });
 });
 

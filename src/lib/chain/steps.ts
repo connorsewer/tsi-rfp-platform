@@ -1,4 +1,5 @@
 import { count } from "@/lib/format/count";
+import { span } from "@/lib/rfp/lifecycle";
 import { and, desc, eq, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
@@ -250,7 +251,7 @@ export function readyToStart(db: Db, rfp_id: string, kind: StepKind): boolean {
     case "coverage":
       return !latestCoverage(db, rfp_id) && !!db.select({ id: requirements.requirement_id }).from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"), ne(requirements.status, REMOVED_STATUS))).get();
     case "decision_package":
-      return ["analysis_in_progress", "decision_package_ready", "decision_pending"].includes(state) && !latestPackage(db, rfp_id);
+      return (span("analysis_in_progress", "decision_pending") as readonly string[]).includes(state) && !latestPackage(db, rfp_id);
     case "tier_recommendation":
       return state === "pursue_approved" && !latestTierRecommendation(db, rfp_id);
     case "plan":

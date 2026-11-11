@@ -35,7 +35,7 @@ export type AnswerFile =
     };
 
 /** Said on a gate when the expert sends without a verdict, with the buttons' own names. */
-const CHOOSE_FIRST = "Choose We meet this or We cannot meet this as written first.";
+const CHOOSE_FIRST = "Choose We meet this, We cannot meet this as written, or This is not ours first.";
 
 /**
  * The expert's answer, in their own words, recorded under their name. One field and
@@ -81,6 +81,8 @@ export function ExpertAnswerForm({
         : "Say whether TSI can meet it first."
       : verdict === "cannot" && !text.trim()
         ? "Say in a line why TSI cannot meet it."
+        : verdict === "not_ours" && !text.trim()
+          ? "Say who should answer: a name or a team."
         : verdict === "meets" && !allChosen(lists, picks)
           ? "Choose which one is true for TSI first."
           : null
@@ -137,6 +139,8 @@ export function ExpertAnswerForm({
         {gate ? (
           verdict === "cannot" ? (
             "Why not, and what would it take?"
+          ) : verdict === "not_ours" ? (
+            "Who should answer?"
           ) : (
             <>
               Anything to add? <span className="font-normal text-muted-foreground">Optional</span>
@@ -161,7 +165,7 @@ export function ExpertAnswerForm({
           }
         }}
         className={gate || checks.length ? "min-h-24 font-reading text-base pointer-fine:text-reading" : "min-h-40 font-reading text-base pointer-fine:text-reading"}
-        placeholder={gate ? (verdict === "cannot" ? "For example: 72 hours is too short; we can commit to 5 business days." : "For example: we hold SOC 2 Type II.") : checks.length ? "You can write a short note." : "Answer in your own words. Plain notes are fine."}
+        placeholder={gate ? (verdict === "cannot" ? "For example: 72 hours is too short; we can commit to 5 business days." : verdict === "not_ours" ? "A name or a team. For example: Compliance, Lisa." : "For example: we hold SOC 2 Type II.") : checks.length ? "You can write a short note." : "Answer in your own words. Plain notes are fine."}
       />
       {file?.gate ? (
         <>

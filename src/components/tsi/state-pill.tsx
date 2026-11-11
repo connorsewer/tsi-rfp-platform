@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
 import { label } from "@/components/rfp/labels";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * Workflow state (lifecycle, response status, SME status, job status): a neutral
@@ -7,7 +8,7 @@ import { label } from "@/components/rfp/labels";
  */
 export function StatePill({ state, mine, done, className, children }: { state?: string | null; mine?: boolean; done?: boolean; className?: string; children?: React.ReactNode }) {
   if (!state && !children) return <span className="text-muted-foreground">Not set</span>;
-  const closed = done ?? (typeof state === "string" && (state.endsWith("_closed") || state === "approved" || state === "final"));
+  const closed = done ?? (typeof state === "string" && (state.endsWith("_closed") || isApprovedStatus(state)));
   return (
     <span
       className={cn(

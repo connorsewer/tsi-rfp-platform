@@ -12,6 +12,7 @@ import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } fr
 import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
 import { USAGE_OP } from "./usage-op";
+import { SITE_HEALTH_OP } from "./site-health-op";
 import { HAND_WORK_OP } from "./hand-work-op";
 import { FEEDBACK_OPS } from "./feedback-ops";
 import { SHOW_TABLE } from "./table-op";
@@ -19,7 +20,7 @@ import { agentActsOn } from "./switch";
 import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
 
 /** Every op an agent can call. Nothing on the always-human list is here, in any lane. */
-export const OPS: Op[] = [...READ_OPS, SHOW_TABLE, ...STAGE_READ_OPS, USAGE_OP, HAND_WORK_OP, ...FEEDBACK_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
+export const OPS: Op[] = [...READ_OPS, SHOW_TABLE, ...STAGE_READ_OPS, USAGE_OP, SITE_HEALTH_OP, HAND_WORK_OP, ...FEEDBACK_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
 
 export const LANES: readonly OpKind[] = AGENT_LANE;
 

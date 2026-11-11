@@ -67,6 +67,11 @@ export interface ExportGate {
   same: string[];
   /** D-402: a one-choice gate's choices, in the RFP's words and document order; empty for any other gate. */
   choices: string[];
+  /**
+   * The person assigned to the gate's row, as the Gates page shows it ("Confirms: Name"); null when nobody is.
+   * Only a person a writer picked: Signet's suggested expert never goes in the file (Nikki, 11-08).
+   */
+  assigned: string | null;
 }
 
 /** Every gate the Gates view lists, in the view's order, with what the export needs. */
@@ -91,6 +96,7 @@ export function gatesOf(rows: readonly RequirementView[]): ExportGate[] {
       text: r.text,
       same: [],
       choices: (r.gate.choices ?? []).map((c) => `${c.name ? `${c.name} ` : ""}${c.text.trim()}`),
+      assigned: r.owner?.name ?? null,
     });
   }
   const name = (g: ExportGate) => [g.reference ?? g.label, fileWords(g.source)].filter(Boolean).join(", ");

@@ -1,4 +1,4 @@
-import { tiedRequirementIds } from "@/lib/exhibits/read";
+import { questionStates } from "@/lib/review/question-done";
 import { addedWordsOf } from "./added-words";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
@@ -108,7 +108,8 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   const roster = peopleNames(db);
   const fix = labelFixer(db, rfpId);
   const outline = outlineFor(db, rfpId);
-  const filled = tiedRequirementIds(db, rfpId);
+  // D-480: a slot is filled by the same rule every count reads (a File upload, or a buyer form sent there, with its exhibit tied).
+  const filled = new Set(questionStates(db, rfpId).filter((s) => s.slotFilled).map((s) => s.requirement_id));
   const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);
   return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
@@ -129,7 +130,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
         return family === "blocked" || family === "contradicts";
       }),
       risk_rank: d ? (ranks.get(d.response_item_id) ?? null) : null,
-      slot: q.response_type === "file_upload" ? (filled.has(q.requirement_id) ? "filled" : "empty") : null,
+      slot: filled.has(q.requirement_id) ? "filled" : q.response_type === "file_upload" ? "empty" : null,
     };
   });
 }

@@ -1,6 +1,7 @@
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { buyer_questions, requirements, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { isAnswerWords } from "@/lib/review/verdict-words";
 import { currentResponse } from "@/lib/domain/latest-version";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
@@ -58,12 +59,12 @@ export function revisionNotes(db: Db, requirement_id: string, item: ResponseItem
     if (sent?.reason?.trim()) notes.push({ kind: "sent_back", id: `send-back-${sent.sequence}`, text: `A reviewer sent it back: ${clip(sent.reason.trim())}`, by: sent.by, quote: sent.reason.trim() });
   }
   const experts = db
-    .select({ id: sme_questions.sme_question_id, subject: sme_questions.subject, reply: sme_questions.answer_text, by: sme_questions.sme_person_id })
+    .select({ id: sme_questions.sme_question_id, subject: sme_questions.subject, reply: sme_questions.answer_text, by: sme_questions.sme_person_id, verdict: sme_questions.verdict })
     .from(sme_questions)
     .where(and(eq(sme_questions.requirement_id, requirement_id), eq(sme_questions.status, "answered"), gt(sme_questions.answered_at, item.created_at)))
     .orderBy(desc(sme_questions.answered_at))
     .all();
-  for (const e of experts) if (e.reply?.trim()) notes.push({ kind: "expert_reply", id: e.id, text: `An expert, asked "${clip(e.subject, 200)}", replied: ${clip(e.reply.trim())}`, by: e.by, quote: e.reply.trim() });
+  for (const e of experts) if (e.reply?.trim() && isAnswerWords(e.verdict)) notes.push({ kind: "expert_reply", id: e.id, text: `An expert, asked "${clip(e.subject, 200)}", replied: ${clip(e.reply.trim())}`, by: e.by, quote: e.reply.trim() });
   const buyer = db
     .select({ id: buyer_questions.buyer_question_id, q: buyer_questions.question_text, a: buyer_questions.answer_text })
     .from(buyer_questions)

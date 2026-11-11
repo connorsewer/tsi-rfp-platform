@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { superAdmin, writer } from "@/lib/shell/me";
 import { refreshOf, runAction, type ActionDef, type Who } from "./define";
 import type { PrincipalResult } from "./principal";
-import { isActionRefusal, type ActionRefusal } from "./refusal";
+import type { ActionRefusal } from "./refusal";
 import { REGISTRY, type ActionName, type Registry } from "./registry";
 
 /**
@@ -31,6 +31,13 @@ type ResultOf<N extends ActionName> = Registry[N] extends ActionDef<z.ZodType, i
 /** The button hands over every field of the input; the definition's schema checks the values. */
 type Fields<T> = { [K in keyof T]: unknown };
 
+/** D-430: whether a result sends the page again. A refusal never does, unless it asks to (`refresh: true`). */
+export function refreshes(result: unknown): boolean {
+  if (!result || typeof result !== "object") return true;
+  const r = result as { ok?: unknown; refresh?: unknown };
+  return r.ok !== false || r.refresh === true;
+}
+
 export function serverAction<N extends ActionName, A extends unknown[]>(name: N, toInput: (...args: A) => Fields<InputOf<N>>) {
   const def = REGISTRY[name] as unknown as ActionDef;
   return async (...args: A): Promise<ResultOf<N> | ActionRefusal> => {
@@ -39,8 +46,10 @@ export function serverAction<N extends ActionName, A extends unknown[]>(name: N,
     let ran: { input: unknown } | undefined;
     const result = await runAction(def, who.principal, toInput(...args), { ran: (input) => (ran = { input }) });
     // A refused act changed nothing, so the page is not sent again. A refresh here was applied by the browser at the
-    // address from before the press, which dropped any filter chosen while the act was on its way (Requirements, #816).
-    if (ran && !isActionRefusal(result)) for (const path of refreshOf(def, ran.input)) revalidatePath(path, "layout");
+    // address from before the press, which dropped any filter chosen while the act was on its way (Requirements, #816),
+    // and threw away an editor's unsaved words when the page came back with someone else's newer version (D-430).
+    // Every `ok: false` counts, coded or not; one that needs the page read again says so with `refresh: true`.
+    if (ran && refreshes(result)) for (const path of refreshOf(def, ran.input)) revalidatePath(path, "layout");
     return result as ResultOf<N> | ActionRefusal;
   };
 }

@@ -15,6 +15,9 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { cookies } from "next/headers";
+import { EXPORT_NOTICES, exportNotice, REFUSAL_COOKIE, refusalWords, WORKBOOK_MISSING } from "@/lib/export/source-stored";
+import { ExportNotice } from "@/components/export/export-notice";
 import { whereItGoes } from "@/lib/exhibits/separate-files";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
@@ -83,9 +86,12 @@ const n = (v: unknown) => Number(v ?? 0);
  * back from Word, and the CRM CSV. Every export is a new file, reused while its inputs are
  * unchanged; nothing is written to the CRM (rule 8).
  */
-export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
+export default async function ExportPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/export">) {
   await showViewerTimes();
   const { rfp_id } = await params;
+  // D-431: a download that could not be made came back here to say why.
+  const notice = exportNotice((await searchParams).notice);
+  const refusal = notice === "workbook_refused" ? refusalWords((await cookies()).get(REFUSAL_COOKIE)?.value) : undefined;
   const db = getDb();
   // Dates in the CRM preview read on the RFP header's clock, zone named.
   const frame = rfpFrameForPage(db, rfp_id);
@@ -152,6 +158,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
 
   return (
     <PageFrame width="full">
+      {notice && <ExportNotice text={refusal ?? EXPORT_NOTICES[notice]} />}
       <SectionKeys
         acts={
           word
@@ -298,8 +305,9 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     key={q.package_item_id}
                     name={q.original_filename ?? q.normalized_display_name}
                     tip="The buyer’s formatting is kept."
+                    what={q.stored ? undefined : WORKBOOK_MISSING}
                     line={
-                      f && (
+                      q.stored && f && (
                         <FileLine
                           event={f}
                           counts={[
@@ -312,8 +320,8 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                       )
                     }
                   >
-                    {word && (
-                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
+                    {word && q.stored && (
+                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
                         Download .xlsx
                       </a>
                     )}

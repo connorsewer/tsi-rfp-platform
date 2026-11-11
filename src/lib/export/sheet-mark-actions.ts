@@ -46,6 +46,8 @@ export const SHEET_MARK_ACTIONS = {
     }),
     // No Undo takes a mark back, but the person can change it on the row; the card says so, not "Cannot be undone".
     changeable: "You can change this mark on the row.",
+    // D-488: choosing again replaces the mark (taking it off is a line act on the row, with no Ask way).
+    back: { act: "sheet_mark" },
     // The press alone is the person's word on what the buyer reads.
     person: [],
     preview: (i, { db }) => markPreview(db, i),
