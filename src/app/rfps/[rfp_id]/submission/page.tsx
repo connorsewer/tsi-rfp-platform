@@ -32,6 +32,7 @@ import { extracted_fields } from "@/lib/domain/schema";
 import { submissionMethodsIn } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { crmSays, crmSentence } from "@/lib/rfp/crm-says";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { OpenOnHash } from "@/components/submission/open-on-hash";
 import { settlePastDeadlineAction } from "@/app/work/actions";
@@ -114,7 +115,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   // Cohesion pick D1: "Did this go out?" links here from Overview, the stage bar and RFPs, so the page holds the same form
   // Today does while the deadline is behind an open RFP. It leads the page; the rest waits on its answer.
   const overdue = !record && pastDeadline(rfp, new Date());
-  const shift = overdue ? 1 : 0;
+  // D-497: before the deadline, the CRM says it went out or was passed. The same question leads, and the rest stays open.
+  const crm = !record && !overdue ? crmSays(db, [rfp]).get(rfp.rfp_id) : undefined;
+  const shift = overdue || crm ? 1 : 0;
   // Sent outside Signet: no authorization or receipt will ever be on record here, so those rows don't apply and aren't counted.
   const notApplicable = (item: { key: string }) => pastSubmission && ((item.key === "authorization" && !authorization) || (item.key === "receipt" && !receipt));
   const who = (id: string | null | undefined) => actorName(id, roster);
@@ -303,10 +306,12 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       {/* X-17: past the deadline the page's one act is card 1, so no rail stacks above it on a phone. */}
       <StageColumns rail={overdue ? null : rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
-        {overdue && (
+        {(overdue || crm) && (
           <Section n={1} id="s-sent" title="Did this go out?">
             {/* The header already says the deadline on both clocks (D-053), so this line doesn't repeat it on one. */}
-            <Quiet>The deadline has passed, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}.</Quiet>
+            <Quiet>
+              {overdue ? "The deadline has passed" : crmSentence(crm!.word)}, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}.
+            </Quiet>
             {signed.role === "super_admin" ? (
               <PastDeadlineForm inline rfpId={rfp_id} actorName={me} settle={settlePastDeadlineAction} />
             ) : (

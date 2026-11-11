@@ -57,7 +57,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, BEFORE_DECISION, CLOSED_STATES, isAwaiting, span } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
-import { crmSays, type CrmSays } from "@/lib/rfp/crm-says";
+import { crmSays, crmSentence, type CrmSays } from "@/lib/rfp/crm-says";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
@@ -428,41 +428,13 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     // confirm_sent (D-088): the deadline passed with the RFP still open. One question replaces
     // the rest of its acts, so nothing about a bid that's over lingers.
     if (pastDeadline(rfp, now)) {
-      drafts.push({
-        ...base,
-        id: `confirm_sent:${rfp.rfp_id}`,
-        kind: "confirm_sent",
-        title: "Did this go out?",
-        objectLabel: `${short} · due ${shortDate(rfp.submission_deadline!)}`,
-        dueAt: rfp.submission_deadline,
-        dueLabel: null,
-        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}.${said ? ` The CRM says "${said.said}".` : ""} Record what happened, and its fields, gates and answers stop asking for work.`,
-        href: `${root}/submission`,
-        stage: "Submit",
-        formKind: "past_deadline",
-        priority: "deadline_risk",
-      });
+      drafts.push(confirmSentAct(rfp, base, short, root, said, true));
       continue;
     }
 
     // D-497 (B17): before the deadline, the CRM says the bid went out or was passed. The same question
     // asks a person, and the RFP's other acts stay: the CRM's word alone never takes work off a list.
-    if (said) {
-      drafts.push({
-        ...base,
-        id: `confirm_sent:${rfp.rfp_id}`,
-        kind: "confirm_sent",
-        title: said.word === "passed" ? "The CRM says TSI passed" : "The CRM says this went out",
-        objectLabel: `${short} · CRM: ${said.said}`,
-        dueAt: null,
-        dueLabel: null,
-        evidenceSummary: `The CRM says "${said.said}", and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Signet does not change it until a person says what happened. If the CRM is wrong, keep working and fix the CRM.`,
-        href: `${root}/submission`,
-        stage: "Submit",
-        formKind: "past_deadline",
-        priority: "deadline_risk",
-      });
-    }
+    if (said) drafts.push(confirmSentAct(rfp, base, short, root, said, false));
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
@@ -1741,6 +1713,31 @@ function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
   return out;
 }
 
+/**
+ * confirm_sent: "Did this go out?" (D-088) once the deadline passed, or before it when the CRM says the bid went out
+ * or was passed (D-497). One question, one form, on Today and on Submit.
+ */
+function confirmSentAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, said: CrmSays | undefined, late: boolean): Draft {
+  const at = label(rfp.lifecycle_state).toLowerCase();
+  const crm = said ? `${crmSentence(said.word)}. ` : "";
+  return {
+    ...base,
+    id: `confirm_sent:${rfp.rfp_id}`,
+    kind: "confirm_sent",
+    title: late || !said ? "Did this go out?" : said.word === "passed" ? "The CRM says TSI passed" : "The CRM says this went out",
+    objectLabel: late || !said ? `${short} · due ${shortDate(rfp.submission_deadline!)}` : `${short} · CRM: ${said.said}`,
+    dueAt: rfp.submission_deadline,
+    dueLabel: null,
+    evidenceSummary: late
+      ? `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${at}. ${crm}Record what happened, and its fields, gates and answers stop asking for work.`
+      : `${crm}Signet still has this RFP at ${at}, and does not change it until a person says what happened. If the CRM is wrong, keep working and fix the CRM.`,
+    href: `${root}/submission`,
+    stage: "Submit",
+    formKind: "past_deadline",
+    priority: "deadline_risk",
+  };
+}
+
 /** record_outcome (D-497, B17): sent, and the CRM already has the result. A person records it on Debrief. */
 function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, said: CrmSays): Draft {
   return {
@@ -1751,7 +1748,7 @@ function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId
     objectLabel: `${short} · CRM: ${said.said}`,
     dueAt: null,
     dueLabel: null,
-    evidenceSummary: `The CRM says "${said.said}". Signet records a result only when a person does, so record it on Debrief if it is right.`,
+    evidenceSummary: `${crmSentence(said.word)}. Signet records a result only when a person does, so record it on Debrief if it is right.`,
     href: `${root}/submission/debrief#d-outcome`,
     stage: "Debrief",
     formKind: "stage_form",

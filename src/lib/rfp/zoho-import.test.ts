@@ -464,6 +464,11 @@ describe("Zoho import", () => {
     const asked = actsOn();
     expect(asked.filter((a) => a.kind === "confirm_sent")).toEqual([expect.objectContaining({ title: "The CRM says this went out", formKind: "past_deadline" })]);
     expect(asked.map((a) => a.id)).toEqual(expect.arrayContaining(before));
+    // The CRM's own words are not passed on: Signet says it in its words.
+    expect(asked.find((a) => a.kind === "confirm_sent")).toMatchObject({ objectLabel: expect.stringContaining("CRM: submitted"), evidenceSummary: expect.stringMatching(/^The CRM says it was submitted\./) });
+    // A writer cannot say what happened (a super admin's act, D-088), and keeps every act the RFP had.
+    const writer = openActs(db, { ids: ["neil.carter"], keeper: false, role: "writer" }, NOW).filter((a) => a.rfpId === mine.rfp_id);
+    expect(writer.filter((a) => a.kind === "confirm_sent")).toEqual([]);
     expect(winRate(db)).toMatchObject({ won: 0 });
 
     // A person says it went out: then it is sent.
@@ -497,6 +502,9 @@ describe("Zoho import", () => {
     expect(db.select().from(rfp_opportunities).get()).toMatchObject({ lifecycle_state: "drafting" });
     expect(db.select().from(bid_decisions).all()).toEqual([]);
     expect(openActs(db, "nikki.parker", NOW).filter((a) => a.kind === "confirm_sent")).toEqual([expect.objectContaining({ rfpId: mine.rfp_id, title: "The CRM says TSI passed" })]);
+    // "We withdrew" before the deadline says so, not that the deadline passed.
+    expect(settlePastDeadline(db, { rfp_id: mine.rfp_id, choice: "withdrawn", note: "", actor_id: "nikki.parker" }, NOW).ok).toBe(true);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.rfp_id, mine.rfp_id)).all().map((e) => e.reason).join(" ")).toContain("Before the deadline.");
   });
 
   it("leaves an RFP closed in the app closed when Zoho says it won", async () => {

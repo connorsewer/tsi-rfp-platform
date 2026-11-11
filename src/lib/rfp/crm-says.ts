@@ -15,9 +15,18 @@ import { placeZohoRecord } from "./zoho-import";
  */
 export type CrmWord = "went_out" | "passed" | "won" | "lost";
 
+/**
+ * What the CRM says, in Signet's own words. The CRM's Status and Disposition are typed by people outside
+ * Signet, so they are read here and never shown or passed to Ask as they are (AGENTS.md rule 6).
+ */
+export const CRM_WORDS: Record<CrmWord, string> = { went_out: "submitted", passed: "passed", won: "won", lost: "lost" };
+
+/** "The CRM says it was submitted", "The CRM says TSI passed": one sentence, without the full stop. */
+export const crmSentence = (word: CrmWord): string => (word === "passed" ? "The CRM says TSI passed" : `The CRM says it was ${CRM_WORDS[word]}`);
+
 export interface CrmSays {
   word: CrmWord;
-  /** The CRM's own Status and Disposition, as it shows them ("Submitted · Won"). */
+  /** `CRM_WORDS[word]`. */
   said: string;
 }
 
@@ -41,7 +50,6 @@ export function crmSays(db: Db, rfps: readonly RfpState[]): Map<string, CrmSays>
   const out = new Map<string, CrmSays>();
   const ids = rfps.map((r) => r.rfp_id);
   if (!ids.length) return out;
-  const worked = workedRfpIds(db);
   const latest = new Map<string, { status: string | null; disposition: string | null }>();
   for (const r of db
     .select({ rfp_id: zoho_rfp_records.rfp_id, status: zoho_rfp_records.status, disposition: zoho_rfp_records.disposition })
@@ -51,11 +59,13 @@ export function crmSays(db: Db, rfps: readonly RfpState[]): Map<string, CrmSays>
     .all()) {
     if (!latest.has(r.rfp_id)) latest.set(r.rfp_id, r);
   }
+  if (!latest.size) return out;
+  const worked = workedRfpIds(db, [...latest.keys()]);
   for (const rfp of rfps) {
     const record = latest.get(rfp.rfp_id);
     if (!record || !worked.has(rfp.rfp_id)) continue;
     const word = crmWordFor(rfp.lifecycle_state, record);
-    if (word) out.set(rfp.rfp_id, { word, said: [record.status, record.disposition].filter(Boolean).join(" · ") });
+    if (word) out.set(rfp.rfp_id, { word, said: CRM_WORDS[word] });
   }
   return out;
 }

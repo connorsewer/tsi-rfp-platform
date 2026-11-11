@@ -28,8 +28,8 @@ import { recordEvent } from "@/lib/domain/events";
  * is written until a person presses Import, which runs `applyZohoImport` on the same plan.
  * Records are keyed by Zoho's Record Id, so a newer export updates instead of duplicating.
  * The app's own work wins: an RFP with a package or questions keeps its fields, and Zoho only
- * fills the ones it left blank. Its stage moves only forward, when Zoho says the bid went out,
- * won or lost and the app hasn't closed it (D-087). No model, no network: Zoho is never called.
+ * fills the ones it left blank. It never moves such an RFP's stage: when Zoho says the bid went
+ * out, was passed or has a result, Today asks a person (D-497, which amends D-087). No model, no network: Zoho is never called.
  */
 
 export const ZOHO_IMPORT_ACTOR = "zoho.import";
