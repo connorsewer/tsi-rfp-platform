@@ -14,7 +14,7 @@ import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { ask_turns, jobs, proposed_changes, workflow_events } from "@/lib/domain/schema";
-import { withExpiry, isJobLive } from "@/lib/extract/jobs";
+import { drafterLive } from "@/lib/extract/jobs";
 import { txDb } from "@/lib/domain/tx";
 import { provisionOf } from "@/lib/library/artifacts";
 import { label } from "@/lib/rfp/labels";
@@ -424,7 +424,7 @@ function liveJobs(db: Db, turn_ids: readonly string[]) {
     .from(jobs)
     .where(and(inArray(jobTurn, [...turn_ids]), isNull(jobs.finished_at)))
     .all()
-    .filter(({ job }) => isJobLive(withExpiry(job.kind === "drafting" && job.status === "cancelled" ? { ...job, status: "running" } : job)))
+    .filter(({ job }) => drafterLive(job))
     .map(({ job, turn_id }) => ({ kind: job.kind, turn_id }));
 }
 

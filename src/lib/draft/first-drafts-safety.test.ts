@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { afterEach, describe, expect, it } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb } from "@/lib/domain/db";
@@ -60,6 +61,15 @@ describe("first drafts are safe to start on their own (D-506)", () => {
     expect(first).not.toBeNull();
     expect(enqueueDrafting(db, idle, rfp.rfp_id, "b", "2 to draft")).toBeNull();
     expect(db.select().from(S.jobs).all()).toHaveLength(1);
+  });
+
+  it("counts a stopped run as live until it finishes the draft it is on", () => {
+    const { db, rfp } = seed(2);
+    const now = new Date().toISOString();
+    const stopped = db.insert(S.jobs).values({ kind: "drafting", rfp_id: rfp.rfp_id, correlation_id: "a", status: "cancelled", heartbeat_at: now }).returning().get();
+    expect(enqueueDrafting(db, idle, rfp.rfp_id, "b", "2 to draft")).toBeNull();
+    db.update(S.jobs).set({ finished_at: now }).where(eq(S.jobs.job_id, stopped.job_id)).run();
+    expect(enqueueDrafting(db, idle, rfp.rfp_id, "c", "2 to draft", { limit: 0 })).not.toBeNull();
   });
 
   it("leaves a question alone while a best guess waits on it, or after a person removed one", () => {

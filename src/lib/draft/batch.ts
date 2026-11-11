@@ -8,7 +8,7 @@ import { ai_runs, jobs, requirements, response_items, workflow_events } from "@/
 import type { Via } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
-import { startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, vouch } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
@@ -17,7 +17,6 @@ import { byWeight, scoringWeights } from "./bid-context";
 import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 import { heldByList } from "@/lib/extract/list-gate";
-import { isJobLive } from "@/lib/extract/jobs";
 import { heldByGuess } from "./guess-hold";
 
 /**
@@ -237,7 +236,7 @@ export interface DraftingPayload extends Record<string, unknown> {
  * both pass it.
  */
 export function enqueueDrafting(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, progress_message: string, payload: DraftingPayload = {}): JobRow | null {
-  if (isJobLive(latestDraftingJob(db, rfp_id))) return null;
+  if (drafterLive(latestDraftingJob(db, rfp_id))) return null;
   return enqueue(db, { kind: "drafting", rfp_id, correlation_id, progress_message, payload }, { gateway });
 }
 

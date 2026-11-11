@@ -6,7 +6,7 @@ import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { jobs, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
-import { isJobLive, withExpiry } from "@/lib/extract/jobs";
+import { drafterLive } from "@/lib/extract/jobs";
 import { answerName } from "@/lib/write/answer-name";
 
 /**
@@ -73,8 +73,7 @@ export function latestFirstDraftsRun(db: Db, rfp_id: string) {
 export function takeBackPreview(db: Db, rfp_id: string): { ok: true; correlation_id: string; changes: Map<string, WorkflowEventRow[]> } | { ok: false; message: string } {
   const job = latestFirstDraftsRun(db, rfp_id);
   if (!job) return { ok: false, message: "No first drafts ran on this RFP." };
-  // A stopped run still finishes the draft it is on, so it counts as live until its writer ends.
-  if (!job.finished_at && isJobLive(withExpiry(job.status === "cancelled" ? { ...job, status: "running" } : job))) {
+  if (drafterLive(job)) {
     return { ok: false, message: "First drafts are still running. Stop them first, then take the run back." };
   }
   const changes = openChanges(db, rfp_id, job.correlation_id);
@@ -88,7 +87,7 @@ export function takeBackRun(db: Db, principal: Principal, input: { rfp_id: strin
   if (!run.ok) return refused(run.message);
   const { correlation_id, changes } = run;
 
-  const by = { principal: { ...principal, correlation_id: `take-back.${correlation_id}` }, undoes_turn: correlation_id, reason: TAKEN_BACK };
+  const by = { principal: { ...principal, correlation_id: `take-back.${correlation_id}` }, undoes_run: correlation_id, reason: TAKEN_BACK };
   const { reversed, kept, refresh } = db.transaction((tx) => reverseChanges(tx, changes.values(), by, { what: (events) => whatOf(txDb(tx), events), independent: true }));
   const stay = kept.length ? `${count(kept.length, "change")} ${kept.length === 1 ? "stays" : "stay"}; the list says why.` : null;
   if (!reversed.length) return { ok: false, message: ["Nothing was taken back.", stay].filter(Boolean).join(" "), reversed, kept, refresh };

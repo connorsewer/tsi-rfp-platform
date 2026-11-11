@@ -5,7 +5,7 @@ import { onlyReserveLeft } from "@/lib/ai-gateway/spend";
 import { getTiers } from "@/lib/ai-gateway/settings";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, requirements, response_items, sme_questions } from "@/lib/domain/schema";
-import { isJobLive } from "@/lib/extract/jobs";
+import { drafterLive } from "@/lib/extract/jobs";
 import { latestCoverage } from "@/lib/library/coverage";
 import { draftSmeQuestion } from "@/lib/review/sme";
 import { questionCover, questionDomains } from "@/lib/write/owners";
@@ -70,8 +70,10 @@ export const RESERVE_KEPT = "First drafts stopped so this week's AI budget keeps
  */
 export async function firstDraftsStop(db: Db, rfp_id: string): Promise<string | null> {
   if (firstDraftsSpent(db, rfp_id) >= autopilotCapUsd()) return BUDGET_USED;
-  const { reasoning } = await getTiers(db);
-  return (await onlyReserveLeft(reasoning.provider, db)) ? RESERVE_KEPT : null;
+  // The drafts, their checks and the reworded links can each run on a different tier's provider: every one keeps its reserve.
+  const providers = new Set(Object.values(await getTiers(db)).map((t) => t.provider));
+  for (const provider of providers) if (await onlyReserveLeft(provider, db)) return RESERVE_KEPT;
+  return null;
 }
 
 /** Requirements with an expert question not yet answered or withdrawn: drafted, waiting, or overdue. */
@@ -178,7 +180,7 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
   if (!autopilotOn()) return { started: false, reason: "Autopilot is off." };
   const refusal = draftingRefusal(db, rfp_id);
   if (refusal) return { started: false, reason: refusal };
-  if (isJobLive(latestDraftingJob(db, rfp_id))) return { started: false, reason: "Drafting is already running." };
+  if (drafterLive(latestDraftingJob(db, rfp_id))) return { started: false, reason: "Drafting is already running." };
   if (db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).get()) {
     return { started: false, reason: "This RFP already has answers; first drafts run only once." };
   }

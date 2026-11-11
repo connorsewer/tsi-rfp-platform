@@ -65,7 +65,7 @@ describe("Take back this run (D-506)", () => {
     expect(db.select().from(S.requirements).where(eq(S.requirements.requirement_id, qs[0].requirement_id)).get()?.status).toBe(qs[0].status);
     const withdrawn = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.draft_withdrawn")).all();
     expect(withdrawn).toHaveLength(2);
-    expect(withdrawn.every((e) => e.actor_id === "nikki.parker" && e.reason === TAKEN_BACK && (e.metadata as { undoes_turn?: string }).undoes_turn === c)).toBe(true);
+    expect(withdrawn.every((e) => e.actor_id === "nikki.parker" && e.reason === TAKEN_BACK && (e.metadata as { undoes_run?: string }).undoes_run === c)).toBe(true);
 
     // Pressed again, only the kept draft is left, and it still stays.
     expect(takeBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: false, reversed: [], kept: [{ what: "The draft of 1.01" }] });
