@@ -63,7 +63,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
       .filter((a) => a.rfpId === rfp_id && a.group !== "waiting" && RFP_PATHS.test(a.href))
       .map((a) => ({ title: a.title, detail: a.objectLabel.split(" · ").slice(1).join(" · "), href: a.href })),
     fields,
-    fieldsOpen: rows.filter((r) => !isSettledField(r.status) && r.status !== "not_applicable").length,
+    fieldsOpen: [...byName.values()].filter((r) => !isSettledField(r.status) && r.status !== "not_applicable").length,
     files,
     attested: triageAttested(db, rfp_id),
     requirements: {

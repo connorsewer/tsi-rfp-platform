@@ -37,6 +37,12 @@ export const settledValue = (f: (ValueParts & Pick<Row, "status">) | null | unde
 export const VALUE_SQL = "coalesce(human_value, normalized_value, extracted_value)";
 
 /**
+ * The row order in SQL, ascending, so the LAST row per RFP and field is the one `fieldRow` picks: the
+ * confirmed row, else the newest. A reader that keeps the last row it sees per key reads the same row.
+ */
+export const LAST_ROW_WINS_SQL = "(status = 'human_confirmed'), created_at";
+
+/**
  * A field's row: the one a person confirmed, else the newest. Extraction replaces every row a person
  * did not settle (metadata.ts), so there is usually one; this says which wins if there are more.
  */
