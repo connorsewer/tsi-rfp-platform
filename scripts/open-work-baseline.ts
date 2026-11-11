@@ -36,19 +36,29 @@ const rfps = db
   .all()
   .filter((r) => !isClosed(r.state));
 
-const ms = (f: () => unknown) => {
-  const t = performance.now();
-  f();
-  return performance.now() - t;
-};
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   return s.length ? s[Math.floor(s.length / 2)] : 0;
 };
+const RUNS = 5;
+/** The median of RUNS timed calls, so one cold call on a small live set does not move the number. */
+const ms = (f: () => unknown) =>
+  median(
+    Array.from({ length: RUNS }, () => {
+      const t = performance.now();
+      f();
+      return performance.now() - t;
+    }),
+  );
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-// One warm-up pass, so the first RFP does not carry the module and statement cache.
-for (const { rfp_id } of rfps.slice(0, 1)) submissionChecklist(db, rfp_id);
+// One warm-up pass of every read, so the first RFP does not carry the module and statement cache.
+for (const { rfp_id } of rfps.slice(0, 1)) {
+  submissionChecklist(db, rfp_id);
+  finalQaStatus(db, rfp_id);
+  signOffRefusal(db, rfp_id);
+  rfpFrame(db, rfp_id);
+}
 
 const perRfp = rfps.map(({ rfp_id }) => ({
   checklist: ms(() => submissionChecklist(db, rfp_id)),
@@ -71,6 +81,7 @@ const result = {
     final_qa: r1(median(perRfp.map((r) => r.finalQa))),
     frame: r1(median(perRfp.map((r) => r.frame))),
   },
+  per_rfp_max_ms: r1(Math.max(0, ...perRfp.map((r) => r.checklist + r.finalQa + r.frame))),
   all_open_rfps_total_ms: r1(perRfp.reduce((s, r) => s + r.checklist + r.finalQa + r.frame, 0)),
   today_open_acts_median_ms: r1(median(today)),
 };
@@ -79,6 +90,7 @@ if (process.argv.includes("--json")) console.log(JSON.stringify(result, null, 2)
 else {
   console.log(`${result.open_rfps} open RFPs in ${file}`);
   console.log(`Per RFP, median: Send checklist ${result.per_rfp_median_ms.send_checklist} ms, Final QA ${result.per_rfp_median_ms.final_qa} ms, frame ${result.per_rfp_median_ms.frame} ms`);
+  console.log(`Slowest RFP, the three together: ${result.per_rfp_max_ms} ms`);
   console.log(`All open RFPs, the three together: ${result.all_open_rfps_total_ms} ms`);
   console.log(`Today's open acts for one viewer, median of ${today.length}: ${result.today_open_acts_median_ms} ms`);
 }

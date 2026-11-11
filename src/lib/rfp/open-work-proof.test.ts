@@ -118,15 +118,26 @@ describe("D-481 step 1: where ready to send and the next step disagree today", (
 
   it("every check Send can show is mapped to an open-work kind or kept as advisory", () => {
     const SRC = join(__dirname, "..", "export");
-    const keys = ["submission.ts", "reminders.ts"].flatMap((f) => [...readFileSync(join(SRC, f), "utf8").matchAll(/key: "([a-z_]+)"/g)].map((m) => m[1]));
-    const unmapped = [...new Set(keys)].filter((k) => !(k in CHECK_KIND));
-    expect(unmapped).toEqual([]);
+    // Each row literal: its key, and the `blocking:` written before the next row's key. The reminder
+    // rows carry none: Send spreads them in with `blocking: false` (submission.ts, D-417).
+    const rows = ["submission.ts", "reminders.ts"].flatMap((f) => {
+      const text = readFileSync(join(SRC, f), "utf8");
+      const found = [...text.matchAll(/key: "([a-z_]+)"/g)];
+      return found.map((m, i) => ({ key: m[1], blocking: /blocking:\s*([^,\n}]+)/.exec(text.slice(m.index, found[i + 1]?.index))?.[1].trim() ?? (f === "reminders.ts" ? "false" : "unwritten") }));
+    });
+    const keys = new Set(rows.map((r) => r.key));
+    expect([...keys].filter((k) => !(k in CHECK_KIND))).toEqual([]);
+    // And no entry outlives its row.
+    expect(Object.keys(CHECK_KIND).filter((k) => !keys.has(k))).toEqual([]);
 
-    // And what blocks today is never mapped to advisory.
+    // A row that can block, written in the source or seen on the seed, is never mapped to advisory.
+    const canBlock = rows.filter((r) => r.blocking !== "false").map((r) => r.key);
+    expect(canBlock).toContain("printed_matrix");
     const { db, rfp_id } = seed();
-    const blockingKinds = submissionChecklist(db, rfp_id, NOW)
+    const seen = submissionChecklist(db, rfp_id, NOW)
       .filter((i) => i.blocking)
-      .map((i) => CHECK_KIND[i.key as keyof typeof CHECK_KIND]);
-    expect(blockingKinds).not.toContain("advisory");
+      .map((i) => i.key);
+    const advisory = [...new Set([...canBlock, ...seen])].filter((k) => CHECK_KIND[k as keyof typeof CHECK_KIND] === "advisory");
+    expect(advisory).toEqual([]);
   });
 });
