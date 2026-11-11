@@ -215,7 +215,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
                     <Meter value={r.done} max={r.questions} label={`${r.short_name}: questions done`} valueText={`${r.done} of ${r.questions}`} barClassName="w-16" />
                     {/* D-480: a filled slot is done with no approval; the written answers' own count shows only when the two differ. */}
                     {r.written > 0 && r.done !== r.approved && (
-                      <span className="mt-0.5 block text-meta whitespace-nowrap text-muted-foreground">Written answers approved: {r.approved} of {r.written}</span>
+                      <span className="mt-0.5 block text-meta text-pretty text-muted-foreground">Written answers approved: {r.approved} of {r.written}</span>
                     )}
                   </>
                 )}
