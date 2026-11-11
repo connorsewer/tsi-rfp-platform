@@ -1,0 +1,73 @@
+{
+ "key": "fd7715728e073174918d7055dc1f7cfb",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_040d862cb3dca4c1006af4e4a08c8487d1a856b2fab9b905c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_040d862cb3dca4c1006af4e4a08c8487d1a856b2fab9b905c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_040d862cb3dca4c1006af4e4a08c8487d1a856b2fab9b905c1",
+   "delta": "Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_040d862cb3dca4c1006af4e4a08c8487d1a856b2fab9b905c1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_040d862cb3dca4c1006af4e4a08c8487d1a856b2fab9b905c1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16611,
+     "noCache": 3,
+     "cacheRead": 16482,
+     "cacheWrite": 126
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16611,
+     "input_tokens_details": {
+      "cache_write_tokens": 126,
+      "cached_tokens": 16482
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16674
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_040d862cb3dca4c1006af4e49f933887d18a557e2ef0700389",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

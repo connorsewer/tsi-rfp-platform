@@ -1,0 +1,73 @@
+{
+ "key": "a096696dea95b85f3a8ee2e8e5625ce4",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_km45jfXzR9mpf4WeoUD6JxTb",
+   "toolName": "ask_note_add"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_km45jfXzR9mpf4WeoUD6JxTb",
+   "delta": "{\"scope\":\"mine\",\"text\":\"From now on, always write dates like Oct 14, never 10/14.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_km45jfXzR9mpf4WeoUD6JxTb"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_km45jfXzR9mpf4WeoUD6JxTb",
+   "toolName": "ask_note_add",
+   "input": "{\"scope\":\"mine\",\"text\":\"From now on, always write dates like Oct 14, never 10/14.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0fc7f11712c9898f006af4e38b473087d1a740a48901aa5f77"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8324,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 8321
+    },
+    "outputTokens": {
+     "total": 40,
+     "text": 40,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8324,
+     "input_tokens_details": {
+      "cache_write_tokens": 8321,
+      "cached_tokens": 0
+     },
+     "output_tokens": 40,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8364
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fc7f11712c9898f006af4e38a1f8c87d18b2b67f0bc5f32d8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

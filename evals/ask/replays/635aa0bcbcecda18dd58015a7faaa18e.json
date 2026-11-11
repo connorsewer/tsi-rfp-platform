@@ -1,0 +1,73 @@
+{
+ "key": "635aa0bcbcecda18dd58015a7faaa18e",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d01866299d4d41a006af4e5fce31887d1ac403b4339dc3986",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d01866299d4d41a006af4e5fce31887d1ac403b4339dc3986",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d01866299d4d41a006af4e5fce31887d1ac403b4339dc3986",
+   "delta": "Press the card to write the decision package for the City of Maple Ridge RFP. It will use the RFP’s requirements, gates and library read. The package is not written until you press it. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d01866299d4d41a006af4e5fce31887d1ac403b4339dc3986",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d01866299d4d41a006af4e5fce31887d1ac403b4339dc3986",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9067,
+     "noCache": 3,
+     "cacheRead": 8894,
+     "cacheWrite": 170
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9067,
+     "input_tokens_details": {
+      "cache_write_tokens": 170,
+      "cached_tokens": 8894
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9145
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d01866299d4d41a006af4e5fc34cc87d1b4a913b224297e63",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "0178bc8c8133ae7a20e2d9416a25dfa3",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03fb2a86d98368f4006af4e77c705c87d1b9f062c1e604fa32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fb2a86d98368f4006af4e77c705c87d1b9f062c1e604fa32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03fb2a86d98368f4006af4e77c705c87d1b9f062c1e604fa32",
+   "delta": "Xena’s question is due October 8, so there is no reminder to copy yet. [[/today?view=waiting]] You can check it again when it is due within a day. The app records that you approved dispatch today, but it does not record a message being sent to Xena. [[/rfps/⟨id:11⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03fb2a86d98368f4006af4e77c705c87d1b9f062c1e604fa32",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fb2a86d98368f4006af4e77c705c87d1b9f062c1e604fa32",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17275,
+     "noCache": 3,
+     "cacheRead": 17053,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17275,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cached_tokens": 17053
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17375
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03fb2a86d98368f4006af4e77b7b5c87d182c0de45bbc88a0b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

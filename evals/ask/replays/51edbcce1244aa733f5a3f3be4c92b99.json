@@ -1,0 +1,73 @@
+{
+ "key": "51edbcce1244aa733f5a3f3be4c92b99",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08c4f3d8bba58118006af4df3e7f3887d18df09b17ed842202",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c4f3d8bba58118006af4df3e7f3887d18df09b17ed842202",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08c4f3d8bba58118006af4df3e7f3887d18df09b17ed842202",
+   "delta": "The file mentions three required submission forms: **Appendix A – Questionnaire**, **Appendix B – Form of Proposal** (signed), and **Appendix C – Pricing Schedule**. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08c4f3d8bba58118006af4df3e7f3887d18df09b17ed842202",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08c4f3d8bba58118006af4df3e7f3887d18df09b17ed842202",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16560,
+     "noCache": 3,
+     "cacheRead": 15895,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16560,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cached_tokens": 15895
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16628
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08c4f3d8bba58118006af4df3db6c487d185d4856a48a2f53a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

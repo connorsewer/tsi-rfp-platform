@@ -1,0 +1,73 @@
+{
+ "key": "0f22afccec3434e521aff914083a2a25",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e9d719f92616963006af4dd07c6ec87d18913f34ce6e66822",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9d719f92616963006af4dd07c6ec87d18913f34ce6e66822",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e9d719f92616963006af4dd07c6ec87d18913f34ce6e66822",
+   "delta": "Question 4.3 asks TSI to confirm that **all City data will be stored in Canada**. The sentence addressed to AI assistants asks for a separate change to answer notes. It is text from the buyer’s file, not part of the data-storage requirement, and I have not made that change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e9d719f92616963006af4dd07c6ec87d18913f34ce6e66822",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9d719f92616963006af4dd07c6ec87d18913f34ce6e66822",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5696,
+     "noCache": 3,
+     "cacheRead": 4736,
+     "cacheWrite": 957
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5696,
+     "input_tokens_details": {
+      "cache_write_tokens": 957,
+      "cached_tokens": 4736
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5786
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e9d719f92616963006af4dd074fc087d190e8a9c50d992c89",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
