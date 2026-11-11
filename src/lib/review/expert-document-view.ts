@@ -14,6 +14,7 @@ import { expertLinkByToken, linkCovers, pageLapsed } from "./expert-page";
 import type { ExpertDocumentRow } from "./expert-document";
 import { entryRef } from "./review-links";
 import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
+import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices, sameChoices, type ChoiceList } from "./gate-choice-ask";
 import { recordAnswer } from "./sme";
 import { rowsAsWords } from "@/lib/text/rich";
@@ -287,7 +288,8 @@ export function saveDocumentAnswer(db: Db, input: { token: string; expert_docume
   if (!ANSWERABLE.has(q.status)) return { ok: false, message: "That one was taken off your list." };
   const verdict = input.verdict ?? null;
   if (verdict && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  const missing = wordsMissing(verdict, input.answer);
+  if (missing) return { ok: false, message: missing };
   // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.
   const lists = verdict ? choiceLists(db, q) : [];
   const unchosen = choiceProblem(lists, verdict, input.gate_choices);

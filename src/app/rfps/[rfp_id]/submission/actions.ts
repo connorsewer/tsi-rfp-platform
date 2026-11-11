@@ -24,7 +24,7 @@ const lines = (value: FormDataEntryValue | null) =>
     .map((line) => line.trim())
     .filter(Boolean);
 
-/** Final QA, start: allowed once every question is approved. Moves the RFP to final_qa and starts the two reads (D-119, D-121). */
+/** Final QA, start: allowed once every question is done. Moves the RFP to final_qa and starts the two reads (D-119, D-121). */
 export const submitStartFinalQa = serverAction("final_qa_start", (rfp_id: string, formData: FormData) => ({ rfp_id, note: text(formData, "note") }));
 
 /** D-119: read the whole response again, after edits or when the last read didn't finish. */

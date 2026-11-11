@@ -10,6 +10,7 @@ import { plainText } from "@/lib/text/rich";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { clientKey } from "@/lib/write/last-time";
 import { recordEvent } from "@/lib/domain/events";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-152. What TSI sent, and what it says about the Library (library-intake/standard.md, KB plan
@@ -88,7 +89,7 @@ export function bidsByEntry(db: Db): Map<string, Map<string, { at: string; won: 
     .where(and(inArray(rfp_opportunities.lifecycle_state, sent), notPractice(rfp_opportunities.rfp_id)))
     .all();
   for (const r of inApp) {
-    if (r.status !== "approved" && r.status !== "final") continue;
+    if (!isApprovedStatus(r.status)) continue;
     for (const item of r.sources ?? []) add(item, r.rfp, (r.due ?? r.created).slice(0, 10), won.has(r.rfp));
   }
 

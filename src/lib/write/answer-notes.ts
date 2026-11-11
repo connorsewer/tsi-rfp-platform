@@ -5,6 +5,7 @@ import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import { sourceChanges, type SourceChange } from "@/lib/library/source-changes";
 import { buyerQuestionsByRequirement, type BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
 import { sameQuestionNote, sameQuestions, type SameQuestion, type SameQuestionNote } from "./reworded";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * The things to know about a question that aren't in its words: a cited entry that
@@ -71,7 +72,7 @@ export function answerNotes(
 ): AnswerNote[] {
   const root = `/rfps/${ctx.rfp_id}`;
   const notes: AnswerNote[] = [];
-  const approved = q.item?.status === "approved" || q.item?.status === "final";
+  const approved = isApprovedStatus(q.item?.status);
 
   const change = q.item ? ctx.changes.get(q.item.response_item_id) : undefined;
   if (change?.kind === "retired") {

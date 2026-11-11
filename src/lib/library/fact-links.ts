@@ -8,6 +8,8 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
+import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { log } from "@/lib/log/logger";
 
 /**
  * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
@@ -110,36 +112,70 @@ const sameLinks = (a: FactLink[], b: FactLink[]) => {
 };
 
 /**
- * Model-free, about a regex pass over the library: brings every answer's links up to its current
- * text. Answers the facts check never read link only their certification claims until it does.
+ * Model-free, about a regex pass over the answers: brings their links up to their current text,
+ * every answer's, or only `ids`'. Answers the facts check never read link only their certification
+ * claims until it does. Says which answers it changed. A retired answer keeps the links it had:
+ * the counts leave it out, and a restore reads it again.
  */
-export function refreshFactLinks(db: Db): { changed: number } {
+function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[] } {
   const client = rawClient(db);
   const cert = certificationsFact(db.select().from(facts_registry).all());
+  const rows = answerRows(db, ids ? [...ids] : undefined);
   const existing = new Map<string, Array<FactLink & { content_hash: string }>>();
-  for (const l of client.prepare(`SELECT content_item_id AS id, fact_id, mention, claim_text, verdict, content_hash FROM fact_links`).all() as Array<FactLink & { id: string; content_hash: string }>) {
-    (existing.get(l.id) ?? existing.set(l.id, []).get(l.id)!).push(l);
+  const where = ids ? `WHERE content_item_id IN (${rows.map(() => "?").join(", ")})` : "";
+  if (!ids || rows.length) {
+    for (const l of client.prepare(`SELECT content_item_id AS id, fact_id, mention, claim_text, verdict, content_hash FROM fact_links ${where}`).all(...(ids ? rows.map((r) => r.id) : [])) as Array<FactLink & { id: string; content_hash: string }>) {
+      (existing.get(l.id) ?? existing.set(l.id, []).get(l.id)!).push(l);
+    }
   }
-  let changed = 0;
-  for (const r of answerRows(db)) {
+  const changed: string[] = [];
+  for (const r of rows) {
     const had = existing.get(r.id) ?? [];
     const links = linksFor(r, cert);
     if (had.every((l) => l.content_hash === r.hash) && sameLinks(had, links)) continue;
     writeLinks(db, r.id, r.hash, links);
-    changed++;
+    changed.push(r.id);
   }
   return { changed };
 }
 
-const REFRESH_EVERY_MS = 60_000;
-const lastRefresh = new WeakMap<object, number>();
+/** Every answer's links, up to its current text. The sweep and `checkFactLinks` call it. */
+export function refreshFactLinks(db: Db): { changed: string[] } {
+  return bringLinksUpToDate(db);
+}
 
-/** refreshFactLinks at most once a minute per database, for a page that shows the counts. */
-export function maybeRefreshFactLinks(db: Db): void {
-  const key = rawClient(db);
-  if (Date.now() - (lastRefresh.get(key) ?? 0) < REFRESH_EVERY_MS) return;
-  lastRefresh.set(key, Date.now());
-  refreshFactLinks(db);
+/**
+ * The backstop, at start-up and every fifteen minutes. Every write keeps its answer's links up to
+ * date, so this should find nothing. When it does, a write missed its refresh: it brings those
+ * links up to date and records a failure that names the entries, so the write gets fixed.
+ */
+export function checkFactLinks(db: Db): { changed: string[] } {
+  const r = refreshFactLinks(db);
+  const problem = r.changed.length ? new Error(factLinksFinding(db, r.changed)) : null;
+  if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: r.changed });
+  recordBackgroundRun(db, "fact_links", !problem, problem);
+  return r;
+}
+
+/** "Signet brought the fact links for 2 answers up to date. A save did not do it. Answers: “A”, “B”." */
+export function factLinksFinding(db: Db, ids: readonly string[]): string {
+  const shown = ids.slice(0, 5);
+  const titles = rawClient(db)
+    .prepare(`SELECT title FROM content_items WHERE content_item_id IN (${shown.map(() => "?").join(", ")}) ORDER BY title`)
+    .all(...shown) as Array<{ title: string }>;
+  const more = ids.length - shown.length;
+  const names = `${titles.map((t) => `“${t.title.trim()}”`).join(", ")}${more ? `, and ${more} more` : ""}`;
+  return `Signet brought the fact links for ${ids.length} ${ids.length === 1 ? "answer" : "answers"} up to date. A save did not do it. ${ids.length === 1 ? "Answer" : "Answers"}: ${names}.`;
+}
+
+/**
+ * The links of the answers a write just changed, read again in the same transaction. Every write
+ * to `content_items` that changes an answer's words, type, trust or facts read calls it, inside a
+ * transaction as `refreshAnswerLinks(txDb(tx), ids)`, so the Facts registry counts are right the
+ * moment the write commits and roll back with it.
+ */
+export function refreshAnswerLinks(db: Db, ids: readonly string[]): { changed: string[] } {
+  return ids.length ? bringLinksUpToDate(db, ids) : { changed: [] };
 }
 
 export interface FactLinkCount {

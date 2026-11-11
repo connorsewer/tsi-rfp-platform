@@ -1,0 +1,73 @@
+{
+ "key": "584744a9effa2a87f9e2c52503b9dbd2",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_023ece42485b2e09006af2e018121087d2992841a03d66f4fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_023ece42485b2e09006af2e018121087d2992841a03d66f4fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_023ece42485b2e09006af2e018121087d2992841a03d66f4fe",
+   "delta": "We lost on price. Sadie Adams recorded that the winning vendor offered a lower contingency rate. The debrief says Northgate Recovery Partners’ rate was four percentage points lower, and price counted for 40 of 100 points. It also says our compliance answers received full marks. [[/rfps/⟨id:1⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_023ece42485b2e09006af2e018121087d2992841a03d66f4fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_023ece42485b2e09006af2e018121087d2992841a03d66f4fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6250,
+     "noCache": 3,
+     "cacheRead": 5546,
+     "cacheWrite": 701
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6250,
+     "input_tokens_details": {
+      "cache_write_tokens": 701,
+      "cached_tokens": 5546
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6342
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_023ece42485b2e09006af2e0177e2c87d2bbb3785074d752dd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -62,6 +62,8 @@ export interface GateView {
   recategorizable: boolean;
   /** D-235: the experts asked about this row, oldest first: out on their link, or what they answered. */
   experts: GateExpert[];
+  /** D-455: an expert said it is not theirs and nobody said TSI meets it since; it waits for the person who sent it. */
+  redirected: boolean;
   /** D-402: a "Select one" group made one gate: every choice, this row first; null on any other gate. */
   choices: Array<{ name: string; text: string }> | null;
   /** D-402: experts who named different choices, each choice in the RFP's words with who named it; empty unless they differ. */
@@ -376,9 +378,11 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     const list = asked.get(g.gate_id);
     const ids = (g.choice_requirement_ids ?? []).filter((id) => liveRow.has(id));
     const live = ids.length >= 2 ? ids : [];
-    const named = live.length && verdictState(list, live) === "meets" ? list![0]!.choice : null;
+    const named = live.length && verdictState(list, live) === "meets" ? (list!.find((a) => a.verdict === "meets")?.choice ?? null) : null;
     const kept = keptOf.get(g.requirement_id);
     return {
+      // D-455: read with the gate's choices, as the settle reads it.
+      redirected: verdictState(list, live) === "redirected",
       choices: live.length ? live.map((id) => ({ name: labelById.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
       split: live.length ? choiceSplit(list).map((c) => ({ choice: textById.get(c.choice) ?? "", names: c.names })) : [],
       choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: labelById.get(kept) ?? "" } : null,
@@ -417,7 +421,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       character_limit: r.character_limit,
       page_limit: r.page_limit,
       evaluation_weight: r.evaluation_weight,
-      answer_slot: r.answer_slot ?? null,
+      answer_slot: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       goes: goes.get(r.requirement_id) ?? null,
       prints: prints.get(r.requirement_id) ?? null,

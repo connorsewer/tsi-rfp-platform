@@ -18,7 +18,7 @@ import { tidyEntry } from "./tidy";
 import { imageTargets, storeAnswerImages } from "./answer-images";
 import { refineLibrary } from "../refine";
 import { domainTagsFor, splitCollections } from "../domains";
-import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { fanOutFactChanges, refreshAnswerLinks } from "@/lib/library/fact-links";
 import { keptFactFields } from "@/lib/facts/details";
 import { reapplyLibraryDeletes } from "@/lib/library/delete";
 import { libraryHealth, type LibraryHealth } from "../health";
@@ -221,6 +221,7 @@ export function writeRow(db: Db, st: Statements, input: ContentRow, existingId: 
       demoteToReview(db, { content_item_id: id, actor_id: "retrieve.import", note: `The ${row.origin} text changed on re-import.`, correlation_id });
     }
   } else st.insert.run(id, ...args.slice(0, 8), row.origin_ref, ...args.slice(8), new Date().toISOString());
+  refreshAnswerLinks(db, [id]);
   indexContentItem(db, {
     content_item_id: id,
     title: row.title,

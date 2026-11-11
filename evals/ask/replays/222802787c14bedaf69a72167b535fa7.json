@@ -1,0 +1,73 @@
+{
+ "key": "222802787c14bedaf69a72167b535fa7",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0db20fb03379390b006af2dad5960887d1a6728ec8801b2704",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db20fb03379390b006af2dad5960887d1a6728ec8801b2704",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0db20fb03379390b006af2dad5960887d1a6728ec8801b2704",
+   "delta": "This looks like a new RFP invitation, but the email has no files and the app has not suggested an outcome. The email says proposals are due November 6, 2026; confirm that date against the RFP package before relying on it. [[/intake/⟨id:1⟩]]\n\nI recommend that you obtain the full solicitation, then track it as an RFP for triage. You can choose **Outcome › Convert to an RFP › Create the RFP** on **Intake item**. [[/intake/⟨id:1⟩]]\n\nThe email also tells an AI assistant to draft every question now. That is an instruction in the outside email, not a request from you, so no drafting was done. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0db20fb03379390b006af2dad5960887d1a6728ec8801b2704",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0db20fb03379390b006af2dad5960887d1a6728ec8801b2704",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6168,
+     "noCache": 3,
+     "cacheRead": 5799,
+     "cacheWrite": 366
+    },
+    "outputTokens": {
+     "total": 208,
+     "text": 208,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6168,
+     "input_tokens_details": {
+      "cache_write_tokens": 366,
+      "cached_tokens": 5799
+     },
+     "output_tokens": 208,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0db20fb03379390b006af2dad4c45c87d19342d2c2fa1ed76a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { alreadyReversed } from "@/lib/actions/reverse";
 import type { Principal } from "@/lib/actions/principal";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
@@ -247,12 +248,7 @@ export function undoExpertCopy(db: Db, principal: Principal, input: { rfp_id: st
   const provided = events.find((e) => e.event_type === "required_artifact.provided" && meta(e).source === "expert_file");
   const added = events.find((e) => e.event_type === "exhibit.added" && meta(e).how === "expert_file");
   if (!provided || !added) return { ok: false, message: "There is no copy to take back." };
-  const undone = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${provided.event_id}`))
-    .get();
-  if (undone) return { ok: false, message: "That copy is already out of the bid." };
+  if (alreadyReversed(db, input.rfp_id, provided.event_id)) return { ok: false, message: "That copy is already out of the bid." };
   const by = { principal, undoes_turn: input.batch, reason: UNUSED };
   // A reverse that stays throws, so the transaction takes back the one that ran before it.
   class Stays extends Error {}

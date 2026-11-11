@@ -1,0 +1,73 @@
+{
+ "key": "f4d5d6669308c64514d51d7ee615d134",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b7211fc8e367691006af2e4460f3c87d2ab075c9cdc5da044",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7211fc8e367691006af2e4460f3c87d2ab075c9cdc5da044",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b7211fc8e367691006af2e4460f3c87d2ab075c9cdc5da044",
+   "delta": "Instruction #41 is still open, with no location confirmed. [[⟨id:3⟩]] Write where the response meets it in the card and press it to record your confirmation."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b7211fc8e367691006af2e4460f3c87d2ab075c9cdc5da044",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b7211fc8e367691006af2e4460f3c87d2ab075c9cdc5da044",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10191,
+     "noCache": 3,
+     "cacheRead": 9940,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10191,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cached_tokens": 9940
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10247
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b7211fc8e367691006af2e445293887d287132c559c09a0cb",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

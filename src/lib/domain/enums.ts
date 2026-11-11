@@ -395,7 +395,8 @@ export const SME_QUESTION_STATUS = [
 ] as const;
 
 /** D-271: what an expert asked about a gate says: TSI meets it, or can't as written. */
-export const SME_VERDICT = ["meets", "cannot"] as const;
+/** D-455: "not_ours" says the gate is someone else's; it never passes a gate and leaves the sign-off. */
+export const SME_VERDICT = ["meets", "cannot", "not_ours"] as const;
 
 /** D-337: who put a file in for Signet to read against expert questions: the expert on their link, or a writer with a file the expert emailed. */
 export const EXPERT_FILE_VIA = ["expert_link", "writer"] as const;

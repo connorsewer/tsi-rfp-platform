@@ -12,6 +12,7 @@ import { rfpLines, type Lines } from "./lines";
 import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations";
 import { PRINT_WORDS, type HeadingPrintView } from "@/lib/extract/heading-print-words";
 import { documentStatuses } from "@/lib/review/expert-document-view";
+import { VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { label } from "@/lib/rfp/labels";
 
 /**
@@ -137,9 +138,13 @@ function opened(r: RequirementView, lines: Lines) {
           experts_asked: g.experts.map((e) => ({
             name: e.name,
             asked_on: e.via === "section" ? "the whole section" : "this row",
-            verdict: e.verdict === "meets" ? "We meet this" : e.verdict === "cannot" ? "We cannot meet this as written" : e.status === "answered" ? "answered, no verdict" : "not yet",
+            verdict: e.verdict ? VERDICT_LABEL[e.verdict] : e.status === "answered" ? "answered, no verdict" : "not yet",
             words: e.answer ? outside("expert_reply", e.answer) : null,
           })),
+          // D-455: an expert said it is not theirs and nobody said meets since. It waits for a person; it never passes.
+          not_ours: g.redirected
+            ? g.experts.filter((e) => e.verdict === "not_ours").map((e) => ({ name: e.name, named: e.answer ? outside("expert_reply", e.answer) : null }))
+            : null,
           // D-402: a "Select one" group a person made one gate (gate_make_one_choice); its choices are the buyer's words.
           ...(g.choices ? { one_of_choices: g.choices.map((c) => ({ row: c.name, words: outside("buyer_file", c.text) })), experts_named: g.chosen ? outside("buyer_file", g.chosen) : null, experts_differ: g.split.length > 1 } : {}),
           ...(g.choice_of ? { a_choice_in_the_gate_on: g.choice_of.name } : {}),

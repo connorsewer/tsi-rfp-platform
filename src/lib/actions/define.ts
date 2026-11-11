@@ -26,6 +26,9 @@ export type ActionClass = "do" | "show" | "confirm" | "line";
 /** Whether an act run on the server can be reversed by an appended event. D-100's hold is the button's own, on the device. */
 export type UndoKind = "reversed" | "none";
 
+/** D-488: the act that takes back an act Undo cannot reverse, or what left Signet when nothing can. */
+export type WayBack = { readonly act: string } | { readonly outside: string };
+
 /** Who may run it: anyone who can write (a writer or super admin), or a super admin alone. */
 export type Who = "writer" | "super_admin";
 
@@ -193,6 +196,14 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   readonly lasting?: string;
   /**
+   * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
+   * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
+   * itself where recording again replaces the record), which anyone who may run this act may run too;
+   * `outside` says, in one plain sentence, what left Signet and so cannot be called back.
+   * `way-back.test.ts` holds every such act to one of the two, or to the list of gaps (`undo-gaps.ts`).
+   */
+  readonly back?: WayBack;
+  /**
    * D-398: a press that records nothing itself for this input (the file it hands over records when it downloads), so the
    * decided card's line names no one as having recorded it.
    */
@@ -282,6 +293,8 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} cannot set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
   if (def.proposes && (def.class !== "show" || def.undo !== "none" || def.lasting || def.preview))
     throw new Error(`${def.name} cannot set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
+  if (def.back && (def.undo !== "none" || (def.class !== "do" && def.class !== "confirm")))
+    throw new Error(`${def.name} cannot name a way back: only a do or confirm act Undo cannot reverse needs one (D-488).`);
   if (def.person || def.items) {
     if (def.class !== "confirm") throw new Error(`${def.name} cannot name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;

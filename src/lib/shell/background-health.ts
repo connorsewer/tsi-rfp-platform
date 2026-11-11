@@ -10,7 +10,7 @@ import { clipAtWord } from "@/lib/text/clip";
  * act on the keeper's Today (background_stalled), which clears itself on the next run that works.
  */
 
-export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep", "backup", "agent_routines", "embeddings", "job_queue", "reworded", "event_chain"] as const;
+export const BACKGROUND_TASKS = ["crm_sync", "portal_watch", "email_reminders", "library_sweep", "backup", "agent_routines", "embeddings", "job_queue", "reworded", "event_chain", "fact_links"] as const;
 export type BackgroundTask = (typeof BACKGROUND_TASKS)[number];
 
 const KEY = "background_health";
@@ -35,6 +35,8 @@ export const TASK_INFO: Record<BackgroundTask, { label: string; /** Mid-sentence
   reworded: { label: "Reworded-question check", noun: "reworded-question check", service: "The AI service", href: "/settings/system#models", stallAfter: 3 },
   // Weekly: one broken link means the record was changed outside the app.
   event_chain: { label: "Event record check", noun: "event record check", service: "The event record", href: "/settings/system", stallAfter: 1 },
+  // Every fifteen minutes: one finding means a library write left the Facts counts behind.
+  fact_links: { label: "Fact links check", noun: "fact links check", service: "A library write", href: "/content/facts", stallAfter: 1 },
 };
 
 /** Model calls that failed in the last hour before the keeper hears of it. */

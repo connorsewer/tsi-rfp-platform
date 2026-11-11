@@ -8,6 +8,7 @@ import { response_items } from "@/lib/domain/schema";
 import { removeWriterFile } from "@/lib/review/writer-files";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { writer } from "@/lib/shell/me";
+import type { SavedFirstView } from "@/lib/review/saved-first";
 
 /**
  * Review's buttons, on Answers, Expert questions and Today. Each act is defined once, in
@@ -24,6 +25,8 @@ export interface ReviewActionResult {
   expires_at?: string;
   /** D-142: who the link went to by email, when it did. */
   emailed_to?: string | null;
+  /** D-430: someone saved first; the editor keeps the words and shows who, which version and its words. */
+  saved_first?: SavedFirstView;
 }
 
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();

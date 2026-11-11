@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
-import { approveResponse } from "./states";
+import { approveResponse, sendBack } from "./states";
 
 /**
  * D-456 (Nikki, Nov 9). Approving an answer withdraws the expert questions Signet drafted for that
@@ -132,5 +132,49 @@ describe("approving an answer (D-456)", () => {
 
     expect(approveResponse(db, { response_item_id: v1.response_item_id, actor_id: "person-nikki" }).ok).toBe(false);
     expect(status(q.sme_question_id)).toBe("pending_dispatch_approval");
+  });
+
+  it("Send back is approval's way back: the questions it withdrew wait to be sent again", () => {
+    const { db, req, answer, ask, status } = seed();
+    const r = req(1);
+    const item = answer(r.requirement_id);
+    const q = ask({ requirement_id: r.requirement_id, response_item_id: item.response_item_id });
+    expect(approveResponse(db, { response_item_id: item.response_item_id, actor_id: "person-nikki" }).ok).toBe(true);
+    expect(status(q.sme_question_id)).toBe("withdrawn");
+
+    expect(sendBack(db, { response_item_id: item.response_item_id, actor_id: "person-nikki", reason: "The expert should confirm the volume." }).ok).toBe(true);
+    expect(status(q.sme_question_id)).toBe("pending_dispatch_approval");
+    const withdrawn = db.select().from(workflow_events).where(and(eq(workflow_events.event_type, "sme_question.withdrawn"), eq(workflow_events.related_object_id, q.sme_question_id))).get();
+    const back = db.select().from(workflow_events).where(eq(workflow_events.related_object_id, q.sme_question_id)).all().at(-1);
+    expect(back).toMatchObject({ event_type: "sme_question.drafted", actor_type: "user", actor_id: "person-nikki", previous_state: "withdrawn", new_state: "pending_dispatch_approval" });
+    expect(back?.metadata).toMatchObject({ reverses: withdrawn?.event_id, reverses_type: "sme_question.withdrawn", reason: "answer_sent_back" });
+
+    // Approving again leaves it: a person brought it back.
+    const v2 = answer(r.requirement_id, 2);
+    expect(approveResponse(db, { response_item_id: v2.response_item_id, actor_id: "person-nikki" }).ok).toBe(true);
+    expect(status(q.sme_question_id)).toBe("pending_dispatch_approval");
+  });
+
+  it("Send back restores only what that approval withdrew, and nothing a person withdrew", () => {
+    const { db, rfp_id, req, answer, ask, status } = seed();
+    const r = req(1);
+    const item = answer(r.requirement_id);
+    const byHand = ask({ requirement_id: r.requirement_id, response_item_id: item.response_item_id });
+    db.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, byHand.sme_question_id)).run();
+    recordEvent(db, {
+      correlation_id: `sme-${byHand.sme_question_id}`,
+      rfp_id,
+      event_type: "sme_question.withdrawn",
+      actor_type: "user",
+      actor_id: "person-nikki",
+      previous_state: "pending_dispatch_approval",
+      new_state: "withdrawn",
+      related_object_type: "sme_question",
+      related_object_id: byHand.sme_question_id,
+      metadata: {},
+    });
+    expect(approveResponse(db, { response_item_id: item.response_item_id, actor_id: "person-nikki" }).ok).toBe(true);
+    expect(sendBack(db, { response_item_id: item.response_item_id, actor_id: "person-nikki", reason: "Needs a source." }).ok).toBe(true);
+    expect(status(byHand.sme_question_id)).toBe("withdrawn");
   });
 });

@@ -1,6 +1,8 @@
 import { desc, eq } from "drizzle-orm";
 import type { Db } from "./db";
-import { response_items } from "./schema";
+import { momentWords } from "@/lib/format/date";
+import { FORMER_COLLEAGUE, FORMER_PREFIX } from "@/lib/shell/people";
+import { accounts, agent_keys, people, response_items } from "./schema";
 
 export type ResponseItem = typeof response_items.$inferSelect;
 
@@ -18,9 +20,91 @@ export function latestResponses(db: Db, rfp_id: string, opts: { approvedOnly?: b
   return latest;
 }
 
+export interface LatestStatus {
+  version: number;
+  status: ResponseItem["status"];
+  created_at: string;
+  owner_approved_at: string | null;
+  final_approved_at: string | null;
+}
+
+/**
+ * `latestResponses` without the words: the latest version's number, status and approval times per
+ * requirement. For counts that read every question on every page load (D-480), so a long RFP's text is
+ * not loaded to be thrown away.
+ */
+export function latestStatuses(db: Db, rfp_id: string): Map<string, LatestStatus> {
+  const latest = new Map<string, LatestStatus>();
+  for (const { requirement_id, ...row } of db
+    .select({
+      requirement_id: response_items.requirement_id,
+      version: response_items.version,
+      status: response_items.status,
+      created_at: response_items.created_at,
+      owner_approved_at: response_items.owner_approved_at,
+      final_approved_at: response_items.final_approved_at,
+    })
+    .from(response_items)
+    .where(eq(response_items.rfp_id, rfp_id))
+    .all()) {
+    if ((latest.get(requirement_id)?.version ?? 0) < row.version) latest.set(requirement_id, row);
+  }
+  return latest;
+}
+
 /** The highest version of one requirement's answer. */
 export function currentResponse(db: Db, requirement_id: string): ResponseItem | undefined {
   return db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
+}
+
+/**
+ * D-430. Who saved the newer version, and when: what a person sees when their save is refused because
+ * someone saved first. Always a name a person reads, never an account or key id: a person by their
+ * People name, the drafter as "Signet", an agent key as "Agent <key> for <person>", an erased person
+ * as "Former colleague".
+ */
+export interface SavedFirst {
+  version: number;
+  response_item_id: string;
+  by: string;
+  /** The drafter wrote it, so the page says "drafted" rather than "saved". */
+  drafted: boolean;
+  /** ISO instant the newer version was saved. */
+  at: string;
+}
+
+/** A person's name from their account's actor id or their People id, else a `first.last` id read as a name, else null. */
+function personName(db: Db, actor_id: string): string | null {
+  if (actor_id.startsWith(FORMER_PREFIX)) return FORMER_COLLEAGUE;
+  if (actor_id === "system") return null;
+  const named = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, actor_id)).get()?.name;
+  if (named) return named;
+  // An expert's edit from a review link is filed under their People id (they have no account).
+  const expert = db.select({ name: people.name }).from(people).where(eq(people.person_id, actor_id)).get()?.name;
+  if (expert) return expert;
+  // `first.last` (or a lone lowercase name) reads as a name; `module.function` is Signet's own and has a capital in it.
+  if (/^[a-z]+(\.[a-z]+)?$/.test(actor_id)) return actor_id.split(".").map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join(" ");
+  return null;
+}
+
+/** The name a saved version goes by, for the refusal and the notice. */
+export function savedByName(db: Db, row: Pick<ResponseItem, "edited_by" | "ai_run_id">): string {
+  const id = row.edited_by;
+  if (!id) return "Signet";
+  if (id.startsWith("agent.")) {
+    const name = id.slice("agent.".length);
+    const owner = db.select({ on_behalf_of: agent_keys.on_behalf_of }).from(agent_keys).where(eq(agent_keys.name, name)).get()?.on_behalf_of;
+    const person = owner ? personName(db, owner) : null;
+    return person ? `Agent ${name} for ${person}` : `Agent ${name}`;
+  }
+  // A system actor (`module.function`) is Signet's own work: a draft, a reword, a copy from last time.
+  return personName(db, id) ?? "Signet";
+}
+
+export function savedFirst(db: Db, latest: ResponseItem): SavedFirst {
+  const by = savedByName(db, latest);
+  // Signet's own versions (a draft, a reword, a copy from last time) read as drafted.
+  return { version: latest.version, response_item_id: latest.response_item_id, by, drafted: by === "Signet", at: latest.edited_at ?? latest.created_at };
 }
 
 /**
@@ -28,10 +112,14 @@ export function currentResponse(db: Db, requirement_id: string): ResponseItem | 
  * write; a write that loses the race on `response_items_req_version_idx` says it after.
  * `open` is the version the person had open, when they had one.
  */
-export function savedMeanwhile(latest: ResponseItem, open?: number): string {
-  const who = latest.edited_by ? ` by ${latest.edited_by}` : "";
-  const when = open === undefined ? " while you were working" : ` after the one you have open (version ${open})`;
-  return `Version ${latest.version} was saved${who}${when}. Reload to see it, then try again.`;
+export function savedMeanwhile(db: Db, latest: ResponseItem, open?: number): { message: string; saved_first: SavedFirst } {
+  const first = savedFirst(db, latest);
+  const verb = first.drafted ? "drafted" : "saved";
+  const after = open === undefined || open < 1 ? "" : `, after version ${open} was opened`;
+  return {
+    message: `${first.by} ${verb} version ${first.version} on ${momentWords(first.at)}${after}. Read version ${first.version} first, then try again.`,
+    saved_first: first,
+  };
 }
 
 /** True when a write hit a unique index. Drizzle may wrap the driver's error, so the causes are read too. */
@@ -42,7 +130,7 @@ export function isDuplicateVersion(error: unknown): boolean {
   return false;
 }
 
-export type VersionWrite<T> = { ok: true; value: T } | { ok: false; error: string };
+export type VersionWrite<T> = { ok: true; value: T } | { ok: false; error: string; saved_first?: SavedFirst };
 
 /**
  * Runs one versioned write of a requirement's answer in a transaction. When the insert loses
@@ -55,6 +143,8 @@ export function writeVersion<T>(db: Db, input: { requirement_id: string; open?: 
   } catch (error) {
     if (!isDuplicateVersion(error)) throw error;
     const latest = currentResponse(db, input.requirement_id);
-    return { ok: false, error: latest ? savedMeanwhile(latest, input.open) : "Someone else saved this answer at the same moment. Reload to see it, then try again." };
+    if (!latest) return { ok: false, error: "Someone else saved this answer at the same moment. Read it again first, then try again." };
+    const said = savedMeanwhile(db, latest, input.open);
+    return { ok: false, error: said.message, saved_first: said.saved_first };
   }
 }

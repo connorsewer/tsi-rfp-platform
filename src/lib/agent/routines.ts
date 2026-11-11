@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gt, inArray, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { WORKFLOW_EVENT_TYPES } from "@/lib/domain/enums";
 import { agent_deliveries, agent_hooks, agent_keys, agent_requests, agent_routines, requirements, workflow_events } from "@/lib/domain/schema";
-import { questionApproval } from "@/lib/export/final-qa";
+import { doneCounts } from "@/lib/review/question-done";
 import { eventLabel } from "@/lib/activity/events";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { keyState, type AgentKeyRow } from "./keys";
@@ -433,12 +433,12 @@ function wakeFilter(db: Db, wake_on: WakeEvent, key: AgentKeyRow, rows: EventRow
     });
   }
   if (wake_on === "all_approved") {
-    // One wake per RFP, and only while every question still has an approved answer.
+    // One wake per RFP, and only while every question is still done (D-480).
     const last = new Map<string, EventRow>();
     for (const r of rows) if (r.rfp_id) last.set(r.rfp_id, r);
     return [...last.values()].filter((r) => {
-      const { questions, unapproved } = questionApproval(db, r.rfp_id!);
-      return questions > 0 && unapproved === 0;
+      const { questions, done } = doneCounts(db, r.rfp_id!);
+      return questions > 0 && done === questions;
     });
   }
   return rows;

@@ -10,12 +10,16 @@ import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
 import { recordAnswer } from "./sme";
 import { asksAboutGate, MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
+import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices } from "./gate-choice-ask";
 import { editResponse } from "./states";
 import { answerStatements, choicesProblem, sentLine, statementLines, type StatementChoice } from "./statements";
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
 
+
+/** D-430: an expert's edit refused because the answer changed at TSI after the link was made. */
+export const EXPERT_SAVED_FIRST = "This answer was changed at TSI after your link was made. Your words are still in the box. Copy them, and ask the person who sent the link for a new one.";
 /**
  * D-018 review links. Until Entra, a link is the credential for one review: 32 random
  * bytes, stored only as a sha256 hash, scoped to one target at one version, and spent
@@ -257,7 +261,8 @@ export function recordReview(
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
-  if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
+  // D-430: an expert who typed an edit keeps it in the box; copying it and asking for a new link is their only way.
+  if (link.superseded) return { ok: false, message: input.action === "edit_and_approve" ? EXPERT_SAVED_FIRST : `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
   if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
   if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There is nothing to record on it." };
@@ -282,6 +287,9 @@ export function recordReview(
     if (!edited.trim()) return { ok: false, message: "An edit needs text." };
     if (request.target_type === "response_item") {
       const edit = editResponse(db, { response_item_id: request.target_id, response_text: edited, actor_id: reviewer });
+      // D-430: someone at TSI saved a newer version after the link was made. The expert cannot see Signet, so the words
+      // stay in their box and they ask for a new link; copying them is their only way, and nothing says Reload.
+      if (!edit.ok && edit.saved_first) return { ok: false, message: EXPERT_SAVED_FIRST };
       if (!edit.ok) return { ok: false, message: edit.error };
       resultId = edit.response_item.response_item_id;
     } else {
@@ -355,7 +363,8 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   const verdict = input.verdict ?? null;
   const question = verdict ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() : undefined;
   if (verdict && (!question || !asksAboutGate(db, question))) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  const missing = wordsMissing(verdict, input.answer_text);
+  if (missing) return { ok: false, message: missing };
   // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.
   const lists = question && verdict ? choiceLists(db, question) : [];
   const unchosen = choiceProblem(lists, verdict, input.gate_choices);

@@ -240,7 +240,7 @@ export function openFactRequests(db: Db): FactRequestRow[] {
 /** The steward's answer: apply the value (a fact added in the app), or close it (changed in the KB, or not wanted). */
 export function decideFactRequest(db: Db, input: { request_id: string; decision: "apply" | "dismiss"; actor_id: string; ids: readonly string[]; role: Role }): FactHomeResult {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
-  if (!r || r.status !== "open") return { ok: false, message: "That request was already answered." };
+  if (!r || r.status !== "open") return { ok: false, message: "That request was already answered. Reload to see the answer." };
   if (!keeps(db, r.fact_id, input)) return { ok: false, message: isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it." };
   const proposed = proposalOf(db, r.fact_id);
   if (input.decision === "apply" && proposed && isActionRefusal(proposed)) return proposed;
@@ -373,7 +373,7 @@ export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp
 /** A card for the steward's answer to a request: apply its value, or close it. */
 export function requestPreview(db: Db, input: { request_id: string; decision: "apply" | "dismiss" }, who: { ids: readonly string[]; role: Role }): Preview {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
-  if (!r || r.status !== "open") return nope("That request was already answered.");
+  if (!r || r.status !== "open") return nope("That request was already answered. Reload to see the answer.");
   if (!keeps(db, r.fact_id, who)) return nope(isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it.");
   const proposed = proposalOf(db, r.fact_id);
   if (proposed && isActionRefusal(proposed) && input.decision === "apply") return proposed;
