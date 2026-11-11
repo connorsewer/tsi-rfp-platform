@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { latestResponses } from "@/lib/domain/latest-version";
+import { latestStatuses } from "@/lib/domain/latest-version";
 import { requirements } from "@/lib/domain/schema";
 import { firstTiedAt } from "@/lib/exhibits/read";
 import { destinations, pointsToForm } from "@/lib/extract/destinations";
@@ -45,7 +45,7 @@ export function questionStates(db: Db, rfp_id: string): QuestionState[] {
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .all();
   if (!questions.length) return [];
-  const latest = latestResponses(db, rfp_id);
+  const latest = latestStatuses(db, rfp_id);
   const tiedAt = firstTiedAt(db, rfp_id);
   // Destinations are read only when some question could be done by a form (it walks the whole outline).
   const places = tiedAt.size ? destinations(db, rfp_id) : new Map();

@@ -20,6 +20,38 @@ export function latestResponses(db: Db, rfp_id: string, opts: { approvedOnly?: b
   return latest;
 }
 
+export interface LatestStatus {
+  version: number;
+  status: ResponseItem["status"];
+  created_at: string;
+  owner_approved_at: string | null;
+  final_approved_at: string | null;
+}
+
+/**
+ * `latestResponses` without the words: the latest version's number, status and approval times per
+ * requirement. For counts that read every question on every page load (D-480), so a long RFP's text is
+ * not loaded to be thrown away.
+ */
+export function latestStatuses(db: Db, rfp_id: string): Map<string, LatestStatus> {
+  const latest = new Map<string, LatestStatus>();
+  for (const { requirement_id, ...row } of db
+    .select({
+      requirement_id: response_items.requirement_id,
+      version: response_items.version,
+      status: response_items.status,
+      created_at: response_items.created_at,
+      owner_approved_at: response_items.owner_approved_at,
+      final_approved_at: response_items.final_approved_at,
+    })
+    .from(response_items)
+    .where(eq(response_items.rfp_id, rfp_id))
+    .all()) {
+    if ((latest.get(requirement_id)?.version ?? 0) < row.version) latest.set(requirement_id, row);
+  }
+  return latest;
+}
+
 /** The highest version of one requirement's answer. */
 export function currentResponse(db: Db, requirement_id: string): ResponseItem | undefined {
   return db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).orderBy(desc(response_items.version)).get();
