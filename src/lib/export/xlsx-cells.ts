@@ -16,6 +16,8 @@ export interface CellWrite {
   text: string;
   /** A cell that may be left out (a short Yes or No beside the answer): when it is merged or holds a formula, it is skipped, not refused. */
   optional?: boolean;
+  /** D-451: an X mark. Its cell keeps its own format (no wrapping), and empty text empties the cell. */
+  mark?: boolean;
 }
 
 export interface WrittenFile {
@@ -292,6 +294,17 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
       if (merged && offTopLeft) {
         throw new CellWriteError(`${sheet} ${w.cell} is inside merged cells that start at ${letters(merged.left)}${merged.top}, so the answer has no cell of its own. Type this answer into that cell in the buyer's spreadsheet by hand, or ask the buyer for a file where the cell is open.`);
       }
+      if (w.mark && w.words === "") {
+        // Emptying a mark cell: a cell that is not there is empty already.
+        const r = elements(sheetData, "row").find((x) => Number(x.getAttribute("r")) === w.row);
+        const c = r && elements(r, "c").find((x) => parseRef(x.getAttribute("r") ?? "")?.col === w.col);
+        if (!c) continue;
+        for (const child of [...elements(c, "v"), ...elements(c, "is")]) c.removeChild(child);
+        c.removeAttribute("t");
+        c.removeAttribute("vm");
+        c.removeAttribute("cm");
+        continue;
+      }
       const c = cellFor(doc, rowFor(doc, sheetData, w.row), w.cell, w.col);
       if (elements(c, "f").length) throw new CellWriteError(`${sheet} ${w.cell} holds a formula, so Signet will not write over it. Type this answer into that cell in the buyer's spreadsheet by hand, or ask the buyer for a file where the cell is open.`);
       for (const child of [...elements(c, "v"), ...elements(c, "is")]) c.removeChild(child);
@@ -299,7 +312,8 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
       c.removeAttribute("vm");
       c.removeAttribute("cm");
       const s = Number(c.getAttribute("s") ?? "0");
-      const style = wrapping.styleFor(Number.isFinite(s) ? s : 0);
+      const own = Number.isFinite(s) ? s : 0;
+      const style = w.mark ? own : wrapping.styleFor(own);
       if (style !== 0 || c.hasAttribute("s")) c.setAttribute("s", String(style));
       c.setAttribute("t", "inlineStr");
       const is = doc.createElementNS(MAIN_NS, "is");
