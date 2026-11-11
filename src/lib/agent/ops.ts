@@ -20,6 +20,7 @@ import { playbookSpec } from "./playbooks";
 import { hookFor, recentDeliveries, routinesFor } from "./routines";
 import { agentSpendToday } from "./spend";
 import { notPractice, practiceIds } from "@/lib/tour/practice-scope";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * The agent surface. One registry of operations that the MCP server (scripts/rfx-mcp.ts) and the
@@ -211,7 +212,7 @@ export const READ_OPS: Op[] = [
         .filter(({ r, answer }) => {
           if (only === "gates") return !!r.gate;
           if (only === "no_draft") return r.kind === "question" && !answer;
-          if (only === "not_approved") return r.kind === "question" && !["approved", "final"].includes(answer?.status ?? "");
+          if (only === "not_approved") return r.kind === "question" && !isApprovedStatus(answer?.status);
           return true;
         })
         .slice(0, limit)

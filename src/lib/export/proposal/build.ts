@@ -29,6 +29,7 @@ import { fillProposal, solicitationWord, type BodyItem, type ProposalFields, typ
 import { fieldTarget, isWordField, printedWords, wordsHash, WORD_FIELD_LABEL, type WordField } from "./word-fields";
 import { startLetter } from "./letter";
 import { COVERS, LOCKUPS, TEMPLATE_IDS, TEMPLATES, defaultLockup, defaultTemplate, lockupPath, signersFor, templatePath, type Cover, type Lockup, type TemplateId } from "./templates";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-177. An RFP's branded proposal: what goes into Nikki's template, from where, and what a
@@ -625,7 +626,7 @@ export function proposalBody(db: Db, rfp_id: string, answers: AnswerSource): Bod
       continue;
     }
     const found = latest.get(q.requirement_id);
-    const answer = found && (answers === "latest" || found.status === "approved" || found.status === "final") ? found : undefined;
+    const answer = found && (answers === "latest" || isApprovedStatus(found.status)) ? found : undefined;
     const label = fix(q.source_label);
     body.push({
       kind: "question",

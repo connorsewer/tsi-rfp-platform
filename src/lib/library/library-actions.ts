@@ -578,6 +578,7 @@ export const LIBRARY_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "library_view_archive" },
     input: z.object({
       name: z.string().min(1).max(VIEW_NAME_MAX).describe("What the view is called in the View menu: \"ARM facts to check\"."),
       filters: z.record(z.string(), z.string()).describe("The Library's URL params the view keeps, as the Library page writes them: cleanup, trust, lob, topic, owner, type, origin, shelf, list, queue, sort."),
@@ -1009,6 +1010,7 @@ export const LIBRARY_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "library_carry_undo" },
     input: z.object({
       person_id: z.string().min(1).describe("The person who approved the answers, from the People list."),
       rfp_id: z.string().min(1).describe("The RFP's id, from the same page."),

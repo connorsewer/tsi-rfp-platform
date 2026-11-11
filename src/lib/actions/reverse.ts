@@ -1,5 +1,7 @@
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
+import { workflow_events } from "@/lib/domain/schema";
 import type { Principal } from "./principal";
 
 /**
@@ -60,4 +62,15 @@ export function withoutReversed<E extends { event_id: string; metadata: unknown 
     }),
   );
   return events.filter((e) => !cancelled.has(e.event_id));
+}
+
+/** Whether a reversing event already names this event, so a page's Undo says it is undone instead of running twice. */
+export function alreadyReversed(db: Db, rfp_id: string, event_id: string): boolean {
+  return (
+    db
+      .select({ id: workflow_events.event_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${event_id}`))
+      .get() !== undefined
+  );
 }

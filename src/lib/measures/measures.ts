@@ -4,6 +4,7 @@ import { accounts, bid_decisions, people, requirements, response_items, rfp_oppo
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-450. The Phase 0 measures: how long a bid took, how much hand work its question list needed, how much of
@@ -26,7 +27,6 @@ export const FIX_EVENTS: ReadonlySet<string> = new Set([
 /** Time in Signet is counted in windows of this many minutes: a person who acted in a window spent it. */
 export const TOUCH_WINDOW_MINUTES = 5;
 
-const APPROVED = new Set(["approved", "final"]);
 const DAY = 86_400_000;
 
 /**
@@ -86,7 +86,7 @@ export function draftSurvival(db: Db, rfp_id: string): AnswerSurvival[] {
   const out: AnswerSurvival[] = [];
   for (const [requirement_id, versions] of byReq) {
     const latest = versions.at(-1)!;
-    if (!APPROVED.has(latest.status)) continue;
+    if (!isApprovedStatus(latest.status)) continue;
     const firstAi = versions.find((v) => v.ai_run_id);
     if (!firstAi) continue;
     const handFirst = versions[0] !== firstAi;

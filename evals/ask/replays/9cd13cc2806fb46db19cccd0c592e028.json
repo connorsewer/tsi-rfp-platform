@@ -1,0 +1,79 @@
+{
+ "key": "9cd13cc2806fb46db19cccd0c592e028",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0300fbba834d9925006af3d61b775887d194798cd223327fda",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0300fbba834d9925006af3d61b775887d194798cd223327fda",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0300fbba834d9925006af3d61b775887d194798cd223327fda",
+   "delta": "On **Plan & assign**, check the tasks, milestones, and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nThe page currently shows the tier as **standard**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0300fbba834d9925006af3d61b775887d194798cd223327fda",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0300fbba834d9925006af3d61b775887d194798cd223327fda",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11267,
+     "noCache": 3,
+     "cacheRead": 11084,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 103,
+     "text": 103,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11267,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 11084
+     },
+     "output_tokens": 103,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11370
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0300fbba834d9925006af3d61a841487d1aa0888e82f28df2f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

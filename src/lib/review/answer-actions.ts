@@ -177,6 +177,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "answer_send_back" },
     input: z.object({
       rfp_id,
       requirement_id,

@@ -22,6 +22,7 @@ import { duplicateIds } from "@/lib/rfp/duplicates";
 import { heldByList } from "@/lib/extract/list-gate";
 import { refusal as refusal_ } from "@/lib/actions/refusals";
 import { withoutFigures } from "@/lib/exhibits/figures";
+import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -32,7 +33,6 @@ import { withoutFigures } from "@/lib/exhibits/figures";
  */
 
 const SENT: RfpLifecycleState[] = states(WENT_OUT_STATES);
-const APPROVED = new Set(["approved", "final"]);
 const REUSED_ACTION = "reused_from_last_bid";
 
 const ORG_NOISE = new Set(["the", "of", "and", "for", "inc", "llc", "ltd", "corp", "corporation", "company", "co", "dept", "department"]);
@@ -129,7 +129,7 @@ function lastCancelled(db: Db, rfp_id: string): Dated | null {
     db
       .select({ rfp_id: response_items.rfp_id })
       .from(response_items)
-      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), inArray(response_items.status, ["approved", "final"])))
+      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), inArray(response_items.status, [...APPROVED_STATUSES])))
       .all()
       .map((r) => r.rfp_id),
   );
@@ -269,7 +269,7 @@ function matchBid(db: Db, mine: Array<typeof requirements.$inferSelect>, bid: La
   const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
   if (priorIds.length) {
     for (const r of db.select().from(response_items).where(inArray(response_items.requirement_id, priorIds)).all()) {
-      if (shipped ? !shipped.has(r.response_item_id) : !APPROVED.has(r.status)) continue;
+      if (shipped ? !shipped.has(r.response_item_id) : !isApprovedStatus(r.status)) continue;
       const had = sentBy.get(r.requirement_id);
       if (!had || had.version < r.version) sentBy.set(r.requirement_id, { response_item_id: r.response_item_id, response_text: r.response_text, version: r.version });
     }

@@ -53,6 +53,7 @@ import { NextUndrafted } from "./write-split";
 import { SavedFirstNotice, type SavedFirstShown } from "./saved-first-notice";
 import { sameWords } from "@/lib/write/saved-first-parts";
 import { sendingNow } from "@/components/shell/update-notice";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -411,7 +412,7 @@ export function ActionBar(props: ActionBarProps) {
 
   // An approval held for Undo reads as approved here too (D-100).
   const heldApproval = useHeld(`approve:${props.requirementId}`);
-  const approved = status === "approved" || status === "final" || heldApproval;
+  const approved = isApprovedStatus(status) || heldApproval;
   const isLatest = version === latestVersion;
   const canApprove = !approved && isLatest;
   // An older version is read, not edited. Its one act is to come back as the next version.

@@ -230,7 +230,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
               // A zero is never drawn: the tab names the view, and an empty one says so on its page.
               const show = key && counts[key] > 0;
               // To approve counts what the Review tab counts: drafts still waiting on approval.
-              const toApprove = v.path === "review/approve" ? facts.drafted - facts.approved : 0;
+              const toApprove = v.path === "review/approve" ? facts.toApprove : 0;
               return {
                 href: `/rfps/${rfpId}/${v.path}`,
                 active: activeSub?.path === v.path,
