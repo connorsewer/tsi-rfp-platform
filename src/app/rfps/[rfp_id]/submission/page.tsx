@@ -27,8 +27,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed, isDone } from "@/lib/rfp/lifecycle";
-import { and, eq } from "drizzle-orm";
-import { extracted_fields } from "@/lib/domain/schema";
+import { fieldRow, valueOf } from "@/lib/extract/field-value";
 import { submissionMethodsIn } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
@@ -120,12 +119,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
   // The method the package names, found on Fields: suggested in the form (never chosen for the person), with the package's words under it.
-  const methodField = db
-    .select({ human: extracted_fields.human_value, normalized: extracted_fields.normalized_value, extracted: extracted_fields.extracted_value })
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, "submission_method")))
-    .get();
-  const methodWords = methodField ? (methodField.human ?? methodField.normalized ?? methodField.extracted) : null;
+  const methodWords = valueOf(fieldRow(db, rfp_id, "submission_method"));
   const suggestedMethod = rfp.submission_method[0] ?? submissionMethodsIn(methodWords)[0];
 
   const finalQaHref = `/rfps/${rfp_id}/review/final-qa`;

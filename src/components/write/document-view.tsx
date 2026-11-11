@@ -33,6 +33,7 @@ import type { PlacementState } from "@/lib/export/compliance-suggest";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 type Mode = "writing" | "print";
 
@@ -268,7 +269,7 @@ export function DocumentView({
                             responseItemId={b.item.response_item_id}
                             text={b.item.text}
                             version={b.item.version}
-                            approved={b.status === "approved"}
+                            approved={isApprovedStatus(b.status)}
                             sourceSet={b.item.sourceSet}
                             flagged={b.item.notes}
                             save={save}

@@ -48,8 +48,9 @@ export const planView = defineView({
         lead: name(rfp.rfp_lead_id),
         writers: rfp.proposal_writer_ids.map(name),
         questions: p.load.questions,
-        unowned: p.load.unowned,
-        people: p.load.people.map((l) => ({ name: name(l.person_id), writes: l.questions, approved: l.approved, expert_questions_open: l.asked, next_due: l.nextDue, instructions_to_confirm: l.confirms })),
+        unowned: p.load.unowned.questions,
+        unowned_done: p.load.unowned.done,
+        people: p.load.people.map((l) => ({ name: name(l.person_id), writes: l.questions, done: l.done, expert_questions_open: l.asked, next_due: l.nextDue, instructions_to_confirm: l.confirms })),
         // Who a task can go to, with the id the owner picker sends, so an assignment names a real person.
         team: p.roster.map((r) => ({ id: r.id, name: r.name })),
       },

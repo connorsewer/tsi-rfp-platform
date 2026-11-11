@@ -1,7 +1,8 @@
 import { count } from "@/lib/format/count";
 import { and, desc, eq } from "drizzle-orm";
+import { settledField } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, people, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
+import { people, requirements, rfp_opportunities, tasks, workflow_events } from "@/lib/domain/schema";
 import { lastBid, lastBidPhrase } from "@/lib/write/last-time";
 import { emit } from "./context";
 import { NO_WAIVER_REASON } from "./plan";
@@ -100,14 +101,7 @@ export const answeredCount = (answers: readonly string[]) => answers.filter((a) 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /** The newest found value of an extracted field, the person's value first. */
 export function foundField(db: Db, rfp_id: string, field_name: string): string | null {
-  const rows = db
-    .select()
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, field_name)))
-    .orderBy(desc(extracted_fields.created_at))
-    .all();
-  const row = rows.find((r) => r.status === "human_confirmed") ?? rows.find((r) => r.status === "found");
-  const value = (row?.human_value ?? row?.normalized_value ?? row?.extracted_value)?.trim();
+  const value = settledField(db, rfp_id, field_name)?.trim();
   return value ? listish(value) : null;
 }
 

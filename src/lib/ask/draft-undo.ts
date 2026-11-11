@@ -6,6 +6,7 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { answer_outcome_marks, proposed_changes, requirements, response_items, sme_questions, source_references, submission_receipts, workflow_events } from "@/lib/domain/schema";
 import { sha256Hex } from "@/lib/text/hash";
 import { readySections } from "@/lib/write/sections";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * Undo this turn takes back a version a
@@ -46,7 +47,7 @@ function touched(db: Db, e: WorkflowEventRow, row: typeof response_items.$inferS
   const newest = db.select({ v: max(response_items.version) }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get()?.v;
   if (row.version !== newest || row.version !== m.version) return "A newer version was saved since, so it stays.";
   if (sha256Hex(row.response_text) !== m.text_sha256) return "Its words changed since, so it stays.";
-  if (row.status === "approved" || row.status === "final" || row.owner_approved_at || row.final_approved_at) return "It was approved since, so it stays.";
+  if (isApprovedStatus(row.status) || row.owner_approved_at || row.final_approved_at) return "It was approved since, so it stays.";
   // Anything a person or an agent did on the answer or its question after the draft: an edit, a send-back, a review link, a check decision.
   const since = db
     .select({ id: workflow_events.event_id })

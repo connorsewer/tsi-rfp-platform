@@ -167,9 +167,14 @@ export interface StageFacts {
   hasDecision: boolean;
   hasTier: boolean;
   questions: number;
-  /** Questions with any draft, latest version not withdrawn. */
+  /** Questions with any draft, or with their slot filled. */
   drafted: number;
+  /** D-480: questions done, a written answer a person approved or a slot filled (lib/review/question-done.ts). */
+  done: number;
+  /** Written answers a person approved. */
   approved: number;
+  /** Written answers drafted and waiting for a person's approval. */
+  toApprove: number;
   /** A receipt is on the record. */
   submitted: boolean;
   /** An outcome is on the record. */
@@ -208,7 +213,7 @@ export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; te
       return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null };
     case "review":
       // The count is what To approve shows: drafts still waiting on approval.
-      return { done, text: f.drafted > f.approved ? `${f.drafted - f.approved} to approve` : null };
+      return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null };
     default:
       return { done, text: null };
   }
@@ -229,7 +234,7 @@ export function nextStagePath(f: StageFacts): string {
     case "draft":
       return "drafting";
     case "review":
-      return f.approved < f.questions ? "review/approve" : "review/final-qa";
+      return f.done < f.questions ? "review/approve" : "review/final-qa";
     case "submit":
       return "submission";
     case "debrief":

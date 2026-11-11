@@ -453,7 +453,7 @@ export function ResolveMismatchForm({
 }
 
 /**
- * Final QA, start. Opens once every question is approved and moves the RFP to final QA.
+ * Final QA, start. Opens once every question is done and moves the RFP to final QA.
  * The note is optional here: the sign-off is where the person says what they checked.
  */
 export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions, submit }: { rfpId: string; actorName?: string; questions: number; submit: Submit }) {

@@ -4,7 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import type { JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { judgePromptHash } from "@/lib/ai-gateway/judge";
-import { addendaToCheck, addendumCandidates, addendumMentionsFor, checkAddendum, closestSentence, impactOf, readAddendumChanges, timeAfter } from "./addendum-impact";
+import { addendaToCheck, addendumCandidates, addendumIndex, addendumIndexStats, addendumMentionsFor, checkAddendum, closestSentence, impactOf, readAddendumChanges, timeAfter } from "./addendum-impact";
 
 const NIKKI = "nikki.parker";
 const EARLY = "2026-09-01T12:00:00.000Z";
@@ -181,6 +181,42 @@ describe("changes an addendum makes without naming the question (AI plan phase 3
     expect(r.message).toContain("1 answer sent back");
     const sent = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.sent_back")).get()!;
     expect(sent.reason).toContain("reads as changing this question without naming it");
+  });
+
+  it("reads words a scan adds to a file later, though the file's read time does not move (D-466)", async () => {
+    const { db, rfp, addendum, q } = withInsurance();
+    // Start the file without the insurance words: the page text has nothing to match.
+    db.update(S.document_chunks).set({ text: "Addendum 3. See the scanned page.", char_count: 33 }).where(eq(S.document_chunks.package_item_id, addendum.package_item_id)).run();
+    const asked: string[] = [];
+    const gateway = {
+      judge: async (state: Record<string, unknown>, questions: JudgeQuestion[]) => {
+        asked.push(String(state.addendum_passage));
+        db.insert(S.ai_runs)
+          .values({ correlation_id: "t", task_id: "JUDGE", task_version: "1", kind: "judge", provider: "openai", model_id: "jev-test", judge_adapter: "typesafe", prompt_hash: judgePromptHash(state, questions), schema_version: "1", status: "ok", output: { answers: [{ id: "changes", kind: "noul", probability: 0.93 }] } })
+          .run();
+        return {} as never;
+      },
+    };
+    expect(await readAddendumChanges(db, gateway, rfp.rfp_id, "t")).toBe(0);
+    const before = db.select().from(S.package_items).where(eq(S.package_items.package_item_id, addendum.package_item_id)).get()!;
+
+    // The scan read lands: a new chunk joins the file, and nothing on the file itself changes.
+    db.insert(S.document_chunks).values({ package_item_id: addendum.package_item_id, rfp_id: rfp.rfp_id, ordinal: 1, locator_type: "page", locator_value: "2", text: TEXT, char_count: TEXT.length }).run();
+    expect(db.select().from(S.package_items).where(eq(S.package_items.package_item_id, addendum.package_item_id)).get()).toEqual(before);
+
+    expect(await readAddendumChanges(db, gateway, rfp.rfp_id, "t")).toBe(1);
+    expect(asked).toEqual([expect.stringContaining("$5,000,000")]);
+    expect(impactOf(db, rfp.rfp_id, addendum.package_item_id)!.mentions).toEqual([expect.objectContaining({ requirement_id: q.requirement_id, by: "jev" })]);
+  });
+
+  it("builds a file's word index once, and builds a new one when the words change (D-466)", () => {
+    const words = `${TEXT} Built once.`;
+    const start = addendumIndexStats.built;
+    const first = addendumIndex(words);
+    expect(addendumIndex(words)).toBe(first);
+    expect(addendumIndexStats.built - start).toBe(1);
+    expect(addendumIndex(`${words} More.`)).not.toBe(first);
+    expect(addendumIndexStats.built - start).toBe(2);
   });
 });
 

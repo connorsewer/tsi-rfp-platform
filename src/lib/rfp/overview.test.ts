@@ -205,23 +205,23 @@ describe("the run chart", () => {
     return rfpOverview(db, rfp.rfp_id, { now: new Date(opts.now) })!.run!;
   }
 
-  it("draws nothing approved as a flat line at zero, names the due date and the next milestone, and says the stage", () => {
+  it("draws nothing done as a flat line at zero, names the due date and the next milestone, and says the stage", () => {
     const r = run({ deadline: "2026-10-30T22:00:00Z", now: "2026-10-15T15:00:00Z" });
-    expect(r.approved).toEqual([[5, 0], [14, 0]]);
+    expect(r.done).toEqual([[5, 0], [14, 0]]);
     expect(r.drafted.at(-1)).toEqual([14, 4]);
     expect(r.due).toEqual({ at: 29, when: "Oct 30", late: 0 });
     expect(r.pace).toMatchObject({ from: 3, to: 19, when: "Oct 20" });
     expect(r.ticks.map((t) => [t.label, t.when, t.ahead])).toEqual([["First draft complete", "Oct 10", false], ["Final review", "Oct 20", true]]);
-    expect(r.sentence).toBe("3 answers behind the plan’s pace. Draft, day 12. 0 of 4 approved, 15 days to the due date.");
+    expect(r.sentence).toBe("3 questions behind the plan’s pace. Draft, day 12. 0 of 4 done, 15 days to the due date.");
   });
 
   it("counts the days past the due date while it is open, and says when there is no due date yet", () => {
     const late = run({ deadline: "2026-10-12T22:00:00Z", approved: 2, now: "2026-10-15T15:00:00Z" });
     expect(late.due?.late).toBe(3);
-    expect(late.sentence).toMatch(/2 of 4 approved, due date passed\.$/);
+    expect(late.sentence).toMatch(/2 of 4 done, due date passed\.$/);
     const none = run({ deadline: null, approved: 4, now: "2026-10-15T15:00:00Z" });
     expect(none.due).toBeNull();
-    expect(none.sentence).toMatch(/4 of 4 approved, no due date yet\.$/);
+    expect(none.sentence).toMatch(/4 of 4 done, no due date yet\.$/);
   });
 
   it("never calls a sent RFP late, and marks the day it was submitted", () => {

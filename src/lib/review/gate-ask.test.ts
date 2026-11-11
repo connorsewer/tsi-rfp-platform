@@ -175,6 +175,55 @@ describe("gate_ask_experts", () => {
     expect(asked).not.toHaveProperty("packets");
   });
 
+  it("hands the button the link the expert already has, recorded as a copy, and never hands it to Ask (D-470)", async () => {
+    vi.stubEnv("SECRETS_KEY", "a test key that is long enough for the seal 2026");
+    const { db, rfp, dana, row } = seed();
+    // Insurance reads as legal, and Dana covers it: Ask may send there.
+    db.insert(domain_owners).values({ person_id: dana.person_id, domain: "legal", role_type: "primary" }).run();
+    const ids = [row("4.1", dana.person_id), row("4.2", dana.person_id), row("4.3", dana.person_id)].map((r) => r.requirement_id);
+    type Pressed = { ok: boolean; message: string; packets: Array<{ path: string; reviewer: string; gates: number; again?: boolean; emailed_to: string | null }> };
+    const first = (await runAction(ACT, NIKKI, { rfp_id: rfp.rfp_id, requirement_ids: [ids[0]], sme_person_id: dana.person_id }, { db })) as Pressed;
+    expect(first.packets[0].again).toBeUndefined();
+    const second = (await runAction(ACT, { ...NIKKI, correlation_id: "gate-ask-4" }, { rfp_id: rfp.rfp_id, requirement_ids: [ids[1]], sme_person_id: dana.person_id }, { db })) as Pressed;
+    expect(second).toMatchObject({ ok: true, message: "Gate 4.2 is on the link Dana Reyes already has. Here it is, to send to them." });
+    expect(second.packets).toMatchObject([{ path: first.packets[0].path, reviewer: "Dana Reyes", gates: 1, again: true, emailed_to: null }]);
+    const copied = () => db.select().from(workflow_events).where(eq(workflow_events.event_type, "expert_page.link_copied")).all();
+    expect(copied()).toHaveLength(1);
+    // Ask is never handed a link, so nothing is copied for it.
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+    const asked = await runAction(ACT, { ...NIKKI, via: "ask", correlation_id: "gate-ask-5" }, { rfp_id: rfp.rfp_id, requirement_ids: [ids[2]], sme_person_id: dana.person_id }, { db });
+    expect(asked).toMatchObject({ ok: true });
+    expect(asked).not.toHaveProperty("packets");
+    expect(copied()).toHaveLength(1);
+  });
+
+  it("hands the kept link to the maker of an Ask card who presses it, as it does a new link (D-470, seesLink)", async () => {
+    vi.stubEnv("SECRETS_KEY", "a test key that is long enough for the seal 2026");
+    const { db, rfp, dana, row } = seed();
+    db.insert(domain_owners).values({ person_id: dana.person_id, domain: "legal", role_type: "primary" }).run();
+    const ids = [row("4.1", dana.person_id), row("4.2", dana.person_id)].map((r) => r.requirement_id);
+    const first = (await runAction(ACT, NIKKI, { rfp_id: rfp.rfp_id, requirement_ids: [ids[0]], sme_person_id: dana.person_id }, { db })) as { packets: Array<{ path: string }> };
+    vi.stubEnv("ASK", "on");
+    vi.stubEnv("CSP", "enforce");
+    vi.stubEnv("ASK_ACTS", "on");
+    const pressed = await runAction(ACT, { ...NIKKI, via: "ask", correlation_id: "gate-ask-7" }, { rfp_id: rfp.rfp_id, requirement_ids: [ids[1]], sme_person_id: dana.person_id }, { db, forPerson: true });
+    expect(pressed).toMatchObject({ ok: true, packets: [{ path: first.packets[0].path, again: true }] });
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "expert_page.link_copied")).all()).toHaveLength(1);
+  });
+
+  it("without a kept link, still says the gates are on the link they have (D-470)", async () => {
+    vi.stubEnv("SECRETS_KEY", "");
+    const { db, rfp, dana, row } = seed();
+    const ids = [row("4.1", dana.person_id), row("4.2", dana.person_id)].map((r) => r.requirement_id);
+    await runAction(ACT, NIKKI, { rfp_id: rfp.rfp_id, requirement_ids: [ids[0]], sme_person_id: dana.person_id }, { db });
+    const second = (await runAction(ACT, { ...NIKKI, correlation_id: "gate-ask-6" }, { rfp_id: rfp.rfp_id, requirement_ids: [ids[1]], sme_person_id: dana.person_id }, { db })) as { ok: boolean; message: string; packets: unknown[] };
+    expect(second.ok).toBe(true);
+    expect(second.packets).toEqual([]);
+    expect(second.message).toMatch(/^Gate 4\.2 on Dana Reyes's expert link, which works until .+\. Tell them it is there\.$/);
+  });
+
   it("from Ask, sends a gate only to its suggested expert, never to someone the person didn't see suggested (D-302)", async () => {
     const { db, rfp, dana, lee, row } = seed();
     db.insert(domain_owners).values({ person_id: lee.person_id, domain: "legal", role_type: "primary" }).run();

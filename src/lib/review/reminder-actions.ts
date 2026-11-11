@@ -38,6 +38,7 @@ export const REMINDER_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { outside: "The reminder is copied out of Signet, and the record only notes it." },
     input: z.object({ person_id: z.string().min(1).describe("The expert's id, from People or the Remind row on Today.") }),
     preview: (i, { db, principal }) => {
       const r = reminderFor(db, principal, i.person_id);
