@@ -172,7 +172,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
             State
           </TableHead>
           <TableHead hide="xl" className="w-[9rem]">
-            Answers approved
+            Questions done
           </TableHead>
           <TableHead className="w-[6.5rem]">Schedule</TableHead>
         </TableRow>
@@ -198,20 +198,26 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
                 ) : (
                   <span className="block text-meta whitespace-nowrap text-muted-foreground max-sm:inline max-sm:before:content-['_·_']">{dueWords(r.days)}</span>
                 )}
-                {/* When the State and Answers approved columns drop (the same widths), the row says them here, as one more line. */}
+                {/* When the State and Questions done columns drop (the same widths), the row says them here, as one more line. */}
                 <span className="hidden text-meta text-muted-foreground @max-2xl:block">
                   {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
-                  <span className="@xl:hidden">{r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`}</span>
+                  <span className="@xl:hidden">{r.questions === 0 ? "No questions yet" : `${r.done} of ${r.questions} questions done`}</span>
                 </span>
               </TableCell>
               <TableCell hide="2xl">
                 <LifecyclePill state={r.lifecycle_state} />
               </TableCell>
               <TableCell hide="xl">
-                {r.answers === 0 ? (
-                  <span className="text-muted-foreground">No answers yet</span>
+                {r.questions === 0 ? (
+                  <span className="text-muted-foreground">No questions yet</span>
                 ) : (
-                  <Meter value={r.approved} max={r.answers} label={`${r.short_name}: answers approved`} valueText={`${r.approved} of ${r.answers}`} barClassName="w-16" />
+                  <>
+                    <Meter value={r.done} max={r.questions} label={`${r.short_name}: questions done`} valueText={`${r.done} of ${r.questions}`} barClassName="w-16" />
+                    {/* D-480: a filled slot is done with no approval; the written answers' own count shows only when the two differ. */}
+                    {r.written > 0 && r.done !== r.approved && (
+                      <span className="mt-0.5 block text-meta whitespace-nowrap text-muted-foreground">Written answers approved: {r.approved} of {r.written}</span>
+                    )}
+                  </>
                 )}
               </TableCell>
               <TableCell stack="meta">

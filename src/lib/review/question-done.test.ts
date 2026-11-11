@@ -5,7 +5,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import { exhibit_ties, requirements, response_items, rfp_exhibits, rfp_opportunities } from "@/lib/domain/schema";
 import { setDestination } from "@/lib/extract/destinations";
-import { finalQaStatus, questionApproval } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/export/final-qa";
 import { submissionChecklist } from "@/lib/export/submission";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { rfpAssignments } from "@/lib/rfp/assignments";
@@ -54,7 +54,7 @@ function seed() {
 
 /** What every reader says about how many questions are done. */
 function readers(db: Db, rfp_id: string) {
-  const send = questionApproval(db, rfp_id);
+  const qa = finalQaStatus(db, rfp_id);
   const checklist = submissionChecklist(db, rfp_id, NOW).find((i) => i.key === "questions_approved")!;
   const frame = rfpFrame(db, rfp_id)!;
   const owners = rfpAssignments(db, rfp_id, NOW);
@@ -62,13 +62,13 @@ function readers(db: Db, rfp_id: string) {
   const leadership = leadershipInsights(db, NOW).due.find((d) => d.rfp_id === rfp_id)!;
   const acts = rfpActs(db, "nikki.parker", rfp_id, NOW);
   return {
-    send: send.questions - send.unapproved,
+    send: qa.state === "ready" ? qa.questions : qa.state === "not_ready" ? qa.questions - qa.notDone : null,
     checklist: checklist.ok,
     stage_bar_and_tile: frame.facts.done,
     owners: owners.people.reduce((n, p) => n + p.done, 0) + owners.unowned.done,
-    chart: chart.approved.at(-1)?.[1] ?? 0,
+    chart: chart.done.at(-1)?.[1] ?? 0,
     leadership: leadership.done,
-    final_qa: finalQaStatus(db, rfp_id).state,
+    final_qa: qa.state,
     today_offers_final_qa_step: acts.some((a) => a.kind === "start_final_qa" || a.kind === "stage_checks"),
   };
 }
@@ -77,7 +77,7 @@ describe("a question is done (D-480)", () => {
   it("every reader gives the same count", () => {
     const { db, rfp_id } = seed();
     expect(readers(db, rfp_id)).toEqual({ send: 3, checklist: true, stage_bar_and_tile: 3, owners: 3, chart: 3, leadership: 3, final_qa: "ready", today_offers_final_qa_step: true });
-    expect(doneCounts(db, rfp_id)).toEqual({ questions: 3, done: 3, drafted: 3, approved: 1, toApprove: 0 });
+    expect(doneCounts(db, rfp_id)).toEqual({ questions: 3, done: 3, drafted: 3, written: 1, approved: 1, toApprove: 0 });
   });
 
   it("owner rows add up to the RFP, with nobody's questions under no owner", () => {
@@ -116,7 +116,7 @@ describe("a question is done (D-480)", () => {
 });
 
 const SRC = join(__dirname, "../..");
-const HOME = "lib/review/question-done.ts";
+const HOME = "lib/review/approved.ts";
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
@@ -126,7 +126,7 @@ function files(dir: string): string[] {
 }
 
 describe("the approved rule is spelled out once (D-480)", () => {
-  // "approved" next to "final" on one line is a copy of the rule; import isApprovedStatus or questionStates.
+  // "approved" next to "final" on one line is a copy of the rule; import isApprovedStatus (./approved) or questionStates.
   it("no other file checks for approved or final itself", () => {
     const copies: string[] = [];
     for (const path of files(SRC)) {

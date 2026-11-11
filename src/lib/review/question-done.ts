@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { exhibit_ties, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { destinations, pointsToForm } from "@/lib/extract/destinations";
+import { isApprovedStatus } from "./approved";
 
 /**
  * D-480. The one rule for "this question is done", and every count of it. A question is done when
@@ -12,15 +13,10 @@ import { destinations, pointsToForm } from "@/lib/extract/destinations";
  * pages say "done" for these counts and keep "approved" for written answers a person approved.
  *
  * The rule lives here once, in TypeScript, because where an answer goes (a heading's destination
- * reaches the rows under it) is worked out in TypeScript. Every count reads `questionStates`;
- * `question-done.test.ts` fails when a file spells out its own "approved or final" check.
+ * reaches the rows under it) is worked out in TypeScript. Every count reads `questionStates`; the
+ * approved statuses are in ./approved, and `question-done.test.ts` fails when a file spells out its
+ * own "approved or final" check.
  */
-
-/** The statuses that mean a person approved the written answer. Nothing writes "final" today; it is kept so a later final approval still counts. */
-export const APPROVED_STATUSES = ["approved", "final"] as const;
-
-/** Whether an answer's status means a person approved it. */
-export const isApprovedStatus = (status: string | null | undefined): boolean => status === "approved" || status === "final";
 
 export interface QuestionState {
   requirement_id: string;
@@ -30,6 +26,8 @@ export interface QuestionState {
   slotFilled: boolean;
   /** The latest written answer is approved by a person. */
   approved: boolean;
+  /** There is a written answer, of any status. */
+  written: boolean;
   /** There is a written answer of any status, or the slot is filled. */
   drafted: boolean;
   /** Approved, or the slot filled. */
@@ -66,7 +64,7 @@ export function questionStates(db: Db, rfp_id: string): QuestionState[] {
     const slotFilled = !!tie && (q.type === "file_upload" || pointsToForm(places.get(q.id)));
     const done = approved || slotFilled;
     const approvedAt = approved ? (answer!.final_approved_at ?? answer!.owner_approved_at ?? answer!.created_at) : null;
-    return { requirement_id: q.id, owner: q.owner, slotFilled, approved, drafted: !!answer || slotFilled, done, doneAt: done ? (approvedAt ?? tie) : null };
+    return { requirement_id: q.id, owner: q.owner, slotFilled, approved, written: !!answer, drafted: !!answer || slotFilled, done, doneAt: done ? (approvedAt ?? tie) : null };
   });
 }
 
@@ -74,6 +72,8 @@ export interface DoneCounts {
   questions: number;
   done: number;
   drafted: number;
+  /** Questions with a written answer, of any status. */
+  written: number;
   /** Written answers a person approved. */
   approved: number;
   /** Written answers drafted and waiting for a person's approval. */
@@ -84,12 +84,14 @@ export function countDone(states: readonly QuestionState[]): DoneCounts {
   let done = 0;
   let drafted = 0;
   let approved = 0;
+  let written = 0;
   for (const s of states) {
+    if (s.written) written++;
     if (s.done) done++;
     if (s.drafted) drafted++;
     if (s.approved) approved++;
   }
-  return { questions: states.length, done, drafted, approved, toApprove: drafted - done };
+  return { questions: states.length, done, drafted, written, approved, toApprove: drafted - done };
 }
 
 /** The counts for one RFP. */

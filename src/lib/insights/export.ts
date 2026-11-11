@@ -117,10 +117,10 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
       {
         key: "due",
         title: d.late_30 > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days",
-        how: "Open RFPs due in the next 30 days, and any already late. Answers approved counts the latest version of each answer.",
-        columns: [{ header: "RFP", width: 40 }, { header: "Deadline", kind: "date" }, { header: "Days left", kind: "number" }, { header: "Stage" }, { header: "Answers approved", kind: "number" }, { header: "Answers", kind: "number" }, { header: "Schedule" }],
+        how: "Open RFPs due in the next 30 days, and any already late. A question is done when a person approved its latest answer, or when its file or buyer form is attached.",
+        columns: [{ header: "RFP", width: 40 }, { header: "Deadline", kind: "date" }, { header: "Days left", kind: "number" }, { header: "Stage" }, { header: "Questions done", kind: "number" }, { header: "Questions", kind: "number" }, { header: "Written answers approved", kind: "number" }, { header: "Schedule" }],
                 // A late row's schedule is left empty, as on screen: its deadline already says it is late.
-        rows: d.due.map((r) => [r.short_name, day(r.submission_deadline, r.submission_timezone), r.days, label(r.lifecycle_state), r.approved, r.answers, r.days >= 0 && r.schedule ? SCHEDULE_WORD[r.schedule] : null]),
+        rows: d.due.map((r) => [r.short_name, day(r.submission_deadline, r.submission_timezone), r.days, label(r.lifecycle_state), r.done, r.questions, r.approved, r.days >= 0 && r.schedule ? SCHEDULE_WORD[r.schedule] : null]),
       },
     ];
   }

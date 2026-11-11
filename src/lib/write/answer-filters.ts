@@ -3,6 +3,8 @@
  * without pulling the drafter (and node:fs) into the browser bundle.
  */
 
+import { isApprovedStatus } from "@/lib/review/approved";
+
 /**
  * "mine" reads as Needs me: questions I own that aren't approved yet. "flagged" is an
  * answer with a blocked or contradicting claim. Every filter always shows, so the bar never shifts.
@@ -37,13 +39,12 @@ export interface AnswerRow {
   slot?: "empty" | "filled" | null;
 }
 
-const APPROVED = new Set(["approved", "final"]);
 
 export function filterOf(row: Pick<AnswerRow, "status" | "slot">): "todraft" | "review" | "approved" {
   // D-222: a File upload question is done once an exhibit fills its slot, and open until then.
   if (row.slot) return row.slot === "filled" ? "approved" : "todraft";
   if (!row.status || row.status === "not_started") return "todraft";
-  return APPROVED.has(row.status) ? "approved" : "review";
+  return isApprovedStatus(row.status) ? "approved" : "review";
 }
 
 export function matchesFilter(row: Pick<AnswerRow, "status" | "slot" | "mine" | "flagged" | "label" | "text">, filter: AnswerFilter, q = ""): boolean {

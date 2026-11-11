@@ -104,6 +104,7 @@ import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { notDrafted } from "@/lib/write/not-drafted";
 import { teamDay } from "@/lib/time/days";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 
 export const metadata = { title: "Answers · Signet" };
@@ -712,7 +713,7 @@ export default async function WriteAnswersPage({
                       flags={item.flags}
                       riskScore={item.risk_score}
                       checked={checked}
-                      approved={item.status === "approved" || item.status === "final"}
+                      approved={isApprovedStatus(item.status)}
                       checking={
                         checkingNow && (
                           <span role="status" className="inline-flex items-center gap-1 text-meta text-activity">
@@ -759,7 +760,7 @@ export default async function WriteAnswersPage({
                 save={saveEdit.bind(null, rfp_id)}
                 restore={restoreAnswer.bind(null, rfp_id)}
                 restorable={detail.restorable}
-                latestApproved={detail.versions[0]?.status === "approved" || detail.versions[0]?.status === "final"}
+                latestApproved={isApprovedStatus(detail.versions[0]?.status)}
                 sendBack={sendAnswerBack.bind(null, rfp_id)}
                 askExpert={draftQuestion.bind(null, rfp_id)}
                 linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}

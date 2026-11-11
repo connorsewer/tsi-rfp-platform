@@ -19,6 +19,7 @@ import { dueWords, keep, quarterKey, type Members } from "./members";
 import { monthDay } from "@/lib/format/date";
 import { lifecycleWord as stateWords } from "@/lib/rfp/state-words";
 import { deadlineShort } from "@/lib/format/deadline";
+import { doneCounts } from "@/lib/review/question-done";
 
 export { lastQuarters } from "./filter";
 
@@ -64,9 +65,12 @@ export interface DueRow {
   /** D-332: its deadline's moment has gone by (on the day itself too), as the header's chip reads it. */
   late: boolean;
   schedule: RiskLevel | null;
-  /** Latest answers approved, of the questions that need one (as Write counts them). */
+  /** D-480: its questions, and how many are done (lib/review/question-done.ts). */
+  questions: number;
+  done: number;
+  /** Written answers a person approved, of the written answers there are. */
   approved: number;
-  answers: number;
+  written: number;
 }
 
 export interface QuarterResult {
@@ -137,30 +141,6 @@ export function median(values: number[]): number | null {
   const s = [...values].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-}
-
-/** Latest answer per requirement, counted per RFP: [approved or final, questions to answer]. */
-function answerProgress(db: Db): Map<string, { approved: number; answers: number }> {
-  const rows = db.all<{ rfp_id: string; status: string }>(sql`
-    select r.rfp_id, r.status from response_items r
-    where r.version = (select max(v.version) from response_items v where v.rfp_id = r.rfp_id and v.requirement_id = r.requirement_id)`);
-  const out = new Map<string, { approved: number; answers: number }>();
-  for (const r of rows) {
-    const p = out.get(r.rfp_id) ?? { approved: 0, answers: 0 };
-    p.answers++;
-    if (r.status === "approved" || r.status === "final") p.approved++;
-    out.set(r.rfp_id, p);
-  }
-  // Progress is against every question, not only the drafted ones: 1 approved of 83 questions
-  // must not read as "1 of 1".
-  const questions = db.all<{ rfp_id: string; n: number }>(sql`
-    select rfp_id, count(*) as n from requirements where kind = 'question' group by rfp_id`);
-  for (const q of questions) {
-    const p = out.get(q.rfp_id) ?? { approved: 0, answers: 0 };
-    p.answers = Math.max(p.answers, q.n);
-    out.set(q.rfp_id, p);
-  }
-  return out;
 }
 
 /** Submitted in `range`, or in the 12 months to now when the period is All time (the tile's own window). */
@@ -283,7 +263,6 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
       .all()
       .map((r) => [r.rfp_id, r.v] as const),
   );
-  const progress = answerProgress(db);
 
   const stages = STAGE_GROUPS.map((g) => {
     const inStage = rows.filter((r) => (g.states as readonly string[]).includes(r.lifecycle_state));
@@ -301,7 +280,8 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     // Calendar days on the RFP's own clock (D-053), as the RFPs list and the RFP header count them.
     const days = calendarDaysBetween(now, at, zoneOr(r.submission_timezone));
     if (days > 30) continue;
-    const p = progress.get(r.rfp_id) ?? { approved: 0, answers: 0 };
+    // Read only for the RFPs on the list: the rule needs each RFP's destinations.
+    const p = doneCounts(db, r.rfp_id);
     due.push({
       rfp_id: r.rfp_id,
       short_name: r.short_name,
@@ -311,8 +291,10 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
       days,
       late: deadlineState(r.submission_deadline, r.submission_timezone, now)?.kind === "late",
       schedule: r.schedule,
+      questions: p.questions,
+      done: p.done,
       approved: p.approved,
-      answers: p.answers,
+      written: p.written,
     });
   }
   due.sort((a, b) => a.submission_deadline.localeCompare(b.submission_deadline));

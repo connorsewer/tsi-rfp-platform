@@ -14,14 +14,12 @@ import { factUsage } from "@/lib/governance/registry";
 import { requirementCount } from "@/lib/extract/outline";
 import { pickerRoster } from "@/lib/people/directory";
 import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
+import { doneCounts } from "@/lib/review/question-done";
 
 /**
  * WO-UI-04. One read for the RFP header and stage bar: the facts line, the
  * decision with its suggestion, and the progress each stage label carries.
  */
-/** D-222: a File upload question (`r`) with a live exhibit tied: its slot is filled, so it counts as answered and approved. */
-const slotFilled = sql.raw(`(r.response_type = 'file_upload' and exists (select 1 from exhibit_ties t join rfp_exhibits e on e.exhibit_id = t.exhibit_id where t.requirement_id = r.requirement_id and t.untied_at is null and e.taken_off_at is null))`);
-
 export function rfpFrame(db: Db, rfpId: string) {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfpId)).get();
   if (!rfp) return null;
@@ -34,18 +32,10 @@ export function rfpFrame(db: Db, rfpId: string) {
     .where(and(eq(extracted_fields.rfp_id, rfpId), eq(extracted_fields.field_name, "submission_deadline")))
     .get();
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
-  const questions = n(sql`select count(*) as n from requirements where rfp_id = ${rfpId} and kind = 'question'`);
-  // Latest version per requirement, approved or final; D-222: a File upload question with an exhibit in its slot is done.
-  const approved = n(sql`
-    select count(*) as n from requirements r
-    where r.rfp_id = ${rfpId} and r.kind = 'question'
-      and ((select status from response_items x where x.requirement_id = r.requirement_id order by version desc limit 1) in ('approved', 'final') or ${slotFilled})`);
+  // D-480: one rule for a finished question, read once.
+  const { questions, drafted, done, approved, toApprove } = doneCounts(db, rfpId);
   const extracted =
     n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId}`) + n(sql`select count(*) as n from requirements where rfp_id = ${rfpId}`) > 0;
-  const drafted = n(sql`
-    select count(*) as n from requirements r
-    where r.rfp_id = ${rfpId} and r.kind = 'question'
-      and (exists (select 1 from response_items x where x.requirement_id = r.requirement_id) or ${slotFilled})`);
   const facts: StageFacts = {
     // The lifecycle state says which stage the RFP is in.
     state: rfp.lifecycle_state,
@@ -56,7 +46,9 @@ export function rfpFrame(db: Db, rfpId: string) {
     hasTier: !!tier || !!rfp.support_tier,
     questions,
     drafted,
+    done,
     approved,
+    toApprove,
     submitted: n(sql`select count(*) as n from submission_receipts where rfp_id = ${rfpId}`) > 0,
     hasOutcome: n(sql`select count(*) as n from outcome_records where rfp_id = ${rfpId}`) > 0,
     hasOwner: !!rfp.opportunity_owner_id,

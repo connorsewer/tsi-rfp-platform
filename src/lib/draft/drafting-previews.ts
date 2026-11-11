@@ -21,6 +21,7 @@ import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { lastTime, sourceWords, type LastBid } from "@/lib/write/last-time";
 import { sameAnswerSource, sameQuestions } from "@/lib/write/reworded";
 import { heldByList, listHold } from "@/lib/extract/list-gate";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * What each Drafting act's card says before anyone presses it, and what it
@@ -57,7 +58,7 @@ export const answerVersion = (q: Question, a: Answer | undefined) => ({ [`requir
  */
 export function draftHeld(db: Db, q: Question, a: Answer | undefined): string | null {
   if (!a) return null;
-  if (a.status === "approved" || a.status === "final") return `${named(q)}'s answer is ${a.status}, so a new draft is a person's call on the Draft page. To change its words, propose a revision.`;
+  if (isApprovedStatus(a.status)) return `${named(q)}'s answer is ${a.status}, so a new draft is a person's call on the Draft page. To change its words, propose a revision.`;
   if (a.status === "needs_source" && sentBackNote(db, a.response_item_id)) return `${named(q)}'s answer was sent back with notes, so a new draft is a person's call on the Draft page. To change its words, propose a revision that follows the notes.`;
   return null;
 }
