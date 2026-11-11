@@ -20,12 +20,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "turn-1", turn_id: "turn-1" };
+const JOANA: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "turn-1", turn_id: "turn-1" };
 const NIKKI: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "super_admin", via: "ask", correlation_id: "turn-2", turn_id: "turn-2" };
 
 function setup(lifecycle_state: "drafting" | "decision_pending" = "drafting") {
   const db = openDb(":memory:");
-  db.insert(S.people).values([{ person_id: "p-neil", name: "Neil Brooks" }, { person_id: "p-joanna", name: "Joanna Neal" }]).run();
+  db.insert(S.people).values([{ person_id: "p-neil", name: "Neil Brooks" }, { person_id: "p-joana", name: "Joana Neal" }]).run();
   const rfp = db
     .insert(S.rfp_opportunities)
     .values({ rfp_name: "SGI 26-26", issuer_name: "SGI", lifecycle_state, submission_deadline: "2026-11-20T22:00:00.000Z", submission_timezone: "America/Chicago" })
@@ -45,13 +45,13 @@ function setup(lifecycle_state: "drafting" | "decision_pending" = "drafting") {
 type Name = keyof typeof PLAN_ACTIONS;
 const def = (name: Name) => PLAN_ACTIONS[name] as unknown as ActionDef;
 /** What the card would say, as the act's own preview draws it for this person. */
-const preview = (db: Db, name: Name, input: unknown, who: Principal = JOANNA) => def(name).preview!(def(name).input.parse(input), { db, principal: who });
-const says = (db: Db, name: Name, input: unknown, who: Principal = JOANNA) => {
+const preview = (db: Db, name: Name, input: unknown, who: Principal = JOANA) => def(name).preview!(def(name).input.parse(input), { db, principal: who });
+const says = (db: Db, name: Name, input: unknown, who: Principal = JOANA) => {
   const p = preview(db, name, input, who);
   if (isActionRefusal(p)) throw new Error(`${name} refused: ${p.message}`);
   return (p as ActionPreview).says;
 };
-const refusal = (db: Db, name: Name, input: unknown, who: Principal = JOANNA) => {
+const refusal = (db: Db, name: Name, input: unknown, who: Principal = JOANA) => {
   const p = preview(db, name, input, who);
   return isActionRefusal(p) ? p.message : `drew: ${(p as ActionPreview).says}`;
 };
@@ -61,11 +61,11 @@ describe("a Plan & assign card says what pressing does", () => {
     const { db, rfp_id, task_id } = setup();
     expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: "p-neil" })).toBe('Give "Draft security answers" to Neil Brooks');
     // Anyone may take it themselves, roster or not.
-    expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: "joanna.neal" })).toBe('Give "Draft security answers" to Joanna Neal');
+    expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: "joana.neal" })).toBe('Give "Draft security answers" to Joana Neal');
     expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: null })).toBe('"Draft security answers" is with InfoSec expert already.');
     expect(refusal(db, "plan_assign_task", { rfp_id, task_id, owner_id: "p-nobody" })).toBe("That person is not in the roster. Read who.team on Plan & assign for their id.");
     expect(refusal(db, "plan_assign_task", { rfp_id, task_id: "t-gone", owner_id: "p-neil" })).toBe("That task is not on this RFP's plan. Read the plan again for its id.");
-    assignTaskOwner(db, { rfp_id, task_id, owner_id: "p-neil", actor_id: "joanna.neal" });
+    assignTaskOwner(db, { rfp_id, task_id, owner_id: "p-neil", actor_id: "joana.neal" });
     expect(says(db, "plan_assign_task", { rfp_id, task_id, owner_id: null })).toBe('Give "Draft security answers" back to its role, InfoSec expert');
   });
 
@@ -97,7 +97,7 @@ describe("a Plan & assign card says what pressing does", () => {
   it("takes off only a task added by hand or one nobody started", () => {
     const { db, rfp_id, task_id } = setup();
     expect(says(db, "plan_remove_task", { rfp_id, task_id })).toBe('Take "Draft security answers" off the plan');
-    setTaskStatus(db, { rfp_id, task_id, status: "in_progress", actor_id: "joanna.neal" });
+    setTaskStatus(db, { rfp_id, task_id, status: "in_progress", actor_id: "joana.neal" });
     expect(refusal(db, "plan_remove_task", { rfp_id, task_id })).toBe('"Draft security answers" has started, so it stays on the plan. Set its status to Dropped instead.');
   });
 
@@ -140,34 +140,34 @@ describe("a Plan & assign card says what pressing does", () => {
 describe("a Plan & assign card at the press", () => {
   it("runs as drawn, for the person who asked for it", async () => {
     const { db, rfp_id, task_id } = setup();
-    const card = await mintCard(db, def("plan_assign_task"), JOANNA, { rfp_id, task_id, owner_id: "p-neil" });
+    const card = await mintCard(db, def("plan_assign_task"), JOANA, { rfp_id, task_id, owner_id: "p-neil" });
     expect(card).toMatchObject({ ok: true, says: 'Give "Draft security answers" to Neil Brooks' });
     if (!card.ok) return;
-    expect(await press(db, JOANNA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true, message: "Task assigned." });
+    expect(await press(db, JOANA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true, message: "Task assigned." });
     expect(db.select().from(S.tasks).where(eq(S.tasks.task_id, task_id)).get()!.owner_id).toBe("p-neil");
   });
 
   it("moves on when what the card read changed, and runs nothing", async () => {
     const { db, rfp_id, task_id } = setup();
-    const card = await mintCard(db, def("plan_set_task_status"), JOANNA, { rfp_id, task_id, status: "complete" });
+    const card = await mintCard(db, def("plan_set_task_status"), JOANA, { rfp_id, task_id, status: "complete" });
     if (!card.ok) throw new Error(card.message);
     // Someone renames the task on the page while the card waits.
     editTask(db, { rfp_id, task_id, title: "Draft the InfoSec answers", actor_id: "neil.brooks" });
-    expect(await press(db, JOANNA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "moved_on" });
+    expect(await press(db, JOANA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "moved_on" });
     expect(db.select().from(S.tasks).where(eq(S.tasks.task_id, task_id)).get()!.status).toBe("not_started");
   });
 
   it("moves on in the preview's own words when the act would no longer change anything", async () => {
     const { db, rfp_id, task_id } = setup();
-    const card = await mintCard(db, def("plan_assign_task"), JOANNA, { rfp_id, task_id, owner_id: "p-neil" });
+    const card = await mintCard(db, def("plan_assign_task"), JOANA, { rfp_id, task_id, owner_id: "p-neil" });
     if (!card.ok) throw new Error(card.message);
     assignTaskOwner(db, { rfp_id, task_id, owner_id: "p-neil", actor_id: "neil.brooks" });
-    expect(await press(db, JOANNA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "moved_on", message: '"Draft security answers" is with Neil Brooks already.' });
+    expect(await press(db, JOANA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "moved_on", message: '"Draft security answers" is with Neil Brooks already.' });
   });
 
   it("makes no card for an act that would change nothing", async () => {
     const { db, rfp_id, task_id } = setup();
-    expect(await mintCard(db, def("plan_set_task_status"), JOANNA, { rfp_id, task_id, status: "not_started" })).toMatchObject({ ok: false, code: "invalid_input", message: '"Draft security answers" is Not started already.' });
+    expect(await mintCard(db, def("plan_set_task_status"), JOANA, { rfp_id, task_id, status: "not_started" })).toMatchObject({ ok: false, code: "invalid_input", message: '"Draft security answers" is Not started already.' });
     expect(db.select().from(S.proposed_changes).all()).toEqual([]);
   });
 });

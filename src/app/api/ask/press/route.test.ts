@@ -40,7 +40,7 @@ function change(proposed_text = "We use role-based access control.") {
   const batch_id = propose(db, {
     rfp_id,
     source: "chat",
-    actor_id: "joanna.neal",
+    actor_id: "joana.neal",
     proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text }],
   });
   return { rfp_id, card_id: batch(db, batch_id)[0].proposed_change_id };
@@ -110,7 +110,7 @@ describe("POST /api/ask/press", () => {
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "other", source_label: "5.2" }).returning().get();
     const base = `We recover 31% of placements in year one. [${entry.content_item_id}]`;
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: base }).run();
-    const card_id = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", batch_id: "turn-5", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31%", "34%") }] }))[0].proposed_change_id;
+    const card_id = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", batch_id: "turn-5", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31%", "34%") }] }))[0].proposed_change_id;
 
     const r = await post({ card_id, decision: "accepted" });
     expect(r.status).toBe(200);

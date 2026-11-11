@@ -18,8 +18,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
-const atPage: Principal = { ...JOANNA, via: "button", correlation_id: "b-1" };
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
+const atPage: Principal = { ...JOANA, via: "button", correlation_id: "b-1" };
 
 function setup() {
   const db = openDb(":memory:");
@@ -42,9 +42,9 @@ function setup() {
 
 type Setup = ReturnType<typeof setup>;
 
-/** A finished turn of Joanna's, and Joanna as Ask acting on it. */
+/** A finished turn of Joana's, and Joana as Ask acting on it. */
 function turnOf(s: Setup): { turn_id: string; asAsk: Principal } {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(s.db, base, { scope: "rfp", rfp_id: s.rfp_id, title: "Requirements" });
   if (!opened.ok) throw new Error(opened.message);
   const started = startTurn(s.db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Read it again." }], tier: "fast" });
@@ -79,11 +79,11 @@ describe("Requirements' acts", () => {
   it("refuse to start a read again once the person's week is used up, before anything is queued (fork 5)", async () => {
     const s = setup();
     // A writer's allowance is a week's $20; with no account a person reads as the demo super admin (a day's $50).
-    const joanna = s.db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
-    s.db.insert(S.accounts).values({ person_id: joanna.person_id, actor_id: JOANNA.actor_id, role: "writer" }).run();
+    const joana = s.db.insert(S.people).values({ name: "Joana Neal" }).returning().get();
+    s.db.insert(S.accounts).values({ person_id: joana.person_id, actor_id: JOANA.actor_id, role: "writer" }).run();
     s.db
       .insert(S.ai_runs)
-      .values({ correlation_id: "spent", task_id: "AI-TASK-035", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd: 25, spend_owner: JOANNA.actor_id, via: "ask" })
+      .values({ correlation_id: "spent", task_id: "AI-TASK-035", task_version: "1", kind: "generate", provider: "openai", model_id: "gpt-6-sol", prompt_hash: "h", schema_version: "1", status: "ok", cost_usd: 25, spend_owner: JOANA.actor_id, via: "ask" })
       .run();
     expect(await run(s, "rfp_read_again", atPage, { rfp_id: s.rfp_id })).toMatchObject({
       ok: false,
@@ -101,10 +101,10 @@ describe("Undo this turn and a run the turn started", () => {
     const now = new Date().toISOString();
     const job = s.db
       .insert(S.jobs)
-      .values({ kind: "reread", rfp_id: s.rfp_id, correlation_id: "reread-1", status: "running", payload: { actor_id: JOANNA.actor_id, spend_owner: JOANNA.actor_id, via: "ask", turn_id: t.turn_id }, started_at: now, heartbeat_at: now })
+      .values({ kind: "reread", rfp_id: s.rfp_id, correlation_id: "reread-1", status: "running", payload: { actor_id: JOANA.actor_id, spend_owner: JOANA.actor_id, via: "ask", turn_id: t.turn_id }, started_at: now, heartbeat_at: now })
       .returning()
       .get();
-    const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "undo-1" };
+    const atButton: Principal = { ...JOANA, via: "button", correlation_id: "undo-1" };
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was undone: a run this turn started is still going. Undo it once that finishes." });
     s.db.update(S.jobs).set({ payload: { ...job.payload, turn_id: "another-turn" } }).run();
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
@@ -112,9 +112,9 @@ describe("Undo this turn and a run the turn started", () => {
 });
 
 describe("a gate's disposition on Ask's always-human card (WO-ask step 3, 2b)", () => {
-  const asAsk: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.t1" };
-  /** Joanna at her own card: the press route gives each press its own correlation id. */
-  const maker: Principal = { ...JOANNA, via: "button", correlation_id: "press-1" };
+  const asAsk: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.t1" };
+  /** Joana at her own card: the press route gives each press its own correlation id. */
+  const maker: Principal = { ...JOANA, via: "button", correlation_id: "press-1" };
   const gateRecord = REGISTRY.gate_record as unknown as ActionDef;
 
   /** 2.1's insurance gate on the RFP, which the system suggests passes. */
@@ -202,9 +202,9 @@ describe("a gate's disposition on Ask's always-human card (WO-ask step 3, 2b)", 
     expect(s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "requirement_gate.disposition_recorded")).all()).toEqual([]);
 
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { final_disposition: "fail", notes: "Our cover tops out at $2M." } })).toMatchObject({ ok: true, message: "Gate decision recorded." });
-    expect(s.gateOf()).toMatchObject({ final_disposition: "fail", decided_by: "joanna.neal", decision_notes: "Our cover tops out at $2M." });
+    expect(s.gateOf()).toMatchObject({ final_disposition: "fail", decided_by: "joana.neal", decision_notes: "Our cover tops out at $2M." });
     const recorded = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "requirement_gate.disposition_recorded")).get()!;
-    expect(recorded).toMatchObject({ actor_id: "joanna.neal", new_state: "fail", reason: "Our cover tops out at $2M.", metadata: { via: "ask", turn_id: asAsk.correlation_id, rationale_from: "typed" } });
+    expect(recorded).toMatchObject({ actor_id: "joana.neal", new_state: "fail", reason: "Our cover tops out at $2M.", metadata: { via: "ask", turn_id: asAsk.correlation_id, rationale_from: "typed" } });
   });
 
   it("goes stale once someone records a disposition on the gate", async () => {

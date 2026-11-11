@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const ASK: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.t1" };
+const ASK: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.t1" };
 const BUTTON: Principal = { ...ASK, via: "button", correlation_id: "b-1" };
 type Name = keyof typeof REGISTRY;
 const def = (name: Name) => REGISTRY[name] as unknown as ActionDef;
@@ -130,7 +130,7 @@ describe("Files and checks", () => {
     const { db, rfp_id } = setup();
     const r = await run(db, "package_attest", { rfp_id, portal_name: "Bonfire", portal_url: null, downloadable_files_checked: true, known_gaps: [], access_blockers: [], note: "", submission_method: null }, BUTTON);
     expect(r).toMatchObject({ ok: true, message: expect.stringContaining("Triage checks recorded.") });
-    expect(db.select().from(S.portal_checklists).get()).toMatchObject({ attested_by: "joanna.neal", portal_name: "Bonfire" });
+    expect(db.select().from(S.portal_checklists).get()).toMatchObject({ attested_by: "joana.neal", portal_name: "Bonfire" });
   });
 
   it("refuses every act on a closed RFP", async () => {
@@ -206,8 +206,8 @@ describe("a stage's check on Ask's always-human card (WO-ask step 3)", () => {
     expect(await press(db, BUTTON, { card_id: addenda.card_id, decision: "accepted", edits: { note: "x", key: "hidden_tabs_or_sections_checked" } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
     expect(attested()).toEqual([]);
     expect(await press(db, BUTTON, { card_id: addenda.card_id, decision: "accepted", edits: { note: "No addenda posted yet." } })).toMatchObject({ ok: true, message: "Addenda reviewed recorded." });
-    expect(attested()[0]).toMatchObject({ actor_id: "joanna.neal", metadata: { stage: "review", confirmed: ["addenda_checked"], notes: { addenda_checked: "No addenda posted yet." }, via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
-    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "review", "addenda_checked"))).toMatchObject({ ok: false, message: "Addenda reviewed is already on the record, confirmed by Joanna Neal." });
+    expect(attested()[0]).toMatchObject({ actor_id: "joana.neal", metadata: { stage: "review", confirmed: ["addenda_checked"], notes: { addenda_checked: "No addenda posted yet." }, via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" } });
+    expect(await preview(db, "stage_checks_confirm", check(rfp_id, "review", "addenda_checked"))).toMatchObject({ ok: false, message: "Addenda reviewed is already on the record, confirmed by Joana Neal." });
     // The note is optional: a press without one records the check alone, with no reason to say where it came from.
     expect(await press(db, BUTTON, { card_id: limits.card_id, decision: "accepted" })).toMatchObject({ ok: true, message: "Character limits checked recorded." });
     expect(attested()[1].metadata).toMatchObject({ confirmed: ["character_limits_checked"], notes: {}, via: "ask" });
@@ -216,7 +216,7 @@ describe("a stage's check on Ask's always-human card (WO-ask step 3)", () => {
 });
 
 describe("the Triage attestation on Ask's always-human card (WO-ask step 3, 2b)", () => {
-  /** Joanna at her own card: the press route gives each press its own correlation id. */
+  /** Joana at her own card: the press route gives each press its own correlation id. */
   const maker: Principal = { ...ASK, via: "button", correlation_id: "press-1" };
   const attest = def("package_attest");
   const minted = async (db: Db, rfp_id: string) => {
@@ -269,9 +269,9 @@ describe("the Triage attestation on Ask's always-human card (WO-ask step 3, 2b)"
     expect(checklists(db)).toEqual([]);
     const edits = { portal_name: "Bonfire", portal_url: "https://wrb.bonfirehub.com", downloadable_files_checked: true, note: "Twelve files, all here.", known_gaps: ["Price sheet"], access_blockers: [] };
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits })).toMatchObject({ ok: true, message: expect.stringContaining("Triage checks recorded.") });
-    expect(checklists(db)).toEqual([expect.objectContaining({ attested_by: "joanna.neal", portal_name: "Bonfire", portal_url: "https://wrb.bonfirehub.com", downloadable_files_checked: true, known_gaps: ["Price sheet"] })]);
+    expect(checklists(db)).toEqual([expect.objectContaining({ attested_by: "joana.neal", portal_name: "Bonfire", portal_url: "https://wrb.bonfirehub.com", downloadable_files_checked: true, known_gaps: ["Price sheet"] })]);
     const attested = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "portal_checklist.attested")).get()!;
-    expect(attested).toMatchObject({ actor_id: "joanna.neal", metadata: expect.objectContaining({ via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" }) });
+    expect(attested).toMatchObject({ actor_id: "joana.neal", metadata: expect.objectContaining({ via: "ask", turn_id: ASK.correlation_id, rationale_from: "typed" }) });
   });
 
   it("sends no portal where the page asks none, and keeps the RFP's method when the person picks none", async () => {

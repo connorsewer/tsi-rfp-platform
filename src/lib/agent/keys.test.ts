@@ -25,7 +25,7 @@ describe("agent keys (D-079)", () => {
     it("lets a person revoke their own key, and a super admin anyone's", () => {
       const row = { on_behalf_of: "maya.chen", created_by: "maya.chen" };
       expect(mayRevoke(row, { actor_id: "maya.chen", super_admin: false })).toBe(true);
-      expect(mayRevoke(row, { actor_id: "joanna.neal", super_admin: false })).toBe(false);
+      expect(mayRevoke(row, { actor_id: "joana.neal", super_admin: false })).toBe(false);
       expect(mayRevoke(row, { actor_id: "nikki.parker", super_admin: true })).toBe(true);
     });
 

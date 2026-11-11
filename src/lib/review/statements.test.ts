@@ -81,12 +81,12 @@ describe("statements an expert checks (D-338)", () => {
 
     // A writer edits one, removes one and adds one; Signet's own stays Signet's.
     const [a, b] = shown;
-    const set = setStatements(db, { rfp_id: rfp.rfp_id, sme_question_id: q.sme_question_id, statements: [{ id: a.id, text: a.text }, { id: b.id, text: "TSI keeps recordings for 24 months." }, { id: null, text: "Agents cannot delete a recording." }], actor_id: "joanna", now: T0 });
+    const set = setStatements(db, { rfp_id: rfp.rfp_id, sme_question_id: q.sme_question_id, statements: [{ id: a.id, text: a.text }, { id: b.id, text: "TSI keeps recordings for 24 months." }, { id: null, text: "Agents cannot delete a recording." }], actor_id: "joana", now: T0 });
     expect(set).toMatchObject({ ok: true, message: "Saved 3 statements." });
     expect(statementsFor(db, q.sme_question_id).map((s) => [s.text, s.changed_by, s.source !== null])).toEqual([
       ["TSI records every call.", null, true],
-      ["TSI keeps recordings for 24 months.", "joanna", true],
-      ["Agents cannot delete a recording.", "joanna", false],
+      ["TSI keeps recordings for 24 months.", "joana", true],
+      ["Agents cannot delete a recording.", "joana", false],
     ]);
     expect(db.select().from(expert_statements).all().filter((r) => r.removed_at)).toHaveLength(1);
   });

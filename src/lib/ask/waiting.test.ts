@@ -9,7 +9,7 @@ import { askWaiting, waitingConversations } from "./waiting";
 // Ask UI, Needs you: the top bar's Ask button carries a blue dot while something in Ask waits on the person.
 
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "c" };
-const joanna: Principal = { ...neil, person_id: "p-joanna", actor_id: "joanna.neal" };
+const joana: Principal = { ...neil, person_id: "p-joana", actor_id: "joana.neal" };
 const say = (text: string): Part[] => [{ type: "text", text } as Part];
 
 function setup() {
@@ -48,17 +48,17 @@ describe("whether Ask waits on the person", () => {
     const c = convo(neil);
     turn(neil, c, "needs_you");
     expect(askWaiting(db, "neil.brooks")).toBe(c);
-    expect(askWaiting(db, "joanna.neal")).toBeNull();
+    expect(askWaiting(db, "joana.neal")).toBeNull();
     turn(neil, c, "done");
     expect(askWaiting(db, "neil.brooks")).toBeNull();
   });
 
   it("does while a card of theirs waits to be pressed, and not for someone else's or a decided one", () => {
     const { db, card } = setup();
-    const theirs = card(joanna);
+    const theirs = card(joana);
     card(neil, "accepted");
     expect(askWaiting(db, "neil.brooks")).toBeNull();
-    expect(askWaiting(db, "joanna.neal")).toBe(conversationOf(db, theirs));
+    expect(askWaiting(db, "joana.neal")).toBe(conversationOf(db, theirs));
   });
 
   it("names the conversation whose turn started last, for the button to open", () => {
@@ -102,8 +102,8 @@ describe("waitingConversations (sidebar v2's dots)", () => {
     const answered = convo(neil);
     turn(neil, answered, "needs_you");
     turn(neil, answered, "done");
-    const theirs = convo(joanna);
-    turn(joanna, theirs, "needs_you");
+    const theirs = convo(joana);
+    turn(joana, theirs, "needs_you");
     const all = waitingConversations(db, "neil.brooks");
     expect(new Set(all)).toEqual(new Set([stopped, carded]));
     expect(all[0]).toBe(askWaiting(db, "neil.brooks"));

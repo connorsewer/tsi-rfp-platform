@@ -30,7 +30,7 @@ beforeEach(() => {
     const person = db.insert(people).values({ name }).returning().get();
     db.insert(accounts).values({ person_id: person.person_id, actor_id, role }).run();
   };
-  add("Joanna Neal", "joanna.neal", "writer");
+  add("Joana Neal", "joana.neal", "writer");
   add("Vic Viewer", "vic.viewer", "viewer");
   add("Nikki Parker", "nikki.parker", "super_admin");
   vi.useFakeTimers({ toFake: ["Date"] });
@@ -67,30 +67,30 @@ describe("a super admin's day (D-207)", () => {
 
 describe("a person's week (D-182)", () => {
   it("charges the person an act runs for, and refuses them past $20 with a row that says whose", async () => {
-    spent("joanna.neal", 19.5);
-    const err = await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", 1, ctx, db)));
+    spent("joana.neal", 19.5);
+    const err = await refusal(as("joana.neal", () => ensureSpendAllowed("openai", 1, ctx, db)));
     expect(err).toMatchObject({ scope: "person", spent_usd: 19.5, ceiling_usd: 20 });
     const row = db.select().from(ai_runs).all().find((r) => r.status === "refused_ceiling");
-    expect(row).toMatchObject({ spend_owner: "joanna.neal", via: "button" });
+    expect(row).toMatchObject({ spend_owner: "joana.neal", via: "button" });
     // The same call outside any act is system work, and the pool has room.
     await expect(ensureSpendAllowed("openai", 1, ctx, db)).resolves.toBeUndefined();
   });
 
   it("counts every provider against the one allowance", async () => {
-    spent("joanna.neal", 15, "anthropic");
-    expect((await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", 6, ctx, db)))).scope).toBe("person");
+    spent("joana.neal", 15, "anthropic");
+    expect((await refusal(as("joana.neal", () => ensureSpendAllowed("openai", 6, ctx, db)))).scope).toBe("person");
   });
 
   it("gives a viewer $5, and a turned-off account nothing", () => {
     expect(allowanceFor(db, "vic.viewer")).toBe(5);
-    expect(allowanceFor(db, "joanna.neal")).toBe(20);
+    expect(allowanceFor(db, "joana.neal")).toBe(20);
     // A super admin's is a day's $50 (D-207); sign-in off, someone with no account is the demo super admin.
     expect(allowanceFor(db, "nikki.parker")).toBe(50);
     expect(allowancePeriod(db, "nikki.parker")).toBe("day");
-    expect(allowancePeriod(db, "joanna.neal")).toBe("week");
+    expect(allowancePeriod(db, "joana.neal")).toBe("week");
     expect(allowanceFor(db, "demo.person")).toBe(50);
     db.update(accounts).set({ turned_off_at: "2026-09-29T00:00:00.000Z" }).run();
-    expect(allowanceFor(db, "joanna.neal")).toBe(0);
+    expect(allowanceFor(db, "joana.neal")).toBe(0);
   });
 
   it("lets a caller name the owner instead of the act's", async () => {
@@ -99,14 +99,14 @@ describe("a person's week (D-182)", () => {
   });
 
   it("checks the person's own week first, so a refusal names it when the pool or people's share has run out too", async () => {
-    spent("joanna.neal", 19.5);
+    spent("joana.neal", 19.5);
     spent("system", 80);
-    // $99.50 of the $100 pool, and $19.50 of Joanna's $20: her week is what she can act on.
-    expect(await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", 1, ctx, db)))).toMatchObject({ scope: "person", spent_usd: 19.5, ceiling_usd: 20 });
-    expect(db.select().from(ai_runs).all().find((r) => r.status === "refused_ceiling")?.error).toMatch(/^joanna\.neal's allowance this week/);
+    // $99.50 of the $100 pool, and $19.50 of Joana's $20: her week is what she can act on.
+    expect(await refusal(as("joana.neal", () => ensureSpendAllowed("openai", 1, ctx, db)))).toMatchObject({ scope: "person", spent_usd: 19.5, ceiling_usd: 20 });
+    expect(db.select().from(ai_runs).all().find((r) => r.status === "refused_ceiling")?.error).toMatch(/^joana\.neal's allowance this week/);
     spent("a.one", 55);
     // People have spent $74.50 of their $75 as well.
-    expect((await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", 1, ctx, db)))).scope).toBe("person");
+    expect((await refusal(as("joana.neal", () => ensureSpendAllowed("openai", 1, ctx, db)))).scope).toBe("person");
   });
 
   it("is one amount across every provider, never the per-provider amounts added together (D-182)", () => {
@@ -115,7 +115,7 @@ describe("a person's week (D-182)", () => {
     // Each pool sized by the sign-ins, Anthropic's too: each person still has $20 a week in all.
     perUser.value = { openai: 20, anthropic: 20 };
     try {
-      expect(allowanceFor(db, "joanna.neal")).toBe(20);
+      expect(allowanceFor(db, "joana.neal")).toBe(20);
       // A super admin's own $50 is one amount too, whichever providers size the pool.
       expect(allowanceFor(db, "nikki.parker")).toBe(50);
     } finally {
@@ -127,8 +127,8 @@ describe("a person's week (D-182)", () => {
 describe("the pool and people's share (D-182)", () => {
   it("stops work people start at 75% of the pool, and system work runs on to the whole pool", async () => {
     for (const owner of ["a.one", "b.two", "c.three", "d.four"]) spent(owner, 18.5);
-    // People have spent $74 of their $75: Joanna, with her own week untouched, is refused for the share.
-    const err = await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", 2, ctx, db)));
+    // People have spent $74 of their $75: Joana, with her own week untouched, is refused for the share.
+    const err = await refusal(as("joana.neal", () => ensureSpendAllowed("openai", 2, ctx, db)));
     expect(err).toMatchObject({ scope: "people", ceiling_usd: 75 });
     // System work runs on after people reach their 75%.
     await expect(ensureSpendAllowed("openai", 2, ctx, db)).resolves.toBeUndefined();
@@ -144,18 +144,18 @@ describe("the pool and people's share (D-182)", () => {
   });
 
   it("never counts Jev reads, and refuses an unpriced model at the pool", async () => {
-    spent("joanna.neal", 50, "openai", { judge_adapter: "typesafe" });
-    await expect(as("joanna.neal", () => ensureSpendAllowed("openai", 1, ctx, db))).resolves.toBeUndefined();
-    expect((await refusal(as("joanna.neal", () => ensureSpendAllowed("openai", Number.POSITIVE_INFINITY, ctx, db)))).scope).toBe("pool");
+    spent("joana.neal", 50, "openai", { judge_adapter: "typesafe" });
+    await expect(as("joana.neal", () => ensureSpendAllowed("openai", 1, ctx, db))).resolves.toBeUndefined();
+    expect((await refusal(as("joana.neal", () => ensureSpendAllowed("openai", Number.POSITIVE_INFINITY, ctx, db)))).scope).toBe("pool");
   });
 
   it("lists each owner's week, refusals and Jev reads left out", () => {
-    spent("joanna.neal", 3);
-    spent("joanna.neal", 0, "openai", { status: "refused_ceiling" });
+    spent("joana.neal", 3);
+    spent("joana.neal", 0, "openai", { status: "refused_ceiling" });
     spent("system", 1);
-    spent("joanna.neal", 9, "openai", { judge_adapter: "typesafe" });
+    spent("joana.neal", 9, "openai", { judge_adapter: "typesafe" });
     expect(spendByOwner(db, "2026-09-28T04:00:00.000Z")).toEqual([
-      { owner: "joanna.neal", usd: 3, runs: 1 },
+      { owner: "joana.neal", usd: 3, runs: 1 },
       { owner: "system", usd: 1, runs: 1 },
     ]);
   });

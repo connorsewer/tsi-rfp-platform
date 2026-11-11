@@ -16,7 +16,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask-1" };
+const JOANA: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask-1" };
 const ADMIN: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "super_admin", via: "button", correlation_id: "b-1" };
 const def = (name: keyof typeof REGISTRY) => REGISTRY[name] as unknown as ActionDef;
 
@@ -24,7 +24,7 @@ function setup(rfp: Partial<typeof S.rfp_opportunities.$inferInsert> = {}) {
   const db = openDb(":memory:");
   db.insert(S.people)
     .values([
-      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-joana", name: "Joana Neal" },
       { person_id: "p-neil", name: "Neil Brooks" },
       { person_id: "p-walt", name: "Walt Okafor" },
     ])
@@ -41,10 +41,10 @@ function setup(rfp: Partial<typeof S.rfp_opportunities.$inferInsert> = {}) {
 describe("an RFP Ask adds (rfp_create)", () => {
   it("goes on a card that names it, and the press adds exactly that RFP", async () => {
     const { db } = setup();
-    const card = await mintCard(db, def("rfp_create"), JOANNA, { rfp_name: "Acme Health RFP", issuer_name: "Acme Health", line_of_business: "HCRCM", entity: null, submission_deadline: null, submission_timezone: null });
+    const card = await mintCard(db, def("rfp_create"), JOANA, { rfp_name: "Acme Health RFP", issuer_name: "Acme Health", line_of_business: "HCRCM", entity: null, submission_deadline: null, submission_timezone: null });
     expect(card).toMatchObject({ ok: true, says: 'Add "Acme Health RFP" from Acme Health to RFPs' });
     if (!card.ok) return;
-    expect(await press(db, JOANNA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true });
+    expect(await press(db, JOANA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true });
     const made = db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_name, "Acme Health RFP")).get();
     expect(made).toMatchObject({ issuer_name: "Acme Health", line_of_business: "HCRCM", submission_deadline: null });
     const created = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "rfp.created")).get();
@@ -53,8 +53,8 @@ describe("an RFP Ask adds (rfp_create)", () => {
 
   it("refuses a card with no issuer, and says when one with the same name is already on file", async () => {
     const { db } = setup();
-    expect(await mintCard(db, def("rfp_create"), JOANNA, { rfp_name: "Acme", issuer_name: " ", line_of_business: "HCRCM" })).toMatchObject({ ok: false, message: "Issuer is required." });
-    expect(await mintCard(db, def("rfp_create"), JOANNA, { rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley", line_of_business: "ARM" })).toMatchObject({
+    expect(await mintCard(db, def("rfp_create"), JOANA, { rfp_name: "Acme", issuer_name: " ", line_of_business: "HCRCM" })).toMatchObject({ ok: false, message: "Issuer is required." });
+    expect(await mintCard(db, def("rfp_create"), JOANA, { rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley", line_of_business: "ARM" })).toMatchObject({
       ok: true,
       says: 'Add "WR Berkley RFP" from WR Berkley to RFPs, beside the one already there with the same name and issuer',
     });
@@ -219,27 +219,27 @@ describe("Today's directory acts", () => {
     db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", role_type: "primary" }).run();
     const q = db.insert(S.requirements).values({ rfp_id, requirement_text: "Describe your claims process.", normalized_requirement: "describe your claims process", category: "other", ordinal: 1, kind: "question", proposed_domain_owner_id: "p-walt" }).returning().get();
     // D-302: an expert who covers the area is never a question's Writer.
-    expect(await mintCard(db, def("people_move_leaver_work"), JOANNA, { person_id: "p-walt" })).toMatchObject({ ok: false, message: expect.stringContaining("need a writer from the writing team") });
+    expect(await mintCard(db, def("people_move_leaver_work"), JOANA, { person_id: "p-walt" })).toMatchObject({ ok: false, message: expect.stringContaining("need a writer from the writing team") });
     db.insert(S.accounts).values({ person_id: "p-neil", actor_id: "neil.brooks", role: "writer" }).run();
-    const card = await mintCard(db, def("people_move_leaver_work"), JOANNA, { person_id: "p-walt" });
+    const card = await mintCard(db, def("people_move_leaver_work"), JOANA, { person_id: "p-walt" });
     expect(card).toMatchObject({ ok: true, says: "Give 1 question of Walt Okafor's to Neil Brooks across 1 RFP" });
     if (!card.ok) return;
-    expect(await press(db, JOANNA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true });
+    expect(await press(db, JOANA, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true });
     expect(db.select().from(S.requirements).where(eq(S.requirements.requirement_id, q.requirement_id)).get()?.proposed_domain_owner_id).toBe("p-neil");
   });
 
   it("refuses a person who is not on People, and a recheck link nobody is due for", async () => {
     const { db } = setup();
-    expect(await runAction(def("person_set_away"), JOANNA, { person_id: "p-nobody", until: null }, { db })).toMatchObject({ ok: false });
-    expect(await def("person_set_away").preview!({ person_id: "p-nobody", until: null }, { db, principal: JOANNA })).toMatchObject({ ok: false, message: expect.stringContaining("is not on People") });
-    expect(await def("recheck_packet_make").preview!({ owner_id: "p-neil" }, { db, principal: JOANNA })).toMatchObject({ ok: false, message: "Nothing of theirs is due for a recheck, or it is already out on a link." });
+    expect(await runAction(def("person_set_away"), JOANA, { person_id: "p-nobody", until: null }, { db })).toMatchObject({ ok: false });
+    expect(await def("person_set_away").preview!({ person_id: "p-nobody", until: null }, { db, principal: JOANA })).toMatchObject({ ok: false, message: expect.stringContaining("is not on People") });
+    expect(await def("recheck_packet_make").preview!({ owner_id: "p-neil" }, { db, principal: JOANA })).toMatchObject({ ok: false, message: "Nothing of theirs is due for a recheck, or it is already out on a link." });
   });
 });
 
 describe("a CRM match (crm_match_decide)", () => {
   it("refuses a card when no question is waiting", async () => {
     const { db, rfp_id } = setup();
-    expect(await mintCard(db, def("crm_match_decide"), JOANNA, { rfp_id, zoho_record_id: "123456", same: true })).toMatchObject({ ok: false, message: "That question was already answered, or one of the two RFPs has closed. Reload to see where it stands." });
+    expect(await mintCard(db, def("crm_match_decide"), JOANA, { rfp_id, zoho_record_id: "123456", same: true })).toMatchObject({ ok: false, message: "That question was already answered, or one of the two RFPs has closed. Reload to see where it stands." });
   });
 
   it("answers the one question Today shows when Ask sends no record; two records on one RFP are asked one at a time", async () => {

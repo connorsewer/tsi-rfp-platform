@@ -15,7 +15,7 @@ function setup() {
   return {
     db,
     nikki: person(db, "Nikki Parker", "nikki.parker", "super_admin"),
-    joanna: person(db, "Joanna Reyes", "joanna.reyes", "writer"),
+    joana: person(db, "Joana Reyes", "joana.reyes", "writer"),
     neil: person(db, "Neil Ortiz", "neil.ortiz", "writer"),
     vic: person(db, "Vic Viewer", "vic.viewer", "viewer"),
     dana: person(db, "Dana Whitfield", "", null),
@@ -35,10 +35,10 @@ describe("D-264 saved Library views", () => {
   });
 
   it("a super admin saves a view for a writer, who sees it with names, not ids", () => {
-    const { db, nikki, joanna } = setup();
-    const r = saveView(db, { name: "ARM facts to check", params: ARM, assignee_id: joanna.person_id }, nikki);
-    expect(r).toMatchObject({ ok: true, message: "View saved and assigned to Joanna Reyes." });
-    expect(listViews(db)).toEqual([expect.objectContaining({ name: "ARM facts to check", params: ARM, assigneeId: joanna.person_id, assigneeName: "Joanna Reyes", createdByName: "Nikki Parker" })]);
+    const { db, nikki, joana } = setup();
+    const r = saveView(db, { name: "ARM facts to check", params: ARM, assignee_id: joana.person_id }, nikki);
+    expect(r).toMatchObject({ ok: true, message: "View saved and assigned to Joana Reyes." });
+    expect(listViews(db)).toEqual([expect.objectContaining({ name: "ARM facts to check", params: ARM, assigneeId: joana.person_id, assigneeName: "Joana Reyes", createdByName: "Nikki Parker" })]);
   });
 
   it("refuses a view with no filters, no name, a taken name, or a person who cannot sign in to write", () => {
@@ -48,23 +48,23 @@ describe("D-264 saved Library views", () => {
     saveView(db, { name: "ARM facts", params: ARM, assignee_id: null }, nikki);
     expect(saveView(db, { name: "arm FACTS", params: { lob: "HC" }, assignee_id: null }, nikki)).toMatchObject({ ok: false, message: expect.stringContaining("already") });
     for (const p of [vic, dana, gone]) expect(saveView(db, { name: `For ${p.actor_id}`, params: ARM, assignee_id: p.person_id }, nikki)).toMatchObject({ ok: false });
-    expect(assignablePeople(db).map((p) => p.name)).toEqual(["Joanna Reyes", "Neil Ortiz", "Nikki Parker"]);
+    expect(assignablePeople(db).map((p) => p.name)).toEqual(["Joana Reyes", "Neil Ortiz", "Nikki Parker"]);
   });
 
   it("a writer keeps their views to themselves or nobody, and cannot touch someone else's", () => {
-    const { db, nikki, joanna, neil } = setup();
-    expect(saveView(db, { name: "Mine", params: ARM, assignee_id: neil.person_id }, joanna)).toMatchObject({ ok: false, message: "Only a super admin assigns a view to someone else." });
-    const own = saveView(db, { name: "Mine", params: ARM, assignee_id: joanna.person_id }, joanna);
+    const { db, nikki, joana, neil } = setup();
+    expect(saveView(db, { name: "Mine", params: ARM, assignee_id: neil.person_id }, joana)).toMatchObject({ ok: false, message: "Only a super admin assigns a view to someone else." });
+    const own = saveView(db, { name: "Mine", params: ARM, assignee_id: joana.person_id }, joana);
     expect(own.ok).toBe(true);
     const theirs = saveView(db, { name: "Nikki's", params: { lob: "HC" }, assignee_id: null }, nikki);
     if (!own.ok || !theirs.ok) throw new Error("setup");
     // The preview card asks the same question the press does, so Ask never shows a card that refuses when pressed.
-    expect(checkAssign(db, { view_id: theirs.id, assignee_id: joanna.person_id }, joanna)).toBe("Only a super admin reassigns someone else's view.");
-    expect(checkArchive(db, { view_id: theirs.id }, joanna)).toBe("Only a super admin archives someone else's view.");
-    expect(assignView(db, { view_id: theirs.id, assignee_id: joanna.person_id }, joanna)).toMatchObject({ ok: false });
-    expect(archiveView(db, { view_id: theirs.id }, joanna)).toMatchObject({ ok: false, message: "Only a super admin archives someone else's view." });
-    expect(assignView(db, { view_id: own.id, assignee_id: null }, joanna)).toMatchObject({ ok: true, message: "Nobody is assigned “Mine” now." });
-    expect(assignView(db, { view_id: own.id, assignee_id: null }, joanna)).toMatchObject({ ok: false });
+    expect(checkAssign(db, { view_id: theirs.id, assignee_id: joana.person_id }, joana)).toBe("Only a super admin reassigns someone else's view.");
+    expect(checkArchive(db, { view_id: theirs.id }, joana)).toBe("Only a super admin archives someone else's view.");
+    expect(assignView(db, { view_id: theirs.id, assignee_id: joana.person_id }, joana)).toMatchObject({ ok: false });
+    expect(archiveView(db, { view_id: theirs.id }, joana)).toMatchObject({ ok: false, message: "Only a super admin archives someone else's view." });
+    expect(assignView(db, { view_id: own.id, assignee_id: null }, joana)).toMatchObject({ ok: true, message: "Nobody is assigned “Mine” now." });
+    expect(assignView(db, { view_id: own.id, assignee_id: null }, joana)).toMatchObject({ ok: false });
   });
 
   it("a viewer changes nothing", () => {

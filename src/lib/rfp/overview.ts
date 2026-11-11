@@ -905,7 +905,7 @@ function nextUp(db: Db, frame: RfpFrame, yours: OverviewOptions["yours"] & objec
   return { items: items.slice(0, NEXT_SHOWN), more: Math.max(0, items.length - NEXT_SHOWN), waiting: line };
 }
 
-/** "Neil Perez 12 · Joanna Neal 9": the questions each person owns with no draft yet, most first. */
+/** "Neil Perez 12 · Joana Neal 9": the questions each person owns with no draft yet, most first. */
 function draftSplit(db: Db, rfp_id: string, roster: Map<string, string>): string {
   const rows = db.all<{ owner: string; n: number }>(sql`
     select r.proposed_domain_owner_id as owner, count(*) as n from requirements r

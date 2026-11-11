@@ -17,13 +17,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const BUTTON: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "button", correlation_id: "b-1" };
-const ASK: Principal = { ...BUTTON, via: "ask", correlation_id: "ask.joanna.neal.t1" };
+const BUTTON: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "b-1" };
+const ASK: Principal = { ...BUTTON, via: "ask", correlation_id: "ask.joana.neal.t1" };
 const SAVE = PROPOSAL_ACTIONS.proposal_save_choices as unknown as ActionDef;
 
 function setup(state = "drafting") {
   const db: Db = openDb(":memory:");
-  db.insert(S.people).values({ person_id: "p-joanna", name: "Joanna Neal" }).run();
+  db.insert(S.people).values({ person_id: "p-joana", name: "Joana Neal" }).run();
   const rfp_id = db
     .insert(S.rfp_opportunities)
     .values({ rfp_name: "Collections Services", issuer_name: "Saskatchewan Government Insurance", line_of_business: "HCRCM", lifecycle_state: state as never })
@@ -119,12 +119,12 @@ describe("two pages open on one proposal (D-265 autosave)", () => {
     const { db, rfp_id } = setup();
     const settings = proposalSettings(db, rfp_id).settings;
     const loaded = { ...settings, fields: { ...settings.fields } as Record<string, string> };
-    // Joanna's tab changes the cover; Neil's tab, loaded at the same moment, types the buyer's contact.
-    const joanna = changedSince(loaded, { ...loaded, cover: "full_bleed" });
+    // Joana's tab changes the cover; Neil's tab, loaded at the same moment, types the buyer's contact.
+    const joana = changedSince(loaded, { ...loaded, cover: "full_bleed" });
     const neil = changedSince(loaded, { ...loaded, fields: { ...loaded.fields, buyer_name: "Dana Ruiz" } });
-    expect(joanna).toEqual({ cover: "full_bleed" });
+    expect(joana).toEqual({ cover: "full_bleed" });
     expect(neil).toEqual({ fields: { buyer_name: "Dana Ruiz" } });
-    expect(await runAction(SAVE, BUTTON, { rfp_id, ...joanna }, { db })).toMatchObject({ ok: true });
+    expect(await runAction(SAVE, BUTTON, { rfp_id, ...joana }, { db })).toMatchObject({ ok: true });
     expect(await runAction(SAVE, BUTTON, { rfp_id, ...neil }, { db })).toMatchObject({ ok: true });
     expect(proposalSettings(db, rfp_id).settings).toMatchObject({ cover: "full_bleed", fields: { buyer_name: "Dana Ruiz" } });
   });

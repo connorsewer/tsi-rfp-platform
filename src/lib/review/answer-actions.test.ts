@@ -19,9 +19,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
-const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "b-1" };
-const asAsk: Principal = { ...JOANNA, via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
+const atButton: Principal = { ...JOANA, via: "button", correlation_id: "b-1" };
+const asAsk: Principal = { ...JOANA, via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
 const act = (name: keyof typeof REGISTRY) => REGISTRY[name] as unknown as ActionDef;
 
 /** The checks a version starts are only queued here. */
@@ -37,7 +37,7 @@ const gateway = {
 /** 4.2 with two versions: Neil's first words, then a revision. */
 function setup() {
   const db = openDb(":memory:");
-  db.insert(S.people).values({ person_id: "p-joanna", name: "Joanna Neal" }).run();
+  db.insert(S.people).values({ person_id: "p-joana", name: "Joana Neal" }).run();
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley", lifecycle_state: "drafting" }).returning().get().rfp_id;
   const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Name three references.", normalized_requirement: "name three references.", category: "other", kind: "question", source_label: "4.2" }).returning().get();
   for (const [version, text] of [
@@ -63,7 +63,7 @@ describe("an answer's acts", () => {
     const s = setup();
     expect(await runAction(act("answer_restore"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 1 }, { db: s.db, gateway })).toEqual({ ok: true, message: "Version 1 restored as version 3. Checking it now." });
     expect(versions(s).at(-1)).toMatchObject({ version: 3, text: "Acme, Globex and Initech." });
-    expect(s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().map((j) => j.payload)).toEqual([{ response_item_id: expect.any(String), spend_owner: "joanna.neal", via: "button" }]);
+    expect(s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().map((j) => j.payload)).toEqual([{ response_item_id: expect.any(String), spend_owner: "joana.neal", via: "button" }]);
   });
 
   it("refuse to bring back the newest version, or words the newest already has", async () => {
@@ -85,7 +85,7 @@ describe("an answer's acts", () => {
     const card = (await back.preview!({ ...input, version: 2 }, { db: s.db, principal: asAsk })) as { versions: Record<string, string> };
     expect(await runAction(back, atButton, { ...input, version: 2 }, { db: s.db })).toEqual({ ok: true, message: "Sent back to drafting." });
     const event = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.sent_back")).get()!;
-    expect(event).toMatchObject({ actor_id: "joanna.neal", reason: "Name the carriers' lines of business." });
+    expect(event).toMatchObject({ actor_id: "joana.neal", reason: "Name the carriers' lines of business." });
     // The card a press would read has moved on.
     const now = await back.preview!({ ...input, version: null }, { db: s.db, principal: asAsk });
     expect("versions" in now ? now.versions : null).not.toEqual(card.versions);
@@ -115,8 +115,8 @@ describe("an answer's acts", () => {
     expect(await runAction(act("answer_write"), atButton, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Contingency, 18%." }, { db: s.db, gateway })).toEqual({ ok: true, message: "Saved 4.3 as version 1. Checking it now." });
     // The checks after each are charged to whoever saved the words.
     expect(s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().map((j) => j.payload)).toEqual([
-      { response_item_id: expect.any(String), spend_owner: "joanna.neal", via: "button" },
-      { response_item_id: expect.any(String), spend_owner: "joanna.neal", via: "button" },
+      { response_item_id: expect.any(String), spend_owner: "joana.neal", via: "button" },
+      { response_item_id: expect.any(String), spend_owner: "joana.neal", via: "button" },
     ]);
   });
 
@@ -136,8 +136,8 @@ describe("an answer's acts", () => {
 });
 
 describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", () => {
-  /** Joanna at her own card: the press route gives each press its own correlation id. */
-  const maker: Principal = { ...JOANNA, via: "button", correlation_id: "press-1" };
+  /** Joana at her own card: the press route gives each press its own correlation id. */
+  const maker: Principal = { ...JOANA, via: "button", correlation_id: "press-1" };
   const approve = act("answer_approve");
   const at = (s: ReturnType<typeof setup>, version = 2) => ({ rfp_id: s.rfp_id, requirement_id: s.requirement_id, version });
   const item = (s: ReturnType<typeof setup>, version: number) => s.db.select().from(S.response_items).where(eq(S.response_items.version, version)).get()!;
@@ -215,10 +215,10 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: {} })).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringContaining('"Why this can go to the buyer as written" is empty') });
     expect(approvedEvents(s)).toEqual([]);
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { override_reason: "Initech Re confirmed it in writing." } })).toMatchObject({ ok: true, message: "Approved version 2." });
-    expect(item(s, 2)).toMatchObject({ status: "approved", owner_approved_by: "joanna.neal" });
+    expect(item(s, 2)).toMatchObject({ status: "approved", owner_approved_by: "joana.neal" });
     expect(approvedEvents(s)).toEqual([
       expect.objectContaining({
-        actor_id: "joanna.neal",
+        actor_id: "joana.neal",
         reason: "Initech Re confirmed it in writing.",
         metadata: expect.objectContaining({ override_reason: "Initech Re confirmed it in writing.", via: "ask", turn_id: asAsk.turn_id, rationale_from: "typed" }),
       }),

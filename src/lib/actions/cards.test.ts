@@ -24,10 +24,10 @@ afterEach(() => vi.unstubAllEnvs());
 
 // Typed changes, cards made on the server, and one press.
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal.t7" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal.t7" };
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "press-1" };
-/** Joanna at her own card: the press route gives each press its own correlation id. */
-const maker: Principal = { ...joanna, correlation_id: "press-2" };
+/** Joana at her own card: the press route gives each press its own correlation id. */
+const maker: Principal = { ...joana, correlation_id: "press-2" };
 
 /** The record the act changes, with its version: a press reads it again. */
 const task = { title: "Call the buyer", version: 1 };
@@ -64,7 +64,7 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
 }
 
 async function minted(db: ReturnType<typeof setup>["db"], rfp_id: string, title = "Call SGI's buyer") {
-  const r = await mintCard(db, rename, joanna, { rfp_id, task_id: "t1", title });
+  const r = await mintCard(db, rename, joana, { rfp_id, task_id: "t1", title });
   if (!r.ok) throw new Error(r.message);
   return r.card_id;
 }
@@ -81,7 +81,7 @@ describe("mintCard", () => {
     const id = await minted(db, rfp_id);
     expect(card(id)).toMatchObject({
       source: "chat",
-      batch_id: "ask.joanna.neal.t7",
+      batch_id: "ask.joana.neal.t7",
       rfp_id,
       target_type: "action",
       target_id: "test_rename_task",
@@ -91,10 +91,10 @@ describe("mintCard", () => {
       proposed_text: `Rename "Call the buyer" to "Call SGI's buyer"`,
       versions_read: { "tasks:t1": 1 },
       decision: "pending",
-      created_by: "joanna.neal",
+      created_by: "joana.neal",
     });
     expect(card(id).seal).toMatch(/^[0-9a-f]{64}$/);
-    expect(events("proposed_change.proposed")).toMatchObject([{ correlation_id: "ask.joanna.neal.t7", actor_id: "joanna.neal", related_object_id: id, metadata: { via: "ask", action: "test_rename_task" } }]);
+    expect(events("proposed_change.proposed")).toMatchObject([{ correlation_id: "ask.joana.neal.t7", actor_id: "joana.neal", related_object_id: id, metadata: { via: "ask", action: "test_rename_task" } }]);
     expect(runs).toBe(0);
   });
 
@@ -102,30 +102,30 @@ describe("mintCard", () => {
     const { db, rfp_id } = setup();
     for (const cls of ["confirm", "line"] as const) {
       const def = defineAction({ ...rename, name: `test_${cls}_act`, class: cls });
-      await expect(mintCard(db, def, joanna, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/only a show or do act, or a confirm act with its person fields, gets a card/);
+      await expect(mintCard(db, def, joana, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/only a show or do act, or a confirm act with its person fields, gets a card/);
     }
     const final = defineAction({ ...rename, name: "test_final_act", class: "do", undo: "none" });
-    expect(await mintCard(db, final, joanna, { rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "x"' });
+    expect(await mintCard(db, final, joana, { rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "x"' });
     // One Undo reverses runs when Ask calls it, but a marked conversation can put it on a card instead (ASK_ACTS_MARKED=cards).
     const reversible = defineAction({ ...rename, name: "test_reversible_act", class: "do", undo: "reversed" });
-    expect(await mintCard(db, reversible, joanna, { rfp_id, task_id: "t1", title: "y" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "y"' });
+    expect(await mintCard(db, reversible, joana, { rfp_id, task_id: "t1", title: "y" })).toMatchObject({ ok: true, says: 'Rename "Call the buyer" to "y"' });
     const blind = defineAction({ ...rename, name: "test_blind", preview: undefined });
-    await expect(mintCard(db, blind, joanna, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/no preview/);
+    await expect(mintCard(db, blind, joana, { rfp_id, task_id: "t1", title: "x" })).rejects.toThrow(/no preview/);
   });
 
   it("checks the input, the role and the closed RFP before a card is made", async () => {
     const { db, rfp_id } = setup();
-    expect(await mintCard(db, rename, joanna, { rfp_id, task_id: "t1", title: "" })).toMatchObject({ ok: false, code: "invalid_input", message: "Name the task." });
-    expect(await mintCard(db, rename, { ...joanna, role: "viewer" }, { rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(await mintCard(db, rename, joana, { rfp_id, task_id: "t1", title: "" })).toMatchObject({ ok: false, code: "invalid_input", message: "Name the task." });
+    expect(await mintCard(db, rename, { ...joana, role: "viewer" }, { rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: false, code: "not_allowed" });
     const closed = setup("won_closed");
-    expect(await mintCard(closed.db, rename, joanna, { rfp_id: closed.rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: false, code: "rfp_closed" });
+    expect(await mintCard(closed.db, rename, joana, { rfp_id: closed.rfp_id, task_id: "t1", title: "x" })).toMatchObject({ ok: false, code: "rfp_closed" });
     expect(db.select().from(S.proposed_changes).all()).toHaveLength(0);
   });
 
   it("makes one card for a tool call sent twice", async () => {
     const { db, rfp_id } = setup();
-    const a = await mintCard(db, rename, joanna, { rfp_id, task_id: "t1", title: "x" }, { idempotency_key: "ask.joanna.neal.t7:1" });
-    const b = await mintCard(db, rename, joanna, { rfp_id, task_id: "t1", title: "x" }, { idempotency_key: "ask.joanna.neal.t7:1" });
+    const a = await mintCard(db, rename, joana, { rfp_id, task_id: "t1", title: "x" }, { idempotency_key: "ask.joana.neal.t7:1" });
+    const b = await mintCard(db, rename, joana, { rfp_id, task_id: "t1", title: "x" }, { idempotency_key: "ask.joana.neal.t7:1" });
     expect(b).toEqual(a);
     expect(db.select().from(S.proposed_changes).all()).toHaveLength(1);
   });
@@ -136,10 +136,10 @@ describe("a typed change stays out of the text lists", () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
     expect(pendingFor(db, rfp_id)).toEqual([]);
-    expect(batch(db, "ask.joanna.neal.t7")).toEqual([]);
+    expect(batch(db, "ask.joana.neal.t7")).toEqual([]);
     expect(batchesFor(db, rfp_id, "chat")).toEqual([]);
     expect(pendingTargets(db, ["test_rename_task"]).size).toBe(0);
-    expect(decideProposed(db, { change_id: id, decision: "accepted", actor_id: "joanna.neal" })).toMatchObject({ ok: false, message: expect.stringMatching(/from its card/) });
+    expect(decideProposed(db, { change_id: id, decision: "accepted", actor_id: "joana.neal" })).toMatchObject({ ok: false, message: expect.stringMatching(/from its card/) });
     expect(runs).toBe(0);
   });
 });
@@ -151,10 +151,10 @@ describe("press", () => {
     const r = await press(db, maker, { card_id: id, decision: "accepted" }, lookup);
     expect(r).toMatchObject({ ok: true, message: "Renamed to Call SGI's buyer.", refresh: [`/rfps/${rfp_id}`] });
     expect(task.title).toBe("Call SGI's buyer");
-    expect(card(id)).toMatchObject({ decision: "accepted", decided_by: "joanna.neal" });
+    expect(card(id)).toMatchObject({ decision: "accepted", decided_by: "joana.neal" });
     // On the card's turn, not the press's own id, so her Undo this turn finds it.
-    expect(events("task.renamed")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", metadata: { via: "ask", turn_id: "ask.joanna.neal.t7" } }]);
-    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "ask.joanna.neal.t7", related_object_id: id, metadata: { action: "test_rename_task", edited: [], via: "ask", turn_id: "ask.joanna.neal.t7" } }]);
+    expect(events("task.renamed")).toMatchObject([{ actor_id: "joana.neal", correlation_id: "ask.joana.neal.t7", metadata: { via: "ask", turn_id: "ask.joana.neal.t7" } }]);
+    expect(events("proposed_change.accepted")).toMatchObject([{ actor_id: "joana.neal", correlation_id: "ask.joana.neal.t7", related_object_id: id, metadata: { action: "test_rename_task", edited: [], via: "ask", turn_id: "ask.joana.neal.t7" } }]);
   });
 
   it("runs nothing from a card made while Ask could act once the switch is off, and leaves it waiting", async () => {
@@ -166,7 +166,7 @@ describe("press", () => {
     expect(card(id)).toMatchObject({ decision: "pending", decided_by: null });
     expect(events("proposed_change.accepted")).toEqual([]);
     // Nor is a new one made.
-    expect(await mintCard(db, rename, joanna, { rfp_id, task_id: "t1", title: "Call the buyer back" })).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(await mintCard(db, rename, joana, { rfp_id, task_id: "t1", title: "Call the buyer back" })).toMatchObject({ ok: false, code: "not_allowed" });
   });
 
   it("refuses anyone else's press on a card, accepting or leaving it, and writes nothing (not_allowed)", async () => {
@@ -182,18 +182,18 @@ describe("press", () => {
 
   it("never lets someone else press a card, even once its conversation is shared: a shared conversation is read only (D-190)", async () => {
     const { db, rfp_id, events } = setup();
-    const convo = openConversation(db, joanna, { scope: "rfp", rfp_id });
+    const convo = openConversation(db, joana, { scope: "rfp", rfp_id });
     if (!convo.ok) throw new Error(convo.message);
-    const turn = startTurn(db, joanna, { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Rename the task" }], tier: "reasoning" });
+    const turn = startTurn(db, joana, { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Rename the task" }], tier: "reasoning" });
     if (!turn.ok) throw new Error(turn.message);
-    const made = await mintCard(db, rename, { ...joanna, correlation_id: turn.turn_id, turn_id: turn.turn_id }, { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
+    const made = await mintCard(db, rename, { ...joana, correlation_id: turn.turn_id, turn_id: turn.turn_id }, { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
     if (!made.ok) throw new Error(made.message);
     expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
     db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
     expect(await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(await press(db, neil, { card_id: made.card_id, decision: "rejected" }, lookup)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(events("task.renamed")).toEqual([]);
-    expect(await press(db, joanna, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true });
+    expect(await press(db, joana, { card_id: made.card_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true });
   });
 
   it("refuses a card whose version moved, and writes nothing (moved_on)", async () => {
@@ -224,7 +224,7 @@ describe("press", () => {
   it("presses once: a second press is a stale card", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, rfp_id);
-    const [a, b] = await Promise.all([press(db, maker, { card_id: id, decision: "accepted" }, lookup), press(db, joanna, { card_id: id, decision: "accepted" }, lookup)]);
+    const [a, b] = await Promise.all([press(db, maker, { card_id: id, decision: "accepted" }, lookup), press(db, joana, { card_id: id, decision: "accepted" }, lookup)]);
     expect([a.ok, b.ok].sort()).toEqual([false, true]);
     expect(await press(db, maker, { card_id: id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card" });
     expect(runs).toBe(1);
@@ -235,7 +235,7 @@ describe("press", () => {
     const id = await minted(db, rfp_id);
     // The accept waits on the preview drawn again; the dismiss, which awaits nothing, settles first.
     const accepting = press(db, maker, { card_id: id, decision: "accepted" }, lookup);
-    const dismissed = await press(db, joanna, { card_id: id, decision: "rejected" }, lookup);
+    const dismissed = await press(db, joana, { card_id: id, decision: "rejected" }, lookup);
     expect(dismissed).toMatchObject({ ok: true });
     const r = await accepting;
     expect(r).toMatchObject({ ok: false, code: "stale_card" });
@@ -298,10 +298,10 @@ describe("press", () => {
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
     const words = { target_type: "response_item" as const, target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1 };
-    const one = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ ...words, proposed_text: "We use role-based access control." }] }))[0];
+    const one = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", proposals: [{ ...words, proposed_text: "We use role-based access control." }] }))[0];
     expect(await press(db, neil, { card_id: one.proposed_change_id, decision: "accepted", edits: { text: "We use role-based access control (RBAC)." } }, lookup)).toMatchObject({ ok: true, version: 2, target: { target_type: "response_item" } });
 
-    const two = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ ...words, base_version: 2, current_version: 2, base_text: "x", proposed_text: "y" }] }))[0];
+    const two = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", proposals: [{ ...words, base_version: 2, current_version: 2, base_text: "x", proposed_text: "y" }] }))[0];
     const v2 = db.select().from(S.response_items).where(eq(S.response_items.version, 2)).get()!;
     expect(editResponse(db, { response_item_id: v2.response_item_id, response_text: "Edited on the page.", actor_id: "nikki.parker" }).ok).toBe(true);
     expect(await press(db, neil, { card_id: two.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "moved_on" });
@@ -314,7 +314,7 @@ describe("press", () => {
     const { db, rfp_id } = setup();
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
-    const change = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: "We use role-based access control." }] }))[0];
+    const change = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: "We use role-based access control." }] }))[0];
     expect(await press(db, neil, { card_id: change.proposed_change_id, decision: "accepted", seen_version: 9 }, lookup)).toEqual({ ok: false, code: "invalid_input", error: SEEN_UNKNOWN("answer"), message: SEEN_UNKNOWN("answer") });
     expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, change.proposed_change_id)).get()!.decision).toBe("pending");
     expect(await press(db, neil, { card_id: change.proposed_change_id, decision: "accepted", seen_version: 1 }, lookup)).toMatchObject({ ok: true, version: 2 });
@@ -338,11 +338,11 @@ describe("press", () => {
     const { db, rfp_id } = setup();
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
-    const blank = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: " " }] }))[0];
+    const blank = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: " " }] }))[0];
     const r = await press(db, neil, { card_id: blank.proposed_change_id, decision: "accepted" }, lookup);
     expect(r).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^An edit needs text/) });
     expect(isActionRefusal(r)).toBe(true);
-    const gone = batch(db, propose(db, { rfp_id: null, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "content_item", target_id: "no-such-entry", base_version: 1, base_text: "x", current_version: 1, proposed_text: "y" }] }))[0];
+    const gone = batch(db, propose(db, { rfp_id: null, source: "chat", actor_id: "joana.neal", proposals: [{ target_type: "content_item", target_id: "no-such-entry", base_version: 1, base_text: "x", current_version: 1, proposed_text: "y" }] }))[0];
     expect(await press(db, neil, { card_id: gone.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: false, code: "stale_card", message: "That library entry is gone." });
   });
 });
@@ -356,11 +356,11 @@ describe("cardViews", () => {
 
   async function onTurn() {
     const { db, rfp_id } = setup();
-    const convo = openConversation(db, joanna, { scope: "rfp", rfp_id });
+    const convo = openConversation(db, joana, { scope: "rfp", rfp_id });
     if (!convo.ok) throw new Error(convo.message);
-    const turn = startTurn(db, joanna, { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Rename the task" }], tier: "reasoning" });
+    const turn = startTurn(db, joana, { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Rename the task" }], tier: "reasoning" });
     if (!turn.ok) throw new Error(turn.message);
-    const on = { ...joanna, correlation_id: turn.turn_id, turn_id: turn.turn_id };
+    const on = { ...joana, correlation_id: turn.turn_id, turn_id: turn.turn_id };
     const made = await mintCard(db, final, on, { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
     if (!made.ok) throw new Error(made.message);
     return { db, rfp_id, turn_id: turn.turn_id, card_id: made.card_id };
@@ -368,7 +368,7 @@ describe("cardViews", () => {
 
   it("draws the card its maker can press: the sentence it was made with, the act's title for its button, and what stays", async () => {
     const { db, rfp_id, turn_id, card_id } = await onTurn();
-    expect(await views(db, joanna, [turn_id])).toEqual({
+    expect(await views(db, joana, [turn_id])).toEqual({
       [card_id]: {
         id: card_id,
         title: "Rename a task",
@@ -379,7 +379,7 @@ describe("cardViews", () => {
         decision: "pending",
         held: null,
         lands_on: { href: `/rfps/${rfp_id}`, page: "Overview", rfp: "Cards" },
-        records_as: "Joanna Neal",
+        records_as: "Joana Neal",
         decided: null,
         stale: null,
         fresh: false,
@@ -397,14 +397,14 @@ describe("cardViews", () => {
 
   it("names no lasting consequence for an act Undo this turn reverses", async () => {
     const { db, rfp_id } = setup();
-    const made = await mintCard(db, rename, { ...joanna, correlation_id: "turn-r" }, { rfp_id, task_id: "t1", title: "x" });
+    const made = await mintCard(db, rename, { ...joana, correlation_id: "turn-r" }, { rfp_id, task_id: "t1", title: "x" });
     if (!made.ok) throw new Error(made.message);
-    expect((await views(db, joanna, ["turn-r"]))[made.card_id]).toMatchObject({ undo: "reversed", lasting: null, held: null });
+    expect((await views(db, joana, ["turn-r"]))[made.card_id]).toMatchObject({ undo: "reversed", lasting: null, held: null });
   });
 
   it("says why someone else can't press it, shared or not", async () => {
     const { db, turn_id, card_id } = await onTurn();
-    const theirs = "That press did not count: the card belongs to Joanna Neal. They can press it.";
+    const theirs = "That press did not count: the card belongs to Joana Neal. They can press it.";
     expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: theirs, dismiss: false });
     db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
     expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: theirs, dismiss: false });
@@ -413,53 +413,53 @@ describe("cardViews", () => {
 
   it("names the card's maker from the roster, whatever their id looks like, and never shows an id", async () => {
     const { db, rfp_id } = setup();
-    const made = await mintCard(db, rename, { ...joanna, actor_id: "joanna.neal-2" }, { rfp_id, task_id: "t1", title: "x" });
+    const made = await mintCard(db, rename, { ...joana, actor_id: "joana.neal-2" }, { rfp_id, task_id: "t1", title: "x" });
     if (!made.ok) throw new Error(made.message);
     const refused = async () => {
       const r = await press(db, neil, { card_id: made.card_id, decision: "accepted" }, lookup);
       return isActionRefusal(r) ? r.message : "";
     };
     expect(await refused()).toContain("the card belongs to the person who asked for it.");
-    const person = db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
-    db.insert(S.accounts).values({ person_id: person.person_id, actor_id: "joanna.neal-2", role: "writer" }).run();
-    expect(await refused()).toContain("the card belongs to Joanna Neal.");
+    const person = db.insert(S.people).values({ name: "Joana Neal" }).returning().get();
+    db.insert(S.accounts).values({ person_id: person.person_id, actor_id: "joana.neal-2", role: "writer" }).run();
+    expect(await refused()).toContain("the card belongs to Joana Neal.");
   });
 
   it("holds every card once Ask can't act, so no button presses into a refusal", async () => {
     const { db, turn_id, card_id } = await onTurn();
     vi.stubEnv("ASK_ACTS", "");
-    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("That change was not made: Signet does not make changes here. Make it on the page, with its own button.");
+    expect((await views(db, joana, [turn_id]))[card_id].held).toBe("That change was not made: Signet does not make changes here. Make it on the page, with its own button.");
   });
 
   it("says when the act is a super admin's or the RFP has closed since (oversight L1 on #384)", async () => {
     const { db, turn_id, card_id } = await onTurn();
     const admins = defineAction({ ...final, who: "super_admin" });
-    expect((await cardViews(db, joanna, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change was not made: it is a super admin's to make. A super admin can make it on its page.");
+    expect((await cardViews(db, joana, [turn_id], () => admins as unknown as ActionDef))[card_id].held).toBe("That change was not made: it is a super admin's to make. A super admin can make it on its page.");
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect((await views(db, joanna, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
+    expect((await views(db, joana, [turn_id]))[card_id].held).toBe("Nothing on this RFP changes: it is closed (lost). A super admin can reopen an RFP that was closed by hand, from its details.");
   });
 
   it("keeps where a card's words came from when nobody at TSI wrote them, and says so (oversight L2 on #384)", async () => {
     const { db, rfp_id } = setup();
     const quoting = defineAction({ ...final, name: "test_quoting_act", preview: (i: { title: string }) => ({ says: `Mark the form "${i.title}" provided`, versions: {}, from: "buyer_file" as const }) });
-    const made = await mintCard(db, quoting as unknown as ActionDef, { ...joanna, correlation_id: "turn-q" }, { rfp_id, task_id: "t1", title: "Exhibit B" });
+    const made = await mintCard(db, quoting as unknown as ActionDef, { ...joana, correlation_id: "turn-q" }, { rfp_id, task_id: "t1", title: "Exhibit B" });
     if (!made.ok) throw new Error(made.message);
     expect(made.from).toBe("buyer_file");
-    expect((await cardViews(db, joanna, ["turn-q"], () => quoting as unknown as ActionDef))[made.card_id]).toMatchObject({ says: 'Mark the form "Exhibit B" provided', source: "an RFP's own files" });
+    expect((await cardViews(db, joana, ["turn-q"], () => quoting as unknown as ActionDef))[made.card_id]).toMatchObject({ says: 'Mark the form "Exhibit B" provided', source: "an RFP's own files" });
   });
 
   it("shows a decided card as decided, with nothing to press", async () => {
     const { db, turn_id, card_id } = await onTurn();
-    expect(await press(db, joanna, { card_id, decision: "rejected" }, (name) => (name === final.name ? (final as unknown as ActionDef) : undefined))).toMatchObject({ ok: true });
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ decision: "rejected", held: null });
+    expect(await press(db, joana, { card_id, decision: "rejected" }, (name) => (name === final.name ? (final as unknown as ActionDef) : undefined))).toMatchObject({ ok: true });
+    expect((await views(db, joana, [turn_id]))[card_id]).toMatchObject({ decision: "rejected", held: null });
   });
 
   it("reads only the cards the named turns made, never a text change, and nothing for no turns", async () => {
     const { db, rfp_id, turn_id, card_id } = await onTurn();
-    await mintCard(db, rename, { ...joanna, correlation_id: "another-turn" }, { rfp_id, task_id: "t1", title: "y" });
-    propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", batch_id: turn_id, proposals: [{ target_type: "content_item", target_id: "e1", base_version: 1, base_text: "x", current_version: 1, proposed_text: "y" }] });
-    expect(Object.keys(await views(db, joanna, [turn_id]))).toEqual([card_id]);
-    expect(await views(db, joanna, [])).toEqual({});
+    await mintCard(db, rename, { ...joana, correlation_id: "another-turn" }, { rfp_id, task_id: "t1", title: "y" });
+    propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", batch_id: turn_id, proposals: [{ target_type: "content_item", target_id: "e1", base_version: 1, base_text: "x", current_version: 1, proposed_text: "y" }] });
+    expect(Object.keys(await views(db, joana, [turn_id]))).toEqual([card_id]);
+    expect(await views(db, joana, [])).toEqual({});
   });
 });
 
@@ -488,14 +488,14 @@ describe("a card's states", () => {
     tightened = false;
   });
 
-  /** A card on a turn of Joanna's conversation, and Joanna on that turn as her press puts her. */
+  /** A card on a turn of Joana's conversation, and Joana on that turn as her press puts her. */
   async function onTurn(def: ActionDef = final as unknown as ActionDef) {
     const { db, rfp_id, card, events } = setup();
-    const convo = openConversation(db, joanna, { scope: "rfp", rfp_id });
+    const convo = openConversation(db, joana, { scope: "rfp", rfp_id });
     if (!convo.ok) throw new Error(convo.message);
-    const turn = startTurn(db, joanna, { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Rename the task" }], tier: "reasoning" });
+    const turn = startTurn(db, joana, { conversation_id: convo.conversation.conversation_id, message: [{ type: "text", text: "Rename the task" }], tier: "reasoning" });
     if (!turn.ok) throw new Error(turn.message);
-    const on = { ...joanna, correlation_id: turn.turn_id, turn_id: turn.turn_id };
+    const on = { ...joana, correlation_id: turn.turn_id, turn_id: turn.turn_id };
     const made = await mintCard(db, def, on, { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
     if (!made.ok) throw new Error(made.message);
     const share = () => db.update(S.ask_conversations).set({ shared_at: "2026-10-09T12:00:00.000Z" }).run();
@@ -505,15 +505,15 @@ describe("a card's states", () => {
 
   it("says a waiting card is stale once what it read moves on, in the sentence a press on it refuses with", async () => {
     const { db, turn_id, card_id, share } = await onTurn();
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ stale: null, fresh: false, dismiss: true });
+    expect((await views(db, joana, [turn_id]))[card_id]).toMatchObject({ stale: null, fresh: false, dismiss: true });
     task.version = 2; // renamed on the page meanwhile
-    const mine = (await views(db, joanna, [turn_id]))[card_id];
+    const mine = (await views(db, joana, [turn_id]))[card_id];
     expect(mine).toMatchObject({ stale: "Nothing was changed: the task changed after this card was made. Make a fresh card to act on it as it is now.", fresh: true, dismiss: true, held: null });
-    expect(message(await press(db, joanna, { card_id, decision: "accepted" }, look))).toBe(mine.stale);
+    expect(message(await press(db, joana, { card_id, decision: "accepted" }, look))).toBe(mine.stale);
 
     // Someone she shared it with reads it, and presses nothing on it (D-190).
     share();
-    expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: "That press did not count: the card belongs to Joanna Neal. They can press it.", fresh: false, dismiss: false });
+    expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ held: "That press did not count: the card belongs to Joana Neal. They can press it.", fresh: false, dismiss: false });
     expect(await press(db, neil, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(runs).toBe(0);
   });
@@ -521,8 +521,8 @@ describe("a card's states", () => {
   it("says why an act that can't be drawn now is stale, in its own sentence, and offers no fresh card", async () => {
     const { db, turn_id, card_id, card } = await onTurn(going as unknown as ActionDef);
     gone = true;
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ stale: "Nothing was changed: that task is gone. Add it again on Plan & assign.", fresh: false, dismiss: true });
-    expect(await press(db, joanna, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was changed: that task is gone. Add it again on Plan & assign." });
+    expect((await views(db, joana, [turn_id]))[card_id]).toMatchObject({ stale: "Nothing was changed: that task is gone. Add it again on Plan & assign.", fresh: false, dismiss: true });
+    expect(await press(db, joana, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was changed: that task is gone. Add it again on Plan & assign." });
     expect(card(card_id).decision).toBe("pending");
   });
 
@@ -531,9 +531,9 @@ describe("a card's states", () => {
     const { db, turn_id, card_id, card } = await onTurn(strict as unknown as ActionDef);
     tightened = true;
     const said = "Nothing was changed: the act could not run as the card has it. Make the change on its page.";
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ stale: said, fresh: false, dismiss: true });
-    expect(await press(db, joanna, { card_id, decision: "accepted" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
-    expect(await press(db, joanna, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
+    expect((await views(db, joana, [turn_id]))[card_id]).toMatchObject({ stale: said, fresh: false, dismiss: true });
+    expect(await press(db, joana, { card_id, decision: "accepted" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
+    expect(await press(db, joana, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "stale_card", message: said });
     expect(card(card_id).decision).toBe("pending");
     expect(runs).toBe(0);
   });
@@ -541,70 +541,70 @@ describe("a card's states", () => {
   it("makes a fresh card on the same turn with no model call, and closes the old one as replaced, never as dismissed", async () => {
     const { db, rfp_id, turn_id, card_id, card, events } = await onTurn();
     task.version = 2;
-    const made = await press(db, joanna, { card_id, decision: "fresh" }, look);
+    const made = await press(db, joana, { card_id, decision: "fresh" }, look);
     if (!made.ok) throw new Error(made.message);
     const fresh = made.card_id!;
     expect(made).toMatchObject({ message: 'Rename "Call the buyer" to "Call SGI\'s buyer"', refresh: [] });
-    expect(card(card_id)).toMatchObject({ decision: "rejected", decided_by: "joanna.neal" });
-    expect(card(fresh)).toMatchObject({ decision: "pending", batch_id: turn_id, created_by: "joanna.neal", action: "test_final_act", versions_read: { "tasks:t1": 2 }, rfp_id });
+    expect(card(card_id)).toMatchObject({ decision: "rejected", decided_by: "joana.neal" });
+    expect(card(fresh)).toMatchObject({ decision: "pending", batch_id: turn_id, created_by: "joana.neal", action: "test_final_act", versions_read: { "tasks:t1": 2 }, rfp_id });
     expect(card(fresh).seal).toMatch(/^[0-9a-f]{64}$/);
     // On her turn, so Undo this turn and the conversation find it.
     expect(events("proposed_change.rejected")).toMatchObject([{ related_object_id: card_id, correlation_id: turn_id, metadata: { replaced_by: fresh, turn_id } }]);
     expect(events("proposed_change.proposed").find((e) => e.related_object_id === fresh)).toMatchObject({ correlation_id: turn_id, metadata: { turn_id } });
     expect(runs).toBe(0);
 
-    const shown = await views(db, joanna, [turn_id]);
+    const shown = await views(db, joana, [turn_id]);
     expect(shown[card_id]).toMatchObject({ replaced_by: fresh, decided: null });
     expect(shown[fresh]).toMatchObject({ decision: "pending", stale: null, held: null });
-    expect(await press(db, joanna, { card_id: fresh, decision: "accepted" }, look)).toMatchObject({ ok: true });
+    expect(await press(db, joana, { card_id: fresh, decision: "accepted" }, look)).toMatchObject({ ok: true });
     // The old card is closed: it can't be pressed or made fresh again.
-    expect(await press(db, joanna, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "stale_card" });
+    expect(await press(db, joana, { card_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "stale_card" });
 
     // Nothing reads the replaced card as dismissed: Activity says it was replaced, Today's done list leaves it out.
     const rows = activityView(db, rfp_id).rows.filter((r) => r.related_object_id === card_id && r.event_type === "proposed_change.rejected");
     expect(rows.map((r) => r.label)).toEqual(["Replaced by a fresh card"]);
-    expect(doneToday(db, "joanna.neal").map((d) => d.title)).not.toContain("Proposed change rejected");
+    expect(doneToday(db, "joana.neal").map((d) => d.title)).not.toContain("Proposed change rejected");
     // Only the closed card's event is left out: another act that happens to carry the key stays on the list.
-    const other = appendEvent(db, joanna, { event_type: "task.renamed", rfp_id, related_object_type: "task", related_object_id: "t1", metadata: { title: "Call the buyer", replaced_by: "elsewhere" } });
-    expect(doneToday(db, "joanna.neal").map((d) => d.id)).toContain(other.event_id);
+    const other = appendEvent(db, joana, { event_type: "task.renamed", rfp_id, related_object_type: "task", related_object_id: "t1", metadata: { title: "Call the buyer", replaced_by: "elsewhere" } });
+    expect(doneToday(db, "joana.neal").map((d) => d.id)).toContain(other.event_id);
   });
 
   it("keeps the act's sentence as spoken on the press, and reads it back with who recorded it", async () => {
     const { db, turn_id, card_id, events } = await onTurn();
-    const r = await press(db, joanna, { card_id, decision: "accepted" }, look);
+    const r = await press(db, joana, { card_id, decision: "accepted" }, look);
     expect(r).toMatchObject({ ok: true, message: "Renamed to Call SGI's buyer." });
     expect(events("proposed_change.accepted")[0].metadata).toMatchObject({ said: "Renamed to Call SGI's buyer." });
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ decided: { line: "Renamed to Call SGI's buyer. Recorded by Joanna Neal.", ran: true }, stale: null, dismiss: false });
+    expect((await views(db, joana, [turn_id]))[card_id]).toMatchObject({ decided: { line: "Renamed to Call SGI's buyer. Recorded by Joana Neal.", ran: true }, stale: null, dismiss: false });
     // The same line for anyone reading it, whoever they are.
-    expect((await views(db, neil, [turn_id]))[card_id].decided).toEqual({ line: "Renamed to Call SGI's buyer. Recorded by Joanna Neal.", ran: true });
+    expect((await views(db, neil, [turn_id]))[card_id].decided).toEqual({ line: "Renamed to Call SGI's buyer. Recorded by Joana Neal.", ran: true });
   });
 
   it("names who dismissed a card, the same on the press and after it, and never an id", async () => {
     const { db, turn_id, card_id } = await onTurn();
-    const r = await press(db, joanna, { card_id, decision: "rejected" }, look);
-    expect(r).toMatchObject({ ok: true, message: "Dismissed by Joanna Neal. Nothing changed." });
-    expect((await views(db, joanna, [turn_id]))[card_id].decided).toEqual({ line: "Dismissed by Joanna Neal. Nothing changed.", ran: false });
+    const r = await press(db, joana, { card_id, decision: "rejected" }, look);
+    expect(r).toMatchObject({ ok: true, message: "Dismissed by Joana Neal. Nothing changed." });
+    expect((await views(db, joana, [turn_id]))[card_id].decided).toEqual({ line: "Dismissed by Joana Neal. Nothing changed.", ran: false });
 
     const other = setup();
-    const made = await mintCard(other.db, final, { ...joanna, actor_id: "joanna.neal-2", correlation_id: "turn-x" }, { rfp_id: other.rfp_id, task_id: "t1", title: "x" });
+    const made = await mintCard(other.db, final, { ...joana, actor_id: "joana.neal-2", correlation_id: "turn-x" }, { rfp_id: other.rfp_id, task_id: "t1", title: "x" });
     if (!made.ok) throw new Error(made.message);
-    await press(other.db, { ...joanna, actor_id: "joanna.neal-2" }, { card_id: made.card_id, decision: "rejected" }, look);
-    expect((await views(other.db, joanna, ["turn-x"]))[made.card_id].decided?.line).toBe("Dismissed by someone. Nothing changed.");
+    await press(other.db, { ...joana, actor_id: "joana.neal-2" }, { card_id: made.card_id, decision: "rejected" }, look);
+    expect((await views(other.db, joana, ["turn-x"]))[made.card_id].decided?.line).toBe("Dismissed by someone. Nothing changed.");
   });
 
   it("says when Undo this turn took a pressed card back, and when it left a waiting one", async () => {
     const { db, rfp_id, turn_id, card_id, on, events } = await onTurn(rename as unknown as ActionDef);
-    await press(db, joanna, { card_id, decision: "accepted" }, look);
+    await press(db, joana, { card_id, decision: "accepted" }, look);
     const [renamed] = events("task.renamed");
     expect(events("proposed_change.accepted")[0].metadata).toMatchObject({ wrote: [renamed.event_id] });
     // Undo this turn takes the rename back, as its reverser writes it.
-    appendEvent(db, { ...joanna, correlation_id: "undo-1" }, { event_type: "task.renamed", rfp_id, related_object_type: "task", related_object_id: "t1", metadata: { reverses: renamed.event_id, reverses_type: "task.renamed", undoes_turn: turn_id } });
-    expect((await views(db, joanna, [turn_id]))[card_id].decided).toEqual({ line: "Renamed to Call SGI's buyer. Recorded by Joanna Neal, undone by Joanna Neal.", ran: false });
+    appendEvent(db, { ...joana, correlation_id: "undo-1" }, { event_type: "task.renamed", rfp_id, related_object_type: "task", related_object_id: "t1", metadata: { reverses: renamed.event_id, reverses_type: "task.renamed", undoes_turn: turn_id } });
+    expect((await views(db, joana, [turn_id]))[card_id].decided).toEqual({ line: "Renamed to Call SGI's buyer. Recorded by Joana Neal, undone by Joana Neal.", ran: false });
 
     const waiting = await mintCard(db, rename, on, { rfp_id, task_id: "t1", title: "Call the buyer back" });
     if (!waiting.ok) throw new Error(waiting.message);
-    leaveTurnCards(db, joanna, turn_id);
-    expect((await views(db, joanna, [turn_id]))[waiting.card_id].decided).toEqual({ line: "Left when Joanna Neal undid this turn. Nothing changed.", ran: false });
+    leaveTurnCards(db, joana, turn_id);
+    expect((await views(db, joana, [turn_id]))[waiting.card_id].decided).toEqual({ line: "Left when Joana Neal undid this turn. Nothing changed.", ran: false });
   });
 
   it("runs nothing on someone else's turn, shared or not", async () => {
@@ -612,21 +612,21 @@ describe("a card's states", () => {
     share();
     expect(await press(db, neil, { card_id, decision: "accepted" }, look)).toMatchObject({ ok: false, code: "not_allowed" });
     expect(events("proposed_change.accepted")).toEqual([]);
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ decision: "pending", held: null });
+    expect((await views(db, joana, [turn_id]))[card_id]).toMatchObject({ decision: "pending", held: null });
   });
 
   it("lets nobody dismiss a card they can't press, and the maker dismiss one on an RFP closed since", async () => {
     const { db, turn_id, card_id } = await onTurn();
     expect((await views(db, neil, [turn_id]))[card_id]).toMatchObject({ dismiss: false, fresh: false });
-    expect((await views(db, { ...joanna, role: "viewer" }, [turn_id]))[card_id].dismiss).toBe(false);
+    expect((await views(db, { ...joana, role: "viewer" }, [turn_id]))[card_id].dismiss).toBe(false);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
-    expect((await views(db, joanna, [turn_id]))[card_id]).toMatchObject({ held: expect.stringContaining("it is closed (lost)"), dismiss: true, stale: null });
-    expect(await press(db, joanna, { card_id, decision: "rejected" }, look)).toMatchObject({ ok: true });
+    expect((await views(db, joana, [turn_id]))[card_id]).toMatchObject({ held: expect.stringContaining("it is closed (lost)"), dismiss: true, stale: null });
+    expect(await press(db, joana, { card_id, decision: "rejected" }, look)).toMatchObject({ ok: true });
   });
 
   it("refuses a fresh press on proposed words: only an act's card is made fresh", async () => {
     const { db, rfp_id } = setup();
-    const batch_id = propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "content_item", target_id: "e1", base_version: 1, base_text: "x", current_version: 1, proposed_text: "y" }] });
-    expect(await press(db, joanna, { card_id: batch(db, batch_id)[0].proposed_change_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "invalid_input" });
+    const batch_id = propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", proposals: [{ target_type: "content_item", target_id: "e1", base_version: 1, base_text: "x", current_version: 1, proposed_text: "y" }] });
+    expect(await press(db, joana, { card_id: batch(db, batch_id)[0].proposed_change_id, decision: "fresh" }, look)).toMatchObject({ ok: false, code: "invalid_input" });
   });
 });

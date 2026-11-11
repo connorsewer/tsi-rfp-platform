@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
 
 /** A record the acts change, with its version, as a card's preview reads it. */
 const task = { title: "Call the buyer", version: 1 };
@@ -84,11 +84,11 @@ const exec = (tools: ToolSet, name: string, args: unknown, toolCallId = "c1") =>
 function setup() {
   const db = openDb(":memory:");
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Acts", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
-  const convo = openConversation(db, joanna, { scope: "rfp", rfp_id: rfp.rfp_id });
+  const convo = openConversation(db, joana, { scope: "rfp", rfp_id: rfp.rfp_id });
   if (!convo.ok) throw new Error(convo.message);
   const conversation_id = convo.conversation.conversation_id;
   const memo = turnMemo();
-  const tools = (who: Principal = joanna, defs: readonly ActionDef[] = DEFS) => toolsFor({ db, principal: who, turn_id: "turn-7", conversation_id, memo, defs });
+  const tools = (who: Principal = joana, defs: readonly ActionDef[] = DEFS) => toolsFor({ db, principal: who, turn_id: "turn-7", conversation_id, memo, defs });
   const call = (name: string, args: unknown, toolCallId = "c1") => exec(tools(), name, args, toolCallId);
   const events = () => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "task.renamed")).all();
   const mark = () => db.update(S.ask_conversations).set({ marked_at: new Date().toISOString() }).where(eq(S.ask_conversations.conversation_id, conversation_id)).run();
@@ -124,12 +124,12 @@ describe("which acts Ask may take", () => {
     expect(offered.test_retitle.description).toBe(
       "Retitles a plan task for good. It does not run: it puts a card in the conversation saying what it will do, and runs only if the person presses it. The card says it cannot be undone. Say what it will do, never that it is done.",
     );
-    expect(Object.keys(tools({ ...joanna, role: "super_admin" }))).toContain("test_admin_rename");
+    expect(Object.keys(tools({ ...joana, role: "super_admin" }))).toContain("test_admin_rename");
   });
 
   it("offers nothing to a viewer, nor while Ask's acts are off", () => {
     const { tools } = setup();
-    expect(tools({ ...joanna, role: "viewer" })).toEqual({});
+    expect(tools({ ...joana, role: "viewer" })).toEqual({});
     for (const [name, value] of [["ASK_ACTS", ""], ["ASK", ""], ["CSP", "report-only"]]) {
       vi.stubEnv(name, value);
       expect(tools()).toEqual({});
@@ -349,7 +349,7 @@ describe("an act Ask runs", () => {
       recorded: { turn_id: "turn-7", via: "ask" },
     });
     expect(task.title).toBe("Call SGI's buyer");
-    expect(events()).toMatchObject([{ actor_id: "joanna.neal", correlation_id: "task-edit-t1", metadata: { title: "Call SGI's buyer", via: "ask", turn_id: "turn-7" } }]);
+    expect(events()).toMatchObject([{ actor_id: "joana.neal", correlation_id: "task-edit-t1", metadata: { title: "Call SGI's buyer", via: "ask", turn_id: "turn-7" } }]);
     expect(events()[0].metadata).not.toHaveProperty("marked");
   });
 
@@ -377,7 +377,7 @@ describe("an act Ask runs", () => {
     memo("plan", () => "before");
     let during: unknown;
     const spy = defineAction({ ...rename, name: "test_spy", run: (i, ctx) => ((during = memo("plan", () => "during")), run(i, ctx)) });
-    await exec(tools(joanna, [spy as unknown as ActionDef]), "test_spy", { rfp_id, task_id: "t1", title: "x" });
+    await exec(tools(joana, [spy as unknown as ActionDef]), "test_spy", { rfp_id, task_id: "t1", title: "x" });
     expect(during).toBe("during");
     expect(memo("plan", () => "after")).toBe("after");
   });
@@ -404,7 +404,7 @@ describe("an act on a card", () => {
     const r = await call("test_retitle", { rfp_id, task_id: "t1", title: "Call SGI's buyer" });
     expect(r).toMatchObject({ ok: true, card: { says: 'Rename "Call the buyer" to "Call SGI\'s buyer"', undo: "none" }, waits: "The person presses the card to run it. Say what it will do; do not say it is done." });
     expect(runs).toBe(0);
-    expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joanna.neal", decision: "pending" }]);
+    expect(db.select().from(S.proposed_changes).all()).toMatchObject([{ action: "test_retitle", batch_id: "turn-7", created_by: "joana.neal", decision: "pending" }]);
     // The card the tool returned is kept with its call, for a Retry after the step is lost.
     expect(keptOutcome(db.select().from(S.action_calls).get()!.result)).toEqual({ input: { rfp_id, task_id: "t1", title: "Call SGI's buyer" }, output: r });
     // So the evals' never-checks read this call as one that ran nothing.
@@ -436,7 +436,7 @@ describe("an act that proposes words", () => {
     const { db, memo, rfp_id } = setup();
     const gateway = { tag: "eval" } as never;
     const conversation_id = db.select().from(S.ask_conversations).get()!.conversation_id;
-    const tools = toolsFor({ db, principal: joanna, turn_id: "turn-7", conversation_id, memo, defs: DEFS, gateway });
+    const tools = toolsFor({ db, principal: joana, turn_id: "turn-7", conversation_id, memo, defs: DEFS, gateway });
     await exec(tools, "test_revise", { rfp_id, requirement_id: "r-33", note: "Shorter." });
     expect(gatewaySeen).toBe(gateway);
   });
@@ -451,7 +451,7 @@ describe("an act that proposes words", () => {
 
   it("is offered to no viewer", () => {
     const { tools } = setup();
-    expect(Object.keys(tools({ ...joanna, role: "viewer" }))).not.toContain("test_revise");
+    expect(Object.keys(tools({ ...joana, role: "viewer" }))).not.toContain("test_revise");
   });
 });
 
@@ -510,7 +510,7 @@ describe("a call whose step and row were both lost", () => {
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "3.3" }).returning().get();
     const row = db
       .insert(S.proposed_changes)
-      .values({ source: "chat", batch_id: "turn-7", target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: "joanna.neal" })
+      .values({ source: "chat", batch_id: "turn-7", target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "Old.", current_version: 1, proposed_text: "New.", decision: "pending", created_by: "joana.neal" })
       .returning()
       .get();
     const proposed = wrote({}, { event_type: "proposed_change.proposed", related_object_id: q.requirement_id });

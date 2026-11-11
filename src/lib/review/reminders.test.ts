@@ -49,7 +49,7 @@ describe("D-304 expert reminders", () => {
 
   it("falls to the RFP's Writer when the sender has left or only views, and to nobody without one", () => {
     const { db, rfp, person, ask } = setup();
-    const writer = person("Joanna Budish");
+    const writer = person("Joana Budish");
     const gone = person("Pat Left");
     db.insert(accounts).values({ person_id: gone.person_id, actor_id: "pat.left", role: "writer", turned_off_at: now.toISOString() }).run();
     const dani = person("Dani Smathers");
@@ -102,24 +102,24 @@ describe("D-304 expert reminders", () => {
 
   it("rests the row for the RFP's Writer after the Writer copies it", () => {
     const { db, rfp, person, ask } = setup();
-    const writer = person("Joanna Budish");
-    db.insert(accounts).values({ person_id: writer.person_id, actor_id: "joanna.budish", role: "writer" }).run();
+    const writer = person("Joana Budish");
+    db.insert(accounts).values({ person_id: writer.person_id, actor_id: "joana.budish", role: "writer" }).run();
     const gone = person("Pat Left");
     db.insert(accounts).values({ person_id: gone.person_id, actor_id: "pat.left", role: "writer", turned_off_at: now.toISOString() }).run();
     const dani = person("Dani Smathers");
     const q = ask(rfp("With a writer", [writer.person_id]).rfp_id, dani.person_id, "One", HOUR, "pat.left");
     const [r] = expertReminders(db, now);
     expect(r.remind).toBe(writer.person_id);
-    // The Writer signs in as joanna.budish; the row is theirs by person id.
-    recordReminderCopy(db, { actor_id: "joanna.budish", person_id: dani.person_id, sme_question_ids: [q.sme_question_id], remind: r.remind });
+    // The Writer signs in as joana.budish; the row is theirs by person id.
+    recordReminderCopy(db, { actor_id: "joana.budish", person_id: dani.person_id, sme_question_ids: [q.sme_question_id], remind: r.remind });
     const at = new Date(Date.parse(db.select().from(workflow_events).all().find((e) => e.event_type === "expert.reminder_copied")!.event_at) + HOUR);
     expect(expertReminders(db, at)[0].copied_at).not.toBeNull();
   });
 
   it("with sign-in on, an approver with no account doesn't take the row: the Writer does", () => {
     const { db, rfp, person, ask } = setup();
-    const writer = person("Joanna Budish");
-    db.insert(accounts).values({ person_id: writer.person_id, actor_id: "joanna.budish", role: "writer" }).run();
+    const writer = person("Joana Budish");
+    db.insert(accounts).values({ person_id: writer.person_id, actor_id: "joana.budish", role: "writer" }).run();
     ask(rfp("With a writer", [writer.person_id]).rfp_id, person("Dani Smathers").person_id, "One", HOUR, "no.account");
     const was = process.env.SIGN_IN;
     process.env.SIGN_IN = "on";

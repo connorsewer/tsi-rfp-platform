@@ -70,7 +70,7 @@ describe("Sent before (D-378)", () => {
     const item = entry(db, "practice");
     shipped(db, item, "Denver", "2026-03-01");
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice", issuer_name: "Buyer", lifecycle_state: "won_closed", submission_deadline: "2026-09-01" }).returning().get().rfp_id;
-    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joanna.neal" }).run();
+    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joana.neal" }).run();
     n++;
     db.insert(S.shipped_answers).values({ rfp_id, bid_key: "Practice", buyer: "Buyer", shipped_on: "2026-09-01", kind: "question", question: `Q${n}`, answer_text: LICENSES, piece_hash: `p${n}`, source_file: "p.docx", ordinal: n, content_item_id: item, match: "same" }).run();
     expect(sentBefore(db, { now: NOW }).has(item)).toBe(false);

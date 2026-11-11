@@ -14,7 +14,7 @@ export const VIEW_MAX = 200;
  * D-264. Saved Library views with a person on them: Nikki or a super admin sets the filters, saves
  * them under a name and picks who works it. A view holds rules, not entries, so what matches comes in
  * and what is settled drops off by itself. "Assigned to me" is the top of each person's View menu. The
- * entry owner (the subject-area owner) is never touched; Joanna's and Neil's built-in lists stand
+ * entry owner (the subject-area owner) is never touched; Joana's and Neil's built-in lists stand
  * beside these until views replace them.
  */
 

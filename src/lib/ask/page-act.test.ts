@@ -15,12 +15,12 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
+const JOANA: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal" };
 
 /** An RFP in drafting with three questions under one heading: no owner, no draft, no buyer question suggested yet. */
 function setup() {
   const db = openDb(":memory:");
-  db.insert(S.people).values([{ person_id: "p-joanna", name: "Joanna Neal" }]).run();
+  db.insert(S.people).values([{ person_id: "p-joana", name: "Joana Neal" }]).run();
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley", lifecycle_state: "drafting", line_of_business: "TSI_CANADA" }).returning().get().rfp_id;
   const row = (ordinal: number, text: string, kind: "question" | "heading") =>
     db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "security", kind, heading_level: kind === "heading" ? 1 : null, source_label: `1.0${ordinal}` }).returning().get();
@@ -41,9 +41,9 @@ describe("the page's own next act among the empty state's suggestions (D3)", () 
 
   it("says how many the act would take, in the act's own terms, on Draft and Q&A, and nothing on Plan (D-302)", async () => {
     const { db, rfp_id } = setup();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/drafting?q=1#a`, rfp_id)).toBe("Draft the 3 questions that have no draft yet");
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/qa`, rfp_id)).toBe("Suggest questions to ask the buyer");
+    expect(await pageAct(db, JOANA, `/rfps/${rfp_id}/plan`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANA, `/rfps/${rfp_id}/drafting?q=1#a`, rfp_id)).toBe("Draft the 3 questions that have no draft yet");
+    expect(await pageAct(db, JOANA, `/rfps/${rfp_id}/qa`, rfp_id)).toBe("Suggest questions to ask the buyer");
   });
 
   it("says one question as one", () => {
@@ -57,20 +57,20 @@ describe("the page's own next act among the empty state's suggestions (D3)", () 
 
   it("gives nothing on a page without one, on another RFP's page, or where Ask can't act for the person", async () => {
     const { db, rfp_id } = setup();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/requirements`, rfp_id)).toBeNull();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}`, rfp_id)).toBeNull();
-    expect(await pageAct(db, JOANNA, `/rfps/another/drafting`, rfp_id)).toBeNull();
-    expect(await pageAct(db, { ...JOANNA, role: "viewer" }, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANA, `/rfps/${rfp_id}/requirements`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANA, `/rfps/${rfp_id}`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANA, `/rfps/another/drafting`, rfp_id)).toBeNull();
+    expect(await pageAct(db, { ...JOANA, role: "viewer" }, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
     vi.stubEnv("ASK_ACTS", "off");
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANA, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
   });
 
   it("gives nothing on a closed RFP, or on someone else's practice RFP (D-132)", async () => {
     const { db, rfp_id } = setup();
     db.insert(S.practice_rfps).values({ rfp_id, actor_id: "nikki.parker" }).run();
-    expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
+    expect(await pageAct(db, JOANA, `/rfps/${rfp_id}/drafting`, rfp_id)).toBeNull();
     db.delete(S.practice_rfps).run();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
-    for (const page of ["plan", "drafting", "qa"]) expect(await pageAct(db, JOANNA, `/rfps/${rfp_id}/${page}`, rfp_id), page).toBeNull();
+    for (const page of ["plan", "drafting", "qa"]) expect(await pageAct(db, JOANA, `/rfps/${rfp_id}/${page}`, rfp_id), page).toBeNull();
   });
 });

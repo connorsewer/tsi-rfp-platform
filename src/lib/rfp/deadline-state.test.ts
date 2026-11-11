@@ -60,8 +60,8 @@ describe("a step's own lateness, one way (D-355)", () => {
     expect(stepLateWords(intakeDueAt("2026-09-20T14:00:00.000Z"), now)).toBe("Late 32 days");
   });
   it("calls an RFP the person's own on its team or when an act of theirs waits on them", () => {
-    const rfp = { opportunity_owner_id: null, rfp_lead_id: "neil.brooks", proposal_writer_ids: ["joanna.reyes"] };
-    expect(isPersonsOwn(rfp, ["joanna.reyes"], false)).toBe(true);
+    const rfp = { opportunity_owner_id: null, rfp_lead_id: "neil.brooks", proposal_writer_ids: ["joana.reyes"] };
+    expect(isPersonsOwn(rfp, ["joana.reyes"], false)).toBe(true);
     expect(isPersonsOwn(rfp, ["nikki.parker"], false)).toBe(false);
     expect(isPersonsOwn(rfp, ["nikki.parker"], true)).toBe(true);
   });

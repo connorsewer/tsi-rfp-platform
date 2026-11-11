@@ -21,9 +21,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "b-1" };
-const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "undo-1" };
+const atButton: Principal = { ...JOANA, via: "button", correlation_id: "undo-1" };
 
 const TITLE = "Describe your information security policy.";
 const WORDS = "TSI keeps a written information security policy, reviewed every year.";
@@ -32,7 +32,7 @@ function setup(trust: "review_needed" | "approved_trusted" = "review_needed") {
   const db = openDb(":memory:");
   db.insert(S.people)
     .values([
-      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-joana", name: "Joana Neal" },
       { person_id: "p-neil", name: "Neil Brooks" },
       { person_id: "p-xena", name: "Xena Ruiz", email: "xena@example.com" },
     ])
@@ -49,7 +49,7 @@ function setup(trust: "review_needed" | "approved_trusted" = "review_needed") {
       domain_tags: ["information_security"],
     })
     .run();
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(db, base, { scope: "library", title: "Library" });
   if (!opened.ok) throw new Error(opened.message);
   const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Tidy the policy entry." }], tier: "fast" });
@@ -75,7 +75,7 @@ const save = { content_item_id: "ci-policy", title: "Describe your security poli
  * hand, and the sentence that says why Ask's stays.
  */
 const CHANGED: Array<{ name: keyof typeof REGISTRY; ask: Record<string, unknown>; neil: [keyof typeof REGISTRY, Record<string, unknown>]; why: string }> = [
-  { name: "library_entry_set_owner", ask: { content_item_id: "ci-policy", owner_id: "p-joanna", reason: null }, neil: ["library_entry_set_owner", { content_item_id: "ci-policy", owner_id: "p-neil", reason: null }], why: "Who owns" },
+  { name: "library_entry_set_owner", ask: { content_item_id: "ci-policy", owner_id: "p-joana", reason: null }, neil: ["library_entry_set_owner", { content_item_id: "ci-policy", owner_id: "p-neil", reason: null }], why: "Who owns" },
   { name: "library_entry_set_tags", ask: { content_item_id: "ci-policy", field: "topic", values: ["finance"] }, neil: ["library_entry_set_tags", { content_item_id: "ci-policy", field: "topic", values: ["compliance"] }], why: "The topics of" },
   { name: "library_entry_set_type", ask: { content_item_id: "ci-policy", content_type: "policy_or_control" }, neil: ["library_entry_set_type", { content_item_id: "ci-policy", content_type: "atomic_answer" }], why: "The type of" },
   { name: "library_entry_set_recheck", ask: { content_item_id: "ci-policy", date: "2027-01-15", cadence: null }, neil: ["library_entry_set_recheck", { content_item_id: "ci-policy", date: "2027-03-01", cadence: null }], why: "The next recheck date of" },
@@ -119,7 +119,7 @@ describe("Undo this turn on the Library (slice B, H1)", () => {
 });
 
 describe("a Save that sent an approved entry back to review (fork 1)", () => {
-  it("puts the approval back with the words it covered, as Joanna's own reversing record, and Activity says so", async () => {
+  it("puts the approval back with the words it covered, as Joana's own reversing record, and Activity says so", async () => {
     const s = setup("approved_trusted");
     await run(s.db, "library_entry_edit", s.asAsk, save);
     expect(entry(s.db)).toMatchObject({ trust_status: "review_needed", version: 2 });
@@ -137,15 +137,15 @@ describe("a Save that sent an approved entry back to review (fork 1)", () => {
       [2, contentHash(save.title, save.body)],
       [3, contentHash(TITLE, WORDS)],
     ]);
-    expect(versions[2]).toMatchObject({ title: TITLE, body: WORDS, actor_id: "joanna.neal" });
+    expect(versions[2]).toMatchObject({ title: TITLE, body: WORDS, actor_id: "joana.neal" });
 
-    // Joanna's reversing ledger row, from review back to approved, and the event naming it.
+    // Joana's reversing ledger row, from review back to approved, and the event naming it.
     const rows = ledger(s.db);
     const undid = rows.at(-1)!;
-    expect(undid).toMatchObject({ from_trust_status: "review_needed", to_trust_status: "approved_trusted", actor_id: "joanna.neal" });
+    expect(undid).toMatchObject({ from_trust_status: "review_needed", to_trust_status: "approved_trusted", actor_id: "joana.neal" });
     expect(undid.note).toContain("put back the words of version 1");
     const restored = events(s.db).at(-1)!;
-    expect(restored).toMatchObject({ event_type: "content.trust_status_changed", actor_id: "joanna.neal", previous_state: "review_needed", new_state: "approved_trusted" });
+    expect(restored).toMatchObject({ event_type: "content.trust_status_changed", actor_id: "joana.neal", previous_state: "review_needed", new_state: "approved_trusted" });
     expect(restored.metadata).toMatchObject({ ledger_id: undid.ledger_id, cause: "undid_edit", reverses: demotion.event_id, via: "ask", undoes_turn: s.turn_id });
     expect(restored.metadata.turn_id).toBeUndefined();
     expect(shownLabel(restored)).toBe("Undid: Library trust changed");
@@ -161,7 +161,7 @@ describe("a Save that sent an approved entry back to review (fork 1)", () => {
     expect(entry(s.db)).toMatchObject({ trust_status: "review_needed", version: 3, title: TITLE, content_text_or_reference: WORDS, content_hash: contentHash(TITLE, WORDS) });
     // The reverse is one appended edit, from the Save's version to the next, as Ask, naming no turn.
     const reverse = events(s.db).at(-1)!;
-    expect(reverse).toMatchObject({ event_type: "content.edited", actor_id: "joanna.neal", previous_state: "2", new_state: "3" });
+    expect(reverse).toMatchObject({ event_type: "content.edited", actor_id: "joana.neal", previous_state: "2", new_state: "3" });
     expect(reverse.metadata).toMatchObject({ from_version: 2, version: 3, restored_from: 1, reverses: saveEvent.event_id, reverses_type: "content.edited", via: "ask", undoes_turn: s.turn_id });
     expect(reverse.metadata.turn_id).toBeUndefined();
     expect(ledger(s.db)).toEqual([]);

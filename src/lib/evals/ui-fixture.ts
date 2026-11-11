@@ -73,7 +73,7 @@ export function seedUiFixture(db: Db): UiFixture {
   db.insert(S.people)
     .values([
       { person_id: dani, name: "Danielle (Dani) Smathers", title: "Manager, Client Audits", department: "Compliance" },
-      { person_id: crypto.randomUUID(), name: "Joanna Budish", title: "Chief Compliance Officer", department: "Compliance" },
+      { person_id: crypto.randomUUID(), name: "Joana Budish", title: "Chief Compliance Officer", department: "Compliance" },
       { person_id: crypto.randomUUID(), name: "Neil Carter", title: "Director, Information Security", department: "IT" },
     ])
     .run();

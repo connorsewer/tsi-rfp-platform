@@ -132,10 +132,10 @@ describe("signOffFinalQa", () => {
 
   it("records the sign-off with its note and leaves the RFP at final_qa", () => {
     const { db, rfp } = inQa();
-    const r = signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: "joanna.budish", note: NOTE });
-    expect(r.ok && r.status).toMatchObject({ state: "signed_off", started_by: NIKKI, signed_off_by: "joanna.budish", note: NOTE });
+    const r = signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: "joana.budish", note: NOTE });
+    expect(r.ok && r.status).toMatchObject({ state: "signed_off", started_by: NIKKI, signed_off_by: "joana.budish", note: NOTE });
     expect(state(db, rfp.rfp_id)).toBe("final_qa");
-    expect(qaEvents(db).at(-1)).toMatchObject({ event_type: "final_qa.signed_off", actor_id: "joanna.budish", actor_type: "user", previous_state: "final_qa", new_state: "final_qa", reason: NOTE });
+    expect(qaEvents(db).at(-1)).toMatchObject({ event_type: "final_qa.signed_off", actor_id: "joana.budish", actor_type: "user", previous_state: "final_qa", new_state: "final_qa", reason: NOTE });
     expect(signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: NOTE })).toEqual({ ok: false, error: "Final QA is already signed off." });
   });
 

@@ -40,7 +40,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
 
 /**
  * An RFP in drafting with a plan (a planned task, a hand-added one, a milestone), a Document with two
@@ -51,16 +51,16 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
   const db = openDb(":memory:");
   db.insert(S.people)
     .values([
-      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-joana", name: "Joana Neal" },
       { person_id: "p-neil", name: "Neil Brooks" },
       { person_id: "p-walt", name: "Walt Okafor" },
     ])
     .run();
-  // A fact added in the app, which Joanna keeps, checked yearly.
+  // A fact added in the app, which Joana keeps, checked yearly.
   db.insert(S.facts_registry).values({ fact_id: "app-uptime", label: "Uptime", value_text: "99.9%", source: "app", governance: "verified", as_of: "2026-06-30" }).run();
-  db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joanna", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
-  // Neil and Joanna write, so Ask's assign acts can give him questions (D-302).
-  db.insert(S.accounts).values([{ person_id: "p-neil", actor_id: "neil.brooks", role: "writer" }, { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" }]).run();
+  db.insert(S.fact_stewardship).values({ fact_id: "app-uptime", owner_id: "p-joana", review_every_days: 365, updated_at: "2026-07-01T00:00:00.000Z" }).run();
+  // Neil and Joana write, so Ask's assign acts can give him questions (D-302).
+  db.insert(S.accounts).values([{ person_id: "p-neil", actor_id: "neil.brooks", role: "writer" }, { person_id: "p-joana", actor_id: "joana.neal", role: "writer" }]).run();
   // A subject area Neil owns, with no backup yet.
   db.insert(S.domain_owners).values({ person_id: "p-neil", domain: "claims", subdomain: "Medical billing", role_type: "primary" }).run();
   const rfp = db
@@ -73,7 +73,7 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
       submission_timezone: "America/Chicago",
       opportunity_owner_id: "nikki.parker",
       rfp_lead_id: "nikki.parker",
-      proposal_writer_ids: ["joanna.neal"],
+      proposal_writer_ids: ["joana.neal"],
     })
     .returning()
     .get();
@@ -123,9 +123,9 @@ function setup(state: "drafting" | "won_closed" = "drafting") {
 
 type Setup = ReturnType<typeof setup>;
 
-/** A finished turn of Joanna's, and Joanna as Ask acting on it. */
+/** A finished turn of Joana's, and Joana as Ask acting on it. */
 function turnOf(db: Db, rfp_id: string): { turn_id: string; asAsk: Principal } {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Plan" });
   if (!opened.ok) throw new Error(opened.message);
   const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Fix the plan." }], tier: "fast" });
@@ -134,8 +134,8 @@ function turnOf(db: Db, rfp_id: string): { turn_id: string; asAsk: Principal } {
   return { turn_id: started.turn_id, asAsk: { ...base, correlation_id: started.turn_id, turn_id: started.turn_id } };
 }
 
-/** Joanna at the panel's Undo button: the endpoint's principal. */
-const atButton = (role: Principal["role"] = "writer"): Principal => ({ ...JOANNA, role, via: "button", correlation_id: "undo-1" });
+/** Joana at the panel's Undo button: the endpoint's principal. */
+const atButton = (role: Principal["role"] = "writer"): Principal => ({ ...JOANA, role, via: "button", correlation_id: "undo-1" });
 
 const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, input: unknown, gateway?: ReturnType<typeof createExtractStubGateway>) => {
   const result = await runAction(REGISTRY[name] as unknown as ActionDef, principal, input, { db, ...(gateway && { gateway }) });
@@ -149,16 +149,16 @@ function rows(db: Db) {
   return snap;
 }
 
-/** What the pages the acts touch show Joanna, read through their own loaders, and any a case adds. Activity is left out: it shows the undo. */
+/** What the pages the acts touch show Joana, read through their own loaders, and any a case adds. Activity is left out: it shows the undo. */
 async function pages(db: Db, rfp_id: string, more: readonly string[] = []) {
-  const reader: Principal = { ...JOANNA, via: "ask", correlation_id: "read" };
+  const reader: Principal = { ...JOANA, via: "ask", correlation_id: "read" };
   const out: Record<string, unknown> = {};
   for (const path of [`/rfps/${rfp_id}`, `/rfps/${rfp_id}/plan`, `/rfps/${rfp_id}/drafting`, `/rfps/${rfp_id}/drafting/document`, `/rfps/${rfp_id}/requirements`, `/rfps/${rfp_id}/requirements?filter=artifacts`, "/today", ...more]) {
     const read = await readView(db, reader, path);
     expect(read, path).toMatchObject({ ok: true });
     out[path] = (read as { data: unknown }).data;
   }
-  return { ...out, sections: [...sectionStates(db, rfp_id)], ready: [...readySections(db, rfp_id).keys()], done: doneToday(db, JOANNA.actor_id) };
+  return { ...out, sections: [...sectionStates(db, rfp_id)], ready: [...readySections(db, rfp_id).keys()], done: doneToday(db, JOANA.actor_id) };
 }
 
 const events = (db: Db) => db.select().from(S.workflow_events).all();
@@ -170,7 +170,7 @@ const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "w
  * One case per act Undo this turn reverses: what the act is given, and anything that has to stand
  * before it (a section has to be ready before it is reopened). Every act with `undo: "reversed"` has
  * one; the guard below fails when a new one doesn't. `changes` is how many records one run changes,
- * when it is more than one: a join changes the row joined into and the row joined. `role` is Joanna's
+ * when it is more than one: a join changes the row joined into and the row joined. `role` is Joana's
  * for an act only a super admin takes, and `pages` the pages beyond the RFP's that show the change.
  */
 /**
@@ -201,7 +201,7 @@ const LIBRARY_PAGES = () => ["/content", "/content/ci-policy", "/content/owners"
 /** D-211: a comment on 3.3.1's whole answer, by hand, and the newest thread's id. */
 const commentBy = (who: Principal, body = "Is 1970 right?") => async (s: Setup) => run(s.db, "comment_add", who, { rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, body });
 const newestComment = (s: Setup) => s.db.select().from(S.answer_comments).all().at(-1)!.comment_id;
-const JOANNA_HERE: Principal = { ...JOANNA, via: "button", correlation_id: "b-2" };
+const JOANA_HERE: Principal = { ...JOANA, via: "button", correlation_id: "b-2" };
 const library = (input: Record<string, unknown>, more: { changes?: number } = {}) => ({ before: libraryEntries, input: () => input, pages: LIBRARY_PAGES, ...more });
 
 const CASES: Record<
@@ -227,7 +227,7 @@ const CASES: Record<
   // D-349: a cover line the read left off as a header, put on the list, and off it again.
   requirement_add_passage: {
     before: async (s) => {
-      const file = s.db.insert(S.package_items).values({ rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joanna.neal", storage_reference: "unused/RFP.pdf" }).returning().get().package_item_id;
+      const file = s.db.insert(S.package_items).values({ rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joana.neal", storage_reference: "unused/RFP.pdf" }).returning().get().package_item_id;
       s.db.insert(S.document_passages).values({ passage_id: "p-cover", package_item_id: file, rfp_id: s.rfp_id, ordinal: 0, shape: "paragraph", text: "WR Berkley Request for Proposal", page: 1, locator: "page 1", anchor: [], style: {}, char_count: 31 }).run();
       s.db.insert(S.requirement_reads).values({ rfp_id: s.rfp_id, package_item_id: file, correlation_id: "read-1", passage_count: 1, accounted: 1, furniture_ids: ["p-cover"], complete: true }).run();
     },
@@ -289,17 +289,17 @@ const CASES: Record<
   // Two rows to one person, and both back.
   owner_assign_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], owner_id: "p-neil", reason: null }), changes: 2 },
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
-  // Draft › Proposal and the registry. The details come back to the defaults; Joanna's fact to her, yearly, its last change and all.
+  // Draft › Proposal and the registry. The details come back to the defaults; Joana's fact to her, yearly, its last change and all.
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
     role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
-  // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joanna's own words change or go, and come back.
+  // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joana's own words change or go, and come back.
   comment_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, response_item_id: null, quote: null, body: "Neil, is 1970 right?", for_person_id: "p-neil" }) },
   comment_reply: { before: commentBy(NEIL), input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s), body: "It is: the charter says so." }) },
-  comment_edit: { before: commentBy(JOANNA_HERE), input: (s) => ({ rfp_id: s.rfp_id, comment_id: newestComment(s), body: "Is 1970 the right year?" }) },
+  comment_edit: { before: commentBy(JOANA_HERE), input: (s) => ({ rfp_id: s.rfp_id, comment_id: newestComment(s), body: "Is 1970 the right year?" }) },
   comment_resolve: { before: commentBy(NEIL), input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s) }) },
   comment_reopen: {
     before: async (s) => {
@@ -308,7 +308,7 @@ const CASES: Record<
     },
     input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s) }),
   },
-  comment_withdraw: { before: commentBy(JOANNA_HERE), input: (s) => ({ rfp_id: s.rfp_id, comment_id: newestComment(s) }) },
+  comment_withdraw: { before: commentBy(JOANA_HERE), input: (s) => ({ rfp_id: s.rfp_id, comment_id: newestComment(s) }) },
   // Review and Q&A. Neil's expert question waits on him with its open link; the date and the link's date come back.
   sme_question_due_set: {
     before: async (s) => expertQuestion(s),
@@ -538,7 +538,7 @@ function PACKAGE_PAGE(s: Setup) {
 /** One file the inventory typed, and its list of what may be missing, so Files and checks has something to correct and handle. */
 function packageFiles(s: Setup) {
   s.db.insert(S.package_items)
-    .values({ package_item_id: "pi-rfp", rfp_id: s.rfp_id, source_type: "portal_download", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joanna.neal", document_type: "solicitation", version_status: "current", storage_reference: "x/RFP.pdf" })
+    .values({ package_item_id: "pi-rfp", rfp_id: s.rfp_id, source_type: "portal_download", original_filename: "RFP.pdf", normalized_display_name: "RFP.pdf", captured_by: "joana.neal", document_type: "solicitation", version_status: "current", storage_reference: "x/RFP.pdf" })
     .run();
   recordEvent(s.db, {
     rfp_id: s.rfp_id,
@@ -629,9 +629,9 @@ describe("verified reverse: every reverse puts back exactly what its act changed
       for (const e of reversals) {
         expect(e.metadata).toMatchObject({ via: "ask", undoes_turn: turn_id, reverses_type: wrote.find((w) => w.event_id === e.metadata.reverses)!.event_type });
         expect(e.metadata.turn_id).toBeUndefined();
-        expect(e.actor_id).toBe(JOANNA.actor_id);
+        expect(e.actor_id).toBe(JOANA.actor_id);
       }
-      expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: c.changes ?? 1 } });
+      expect(undoViews(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: c.changes ?? 1 } });
     });
   }
 });
@@ -711,9 +711,9 @@ describe("Undo this turn on Drafting", () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "owner_assign", asAsk, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null });
-    await run(s.db, "owner_assign", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-joanna", reason: null });
+    await run(s.db, "owner_assign", NEIL, { rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-joana", reason: null });
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", kept: [{ what: "Assigned 4.2", why: "4.2 has a different owner since, so it stays as it is now." }] });
-    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.proposed_domain_owner_id).toBe("p-joanna");
+    expect(s.db.select().from(S.requirements).where(eq(S.requirements.requirement_id, s.references.requirement_id)).get()!.proposed_domain_owner_id).toBe("p-joana");
   });
 
   it("leaves the notes someone has rewritten since, as they left them", async () => {
@@ -836,7 +836,7 @@ describe("undoTurn", () => {
     const added = s.db.select().from(S.tasks).where(eq(S.tasks.title, "Send the questions")).get()!;
     // The task Ask added, then gave to Neil: the assignment comes back first, so the task is as it went on, and comes off.
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: added.task_id, owner_id: "p-neil" });
-    expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 2, undone: 0 } });
+    expect(undoViews(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: { open: 2, undone: 0 } });
 
     const undone = undoTurn(s.db, atButton(), turn_id);
     expect(undone).toEqual({
@@ -928,15 +928,15 @@ describe("undoTurn", () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
-    // A marked conversation puts acts on cards: Joanna presses one for a reversible act, and one for an act with no reverse.
+    // A marked conversation puts acts on cards: Joana presses one for a reversible act, and one for an act with no reverse.
     const rename = await mintCard(s.db, REGISTRY.plan_edit_milestone as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id, milestone_id: s.milestone.milestone_id, title: "Pink team review", date: "2026-10-26" });
     const sort = REGISTRY.plan_set_kickoff_questions as unknown as ActionDef;
     expect(sort.undo).toBe("none");
     if (!rename.ok) throw new Error(rename.message);
-    const panel: Principal = { ...JOANNA, via: "ask", correlation_id: "press-1" };
+    const panel: Principal = { ...JOANA, via: "ask", correlation_id: "press-1" };
     expect(await press(s.db, panel, { card_id: rename.card_id, decision: "accepted" })).toMatchObject({ ok: true });
 
-    const fixed = s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "plan_draw", action: "plan_draw", action_input: {}, preview: { says: "Draw the plan again", shows: null }, versions_read: {}, created_by: JOANNA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Draw the plan again", decision: "accepted", decided_by: JOANNA.actor_id, seal: "x" }).returning().get();
+    const fixed = s.db.insert(S.proposed_changes).values({ source: "chat", target_type: "action", target_id: "plan_draw", action: "plan_draw", action_input: {}, preview: { says: "Draw the plan again", shows: null }, versions_read: {}, created_by: JOANA.actor_id, batch_id: turn_id, rfp_id: s.rfp_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "Draw the plan again", decision: "accepted", decided_by: JOANA.actor_id, seal: "x" }).returning().get();
 
     const undone = undoTurn(s.db, atButton(), turn_id);
     expect(undone).toMatchObject({
@@ -956,8 +956,8 @@ describe("undoTurn", () => {
     if (!card.ok) throw new Error(card.message);
 
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true, reversed: [], dismissed: 1, message: "Dismissed 1 card it left for you." });
-    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card.card_id)).get()).toMatchObject({ decision: "rejected", decided_by: JOANNA.actor_id });
-    expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "stale_card" });
+    expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, card.card_id)).get()).toMatchObject({ decision: "rejected", decided_by: JOANA.actor_id });
+    expect(await press(s.db, { ...JOANA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, code: "stale_card" });
   });
 
   it("withdraws the answer words the turn proposed that still wait, and lists accepted ones as staying", async () => {
@@ -978,14 +978,14 @@ describe("undoTurn", () => {
           current_version: 1,
           proposed_text: "TSI has served carriers around the clock since 1970.",
           decision,
-          created_by: JOANNA.actor_id,
-          ...(decision === "accepted" ? { decided_by: JOANNA.actor_id, result_version: 2 } : {}),
+          created_by: JOANA.actor_id,
+          ...(decision === "accepted" ? { decided_by: JOANA.actor_id, result_version: 2 } : {}),
         })
         .returning()
         .get();
     const waiting = propose("3.3.1", "pending");
     propose("4.1", "accepted");
-    expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 1, undone: 0 } });
+    expect(undoViews(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: { open: 1, undone: 0 } });
     const answers = s.db.select().from(S.response_items).all();
 
     expect(undoTurn(s.db, atButton(), turn_id)).toEqual({
@@ -1000,7 +1000,7 @@ describe("undoTurn", () => {
     });
     expect(s.db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, waiting.proposed_change_id)).get()).toMatchObject({
       decision: "rejected",
-      decided_by: JOANNA.actor_id,
+      decided_by: JOANA.actor_id,
       note: "Withdrawn when its turn was undone.",
     });
     expect(events(s.db).filter((e) => e.event_type === "proposed_change.rejected")).toMatchObject([
@@ -1008,7 +1008,7 @@ describe("undoTurn", () => {
       {
         correlation_id: turn_id,
         actor_type: "user",
-        actor_id: JOANNA.actor_id,
+        actor_id: JOANA.actor_id,
         related_object_id: question("3.3.1"),
         reason: "Withdrawn when its turn was undone.",
         metadata: { via: "ask", source: "chat", batch_id: turn_id, base_version: 1, result_version: null, edited: false, undoes_turn: turn_id },
@@ -1016,7 +1016,7 @@ describe("undoTurn", () => {
     ]);
     expect(events(s.db).find((e) => e.event_type === "proposed_change.rejected")!.metadata.turn_id).toBeUndefined();
     // Withdrawing is the undo, not an act of the day's.
-    expect(doneToday(s.db, JOANNA.actor_id).map((a) => a.title)).toEqual([]);
+    expect(doneToday(s.db, JOANA.actor_id).map((a) => a.title)).toEqual([]);
     // No answer's words changed: a proposal was only ever waiting.
     expect(s.db.select().from(S.response_items).all()).toEqual(answers);
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "moved_on", message: "Nothing was undone: nothing this turn changed can be undone from here. Each change below says why. Change it on its page instead.", withdrawn: 0 });
@@ -1028,7 +1028,7 @@ describe("undoTurn", () => {
     const target = s.db.select().from(S.requirements).where(eq(S.requirements.source_label, "4.1")).get()!.requirement_id;
     const waiting = s.db
       .insert(S.proposed_changes)
-      .values({ source: "chat", batch_id: turn_id, rfp_id: s.rfp_id, target_type: "response_item", target_id: target, base_version: 1, base_text: "TSI has served carriers since 1970.", current_version: 1, proposed_text: "TSI has served carriers for fifty years.", created_by: JOANNA.actor_id })
+      .values({ source: "chat", batch_id: turn_id, rfp_id: s.rfp_id, target_type: "response_item", target_id: target, base_version: 1, base_text: "TSI has served carriers since 1970.", current_version: 1, proposed_text: "TSI has served carriers for fifty years.", created_by: JOANA.actor_id })
       .returning()
       .get();
     s.db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" }).run();
@@ -1054,7 +1054,7 @@ describe("undoTurn", () => {
     const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "super_admin", via: "button", correlation_id: "undo-2" };
     expect(undoTurn(s.db, neil, turn_id)).toEqual({ ok: false, code: "not_allowed", error: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations.", message: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations." });
     expect(undoTurn(s.db, atButton("viewer"), turn_id)).toMatchObject({ ok: false, code: "not_allowed" });
-    expect(undoTurn(s.db, atButton(), "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(undoTurn(s.db, atButton(), "ask.joana.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
     s.db.update(S.ask_turns).set({ status: "running" }).where(eq(S.ask_turns.turn_id, turn_id)).run();
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was undone: this turn is still running. Stop it first, then undo it." });
     expect(s.db.select().from(S.tasks).where(eq(S.tasks.task_id, s.planned.task_id)).get()!.owner_id).toBe("p-neil");
@@ -1066,7 +1066,7 @@ describe("what reads an undone change", () => {
     const s = setup();
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_assign_task", asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
-    expect(doneToday(s.db, JOANNA.actor_id).map((d) => d.title)).toEqual(["Assigned a plan task"]);
+    expect(doneToday(s.db, JOANA.actor_id).map((d) => d.title)).toEqual(["Assigned a plan task"]);
     undoTurn(s.db, atButton(), turn_id);
 
     const rows = activityView(s.db, s.rfp_id).rows.filter((r) => r.event_type === "task.owner_assigned");
@@ -1074,7 +1074,7 @@ describe("what reads an undone change", () => {
       ["Plan task assigned", "ask", null],
       ["Undid: Plan task assigned", "ask", "Undo this turn in Ask put this back."],
     ]);
-    expect(doneToday(s.db, JOANNA.actor_id)).toEqual([]);
+    expect(doneToday(s.db, JOANA.actor_id)).toEqual([]);
   });
 
   it("a section reads exactly as before its undone mark, and a later mark by hand still counts", async () => {
@@ -1096,11 +1096,11 @@ describe("what a failed turn left behind", () => {
     const quiet = turnOf(s.db, s.rfp_id);
     const acted = turnOf(s.db, s.rfp_id);
     await run(s.db, "plan_add_task", acted.asAsk, { rfp_id: s.rfp_id, title: "Send the questions", due: "2026-10-20" });
-    expect(failedWrote(s.db, JOANNA, [quiet.turn_id, acted.turn_id])).toEqual({ [quiet.turn_id]: "nothing", [acted.turn_id]: "undo" });
+    expect(failedWrote(s.db, JOANA, [quiet.turn_id, acted.turn_id])).toEqual({ [quiet.turn_id]: "nothing", [acted.turn_id]: "undo" });
     // Once undone, what it did is still on the record, and nothing is left to take back.
     expect(undoTurn(s.db, atButton(), acted.turn_id)).toMatchObject({ ok: true });
-    expect(failedWrote(s.db, JOANNA, [acted.turn_id])).toEqual({ [acted.turn_id]: "stays" });
-    expect(failedWrote(s.db, JOANNA, [])).toEqual({});
+    expect(failedWrote(s.db, JOANA, [acted.turn_id])).toEqual({ [acted.turn_id]: "stays" });
+    expect(failedWrote(s.db, JOANA, [])).toEqual({});
   });
 
   it("says its cards wait when all it left is cards, and what it did once one is pressed", async () => {
@@ -1111,13 +1111,13 @@ describe("what a failed turn left behind", () => {
     // A marked conversation under ASK_ACTS_MARKED=cards cards an act Undo reverses too: nothing of it has run either.
     const assign = await mintCard(s.db, REGISTRY.plan_assign_task as unknown as ActionDef, asAsk, { rfp_id: s.rfp_id, task_id: s.planned.task_id, owner_id: "p-neil" });
     if (!assign.ok) throw new Error(assign.message);
-    expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "cards" });
+    expect(failedWrote(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: "cards" });
 
-    expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-1" }, { card_id: assign.card_id, decision: "accepted" })).toMatchObject({ ok: true });
-    expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "undo" });
-    expect(await press(s.db, { ...JOANNA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "rejected" })).toMatchObject({ ok: true });
+    expect(await press(s.db, { ...JOANA, via: "ask", correlation_id: "press-1" }, { card_id: assign.card_id, decision: "accepted" })).toMatchObject({ ok: true });
+    expect(failedWrote(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: "undo" });
+    expect(await press(s.db, { ...JOANA, via: "ask", correlation_id: "press-2" }, { card_id: card.card_id, decision: "rejected" })).toMatchObject({ ok: true });
     expect(undoTurn(s.db, atButton(), turn_id)).toMatchObject({ ok: true });
-    expect(failedWrote(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: "stays" });
+    expect(failedWrote(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: "stays" });
   });
 });
 
@@ -1181,7 +1181,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     const { asAsk } = turnOf(s.db, s.rfp_id);
     const admin: Principal = { ...asAsk, role: "super_admin" };
     await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: null, backup_id: "p-neil", review_every_days: 180 });
-    expect(steward(s.db)).toMatchObject({ owner_id: "p-joanna", backup_id: "p-neil", review_every_days: 180 });
+    expect(steward(s.db)).toMatchObject({ owner_id: "p-joana", backup_id: "p-neil", review_every_days: 180 });
     await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: "p-walt" });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: "p-neil", review_every_days: 180 });
     await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: null, backup_id: "none" });
@@ -1208,7 +1208,7 @@ describe("the background runs still writing for a turn", () => {
     const now = new Date().toISOString();
     const old = new Date(Date.now() - 24 * 3600_000).toISOString();
     const job = (turn_id: string, values: Partial<typeof S.jobs.$inferInsert>) =>
-      db.insert(S.jobs).values({ kind: "drafting", rfp_id, correlation_id: `j-${turn_id}`, status: "running", payload: { spend_owner: "joanna.neal", via: "ask", turn_id }, started_at: now, heartbeat_at: now, ...values }).run();
+      db.insert(S.jobs).values({ kind: "drafting", rfp_id, correlation_id: `j-${turn_id}`, status: "running", payload: { spend_owner: "joana.neal", via: "ask", turn_id }, started_at: now, heartbeat_at: now, ...values }).run();
     job("t-drafting", {});
     job("t-run", { kind: "extraction" });
     job("t-cancelled", { status: "cancelled" });

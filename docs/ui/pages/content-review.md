@@ -8,7 +8,7 @@
 Let a content owner or custodian decide, one card at a time, whether a library item or a proposed change is fit to reuse, and record that decision as the only path to a trusted status.
 
 ## Users and the act it leads to
-Content owners (54 SMEs, occasional, often from an email link to one card) and custodians (Nikki, Connor, Joanna, Neil) clearing the queue in batches. Acts, four buttons (design doc section 7): approve, approve with conditions, return with a note, deprecate. Each calls `promoteContentItem` (the only writer of `trust_status`) or records a return.
+Content owners (54 SMEs, occasional, often from an email link to one card) and custodians (Nikki, Connor, Joana, Neil) clearing the queue in batches. Acts, four buttons (design doc section 7): approve, approve with conditions, return with a note, deprecate. Each calls `promoteContentItem` (the only writer of `trust_status`) or records a return.
 
 ## Layout
 List-detail: a queue of cards on the left, one card open on the right. Cards, not documents.

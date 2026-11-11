@@ -74,22 +74,22 @@ describe("out with a person", () => {
 
   it("marks the answers a download took out, until that person brings a file back", () => {
     const { db, rfp_id, event } = seed();
-    event("export.word_downloaded", "joanna.neal", "2026-10-08T14:10:00Z", { out: true, requirement_ids: ["q1", "q2"] });
+    event("export.word_downloaded", "joana.neal", "2026-10-08T14:10:00Z", { out: true, requirement_ids: ["q1", "q2"] });
     event("export.word_downloaded", "neil.ortiz", "2026-10-08T15:00:00Z", { copy: "working" });
     const out = outWith(db, rfp_id, NOW);
     expect([...out.keys()]).toEqual(["q1", "q2"]);
-    expect(out.get("q1")).toMatchObject({ actor_id: "joanna.neal", name: "Joanna Neal" });
+    expect(out.get("q1")).toMatchObject({ actor_id: "joana.neal", name: "Joana Neal" });
     expect(sectionsOut(SECTIONS, out)).toEqual({ "3": out.get("q1") });
 
     event("document_import.uploaded", "neil.ortiz", "2026-10-09T09:00:00Z");
     expect(outWith(db, rfp_id, NOW).size).toBe(2);
-    event("document_import.uploaded", "joanna.neal", "2026-10-09T10:00:00Z");
+    event("document_import.uploaded", "joana.neal", "2026-10-09T10:00:00Z");
     expect(outWith(db, rfp_id, NOW).size).toBe(0);
   });
 
   it("moves to whoever took the answers out last, and lapses after a week", () => {
     const { db, rfp_id, event } = seed();
-    event("export.word_downloaded", "joanna.neal", "2026-10-01T09:00:00Z", { out: true, requirement_ids: ["q1", "q3"] });
+    event("export.word_downloaded", "joana.neal", "2026-10-01T09:00:00Z", { out: true, requirement_ids: ["q1", "q3"] });
     event("export.word_downloaded", "neil.ortiz", "2026-10-08T09:00:00Z", { out: true, requirement_ids: ["q3"] });
     const out = outWith(db, rfp_id, NOW);
     expect([...out.keys()]).toEqual(["q3"]);

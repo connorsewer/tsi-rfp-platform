@@ -33,7 +33,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
 const NEIL: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "button", correlation_id: "neil-1" };
 const QUESTIONS = ["Describe your multi-factor authentication.", "Describe your role-based access control.", "Describe your encryption at rest."];
 
@@ -69,7 +69,7 @@ const gateway: AiGateway = {
  */
 function setup(opts: { asked_twice?: true } = {}) {
   const db = openDb(":memory:");
-  db.insert(S.people).values([{ person_id: "p-joanna", name: "Joanna Neal" }, { person_id: "p-neil", name: "Neil Brooks" }]).run();
+  db.insert(S.people).values([{ person_id: "p-joana", name: "Joana Neal" }, { person_id: "p-neil", name: "Neil Brooks" }]).run();
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley", lifecycle_state: "drafting", line_of_business: "TSI_CANADA", submission_deadline: "2026-10-30T22:00:00.000Z" }).returning().get().rfp_id;
   for (const [title, body] of [
     ["Do you enforce multi-factor authentication?", "TSI uses Entrust Identity Guard for two-factor authentication for remote users."],
@@ -86,9 +86,9 @@ function setup(opts: { asked_twice?: true } = {}) {
 
 type Setup = ReturnType<typeof setup>;
 
-/** A finished turn of Joanna's, and Joanna as Ask in it. */
+/** A finished turn of Joana's, and Joana as Ask in it. */
 function turnOf(db: Db, rfp_id: string) {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Draft" });
   if (!opened.ok) throw new Error(opened.message);
   const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Draft what's still empty." }], tier: "fast" });
@@ -98,10 +98,10 @@ function turnOf(db: Db, rfp_id: string) {
 }
 
 const DRAFT_ALL = REGISTRY.draft_all as unknown as ActionDef;
-const atPanel: Principal = { ...JOANNA, via: "ask", correlation_id: "press-1" };
-const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "undo-1" };
+const atPanel: Principal = { ...JOANA, via: "ask", correlation_id: "press-1" };
+const atButton: Principal = { ...JOANA, via: "button", correlation_id: "undo-1" };
 
-/** Ask makes the Draft all card in the turn, Joanna presses it, and the run drafts every question. */
+/** Ask makes the Draft all card in the turn, Joana presses it, and the run drafts every question. */
 async function draftAllOnACard(s: Setup) {
   const t = turnOf(s.db, s.rfp_id);
   const card = await mintCard(s.db, DRAFT_ALL, t.asAsk, { rfp_id: s.rfp_id });
@@ -134,25 +134,25 @@ describe("Draft all on a card", () => {
     const s = setup();
     const { asAsk } = turnOf(s.db, s.rfp_id);
     const card = await mintCard(s.db, DRAFT_ALL, asAsk, { rfp_id: s.rfp_id });
-    // Neil drafts one by hand before Joanna presses: the card said three.
+    // Neil drafts one by hand before Joana presses: the card said three.
     await draftResponse(s.db, gateway, { rfp_id: s.rfp_id, requirement_id: s.questions[0].requirement_id, correlation_id: "neil-draft" });
     expect(await press(s.db, atPanel, { card_id: (card as { card_id: string }).card_id, decision: "accepted" }, undefined, gateway)).toMatchObject({ ok: false, code: "moved_on" });
     expect(s.db.select().from(S.jobs).all()).toEqual([]);
   });
 
-  it("runs on the card's turn: each draft is Joanna's, via Ask, with what Undo checks", async () => {
+  it("runs on the card's turn: each draft is Joana's, via Ask, with what Undo checks", async () => {
     const s = setup();
     const { turn_id } = await draftAllOnACard(s);
-    expect(s.db.select().from(S.jobs).get()?.payload).toMatchObject({ spend_owner: "joanna.neal", via: "ask", turn_id });
+    expect(s.db.select().from(S.jobs).get()?.payload).toMatchObject({ spend_owner: "joana.neal", via: "ask", turn_id });
     const drafted = eventsOf(s.db, "response_item.drafted");
     expect(drafted).toHaveLength(3);
     for (const e of drafted) {
       const answer = s.db.select().from(S.response_items).where(eq(S.response_items.response_item_id, e.related_object_id!)).get()!;
-      expect(e).toMatchObject({ actor_type: "user", actor_id: "joanna.neal" });
+      expect(e).toMatchObject({ actor_type: "user", actor_id: "joana.neal" });
       expect(e.metadata).toMatchObject({ via: "ask", turn_id, text_sha256: sha256Hex(answer.response_text), requirement_status_before: "unreviewed" });
       expect(e.metadata.marked).toBeUndefined();
     }
-    // Nothing is approved; the checks that ran are the system's, under the turn but never Joanna's.
+    // Nothing is approved; the checks that ran are the system's, under the turn but never Joana's.
     expect(s.db.select({ s: S.response_items.status }).from(S.response_items).all().every((r) => r.s !== "approved" && r.s !== "final")).toBe(true);
     expect(eventsOf(s.db, "response_item.governance_checked").every((e) => e.actor_type === "system")).toBe(true);
   });
@@ -171,10 +171,10 @@ describe("Draft all on a card", () => {
 
   it("from the page's button, runs as it always has: no turn, and the drafter's own events", async () => {
     const s = setup();
-    const r = await runAction(DRAFT_ALL, { ...JOANNA, via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id }, { db: s.db, gateway });
+    const r = await runAction(DRAFT_ALL, { ...JOANA, via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id }, { db: s.db, gateway });
     expect(r).toMatchObject({ ok: true, message: "Drafting 3 in the background. This page updates as each one lands, and Stop ends the run after the current draft." });
     await drain(s.db);
-    expect(s.db.select().from(S.jobs).get()?.payload).toEqual({ spend_owner: "joanna.neal", via: "button", queued: 3 });
+    expect(s.db.select().from(S.jobs).get()?.payload).toEqual({ spend_owner: "joana.neal", via: "button", queued: 3 });
     for (const e of eventsOf(s.db, "response_item.drafted")) {
       expect(e).toMatchObject({ actor_type: "system", actor_id: "draft.draftResponse" });
       expect(Object.keys(e.metadata).sort()).toEqual(["cited_source_count", "rejected_source_ids", "required_reviews", "requirement_id", "stale_source_ids", "version", "via"]);
@@ -187,7 +187,7 @@ describe("a question asked twice", () => {
     const s = setup({ asked_twice: true });
     const { turn_id } = await draftAllOnACard(s);
     const copy = eventsOf(s.db, "response_item.drafted").find((e) => typeof e.metadata.from_response_item_id === "string")!;
-    expect(copy).toMatchObject({ actor_type: "user", actor_id: "joanna.neal" });
+    expect(copy).toMatchObject({ actor_type: "user", actor_id: "joana.neal" });
     expect(copy.metadata).toMatchObject({ turn_id, requirement_status_before: "unreviewed", text_sha256: expect.any(String) });
     const undone = undoTurn(s.db, atButton, turn_id) as { reversed: string[]; kept: unknown[] };
     expect(undone).toMatchObject({ ok: true, message: "Undid 4 changes.", kept: [] });
@@ -211,7 +211,7 @@ describe("a question asked twice", () => {
 
   it("is copied by the page's Draft all exactly as before", async () => {
     const s = setup({ asked_twice: true });
-    await runAction(DRAFT_ALL, { ...JOANNA, via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id }, { db: s.db, gateway });
+    await runAction(DRAFT_ALL, { ...JOANA, via: "button", correlation_id: "b-1" }, { rfp_id: s.rfp_id }, { db: s.db, gateway });
     await drain(s.db);
     const copy = eventsOf(s.db, "response_item.drafted").find((e) => typeof e.metadata.from_response_item_id === "string")!;
     expect(copy).toMatchObject({ actor_type: "system", actor_id: "draft.sameQuestion" });
@@ -229,7 +229,7 @@ describe("Undo this turn after Draft all", () => {
     const drafted = eventsOf(s.db, "response_item.drafted");
     const own = s.db.select().from(S.source_references).where(eq(S.source_references.captured_by, "draft.draftResponse")).all();
     expect(own.length).toBeGreaterThan(0);
-    expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 3, undone: 0 } });
+    expect(undoViews(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: { open: 3, undone: 0 } });
 
     const undone = undoTurn(s.db, atButton, turn_id);
     expect(undone).toMatchObject({ ok: true, message: "Undid 3 changes.", kept: [] });
@@ -243,12 +243,12 @@ describe("Undo this turn after Draft all", () => {
     const withdrawn = eventsOf(s.db, "response_item.draft_withdrawn");
     expect(withdrawn.map((e) => e.metadata.reverses).sort()).toEqual(drafted.map((e) => e.event_id).sort());
     for (const e of withdrawn) {
-      expect(e).toMatchObject({ actor_id: "joanna.neal", reason: "Undo this turn in Ask put this back." });
+      expect(e).toMatchObject({ actor_id: "joana.neal", reason: "Undo this turn in Ask put this back." });
       expect(e.metadata).toMatchObject({ via: "ask", undoes_turn: turn_id, reverses_type: "response_item.drafted" });
       expect(e.metadata.turn_id).toBeUndefined();
     }
     expect(snapshot(s.db).get("retrieval_snapshots")).toEqual(before.get("retrieval_snapshots"));
-    expect(undoViews(s.db, JOANNA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: 3 } });
+    expect(undoViews(s.db, JOANA, [turn_id])).toEqual({ [turn_id]: { open: 0, undone: 3 } });
   });
 
   // Each way a draft can be touched after the run keeps that draft, and only that one.
@@ -314,12 +314,12 @@ describe("Undo this turn after Draft all", () => {
     const s = setup();
     const t = turnOf(s.db, s.rfp_id);
     const now = new Date().toISOString();
-    const job = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-1", status: "cancelled", payload: { spend_owner: "joanna.neal", via: "ask", turn_id: t.turn_id }, started_at: now, heartbeat_at: now }).returning().get();
+    const job = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-1", status: "cancelled", payload: { spend_owner: "joana.neal", via: "ask", turn_id: t.turn_id }, started_at: now, heartbeat_at: now }).returning().get();
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing was undone: Draft all is still running. Stop it first, then undo it." });
     s.db.update(S.jobs).set({ status: "running", heartbeat_at: "2026-01-01T00:00:00.000Z" }).where(eq(S.jobs.job_id, job.job_id)).run();
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
     // Another turn's run never holds this one.
-    s.db.update(S.jobs).set({ heartbeat_at: now, payload: { spend_owner: "joanna.neal", via: "ask", turn_id: "another-turn" } }).where(eq(S.jobs.job_id, job.job_id)).run();
+    s.db.update(S.jobs).set({ heartbeat_at: now, payload: { spend_owner: "joana.neal", via: "ask", turn_id: "another-turn" } }).where(eq(S.jobs.job_id, job.job_id)).run();
     expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ message: "Nothing was undone: nothing from this turn is left to undo. What it changed is already back as it was." });
   });
 
@@ -401,13 +401,13 @@ describe("Undo this turn after one question's next version", () => {
       expect(await runAction(act, t.asAsk, c.input(s), { db: s.db, gateway })).toMatchObject({ ok: true });
       const checks = s.db.select().from(S.jobs).where(eq(S.jobs.kind, CHECKS_KIND)).all().filter((j) => j.finished_at === null);
       expect(checks).toHaveLength(1);
-      expect(checks[0].payload).toMatchObject({ spend_owner: "joanna.neal", via: "ask", turn_id: t.turn_id });
+      expect(checks[0].payload).toMatchObject({ spend_owner: "joana.neal", via: "ask", turn_id: t.turn_id });
       expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: false, message: "Nothing was undone: a run this turn started is still going. Undo it once that finishes." });
 
       await drain(s.db);
       expect(undoTurn(s.db, atButton, t.turn_id)).toMatchObject({ ok: true, reversed: [c.what], kept: [] });
       expect(diff(before, rowsOf(s.db))).toEqual([]);
-      expect(undoViews(s.db, JOANNA, [t.turn_id])).toEqual({ [t.turn_id]: { open: 0, undone: 1 } });
+      expect(undoViews(s.db, JOANA, [t.turn_id])).toEqual({ [t.turn_id]: { open: 0, undone: 1 } });
     });
   }
 
@@ -469,27 +469,27 @@ describe("Stop drafting", () => {
     expect(job).toMatchObject({ status: "running", payload: { queued: 3 } });
 
     const said = "Stopping after the draft in progress. Nothing was drafted before it. 2 questions are left without a draft.";
-    expect(await runAction(STOP, { ...JOANNA, via: "button", correlation_id: "stop-1" }, { rfp_id: s.rfp_id }, { db: s.db })).toEqual({ ok: true, message: said });
+    expect(await runAction(STOP, { ...JOANA, via: "button", correlation_id: "stop-1" }, { rfp_id: s.rfp_id }, { db: s.db })).toEqual({ ok: true, message: said });
     const [stopped] = eventsOf(s.db, "drafting.stopped");
-    expect(stopped).toMatchObject({ correlation_id: job.correlation_id, actor_type: "user", actor_id: "joanna.neal", previous_state: "running", new_state: "cancelled", related_object_type: "job", related_object_id: job.job_id, reason: said });
+    expect(stopped).toMatchObject({ correlation_id: job.correlation_id, actor_type: "user", actor_id: "joana.neal", previous_state: "running", new_state: "cancelled", related_object_type: "job", related_object_id: job.job_id, reason: said });
     expect(stopped.metadata).toMatchObject({ job_id: job.job_id, started: true, drafted: 0, left: 2, via: "button" });
     // The draft in progress lands, and the run ends there, as it said.
     await drain(s.db);
     expect(s.db.select().from(S.response_items).all()).toHaveLength(1);
-    expect(await runAction(STOP, { ...JOANNA, via: "button", correlation_id: "stop-2" }, { rfp_id: s.rfp_id }, { db: s.db })).toEqual({ ok: false, message: "No drafting run is going." });
+    expect(await runAction(STOP, { ...JOANA, via: "button", correlation_id: "stop-2" }, { rfp_id: s.rfp_id }, { db: s.db })).toEqual({ ok: false, message: "No drafting run is going." });
   });
 
   it("stops a run still waiting its turn before its first draft, and counts what a running one drafted", () => {
     const s = setup();
     const now = new Date().toISOString();
-    const waiting = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-0", status: "queued", progress: 0, payload: { spend_owner: "joanna.neal", via: "button" }, heartbeat_at: now }).returning().get();
-    expect(stopDraftingAs(s.db, s.rfp_id, { actor_type: "user", actor_id: "joanna.neal" })).toMatchObject({ job_id: waiting.job_id, started: false, drafted: 0, left: 3 });
+    const waiting = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-0", status: "queued", progress: 0, payload: { spend_owner: "joana.neal", via: "button" }, heartbeat_at: now }).returning().get();
+    expect(stopDraftingAs(s.db, s.rfp_id, { actor_type: "user", actor_id: "joana.neal" })).toMatchObject({ job_id: waiting.job_id, started: false, drafted: 0, left: 3 });
     expect(eventsOf(s.db, "drafting.stopped").find((e) => e.related_object_id === waiting.job_id)?.reason).toBe("Stopped before the first draft. 3 questions are left without a draft.");
     expect(s.db.select().from(S.jobs).where(eq(S.jobs.job_id, waiting.job_id)).get()).toMatchObject({ status: "cancelled", progress_message: "Stopped before it started.", finished_at: expect.any(String) });
 
-    const running = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-1", status: "running", progress: 1 / 3, payload: { spend_owner: "joanna.neal", via: "button", queued: 3 }, started_at: now, heartbeat_at: now }).returning().get();
+    const running = s.db.insert(S.jobs).values({ kind: "drafting", rfp_id: s.rfp_id, correlation_id: "d-1", status: "running", progress: 1 / 3, payload: { spend_owner: "joana.neal", via: "button", queued: 3 }, started_at: now, heartbeat_at: now }).returning().get();
     s.db.insert(S.workflow_events).values({ rfp_id: s.rfp_id, correlation_id: "d-1", event_type: "response_item.drafted", actor_type: "system", actor_id: "draft.draftResponse" }).run();
-    expect(stopDraftingAs(s.db, s.rfp_id, { actor_type: "user", actor_id: "joanna.neal" })).toMatchObject({ job_id: running.job_id, started: true, drafted: 1, left: 1 });
+    expect(stopDraftingAs(s.db, s.rfp_id, { actor_type: "user", actor_id: "joana.neal" })).toMatchObject({ job_id: running.job_id, started: true, drafted: 1, left: 1 });
     expect(eventsOf(s.db, "drafting.stopped").find((e) => e.related_object_id === running.job_id)?.reason).toBe("Stopping after the draft in progress. The 1 answer drafted so far stays. 1 question is left without a draft.");
   });
 });

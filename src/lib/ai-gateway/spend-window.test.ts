@@ -72,7 +72,7 @@ describe("per-person ceiling (D-178)", () => {
       };
       add("Nikki", "super_admin");
       add("Neil", "writer");
-      add("Joanna", "writer");
+      add("Joana", "writer");
       add("Vic", "viewer");
       add("Gone", "writer", "2026-10-01T00:00:00Z");
       expect(aiSeats(db)).toBe(3);

@@ -701,7 +701,7 @@ describe("the executive summary on every proposal (D-265)", () => {
     // A later save of the other details keeps the person's word, and doesn't name a new one for it.
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
     const now = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, response_title: "Recovery for Acme" } } });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, response_title: "Recovery for Acme" } } });
     expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
     expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
     // Typing the summary's own words doesn't say whether there is one.
@@ -709,9 +709,9 @@ describe("the executive summary on every proposal (D-265)", () => {
     saveProposalSettings(db, { rfp_id, actor_id: "neil.carter", choices: { ...was, fields: { ...was.fields, summary: "We recover more." } } });
     expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("nikki.parker");
     // Confirming the suggestion as it stands is kept: that is what confirms it.
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...proposalSettings(db, rfp_id).settings, summary: { on: false, pages: null } } });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...proposalSettings(db, rfp_id).settings, summary: { on: false, pages: null } } });
     expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: false, pages: null });
-    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("joanna.neal");
+    expect(summarySaidBy(db, rfp_id)?.actor_id).toBe("joana.neal");
     expect(cleanChoices({ summary: { on: "yes", pages: 2 } }).summary).toBeUndefined();
     expect(cleanChoices({ summary: { on: true, pages: 500 } }).summary).toEqual({ on: true, pages: null });
   });

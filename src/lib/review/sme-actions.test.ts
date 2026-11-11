@@ -38,8 +38,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
-const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "undo-1" };
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
+const atButton: Principal = { ...JOANA, via: "button", correlation_id: "undo-1" };
 const DRAFT = REGISTRY.sme_question_draft as unknown as ActionDef;
 
 /** The drafter's calls, with who each was charged to. */
@@ -72,7 +72,7 @@ function setup() {
   const db = openDb(":memory:");
   db.insert(S.people)
     .values([
-      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-joana", name: "Joana Neal" },
       { person_id: "p-neil", name: "Neil Brooks", department: "Finance / Pricing Team" },
       { person_id: "p-maria", name: "Maria Lopez" },
       { person_id: "p-wyn", name: "Wyn Okafor" },
@@ -99,9 +99,9 @@ function setup() {
   return { db, rfp_id, requirement_id: question.requirement_id };
 }
 
-/** A turn of Joanna's, her message picking `picked` with @, and Joanna as Ask in it. */
+/** A turn of Joana's, her message picking `picked` with @, and Joana as Ask in it. */
 function turnOf(db: Db, rfp_id: string, picked: ReadonlyArray<{ person_id: string }> = []) {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Draft" });
   if (!opened.ok) throw new Error(opened.message);
   const mentioned = resolveMentions(db, picked);
@@ -144,10 +144,10 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(questions(db)).toMatchObject([{ requirement_id, domain: "pricing", sme_person_id: "p-neil", status: "pending_dispatch_approval", dispatch_approved_by: null }]);
     expect(db.select().from(S.review_requests).all()).toEqual([]);
     expect(eventsOf(db, "sme_question.drafted")).toMatchObject([
-      { actor_type: "user", actor_id: "joanna.neal", correlation_id: turn_id, metadata: { via: "ask", turn_id, routing: "primary", recipient_name: "Neil Brooks", requirement_id } },
+      { actor_type: "user", actor_id: "joana.neal", correlation_id: turn_id, metadata: { via: "ask", turn_id, routing: "primary", recipient_name: "Neil Brooks", requirement_id } },
     ]);
     expect(eventsOf(db, "sme_question.dispatch_approved")).toEqual([]);
-    expect(calls).toMatchObject([{ owner: "joanna.neal", turn_id }]);
+    expect(calls).toMatchObject([{ owner: "joana.neal", turn_id }]);
   });
 
   it("reads a null `to` or `domain` as left out, since the model fills every field", async () => {
@@ -280,7 +280,7 @@ describe("Undo this turn on an expert question (S2d-3)", () => {
     expect(undoTurn(db, atButton, turn_id)).toMatchObject({ ok: true, reversed: ["Drafted a question to Neil Brooks about 4.2"], kept: [] });
     expect(questions(db)).toMatchObject([{ status: "withdrawn" }]);
     expect(eventsOf(db, "sme_question.withdrawn")).toMatchObject([
-      { actor_id: "joanna.neal", related_object_id: drafted.related_object_id, previous_state: "pending_dispatch_approval", new_state: "withdrawn", metadata: { reverses: drafted.event_id, undoes_turn: turn_id, via: "ask" } },
+      { actor_id: "joana.neal", related_object_id: drafted.related_object_id, previous_state: "pending_dispatch_approval", new_state: "withdrawn", metadata: { reverses: drafted.event_id, undoes_turn: turn_id, via: "ask" } },
     ]);
     const page = reviewPage(db, rfp_id, {});
     expect((page?.rows ?? []).filter((r) => inFilter(r, "all", new Date()))).toEqual([]);
@@ -371,7 +371,7 @@ describe("an expert question's due date, link and answer", () => {
     const s = await drafted();
     const pressed = await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
     expect(pressed).toMatchObject({ ok: true, path: expect.stringMatching(/^\/r\//), expires_at: expect.any(String), emailed_to: null });
-    expect(questions(s.db)).toMatchObject([{ status: "awaiting_response", dispatch_approved_by: "joanna.neal" }]);
+    expect(questions(s.db)).toMatchObject([{ status: "awaiting_response", dispatch_approved_by: "joana.neal" }]);
     const again = await runAction(SEND, { ...atButton, via: "mcp" }, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
     expect(JSON.stringify(again)).not.toContain("/r/");
     expect(again).not.toHaveProperty("path");

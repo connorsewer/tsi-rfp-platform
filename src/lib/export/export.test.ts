@@ -529,12 +529,12 @@ describe("submission", () => {
       { key: "letter_signed", ok: false, blocking: false, advisory: true, label: "Sign the letter" },
     ]);
     // A person marks it; the latest mark wins, and taking it back opens the row again.
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked done." });
-    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: true, confirmed: { by: "joanna.neal", note: null } });
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).message).toBe("Already marked done.");
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: false, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked not done." });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joana.neal" })).toEqual({ ok: true, message: "Marked done." });
+    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: true, confirmed: { by: "joana.neal", note: null } });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joana.neal" }).message).toBe("Already marked done.");
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: false, actor_id: "joana.neal" })).toEqual({ ok: true, message: "Marked not done." });
     expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: false });
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "signature", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "signature", done: true, actor_id: "joana.neal" }).ok).toBe(false);
     // The dark cover has no place for the client's logo.
     download("full_bleed");
     expect(keys().map((i) => i.key)).toEqual(["letter_signed"]);
@@ -543,10 +543,10 @@ describe("submission", () => {
     expect(counted).not.toContain("letter_signed");
     // Submitted: only a row marked done stays, as the record, and marking is refused.
     download("editorial");
-    markReminder(db, { rfp_id: rfp.rfp_id, reminder: "client_logo", done: true, actor_id: "joanna.neal" });
+    markReminder(db, { rfp_id: rfp.rfp_id, reminder: "client_logo", done: true, actor_id: "joana.neal" });
     db.update(rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     expect(keys().map((i) => [i.key, i.ok])).toEqual([["client_logo", true]]);
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joana.neal" }).ok).toBe(false);
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "submission.reminder_marked")).all();
     expect(events.every((e) => e.actor_type === "user")).toBe(true);
   });

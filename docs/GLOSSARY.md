@@ -179,7 +179,7 @@ _Avoid_: view (for display options)
 The trust state of an entry sent back for another look (`review_needed`), counted as "3 in review". Every entry in review is also to review.
 _Avoid_: waiting, sent back (as a count)
 **Cleanup list**:
-One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joanna 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
+One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joana 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
 _Avoid_: cleanup owner, assigned to (for a cleanup list)
 
 **Used**:

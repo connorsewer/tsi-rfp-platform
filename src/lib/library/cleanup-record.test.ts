@@ -48,10 +48,10 @@ describe("an entry's cleanup record", () => {
     const db = openDb(":memory:");
     const general = add(db, "Bylaw debts", "We collect bylaw debts for [ClientName].", { enrichment: { client_specific: true } });
     const reference = add(db, "Reference: City of X", "TSI has served the City of X since 2019.", { enrichment: { client_specific: true } });
-    setOneClient(db, { content_item_id: general, one_client: false, actor_id: "joanna.writer" });
-    setOneClient(db, { content_item_id: reference, one_client: true, actor_id: "joanna.writer" });
-    expect(lines(db, general)).toEqual([["One client only", "Marked general by Joanna Writer"]]);
-    expect(lines(db, reference)).toEqual([["One client only", "Kept as one client by Joanna Writer"]]);
+    setOneClient(db, { content_item_id: general, one_client: false, actor_id: "joana.writer" });
+    setOneClient(db, { content_item_id: reference, one_client: true, actor_id: "joana.writer" });
+    expect(lines(db, general)).toEqual([["One client only", "Marked general by Joana Writer"]]);
+    expect(lines(db, reference)).toEqual([["One client only", "Kept as one client by Joana Writer"]]);
     const item = row(db, reference);
     expect(openCleanupFlags({ metadata: item.metadata as Record<string, unknown>, last_reviewed_at: item.last_reviewed_at, content_hash: item.content_hash })).toEqual([]);
   });
@@ -61,8 +61,8 @@ describe("an entry's cleanup record", () => {
     const flag = { kind: "d3_certification", verdict: "blocked", detail: "ISO 27001" };
     const id = add(db, "Certifications", "TSI is ISO 27001 certified.", { facts_check: { flags: [flag], at: "2026-10-01T00:00:00.000Z" } });
     expect(lines(db, id)).toEqual([["Facts to check", "open"]]);
-    promoteContentItem(db, { content_item_id: id, to: "approved_trusted", actor_id: "joanna.writer" });
-    expect(lines(db, id)).toEqual([["Facts to check", "Facts checked by Joanna Writer"]]);
+    promoteContentItem(db, { content_item_id: id, to: "approved_trusted", actor_id: "joana.writer" });
+    expect(lines(db, id)).toEqual([["Facts to check", "Facts checked by Joana Writer"]]);
     db.update(content_items).set({ metadata: { facts_check: { flags: [flag], at: "2099-01-01T00:00:00.000Z" } } }).where(eq(content_items.content_item_id, id)).run();
     expect(lines(db, id)).toEqual([["Facts to check", "open"]]);
   });
@@ -110,7 +110,7 @@ describe("an entry's cleanup record", () => {
     const db = openDb(":memory:");
     const marked = add(db, "Reference: City of X", "TSI has served the City of X since 2019.", { enrichment: { client_specific: true } });
     add(db, "Bylaw debts", "We collect bylaw debts for [ClientName].", { enrichment: { client_specific: true } });
-    setOneClient(db, { content_item_id: marked, one_client: true, actor_id: "joanna.writer" });
+    setOneClient(db, { content_item_id: marked, one_client: true, actor_id: "joana.writer" });
     expect(filterRows(loadLibraryRows(db), { cleanup: ["one_client"] }, new Date()).map((r) => r.title)).toEqual(["Bylaw debts"]);
   });
 });

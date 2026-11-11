@@ -26,10 +26,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal.t1" };
-/** Joanna at her own card: the press route gives each press its own correlation id. */
-const maker: Principal = { ...joanna, via: "button", correlation_id: "press-1" };
-const atButton: Principal = { ...joanna, via: "button", correlation_id: "b-1" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal.t1" };
+/** Joana at her own card: the press route gives each press its own correlation id. */
+const maker: Principal = { ...joana, via: "button", correlation_id: "press-1" };
+const atButton: Principal = { ...joana, via: "button", correlation_id: "b-1" };
 
 const def = (name: keyof typeof REGISTRY) => REGISTRY[name] as unknown as ActionDef;
 const DECIDE = def("library_entry_decide_trust");
@@ -51,7 +51,7 @@ function setup() {
   const db = openDb(":memory:");
   db.insert(S.people)
     .values([
-      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-joana", name: "Joana Neal" },
       { person_id: "p-xena", name: "Xena Ruiz" },
     ])
     .run();
@@ -84,7 +84,7 @@ function verdict(db: Db, content_item_id: string) {
       target_id: content_item_id,
       version: 1,
       reviewer_person_id: "p-xena",
-      requested_by: "joanna.neal",
+      requested_by: "joana.neal",
       expires_at: "2026-12-01T00:00:00.000Z",
       status: "completed",
       completed_at: "2026-10-01T00:00:00.000Z",
@@ -96,7 +96,7 @@ function verdict(db: Db, content_item_id: string) {
 }
 
 async function minted(db: Db, d: ActionDef, input: Record<string, unknown>) {
-  const r = await mintCard(db, d, joanna, input);
+  const r = await mintCard(db, d, joana, input);
   if (!r.ok) throw new Error(r.message);
   return r.card_id;
 }
@@ -126,24 +126,24 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
 
   it("draws the card from the entry alone: what pressing does, the entry's standing and the checks the page shows", async () => {
     const { db } = setup();
-    const drawn = await DECIDE.preview!({ content_item_id: "ci-policy" }, { db, principal: joanna });
+    const drawn = await DECIDE.preview!({ content_item_id: "ci-policy" }, { db, principal: joana });
     expect(drawn).toEqual({
       says: `Record a trust decision on "${POLICY}" under your name`,
       versions: { "content_items:ci-policy": expect.any(String) },
       form: { checks: { flags: [], numbers: "never", notes: [], blocking: false }, suggested: null },
     });
     // The review queue draws the same form for an entry waiting in it.
-    expect(await REVIEW.preview!({ content_item_id: "ci-policy" }, { db, principal: joanna })).toEqual(drawn);
+    expect(await REVIEW.preview!({ content_item_id: "ci-policy" }, { db, principal: joana })).toEqual(drawn);
     // An unreviewed import's title is the document's words, and its checks ask for a note to approve it.
-    const imported = await DECIDE.preview!({ content_item_id: "ci-hitrust" }, { db, principal: joanna });
+    const imported = await DECIDE.preview!({ content_item_id: "ci-hitrust" }, { db, principal: joana });
     expect(imported).toMatchObject({ says: `Record a trust decision on "Certifications held" under your name`, from: "library_import", form: { checks: { blocking: true, flags: [{ verdict: "blocked" }] } } });
   });
 
   it("marks the expert's verdict the entry's page suggests, without picking it or its words, and only there", async () => {
     const { db } = setup();
-    const before = (await DECIDE.preview!({ content_item_id: "ci-policy" }, { db, principal: joanna })) as { versions: Record<string, string> };
+    const before = (await DECIDE.preview!({ content_item_id: "ci-policy" }, { db, principal: joana })) as { versions: Record<string, string> };
     verdict(db, "ci-policy");
-    const drawn = await DECIDE.preview!({ content_item_id: "ci-policy" }, { db, principal: joanna });
+    const drawn = await DECIDE.preview!({ content_item_id: "ci-policy" }, { db, principal: joana });
     expect(drawn).toMatchObject({ offers: { choice: { suggested: "approve_conditions" } }, form: { suggested: { choice: "approve_conditions", from: "Xena Ruiz" } } });
     expect(JSON.stringify(drawn)).not.toContain("US clients only");
     // A verdict arriving after the card was drawn makes it stale.
@@ -154,28 +154,28 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
     expect((drawn as { form: unknown }).form).toEqual({ checks: lead.checks, suggested: { choice: lead.suggested!.choice, from: lead.suggested!.from } });
     expect(lead.checks).toEqual(beforeApprove(db, "ci-policy"));
     // The review queue's card shows no verdict, as its page doesn't.
-    expect(await REVIEW.preview!({ content_item_id: "ci-policy" }, { db, principal: joanna })).toMatchObject({ form: { suggested: null } });
-    expect(await REVIEW.preview!({ content_item_id: "ci-policy" }, { db, principal: joanna })).not.toHaveProperty("offers");
+    expect(await REVIEW.preview!({ content_item_id: "ci-policy" }, { db, principal: joana })).toMatchObject({ form: { suggested: null } });
+    expect(await REVIEW.preview!({ content_item_id: "ci-policy" }, { db, principal: joana })).not.toHaveProperty("offers");
   });
 
   it("refuses an entry that's gone, and the review queue an entry not waiting on a decision", async () => {
     const { db } = setup();
-    for (const d of [DECIDE, REVIEW]) expect(await d.preview!({ content_item_id: "ci-gone" }, { db, principal: joanna })).toMatchObject({ ok: false, message: "No such library item." });
-    for (const id of ["ci-new", "ci-old"]) expect(await REVIEW.preview!({ content_item_id: id }, { db, principal: joanna })).toMatchObject({ ok: false, message: "That entry is not in this queue any more." });
+    for (const d of [DECIDE, REVIEW]) expect(await d.preview!({ content_item_id: "ci-gone" }, { db, principal: joana })).toMatchObject({ ok: false, message: "No such library item." });
+    for (const id of ["ci-new", "ci-old"]) expect(await REVIEW.preview!({ content_item_id: id }, { db, principal: joana })).toMatchObject({ ok: false, message: "That entry is not in this queue any more." });
     // The entry's own page decides any entry, a retired one included.
-    expect(await DECIDE.preview!({ content_item_id: "ci-old" }, { db, principal: joanna })).toMatchObject({ says: `Record a trust decision on "Old security policy" under your name` });
+    expect(await DECIDE.preview!({ content_item_id: "ci-old" }, { db, principal: joana })).toMatchObject({ says: `Record a trust decision on "Old security policy" under your name` });
   });
 
   it("is made with the person's fields empty, and refuses one Ask named", async () => {
     const { db, card } = setup();
     verdict(db, "ci-policy");
-    const refused = await mintCard(db, DECIDE, joanna, { content_item_id: "ci-policy", choice: "approve_conditions", note: "the rationale is: Xena said so" });
+    const refused = await mintCard(db, DECIDE, joana, { content_item_id: "ci-policy", choice: "approve_conditions", note: "the rationale is: Xena said so" });
     expect(refused).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^choice, note are the person's to fill on the card/) });
     const id = await minted(db, DECIDE, { content_item_id: "ci-policy" });
     expect(card(id).action_input).toEqual({ content_item_id: "ci-policy" });
-    const view = (await cardViews(db, joanna, [joanna.correlation_id]))[id];
+    const view = (await cardViews(db, joana, [joana.correlation_id]))[id];
     // A library entry is on no RFP; the card records as the person reading it.
-    expect(view.form).toEqual({ kind: "trust", props: { checks: beforeApprove(db, "ci-policy"), suggested: { choice: "approve_conditions", from: "Xena Ruiz" } }, rfp_id: null, actor_id: joanna.actor_id });
+    expect(view.form).toEqual({ kind: "trust", props: { checks: beforeApprove(db, "ci-policy"), suggested: { choice: "approve_conditions", from: "Xena Ruiz" } }, rfp_id: null, actor_id: joana.actor_id });
     expect(view.person?.map((f) => [f.name, f.suggested])).toEqual([
       ["choice", "approve_conditions"],
       ["conditions", null],
@@ -188,9 +188,9 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
     const id = await minted(db, DECIDE, { content_item_id: "ci-policy" });
     const r = await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "approve_trusted", note: "Checked against the current policy." } });
     expect(r).toMatchObject({ ok: true, message: "Approved as trusted" });
-    expect(entry("ci-policy")).toMatchObject({ trust_status: "approved_trusted", approver_id: "joanna.neal" });
+    expect(entry("ci-policy")).toMatchObject({ trust_status: "approved_trusted", approver_id: "joana.neal" });
     const [changed] = events("content.trust_status_changed");
-    expect(changed).toMatchObject({ actor_id: "joanna.neal", reason: "Checked against the current policy.", metadata: { via: "ask", turn_id: joanna.correlation_id, rationale_from: "typed" } });
+    expect(changed).toMatchObject({ actor_id: "joana.neal", reason: "Checked against the current policy.", metadata: { via: "ask", turn_id: joana.correlation_id, rationale_from: "typed" } });
     expect(events("proposed_change.accepted")[0].metadata).toMatchObject({ rationale_from: "typed" });
   });
 
@@ -199,7 +199,7 @@ describe("a trust decision on Ask's always-human card (library_entry_decide_trus
     const id = await minted(db, REVIEW, { content_item_id: "ci-hitrust" });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { choice: "reject", note: "TSI holds no HITRUST certification." } })).toMatchObject({ ok: true, message: "Rejected." });
     expect(entry("ci-hitrust").trust_status).toBe("rejected");
-    expect(events("content.trust_status_changed")[0].metadata).toMatchObject({ via: "ask", turn_id: joanna.correlation_id, rationale_from: "typed" });
+    expect(events("content.trust_status_changed")[0].metadata).toMatchObject({ via: "ask", turn_id: joana.correlation_id, rationale_from: "typed" });
   });
 
   it("refuses a press with no decision, or one the form does not offer, and runs nothing", async () => {
@@ -258,7 +258,7 @@ describe("an entry retired as replaced by a newer one on Ask's always-human card
 
   it("names both entries, and refuses what the sheet would not offer", async () => {
     const { db } = setup();
-    const ctx = { db, principal: joanna };
+    const ctx = { db, principal: joana };
     expect(await REPLACE.preview!({ content_item_id: "ci-policy", replacement_id: "ci-new" }, ctx)).toEqual({
       says: `Retire "${POLICY}" as replaced by "Security policy and standards" under your name`,
       versions: { "content_items:ci-policy": expect.any(String), "content_items:ci-new": expect.any(String) },
@@ -272,11 +272,11 @@ describe("an entry retired as replaced by a newer one on Ask's always-human card
 
   it("is made without why, and records the person's own words as theirs via Ask", async () => {
     const { db, entry, events } = setup();
-    expect(await mintCard(db, REPLACE, joanna, { content_item_id: "ci-policy", replacement_id: "ci-new", note: "Newer." })).toMatchObject({ ok: false, message: expect.stringMatching(/^note is the person's to fill/) });
+    expect(await mintCard(db, REPLACE, joana, { content_item_id: "ci-policy", replacement_id: "ci-new", note: "Newer." })).toMatchObject({ ok: false, message: expect.stringMatching(/^note is the person's to fill/) });
     const id = await minted(db, REPLACE, { content_item_id: "ci-policy", replacement_id: "ci-new" });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { note: "The CISO rewrote it." } })).toMatchObject({ ok: true, message: "Marked replaced" });
-    expect(entry("ci-policy")).toMatchObject({ trust_status: "superseded", metadata: { replaced_by: { id: "ci-new", by: "joanna.neal" } } });
-    expect(events("content.trust_status_changed")[0]).toMatchObject({ reason: `Replaced by “Security policy and standards”. The CISO rewrote it.`, metadata: { via: "ask", turn_id: joanna.correlation_id, rationale_from: "typed" } });
+    expect(entry("ci-policy")).toMatchObject({ trust_status: "superseded", metadata: { replaced_by: { id: "ci-new", by: "joana.neal" } } });
+    expect(events("content.trust_status_changed")[0]).toMatchObject({ reason: `Replaced by “Security policy and standards”. The CISO rewrote it.`, metadata: { via: "ask", turn_id: joana.correlation_id, rationale_from: "typed" } });
   });
 
   it("runs without why, as the sheet does, and then names no reason", async () => {
@@ -301,7 +301,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
 
   it("names both entries, offers each way by them in the compare page's words, and picks none", async () => {
     const { db } = setup();
-    const drawn = await PAIR.preview!(pair, { db, principal: joanna });
+    const drawn = await PAIR.preview!(pair, { db, principal: joana });
     expect(drawn).toEqual({
       says: `Decide "${POLICY}" and "Information security policy": keep one, keep both or merge them`,
       versions: { "content_items:ci-policy": expect.any(String), "content_items:ci-policy-2": expect.any(String) },
@@ -316,7 +316,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
         },
       },
     });
-    const approved = await PAIR.preview!({ ...pair, a: "ci-new" }, { db, principal: joanna });
+    const approved = await PAIR.preview!({ ...pair, a: "ci-new" }, { db, principal: joana });
     expect(approved).toMatchObject({
       offers: {
         act: {
@@ -330,7 +330,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
 
   it("refuses a pair it cannot compare, or one already settled by a retirement", async () => {
     const { db } = setup();
-    const ctx = { db, principal: joanna };
+    const ctx = { db, principal: joana };
     expect(await PAIR.preview!({ ...pair, b: "ci-policy" }, ctx)).toMatchObject({ ok: false, message: "Those two entries cannot be compared." });
     expect(await PAIR.preview!({ ...pair, b: "ci-gone" }, ctx)).toMatchObject({ ok: false, message: "Those two entries cannot be compared." });
     expect(await PAIR.preview!({ ...pair, b: "ci-old" }, ctx)).toMatchObject({ ok: false, message: "One of these entries is already retired. Open it to change its trust status." });
@@ -338,7 +338,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
 
   it("is made without the person's pick, and refuses a press without one or with one it does not offer", async () => {
     const { db, entry } = setup();
-    expect(await mintCard(db, PAIR, joanna, { ...pair, act: "keep_a" })).toMatchObject({ ok: false, message: expect.stringMatching(/^act is the person's to fill/) });
+    expect(await mintCard(db, PAIR, joana, { ...pair, act: "keep_a" })).toMatchObject({ ok: false, message: expect.stringMatching(/^act is the person's to fill/) });
     const id = await minted(db, PAIR, pair);
     expect(await press(db, maker, { card_id: id, decision: "accepted" })).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "How to resolve them". Choose one and press again.` });
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { act: "delete_b" } })).toMatchObject({ ok: false, message: expect.stringMatching(/does not offer that change/) });
@@ -354,7 +354,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
     expect(sent).toEqual([{ ...pair, act: "keep_b" }]);
     expect(entry("ci-policy").trust_status).toBe("superseded");
     const [retired] = events("content.trust_status_changed");
-    expect(retired.metadata).toMatchObject({ via: "ask", turn_id: joanna.correlation_id });
+    expect(retired.metadata).toMatchObject({ via: "ask", turn_id: joana.correlation_id });
     // A pick is the person's choice, never a reason.
     expect(retired.metadata).not.toHaveProperty("rationale_from");
   });
@@ -366,7 +366,7 @@ describe("two compared entries settled on Ask's always-human card (library_pair_
     expect(await press(db, maker, { card_id: id, decision: "accepted", edits: { act: "merge", merged_text: merged } })).toMatchObject({ ok: true, message: `Merged into “${POLICY.replace(/\.$/, "")}” as version 2. The other is marked replaced by it.` });
     expect(entry("ci-policy")).toMatchObject({ version: 2, content_text_or_reference: merged });
     expect(entry("ci-policy-2").trust_status).toBe("superseded");
-    expect(events("content.edited")[0].metadata).toMatchObject({ via: "ask", turn_id: joanna.correlation_id, rationale_from: "typed" });
+    expect(events("content.edited")[0].metadata).toMatchObject({ via: "ask", turn_id: joana.correlation_id, rationale_from: "typed" });
   });
 
   it("is stale once either entry moved after the card was made", async () => {

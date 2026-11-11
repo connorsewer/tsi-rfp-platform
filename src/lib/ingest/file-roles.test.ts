@@ -111,7 +111,7 @@ describe("adding background files", () => {
     await addFilesToRfp(db, rfp_id, { files: [file("Report.txt", "A report that names a plan deadline.")], added_by: "nikki.parker" });
     expect(addendaToCheck(db, rfp_id).map((a) => a.name)).toEqual(["Report.txt"]);
     const id = byName("Report.txt")[0].package_item_id;
-    correctPackageItem(db, { rfp_id, package_item_id: id, actor_id: "joanna", document_type: "buyer_report", version_status: "reference", required_for_response: false });
+    correctPackageItem(db, { rfp_id, package_item_id: id, actor_id: "joana", document_type: "buyer_report", version_status: "reference", required_for_response: false });
     expect(addendaToCheck(db, rfp_id)).toEqual([]);
     expect(packageChanges(db, rfp_id).since_inventory.map((f) => f.original_filename)).toEqual(["RFP.txt"]);
   });
@@ -142,7 +142,7 @@ describe("changing the role later", () => {
     return byName("Plan.txt")[0].package_item_id;
   };
   const fix = (package_item_id: string, input: Partial<Parameters<typeof correctPackageItem>[1]>) =>
-    correctPackageItem(db, { rfp_id, package_item_id, actor_id: "joanna", document_type: "questionnaire", version_status: "current", required_for_response: true, ...input });
+    correctPackageItem(db, { rfp_id, package_item_id, actor_id: "joana", document_type: "questionnaire", version_status: "current", required_for_response: true, ...input });
 
   it("sets a year, fixes a wrong one, and drops it when the kind changes", async () => {
     const id = await add();

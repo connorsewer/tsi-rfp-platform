@@ -45,14 +45,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
 const PDF = Buffer.from("%PDF-1.4\n%fake\n");
 
 /** An RFP in drafting with three questions, the last a File upload, and a library document with its file. */
 function setup() {
   const db = openDb(":memory:");
-  db.insert(S.people).values([{ person_id: "p-joanna", name: "Joanna Neal" }]).run();
-  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "FAU RFP", issuer_name: "FAU", lifecycle_state: "drafting", proposal_writer_ids: ["joanna.neal"] }).returning().get();
+  db.insert(S.people).values([{ person_id: "p-joana", name: "Joana Neal" }]).run();
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "FAU RFP", issuer_name: "FAU", lifecycle_state: "drafting", proposal_writer_ids: ["joana.neal"] }).returning().get();
   const rfp_id = rfp.rfp_id;
   const q = (ordinal: number, label: string, text: string, response_type: "narrative" | "file_upload" = "narrative") =>
     db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind: "question", source_label: label, response_type }).returning().get();
@@ -70,7 +70,7 @@ function setup() {
 }
 
 const add = (s: ReturnType<typeof setup>, name: string, requirement_id?: string) => {
-  const r = addExhibit(s.db, { rfp_id: s.rfp_id, actor_id: "joanna.neal", name, bytes: PDF, how: "upload", requirement_id });
+  const r = addExhibit(s.db, { rfp_id: s.rfp_id, actor_id: "joana.neal", name, bytes: PDF, how: "upload", requirement_id });
   if (!r.ok) throw new Error(r.message);
   return r.exhibit_id!;
 };
@@ -87,8 +87,8 @@ describe("an RFP's exhibits", () => {
       ["Org chart.pdf", 3],
     ]);
     // Tied to the first question too, the sample report comes first; untied, the policy goes to the end.
-    expect(tieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: late, requirement_id: s.security.requirement_id, actor_id: "joanna.neal" }).ok).toBe(true);
-    expect(untieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: early, requirement_id: s.security.requirement_id, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(tieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: late, requirement_id: s.security.requirement_id, actor_id: "joana.neal" }).ok).toBe(true);
+    expect(untieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: early, requirement_id: s.security.requirement_id, actor_id: "joana.neal" }).ok).toBe(true);
     expect(exhibitsOf(s.db, s.rfp_id).map((e) => e.exhibit_id)).toEqual([late, loose, early]);
   });
 
@@ -102,10 +102,10 @@ describe("an RFP's exhibits", () => {
     const s = setup();
     const id = add(s, "Audit.pdf", s.audit.requirement_id);
     expect(tiedRequirementIds(s.db, s.rfp_id)).toEqual(new Set([s.audit.requirement_id]));
-    expect(takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joana.neal" }).ok).toBe(true);
     expect(exhibitsOf(s.db, s.rfp_id)).toEqual([]);
     expect(tiedRequirementIds(s.db, s.rfp_id).size).toBe(0);
-    expect(putBackExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(putBackExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joana.neal" }).ok).toBe(true);
     expect(exhibitsOf(s.db, s.rfp_id).map((e) => e.ties.map((t) => t.label))).toEqual([["3.3"]]);
   });
 
@@ -113,13 +113,13 @@ describe("an RFP's exhibits", () => {
     const s = setup();
     const id = add(s, "Audit 2025.pdf", s.audit.requirement_id);
     const first = exhibitsOf(s.db, s.rfp_id)[0].version.version_id;
-    const r = addVersion(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal", name: "Audit 2026.pdf", bytes: Buffer.from("%PDF-1.4\n%2026\n"), how: "upload" });
+    const r = addVersion(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joana.neal", name: "Audit 2026.pdf", bytes: Buffer.from("%PDF-1.4\n%2026\n"), how: "upload" });
     expect(r, r.message).toMatchObject({ ok: true });
     const now = exhibitsOf(s.db, s.rfp_id)[0];
     expect([now.name, now.version.n, now.versions]).toEqual(["Audit 2026.pdf", 2, 2]);
     expect(versionsOf(s.db, id).map((v) => v.n)).toEqual([2, 1]);
     for (const v of versionsOf(s.db, id)) expect(versionBytes(v)?.length).toBeGreaterThan(0);
-    expect(restoreVersion(s.db, { rfp_id: s.rfp_id, exhibit_id: id, version_id: first, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(restoreVersion(s.db, { rfp_id: s.rfp_id, exhibit_id: id, version_id: first, actor_id: "joana.neal" }).ok).toBe(true);
     expect(exhibitsOf(s.db, s.rfp_id)[0].name).toBe("Audit 2025.pdf");
   });
 });
@@ -138,14 +138,14 @@ describe("a File upload row (D-222)", () => {
     expect(questionApproval(s.db, s.rfp_id).unapproved).toBe(2);
 
     // Taken off the RFP, its tie no longer fills the slot.
-    takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal" });
+    takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joana.neal" });
     expect(row().slot).toBe("empty");
   });
 });
 
-/** A finished turn of Joanna's on the RFP, and Joanna as Ask acting on it. */
+/** A finished turn of Joana's on the RFP, and Joana as Ask acting on it. */
 function turnOf(db: Db, rfp_id: string): { turn_id: string; asAsk: Principal } {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Exhibits" });
   if (!opened.ok) throw new Error(opened.message);
   const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Add the SOC 2 report." }], tier: "fast" });
@@ -161,7 +161,7 @@ const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, in
 
 /** What the pages an exhibit shows on read, through Ask's own views. */
 async function pages(db: Db, rfp_id: string) {
-  const reader: Principal = { ...JOANNA, via: "ask", correlation_id: "read" };
+  const reader: Principal = { ...JOANA, via: "ask", correlation_id: "read" };
   const out: Record<string, unknown> = {};
   for (const p of [`/rfps/${rfp_id}/exhibits`, `/rfps/${rfp_id}/drafting`, `/rfps/${rfp_id}`]) {
     const read = await readView(db, reader, p);
@@ -185,7 +185,7 @@ describe("Undo this turn on exhibits", () => {
     exhibit_put_back: {
       before: (s) => {
         const id = add(s, "Audit.pdf", s.audit.requirement_id);
-        takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal" });
+        takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joana.neal" });
         return { id };
       },
       input: (s, ids) => ({ rfp_id: s.rfp_id, exhibit_id: ids.id }),
@@ -194,7 +194,7 @@ describe("Undo this turn on exhibits", () => {
       before: (s) => {
         const id = add(s, "Audit 2025.pdf", s.audit.requirement_id);
         const first = exhibitsOf(s.db, s.rfp_id)[0].version.version_id;
-        addVersion(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal", name: "Audit 2026.pdf", bytes: PDF, how: "upload" });
+        addVersion(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joana.neal", name: "Audit 2026.pdf", bytes: PDF, how: "upload" });
         return { id, first };
       },
       input: (s, ids) => ({ rfp_id: s.rfp_id, exhibit_id: ids.id, version_id: ids.first }),
@@ -214,7 +214,7 @@ describe("Undo this turn on exhibits", () => {
       expect(await pages(s.db, s.rfp_id)).not.toEqual(before);
 
       vi.stubEnv("ASK_ACTS", "");
-      const undone = undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-1" }, turn_id);
+      const undone = undoTurn(s.db, { ...JOANA, via: "button", correlation_id: "undo-1" }, turn_id);
       expect(undone).toMatchObject({ ok: true, kept: [] });
       expect(await pages(s.db, s.rfp_id)).toEqual(before);
       const reversals = s.db.select().from(S.workflow_events).all().slice(logBefore + wrote.length);
@@ -227,8 +227,8 @@ describe("Undo this turn on exhibits", () => {
     const id = add(s, "Audit.pdf", s.audit.requirement_id);
     const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
     await run(s.db, "exhibit_untie", asAsk, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id });
-    tieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id, actor_id: "joanna.neal" });
-    const undone = undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-1" }, turn_id);
+    tieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id, actor_id: "joana.neal" });
+    const undone = undoTurn(s.db, { ...JOANA, via: "button", correlation_id: "undo-1" }, turn_id);
     expect(undone).toMatchObject({ ok: false });
     expect(s.db.select().from(S.exhibit_ties).where(eq(S.exhibit_ties.exhibit_id, id)).all().filter((t) => !t.untied_at)).toHaveLength(1);
   });

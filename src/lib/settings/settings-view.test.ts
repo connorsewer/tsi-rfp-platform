@@ -67,20 +67,20 @@ describe("settingsView", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-09-22T12:00:00Z"));
     const db = openDb(":memory:");
-    for (const [name, actor_id, role] of [["Joanna Neal", "joanna.neal", "writer"], ["Vic Viewer", "vic.viewer", "viewer"]] as const) {
+    for (const [name, actor_id, role] of [["Joana Neal", "joana.neal", "writer"], ["Vic Viewer", "vic.viewer", "viewer"]] as const) {
       const p = db.insert(people).values({ name }).returning().get();
       db.insert(accounts).values({ person_id: p.person_id, actor_id, role }).run();
     }
     db.insert(ai_runs)
       .values([
-        { ...run(null, 20, "2026-09-22T08:00:00.000Z"), spend_owner: "joanna.neal" },
+        { ...run(null, 20, "2026-09-22T08:00:00.000Z"), spend_owner: "joana.neal" },
         { ...run(null, 1.5, "2026-09-22T08:00:00.000Z"), spend_owner: "agent.helper" },
         { ...run(null, 3, "2026-09-22T08:00:00.000Z"), spend_owner: "system" },
       ])
       .run();
     const view = await settingsView(db);
     expect(view.by_owner.map((o) => [o.name, o.kind, o.usd, o.allowance_usd, o.reached])).toEqual([
-      ["Joanna Neal", "person", 20, 20, true],
+      ["Joana Neal", "person", 20, 20, true],
       ["Vic Viewer", "person", 0, 5, false],
       ["helper", "agent", 1.5, null, false],
       ["System work", "system", 3, null, false],

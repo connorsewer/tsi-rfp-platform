@@ -333,13 +333,13 @@ describe("openActs", () => {
 
   it("shows a Library view someone else gave a person for two weeks, opening Entries with its filters (X-2)", () => {
     const { db } = seed();
-    const [joanna] = db.insert(S.people).values({ name: "Joanna Neal" }).returning().all();
+    const [joana] = db.insert(S.people).values({ name: "Joana Neal" }).returning().all();
     const view = (name: string, created_by: string, updated_at: string) =>
-      db.insert(S.library_views).values({ name, filters: JSON.stringify({ cleanup: "facts", lob: "ARM" }), assignee_id: joanna.person_id, created_by, created_at: updated_at, updated_at }).run();
+      db.insert(S.library_views).values({ name, filters: JSON.stringify({ cleanup: "facts", lob: "ARM" }), assignee_id: joana.person_id, created_by, created_at: updated_at, updated_at }).run();
     view("Stale pricing", NIKKI, at(-3));
     view("Old list", NIKKI, at(-20));
-    view("My own", joanna.person_id, at(-1));
-    const acts = openActs(db, { ids: [joanna.person_id], keeper: false }, NOW).filter((a) => a.id.startsWith("library_review:view:"));
+    view("My own", joana.person_id, at(-1));
+    const acts = openActs(db, { ids: [joana.person_id], keeper: false }, NOW).filter((a) => a.id.startsWith("library_review:view:"));
     expect(acts.map((a) => a.title)).toEqual(["Work your list “Stale pricing”"]);
     expect(acts[0].href).toBe("/content?cleanup=facts&lob=ARM");
     expect(acts[0].objectLabel).toBe("Library · Nikki Parker assigned it to you");
@@ -581,10 +581,10 @@ describe("doneToday", () => {
 
   it("counts an RFP's writers as theirs on Today, like its lead and owner", () => {
     const { db, sgi } = seed();
-    const joanna = db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
-    const viewer = { ids: [joanna.person_id, "joanna.neal"], keeper: false };
+    const joana = db.insert(S.people).values({ name: "Joana Neal" }).returning().get();
+    const viewer = { ids: [joana.person_id, "joana.neal"], keeper: false };
     expect(openActs(db, viewer, NOW).some((a) => a.mine)).toBe(false);
-    db.update(S.rfp_opportunities).set({ proposal_writer_ids: [joanna.person_id] }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    db.update(S.rfp_opportunities).set({ proposal_writer_ids: [joana.person_id] }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
     const mine = openActs(db, viewer, NOW).filter((a) => a.mine);
     expect(mine.length).toBeGreaterThan(0);
     expect(mine.every((a) => a.rfpId === sgi.rfp_id)).toBe(true);

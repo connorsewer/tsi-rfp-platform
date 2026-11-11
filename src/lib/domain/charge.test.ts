@@ -20,7 +20,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 // Who the work in progress is for, and how its act arrived.
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "turn-7" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "turn-7" };
 
 const seen: Record<string, Charge> = {};
 defineJobKind("t_charge", {
@@ -33,21 +33,21 @@ defineJobKind("t_charge", {
 describe("the charge", () => {
   it("is the system's outside any act, and the act's inside it, through what it awaits", async () => {
     expect(currentCharge()).toEqual({ owner: "system", via: null });
-    const inside = await chargeTo({ owner: "joanna.neal", via: "ask" }, async () => {
+    const inside = await chargeTo({ owner: "joana.neal", via: "ask" }, async () => {
       await new Promise((r) => setTimeout(r, 1));
       return currentCharge();
     });
-    expect(inside).toEqual({ owner: "joanna.neal", via: "ask" });
+    expect(inside).toEqual({ owner: "joana.neal", via: "ask" });
     expect(currentCharge()).toEqual({ owner: "system", via: null });
   });
 
   it("reads a run's owner from its payload, and nothing named is the system", () => {
-    expect(chargeOfPayload({ spend_owner: "joanna.neal", via: "button" })).toEqual({ owner: "joanna.neal", via: "button" });
-    expect(chargeOfPayload({ spend_owner: "joanna.neal", via: "anything" })).toEqual({ owner: "joanna.neal", via: null });
-    expect(chargeOfPayload({ actor_id: "joanna.neal" })).toEqual({ owner: "system", via: null });
+    expect(chargeOfPayload({ spend_owner: "joana.neal", via: "button" })).toEqual({ owner: "joana.neal", via: "button" });
+    expect(chargeOfPayload({ spend_owner: "joana.neal", via: "anything" })).toEqual({ owner: "joana.neal", via: null });
+    expect(chargeOfPayload({ actor_id: "joana.neal" })).toEqual({ owner: "system", via: null });
     expect(chargeOfPayload(null)).toEqual({ owner: "system", via: null });
-    expect(chargedToStarter("joanna.neal")).toEqual({ spend_owner: "joanna.neal", via: "button" });
-    expect(chargeTo({ owner: "joanna.neal", via: "ask" }, () => chargedToStarter("joanna.neal"))).toEqual({ spend_owner: "joanna.neal", via: "ask" });
+    expect(chargedToStarter("joana.neal")).toEqual({ spend_owner: "joana.neal", via: "button" });
+    expect(chargeTo({ owner: "joana.neal", via: "ask" }, () => chargedToStarter("joana.neal"))).toEqual({ spend_owner: "joana.neal", via: "ask" });
   });
 
   it("runs an act for its person, so its events carry how it arrived", async () => {
@@ -64,7 +64,7 @@ describe("the charge", () => {
         return currentCharge();
       },
     });
-    expect(await runAction(def, joanna, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask" });
+    expect(await runAction(def, joana, {}, { db })).toEqual({ owner: "joana.neal", via: "ask" });
     expect(db.select().from(S.workflow_events).get()?.metadata).toEqual({ via: "ask" });
   });
 
@@ -82,15 +82,15 @@ describe("the charge", () => {
         return currentCharge();
       },
     });
-    const inTurn = { ...joanna, correlation_id: "turn-7", turn_id: "turn-7" };
-    expect(await runAction(def, inTurn, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask", turn_id: "turn-7" });
-    expect(await runAction(def, { ...inTurn, marked: true }, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask", turn_id: "turn-7", marked: true });
+    const inTurn = { ...joana, correlation_id: "turn-7", turn_id: "turn-7" };
+    expect(await runAction(def, inTurn, {}, { db })).toEqual({ owner: "joana.neal", via: "ask", turn_id: "turn-7" });
+    expect(await runAction(def, { ...inTurn, marked: true }, {}, { db })).toEqual({ owner: "joana.neal", via: "ask", turn_id: "turn-7", marked: true });
     expect(db.select().from(S.workflow_events).all().map((e) => [e.correlation_id, e.metadata])).toEqual([
       ["task-edit-t1-1", { field: "title", via: "ask", turn_id: "turn-7" }],
       ["task-edit-t1-1", { field: "title", via: "ask", turn_id: "turn-7", marked: true }],
     ]);
     // Outside a turn, nothing is added.
-    await runAction(def, { ...joanna, via: "button" }, {}, { db });
+    await runAction(def, { ...joana, via: "button" }, {}, { db });
     expect(db.select().from(S.workflow_events).all().at(-1)?.metadata).toEqual({ field: "title", via: "button" });
   });
 
@@ -109,12 +109,12 @@ describe("the charge", () => {
       },
     });
     const call = { id: "turn-7:call-3", act: "t_call" };
-    const inTurn = { ...joanna, correlation_id: "turn-7", turn_id: "turn-7", call };
-    expect(await runAction(def, inTurn, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask", turn_id: "turn-7", call });
+    const inTurn = { ...joana, correlation_id: "turn-7", turn_id: "turn-7", call };
+    expect(await runAction(def, inTurn, {}, { db })).toEqual({ owner: "joana.neal", via: "ask", turn_id: "turn-7", call });
     // A call with no turn names nothing, through an act or straight to the record.
-    expect(await runAction(def, { ...joanna, call }, {}, { db })).toEqual({ owner: "joanna.neal", via: "ask" });
-    await runAction(def, { ...joanna, via: "button", call }, {}, { db });
-    await chargeTo({ owner: "joanna.neal", via: "ask", call }, async () => recordEvent(db, { correlation_id: "x", event_type: "task.added", actor_type: "user", actor_id: "joanna.neal", metadata: { title: "t" } }));
+    expect(await runAction(def, { ...joana, call }, {}, { db })).toEqual({ owner: "joana.neal", via: "ask" });
+    await runAction(def, { ...joana, via: "button", call }, {}, { db });
+    await chargeTo({ owner: "joana.neal", via: "ask", call }, async () => recordEvent(db, { correlation_id: "x", event_type: "task.added", actor_type: "user", actor_id: "joana.neal", metadata: { title: "t" } }));
     const stored = db.all<{ metadata: string }>(sql`select metadata from workflow_events order by sequence`).map((r) => r.metadata);
     expect(stored).toEqual([
       JSON.stringify({ field: "title", via: "ask", turn_id: "turn-7", call: { id: "turn-7:call-3", act: "t_call" } }),
@@ -126,29 +126,29 @@ describe("the charge", () => {
 
   it("charges a background run to whoever its row names, never to the act that started the worker", async () => {
     const db = openDb(":memory:");
-    await chargeTo({ owner: "joanna.neal", via: "button" }, async () => {
+    await chargeTo({ owner: "joana.neal", via: "button" }, async () => {
       enqueue(db, { kind: "t_charge", rfp_id: null, correlation_id: "set-off", progress_message: "x" });
-      enqueue(db, { kind: "t_charge", rfp_id: null, correlation_id: "draft-all", progress_message: "x", payload: chargedToStarter("joanna.neal") });
+      enqueue(db, { kind: "t_charge", rfp_id: null, correlation_id: "draft-all", progress_message: "x", payload: chargedToStarter("joana.neal") });
     });
     await drain(db);
     expect(seen["set-off"]).toEqual({ owner: "system", via: null });
-    expect(seen["draft-all"]).toEqual({ owner: "joanna.neal", via: "button" });
+    expect(seen["draft-all"]).toEqual({ owner: "joana.neal", via: "button" });
   });
 });
 
 describe("via on the record", () => {
   it("appendEvent writes who acted, the act's correlation id and how it arrived", () => {
     const db = openDb(":memory:");
-    const row = appendEvent(db, joanna, { event_type: "task.added", rfp_id: null, metadata: { task_id: "t1" } });
-    expect(row).toMatchObject({ actor_type: "user", actor_id: "joanna.neal", correlation_id: "turn-7", metadata: { task_id: "t1", via: "ask" } });
-    expect(appendEvent(db, { ...joanna, actor_id: "agent.helper", via: "mcp" }, { event_type: "task.added", rfp_id: null }).actor_type).toBe("integration");
+    const row = appendEvent(db, joana, { event_type: "task.added", rfp_id: null, metadata: { task_id: "t1" } });
+    expect(row).toMatchObject({ actor_type: "user", actor_id: "joana.neal", correlation_id: "turn-7", metadata: { task_id: "t1", via: "ask" } });
+    expect(appendEvent(db, { ...joana, actor_id: "agent.helper", via: "mcp" }, { event_type: "task.added", rfp_id: null }).actor_type).toBe("integration");
   });
 
   it("reads via from the stored field, so an ask- id from Library search is not counted as Ask", () => {
     const db = openDb(":memory:");
-    const search = recordEvent(db, { correlation_id: "ask-1696000000", event_type: "task.added", actor_type: "user", actor_id: "joanna.neal" });
+    const search = recordEvent(db, { correlation_id: "ask-1696000000", event_type: "task.added", actor_type: "user", actor_id: "joana.neal" });
     expect(viaOf(search)).toBeNull();
-    expect(viaOf(appendEvent(db, joanna, { event_type: "task.added", rfp_id: null }))).toBe("ask");
+    expect(viaOf(appendEvent(db, joana, { event_type: "task.added", rfp_id: null }))).toBe("ask");
     expect(viaOf({ metadata: { via: "carrier pigeon" } })).toBeNull();
   });
 });

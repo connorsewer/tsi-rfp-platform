@@ -13,35 +13,35 @@ import { localAgent, runOp } from "./registry";
 
 const gateway = {} as AiGateway;
 const say = (text: string): Part[] => [{ type: "text", text }];
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "button", correlation_id: "t" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "t" };
 
 function seed() {
   const db = openDb(":memory:");
   for (const [name, actor_id, role] of [
     ["Connor Laughlin", "connor", "super_admin"],
-    ["Joanna Neal", "joanna.neal", "writer"],
+    ["Joana Neal", "joana.neal", "writer"],
   ] as const) {
     const p = db.insert(S.people).values({ name }).returning().get();
     db.insert(S.accounts).values({ person_id: p.person_id, actor_id, role }).run();
   }
-  const c = openConversation(db, joanna, { scope: "across", rfp_id: null, title: "Due dates" });
+  const c = openConversation(db, joana, { scope: "across", rfp_id: null, title: "Due dates" });
   if (!c.ok) throw new Error(c.message);
-  const t = startTurn(db, joanna, { conversation_id: c.conversation.conversation_id, message: say("When is the Acme bid due?"), tier: "reasoning", context: { path: "/today" } });
+  const t = startTurn(db, joana, { conversation_id: c.conversation.conversation_id, message: say("When is the Acme bid due?"), tier: "reasoning", context: { path: "/today" } });
   if (!("turn_id" in t)) throw new Error("no turn");
   saveStep(db, t.turn_id, 1, say("The secret answer text is March 3."));
   endTurn(db, t.turn_id, "done", null);
-  flagTurn(db, joanna, t.turn_id, "It's due March 5.");
-  const t2 = startTurn(db, joanna, { conversation_id: c.conversation.conversation_id, message: say("Who owns pricing?"), tier: "reasoning", context: { path: "/today" } });
+  flagTurn(db, joana, t.turn_id, "It's due March 5.");
+  const t2 = startTurn(db, joana, { conversation_id: c.conversation.conversation_id, message: say("Who owns pricing?"), tier: "reasoning", context: { path: "/today" } });
   if (!("turn_id" in t2)) throw new Error("no turn");
   saveStep(db, t2.turn_id, 1, say("Neil does."));
   endTurn(db, t2.turn_id, "done", null);
-  flagTurn(db, joanna, t2.turn_id, null);
+  flagTurn(db, joana, t2.turn_id, null);
   // A practice RFP's events are the tour's, not real use (D-132).
-  db.insert(S.practice_rfps).values({ rfp_id: "rfp-practice", actor_id: "joanna.neal" }).run();
-  recordEvent(db, { correlation_id: "c5", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", rfp_id: "rfp-practice", metadata: {} });
-  recordEvent(db, { correlation_id: "c6", event_type: "rfp.created", actor_type: "user", actor_id: "joanna.neal", rfp_id: "rfp-practice", metadata: {} });
-  recordEvent(db, { correlation_id: "c1", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", metadata: { via: "ask" } });
-  recordEvent(db, { correlation_id: "c2", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", metadata: {} });
+  db.insert(S.practice_rfps).values({ rfp_id: "rfp-practice", actor_id: "joana.neal" }).run();
+  recordEvent(db, { correlation_id: "c5", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joana.neal", rfp_id: "rfp-practice", metadata: {} });
+  recordEvent(db, { correlation_id: "c6", event_type: "rfp.created", actor_type: "user", actor_id: "joana.neal", rfp_id: "rfp-practice", metadata: {} });
+  recordEvent(db, { correlation_id: "c1", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joana.neal", metadata: { via: "ask" } });
+  recordEvent(db, { correlation_id: "c2", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joana.neal", metadata: {} });
   recordEvent(db, { correlation_id: "c3", event_type: "rfp.details_edited", actor_type: "integration", actor_id: "connor", metadata: {} });
   recordEvent(db, { correlation_id: "c4", event_type: "rfp.details_edited", actor_type: "integration", actor_id: "crm.sync", metadata: {} });
   return { db, turn_id: t.turn_id };
@@ -72,12 +72,12 @@ describe("usage_summary (D-231)", () => {
     // R- numbers are the coordinator's: a stub's label never looks like one.
     expect(ids.every((id: string) => /^FLAG-\d+$/.test(id))).toBe(true);
     expect(JSON.stringify(r)).not.toContain("secret answer text");
-    expect(JSON.stringify(r)).not.toContain("Joanna");
+    expect(JSON.stringify(r)).not.toContain("Joana");
   });
 
   it("refuses anyone else's key", async () => {
     vi.stubEnv("SIGN_IN", "on");
     const { db } = seed();
-    expect(await runOp({ db, gateway, agent: agentFor("joanna.neal") }, "usage_summary", {})).toMatchObject({ error: expect.stringContaining("super admin") });
+    expect(await runOp({ db, gateway, agent: agentFor("joana.neal") }, "usage_summary", {})).toMatchObject({ error: expect.stringContaining("super admin") });
   });
 });

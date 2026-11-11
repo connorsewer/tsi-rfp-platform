@@ -8,15 +8,15 @@ import { isActionRefusal } from "./refusal";
 
 function setup() {
   const db = openDb(":memory:");
-  const joanna = db.insert(people).values({ name: "Joanna Neal" }).returning().get();
+  const joana = db.insert(people).values({ name: "Joana Neal" }).returning().get();
   const lee = db.insert(people).values({ name: "Lee Off" }).returning().get();
   db.insert(accounts)
     .values([
-      { person_id: joanna.person_id, actor_id: "joanna.neal", role: "writer" },
+      { person_id: joana.person_id, actor_id: "joana.neal", role: "writer" },
       { person_id: lee.person_id, actor_id: "lee.off", role: "super_admin", turned_off_at: "2026-10-01T00:00:00.000Z" },
     ])
     .run();
-  return { db, joanna };
+  return { db, joana };
 }
 
 const job = (payload: Record<string, unknown>) => ({ payload, correlation_id: "owner_fill-r1-1" });
@@ -25,10 +25,10 @@ describe("principalForJob", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("acts for the person in the payload, with their account's role", () => {
-    const { db, joanna } = setup();
-    expect(principalForJob(db, job({ actor_id: "joanna.neal" }))).toEqual({
+    const { db, joana } = setup();
+    expect(principalForJob(db, job({ actor_id: "joana.neal" }))).toEqual({
       ok: true,
-      principal: { person_id: joanna.person_id, actor_id: "joanna.neal", role: "writer", via: "button", correlation_id: "owner_fill-r1-1" },
+      principal: { person_id: joana.person_id, actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "owner_fill-r1-1" },
     });
   });
 
@@ -58,7 +58,7 @@ describe("principalForJob", () => {
 
   it("keeps how the act arrived when the payload says", () => {
     const { db } = setup();
-    expect(principalForJob(db, job({ actor_id: "joanna.neal", via: "ask" }))).toMatchObject({ principal: { via: "ask" } });
-    expect(principalForJob(db, job({ actor_id: "joanna.neal", via: "anything" }))).toMatchObject({ principal: { via: "button" } });
+    expect(principalForJob(db, job({ actor_id: "joana.neal", via: "ask" }))).toMatchObject({ principal: { via: "ask" } });
+    expect(principalForJob(db, job({ actor_id: "joana.neal", via: "anything" }))).toMatchObject({ principal: { via: "button" } });
   });
 });

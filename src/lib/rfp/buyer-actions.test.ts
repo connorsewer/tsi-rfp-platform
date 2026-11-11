@@ -24,9 +24,9 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
-const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "b-1" };
-const asAsk: Principal = { ...JOANNA, via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
+const atButton: Principal = { ...JOANA, via: "button", correlation_id: "b-1" };
+const asAsk: Principal = { ...JOANA, via: "ask", correlation_id: "turn-7", turn_id: "turn-7" };
 const act = (name: keyof typeof REGISTRY) => REGISTRY[name] as unknown as ActionDef;
 
 /** A gateway the suggestions never reach in these tests: the job is only queued. */
@@ -39,7 +39,7 @@ const gateway = {
 /** WR Berkley's RFP, taking questions until January, with 4.2 on it. */
 function setup() {
   const db = openDb(":memory:");
-  db.insert(S.people).values({ person_id: "p-joanna", name: "Joanna Neal" }).run();
+  db.insert(S.people).values({ person_id: "p-joana", name: "Joana Neal" }).run();
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "WR Berkley RFP", issuer_name: "WR Berkley", lifecycle_state: "drafting", questions_deadline: "2027-01-15T22:00:00.000Z" }).returning().get().rfp_id;
   const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Name three references.", normalized_requirement: "name three references.", category: "other", kind: "question", source_label: "4.2" }).returning().get();
   return { db, rfp_id, requirement_id: q.requirement_id };
@@ -70,11 +70,11 @@ describe("suggesting questions for the buyer", () => {
     expect(suggest.lasting).toBe("A model reads the RFP, charged to you, and its suggestions replace the open ones.");
 
     expect(await runAction(suggest, atButton, { rfp_id: s.rfp_id }, { db: s.db, gateway })).toEqual({ ok: true, message: "Suggesting questions for the buyer." });
-    expect(jobs(s).map((j) => j.payload)).toEqual([{ spend_owner: "joanna.neal", via: "button" }]);
+    expect(jobs(s).map((j) => j.payload)).toEqual([{ spend_owner: "joana.neal", via: "button" }]);
     s.db.update(S.jobs).set({ status: "succeeded", finished_at: new Date().toISOString() }).run();
 
     expect(await runAction(suggest, asAsk, { rfp_id: s.rfp_id }, { db: s.db, gateway })).toMatchObject({ ok: true });
-    expect(jobs(s).map((j) => j.payload)).toContainEqual({ spend_owner: "joanna.neal", via: "ask", turn_id: "turn-7" });
+    expect(jobs(s).map((j) => j.payload)).toContainEqual({ spend_owner: "joana.neal", via: "ask", turn_id: "turn-7" });
   });
 
   it("refuses while a run is going, and moves its card on once a newer list comes", async () => {
@@ -94,7 +94,7 @@ describe("Q&A's acts", () => {
   it("add a question for the buyer as a draft, under the person's name, about the RFP question it names", async () => {
     const s = setup();
     expect(await runAction(act("buyer_question_add"), asAsk, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, question: "  May references be from 2024?  " }, { db: s.db })).toMatchObject({ ok: true });
-    expect(s.db.select().from(S.buyer_questions).all()).toMatchObject([{ requirement_id: s.requirement_id, question_text: "May references be from 2024?", status: "draft", asked_by: "joanna.neal" }]);
+    expect(s.db.select().from(S.buyer_questions).all()).toMatchObject([{ requirement_id: s.requirement_id, question_text: "May references be from 2024?", status: "draft", asked_by: "joana.neal" }]);
     expect(await act("buyer_question_add").preview!({ rfp_id: s.rfp_id, requirement_id: "elsewhere", question: "x?" }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "That question is not on this RFP." });
   });
 

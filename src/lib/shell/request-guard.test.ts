@@ -225,7 +225,7 @@ describe("wrong passwords (D-388)", () => {
   const office = "203.0.113.7";
   const personKey = (who: string) => `${office}|person:${createHash("sha256").update(who).digest("hex")}`;
   afterEach(() => {
-    for (const who of ["neil@tsico.com", "joanna@tsico.com"]) counters.failedSignIns.reset(personKey(who));
+    for (const who of ["neil@tsico.com", "joana@tsico.com"]) counters.failedSignIns.reset(personKey(who));
     counters.failedSignInsAddress.reset(office);
   });
 
@@ -236,14 +236,14 @@ describe("wrong passwords (D-388)", () => {
     expect(signInWait(office, { person: "neil@tsico.com" }, t + 13 * 60_000 + 1)).toBe("Too many wrong passwords. Try again in 2 minutes.");
     expect(signInWait(office, { person: "neil@tsico.com" }, t + 14 * 60_000 + 30_000)).toBe("Too many wrong passwords. Try again in 1 minute.");
     expect(signInRetryAfter(office, { person: "neil@tsico.com" }, t)).toBe(RATE_LIMITS.failedSignIns.windowMs / 1000);
-    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBeNull();
-    expect(signInRetryAfter(office, { person: "joanna@tsico.com" }, t)).toBe(0);
+    expect(signInWait(office, { person: "joana@tsico.com" }, t)).toBeNull();
+    expect(signInRetryAfter(office, { person: "joana@tsico.com" }, t)).toBe(0);
   });
 
   it("make the whole address wait once wrong passwords for anyone pass the address count", () => {
     const t = 3_000_000;
     for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) signInMissed(office, { person: `guess${i}@example.com` }, t);
-    expect(signInWait(office, { person: "joanna@tsico.com" }, t)).toBe("Too many wrong passwords came from this address. Try again in 15 minutes.");
+    expect(signInWait(office, { person: "joana@tsico.com" }, t)).toBe("Too many wrong passwords came from this address. Try again in 15 minutes.");
     for (let i = 0; i < RATE_LIMITS.failedSignInsAddress.max; i++) counters.failedSignIns.reset(personKey(`guess${i}@example.com`));
   });
 

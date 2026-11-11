@@ -18,6 +18,6 @@ describe("BarRow", () => {
   });
 
   it("a title that adds words to a row with no ariaLabel is still read", () => {
-    expect(row({ label: "Writing", title: "Writing: Neil, Joanna" })).toContain('<span class="sr-only"> (Writing: Neil, Joanna)</span>');
+    expect(row({ label: "Writing", title: "Writing: Neil, Joana" })).toContain('<span class="sr-only"> (Writing: Neil, Joana)</span>');
   });
 });

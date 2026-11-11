@@ -58,7 +58,7 @@ describe("changeRows", () => {
     const batch_id = propose(db, {
       rfp_id,
       source: "chat",
-      actor_id: "joanna.neal",
+      actor_id: "joana.neal",
       batch_id: "turn-9",
       proposals: [
         { ...words, proposed_text: "We use role-based access control.", provenance },

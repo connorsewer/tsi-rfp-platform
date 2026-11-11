@@ -14,7 +14,7 @@ function seed() {
   const db = openDb(":memory:");
   for (const [name, actor_id, role] of [
     ["Connor Laughlin", "connor", "super_admin"],
-    ["Joanna Neal", "joanna.neal", "writer"],
+    ["Joana Neal", "joana.neal", "writer"],
   ] as const) {
     const p = db.insert(S.people).values({ name }).returning().get();
     db.insert(S.accounts).values({ person_id: p.person_id, actor_id, role }).run();
@@ -57,7 +57,7 @@ describe("site_health (D-428)", () => {
   it("refuses a key that is not a super admin's, and it learns nothing", async () => {
     vi.stubEnv("SIGN_IN", "on");
     countError("queue", "err_ab12cd34");
-    const r = await runOp({ db: seed(), gateway, agent: agentFor("joanna.neal") }, "site_health", {});
+    const r = await runOp({ db: seed(), gateway, agent: agentFor("joana.neal") }, "site_health", {});
     expect(r).toEqual({ error: expect.stringContaining("super admin") });
   });
 });

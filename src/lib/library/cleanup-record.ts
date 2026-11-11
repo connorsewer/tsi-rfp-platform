@@ -15,7 +15,7 @@ import { sentSinceCached, usedOf } from "./used";
  * team's "who fixed which flag when" is the log they already write.
  */
 
-/** A settled flag, in words: "Marked general" by Joanna on a date. `by` is a name, or null when nobody is on record. */
+/** A settled flag, in words: "Marked general" by Joana on a date. `by` is a name, or null when nobody is on record. */
 export interface Settled {
   words: string;
   by: string | null;

@@ -15,8 +15,8 @@ import { changeAskDue, departmentReminders, moveAsk, openItems, planDepartmentSe
 
 function seed() {
   const db: Db = openDb(":memory:");
-  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Minnesota", issuer_name: "State of Minnesota", line_of_business: "TSI_CANADA", proposal_writer_ids: ["p-joanna"] }).returning().get();
-  db.insert(S.people).values([{ person_id: "p-sarah", name: "Sarah Sanchez Anderson" }, { person_id: "p-joanna", name: "Joanna Budish" }, { person_id: "p-dana", name: "Dana Reyes" }]).run();
+  const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Minnesota", issuer_name: "State of Minnesota", line_of_business: "TSI_CANADA", proposal_writer_ids: ["p-joana"] }).returning().get();
+  db.insert(S.people).values([{ person_id: "p-sarah", name: "Sarah Sanchez Anderson" }, { person_id: "p-joana", name: "Joana Budish" }, { person_id: "p-dana", name: "Dana Reyes" }]).run();
   let n = 0;
   const row = (label: string, category = "pricing_and_payment", decided = false) => {
     const r = db
@@ -93,19 +93,19 @@ describe("send to a department (D-409)", () => {
     sendToDepartment(db, { rfp_id: rfp.rfp_id, requirement_ids: [a.requirement_id], department_id: dept("Finance"), actor_id: "p-sarah", due: "2026-11-20" }, settle);
     sendToDepartment(db, { rfp_id: rfp.rfp_id, requirement_ids: [a.requirement_id], department_id: dept("HR"), actor_id: "p-sarah" }, settle);
     const fin = db.select().from(S.department_asks).where(eq(S.department_asks.department_id, dept("Finance"))).get()!;
-    expect(moveAsk(db, { department_ask_id: fin.department_ask_id, to_department_id: dept("HR"), actor_id: "p-joanna" }, settle)).toMatchObject({ ok: false, message: "The gate is already with HR." });
-    expect(moveAsk(db, { department_ask_id: fin.department_ask_id, to_department_id: dept("Other"), actor_id: "p-joanna" }, settle)).toMatchObject({ ok: true, message: "It is with Other now." });
+    expect(moveAsk(db, { department_ask_id: fin.department_ask_id, to_department_id: dept("HR"), actor_id: "p-joana" }, settle)).toMatchObject({ ok: false, message: "The gate is already with HR." });
+    expect(moveAsk(db, { department_ask_id: fin.department_ask_id, to_department_id: dept("Other"), actor_id: "p-joana" }, settle)).toMatchObject({ ok: true, message: "It is with Other now." });
     const moved = db.select().from(S.department_asks).where(eq(S.department_asks.department_id, dept("Other"))).get()!;
     expect(moved).toMatchObject({ state: "open", sent_by: "p-sarah", due_at: fin.due_at, send_id: fin.send_id });
-    expect(db.select().from(S.department_asks).where(eq(S.department_asks.department_ask_id, fin.department_ask_id)).get()).toMatchObject({ state: "moved", moved_to: moved.department_ask_id, closed_by: "p-joanna" });
-    expect(changeAskDue(db, { department_ask_id: moved.department_ask_id, due: "2026-11-24", actor_id: "p-joanna" })).toMatchObject({ ok: true });
-    expect(changeAskDue(db, { department_ask_id: moved.department_ask_id, due: "2026-11-24", actor_id: "p-joanna" })).toMatchObject({ ok: false });
+    expect(db.select().from(S.department_asks).where(eq(S.department_asks.department_ask_id, fin.department_ask_id)).get()).toMatchObject({ state: "moved", moved_to: moved.department_ask_id, closed_by: "p-joana" });
+    expect(changeAskDue(db, { department_ask_id: moved.department_ask_id, due: "2026-11-24", actor_id: "p-joana" })).toMatchObject({ ok: true });
+    expect(changeAskDue(db, { department_ask_id: moved.department_ask_id, due: "2026-11-24", actor_id: "p-joana" })).toMatchObject({ ok: false });
     // The move opens the new row's own history, and Finance's download of that send no longer lists the gate.
     expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, `department-ask-${moved.department_ask_id}`)).all().map((e) => e.event_type)).toEqual(["department.ask_moved", "department.ask_due_changed"]);
     expect(sendFile(db, { rfp_id: rfp.rfp_id, send_id: fin.send_id, department_id: dept("Finance"), format: "xlsx" })).toMatchObject({ ok: false });
     // A sent RFP keeps its items as they are, whatever page is still open.
     db.update(S.rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-    expect(takeBackAsk(db, { department_ask_id: moved.department_ask_id, actor_id: "p-joanna" }, settle)).toMatchObject({ ok: false, message: expect.stringContaining("stay as they are") });
+    expect(takeBackAsk(db, { department_ask_id: moved.department_ask_id, actor_id: "p-joana" }, settle)).toMatchObject({ ok: false, message: expect.stringContaining("stay as they are") });
     // Nor does it take a new send, which would freeze while the gate waits on it.
     expect(planDepartmentSend(db, { rfp_id: rfp.rfp_id, requirement_ids: [row("14").requirement_id], department_id: dept("Finance") })).toMatchObject({ ok: false, message: expect.stringContaining("nothing new goes") });
   });
@@ -154,7 +154,7 @@ describe("send to a department (D-409)", () => {
     recordReminderCopy(db, { department_id: dept("Finance"), actor_id: "p-sarah", remind: "p-sarah", items: 2 });
     expect(departmentReminders(db, { viewer: "p-sarah" })[0].copied_at).toBeTruthy();
     // Another person's copy does not rest Sarah's line.
-    expect(departmentReminders(db, { viewer: "p-joanna" }).find((x) => x.remind === "p-sarah")?.copied_at).toBeTruthy();
+    expect(departmentReminders(db, { viewer: "p-joana" }).find((x) => x.remind === "p-sarah")?.copied_at).toBeTruthy();
   });
 
   it("gives Download gates exactly one send's gates, named for the department it went to", async () => {
