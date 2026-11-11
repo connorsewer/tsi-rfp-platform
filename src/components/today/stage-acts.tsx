@@ -25,7 +25,7 @@ import * as E from "@/lib/domain/enums";
 import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { encodeFlag, plainDetail } from "@/components/tsi/governance-map";
 import { readableCitations } from "@/components/write/citations";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { blocksSubmission, latestAuthorization, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { documentsToRenew } from "@/lib/library/artifact-match";

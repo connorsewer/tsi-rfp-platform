@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { refList } from "./submission";
+import { refList } from "./ref-list";
 
 describe("refList (end-to-end run: '2. Key dates' four times)", () => {
   it("names a repeated section once with its count", () => {

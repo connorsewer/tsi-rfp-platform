@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { doneCounts } from "@/lib/review/question-done";
-import { finalQaStatus, questionsNotDrafted, signOffFinalQa, startFinalQa } from "./final-qa";
+import { questionsNotDrafted, signOffFinalQa, startFinalQa } from "./final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { authorizeSubmission, confirmNoArtifacts, submissionChecklist } from "./submission";
 import { confirmStageChecks, stageStatus } from "@/lib/ingest/stage-checks";
 

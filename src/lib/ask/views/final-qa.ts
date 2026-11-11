@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { responseRead } from "@/lib/export/response-read";
 import { stageCard } from "@/lib/ingest/stage-checks";
 import { actorName } from "@/lib/shell/people";

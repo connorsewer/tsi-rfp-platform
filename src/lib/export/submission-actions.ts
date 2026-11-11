@@ -24,9 +24,11 @@ import { monthDay } from "@/lib/format/date";
 import { clipAtWord } from "@/lib/text/clip";
 import { complianceMatrix, confirmInstruction } from "./compliance-matrix";
 import { placementState, startPlacements } from "./compliance-suggest";
-import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa } from "./final-qa";
+import { signOffFinalQa, signOffRefusal, startFinalQa } from "./final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { doneCounts } from "@/lib/review/question-done";
 import { howFrom } from "./placement-words";
+import { noArtifactsConfirmation } from "@/lib/rfp/open-work";
 import { responseRead, startResponseRead } from "./response-read";
 import {
   authorizeSubmission,
@@ -34,7 +36,6 @@ import {
   latestOutcome,
   latestReceipt,
   mismatchResolution,
-  noArtifactsConfirmation,
   recordOutcome,
   recordReceipt,
   resolveOutcomeMismatch,

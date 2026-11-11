@@ -65,7 +65,7 @@ import { unlockAccountAction } from "@/app/settings/people/account-actions";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { getDb } from "@/lib/domain/db";
 import { stageCard, triageDefaults } from "@/lib/ingest/stage-checks";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { StageChecks } from "@/components/package/stage-checks";
 import { emailOn } from "@/lib/email/setting";
 import { ACT_REQUEST_HINT, openRequestViews } from "@/lib/agent/requests";

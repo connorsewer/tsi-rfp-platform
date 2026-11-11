@@ -1,15 +1,12 @@
 import { tiedRequirementIds } from "@/lib/exhibits/read";
 import { doneCounts } from "@/lib/review/question-done";
-import { CLOSED_STATES, span, states } from "@/lib/rfp/lifecycle";
-import { count } from "@/lib/format/count";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { complianceMatrix } from "./compliance-matrix";
+import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { recordEvent } from "./paths";
-import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
+import { refusalFor } from "@/lib/rfp/open-work";
+import { finalQaStatus, qaStartable, type FinalQaStatus } from "@/lib/rfp/final-qa-status";
 import { rfpIs } from "@/lib/rfp/state-words";
 
 /**
@@ -35,61 +32,6 @@ export function questionsNotDrafted(db: Db, rfp_id: string): number {
   return questions.filter((q) => (q.type === "file_upload" ? !filled.has(q.id) : !latest.has(q.id) || latest.get(q.id)!.status === "not_started")).length;
 }
 
-/** Final QA can start from here: drafting and the review states before it. */
-const STARTABLE = span("drafting", "domain_review");
-/** Final QA starts from this state once every question is done. */
-export function qaStartable(state: RfpLifecycleState): boolean {
-  return STARTABLE.includes(state);
-}
-/** A sign-off counts from final QA on. */
-// Every closed state but a pass: a passed RFP never reached drafting, so it reads as before it.
-const AFTER_START: readonly RfpLifecycleState[] = [...span("final_qa", "awaiting_outcome"), ...states(CLOSED_STATES).filter((s) => s !== "no_pursue_closed")];
-
-export type FinalQaStatus =
-  | { state: "not_ready"; questions: number; notDone: number; reason: string }
-  | { state: "ready"; questions: number }
-  | { state: "in_qa"; started_by: string | null; started_at: string | null }
-  | { state: "signed_off"; started_by: string | null; started_at: string | null; signed_off_by: string; signed_off_at: string; note: string | null };
-
-function qaEvents(db: Db, rfp_id: string) {
-  const events = db
-    .select()
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["final_qa.started", "final_qa.signed_off"])))
-    .orderBy(desc(workflow_events.sequence))
-    .all();
-  const started = events.find((e) => e.event_type === "final_qa.started");
-  // Only a sign-off after the latest start counts.
-  const signedOff = events.find((e) => e.event_type === "final_qa.signed_off" && (!started || e.sequence > started.sequence));
-  return { started, signedOff };
-}
-
-/** Before drafting has started: Final QA has nothing to check yet, so its page is the one gated line back to Draft. */
-export function beforeDrafting(state: RfpLifecycleState): boolean {
-  return !STARTABLE.includes(state) && !AFTER_START.includes(state);
-}
-
-export function finalQaStatus(db: Db, rfp_id: string): FinalQaStatus {
-  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
-  const { questions, done } = doneCounts(db, rfp_id);
-  const notDone = questions - done;
-  if (!rfp) return { state: "not_ready", questions, notDone, reason: "No such RFP." };
-
-  if (AFTER_START.includes(rfp.lifecycle_state)) {
-    const { started, signedOff } = qaEvents(db, rfp_id);
-    const start = { started_by: started?.actor_id ?? null, started_at: started?.event_at ?? null };
-    if (signedOff) return { state: "signed_off", ...start, signed_off_by: signedOff.actor_id, signed_off_at: signedOff.event_at, note: signedOff.reason };
-    if (rfp.lifecycle_state === "final_qa") return { state: "in_qa", ...start };
-    return { state: "not_ready", questions, notDone, reason: `This RFP is ${rfpIs(rfp.lifecycle_state)} and went past final QA without a sign-off.` };
-  }
-  if (!STARTABLE.includes(rfp.lifecycle_state)) {
-    return { state: "not_ready", questions, notDone, reason: `This RFP is ${rfpIs(rfp.lifecycle_state)}. Final QA starts once drafting has.` };
-  }
-  if (questions === 0) return { state: "not_ready", questions, notDone, reason: "No questions have been extracted yet, so there is nothing to check." };
-  if (notDone > 0) return { state: "not_ready", questions, notDone, reason: `${notDone} of ${count(questions, "question")} ${notDone === 1 ? "is" : "are"} not done yet.` };
-  return { state: "ready", questions };
-}
-
 export type FinalQaResult = { ok: true; status: FinalQaStatus } | { ok: false; error: string };
 
 /**
@@ -103,10 +45,11 @@ export function startFinalQa(db: Db, input: { rfp_id: string; started_by: string
   if (!started_by) return { ok: false, error: "Name the person starting final QA." };
   const status = finalQaStatus(db, input.rfp_id);
   if (status.state === "in_qa" || status.state === "signed_off") return { ok: false, error: status.state === "in_qa" ? "Final QA has already started." : "Final QA is already signed off." };
-  if (status.state === "not_ready") return { ok: false, error: `${status.reason} Final QA starts when every question is done.` };
-  // D-151: the portal's questionnaire and upload sections were read against the draft.
-  const draftChecks = stageRefusal(stageStatus(db, input.rfp_id, "draft"));
-  if (draftChecks) return { ok: false, error: draftChecks };
+  // The RFP's own state first: Final QA starts from drafting through domain review.
+  if (status.state === "not_ready" && !qaStartable(rfp.lifecycle_state)) return { ok: false, error: `${status.reason} Final QA starts when every question is done.` };
+  // D-481: then the open work that holds the start back (every question done, the D-151 Draft checks).
+  const refused = refusalFor(db, input.rfp_id, "final_qa_start");
+  if (refused) return { ok: false, error: refused };
 
   db.update(rfp_opportunities).set({ lifecycle_state: "final_qa", updated_at: new Date().toISOString() }).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).run();
   recordEvent(db, {
@@ -135,19 +78,8 @@ export function signOffRefusal(db: Db, rfp_id: string): string | null {
   if (!rfp) return "No such RFP.";
   if (rfp.state !== "final_qa") return `This RFP is ${rfpIs(rfp.state)}. Sign-off happens in final QA.`;
   if (finalQaStatus(db, rfp_id).state === "signed_off") return "Final QA is already signed off.";
-  const { questions, done } = doneCounts(db, rfp_id);
-  const notDone = questions - done;
-  if (notDone > 0) return `${notDone} of ${count(questions, "question")} ${notDone === 1 ? "is" : "are"} no longer done: an answer changed or a file came off during final QA. Approve or attach ${notDone === 1 ? "it" : "them"} again, then sign off.`;
-  // D-151: Q&A, addenda and the portal's own limits were checked before the sign-off.
-  const reviewChecks = stageRefusal(stageStatus(db, rfp_id, "review"));
-  if (reviewChecks) return reviewChecks;
-  // D-030: every mandatory requirement has to show where the response meets it.
-  const { blocking } = complianceMatrix(db, rfp_id);
-  if (blocking.length > 0) {
-    const refs = blocking.slice(0, 5).map((r) => r.ref).join(", ");
-    return `The list of mandatory requirements has ${count(blocking.length, "open row")} (${refs}${blocking.length > 5 ? ", ..." : ""}). Close ${blocking.length === 1 ? "it" : "them"}, then sign off.`;
-  }
-  return null;
+  // D-481: the open work that holds the sign-off back (every question still done, the D-151 Review checks, D-030).
+  return refusalFor(db, rfp_id, "sign_off");
 }
 
 /**

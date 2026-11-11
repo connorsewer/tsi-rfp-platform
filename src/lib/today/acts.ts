@@ -37,7 +37,7 @@ import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { label } from "@/lib/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/lib/tsi/governance-map";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";

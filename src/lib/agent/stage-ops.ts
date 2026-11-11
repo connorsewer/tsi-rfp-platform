@@ -3,7 +3,7 @@ import { z } from "zod";
 import { intake_events } from "@/lib/domain/schema";
 import { decisionView } from "@/lib/decide/decision-view";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { submissionChecklist } from "@/lib/export/submission";
 import { classificationFailures, duplicateCandidates, intakeDetail, stagedText } from "@/lib/intake/intake";
 import { decisionItem, intakeList } from "@/lib/intake/intake-view";

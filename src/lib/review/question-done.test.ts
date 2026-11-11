@@ -5,7 +5,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import { exhibit_ties, requirements, response_items, rfp_exhibits, rfp_opportunities } from "@/lib/domain/schema";
 import { setDestination } from "@/lib/extract/destinations";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { submissionChecklist } from "@/lib/export/submission";
 import { leadershipInsights } from "@/lib/insights/leadership";
 import { rfpAssignments } from "@/lib/rfp/assignments";

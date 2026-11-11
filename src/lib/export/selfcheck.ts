@@ -21,7 +21,8 @@ import { exportApprovedDocx } from "./docx";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { crmCsv, crmPreview } from "./crm";
 import { authorizeSubmission, recordOutcome, recordReceipt, submissionChecklist } from "./submission";
-import { finalQaStatus, signOffFinalQa, startFinalQa } from "./final-qa";
+import { signOffFinalQa, startFinalQa } from "./final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { shortPath } from "./paths";
 import { isApprovedStatus } from "@/lib/review/approved";
 

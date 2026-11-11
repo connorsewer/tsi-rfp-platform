@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { complianceMatrix } from "@/lib/export/compliance-matrix";
 import { placementState } from "@/lib/export/compliance-suggest";
-import { finalQaStatus } from "@/lib/export/final-qa";
+import { finalQaStatus } from "@/lib/rfp/final-qa-status";
 import { blocksSubmission, latestAuthorization, latestOutcome, latestReceipt, packageChecksum, submissionChecklist } from "@/lib/export/submission";
 import { stageCard } from "@/lib/ingest/stage-checks";
 import { peopleNames } from "@/lib/people/roster";

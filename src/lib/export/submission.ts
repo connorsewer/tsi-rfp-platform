@@ -6,24 +6,16 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import * as E from "@/lib/domain/enums";
 import {
-  outcome_records, package_items, requirement_gates, requirements, rfp_opportunities, submission_authorizations, submission_receipts,
+  outcome_records, requirements, rfp_opportunities, submission_authorizations, submission_receipts,
   workflow_events,
 } from "@/lib/domain/schema";
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { carryQuietly } from "@/lib/library/carry";
-import { personnelStates } from "@/lib/library/key-personnel";
-import { onlyWhen } from "@/lib/extract/listed-forms";
-import { complianceMatrix } from "./compliance-matrix";
-import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
 import { reminderRows } from "./reminders";
-import { finalQaStatus } from "./final-qa";
-import { doneCounts } from "@/lib/review/question-done";
-import { count } from "@/lib/format/count";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
-import { BLANK, blanksOf } from "@/lib/draft/blanks";
+import { BLANK } from "@/lib/draft/blanks";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
@@ -37,6 +29,8 @@ import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
+import { refList } from "@/lib/format/ref-list";
+import { workChecks } from "@/lib/rfp/open-work";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -71,33 +65,6 @@ export interface ChecklistItem {
 export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
-  const { questions, done, toApprove } = doneCounts(db, rfp_id);
-  const notDone = questions - done;
-  const qa = finalQaStatus(db, rfp_id);
-  const submitChecks = stageStatus(db, rfp_id, "submit");
-
-  const artifacts = artifactLibraryStates(db, rfp_id, now);
-  // D-150: only what goes in with the bid blocks (an unsorted one counts); on-award and only-if ones are named, not blocking.
-  const dueNow = artifacts.filter((a) => a.timing === null || a.timing === "with_bid");
-  const dueLater = artifacts.filter((a) => a.timing === "on_award" || a.timing === "only_if");
-  const dueIds = new Set(dueNow.map((a) => a.required_artifact_id));
-  const missingArtifacts = dueNow.filter((a) => !a.provided);
-  // D-021: a library file attached earlier that has since expired or been replaced doesn't count.
-  const outdatedArtifacts = dueNow.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
-  // D-024: a resume or bio chosen earlier doesn't count once it is replaced or its person has left.
-  const staleTeam = [...personnelStates(db, rfp_id)]
-    .filter(([id]) => dueIds.has(id))
-    .flatMap(([, p]) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
-  const laterNote = dueLater.length
-    ? `Not needed with the bid: ${dueLater.map((a) => (a.timing === "on_award" ? `${a.name} (on award)` : `${a.name} (${onlyWhen(a.condition)})`)).join(", ")}.`
-    : "";
-
-  const matrix = complianceMatrix(db, rfp_id, now);
-  const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
-  const byType = (document_type: string) => items.filter((i) => i.document_type === document_type);
-  const pricing = byType("pricing_form");
-  const signed = byType("submission_form");
-
   const exported = packageFiles(db, rfp_id).length > 0;
   const files = packageContents(db, rfp_id).map((c) => c.name);
   const auth = latestAuthorization(db, rfp_id);
@@ -107,37 +74,12 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   // A blank or an unfilled [ClientName] left in an answer. Advisory: a person reads it.
   const fix = labelFixer(db, rfp_id);
   const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
-  const leftovers = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
+  const latest = latestResponses(db, rfp_id);
+  const leftovers = [...latest].flatMap(([id, a]) => {
     const r = reqs.get(id);
     // A best guess's blanks have their own line below, which stops the bid.
     return leftoversIn(a.response_text.replace(BLANK, " ")).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
   });
-  // D-423 (Connor, 11-06): a best guess's blank stops the bid. A person fills it or takes it out.
-  const guessBlanks = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
-    const n = blanksOf(a.response_text).length;
-    const r = reqs.get(id);
-    return n ? [`${r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"} (${n === 1 ? "1 blank" : `${n} blanks`})`] : [];
-  });
-  // The words that ship are the words the checks read. An answer approved before
-  // checks were required, or whose checks never came back, is named here until someone runs them.
-  const approvedNow = [...latestResponses(db, rfp_id, { approvedOnly: true })];
-  const checked = checkedVersions(db, approvedNow.map(([, a]) => a.response_item_id));
-  const unchecked = approvedNow.flatMap(([id, a]) => {
-    if (checked.has(a.response_item_id)) return [];
-    const r = reqs.get(id);
-    return [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"];
-  });
-  const openGates = db
-    .select({ requirement_id: requirement_gates.requirement_id })
-    .from(requirement_gates)
-    .where(and(eq(requirement_gates.rfp_id, rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
-    .all()
-    .map((g) => {
-      const r = reqs.get(g.requirement_id);
-      return r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "a requirement";
-    });
-  // S-01: nothing extracted is not the same as nothing required. A person has to say so.
-  const noneConfirmed = artifacts.length === 0 ? noArtifactsConfirmation(db, rfp_id) : undefined;
   // D-259: the due date, with the person who stands behind it. Not blocking: by authorization the work was already planned on it.
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const due = rfp?.submission_deadline ?? null;
@@ -147,210 +89,78 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const proposal = lastEvent(db, rfp_id, "proposal.downloaded");
   const proposalLeft = proposal ? brandedLeft(proposal.metadata.unfilled) : [];
 
-  return [
-    {
-      // The key stays as it was: authorizations store the keys of the items they went past.
-      key: "questions_approved",
-      label: "Every question is done",
-      ok: questions > 0 && notDone === 0,
-      blocking: true,
-      // D-480: done is a written answer a person approved, or a file or buyer form in its place.
-      detail:
-        questions === 0
-          ? "No questions have been extracted yet, so there is nothing to finish."
-          : notDone === 0
-            ? `All ${count(questions, "question")} ${questions === 1 ? "is" : "are"} done.`
-            : `${count(notDone, "question")} ${notDone === 1 ? "is" : "are"} not done yet.${toApprove > 0 ? ` ${count(toApprove, "written answer")} ${toApprove === 1 ? "is" : "are"} not approved yet.` : ""}`,
-    },
-    {
-      key: "answers_checked",
-      label: "Every approved answer was checked as written",
-      ok: unchecked.length === 0,
-      vacuous: approvedNow.length === 0,
-      blocking: true,
-      detail:
-        approvedNow.length === 0
-          ? "No answer is approved yet."
-          : unchecked.length === 0
-            ? "The checks read the approved version of every answer."
-            : `Approved without the checks reading that version: ${refList(unchecked)}. Open each one and run the checks.`,
-    },
-    {
-      key: "no_blanks",
-      label: "No answer has a blank left to fill",
-      ok: leftovers.length === 0,
-      vacuous: latestResponses(db, rfp_id).size === 0,
-      blocking: false,
-      detail: leftovers.length === 0 ? "No blank or unfilled client name in any answer." : `Fill before it goes out: ${refList(leftovers)}.`,
-    },
-    {
-      key: "no_guess_blanks",
-      label: "No answer has a blank to confirm",
-      ok: guessBlanks.length === 0,
-      vacuous: latestResponses(db, rfp_id).size === 0,
-      blocking: true,
-      detail: guessBlanks.length === 0 ? "Every blank to confirm is filled or removed." : `Fill or remove these blanks before the bid goes out: ${refList(guessBlanks)}.`,
-    },
-    {
-      key: "final_qa",
-      label: "Final QA is signed off",
-      ok: qa.state === "signed_off",
-      blocking: true,
-      detail:
-        qa.state === "signed_off"
-          ? `Signed off by ${qa.signed_off_by} on ${qa.signed_off_at}.`
-          : qa.state === "in_qa"
-            ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
-            : qa.state === "ready"
-              ? "Every question is done. Final QA has not started."
-              : `Final QA cannot start yet. ${qa.reason}`,
-    },
-    {
-      // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
-      key: "submit_checks",
-      label: "The Submit checks are confirmed",
-      ok: submitChecks.met,
-      blocking: true,
-      detail: submitChecks.met
-        ? submitChecks.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${actorName(c.by)})` : ""}`)).join("; ") + "."
-        : `Still to confirm: ${submitChecks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`,
-    },
-    {
-      key: "required_artifacts",
-      label: "Forms and exhibits are provided",
-      ok: artifacts.length === 0 ? noneConfirmed !== undefined : missingArtifacts.length === 0 && outdatedArtifacts.length === 0 && staleTeam.length === 0,
-      blocking: true,
-      unchecked: artifacts.length === 0 && !noneConfirmed,
-      confirmed: noneConfirmed ? { by: noneConfirmed.actor_id, at: noneConfirmed.event_at, note: noneConfirmed.reason } : undefined,
-      detail:
-        artifacts.length === 0
-          ? noneConfirmed
-            ? `${actorName(noneConfirmed.actor_id)} checked the solicitation: none are required.${noneConfirmed.reason ? ` ${noneConfirmed.reason}` : ""}`
-            : "When Signet read the RFP, it found no forms or exhibits. It may have missed them. Check the solicitation and confirm none are required."
-          : [
-              missingArtifacts.length ? `Still missing: ${missingArtifacts.map((a) => a.name).join(", ")}.` : "",
-              outdatedArtifacts.length
-                ? `Attached file out of date: ${outdatedArtifacts.map((a) => `${a.attached!.title} (${a.attached!.state === "expired" ? `expired ${a.attached!.valid_through}` : "replaced by a newer version"})`).join(", ")}.`
-                : "",
-              staleTeam.length
-                ? `Choose the team again: ${staleTeam.map(({ f, kind }) => (f.state === "left" ? `${f.person} has left` : `${f.person}'s ${kind} was replaced`)).join(", ")}.`
-                : "",
-              missingArtifacts.length || outdatedArtifacts.length || staleTeam.length ? "" : dueNow.length ? `All ${dueNow.length} due with the bid are provided.` : "None are due with the bid.",
-              laterNote,
-              // D-419: marked provided, going as a separate file, with no file the .zip can carry.
-              ...(() => {
-                const loose = appendixLines(db, rfp_id).filter((l) => l.required_artifact_id && l.place === "upload" && !l.file && artifacts.some((a) => a.required_artifact_id === l.required_artifact_id && a.provided));
-                return loose.length ? [`Not in the .zip yet: ${loose.map((l) => l.title).join(", ")}. Choose ${loose.length === 1 ? "its file" : "each one's file"} on Plan.`] : [];
-              })(),
-            ]
-              .filter(Boolean)
-              .join(" "),
-    },
-    // D-426: a section whose question points to the buyer's form says so in the Word files; a person checks the form goes with the bid.
-    ...(() => {
-      const forms = formPointers(db, rfp_id);
-      if (!forms.length) return [];
-      const n = forms.length;
-      const all = forms.every((f) => f.tied);
-      const listed = refList(forms.map((f) => f.section));
-      return [
-        {
-          key: "form_pointers",
-          label: "Each section that points to the buyer's form has its form",
-          ok: all,
-          blocking: false,
-          ...(all ? {} : { unchecked: true }),
-          detail: all
-            ? `${n === 1 ? "The section that points" : `All ${n} sections that point`} to the buyer's form ${n === 1 ? "has" : "have"} an exhibit tied: ${listed}.`
-            : `${n === 1 ? "1 section points" : `${n} sections point`} to the buyer's form: ${listed}. Check ${n === 1 ? "the form goes" : "each form goes"} with the bid.`,
-          lines: [{ text: "Open Exhibits", href: `/rfps/${rfp_id}/exhibits` }],
-        },
-      ];
-    })(),
-    {
-      key: "deadline_confirmed",
-      label: "A person confirmed the submission deadline",
-      ok: dueBy !== null,
-      blocking: false,
-      unchecked: !!due && !dueBy,
-      confirmed: dueBy ? { by: dueBy.by, at: dueBy.at, note: null } : undefined,
-      detail: !due
-        ? "No submission deadline is on this RFP. Add it in the RFP's details."
-        : dueBy
-          ? `Due ${dueWords}, confirmed by ${actorName(dueBy.by)}.`
-          : `Due ${dueWords}, from the RFP files or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it.`,
-    },
-    {
-      key: "compliance_matrix",
-      label: "Every mandatory requirement is met",
-      ok: matrix.blocking.length === 0,
-      blocking: true,
-      detail:
-        matrix.blocking.length === 0
-          ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
-          : `${matrix.blocking.length} mandatory ${matrix.blocking.length === 1 ? "requirement" : "requirements"} still open: ${refList(matrix.blocking.map((r) => r.ref))}.`,
-    },
-    {
-      // A pursue settles the gates as Triage work; any left undecided are conditions to confirm here.
-      key: "open_gates",
-      label: "Every gate is decided",
-      ok: openGates.length === 0,
-      blocking: true,
-      detail:
-        openGates.length === 0
-          ? "No requirement that can make TSI not eligible is left undecided."
-          : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that can make TSI not eligible ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
-    },
-    {
-      key: "pricing_form",
-      label: "The pricing form is in the package",
-      ok: pricing.length > 0,
-      blocking: true,
-      detail: pricing.length > 0 ? pricing.map((p) => p.original_filename ?? p.normalized_display_name).join(", ") : "No package item is marked as a pricing form.",
-    },
-    {
-      key: "signed_forms",
-      label: "The signed forms are in the package",
-      ok: signed.length > 0,
-      blocking: true,
-      detail: signed.length > 0 ? signed.map((s) => s.original_filename ?? s.normalized_display_name).join(", ") : "No package item is marked as a submission form.",
-    },
-    ...(proposal
-      ? [
+  // Send's own advisory rows, each after the open-work row it reads beside. They never stop the send.
+  const besides: Record<string, ChecklistItem[]> = {
+    answers_checked: [
+      {
+        key: "no_blanks",
+        label: "No answer has a blank left to fill",
+        ok: leftovers.length === 0,
+        vacuous: latest.size === 0,
+        blocking: false,
+        detail: leftovers.length === 0 ? "No blank or unfilled client name in any answer." : `Fill before it goes out: ${refList(leftovers)}.`,
+      },
+    ],
+    required_artifacts: [
+      // D-426: a section whose question points to the buyer's form says so in the Word files; a person checks the form goes with the bid.
+      ...(() => {
+        const forms = formPointers(db, rfp_id);
+        if (!forms.length) return [];
+        const n = forms.length;
+        const all = forms.every((f) => f.tied);
+        const listed = refList(forms.map((f) => f.section));
+        return [
           {
-            key: "branded_proposal",
-            label: "The branded proposal has nothing left to fill",
-            ok: proposalLeft.length === 0,
+            key: "form_pointers",
+            label: "Each section that points to the buyer's form has its form",
+            ok: all,
             blocking: false,
-            detail:
-              proposalLeft.length === 0
-                ? `Every field is filled in the last branded file downloaded, by ${actorName(proposal.actor_id)}.`
-                : `The last branded file downloaded, by ${actorName(proposal.actor_id)}, still shows ${proposalLeft.length === 1 ? "a [bracket]" : `${proposalLeft.length} [brackets]`}: ${refList(proposalLeft)}. Fill ${proposalLeft.length === 1 ? "it" : "them"} in and download it again, or finish ${proposalLeft.length === 1 ? "it" : "them"} in Word.`,
+            ...(all ? {} : { unchecked: true }),
+            detail: all
+              ? `${n === 1 ? "The section that points" : `All ${n} sections that point`} to the buyer's form ${n === 1 ? "has" : "have"} an exhibit tied: ${listed}.`
+              : `${n === 1 ? "1 section points" : `${n} sections point`} to the buyer's form: ${listed}. Check ${n === 1 ? "the form goes" : "each form goes"} with the bid.`,
+            lines: [{ text: "Open Exhibits", href: `/rfps/${rfp_id}/exhibits` }],
           },
-        ]
-      : []),
-    // D-298: a matrix the response carries prints every row's place or approved notes, and a Comply on each.
-    ...(() => {
-      const m = buyerMatrix(db, rfp_id);
-      if (!m.settings.on) return [];
-      const printing = m.rows.filter((r) => r.print);
-      const unset = printing.filter((r) => !r.comply).length;
-      const parts = [
-        m.notes_open ? `${m.notes_open === 1 ? "1 row needs" : `${m.notes_open} rows need`} approved notes` : null,
-        unset ? `${unset === 1 ? "1 row has" : `${unset} rows have`} no Comply` : null,
-        m.stale_yes ? `${m.stale_yes === 1 ? "1 row says" : `${m.stale_yes} rows say`} Yes although ${m.stale_yes === 1 ? "its gate is not" : "their gates are not"} met` : null,
-      ].filter(Boolean);
-      return [
-        {
-          key: "printed_matrix",
-          label: "Every row of the compliance matrix says where it is answered and what Comply says",
-          ok: parts.length === 0,
-          blocking: true,
-          detail: parts.length ? `${parts.join("; ")}. Notes go in the matrix only once approved.` : `All ${printing.length} included rows are answered, with Comply set.`,
-          lines: [{ text: "Open the compliance matrix", href: `/rfps/${rfp_id}/drafting/matrix` }],
-        },
-      ];
-    })(),
+        ];
+      })(),
+      {
+        key: "deadline_confirmed",
+        label: "A person confirmed the submission deadline",
+        ok: dueBy !== null,
+        blocking: false,
+        unchecked: !!due && !dueBy,
+        confirmed: dueBy ? { by: dueBy.by, at: dueBy.at, note: null } : undefined,
+        detail: !due
+          ? "No submission deadline is on this RFP. Add it in the RFP's details."
+          : dueBy
+            ? `Due ${dueWords}, confirmed by ${actorName(dueBy.by)}.`
+            : `Due ${dueWords}, from the RFP files or the CRM, and nobody has confirmed it. Check it against the RFP and any addenda, then confirm it.`,
+      },
+    ],
+    signed_forms: [
+      ...(proposal
+        ? [
+            {
+              key: "branded_proposal",
+              label: "The branded proposal has nothing left to fill",
+              ok: proposalLeft.length === 0,
+              blocking: false,
+              detail:
+                proposalLeft.length === 0
+                  ? `Every field is filled in the last branded file downloaded, by ${actorName(proposal.actor_id)}.`
+                  : `The last branded file downloaded, by ${actorName(proposal.actor_id)}, still shows ${proposalLeft.length === 1 ? "a [bracket]" : `${proposalLeft.length} [brackets]`}: ${refList(proposalLeft)}. Fill ${proposalLeft.length === 1 ? "it" : "them"} in and download it again, or finish ${proposalLeft.length === 1 ? "it" : "them"} in Word.`,
+            },
+          ]
+        : []),
+    ],
+  };
+
+  return [
+    // D-481: every check that stops the send, in open work's order. A check open work adds shows here without a line of its own.
+    ...workChecks(db, rfp_id, { now, stop: "send" }).flatMap((c): ChecklistItem[] => [
+      { key: c.key, label: c.label, ok: !c.open, blocking: true, detail: c.detail, ...(c.unchecked !== undefined ? { unchecked: c.unchecked } : {}), ...(c.confirmed !== undefined ? { confirmed: c.confirmed } : {}), ...(c.vacuous !== undefined ? { vacuous: c.vacuous } : {}), ...(c.lines ? { lines: c.lines } : {}) },
+      ...(besides[c.key] ?? []),
+    ]),
     // D-269 (Nikki, 10-21): "check against the text" on the final checklist. Signet's read, so advisory and never blocking.
     ...(() => {
       const row = asksChecklistRow(db, rfp_id);
@@ -403,16 +213,6 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
 function brandedLeft(unfilled: unknown): string[] {
   const left = Array.isArray(unfilled) ? unfilled.filter((u): u is string => typeof u === "string") : [];
   return [...new Set(left.map(placeholderField).filter((f) => f.field !== null).map((f) => f.label))];
-}
-
-/** The latest "the solicitation asks for no separate artifacts" from a person (S-01). */
-export function noArtifactsConfirmation(db: Db, rfp_id: string) {
-  return db
-    .select()
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "required_artifact.none_confirmed")))
-    .orderBy(desc(workflow_events.sequence))
-    .get();
 }
 
 /**
@@ -783,14 +583,4 @@ export function mismatchResolution(db: Db, outcome_record_id: string) {
     .orderBy(desc(workflow_events.sequence))
     .all()
     .find((e) => (e.metadata as Record<string, unknown>).resolution === "mismatch_resolved");
-}
-
-/** "2. Key dates (4), 4.1, 4.2, ..." A section that holds several open rows is named once, with its count. */
-export function refList(refs: string[], shown = 5): string {
-  const counts = new Map<string, number>();
-  for (const r of refs) counts.set(r, (counts.get(r) ?? 0) + 1);
-  const names = [...counts].map(([r, n]) => (n > 1 ? `${r} (${n})` : r));
-  // "1.01, 1.02 and 3 more", never a trailing "..." that doubles up with the sentence's full stop.
-  const more = names.length - shown;
-  return more > 0 ? `${names.slice(0, shown).join(", ")} and ${more} more` : names.join(", ");
 }
