@@ -367,6 +367,7 @@ export const SME_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "sme_question_expert_set" },
     input: z.object({
       rfp_id,
       sme_question_id: z.string().min(1).describe("The question's id, from the RFP's Expert questions page (questions[].id)."),

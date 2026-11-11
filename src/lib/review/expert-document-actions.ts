@@ -83,6 +83,7 @@ export const EXPERT_DOCUMENT_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "expert_document_close" },
     input: SendInput,
     person: [],
     preview: (i, { db }) => {

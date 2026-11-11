@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
-import { reverses, UNDID, type Reversal, type Reverser, type Reversing } from "@/lib/actions/reverse";
+import { alreadyReversed, reverses, UNDID, type Reversal, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
@@ -298,12 +298,7 @@ export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string
   const added = events.find((e) => e.event_type === "requirement.added" && typeof meta(e).split_from === "string");
   const edited = events.find((e) => e.event_type === "requirement.edited" && typeof meta(e).split_into === "string");
   if (!added || !edited) return { ok: false, message: "There is no split to undo." };
-  const undone = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${added.event_id}`))
-    .get();
-  if (undone) return { ok: false, message: "That split is already undone." };
+  if (alreadyReversed(db, input.rfp_id, added.event_id)) return { ok: false, message: "That split is already undone." };
   const by = { principal, undoes_turn: input.batch, reason: UNSPLIT };
   // A reverse that stays throws, so the transaction takes back the one that ran before it.
   class Stays extends Error {}
@@ -339,12 +334,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
   const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
   const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
   if (!edited || !removed.length) return { ok: false, message: "There is no join to undo." };
-  const undone = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${edited.event_id}`))
-    .get();
-  if (undone) return { ok: false, message: "That join is already undone." };
+  if (alreadyReversed(db, input.rfp_id, edited.event_id)) return { ok: false, message: "That join is already undone." };
   const by = { principal, undoes_turn: input.batch, reason: UNJOINED };
   // A reverse that stays throws, so the transaction takes back the ones that ran before it.
   class Stays extends Error {}

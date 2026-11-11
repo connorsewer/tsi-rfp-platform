@@ -289,6 +289,7 @@ export const WORK_ACTIONS = {
     class: "confirm",
     who: "super_admin",
     undo: "none",
+    back: { act: "rfp_reopen" },
     input: z.object({
       rfp_id,
       reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Choose why it is closing." }).describe("withdrawn, cancelled or duplicate."),
@@ -323,6 +324,7 @@ export const WORK_ACTIONS = {
     who: "super_admin",
     closedOk: true,
     undo: "none",
+    back: { act: "rfp_close" },
     input: z.object({ rfp_id }),
     rfp: onRfp,
     refresh: everywhere,
