@@ -1,0 +1,132 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { openDb } from "@/lib/domain/db";
+import * as S from "@/lib/domain/schema";
+import { finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
+import { submissionChecklist } from "@/lib/export/submission";
+import { rfpOverview } from "@/lib/rfp/overview";
+import { rfpActs } from "@/lib/today/acts";
+
+/**
+ * D-481 step 1, the proof. Ready to send is worked out in 7 places and the next step comes from 6
+ * (plan https://claude.ai/artifact/NQ2nwB8oewgPCA3KKtZa6r). This file records, on main ad355442, where
+ * they disagree, and maps every check Send and Final QA refuse on to the open-work kind that will
+ * carry it. Steps 2 and 3 turn the "today" expectations below into "every reader says the same".
+ */
+
+const NIKKI = "nikki.parker";
+const NOW = new Date("2026-11-20T00:00:00.000Z");
+
+/** D-151: every portal check confirmed, so only the checks under test stand in the way. */
+const ALL_CHECKS = {
+  portal_name: "Testing portal",
+  downloadable_files_checked: true,
+  questionnaire_sections_checked: true,
+  upload_sections_checked: true,
+  q_and_a_checked: true,
+  addenda_checked: true,
+  submission_instructions_checked: true,
+  non_downloadable_content_captured: true,
+  hidden_tabs_or_sections_checked: true,
+  character_limits_checked: true,
+  package_complete: true,
+  attested_by: NIKKI,
+  attested_at: "2026-09-01T00:00:00.000Z",
+};
+
+/**
+ * Every check Send's checklist can show, by the open-work kind that carries it (plan, "Appendix").
+ * "advisory" rows stay beside the list and never stop the send. A new checklist row fails the
+ * test below until it is placed here, so no row can skip open work.
+ */
+const CHECK_KIND = {
+  questions_approved: "questions_not_done",
+  answers_checked: "answers_not_checked",
+  no_guess_blanks: "to_confirm",
+  open_gates: "gates_not_decided",
+  required_artifacts: "buyer_forms",
+  pricing_form: "buyer_forms",
+  signed_forms: "buyer_forms",
+  compliance_matrix: "mandatory_open",
+  printed_matrix: "mandatory_open",
+  submit_checks: "portal_checks",
+  final_qa: "final_qa_not_signed_off",
+  no_blanks: "advisory",
+  form_pointers: "advisory",
+  deadline_confirmed: "advisory",
+  branded_proposal: "advisory",
+  rfp_asks: "advisory",
+  package_files: "advisory",
+  authorization: "advisory",
+  receipt: "advisory",
+  client_logo: "advisory",
+  letter_signed: "advisory",
+} as const;
+
+function seed() {
+  const db = openDb(":memory:");
+  const rfp = db
+    .insert(S.rfp_opportunities)
+    .values({ rfp_name: "Proof", issuer_name: "Buyer", lifecycle_state: "final_qa", opportunity_owner_id: NIKKI, submission_deadline: "2026-12-01T20:00:00.000Z" })
+    .returning()
+    .get();
+  db.insert(S.portal_checklists).values({ rfp_id: rfp.rfp_id, ...ALL_CHECKS }).run();
+  const req = (v: Partial<typeof S.requirements.$inferInsert> & { source_label: string; ordinal: number }) =>
+    db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "r", normalized_requirement: v.source_label, category: "general", mandatory_level: "mandatory", ...v }).returning().get();
+  const q = req({ source_label: "1.01", ordinal: 1 });
+  // A mandatory instruction nobody has shown an answer place for: the D-030 refusal at sign-off.
+  req({ source_label: "2.01", ordinal: 2, kind: "instruction" });
+  db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, response_text: "Yes.", status: "approved", owner_approved_by: NIKKI }).run();
+  return { db, rfp_id: rfp.rfp_id };
+}
+
+describe("D-481 step 1: where ready to send and the next step disagree today", () => {
+  it("D-030: Today and the Overview offer the sign-off that the server refuses", () => {
+    const { db, rfp_id } = seed();
+
+    // The server: sign-off is refused for the open mandatory row.
+    expect(finalQaStatus(db, rfp_id).state).toBe("in_qa");
+    expect(signOffRefusal(db, rfp_id)).toBe("The list of mandatory requirements has 1 open row (2.01). Close it, then sign off.");
+
+    // Today: the one act is "Sign off final QA", with nothing about the row that stops it.
+    const today = rfpActs(db, NIKKI, rfp_id, NOW).map((a) => a.kind);
+    expect(today).toEqual(["sign_off_final_qa"]);
+
+    // The Overview's "Next up" reads the same acts, so it offers the same refused step.
+    const next = rfpOverview(db, rfp_id, { now: NOW })!.next.items.map((i) => i.title);
+    expect(next).toEqual(["Sign off final QA"]);
+
+    // Send counts the row as blocking, with 5 other blocking checks no page above names.
+    const blocking = submissionChecklist(db, rfp_id, NOW)
+      .filter((i) => i.blocking && !i.ok)
+      .map((i) => i.key);
+    expect(blocking).toEqual(["answers_checked", "final_qa", "required_artifacts", "compliance_matrix", "pricing_form", "signed_forms"]);
+  });
+
+  it("the pricing and signed forms stop the send even when the buyer asked for neither", () => {
+    // Today these two block on every RFP until a package item is marked as such. The plan's
+    // "only when the buyer sent them" is a new rule: it ships with its own decision, not D-481.
+    const { db, rfp_id } = seed();
+    const rows = submissionChecklist(db, rfp_id, NOW);
+    expect(db.select().from(S.package_items).all()).toEqual([]);
+    expect(rows.filter((i) => i.key === "pricing_form" || i.key === "signed_forms").map((i) => [i.key, i.ok, i.blocking])).toEqual([
+      ["pricing_form", false, true],
+      ["signed_forms", false, true],
+    ]);
+  });
+
+  it("every check Send can show is mapped to an open-work kind or kept as advisory", () => {
+    const SRC = join(__dirname, "..", "export");
+    const keys = ["submission.ts", "reminders.ts"].flatMap((f) => [...readFileSync(join(SRC, f), "utf8").matchAll(/key: "([a-z_]+)"/g)].map((m) => m[1]));
+    const unmapped = [...new Set(keys)].filter((k) => !(k in CHECK_KIND));
+    expect(unmapped).toEqual([]);
+
+    // And what blocks today is never mapped to advisory.
+    const { db, rfp_id } = seed();
+    const blockingKinds = submissionChecklist(db, rfp_id, NOW)
+      .filter((i) => i.blocking)
+      .map((i) => CHECK_KIND[i.key as keyof typeof CHECK_KIND]);
+    expect(blockingKinds).not.toContain("advisory");
+  });
+});
