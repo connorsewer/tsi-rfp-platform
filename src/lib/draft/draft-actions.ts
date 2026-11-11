@@ -61,6 +61,7 @@ export const DRAFT_ACTIONS = {
         const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
         // D-182: charged to the person who pressed it. Pressed on an Ask turn, the run carries the turn and its mark.
         const job = enqueueDrafting(db, g, i.rfp_id, `draft-all-${i.rfp_id}-${Date.now()}`, `${count} to draft`, chargedToStarter(principal.actor_id));
+        if (!job) return { ok: false, message: LIVE };
         const message =
           principal.via === "ask"
             ? `Drafting ${plural(count)} in the background. The Draft page shows each as it lands; Stop there ends the run after the current draft.`

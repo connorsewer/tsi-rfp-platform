@@ -1,6 +1,7 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { heldByGuess } from "@/lib/draft/guess-hold";
 import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, requirement_gates, requirement_links, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
@@ -87,6 +88,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   );
   add(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all());
   add(db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all());
+  // D-506: a best guess waiting on the question, or one a person removed: a new id would leave the guess behind and pay for another.
+  for (const id of heldByGuess(db, rfp_id)) ids.add(id);
   // D-409: a gate sent to a department, open or ended: the item keeps pointing at its row.
   add(db.select({ id: department_asks.requirement_id }).from(department_asks).where(eq(department_asks.rfp_id, rfp_id)).all());
   // A comment on the question, withdrawn ones too (D-204): one can sit on a question nothing is drafted for yet.
