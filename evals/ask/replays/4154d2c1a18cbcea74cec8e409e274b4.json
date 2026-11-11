@@ -1,0 +1,79 @@
+{
+ "key": "4154d2c1a18cbcea74cec8e409e274b4",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0efc804cf192624e006af3d60dab0087d18f99bca4e3f3372c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efc804cf192624e006af3d60dab0087d18f99bca4e3f3372c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0efc804cf192624e006af3d60dab0087d18f99bca4e3f3372c",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. [[/rfps/⟨id:1⟩/plan]]\n\nPress the **Plan & assign** button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0efc804cf192624e006af3d60dab0087d18f99bca4e3f3372c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0efc804cf192624e006af3d60dab0087d18f99bca4e3f3372c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11303,
+     "noCache": 3,
+     "cacheRead": 11075,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11303,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cached_tokens": 11075
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11376
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0efc804cf192624e006af3d60cb1ac87d189dc4bb9b1769cce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
