@@ -1,4 +1,5 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { isDone } from "@/lib/rfp/lifecycle";
 import { ActSettle } from "@/components/today/act-settle";
 import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
@@ -102,7 +103,8 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
   const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
   const tsiAt = rfp ? tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource) : null;
-  const due = rfp?.submission_deadline ? deadlineState(rfp.submission_deadline, rfp.submission_timezone, now) : null;
+  // Once it is sent or closed the deadline is behind the bid, not late (D-497 Design): no Late mark on a sent RFP's acts.
+  const due = rfp?.submission_deadline && !isDone(rfp.lifecycle_state) ? deadlineState(rfp.submission_deadline, rfp.submission_timezone, now) : null;
   return (
     <>
       <WorkbenchHead

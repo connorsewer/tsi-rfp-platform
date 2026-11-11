@@ -6,7 +6,8 @@ import { bid_decisions, outcome_records, people, rfp_opportunities, zoho_rfp_rec
 import { cellText } from "@/lib/ingest/text/xlsx";
 import { validZone } from "@/lib/time/zone";
 import { readRfxType } from "./rfx-type";
-import { isClosed, isLive, WENT_OUT_STATES } from "./lifecycle";
+import { isLive } from "./lifecycle";
+import { workedRfpIds } from "./worked";
 import { deletedCrmRecordIds, releasedCrmRecordIds } from "./delete";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { txDb } from "@/lib/domain/tx";
@@ -27,8 +28,8 @@ import { recordEvent } from "@/lib/domain/events";
  * is written until a person presses Import, which runs `applyZohoImport` on the same plan.
  * Records are keyed by Zoho's Record Id, so a newer export updates instead of duplicating.
  * The app's own work wins: an RFP with a package or questions keeps its fields, and Zoho only
- * fills the ones it left blank. Its stage moves only forward, when Zoho says the bid went out,
- * won or lost and the app hasn't closed it (D-087). No model, no network: Zoho is never called.
+ * fills the ones it left blank. It never moves such an RFP's stage: when Zoho says the bid went
+ * out, was passed or has a result, Today asks a person (D-497, which amends D-087). No model, no network: Zoho is never called.
  */
 
 export const ZOHO_IMPORT_ACTOR = "zoho.import";
@@ -103,8 +104,6 @@ export interface CrmImportPlanRow {
   rfp_id: string | null;
   /** True when the app RFP has its own work, so Zoho only fills blanks. */
   app_owned: boolean;
-  /** An app-owned RFP that Zoho moves ahead: submitted, won or lost (D-087). */
-  moves_forward?: boolean;
   /** A Zoho-only copy an earlier import added for an RFP worked in the app; closed as a duplicate. */
   duplicate_rfp_id?: string | null;
   /** D-266: skipped because the CRM marks it as a future RFP. */
@@ -343,17 +342,6 @@ const norm = (s: string | null | undefined) =>
 /** "RFP-26-26" in Zoho is "26-26" on the package: a leading solicitation type isn't part of the number. */
 const normSolicitation = (s: string | null | undefined) => norm(s).replace(/^(rfp|rfq|rfi|rfx|rfs|itb|ifb)\s+(?=\S)/, "");
 
-/** Where Zoho may move a worked RFP: it went out, and maybe heard back. */
-const FORWARD_TO = WENT_OUT_STATES;
-
-/**
- * D-087. Zoho may move an RFP worked in the app forward to submitted, won or lost, never back.
- * A closed RFP stays as it is: a hand close, or an outcome recorded in the app, is the app's word.
- */
-function crmMovesForward(current: string, p: Pick<CrmPlacement, "lifecycle_state">): boolean {
-  return FORWARD_TO.has(p.lifecycle_state) && !isClosed(current) && current !== p.lifecycle_state;
-}
-
 /** "Neil Bryan Reforsado" finds "Neil Reforsado": first and last word, when the full name misses. */
 export function personMatcher(roster: ReadonlyArray<{ person_id: string; name: string }>) {
   const full = new Map<string, string>();
@@ -480,15 +468,6 @@ function sameRow(a: Record<string, string> | null | undefined, b: Record<string,
 const NOT_A_PERSON = /devteam|admin|integration|zoho/i;
 
 /** Read-only. What importing these rows would do, row by row. */
-/** RFPs someone worked in the app: files, requirements, or a stage or detail set by hand. The app owns these. */
-export function workedRfpIds(db: Db): Set<string> {
-  return new Set(
-    db
-      .all<{ rfp_id: string }>(sql`select rfp_id from package_items union select rfp_id from requirements union select rfp_id from workflow_events where event_type = 'rfp.details_edited' or (event_type = 'rfp.state_changed' and json_extract(metadata, '$.by_hand') = 1)`)
-      .map((r) => r.rfp_id),
-  );
-}
-
 export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readonly string[] = []): CrmImportPlan {
   // D-132: a CRM record never matches a practice RFP, even one named the same.
   const rfps = db.select().from(rfp_opportunities).where(notPractice(rfp_opportunities.rfp_id)).all();
@@ -596,7 +575,6 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
     if (!existing) return { ...base, action: "new", note: null, placement, rfp_id: null, app_owned: false, record };
 
     const app_owned = worked.has(existing.rfp_id);
-    const moves_forward = app_owned && crmMovesForward(existing.lifecycle_state, placement);
     const prev = imported.get(record.record_id);
     const same = prev && prev.rfp_id === existing.rfp_id && sameRow(prev.row as Record<string, string>, record.row);
     // D-301: the CRM owns the deal owner, on RFPs worked here too. A person's choice here stands
@@ -609,23 +587,23 @@ export function planZohoImport(db: Db, rows: readonly ZohoRow[], headers: readon
       crmOwner && (match(crmOwner) === null || match(crmOwner) !== existing.opportunity_owner_id) && (!ownerSet.has(existing.rfp_id) || crmOwnerMoved)
         ? { from: existing.opportunity_owner_id ? (nameOf.get(existing.opportunity_owner_id) ?? existing.opportunity_owner_id) : null, to: crmOwner }
         : null;
-    if (same && !moves_forward && !duplicate_rfp_id && !deal_owner_change) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, maybe_same, record };
+    if (same && !duplicate_rfp_id && !deal_owner_change) return { ...base, action: "unchanged", note: null, placement, rfp_id: existing.rfp_id, app_owned, maybe_same, record };
     const note = [
       duplicate_rfp_id ? `Links to "${existing.rfp_name}", worked in the app; the copy an earlier import added closes as a duplicate` : null,
-      moves_forward
-        ? `Has work in the app: the CRM moves it to ${placement.stage.toLowerCase()} and fills blank fields only`
-        : app_owned
-          ? duplicate_rfp_id
-            ? "The CRM fills blank fields only; its stage and outcome stay"
-            : `Matches "${existing.rfp_name}", which has work in the app: the CRM fills blank fields only; its stage and outcome stay`
-          : byZoho.has(record.record_id)
-            ? null
-            : `Matches "${existing.rfp_name}" already in the app`,
+      // D-497 (B17): the CRM never moves an RFP the team works on. When it says the bid went out, was
+      // passed or has a result, Today asks a person (rfp/crm-says.ts).
+      app_owned
+        ? duplicate_rfp_id
+          ? "The CRM fills blank fields only; its stage and outcome stay"
+          : `Matches "${existing.rfp_name}", which has work in the app: the CRM fills blank fields only; its stage and outcome stay`
+        : byZoho.has(record.record_id)
+          ? null
+          : `Matches "${existing.rfp_name}" already in the app`,
       deal_owner_change ? `Deal owner ${deal_owner_change.from ? `${deal_owner_change.from} → ` : ""}${deal_owner_change.to}, as the CRM says` : null,
     ]
       .filter(Boolean)
       .join(". ") || null;
-    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, moves_forward, duplicate_rfp_id, deal_owner_change, maybe_same, record };
+    return { ...base, action: "update", note, placement, rfp_id: existing.rfp_id, app_owned, duplicate_rfp_id, deal_owner_change, maybe_same, record };
   });
 
   const counts: Record<CrmImportAction, number> = { new: 0, update: 0, unchanged: 0, skip: 0 };
@@ -759,28 +737,13 @@ export function applyZohoImport(
         // D-148: a record newly tied to an RFP worked here. Dates the two disagree on wait for a person.
         if (row.app_owned && current.zoho_rfp_record_id !== r.record_id) recordCrmLink(txDb(tx), current, r.record_id, r.row, actor_id, opts.actor_type ?? "user");
         if (!row.app_owned) Object.assign(patch, state);
-        // D-087: the bid went out, won or lost in Zoho. The stored next step was about getting it out.
-        if (row.moves_forward) Object.assign(patch, { lifecycle_state: p.lifecycle_state, submission_state: p.submission_state, next_action: null, blocker: null });
         if (row.duplicate_rfp_id) closeDuplicate(txDb(tx), row.duplicate_rfp_id, rfp_id, actor_id, at, opts.actor_type ?? "user");
         tx.update(rfp_opportunities).set(patch).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-        if (row.moves_forward) {
-          recordEvent(tx, {
-            correlation_id: rfp_id,
-            rfp_id,
-            event_type: "rfp.state_changed",
-            actor_type: opts.actor_type ?? "user",
-            actor_id,
-            previous_state: current.lifecycle_state,
-            new_state: p.lifecycle_state,
-            reason: `The CRM says ${row.crm_status}`,
-            metadata: { via: "zoho_import", zoho_record_id: r.record_id },
-          });
-        }
         updated++;
       }
       if (!rfp_id) continue;
 
-      if (!row.app_owned || row.moves_forward) writeDecisionAndOutcome(txDb(tx), rfp_id, r, p, lead ?? owner, at);
+      if (!row.app_owned) writeDecisionAndOutcome(txDb(tx), rfp_id, r, p, lead ?? owner, at);
 
       const snapshot = {
         rfp_id,
