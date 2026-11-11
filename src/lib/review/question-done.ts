@@ -1,7 +1,8 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { exhibit_ties, requirements, rfp_exhibits } from "@/lib/domain/schema";
+import { requirements } from "@/lib/domain/schema";
+import { firstTiedAt } from "@/lib/exhibits/read";
 import { destinations, pointsToForm } from "@/lib/extract/destinations";
 import { isApprovedStatus } from "./approved";
 
@@ -45,16 +46,7 @@ export function questionStates(db: Db, rfp_id: string): QuestionState[] {
     .all();
   if (!questions.length) return [];
   const latest = latestResponses(db, rfp_id);
-  const tiedAt = new Map<string, string>();
-  for (const t of db
-    .select({ requirement_id: exhibit_ties.requirement_id, at: exhibit_ties.tied_at })
-    .from(exhibit_ties)
-    .innerJoin(rfp_exhibits, eq(rfp_exhibits.exhibit_id, exhibit_ties.exhibit_id))
-    .where(and(eq(exhibit_ties.rfp_id, rfp_id), isNull(exhibit_ties.untied_at), isNull(rfp_exhibits.taken_off_at)))
-    .all()) {
-    const was = tiedAt.get(t.requirement_id);
-    if (!was || t.at < was) tiedAt.set(t.requirement_id, t.at);
-  }
+  const tiedAt = firstTiedAt(db, rfp_id);
   // Destinations are read only when some question could be done by a form (it walks the whole outline).
   const places = tiedAt.size ? destinations(db, rfp_id) : new Map();
   return questions.map((q) => {
@@ -96,6 +88,7 @@ export function countDone(states: readonly QuestionState[]): DoneCounts {
 
 /** The counts for one RFP. */
 export const doneCounts = (db: Db, rfp_id: string): DoneCounts => countDone(questionStates(db, rfp_id));
+
 
 /** The counts per owner; questions with no owner are under null, so the rows add up to the RFP's count. */
 export function doneByOwner(db: Db, rfp_id: string): Map<string | null, DoneCounts> {

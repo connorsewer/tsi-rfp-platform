@@ -41,7 +41,7 @@ export interface AnswerRow {
 
 
 export function filterOf(row: Pick<AnswerRow, "status" | "slot">): "todraft" | "review" | "approved" {
-  // D-222: a File upload question is done once an exhibit fills its slot, and open until then.
+  // D-222, D-480: a question whose slot is filled is done (state "approved", shown as Done); an empty File upload slot is still to draft.
   if (row.slot) return row.slot === "filled" ? "approved" : "todraft";
   if (!row.status || row.status === "not_started") return "todraft";
   return isApprovedStatus(row.status) ? "approved" : "review";

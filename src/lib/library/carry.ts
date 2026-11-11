@@ -23,7 +23,7 @@ import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 import { suggestOwner, type OwnerSuggestion } from "./owner-suggest";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -123,7 +123,7 @@ function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: strin
       db
         .select({ id: response_items.response_item_id })
         .from(response_items)
-        .where(and(eq(response_items.status, "approved"), gte(response_items.owner_approved_at, CARRY_STARTS)))
+        .where(and(inArray(response_items.status, [...APPROVED_STATUSES]), gte(response_items.owner_approved_at, CARRY_STARTS)))
         .all()
         .map((x) => x.id);
   }

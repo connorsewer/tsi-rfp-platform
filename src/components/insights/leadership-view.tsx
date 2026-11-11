@@ -182,7 +182,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
           const late = r.late;
           const schedule = r.schedule;
           return (
-            <TableRow key={r.rfp_id}>
+            <TableRow key={r.rfp_id} className="[&>td]:align-top">
               <TableCell stack="lead" className="max-w-0">
                 <Link href={`/rfps/${r.rfp_id}`} className="block truncate rounded-xs outline-none hover:underline focus-visible:focus-ring max-sm:whitespace-normal" title={r.short_name}>
                   {r.short_name}
@@ -202,6 +202,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
                 <span className="hidden text-meta text-muted-foreground @max-2xl:block">
                   {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
                   <span className="@xl:hidden">{r.questions === 0 ? "No questions yet" : `${r.done} of ${r.questions} questions done`}</span>
+                  {r.written > 0 && r.done !== r.approved && <span className="block @xl:hidden">Written answers approved: {r.approved} of {r.written}</span>}
                 </span>
               </TableCell>
               <TableCell hide="2xl">

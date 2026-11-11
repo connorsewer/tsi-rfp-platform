@@ -157,12 +157,13 @@ export default async function WriteAnswersPage({
   // D-15 (rule 14): To approve with nothing waiting is one count line and one sentence, with no list column or filter beside a blank pane.
   if (approveView && emptyFilter && filter === "review" && !query.q) {
     const todraft = rows.filter((row) => filterOf(row) === "todraft").length;
-    const approved = rows.filter((row) => filterOf(row) === "approved").length;
+    // D-480: the Draft list's "approved" state is done (a filled slot counts), so the line says done.
+    const done = rows.filter((row) => filterOf(row) === "approved").length;
     return (
       <div className="flex flex-col gap-1 pt-4">
         {/* A Draft all run elsewhere still lands here without a reload. */}
         <AutoRefresh active={drafting || checkingNow} />
-        <p className="text-meta text-tertiary tabular-nums">{approved} of {rows.length} approved</p>
+        <p className="text-meta text-tertiary tabular-nums">{done} of {rows.length} done</p>
         {todraft === rows.length ? (
           <EmptyState icon={ClipboardCheck} className="px-0" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
         ) : (
@@ -605,8 +606,7 @@ export default async function WriteAnswersPage({
                 {r.response_type === "file_upload" || !item ? null : (
                   <>
                     {detail.approval &&
-                      (item.status === "approved" ||
-                        item.status === "final") && (
+                      isApprovedStatus(item.status) && (
                         <Settle at={detail.approval.at}>
                           <DecisionBanner
                             approval={detail.approval}

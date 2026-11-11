@@ -41,7 +41,6 @@ import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
 import { compareActs, isMyMove, rfpActs, type Act, type ActGroup } from "@/lib/today/acts";
 import { peopleNames } from "@/lib/people/roster";
 import { keyDates } from "@/lib/rfp/key-dates";
-import { questionStates } from "@/lib/review/question-done";
 
 /**
  * D-193. The RFP Overview: the record read for someone walking in cold (leadership first), in the
@@ -470,7 +469,8 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
       figure: n(facts.done),
       of: `/ ${n(facts.questions)}`,
       label: "Questions done",
-      sub: closed ? null : `${n(facts.drafted)} drafted`,
+      // D-480: what is left, said once; "3 drafted" beside "3 done" said nothing.
+      sub: closed ? null : facts.toApprove > 0 ? `${n(facts.toApprove)} to approve` : facts.drafted < facts.questions ? `${n(facts.questions - facts.drafted)} not drafted` : null,
       href: `${root}/review/approve`,
       aria: `${facts.done} of ${count(facts.questions, "question")} done`,
     });
@@ -613,7 +613,7 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
     .groupBy(response_items.requirement_id)
     .all())
     firstDraft.set(r.requirement_id, r.at);
-  const states = questionStates(db, rfp.rfp_id);
+  const { states } = frame;
   // A slot filled with no written answer is drafted the day it was filled.
   for (const s of states) if (s.slotFilled && !firstDraft.has(s.requirement_id) && s.doneAt) firstDraft.set(s.requirement_id, s.doneAt);
   const doneAt = states.flatMap((s) => (s.doneAt ? [s.doneAt] : []));

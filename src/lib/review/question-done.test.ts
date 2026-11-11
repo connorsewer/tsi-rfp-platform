@@ -12,6 +12,8 @@ import { rfpAssignments } from "@/lib/rfp/assignments";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { rfpActs } from "@/lib/today/acts";
+import { filterOf } from "@/lib/write/answer-filters";
+import { answerRows } from "@/lib/write/answers";
 import { doneByOwner, doneCounts, questionStates } from "./question-done";
 
 /**
@@ -68,6 +70,7 @@ function readers(db: Db, rfp_id: string) {
     owners: owners.people.reduce((n, p) => n + p.done, 0) + owners.unowned.done,
     chart: chart.done.at(-1)?.[1] ?? 0,
     leadership: leadership.done,
+    draft_list: answerRows(db, rfp_id, []).filter((r) => filterOf(r) === "approved").length,
     final_qa: qa.state,
     today_offers_final_qa_step: acts.some((a) => a.kind === "start_final_qa" || a.kind === "stage_checks"),
   };
@@ -76,7 +79,7 @@ function readers(db: Db, rfp_id: string) {
 describe("a question is done (D-480)", () => {
   it("every reader gives the same count", () => {
     const { db, rfp_id } = seed();
-    expect(readers(db, rfp_id)).toEqual({ send: 3, checklist: true, stage_bar_and_tile: 3, owners: 3, chart: 3, leadership: 3, final_qa: "ready", today_offers_final_qa_step: true });
+    expect(readers(db, rfp_id)).toEqual({ send: 3, checklist: true, stage_bar_and_tile: 3, owners: 3, chart: 3, leadership: 3, draft_list: 3, final_qa: "ready", today_offers_final_qa_step: true });
     expect(doneCounts(db, rfp_id)).toEqual({ questions: 3, done: 3, drafted: 3, written: 1, approved: 1, toApprove: 0 });
   });
 
@@ -90,7 +93,7 @@ describe("a question is done (D-480)", () => {
   it("reads the latest version: a newer draft over an approval is not done", () => {
     const { db, rfp_id, written, answer } = seed();
     answer(written.requirement_id, 2, "drafted", "2026-11-11T10:00:00.000Z");
-    expect(readers(db, rfp_id)).toMatchObject({ send: 2, checklist: false, stage_bar_and_tile: 2, owners: 2, chart: 2, leadership: 2, final_qa: "not_ready" });
+    expect(readers(db, rfp_id)).toMatchObject({ send: 2, checklist: false, stage_bar_and_tile: 2, owners: 2, chart: 2, leadership: 2, draft_list: 2, final_qa: "not_ready" });
     expect(doneCounts(db, rfp_id)).toMatchObject({ done: 2, approved: 0, toApprove: 1 });
   });
 
@@ -111,7 +114,7 @@ describe("a question is done (D-480)", () => {
     const { db, rfp_id, form } = seed();
     db.update(exhibit_ties).set({ untied_at: "2026-11-11T11:00:00.000Z" }).run();
     expect(questionStates(db, rfp_id).find((s) => s.requirement_id === form.requirement_id)).toMatchObject({ done: false });
-    expect(readers(db, rfp_id)).toMatchObject({ send: 1, stage_bar_and_tile: 1, owners: 1, chart: 1, leadership: 1 });
+    expect(readers(db, rfp_id)).toMatchObject({ send: 1, stage_bar_and_tile: 1, owners: 1, chart: 1, leadership: 1, draft_list: 1 });
   });
 });
 
@@ -136,6 +139,24 @@ describe("the approved rule is spelled out once (D-480)", () => {
         .split("\n")
         .forEach((line, i) => {
           if (/["']approved["']/.test(line) && /["']final["']/.test(line)) copies.push(`${rel}:${i + 1}`);
+        });
+    }
+    expect(copies).toEqual([]);
+  });
+
+  // An answer's status compared to "approved" alone is the same rule spelled half-way. Notes on the buyer's matrix,
+  // policy entries and retention values have an "approved" status of their own and are not answers.
+  const OTHER_APPROVED = new Set(["components/matrix/matrix-view.tsx", "lib/export/matrix.ts", "lib/export/matrix-notes.ts", "lib/policy/policy-view.ts", "lib/retention/purge.ts"]);
+  it("no other file compares an answer's status to approved alone", () => {
+    const one = /status\s*(===|!==)\s*["']approved["']|["']approved["']\s*(===|!==)\s*[\w.?]*status|status,\s*["']approved["']\)|status\s*(=|!=|<>)\s*'approved'/;
+    const copies: string[] = [];
+    for (const path of files(SRC)) {
+      const rel = relative(SRC, path).replaceAll("\\", "/");
+      if (rel === HOME || rel.startsWith("lib/domain/") || OTHER_APPROVED.has(rel)) continue;
+      readFileSync(path, "utf8")
+        .split("\n")
+        .forEach((line, i) => {
+          if (one.test(line)) copies.push(`${rel}:${i + 1}`);
         });
     }
     expect(copies).toEqual([]);

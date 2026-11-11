@@ -14,7 +14,7 @@ import { factUsage } from "@/lib/governance/registry";
 import { requirementCount } from "@/lib/extract/outline";
 import { pickerRoster } from "@/lib/people/directory";
 import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
-import { doneCounts } from "@/lib/review/question-done";
+import { countDone, questionStates, type QuestionState } from "@/lib/review/question-done";
 
 /**
  * WO-UI-04. One read for the RFP header and stage bar: the facts line, the
@@ -33,7 +33,9 @@ export function rfpFrame(db: Db, rfpId: string) {
     .get();
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // D-480: one rule for a finished question, read once.
-  const { questions, drafted, done, approved, toApprove } = doneCounts(db, rfpId);
+  // The states go out with the frame, so a page that also draws them (Overview's chart) does not read them again.
+  const states = questionStates(db, rfpId);
+  const { questions, drafted, done, approved, toApprove } = countDone(states);
   const extracted =
     n(sql`select count(*) as n from extracted_fields where rfp_id = ${rfpId}`) + n(sql`select count(*) as n from requirements where rfp_id = ${rfpId}`) > 0;
   const facts: StageFacts = {
@@ -78,6 +80,8 @@ export function rfpFrame(db: Db, rfpId: string) {
     deadlineConfirmed: !!deadlineConfirmation(db, rfp),
     facts,
     counts,
+    /** D-480: where each question stands. */
+    states: states as readonly QuestionState[],
   };
 }
 

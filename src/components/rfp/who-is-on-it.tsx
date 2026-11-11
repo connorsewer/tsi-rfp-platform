@@ -120,7 +120,11 @@ export function WhoIsOnIt({
           <TableBody>
             {load.people.map((p) => (
               <TableRow key={p.person_id}>
-                <TableCell className="font-semibold">{name(p.person_id)}</TableCell>
+                <TableCell className="font-semibold">
+                  {name(p.person_id)}
+                  {/* Where the Done column drops, the count reads under the name. */}
+                  {p.questions > 0 && <span className="block text-meta font-normal whitespace-nowrap text-muted-foreground @xl:hidden">Done {p.done} of {p.questions}</span>}
+                </TableCell>
                 <TableCell numeric>{p.questions || <span className="text-muted-foreground">0</span>}</TableCell>
                 <TableCell hide="xl">{p.questions ? `${p.done} of ${p.questions}` : <span className="text-tertiary">None</span>}</TableCell>
                 {confirming && (
@@ -143,7 +147,10 @@ export function WhoIsOnIt({
             {/* D-480: questions nobody owns have their own row, so Done adds up to the RFP's count. */}
             {load.unowned.questions > 0 && (
               <TableRow>
-                <TableCell className="text-muted-foreground">No owner</TableCell>
+                <TableCell className="text-muted-foreground">
+                  No owner
+                  <span className="block text-meta whitespace-nowrap text-muted-foreground @xl:hidden">Done {load.unowned.done} of {load.unowned.questions}</span>
+                </TableCell>
                 <TableCell numeric>{load.unowned.questions}</TableCell>
                 <TableCell hide="xl">{`${load.unowned.done} of ${load.unowned.questions}`}</TableCell>
                 {confirming && <TableCell numeric />}

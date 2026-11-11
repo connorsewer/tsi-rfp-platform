@@ -255,7 +255,7 @@ export function acceptApprovePreview(db: Db, i: { rfp_id: string; change_id: str
   const q = db.select().from(requirements).where(eq(requirements.requirement_id, c.target_id)).get();
   const a = currentResponse(db, c.target_id);
   if (!q || !a) return refuse("invalid_input", "That answer is no longer on the RFP.");
-  if (a.status !== "approved") return refuse("invalid_input", "That answer is not approved, so accept the change alone and approve it on Review.");
+  if (!isApprovedStatus(a.status)) return refuse("invalid_input", "That answer is not approved, so accept the change alone and approve it on Review.");
   const name = q.source_label ?? `question ${q.ordinal + 1}`;
   return {
     says: `Accept the change to ${name} and approve the new version under your name once the checks pass`,
