@@ -1,0 +1,73 @@
+{
+ "key": "d0e7486e338a9acf05189a95f995d6b4",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0531a059332abe2a006af3d5f2c88487d19980c34093aafd35",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0531a059332abe2a006af3d5f2c88487d19980c34093aafd35",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0531a059332abe2a006af3d5f2c88487d19980c34093aafd35",
+   "delta": "Cedar Plains is not ready to submit. The Checklist shows five blocking checks unmet or unchecked. Sixteen questions are unfinished, Final QA cannot start, required forms and exhibits have not been confirmed, and the pricing and signed forms are not in the package. [[/rfps/⟨id:1⟩/submission]]\n\nClear those checks first. A person then authorizes the submission on Checklist; submitting it to Cedar Plains is also a person’s own step. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0531a059332abe2a006af3d5f2c88487d19980c34093aafd35",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0531a059332abe2a006af3d5f2c88487d19980c34093aafd35",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18107,
+     "noCache": 3,
+     "cacheRead": 17853,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18107,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cached_tokens": 17853
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18258
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0531a059332abe2a006af3d5f1ac7887d1b5b6d0cf29b01ab1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

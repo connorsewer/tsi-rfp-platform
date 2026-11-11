@@ -350,7 +350,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               rfpId={rfp_id}
               actorName={signed.name}
               total={load.questions}
-              unassigned={load.unowned}
+              unassigned={load.unowned.questions}
               sections={sections}
               people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)]}
               assignGroup={assignOwnerGroup}

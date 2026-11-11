@@ -7,6 +7,7 @@ import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { proseText } from "@/lib/text/rich";
 import { withoutMarkers } from "@/lib/export/word-tags";
 import { contractTerms, positionOf, type Position } from "./contract-positions";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-121. The contract exceptions table many RFPs ask for, prepared instead of typed. Each
@@ -40,7 +41,7 @@ export function exceptionRows(db: Db, rfp_id: string): ExceptionRow[] {
     const own = here.get(t.requirement_id);
     const ownText = own ? proseText(withoutMarkers(own.response_text)).trim() : "";
     if (ownText) {
-      const approved = own!.status === "approved" || own!.status === "final";
+      const approved = isApprovedStatus(own!.status);
       return { ...base, proposed: positionOf(ownText, db), position: ownText, basis: approved ? "This response, approved" : "This response, not approved yet" };
     }
     if (t.last) {

@@ -43,10 +43,10 @@ export function RunPlot({ run, planHref }: { run: RunChart; planHref: string }) 
   const last = run.today ?? run.ended ?? run.days;
   const path = (line: Array<[number, number]>) => steps(line).map(([d, n], i) => `${i ? "L" : "M"}${x(d)},${y(n)}`).join("");
   const endD = run.drafted.at(-1)?.[1] ?? null;
-  const endA = run.approved.at(-1)?.[1] ?? null;
+  const endA = run.done.at(-1)?.[1] ?? null;
   const ends = [
     endD !== null && { key: "drafted", n: endD, word: "drafted", dot: "bg-data-2" },
-    endA !== null && { key: "approved", n: endA, word: "approved", dot: "bg-data-1" },
+    endA !== null && { key: "done", n: endA, word: "done", dot: "bg-data-1" },
   ].filter((e): e is { key: string; n: number; word: string; dot: string } => !!e);
   // The plan's date heads the labels at the total, where its line ends; the counts stack under it.
   const placed = spread(
@@ -108,9 +108,9 @@ export function RunPlot({ run, planHref }: { run: RunChart; planHref: string }) 
           {/* The two lines, wiped in once from the left. */}
           <div aria-hidden className="absolute inset-0 motion-safe:animate-draw">
             <svg className="absolute inset-0 size-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
-              {run.approved.length > 1 && <path d={`${path(run.approved)}L${x(last)},${y(0)}L${x(run.approved[0][0])},${y(0)}Z`} className="fill-data-1" fillOpacity={0.07} />}
+              {run.done.length > 1 && <path d={`${path(run.done)}L${x(last)},${y(0)}L${x(run.done[0][0])},${y(0)}Z`} className="fill-data-1" fillOpacity={0.07} />}
               {run.drafted.length > 1 && <path d={path(run.drafted)} fill="none" className="stroke-data-2" strokeWidth="2" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
-              {run.approved.length > 1 && <path d={path(run.approved)} fill="none" className="stroke-data-1" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+              {run.done.length > 1 && <path d={path(run.done)} fill="none" className="stroke-data-1" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
             </svg>
             {ends.map((e) => (
               <span key={e.key} className={cn("absolute size-2 -translate-1/2 rounded-full", e.dot)} style={{ left: `${x(last)}%`, top: `${y(e.n)}%` }} />

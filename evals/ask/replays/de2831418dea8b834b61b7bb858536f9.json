@@ -1,0 +1,73 @@
+{
+ "key": "de2831418dea8b834b61b7bb858536f9",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dcc9cefdbe0dd71006af3d567260487d1835c776aa50b8961",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcc9cefdbe0dd71006af3d567260487d1835c776aa50b8961",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dcc9cefdbe0dd71006af3d567260487d1835c776aa50b8961",
+   "delta": "See the buyer’s key dates on **Plan & assign**, beside the plan. Each date is confirmed on Fields. [[/rfps/⟨id:1⟩/plan]]\n\nFor this RFP, **questions due is not recorded** there. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dcc9cefdbe0dd71006af3d567260487d1835c776aa50b8961",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dcc9cefdbe0dd71006af3d567260487d1835c776aa50b8961",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17905,
+     "noCache": 3,
+     "cacheRead": 17736,
+     "cacheWrite": 166
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17905,
+     "input_tokens_details": {
+      "cache_write_tokens": 166,
+      "cached_tokens": 17736
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18014
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dcc9cefdbe0dd71006af3d56590e487d19062f2484996d8e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

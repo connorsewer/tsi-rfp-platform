@@ -1,6 +1,7 @@
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, intake_events, package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { fieldRow } from "@/lib/extract/field-value";
+import { intake_events, package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { firstUrlIn } from "@/lib/extract/submission-method";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -323,12 +324,9 @@ export function triageDefaults(db: Db, rfp_id: string): TriageDefaults {
     return { ...base, portal_name: last.portal_name, portal_url: last.portal_url, portal_found_in: null, downloadable_files_checked: last.downloadable_files_checked, known_gaps: last.known_gaps, access_blockers: last.access_blockers };
   }
   const intake = rfp?.intake ? db.select({ name: intake_events.portal_name, url: intake_events.portal_url }).from(intake_events).where(eq(intake_events.intake_event_id, rfp.intake)).get() : undefined;
-  const field = db
-    .select({ human: extracted_fields.human_value, normalized: extracted_fields.normalized_value, extracted: extracted_fields.extracted_value })
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, "submission_method")))
-    .get();
-  const fromFiles = field ? firstUrlIn([field.human, field.extracted, field.normalized].filter(Boolean).join(" ")) : null;
+  // Every word the field holds is scanned for a link, not only its value (D-485 picks the row).
+  const field = fieldRow(db, rfp_id, "submission_method");
+  const fromFiles = field ? firstUrlIn([field.human_value, field.extracted_value, field.normalized_value].filter(Boolean).join(" ")) : null;
   const named = intake?.name?.trim() || null;
   const linked = intake?.url?.trim() || null;
   return {

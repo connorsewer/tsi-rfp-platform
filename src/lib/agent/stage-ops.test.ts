@@ -89,7 +89,7 @@ describe("stage reads (D-122)", () => {
     expect(m.blocking).toContain(q1.requirement_id);
 
     const qa = (await runOp(ctx, "get_final_qa", { rfp_id: rfp.rfp_id })) as Record<string, Json>;
-    expect(qa.status).toMatchObject({ state: "not_ready", questions: 2, unapproved: 2 });
+    expect(qa.status).toMatchObject({ state: "not_ready", questions: 2, notDone: 2 });
     expect(qa.checklist.find((i: { key: string }) => i.key === "compliance_matrix")).toMatchObject({ ok: false, blocking: true });
 
     const terms = (await runOp(ctx, "get_contract_terms", { rfp_id: rfp.rfp_id })) as Array<Record<string, unknown>>;

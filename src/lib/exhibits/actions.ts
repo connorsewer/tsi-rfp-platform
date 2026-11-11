@@ -170,6 +170,7 @@ export const EXHIBIT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "exhibit_take_off" },
     input: z.object({ rfp_id, file_id: ask_file_id, requirement_id: requirement_id.nullish().describe("A requirement to tie it to, by its id, or null to leave it untied.") }),
     preview: (i, { db, principal }) => askFilePreview(db, principal.actor_id, i),
     lasting: "The file stays with the RFP; taking it off the RFP hides it and keeps it.",
