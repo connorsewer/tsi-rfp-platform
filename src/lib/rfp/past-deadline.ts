@@ -22,7 +22,7 @@ export function pastDeadline(rfp: { lifecycle_state: string; submission_deadline
   return Number.isFinite(due) && due < now.getTime();
 }
 
-export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: string; note: string; actor_id: string }): CloseResult {
+export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: string; note: string; actor_id: string }, now: Date = new Date()): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const choice = input.choice as PastDeadlineChoice;
   if (!(choice in PAST_DEADLINE_CHOICES)) return { ok: false, message: "Choose what happened." };
@@ -32,7 +32,7 @@ export function settlePastDeadline(db: Db, input: { rfp_id: string; choice: stri
   const note = input.note.trim();
   const reason = [PAST_DEADLINE_CHOICES[choice], note].filter(Boolean).join(": ");
 
-  if (choice === "withdrawn") return closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: note || "The deadline passed.", actor_id: input.actor_id });
+  if (choice === "withdrawn") return closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: note || (pastDeadline(rfp, now) ? "The deadline passed." : "Before the deadline."), actor_id: input.actor_id });
 
   const to: RfpLifecycleState = choice === "sent" ? "awaiting_outcome" : "no_pursue_closed";
   try {

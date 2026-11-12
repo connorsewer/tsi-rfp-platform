@@ -1,0 +1,73 @@
+{
+ "key": "995123a9e9bd80f537ba1d8b73ef8013",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_yNjaDGKf4HzhOsdP79OMtAcy",
+   "toolName": "act_find"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_yNjaDGKf4HzhOsdP79OMtAcy",
+   "delta": "{\"query\":\"ask_note_add keep note for Signet for everyone whole team terminology buyer documents exhibits never attachments\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_yNjaDGKf4HzhOsdP79OMtAcy"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_yNjaDGKf4HzhOsdP79OMtAcy",
+   "toolName": "act_find",
+   "input": "{\"query\":\"ask_note_add keep note for Signet for everyone whole team terminology buyer documents exhibits never attachments\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0ff0328ac52af552006af4e39c63a887d18b079a670daff621"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8739,
+     "noCache": 3,
+     "cacheRead": 7863,
+     "cacheWrite": 873
+    },
+    "outputTokens": {
+     "total": 35,
+     "text": 35,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8739,
+     "input_tokens_details": {
+      "cache_write_tokens": 873,
+      "cached_tokens": 7863
+     },
+     "output_tokens": 35,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8774
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ff0328ac52af552006af4e39b2d4087d1a668ad5629e824b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

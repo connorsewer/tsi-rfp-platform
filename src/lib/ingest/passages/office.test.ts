@@ -4,6 +4,7 @@ import path from "node:path";
 import { AlignmentType, Document, HeadingLevel, LevelFormat, Packer, Paragraph, Table, TableCell, TableRow } from "docx";
 import ExcelJS from "exceljs";
 import { afterAll, describe, expect, it } from "vitest";
+import { EXELON_SHEET, exelonLikeWorkbook } from "../__fixtures__/exelon-like";
 import { docxReader, docxXmlPassages, textPassages, xlsxReader } from "./office";
 import type { PassageRead } from "./types";
 
@@ -66,7 +67,7 @@ describe("Word passages", () => {
 });
 
 describe("Excel passages", () => {
-  it("makes one passage per row with text, the item number from the first cell, hidden sheets flagged", async () => {
+  it("makes one passage per row with text, the item number from the first cell, hidden sheets left out", async () => {
     const wb = new ExcelJS.Workbook();
     const sheet = wb.addWorksheet("Questions");
     sheet.addRow(["ID", "Question", "Answer"]);
@@ -87,10 +88,33 @@ describe("Excel passages", () => {
       ["Questions row 2", "1.1", "1.1\tDescribe your security program."],
       ["Questions row 4", "Q2", "Q2\tList your certifications."],
       ["Questions row 6", "Section B", "Section B: Pricing"],
-      ["Lists row 1", null, "Yes\tNo"],
     ]);
-    expect(r.passages[4].style.hidden).toBe(true);
+    expect(r.left_out).toBe("Excel hides 1 hidden sheet (Lists) from the bidder, so Signet did not read them.");
     expect(r.passages[1].text.slice(r.passages[1].body_start)).toBe("Describe your security program.");
+  });
+});
+
+describe("Excel passages read as the bidder sees the workbook (D-461, PECO questionnaire)", () => {
+  it("leaves out hidden columns, rows and sheets, and puts each row's dropdown choices on its passage", async () => {
+    const file = path.join(dir, "exelon.xlsx");
+    fs.writeFileSync(file, await exelonLikeWorkbook());
+    const r = await xlsxReader().read(file);
+
+    const row = (n: number) => r.passages.find((p) => p.locator === `${EXELON_SHEET} row ${n}`);
+    // No buyer system id, no hidden list sheet, no hidden copy of the questionnaire, no hidden row.
+    expect(r.passages.map((p) => p.locator)).toEqual([2, 3, 6, 7, 8, 9, 10].map((n) => `${EXELON_SHEET} row ${n}`));
+    expect(row(2)!.text).toBe("Questionnaire Name:\tBidder Contact Information");
+    expect(r.passages.some((p) => /[0-9a-f]{8}-[0-9a-f]{4}-/.test(p.text))).toBe(false);
+    // Each question carries its own list, read down its column, never across the list sheet's row.
+    expect(row(7)!.text).toBe("Profile\t1-1\tIs your supplier profile up to date?\tSelect");
+    expect(row(7)!.style.choices).toEqual([{ column: "F", options: ["Select", "Yes, the profile is up to date", "No, we will update it"] }]);
+    expect(row(8)!.style.choices).toEqual([{ column: "F", options: ["Yes", "No", "N/A"] }]);
+    expect(row(9)!.style.choices).toEqual([{ column: "F", options: ["Select", "We accept the terms", "We accept with exceptions"] }]);
+    expect(row(10)!.style.choices).toEqual([{ column: "F", options: ["Select", "We accept the payment method"] }]);
+    expect(row(6)!.style.choices).toBeUndefined();
+    // Every character read is in a passage; what was left out is named.
+    expect(covered(r)).toBe(r.source_chars);
+    expect(r.left_out).toBe("Excel hides 2 hidden sheets (atadateM, eriannoitseuQ), 1 hidden column, 1 hidden row from the bidder, so Signet did not read them.");
   });
 });
 

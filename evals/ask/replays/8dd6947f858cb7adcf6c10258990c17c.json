@@ -1,0 +1,73 @@
+{
+ "key": "8dd6947f858cb7adcf6c10258990c17c",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04eafca6ee90f893006af4e0bd2a8087d1a5bea95e9d2d0add",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04eafca6ee90f893006af4e0bd2a8087d1a5bea95e9d2d0add",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04eafca6ee90f893006af4e0bd2a8087d1a5bea95e9d2d0add",
+   "delta": "Under **Compliance**, select the three question rows, #40, #41, and #42, then press **Join rows**. Open the joined row, press **Make a gate**, choose **Category**, and press **Make it a gate**. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]][[/rfps/⟨id:1⟩/requirements]]\n\nBefore joining, note that these are three separate scored questions. #41 is placed in the buyer’s spreadsheet, while #40 and #42 are placed in the Word response. Joining them may make it harder to keep those answers separate. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04eafca6ee90f893006af4e0bd2a8087d1a5bea95e9d2d0add",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04eafca6ee90f893006af4e0bd2a8087d1a5bea95e9d2d0add",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19275,
+     "noCache": 3,
+     "cacheRead": 19051,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 273,
+     "text": 273,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19275,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 19051
+     },
+     "output_tokens": 273,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19548
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04eafca6ee90f893006af4e0baead887d1a6b63a1ffbd11716",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

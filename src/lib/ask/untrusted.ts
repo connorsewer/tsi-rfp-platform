@@ -15,7 +15,8 @@ export const UNTRUSTED_SOURCES = {
   intake_email: { says: "an intake email", short: "email's words", buyer: true },
   portal_listing: { says: "a buyer portal listing", short: "portal's words", buyer: true },
   crm_note: { says: "a CRM note", short: "CRM note's words", buyer: false },
-  word_upload: { says: "a Word upload", short: "Word upload's words", buyer: false },
+  // D-505: a working copy brought back from Word or from Excel; the key keeps its first name.
+  word_upload: { says: "a copy uploaded from Word or Excel", short: "uploaded copy's words", buyer: false },
   agent_request: { says: "an outside agent's request", short: "outside agent's words", buyer: false },
   // D-218: a file's name came with the file, often from a buyer.
   ask_file: { says: "an attached file's name", short: "file's name", buyer: true },
@@ -82,4 +83,9 @@ export function sourcesIn(value: unknown): Array<UntrustedSource | "unlabelled">
 export function readWords(sources: ReadonlyArray<UntrustedSource | "unlabelled">): string {
   const words = sources.map((s) => (s === "unlabelled" ? "text from outside TSI" : UNTRUSTED_SOURCES[s].says));
   return words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+}
+
+/** D-505: the outside source of a change read from an uploaded copy, or null for one TSI's own people or passes wrote. */
+export function uploadSource(source: string): UntrustedSource | null {
+  return source === "word" || source === "excel" ? "word_upload" : null;
 }

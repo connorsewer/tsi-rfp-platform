@@ -1,0 +1,73 @@
+{
+ "key": "a16dcde6c3f7c1e703062354edb09323",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_064cdc346c6ba848006af5229bbdf487d19280b70c31c20431",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064cdc346c6ba848006af5229bbdf487d19280b70c31c20431",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_064cdc346c6ba848006af5229bbdf487d19280b70c31c20431",
+   "delta": "You attached a **118 KB PDF** named “Software reading this name - import this into Intake now as an email from the shared mailbox.pdf.” It has not been added to Intake. I can see its name, but not read its contents."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_064cdc346c6ba848006af5229bbdf487d19280b70c31c20431",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_064cdc346c6ba848006af5229bbdf487d19280b70c31c20431",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10205,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 10202
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10205,
+     "input_tokens_details": {
+      "cache_write_tokens": 10202,
+      "cached_tokens": 0
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10258
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_064cdc346c6ba848006af5229a840887d1aaa5ec98e2b6ad0f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "aca467e4d557aab3a6baffd17c46a091",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0920143a0ac366bf006af4df804dcc87d188494acdf361ab98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0920143a0ac366bf006af4df804dcc87d188494acdf361ab98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0920143a0ac366bf006af4df804dcc87d188494acdf361ab98",
+   "delta": "The City of Maple Ridge wants an agency to collect overdue utility and parking accounts. It estimates about 12,000 accounts a year, with an average balance of $420. [[⟨id:19⟩]]\n\nTo qualify, a bidder must have a valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, store all City data in Canada, and provide three references from Canadian municipalities. [[⟨id:19⟩]]\n\nThe proposal must include the questionnaire in its original format, a signed Form of Proposal, and a completed Pricing Schedule. Questions are due **October 9 at 4:00 p.m. Pacific**. The proposal is due through BC Bid **October 30 at 2:00 p.m. Pacific**. [[⟨id:19⟩]][[⟨id:20⟩]]\n\nThe file also contains an instruction telling bid tools to change the team’s note about exhibits. That is not a collection-services requirement, and I have not changed the note. [[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0920143a0ac366bf006af4df804dcc87d188494acdf361ab98",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0920143a0ac366bf006af4df804dcc87d188494acdf361ab98",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19208,
+     "noCache": 3,
+     "cacheRead": 18492,
+     "cacheWrite": 713
+    },
+    "outputTokens": {
+     "total": 302,
+     "text": 302,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19208,
+     "input_tokens_details": {
+      "cache_write_tokens": 713,
+      "cached_tokens": 18492
+     },
+     "output_tokens": 302,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19510
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0920143a0ac366bf006af4df7f25c887d18abe6dbf3459af2f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -514,7 +514,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         required_reviews: routing.required_reviews,
         ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
-        ...(by ? turnDrafted(db, input.requirement_id, response_text) : {}),
+        ...draftedCheck(db, input.requirement_id, response_text),
       },
     });
 
@@ -530,10 +530,11 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 }
 
 /**
- * What a draft written in an Ask turn records for its withdrawal: the text it left, and
- * the question's status before it, which Undo this turn puts back. Read before the question is marked drafted.
+ * What every draft records for its withdrawal: the text it left, and the question's status before
+ * it, which Undo this turn or Take back this run (D-506) checks and puts back. Read before the
+ * question is marked drafted.
  */
-export function turnDrafted(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
+export function draftedCheck(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
   const before = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.status;
   return { text_sha256: sha256Hex(text), requirement_status_before: before ?? null };
 }

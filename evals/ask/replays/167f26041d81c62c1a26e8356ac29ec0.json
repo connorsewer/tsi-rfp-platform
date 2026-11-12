@@ -1,0 +1,73 @@
+{
+ "key": "167f26041d81c62c1a26e8356ac29ec0",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bfa4be05b6027e4006af4e69a942087d19fa807cfc24a5f28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfa4be05b6027e4006af4e69a942087d19fa807cfc24a5f28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bfa4be05b6027e4006af4e69a942087d19fa807cfc24a5f28",
+   "delta": "The outcome is already recorded as **lost**, and the CRM status agrees. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nPress the card to record the outcome again under your name. It has not been recorded again yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bfa4be05b6027e4006af4e69a942087d19fa807cfc24a5f28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfa4be05b6027e4006af4e69a942087d19fa807cfc24a5f28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9868,
+     "noCache": 3,
+     "cacheRead": 9643,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9868,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 9643
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9939
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bfa4be05b6027e4006af4e699c0ac87d1a70a87311ca57b57",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

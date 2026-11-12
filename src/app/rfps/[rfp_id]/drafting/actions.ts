@@ -90,3 +90,10 @@ export const markOptionsAction = serverAction("answer_choose_option", (rfp_id: s
 
 /** D-423: a best guess for the parts of one question the library does not cover, as a proposed change a person keeps. */
 export const writeBestGuessAction = serverAction("answer_best_guess", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+
+/** D-451: the X marks in the buyer's spreadsheet, on the Draft row. */
+export const markSheetAction = serverAction("sheet_mark", (rfp_id: string, requirement_id: string, mark: "partial" | "fully" | "no") => ({ rfp_id, requirement_id, mark }));
+
+export const clearSheetMarkAction = serverAction("sheet_mark_clear", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+
+export const sheetCostAction = serverAction("sheet_cost", (rfp_id: string, requirement_id: string, cost: boolean | null) => ({ rfp_id, requirement_id, cost }));

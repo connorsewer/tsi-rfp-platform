@@ -120,6 +120,8 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["requirement_gates", "decided_by"],
   ["requirements", "proposed_domain_owner_id"],
   ["requirements", "destination_by"],
+  ["requirements", "sheet_mark_by"],
+  ["requirements", "sheet_cost_by"],
   ["response_items", "edited_by"],
   ["response_items", "owner_approved_by"],
   ["review_requests", "requested_by"],

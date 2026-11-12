@@ -8,7 +8,7 @@ import { readNoul } from "@/lib/ai-gateway/judge-read";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse, writeVersion, type ResponseItem } from "@/lib/domain/latest-version";
 import { jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
-import { draftingRefusal, turnDrafted } from "@/lib/draft/draft";
+import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { turnPerson } from "@/lib/domain/charge";
 import { recordEvent } from "@/lib/export/paths";
 import { meaningOn, unit } from "@/lib/retrieve/embeddings";
@@ -425,7 +425,7 @@ export function copySameAnswer(
         from_requirement_id: g.primary_id,
         from_response_item_id: from.response_item_id,
         from_version: from.version,
-        ...(by ? turnDrafted(db, input.requirement_id, from.response_text) : {}),
+        ...draftedCheck(db, input.requirement_id, from.response_text),
       },
     });
     db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();

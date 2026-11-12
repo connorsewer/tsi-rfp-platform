@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/domain/db";
 import { importEditedDocument } from "@/lib/export/upload";
-import { rfpCopyOutcome } from "@/lib/export/upload-lines";
+import { excelCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
+import { importExcelCopy } from "@/lib/export/excel-back";
 import { acting } from "@/lib/shell/me";
 
 export interface ExportActionResult {
@@ -32,3 +33,15 @@ export async function uploadEditedCopy(rfp_id: string, formData: FormData): Prom
   return { ok: true, ...outcome };
 }
 
+
+/** D-505. An Excel working copy back. Proposes changes only, as the Word copy does; each one waits for a person. */
+export async function bringBackFromExcel(rfp_id: string, package_item_id: string, formData: FormData): Promise<UploadActionResult> {
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose the Excel working copy (.xlsx)." };
+  const db = getDb();
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const result = await importExcelCopy(db, { rfp_id, package_item_id, file_name: file.name, buffer, actor_id: await acting() });
+  if (!result.ok) return { ok: false, message: result.message };
+  revalidatePath(`/rfps/${rfp_id}`, "layout");
+  return { ok: true, ...excelCopyOutcome(rfp_id, result) };
+}

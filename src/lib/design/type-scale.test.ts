@@ -117,6 +117,8 @@ describe("type scale", () => {
       // D-338: Yes, No and Change and "What is right?" are control labels; the Yes, No, Changed chips carry them too.
       "components/review-link/statement-checks.tsx",
       "components/review-link/checked-statements.tsx",
+      // D-451: Yes partly, Yes fully, No and the cost Yes and No are control labels on the same segmented radios.
+      "components/write/sheet-marks.tsx",
       // PR 6: the control role is 500 by rule 8, so the roles file names it.
       "lib/design/roles.ts",
     ]);

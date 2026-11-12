@@ -217,7 +217,7 @@ export const withdrawDraftedQuestion: Reverser = (db, e, by) => {
     related_object_id: row.sme_question_id,
     previous_state: "pending_dispatch_approval",
     new_state: "withdrawn",
-    metadata: { ...reverses(e, by), reason: UNDID, domain: row.domain },
+    metadata: { ...reverses(e, by), reason: by.reason ?? UNDID, domain: row.domain },
   });
   return { ok: true };
 };

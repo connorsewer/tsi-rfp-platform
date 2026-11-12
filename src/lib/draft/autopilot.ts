@@ -1,9 +1,11 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, like, sql } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { onlyReserveLeft } from "@/lib/ai-gateway/spend";
+import { getTiers } from "@/lib/ai-gateway/settings";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, requirements, response_items, sme_questions } from "@/lib/domain/schema";
-import { isJobLive } from "@/lib/extract/jobs";
+import { drafterLive } from "@/lib/extract/jobs";
 import { latestCoverage } from "@/lib/library/coverage";
 import { draftSmeQuestion } from "@/lib/review/sme";
 import { questionCover, questionDomains } from "@/lib/write/owners";
@@ -45,6 +47,35 @@ const autopilotCapUsd = () => {
   return Number.isFinite(env) && env > 0 ? env : policy.drafting.autopilot_cap_usd.value;
 };
 
+/** Every first-draft run on an RFP carries this correlation id prefix, so their spend adds up across runs. */
+const runPrefix = (rfp_id: string) => `autopilot-${rfp_id}-`;
+
+/** D-506. What first drafts have already spent on this RFP, every run together: drafts, checks, links and summaries. */
+export function firstDraftsSpent(db: Db, rfp_id: string): number {
+  return (
+    db
+      .select({ total: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
+      .from(ai_runs)
+      .where(and(eq(ai_runs.rfp_id, rfp_id), like(ai_runs.correlation_id, `${runPrefix(rfp_id)}%`)))
+      .get()?.total ?? 0
+  );
+}
+
+export const BUDGET_USED = "The first-draft budget for this RFP is used.";
+export const RESERVE_KEPT = "First drafts stopped so this week's AI budget keeps its share for reading files.";
+
+/**
+ * D-506. Read before each first draft: a sentence ends the run. The cap is what has really been spent, not
+ * the estimate the plan made, and first drafts never take the system reserve that reading files needs.
+ */
+export async function firstDraftsStop(db: Db, rfp_id: string): Promise<string | null> {
+  if (firstDraftsSpent(db, rfp_id) >= autopilotCapUsd()) return BUDGET_USED;
+  // The drafts, their checks and the reworded links can each run on a different tier's provider: every one keeps its reserve.
+  const providers = new Set(Object.values(await getTiers(db)).map((t) => t.provider));
+  for (const provider of providers) if (await onlyReserveLeft(provider, db)) return RESERVE_KEPT;
+  return null;
+}
+
 /** Requirements with an expert question not yet answered or withdrawn: drafted, waiting, or overdue. */
 function alreadyAsked(db: Db, rfp_id: string): Set<string> {
   return new Set(
@@ -72,8 +103,8 @@ export function autopilotPlan(db: Db, rfp_id: string, per_draft_usd: number, per
     .sort(byWeight(scoringWeights(db, rfp_id)));
   const thin = new Set(draft.filter((id) => levels.get(id) === "partial" && !asked.has(id)));
 
-  // Heaviest first, then package order, until the next question would pass the cap.
-  const cap = autopilotCapUsd();
+  // Heaviest first, then package order, until the next question would pass what is left of the cap (D-506: every run counts).
+  const cap = Math.max(autopilotCapUsd() - firstDraftsSpent(db, rfp_id), 0);
   let spent = 0;
   let fits = 0;
   for (const id of draft) {
@@ -149,7 +180,7 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
   if (!autopilotOn()) return { started: false, reason: "Autopilot is off." };
   const refusal = draftingRefusal(db, rfp_id);
   if (refusal) return { started: false, reason: refusal };
-  if (isJobLive(latestDraftingJob(db, rfp_id))) return { started: false, reason: "Drafting is already running." };
+  if (drafterLive(latestDraftingJob(db, rfp_id))) return { started: false, reason: "Drafting is already running." };
   if (db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).get()) {
     return { started: false, reason: "This RFP already has answers; first drafts run only once." };
   }
@@ -158,10 +189,11 @@ export async function startAutopilot(db: Db, gateway: AiGateway, rfp_id: string)
   const plan = autopilotPlan(db, rfp_id, per, perQuestion);
   if (plan.fits === 0) return { started: false, reason: plan.draft.length ? "The first-draft budget does not cover one draft." : "The library covers none of the questions." };
 
-  const correlation_id = `autopilot-${rfp_id}-${Date.now()}`;
+  const correlation_id = `${runPrefix(rfp_id)}${Date.now()}`;
   const only = plan.draft.slice(0, plan.fits);
   // The thin questions ride on the row, so a run picked up after a restart still asks.
   const job = enqueueDrafting(db, gateway, rfp_id, correlation_id, `First drafts: ${plan.fits} ${plan.fits === 1 ? "question" : "questions"} the library covers`, { autopilot: true, gaps: plan.gaps.length, only, limit: plan.fits, ask: plan.ask });
+  if (!job) return { started: false, reason: "Drafting is already running." };
   return { started: true, job_id: job.job_id, plan };
 }
 
