@@ -103,7 +103,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
   const shown = rows.filter(
     (r) => (!p.proof || r.proof.kind === p.proof) && (!p.check || r.steward.state === p.check) && (!usedHere || r.used.length > 0) && (!q || r.label.toLowerCase().includes(q) || r.value_text.toLowerCase().includes(q)),
   );
-  const checkCount = (k: StewardState) => rows.filter((r) => !r.superseded_by && r.steward.state === k).length;
+  const checkCount = (k: StewardState) => rows.filter((r) => r.steward.state === k).length;
   const checks = (["due", "unowned", "current"] as StewardState[]).filter((k) => checkCount(k) > 0);
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
   const usedCount = rows.filter((r) => r.used.length > 0).length;
@@ -113,7 +113,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
   // The norm line names the marks a row can show instead ("unless the row says Needs verification").
   const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
-  const owners = rows.some((r) => !r.superseded_by && r.steward.owner);
+  const owners = rows.some((r) => r.steward.owner);
 
   const openFact = (id: string) => {
     setCursor(id);
@@ -237,7 +237,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                       {r.label}
                     </span>
                     {/* Below 2xl the Value column steps aside, so the number moves under the name; on a phone it wraps whole. */}
-                    <span className={cn("hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
+                    <span className={"hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal"} title={r.value_text}>
                       {r.value_text}
                       {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
@@ -245,10 +245,10 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                     <span className="hidden items-baseline gap-2 text-meta text-muted-foreground @max-4xl:flex">
                       <span className="min-w-0 truncate" title={r.note || undefined}>
                         {sourceWord(r.source)}
-                        {r.note && !r.supersedes && !r.superseded_by ? ` · ${r.note}` : ""}
+                        {r.note && !r.supersedes ? ` · ${r.note}` : ""}
                       </span>
                       {/* The Value column (and its mark) steps aside below 2xl, so the mark rides on this line. */}
-                      {r.library && !r.superseded_by && r.library.disagree > 0 && (
+                      {r.library && r.library.disagree > 0 && (
                         <span className="shrink-0 @2xl:hidden">
                           <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
                         </span>
@@ -261,14 +261,14 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                       )}
                     </span>
                   </TableRowHead>
-                  <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
+                  <TableCell top hide="2xl" className={"max-w-0 tabular-nums"}>
                     {/* One line: the value (with its unit), then the verdict on library answers as a mark with a link (never stacked in the value). */}
                     <span className="flex items-baseline gap-2">
                       <span className="min-w-0 truncate" title={r.value_text}>
                         {r.value_text}
                         {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                       </span>
-                      {r.library && !r.superseded_by && r.library.disagree > 0 && (
+                      {r.library && r.library.disagree > 0 && (
                         <span className="shrink-0 text-meta">
                           <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
                         </span>
@@ -277,9 +277,9 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                   </TableCell>
                   <TableCell top hide="4xl" className="max-w-0">
                     {sourceWord(r.source)}
-                    {r.supersedes || r.superseded_by ? (
-                      <span className="block truncate text-meta text-muted-foreground" title={r.supersedes?.value_text ?? r.superseded_by?.value_text}>
-                        {r.supersedes ? `Replaces registry ${r.supersedes.value_text}` : `Replaced by ${r.superseded_by!.value_text}`}
+                    {r.supersedes ? (
+                      <span className="block truncate text-meta text-muted-foreground" title={r.supersedes.value_text}>
+                        Replaces registry {r.supersedes.value_text}
                       </span>
                     ) : (
                       r.note && (
@@ -293,7 +293,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                   <TableCell top stack="meta" className="max-sm:has-[[data-slot=table-norm]]:mt-0">
                     <ProofCell row={r} norm={norm} />
                   </TableCell>
-                  {owners && <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>}
+                  {owners && <TableCell top hide="3xl" className="max-w-0"><OwnerCell steward={r.steward} /></TableCell>}
                   {rfpId && (
                   <TableCell top hide="3xl" className="max-w-0">
                     <UsedLinks rfpId={rfpId} used={r.used} />

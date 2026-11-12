@@ -9,7 +9,7 @@ import { factValues, openFactRequests } from "@/lib/facts/fact-home";
 import { AddFact } from "@/components/write/add-fact";
 import { FactAsks } from "@/components/write/fact-asks";
 import { shownMe } from "@/lib/shell/me";
-import { proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { proofOf, factsInForce } from "@/lib/governance/registry";
 import { disagreeingAnswers, factLinkCounts } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -32,7 +32,7 @@ export default async function LibraryFactsPage() {
   const library = factLinkCounts(db);
   const disagreeing = disagreeingAnswers(db);
   const steward = factStewardship(db);
-  const rows = registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: [], library: library.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), steward: steward.get(r.fact_id)! }));
+  const rows = factsInForce(db).map((r) => ({ ...r, proof: proofOf(r), used: [], library: library.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), steward: steward.get(r.fact_id)! }));
   const left = peopleWhoLeft(db);
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all().filter((p) => !left.has(p.person_id));
   const me = await shownMe();

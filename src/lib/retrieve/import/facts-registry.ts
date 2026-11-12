@@ -4,8 +4,8 @@ import fs from "node:fs";
  * Canonical-facts registry reader (WO-retrieve item 4). Parses the 22-row
  * markdown table in `00-1-canonical-facts-registry.md` (columns: Fact, Value,
  * Scope, Proof status, Verifier, Notes), derives `value_number`/`unit` for the
- * 18 numeric rows, then appends the demo overlay rows (D1, D3), which are
- * `source = "demo_overlay"` and pending Budish sign-off.
+ * 18 numeric rows, then appends the overlay rows (D1, D3), which are
+ * `source = "demo_overlay"`, approved, and replace the registry row with the same name.
  * Registry rows keep `source = "registry"` and their Proof status as governance.
  */
 

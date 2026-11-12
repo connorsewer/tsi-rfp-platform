@@ -1,7 +1,7 @@
 import { factValues, openFactRequests } from "@/lib/facts/fact-home";
 import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
-import { proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { proofOf, factsInForce } from "@/lib/governance/registry";
 import { factLinkCounts } from "@/lib/library/fact-links";
 import { previewFactWording } from "@/lib/library/fact-wording";
 import { entryWords } from "./library";
@@ -24,7 +24,7 @@ export const libraryFactsView = defineView({
     const library = factLinkCounts(db);
     const steward = factStewardship(db);
     return {
-      facts: registryOverlayView(db).map((r) => {
+      facts: factsInForce(db).map((r) => {
         const s = steward.get(r.fact_id);
         return {
           id: r.fact_id,
@@ -35,7 +35,6 @@ export const libraryFactsView = defineView({
           proof: proofOf(r).label,
           note: r.note,
           replaces: r.supersedes?.value_text ?? null,
-          replaced_by: r.superseded_by?.value_text ?? null,
           library: library.get(r.fact_id) ?? null,
           keeper: s ? { owner: s.owner?.name ?? null, backup: s.backup?.name ?? null, checked_at: s.checked_at, due_at: s.due_at, state: s.state } : null,
         };
