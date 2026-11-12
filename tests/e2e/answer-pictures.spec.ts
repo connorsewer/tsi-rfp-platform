@@ -2,12 +2,14 @@ import Database from "better-sqlite3";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { SGI } from "./every-page";
+import { JOANNA, signInJoanna } from "./second-person";
 
 /**
  * D-459. Pictures in the answer editor. One picture pasted alone becomes one of the RFP's exhibits and
  * goes in after the paragraph, with "Added to Exhibits." and Undo, which takes it out of the editor and
  * off the RFP. A paste of words and pictures from Word brings the words, and a line that stays says how
- * many pictures did not come in until Picture is pressed. Nothing is saved here: each test cancels.
+ * many pictures did not come in until Picture is pressed. Nothing is saved here: each test cancels. The
+ * upload and Undo are acts, so these run as the second super admin (second-person.ts).
  */
 const PNG = "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4z8AARAAI/gH/xp559wAAAABJRU5ErkJggg==";
 const WORD_HTML = `<html><body><p class="MsoNormal">Barb's words about the team.</p><p><img src="file:///C:/Users/barb/clip_image001.png" width="200"></p><p>More words.</p><p><img src="file:///C:/Users/barb/clip_image002.png"></p></body></html>`;
@@ -36,6 +38,9 @@ async function paste(page: Page, what: { png?: string; html?: string }) {
     el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
   }, what);
 }
+
+test.beforeAll(({ browser }) => signInJoanna(browser));
+test.use({ storageState: JOANNA });
 
 test.describe("pictures in the answer editor", () => {
   let db: Database.Database;
