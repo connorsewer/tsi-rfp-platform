@@ -21,7 +21,8 @@ import { ExportNotice } from "@/components/export/export-notice";
 import { whereItGoes } from "@/lib/exhibits/separate-files";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
-import { uploadEditedCopy } from "./actions";
+import { bringBackFromExcel, uploadEditedCopy } from "./actions";
+import { ExcelWork } from "@/components/export/excel-work";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -99,7 +100,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, undrafted, emptySlots, marks, docx, filled, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, open, undrafted, emptySlots, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
@@ -321,9 +322,12 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                     }
                   >
                     {word && q.stored && (
-                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
-                        Download .xlsx
-                      </a>
+                      <>
+                        {!closed && <ExcelWork href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}?copy=working`} upload={bringBackFromExcel.bind(null, rfp_id, q.package_item_id)} copyOut={copyOut.has(q.package_item_id)} />}
+                        <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                          Download .xlsx
+                        </a>
+                      </>
                     )}
                   </FileRow>
                 );

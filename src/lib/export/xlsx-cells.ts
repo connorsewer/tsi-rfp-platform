@@ -335,3 +335,62 @@ export async function writeCells(original: Buffer, writes: readonly CellWrite[])
   const file = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 6 }, mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   return { file, skipped };
 }
+
+/**
+ * D-505: a working copy names itself with one custom file property, so the copy that comes back is
+ * matched to the one that went out. Writing it touches three small parts (the custom properties
+ * part, the package's relationships and the content types); every other part keeps its bytes.
+ */
+export const COPY_PROPERTY = "SignetWorkingCopy";
+
+const CUSTOM_PART = "docProps/custom.xml";
+const CUSTOM_TYPE = "application/vnd.openxmlformats-officedocument.custom-properties+xml";
+const CUSTOM_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties";
+const CUSTOM_NS = "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties";
+const VT_NS = "http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes";
+const COPY_ID = /^[0-9a-f-]{36}$/;
+
+/** The workbook with its working copy id set as a custom property. */
+export async function withCopyId(file: Buffer, copy_id: string): Promise<Buffer> {
+  if (!COPY_ID.test(copy_id)) throw new Error("withCopyId: a copy id is a uuid.");
+  const zip = await JSZip.loadAsync(file);
+  const existing = await zip.file(CUSTOM_PART)?.async("string");
+  const doc = parse(existing ?? `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="${CUSTOM_NS}" xmlns:vt="${VT_NS}"/>`, CUSTOM_PART);
+  const root = doc.documentElement!;
+  const props = elements(root, "property");
+  for (const p of props) if (p.getAttribute("name") === COPY_PROPERTY) root.removeChild(p);
+  // Custom property ids start at 2.
+  const pid = Math.max(1, ...elements(root, "property").map((p) => Number(p.getAttribute("pid")) || 1)) + 1;
+  const prop = doc.createElementNS(CUSTOM_NS, "property");
+  prop.setAttribute("fmtid", "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}");
+  prop.setAttribute("pid", String(pid));
+  prop.setAttribute("name", COPY_PROPERTY);
+  const value = doc.createElementNS(VT_NS, "vt:lpwstr");
+  value.appendChild(doc.createTextNode(copy_id));
+  prop.appendChild(value);
+  root.appendChild(prop);
+  zip.file(CUSTOM_PART, serialize(doc));
+
+  if (!existing) {
+    const types = await zip.file("[Content_Types].xml")?.async("string");
+    if (!types) throw new CellWriteError("The spreadsheet is missing its list of parts.");
+    if (!types.includes(`PartName="/${CUSTOM_PART}"`)) zip.file("[Content_Types].xml", types.replace("</Types>", `<Override PartName="/${CUSTOM_PART}" ContentType="${CUSTOM_TYPE}"/></Types>`));
+    const rels = await zip.file("_rels/.rels")?.async("string");
+    if (!rels) throw new CellWriteError("The spreadsheet is missing its package relationships.");
+    if (!rels.includes(CUSTOM_REL)) {
+      const ids = [...rels.matchAll(/\bId="rId(\d+)"/g)].map((m) => Number(m[1]));
+      zip.file("_rels/.rels", rels.replace("</Relationships>", `<Relationship Id="rId${Math.max(0, ...ids) + 1}" Type="${CUSTOM_REL}" Target="${CUSTOM_PART}"/></Relationships>`));
+    }
+  }
+  return zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 6 }, mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+/** The working copy id a workbook carries, or null: a file Excel or Google Sheets saved may have dropped it. */
+export async function copyIdOf(zip: JSZip): Promise<string | null> {
+  const xml = await zip.file(CUSTOM_PART)?.async("string");
+  if (!xml) return null;
+  const doc = parse(xml, CUSTOM_PART);
+  const prop = elements(doc.documentElement!, "property").find((p) => p.getAttribute("name") === COPY_PROPERTY);
+  const id = prop?.textContent?.trim() ?? "";
+  return COPY_ID.test(id) ? id : null;
+}

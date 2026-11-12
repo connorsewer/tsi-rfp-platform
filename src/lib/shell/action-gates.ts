@@ -231,6 +231,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/export/actions.ts": {
     uploadEditedCopy: ["acting"],
+    bringBackFromExcel: ["acting"],
   },
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
