@@ -1,16 +1,17 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import type { Db } from "@/lib/domain/db";
-import { domain_owners, people, rfp_opportunities } from "@/lib/domain/schema";
+import { domain_owners, people, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { emailLink, linkNote } from "@/lib/email/send";
 import { createRecheckPacket, packetsToSend } from "@/lib/library/recheck-packets";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { assignQuestionOwners, writerRefusal } from "@/lib/write/owners";
+import { writeExpertFor } from "@/lib/write/expert-undo";
 
 import { leaversWithWork, nameSubjectPerson, setAway } from "./directory";
 
@@ -39,10 +40,13 @@ function leaverPlan(db: Db, person: string, actor_id: string) {
   if (!leaver) return null;
   const byRfp = new Map<string, string[]>();
   for (const q of leaver.questions) byRfp.set(q.rfp_id, [...(byRfp.get(q.rfp_id) ?? []), q.requirement_id]);
-  const rfps = [...byRfp.keys()].map((id) => db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()!);
+  // D-509: the rows they are the expert for go back to the area's suggestion, which names who covers it now.
+  const expertsByRfp = new Map<string, string[]>();
+  for (const r of leaver.expert_rows) expertsByRfp.set(r.rfp_id, [...(expertsByRfp.get(r.rfp_id) ?? []), r.requirement_id]);
+  const rfps = [...new Set([...byRfp.keys(), ...expertsByRfp.keys()])].map((id) => db.select({ id: rfp_opportunities.rfp_id, name: rfp_opportunities.rfp_name, state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()!);
   const skipped = rfps.filter((r) => isClosed(r.state) || hiddenRfp(db, r.id, actor_id));
   const moving = rfps.filter((r) => !skipped.includes(r));
-  return { leaver, byRfp, moving, skipped };
+  return { leaver, byRfp, expertsByRfp, moving, skipped };
 }
 
 export const DIRECTORY_ACTIONS = {
@@ -115,19 +119,21 @@ export const DIRECTORY_ACTIONS = {
       if (!leaver.successor) return nope(`Nobody covers ${leaver.name}'s area yet. Name an owner or backup first.`);
       if (!onTeam(db, leaver.successor.person_id, principal.actor_id)) return nope(notWriter(leaver.name, leaver.successor.name));
       const count = moving.reduce((n, r) => n + (byRfp.get(r.id)?.length ?? 0), 0);
-      if (!count) return nope(`None of ${leaver.name}'s questions is on an RFP that can take a new owner.`);
+      const experts = moving.reduce((n, r) => n + (plan.expertsByRfp.get(r.id)?.length ?? 0), 0);
+      if (!count && !experts) return nope(`None of ${leaver.name}'s questions is on an RFP that can take a new owner.`);
       const skip = skipped.length ? `, leaving ${skipped.length === 1 ? "1 closed RFP" : `${skipped.length} closed RFPs`} as they are` : "";
+      const work = [count && `${count} ${count === 1 ? "question" : "questions"}`, experts && `${experts} ${experts === 1 ? "requirement" : "requirements"} they are the expert for`].filter(Boolean).join(" and ");
       return {
-        says: `Give ${count} ${count === 1 ? "question" : "questions"} of ${leaver.name}'s to ${leaver.successor.name} across ${moving.length === 1 ? "1 RFP" : `${moving.length} RFPs`}${skip}`,
+        says: `Give ${work} of ${leaver.name}'s to ${leaver.successor.name} across ${moving.length === 1 ? "1 RFP" : `${moving.length} RFPs`}${skip}`,
         shows: { from: leaver.name, to: leaver.successor.name, rfps: moving.map((r) => r.name), skipped: skipped.map((r) => r.name) },
-        versions: { [`leaver:${leaver.person_id}`]: digest(leaver.questions, leaver.successor.person_id) },
+        versions: { [`leaver:${leaver.person_id}`]: digest(leaver.questions, leaver.expert_rows, leaver.successor.person_id) },
       };
     },
     lasting: "Each question's owner changes on its RFP; giving one back is done on its Draft page.",
     run: (i, { db, principal }): Said => {
       const plan = leaverPlan(db, i.person_id, principal.actor_id);
       if (!plan) return { ok: false, message: "Nothing of theirs is open any more. Reload to see." };
-      const { leaver, moving, byRfp } = plan;
+      const { leaver, moving, byRfp, expertsByRfp } = plan;
       if (!leaver.successor) return { ok: false, message: `Nobody covers ${leaver.name}'s area yet. Name an owner or backup first.` };
       if (!onTeam(db, leaver.successor.person_id, principal.actor_id)) return { ok: false, message: notWriter(leaver.name, leaver.successor.name) };
       let moved = 0;
@@ -140,8 +146,13 @@ export const DIRECTORY_ACTIONS = {
           reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.`,
         });
         if (r.ok) moved += r.changed;
+        // D-509: their expert rows go back to the area's suggestion, which is the successor now.
+        const ids = expertsByRfp.get(rfp.id) ?? [];
+        const rows = ids.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, ids)).all() : [];
+        for (const row of rows) writeExpertFor(db, row, null, { actor_id: principal.actor_id, correlation_id: `leaver-${leaver.person_id}-${Date.now()}`, reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.` });
+        moved += rows.length;
       }
-      return { ok: true, message: `Moved ${moved} ${moved === 1 ? "question" : "questions"} from ${leaver.name} to ${leaver.successor.name}.` };
+      return { ok: true, message: `Moved ${moved} ${moved === 1 ? "item" : "items"} from ${leaver.name} to ${leaver.successor.name}.` };
     },
   }),
 

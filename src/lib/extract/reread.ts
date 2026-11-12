@@ -121,11 +121,12 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   );
   add(
     db
-      .select({ id: requirements.requirement_id, owner: requirements.proposed_domain_owner_id, status: requirements.status })
+      .select({ id: requirements.requirement_id, owner: requirements.proposed_domain_owner_id, expert: requirements.expert_set_by, status: requirements.status })
       .from(requirements)
       .where(eq(requirements.rfp_id, rfp_id))
       .all()
-      .filter((r) => r.owner || r.status !== "unreviewed"),
+      // D-509: a row whose expert a person chose keeps its id, and with it the choice.
+      .filter((r) => r.owner || r.expert || r.status !== "unreviewed"),
   );
   // D-209: a row someone made a gate.
   add(personGatedRows(db, rfp_id).map((id) => ({ id })));

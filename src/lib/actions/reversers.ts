@@ -3,6 +3,7 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
 import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
+import { EXPERT_REVERSERS } from "@/lib/write/expert-undo";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
@@ -50,6 +51,7 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...EXHIBIT_PLACE_REVERSERS,
   ...FORM_REVERSERS,
   ...DRAFTING_REVERSERS,
+  ...EXPERT_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
   ...REVIEW_REVERSERS,

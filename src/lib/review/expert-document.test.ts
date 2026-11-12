@@ -44,9 +44,9 @@ describe("send a document to an expert (D-270)", () => {
     expect(sent.result.path).toMatch(/^\/r\//);
     expect(sent.result.document.title).toBe("Appendix - Data Security");
     expect(sent.result.document.mode).toBe("items");
-    // The instruction took Mike as owner, so it became his gate (D-209). The question is only asked:
+    // The instruction took Mike as its expert (D-509), so it became his gate (D-209). The question is only asked:
     // its Writer stays empty for a person to set (D-302).
-    expect(db.select().from(requirements).where(eq(requirements.requirement_id, plan1.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, plan1.requirement_id)).get()?.expert_person_id).toBe(mike.person_id);
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get()?.proposed_domain_owner_id).toBeNull();
     expect(db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, plan1.requirement_id)).get()?.final_disposition).toBe("unresolved");
     const qs = db.select().from(sme_questions).all();
@@ -111,21 +111,21 @@ describe("send a document to an expert (D-270)", () => {
   it("adds the expert to rows someone else owns by default, and the owner keeps them", () => {
     const { db, rfp, mike, joel, appendix, row } = seed();
     row("question", "1", "Describe your plan.");
-    const r = row("instruction", "2", "Supplier must reimburse UC for costs.", { proposed_domain_owner_id: joel.person_id });
+    const r = row("instruction", "2", "Supplier must reimburse UC for costs.", { expert_person_id: joel.person_id, expert_set_by: "nikki.parker" });
     const plan = planDocumentSend(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id });
     if (!plan.ok) throw new Error(plan.message);
     expect(plan.plan.owned_elsewhere.map((o) => [o.label, o.owner])).toEqual([["2", "Joel Lane"]]);
     const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker" });
     if (!sent.ok) throw new Error(sent.message);
     expect([sent.result.sent, sent.result.left]).toEqual([2, []]);
-    expect(db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()?.proposed_domain_owner_id).toBe(joel.person_id);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()?.expert_person_id).toBe(joel.person_id);
     expect(db.select().from(sme_questions).all().map((q) => q.sme_person_id)).toEqual([mike.person_id, mike.person_id]);
   });
 
   it("leaves rows someone else owns off when asked to", () => {
     const { db, rfp, mike, joel, appendix, row } = seed();
     row("question", "1", "Describe your plan.");
-    row("instruction", "2", "Supplier must reimburse UC for costs.", { proposed_domain_owner_id: joel.person_id });
+    row("instruction", "2", "Supplier must reimburse UC for costs.", { expert_person_id: joel.person_id, expert_set_by: "nikki.parker" });
     const left = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker", others: "leave" });
     if (!left.ok) throw new Error(left.message);
     expect(left.result.left).toEqual(["2"]);
@@ -145,7 +145,7 @@ describe("send a document to an expert (D-270)", () => {
     expect(toJoel.result.sent).toBe(1);
     const his = db.select().from(sme_questions).where(eq(sme_questions.sme_person_id, joel.person_id)).all();
     expect(his.map((q) => [q.requirement_id, q.subject])).toEqual([[art8.requirement_id, "Appendix - Data Security, ARTICLE 8 NOTIFICATION OF CORRESPONDENCE: can TSI meet everything in this section?"]]);
-    expect(db.select().from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, g.requirement_id)).get()?.expert_person_id).toBe(mike.person_id);
     // Two people on Article 8, one row each; Mike's items stay his.
     expect(db.select().from(expert_documents).all()).toHaveLength(2);
     expect(db.select().from(sme_questions).where(eq(sme_questions.sme_person_id, mike.person_id)).all()).toHaveLength(2);
@@ -168,17 +168,17 @@ describe("send a document to an expert (D-270)", () => {
       if (!sent.ok) throw new Error(sent.message);
     }
     expect(db.select().from(requirements).all()).toHaveLength(1);
-    expect(db.select().from(requirements).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+    expect(db.select().from(requirements).get()?.expert_person_id).toBe(mike.person_id);
     expect(new Set(db.select().from(sme_questions).all().map((q) => q.requirement_id)).size).toBe(1);
     expect(db.select().from(sme_questions).all()).toHaveLength(2);
   });
 
   it("moves rows someone else owns when asked", () => {
     const { db, rfp, mike, joel, appendix, row } = seed();
-    const r = row("instruction", "2", "Supplier must reimburse UC for costs.", { proposed_domain_owner_id: joel.person_id });
+    const r = row("instruction", "2", "Supplier must reimburse UC for costs.", { expert_person_id: joel.person_id, expert_set_by: "nikki.parker" });
     const sent = sendDocument(db, { rfp_id: rfp.rfp_id, target: { package_item_id: appendix.package_item_id }, person_id: mike.person_id, actor_id: "nikki.parker", others: "move" });
     if (!sent.ok) throw new Error(sent.message);
-    expect(db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()?.expert_person_id).toBe(mike.person_id);
     expect(sent.result.sent).toBe(1);
   });
 
@@ -198,7 +198,7 @@ describe("send a document to an expert (D-270)", () => {
 
   it("joins a gate already out to the same person instead of asking twice, and Send gates to experts skips what a document sent", () => {
     const { db, rfp, mike, appendix, row } = seed();
-    const a = row("instruction", "1", "Supplier must hold cyber insurance.", { proposed_domain_owner_id: mike.person_id });
+    const a = row("instruction", "1", "Supplier must hold cyber insurance.", { expert_person_id: mike.person_id, expert_set_by: "nikki.parker" });
     db.insert(requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: a.requirement_id, gate_category: "security", system_classification: "unresolved", system_rationale: "x", confidence: 0.5 }).run();
     const b = row("question", "2", "Describe your plan.");
     const first = askOnGates(db, { rfp_id: rfp.rfp_id, requirement_ids: [a.requirement_id], sme_person_id: mike.person_id, actor_id: "nikki.parker" });
@@ -224,7 +224,7 @@ describe("send a document to an expert (D-270)", () => {
     expect(sent.result.document.mode).toBe("whole_file");
     expect(sent.result.document.package_item_id).toBe(terms.package_item_id);
     const added = db.select().from(requirements).all();
-    expect(added.map((r) => [r.requirement_text, r.kind, r.mandatory_level, r.proposed_domain_owner_id])).toEqual([[wholeFileText("Terms and Conditions"), "instruction", "mandatory", mike.person_id]]);
+    expect(added.map((r) => [r.requirement_text, r.kind, r.mandatory_level, r.expert_person_id])).toEqual([[wholeFileText("Terms and Conditions"), "instruction", "mandatory", mike.person_id]]);
     expect(db.select().from(requirement_gates).all()).toHaveLength(1);
     const q = db.select().from(sme_questions).get()!;
     expect(q.subject).toBe("Terms and Conditions: can TSI accept it as written?");
@@ -249,7 +249,7 @@ describe("send a document to an expert (D-270)", () => {
     expect([sent.result.document.mode, sent.result.document.ask_kind, sent.result.sent]).toEqual(["items", "answer_and_confirm", 1]);
     // It sits first under 7.3, so the section holds it and the matrix keeps it open.
     const added = inDocumentOrder(db, rfp.rfp_id)[1];
-    expect([added.requirement_text, added.kind, added.mandatory_level, added.proposed_domain_owner_id]).toEqual([wholeFileText("7.3 Data Security"), "instruction", "mandatory", mike.person_id]);
+    expect([added.requirement_text, added.kind, added.mandatory_level, added.expert_person_id]).toEqual([wholeFileText("7.3 Data Security"), "instruction", "mandatory", mike.person_id]);
     expect(db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, added.requirement_id)).get()?.final_disposition).toBe("unresolved");
     const q = db.select().from(sme_questions).get()!;
     expect([q.requirement_id, q.subject]).toEqual([added.requirement_id, "7.3 Data Security: can TSI accept it as written?"]);
@@ -264,7 +264,7 @@ describe("send a document to an expert (D-270)", () => {
     expect(db.select().from(requirements).all().filter((r) => r.kind === "instruction")).toHaveLength(1);
     const joelQ = db.select().from(sme_questions).all().find((x) => x.sme_person_id === joel.person_id)!;
     expect([joelQ.requirement_id, joelQ.subject]).toEqual([added.requirement_id, "7.3 Data Security: can TSI accept it as written?"]);
-    expect(db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()?.proposed_domain_owner_id).toBe(mike.person_id);
+    expect(db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()?.expert_person_id).toBe(mike.person_id);
   });
 
   it("asks one thing on one added gate row when only confirming a section with no gate, and the gate stands for its rows (D-353)", () => {
@@ -287,9 +287,9 @@ describe("send a document to an expert (D-270)", () => {
     if (!sent.ok) throw new Error(sent.message);
     expect([sent.result.document.ask_kind, sent.result.sent]).toEqual(["answer_and_confirm", 1]);
     const added = inDocumentOrder(db, rfp.rfp_id)[1];
-    expect([added.requirement_text, added.mandatory_level, added.proposed_domain_owner_id]).toEqual([wholeFileText("ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT"), "mandatory", mike.person_id]);
-    // No row in the section changed owner, and no second gate was made.
-    expect([audits, report].map((r) => db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()?.proposed_domain_owner_id)).toEqual([null, null]);
+    expect([added.requirement_text, added.mandatory_level, added.expert_person_id]).toEqual([wholeFileText("ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT"), "mandatory", mike.person_id]);
+    // No row in the section changed expert, and no second gate was made.
+    expect([audits, report].map((r) => db.select().from(requirements).where(eq(requirements.requirement_id, r.requirement_id)).get()?.expert_person_id)).toEqual([null, null]);
     expect(db.select().from(requirement_gates).all().filter((g) => g.final_disposition === "unresolved")).toHaveLength(1);
     const asked = db.select().from(sme_questions).all();
     expect(asked.map((a) => [a.requirement_id, a.subject])).toEqual([[added.requirement_id, "ATTACHMENT X – DATA SHARING AND BUSINESS ASSOCIATE AGREEMENT: can TSI accept it as written?"]]);

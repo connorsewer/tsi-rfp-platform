@@ -226,6 +226,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   answer_figure_remove: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_figure_move: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign_rows: { row: "the first requirement assigned", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_expert_set: { row: "the first requirement given an expert", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
