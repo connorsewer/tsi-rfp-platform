@@ -123,6 +123,15 @@ async function relsOf(zip: JSZip): Promise<Map<string, string>> {
 /** D-460: the picture types an answer can show (D-233); Word also keeps EMF, WMF, GIF, TIFF and BMP. */
 const SHOWN = /\.(png|jpe?g)$/i;
 
+/** The nearest element named `local` above a node: a picture's own drawing or pict, not one around it. */
+function nearest(n: XNode, local: string): XNode | null {
+  for (let p = n.parentNode as XNode | null; p; p = p.parentNode as XNode | null) if (p.nodeType === 1 && p.localName === local) return p;
+  return null;
+}
+
+/** What a drawing or pict holds itself, leaving out what a text box inside it holds (that one is read on its own). */
+const own = (container: XNode, local: string, kind: string) => under(container, local).filter((n) => nearest(n, kind) === container);
+
 /** True inside `mc:Fallback`: the copy Word keeps for an old reader of a drawing already read from `mc:Choice`. */
 function inFallback(n: XNode): boolean {
   for (let p = n.parentNode as XNode | null; p; p = p.parentNode as XNode | null) if (p.nodeType === 1 && p.localName === "Fallback") return true;
@@ -150,10 +159,10 @@ async function picturesIn(content: XNode, zip: JSZip, rels: Map<string, string>)
   for (const p of paragraphs(content)) {
     for (const d of under(p, "drawing")) {
       if (inFallback(d)) continue;
-      const docPr = under(d, "docPr")[0];
-      const blip = under(d, "blip")[0];
+      const docPr = own(d, "docPr", "drawing")[0];
+      const blip = own(d, "blip", "drawing")[0];
       if (!blip) {
-        if (under(d, "chart").length || under(d, "relIds").length) unshown++;
+        if (own(d, "chart", "drawing").length || own(d, "relIds", "drawing").length) unshown++;
         continue;
       }
       const alt = `${docPr?.getAttribute?.("descr") ?? ""} ${docPr?.getAttribute?.("title") ?? ""}`;
@@ -161,8 +170,8 @@ async function picturesIn(content: XNode, zip: JSZip, rels: Map<string, string>)
     }
     for (const v of under(p, "pict")) {
       if (inFallback(v)) continue;
-      const data = under(v, "imagedata")[0];
-      const shape = under(v, "shape")[0];
+      const data = own(v, "imagedata", "pict")[0];
+      const shape = own(v, "shape", "pict")[0];
       if (!data) continue;
       await take(data.getAttributeNS?.(R, "id") || data.getAttribute?.("r:id") || "", `${shape?.getAttribute?.("alt") ?? ""} ${data.getAttribute?.("o:title") ?? ""}`, null);
     }

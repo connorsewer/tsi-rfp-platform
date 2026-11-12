@@ -343,17 +343,21 @@ describe("Word round trip", () => {
     // Word 2010 and later: the drawing in mc:Choice, and the same picture again in mc:Fallback for older readers.
     const both = `<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:Choice Requires="wps">${drawing(blip(png!))}</mc:Choice><mc:Fallback>${vml}</mc:Fallback></mc:AlternateContent>`;
     const chart = drawing(`<c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" ${R} r:id="rIdChart"/>`);
+    // A picture inside a text box: the box's own pict or drawing holds the picture's, and the picture is read once.
+    const inBox = (pic: string) => `<w:txbxContent><w:p><w:r>${pic}</w:r></w:p></w:txbxContent>`;
+    const vmlBox = `<w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml"><v:textbox>${inBox(vml)}</v:textbox></v:shape></w:pict>`;
+    const wpsBox = drawing(`<wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:txbx>${inBox(drawing(blip(png!)))}</wps:txbx></wps:wsp>`);
     let xml = await zip.file("word/document.xml")!.async("string");
     xml = xml.replace("MFA for every account.</w:t></w:r>", `MFA for every account.</w:t></w:r><w:r>${vml}</w:r><w:r>${both}</w:r>`);
-    xml = xml.replace("Access is reviewed quarterly.", "Access is reviewed quarterly.</w:t></w:r><w:r>" + drawing(blip("rIdEmf")) + "</w:r><w:r>" + chart + "</w:r><w:r><w:t>");
+    xml = xml.replace("Access is reviewed quarterly.", "Access is reviewed quarterly.</w:t></w:r><w:r>" + drawing(blip("rIdEmf")) + "</w:r><w:r>" + chart + "</w:r><w:r>" + vmlBox + "</w:r><w:r>" + wpsBox + "</w:r><w:r><w:t>");
     zip.file("word/document.xml", xml);
     const file = await zip.generateAsync({ type: "nodebuffer" });
 
     const { items } = await readTaggedDocx(file);
-    expect(items.map((i) => [i.pictures.length, i.unshown])).toEqual([[0, 2], [2, 0], [0, 0]]);
+    expect(items.map((i) => [i.pictures.length, i.unshown])).toEqual([[2, 2], [2, 0], [0, 0]]);
     const r = await importEditedDocument(db, { rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
-    // 4.02's two pictures (the VML one, and the one Word kept twice) wait to be decided; 4.01's EMF and chart are named, not offered.
-    expect(r).toMatchObject({ ok: true, pictures: 2, pictures_left: 0, pictures_unshown: 1 });
+    // 4.02's two pictures (the VML one, and the one Word kept twice) and 4.01's two in text boxes wait to be decided; 4.01's EMF and chart are named, not offered.
+    expect(r).toMatchObject({ ok: true, pictures: 4, pictures_left: 0, pictures_unshown: 1 });
     if (!r.ok) throw new Error(r.message);
     expect((await rfpCopyOutcome(db, rfp_id, file, r)).message).toContain("1 answer has a picture or chart Signet cannot show. Save it as a PNG and add it with Picture.");
   });
