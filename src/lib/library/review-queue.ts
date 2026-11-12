@@ -74,3 +74,8 @@ export function reviewQueue(db: Db, view: ReviewView = "all", rows: LibraryRow[]
 }
 
 export const isReviewView = (v: unknown): v is ReviewView => typeof v === "string" && (REVIEW_VIEWS as readonly string[]).includes(v);
+
+/** The queue's view and owner from the address (`?v=`, `?owner=`), read one way for the page and its download. */
+export function reviewScope(query: { v?: unknown; owner?: unknown }): { view: ReviewView; owner: string | null } {
+  return { view: isReviewView(query.v) ? query.v : "all", owner: typeof query.owner === "string" && query.owner ? query.owner : null };
+}

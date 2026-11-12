@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
+import { fact_stewardship, people } from "@/lib/domain/schema";
 import { seedUiFixture } from "@/lib/evals/ui-fixture";
 import { tableCsv, tableMarkdown } from "@/lib/export/table";
 import { registryOverlayView } from "@/lib/governance/registry";
+import { teamDay } from "@/lib/time/days";
 import { filterRows, parseLibraryParams, sortRows } from "./facets";
 import { LIBRARY_TABS, libraryTable } from "./downloads";
 import { loadLibraryRows } from "./load";
@@ -33,6 +35,15 @@ describe("libraryTable: each file holds what its tab shows", () => {
   it("Facts lists every fact in the facts list", () => {
     const t = libraryTable(db, "facts", undefined, now);
     expect(t.rows.map((r) => r.id).sort()).toEqual(registryOverlayView(db).map((f) => f.fact_id).sort());
+  });
+
+  it("Facts names who confirmed a fact, and the day as the team's clock reads it", () => {
+    const fact_id = registryOverlayView(db)[0].fact_id;
+    const person = db.select({ id: people.person_id, name: people.name }).from(people).get()!;
+    db.insert(fact_stewardship).values({ fact_id, confirmed_at: "2026-11-12T03:00:00Z", confirmed_by: person.id }).onConflictDoUpdate({ target: fact_stewardship.fact_id, set: { confirmed_at: "2026-11-12T03:00:00Z", confirmed_by: person.id } }).run();
+    const row = libraryTable(db, "facts", undefined, now).rows.find((r) => r.id === fact_id)!;
+    expect(row.checked_by).toBe(person.name);
+    expect(row.checked_at).toBe(teamDay(new Date("2026-11-12T03:00:00Z")));
   });
 
   it("Owners lists every suggested entry, the same count the page shows", () => {

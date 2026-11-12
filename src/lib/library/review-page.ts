@@ -1,7 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import { beforeApprove } from "./before-approve";
 import { loadContentDetail, mustAlsoReview } from "./detail";
-import { isReviewView, reviewQueue } from "./review-queue";
+import { reviewQueue, reviewScope } from "./review-queue";
 import { peopleNames } from "@/lib/people/roster";
 
 /** Rows the queue column lists around the open card; the rest are counted. */
@@ -13,8 +13,7 @@ export const REVIEW_WINDOW = 60;
  * checks. The page renders it, and Ask reads it through the review view.
  */
 export function reviewPage(db: Db, query: { v?: unknown; owner?: unknown; id?: unknown }) {
-  const view = isReviewView(query.v) ? query.v : "all";
-  const owner = typeof query.owner === "string" && query.owner ? query.owner : null;
+  const { view, owner } = reviewScope(query);
   const queue = reviewQueue(db, view, undefined, { owner });
   const names = peopleNames(db);
   const ids = queue.rows.map((r) => r.id);

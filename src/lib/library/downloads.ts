@@ -15,7 +15,7 @@ import { libraryInbox, type CandidateSource } from "./inbox";
 import { lobText, originLabel, topicLabel, trustLabel, typeLabel } from "./labels";
 import { loadLibraryRows } from "./load";
 import { suggestedOwnerRows } from "./owner-suggest";
-import { REVIEW_VIEW_LABELS, isReviewView, reviewQueue } from "./review-queue";
+import { REVIEW_VIEW_LABELS, reviewQueue, reviewScope } from "./review-queue";
 import { librarySnippets, searchLibrary } from "./search";
 
 /**
@@ -40,6 +40,9 @@ const table = (tab: string, title: string, note: string, columns: TableColumn[],
   rows,
   heading,
 });
+
+/** The day a stored date or instant falls on for the team, as the pages show it. */
+const dayOf = (stored: string | null | undefined): string => (!stored ? "" : /^\d{4}-\d{2}-\d{2}$/.test(stored) ? stored : teamDay(new Date(stored)));
 
 /** The answer text and origin reference of every entry, which the list rows leave out. */
 function fullText(db: Db): Map<string, { title: string; body: string; ref: string | null }> {
@@ -109,9 +112,7 @@ function entries(db: Db, query: DownloadQuery, now: Date): ExportTable {
 
 /** To review: the queue for the same view and owner, in its order, with why each entry is in it. */
 function review(db: Db, query: DownloadQuery, now: Date): ExportTable {
-  const v = query.get("v");
-  const view = isReviewView(v) ? v : "all";
-  const owner = query.get("owner") || null;
+  const { view, owner } = reviewScope({ v: query.get("v"), owner: query.get("owner") });
   const queue = reviewQueue(db, view, undefined, { owner });
   const full = fullText(db);
   const roster = peopleNames(db);
@@ -136,9 +137,9 @@ function inbox(db: Db, _query: DownloadQuery, now: Date): ExportTable {
   for (const g of factEdits(db))
     for (const e of g.edits) rows.push({ question: e.title, kind: `Figure to update (${g.label})`, text: e.to, entry_text: e.from, from: "Facts list", by: "", at: "", entry: e.title, id: e.id });
   for (const p of editProposals(db, now).proposals)
-    rows.push({ question: p.title, kind: "Repeated edit", text: p.to, entry_text: p.from, from: p.examples.map((x) => x.rfp_name).join("; "), by: p.by.join("; "), at: p.last_edit_at.slice(0, 10), entry: p.title, id: p.id });
+    rows.push({ question: p.title, kind: "Repeated edit", text: p.to, entry_text: p.from, from: p.examples.map((x) => x.rfp_name).join("; "), by: p.by.join("; "), at: dayOf(p.last_edit_at), entry: p.title, id: p.id });
   for (const c of libraryInbox(db).open)
-    rows.push({ question: c.question, kind: c.kind === "revise" ? "Update to an entry" : "New answer", text: c.text, entry_text: c.match?.body ?? "", from: `${SOURCE_WORDS[c.source]}: ${c.rfp_name}`, by: c.by ?? "", at: c.at?.slice(0, 10) ?? "", entry: c.match?.title ?? "", id: c.id });
+    rows.push({ question: c.question, kind: c.kind === "revise" ? "Update to an entry" : "New answer", text: c.text, entry_text: c.match?.body ?? "", from: `${SOURCE_WORDS[c.source]}: ${c.rfp_name}`, by: c.by ?? "", at: dayOf(c.at), entry: c.match?.title ?? "", id: c.id });
   const columns: TableColumn[] = [
     { key: "question", label: "Question" },
     { key: "kind", label: "Kind" },
@@ -156,6 +157,7 @@ function inbox(db: Db, _query: DownloadQuery, now: Date): ExportTable {
 /** Facts: every fact in the facts list with its keeper and when it was last confirmed. */
 function facts(db: Db, _query: DownloadQuery, now: Date): ExportTable {
   const steward = factStewardship(db);
+  const roster = peopleNames(db);
   const links = factLinkCounts(db);
   const rows = registryOverlayView(db).map((f) => {
     const s = steward.get(f.fact_id);
@@ -166,9 +168,9 @@ function facts(db: Db, _query: DownloadQuery, now: Date): ExportTable {
       unit: f.unit,
       keeper: s?.owner?.name ?? "",
       backup: s?.backup?.name ?? "",
-      checked_at: s?.checked_at?.slice(0, 10) ?? "",
-      checked_by: s?.checked_by ?? "",
-      due_at: s?.due_at?.slice(0, 10) ?? "",
+      checked_at: dayOf(s?.checked_at),
+      checked_by: s?.checked_by ? actorName(s.checked_by, roster) : "",
+      due_at: dayOf(s?.due_at),
       review_every: s?.review_every_days ?? null,
       answers: l?.answers ?? 0,
       disagree: l?.disagree ?? 0,
