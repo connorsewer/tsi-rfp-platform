@@ -129,7 +129,7 @@ export const DIRECTORY_ACTIONS = {
         versions: { [`leaver:${leaver.person_id}`]: digest(leaver.questions, leaver.expert_rows, leaver.successor.person_id) },
       };
     },
-    lasting: "Each question's owner changes on its RFP; giving one back is done on its Draft page.",
+    lasting: "Each question's owner, and each row's expert, changes on its RFP; giving one back is done on its Draft or Requirements page.",
     run: (i, { db, principal }): Said => {
       const plan = leaverPlan(db, i.person_id, principal.actor_id);
       if (!plan) return { ok: false, message: "Nothing of theirs is open any more. Reload to see." };
@@ -146,10 +146,10 @@ export const DIRECTORY_ACTIONS = {
           reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.`,
         });
         if (r.ok) moved += r.changed;
-        // D-509: their expert rows go back to the area's suggestion, which is the successor now.
+        // D-509: their expert rows go to the successor by name, so an instruction's gate stays theirs to confirm.
         const ids = expertsByRfp.get(rfp.id) ?? [];
         const rows = ids.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, ids)).all() : [];
-        for (const row of rows) writeExpertFor(db, row, null, { actor_id: principal.actor_id, correlation_id: `leaver-${leaver.person_id}-${Date.now()}`, reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.` });
+        for (const row of rows) writeExpertFor(db, row, `person:${leaver.successor.person_id}`, { actor_id: principal.actor_id, correlation_id: `leaver-${leaver.person_id}-${Date.now()}`, reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.` });
         moved += rows.length;
       }
       return { ok: true, message: `Moved ${moved} ${moved === 1 ? "item" : "items"} from ${leaver.name} to ${leaver.successor.name}.` };
