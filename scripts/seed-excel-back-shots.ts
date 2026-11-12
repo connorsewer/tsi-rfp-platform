@@ -19,7 +19,13 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
 import { writeCells } from "@/lib/export/xlsx-cells";
 
 async function main() {
-  const db = openDb(process.env.DATABASE_PATH!);
+  // Never the live database: shots seed demo rows, so only a scratch file named on purpose.
+  const target = process.env.DATABASE_PATH;
+  if (!target || path.resolve(target) === path.resolve("./data/rfp.sqlite") || process.env.RAILWAY_ENVIRONMENT) {
+    console.error("Set DATABASE_PATH to a scratch fixture file. The live database is never seeded.");
+    process.exit(1);
+  }
+  const db = openDb(target);
   const rfp = db.select().from(rfp_opportunities).all().find((r) => r.rfp_name.includes("Saskatchewan"))!;
   // The fixture answers one question; three more get drafted words, so the copy has four answers.
   // The fixture's questionnaire row has no file on this machine; it gets one made here, with four of the questions read from it.
