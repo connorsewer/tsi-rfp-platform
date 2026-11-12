@@ -87,6 +87,8 @@ describe("autopilot first drafts (AI plan phase 3)", () => {
     const { db, rfp } = seed(["approved", "none"]);
     const r = await startAutopilot(db, failing, rfp.rfp_id);
     expect(r.started).toBe(true);
+    // The run sets out its batch in the background; wait for it to finish.
+    for (let i = 0; i < 100 && !db.select().from(S.jobs).get()!.finished_at; i++) await new Promise((ok) => setTimeout(ok, 10));
     const job = db.select().from(S.jobs).get()!;
     expect(job.kind).toBe("drafting");
     expect(job.payload).toMatchObject({ autopilot: true, gaps: 1, queued: 1 });

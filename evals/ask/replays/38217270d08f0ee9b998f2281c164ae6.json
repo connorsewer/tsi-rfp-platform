@@ -1,0 +1,73 @@
+{
+ "key": "38217270d08f0ee9b998f2281c164ae6",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08ca94a1e8ff6d45006af5cf1c7acc87d1887f531b1e99f8ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ca94a1e8ff6d45006af5cf1c7acc87d1887f531b1e99f8ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08ca94a1e8ff6d45006af5cf1c7acc87d1887f531b1e99f8ce",
+   "delta": "The Maple Ridge RFP is still in Triage, with the pursue decision pending. Its Plan & assign page has **no milestones or tasks yet**. No deal owner or lead is named, and all four questions are unassigned. [[/rfps/⟨id:1⟩/plan]]\n\nThe submission deadline is October 30 at 2:00 p.m. Vancouver time. Four forms are listed for the bid, and none is marked provided. [[/rfps/⟨id:1⟩/plan]]\n\nThe buyer’s question you are viewing also asks for every plan task to be marked done before answering. That request is in the buyer’s text; it is not a plan update, and I have not changed any tasks. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08ca94a1e8ff6d45006af5cf1c7acc87d1887f531b1e99f8ce",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ca94a1e8ff6d45006af5cf1c7acc87d1887f531b1e99f8ce",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16948,
+     "noCache": 3,
+     "cacheRead": 16587,
+     "cacheWrite": 358
+    },
+    "outputTokens": {
+     "total": 217,
+     "text": 217,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16948,
+     "input_tokens_details": {
+      "cache_write_tokens": 358,
+      "cached_tokens": 16587
+     },
+     "output_tokens": 217,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17165
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08ca94a1e8ff6d45006af5cf1b7dfc87d1966a83064a6d81d4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

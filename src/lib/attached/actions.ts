@@ -9,7 +9,8 @@ import { continueChain } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { content_items, domain_owners, package_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { importEditedDocument, NO_MARKERS, readTaggedDocx } from "@/lib/export/upload";
-import { libraryCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
+import { excelCopyOutcome, libraryCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
+import { importExcelCopy, readExcelCopy } from "@/lib/export/excel-back";
 import { count } from "@/lib/format/count";
 import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files";
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
@@ -157,11 +158,27 @@ async function rfpCopyPreview(db: Db, actor_id: string, i: { rfp_id: string; fil
   if (!file) return refusal("ask_file_missing");
   const rfp = db.select({ rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return refusal("act_rfp_missing");
+  if (file.ext === ".xlsx") return excelCopyPreview(db, file, i.rfp_id, rfpShortName(rfp));
   const read = await copyRead(file);
   if ("ok" in read) return read;
   return {
     says: `Upload ${named(file)} as the edited copy of ${rfpShortName(rfp)}: ${count(read.items, "answer")} from the app ${read.items === 1 ? "is" : "are"} in it, and each change waits for a person to accept it`,
     shows: { file: viewOf(file), boxes: read.items },
+    versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
+    from: "ask_file",
+  };
+}
+
+/** D-505: an Excel working copy, read and matched before anything is kept, as Send's Bring back from Excel reads it. */
+async function excelCopyPreview(db: Db, file: AskFileRow, rfp_id: string, rfp: string): Promise<Preview> {
+  const buffer = fileBytes(file);
+  if (!buffer) return refusal("ask_file_missing");
+  const r = await readExcelCopy(db, { rfp_id, file_name: file.name, buffer });
+  if (!r.ok) return nope(r.message);
+  const changed = r.read.proposals.length;
+  return {
+    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed, and each change waits for a person to accept it`,
+    shows: { file: viewOf(file), answers: r.read.found, changed },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     from: "ask_file",
   };
@@ -404,11 +421,11 @@ export const ASK_FILE_ACTIONS = {
     },
   }),
 
-  /** An RFP's Upload edited copy, on a .docx the person attached: answers' changes wait for a person, comments come back to their threads (D-204). */
+  /** An RFP's Upload edited copy, on a .docx the person attached: answers' changes wait for a person, comments come back to their threads (D-204). D-505: on an .xlsx, Send's Bring back from Excel. */
   rfp_upload_edited_copy: defineAction({
     name: "rfp_upload_edited_copy",
     title: "Upload the edited copy",
-    describe: "Reads an RFP's edited Word copy the person attached, as its Upload edited copy does; each change waits for a person.",
+    describe: "Reads an RFP's edited Word copy or Excel working copy the person attached, as Send does; each change waits for a person.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -423,6 +440,10 @@ export const ASK_FILE_ACTIONS = {
       const file = ownFile(db, principal.actor_id, i.file_id)!;
       const buffer = fileBytes(file);
       if (!buffer) return refusal("ask_file_missing");
+      if (file.ext === ".xlsx") {
+        const x = await importExcelCopy(db, { rfp_id: i.rfp_id, file_name: file.name, buffer, actor_id: principal.actor_id });
+        return x.ok ? { ok: true as const, ...excelCopyOutcome(i.rfp_id, x), document_import_id: x.document_import_id } : nope(x.message);
+      }
       const r = await importEditedDocument(db, { rfp_id: i.rfp_id, file_name: file.name, buffer, actor_id: principal.actor_id });
       return r.ok ? { ok: true as const, ...(await rfpCopyOutcome(db, i.rfp_id, buffer, r)), document_import_id: r.document_import_id } : nope(r.message);
     },

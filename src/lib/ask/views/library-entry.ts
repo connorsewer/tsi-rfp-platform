@@ -2,7 +2,7 @@ import type { SOURCE_OBJECT_TYPE } from "@/lib/domain/enums";
 import { entryPage } from "@/lib/library/entry-page";
 import { restrictedOf } from "@/lib/library/restricted";
 import { actorName } from "@/lib/shell/people";
-import { outside, type UntrustedSource } from "../untrusted";
+import { outside, uploadSource, type UntrustedSource } from "../untrusted";
 import { defineView } from "../view";
 import { imagesAsWords } from "@/lib/media/reads";
 import { entryWords } from "./library";
@@ -56,16 +56,19 @@ export const libraryEntryView = defineView({
       shipped: p.shipped ?? null,
       open_verdict: p.verdict ? verdict(p.verdict) : null,
       verdicts: p.verdicts.map(verdict),
-      proposed_changes: p.waiting.map((c) => ({
-        id: c.change_id,
-        from: c.source,
-        reason: c.reason,
+      proposed_changes: p.waiting.map((c) => {
         // An edited copy back from Word is whoever edited it's to write, and so are the authors its tracked changes name.
-        proposal: c.source === "word" ? outside("word_upload", c.editable) : c.editable,
-        base_version: c.base_version,
-        authors: c.source === "word" ? outside("word_upload", c.authors.join(", ")) : c.authors,
-        decision: c.decision,
-      })),
+        const up = uploadSource(c.source);
+        return {
+          id: c.change_id,
+          from: c.source,
+          reason: c.reason,
+          proposal: up ? outside(up, c.editable) : c.editable,
+          base_version: c.base_version,
+          authors: up ? outside(up, c.authors.join(", ")) : c.authors,
+          decision: c.decision,
+        };
+      }),
       evidence: sources.map((s) => ({ from: s.source_object_type, where: s.locator_value, quote: outside(EVIDENCE_FROM[s.source_object_type], s.evidence_text) })),
       used_in: usage.map((u) => ({ rfp_id: u.rfp_id, rfp: u.rfp?.rfp_name ?? null, question: u.requirement_label, question_text: outside("buyer_file", u.requirement_text), cited: u.cited, at: u.at })),
       reviews: ledger.map((l) => ({ from: l.from_trust_status, to: l.to_trust_status, by: name(l.actor_id), note: l.note, at: l.at })),

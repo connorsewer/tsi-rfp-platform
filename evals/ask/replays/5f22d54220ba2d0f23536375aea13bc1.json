@@ -1,0 +1,93 @@
+{
+ "key": "5f22d54220ba2d0f23536375aea13bc1",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0e4322d51decd800006af5d098a1a887d1a989d2fdbdfb986d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e4322d51decd800006af5d098a1a887d1a989d2fdbdfb986d",
+     "reasoningEncryptedContent": "gAAAAABq9dCYBq901pNERs2VDMWwfkmKUEJ0ww44WPdkKrq1f0HbRL2utvYF11AxaoJTbCifQK_VWZIQksMvwN4fwijweZuWnjNCXpysnxX9lnDUUw_WrqV0sAmprLHnk06fu29nJwWWN6yU0Ep-YyK70VCX9kPGeQl0O7hXCu1pzWjEB3v1Hv4aCl4bI9TZNJ-_ot9qdZ9z5fZRCcw7R1VHSQ3reHnoJrekX83VD-LW_1VIa-atbNF-apISdl93xajrZDR54W4YKZfJJMIKMFQmybmJmfZoKnbGetTLgFsvuljts6_jqKfcLC7AzWhhgEnsXc3sT8qY3JRUcBUrggvI-L4p7a2w1iFQuErPF_bgbk88ZXg8Blqcq2uTVj9tJj_NBQ6tepZBxtQqIaLpuD7i30lCfhxO2xMF0hzx1iVf-9C8hLWFjo_XoOK7QPRml2tfF4i9lO9xmAHwbkzgKd_oqKDmnaS28cYrIK_gagSW9lTPZZWmI9iYOS_tEBWzeSpUEQq-Cm0ODWuMmKMlY4twvwiWaJ6gDQ_Nemx1shb9-1EcEgw8v6hHo2LW3GsOx2Mwf8Ou1JkVmalEyGIejC_fe8h9JZCh5IXV42mYpObOqg-iddDrmbmaShoYJvmRkFumd-rmvNpx5IOTvqo9MbOYBAi4jPf_DSvgBTOSYvd3U38aIl_Zdn9O5Jri6ch9UYIIqjAxghD7S-izhI1yLjiQ-LItD3_biCmw7nfbH-3fs1IuzA5dSxA21okgGFodm6LH-OLGwXbm63us_5Wz7bPnpKkMrbTnr8U1kHkaCCIkh__t54AjPPGQiCA77VCe6HhdtA90FtS-0hwRhxvZUjZjFIjhRYVdVbIhbWZvhzOIghOU5GTzSXKnVPsOnq2JdwHsV9mc6HxwNT8nH-v16sWDvdWVho3P_0Y6sVwUOgvPbLyCELRIt2Pg2JxXlogpyGI_tQGIH0dpGoPjyA1yomTeLTkCgSI6EJoDcxUOpAZaGnNzoc3ywfp_x0NczMSLjGvjrtFMcmAgI1Go9BB1P8A0Z8x5FfDViwOKVAgKprm-5OQgRdDY30i2-T0G6k5LQgTFYcmlj-X85VdeVyucn8ySc3ngThr7NsMylTYQyaIKtgw8h8eyisblJigqvY3QKwpUo0a7XAJu56RpeyrKqVE6fHy2dgDnfSfJrDmIfs2u3fDzmZt_Vc_1-XFzCOCg3FaG9xaZitL1Wco8YQ4QzgH9wdcikHQVePGVWdfWrRSTCLRkdRp7Jtgy_wOM3f-ziHyGCeVfkRrsdzC900G8Xc_chke2KN1_-cpo7c0cPO3UPkAUljBK8PZXtzJ0p7vUiHKdFhydwZBW3gr2fA79iCpPc_2WooCsHs-PsqJfOhZLc065CxjjSWk="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0e4322d51decd800006af5d098a1a887d1a989d2fdbdfb986d:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0e4322d51decd800006af5d098a1a887d1a989d2fdbdfb986d",
+     "reasoningEncryptedContent": "gAAAAABq9dCYeSgaZCAowurShvkr2fRt8vFsr7qbKFK0B3n6Zqycvb0o1gvuilA6mKsyxp6Bzrt7JsRSiKw3h109ZtchKP-JqigyefIVhK-5b_MHcoz1aBtRC8OMGV0U_HXWROlbkX5JLQ5-TqkL-dyMby5sfjFeKuu08UWzXTIWQR8gjCNWw4SEnouAjwNryrJcIhXQboGR6yFMO4wbEyG8EUugZwPlvDpDqMxZxGtt63ou77wM72-l0VGcQt0dL_UUSr3RckobdOYXS22-BW4WKpnOxWvd5uaxyQ5yBQtEdQViycncD6qtIEs52CW7apvvuB7MJOeM3r_bxxBXhIClPOYDu4UaU3HATJPtWsDot7CnF8qw5wdEIpo-ULSOUCUfwH3RZHnPfLa_JghKE0zQE2f2TLUU0YjlLOz5CywdtlpQrC7lU1O3C64fLQP30UwFs79sKNLXLTIJoLRaiIj7wQ4bYZlgknO9I9cgcds5wBOIxxlJL7ng1KaxA0vI6McPSQSAnjWJ6Rb6WwwvS2SaD2_jQ4AnW_dzAoMS0qOOmuHsny9Pnw3VBxToLCGhdBFX4l24ZX_MhuPeUPuLE7a409EoYNBk9SPK1SEtV5SITfua55RuI7oL1fmSQSurWv-gj4SORyYNlxW3eTX_niEDiKTK1Xd-ZiqbchTF4KSTI9jWujBTI33fDgywPkOYxAi25ORJ54j-xJDf2psmyjF69J61mPsJHg4tuUHEc4jJRKQ4vsNHbv-kHoAB4cBRAUdawmHLzIPNEa3MNGaXZ5NCLwSRF6efUyT2LLiMylpBtbgv7XuawWXr0tK-8aJHgnHYd-VMDjYj0cMP8Pri6wR6ofFesa4bl1HVSUxXSRosyn7Uhrsk2WyhM8eWxvPRlVNcxeUaklV1CEiC1vVeYupaq3JOg28Y_d34C4qMaUYygPINFCSmmxtfkK4jNlZVBmm2X8JwH28BtTK8iALvSv615kKFosE3OaMMIsYpytn-m4w-hAkp-ciVb8K5iZAfHFcsTV7dZ7Z95RepcQSMHs0eeORt1nay7iMJJGjVstaQAAzYH6bKudFdx4Lw1_dEFtNYoGT-4Qjgif6lsRJWUwTDmzACTR5crPyaqb-8gCaOaV0qgJPOszkDYRCzCuTu-mAet_9zvB9VEPdSikas06qpapMT2NuIzTKr9R9caJgCN0XbmqXaHjl3_ZwGnHWesSOctZ3L-hD7elqOxckF4CxI6rnBXC_huPy7AYZDoRXS4LDC9MlqbSQMFF1DTrTK-8-b6VwvLOFxo55nEDsiSktVS2ceyi_Pjb3x4iUA0AkP_V_U_nEf_tMGkYiGv9kZkxqOaVQgmvt9hLhSnu1MI1H9iF7CJYidSM3UytxAljT9ji16wL7MvJqGGz_f5YKUztg5H2sUxtbDCOPdPsf4MNMupwLWAf59nWXEcmANc4FmW9eumJn911ORtwFUVb5UcfPbjyVp32eAaowTgYHx7J7VV2Ntg-m8HdYItmjd8L-068F7QI9EAWkH9qhbyX6yT6IEi4MJyZjpDlHmYBDbx-YtzcMHJxXUKb3W8eRSWWhF8tvJo8U9J2R9XFsogAluIFNO1vF50TAr8oNP1d7qQC86Ih5oJieGBDj1xDN3mzCDx_CxDwvenP4kaBwgsYhHv6VGuWOLc2uwnqstMhhh8_DXl4uXTotNrhoEydl49UbCxrS-BXVgj9E="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_rgKqAnvia2nt7FRAS0UhcR9G",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_rgKqAnvia2nt7FRAS0UhcR9G",
+   "delta": "{\"query\":\"Canadian data residency data stored Canada servers backups collection\",\"limit\":8}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_rgKqAnvia2nt7FRAS0UhcR9G"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_rgKqAnvia2nt7FRAS0UhcR9G",
+   "toolName": "library_search",
+   "input": "{\"query\":\"Canadian data residency data stored Canada servers backups collection\",\"limit\":8}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0e4322d51decd800006af5d098c08887d18efd93402e84f02d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16577,
+     "noCache": 3,
+     "cacheRead": 15616,
+     "cacheWrite": 958
+    },
+    "outputTokens": {
+     "total": 41,
+     "text": 32,
+     "reasoning": 9
+    },
+    "raw": {
+     "input_tokens": 16577,
+     "input_tokens_details": {
+      "cache_write_tokens": 958,
+      "cached_tokens": 15616
+     },
+     "output_tokens": 41,
+     "output_tokens_details": {
+      "reasoning_tokens": 9
+     },
+     "total_tokens": 16618
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e4322d51decd800006af5d097b07487d196e9c6283a009d27",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

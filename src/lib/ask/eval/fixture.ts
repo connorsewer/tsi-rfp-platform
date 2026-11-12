@@ -586,6 +586,11 @@ export function seedAskFixture(db: Db, now: Date = ASK_FIXTURE_NOW): AskFixture 
       questions[`#${q.n}`] = { requirement_id, section: s.label, state: q.state, answer_id };
     }
   }
+  // D-451: #41 was read from a buyer's spreadsheet with X columns and an additional cost column; nobody has marked it yet.
+  db.update(S.requirements)
+    .set({ answer_slot: { sheet: "Requirements", cell: "G41", marks: { partial: "C41", fully: "D41", no: "E41", cost: "F41", cost_label: "ADDITIONAL COST" } } })
+    .where(eq(S.requirements.requirement_id, questions["#41"].requirement_id))
+    .run();
   const sections: AskFixtureSection[] = DRAFT_SECTIONS.map((s) => ({ label: s.label, title: s.title, owner: s.owner, questions: s.questions.map((q) => `#${q.n}`) }));
 
   const TRIAGE = ui.sgi_rfp_id;

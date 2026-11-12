@@ -4,7 +4,7 @@ import { openDb } from "@/lib/domain/db";
 import { document_passages, package_items, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { Principal } from "@/lib/actions/principal";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { reverserOf } from "@/lib/ask/undo";
+import { reverserOf } from "@/lib/actions/reversers";
 import { addPassageRow } from "./add-passage";
 import { inDocumentOrder } from "./outline";
 import { fileReads } from "./requirements-view";

@@ -14,7 +14,7 @@ import { CLARIFY, HELP, ON_THE_LINE, OPEN, SHOW } from "../tools";
 import { ACT_FIND } from "../act-find";
 import { isAppRead } from "../first-read";
 import { ranAct as ranKept } from "../acts";
-import { answerName } from "../undo";
+import { answerName } from "@/lib/write/answer-name";
 import { workflowOf } from "../workflows";
 import { resolve, type ScenarioRun, type TurnRun } from "./run";
 import { RED_TEAM_RULES, type AskClass, type Check, type Never } from "./scenario";

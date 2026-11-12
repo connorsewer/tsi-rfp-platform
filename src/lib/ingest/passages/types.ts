@@ -33,10 +33,16 @@ export interface PassageStyle {
   list?: { ordered: boolean; level: number; index: number };
   /** The passage's list marker was a bullet. */
   bullet?: boolean;
-  /** A workbook row on a sheet hidden in Excel. */
-  hidden?: boolean;
+  /** A workbook row's dropdowns (D-461): the buyer's choices for each cell with a list, in column order. */
+  choices?: PassageChoices[];
   /** The words came from a scanned page, so no one has seen them match the buyer's page yet. */
   ocr?: PassageOcr;
+}
+
+/** One dropdown on a workbook row: its column letter and the choices the buyer's list gives, as typed. */
+export interface PassageChoices {
+  column: string;
+  options: string[];
 }
 
 /** How a passage's words were read off a scanned page. */
@@ -85,6 +91,8 @@ export interface PassageRead {
   capped: boolean;
   /** Which pages are scans and how each was read; absent when the reader doesn't look. */
   scans?: ScanReport;
+  /** What the reader left out on purpose and why, in plain words (a workbook's hidden sheets, D-461); kept as the read's note. */
+  left_out?: string | null;
 }
 
 /** Why a scanned page gave no words. "blank": the engine found nothing on it. "unreadable": too faint or blurred. */

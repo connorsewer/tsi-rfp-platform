@@ -178,6 +178,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     unlinkSameQuestionAction: ["writer"],
     writeBestGuessAction: ["writer"],
     markOptionsAction: ["writer"],
+    markSheetAction: ["writer"],
+    clearSheetMarkAction: ["writer"],
+    sheetCostAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/governance-actions.ts": {
     runGovernanceChecks: ["writer"],
@@ -228,6 +231,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/export/actions.ts": {
     uploadEditedCopy: ["acting"],
+    bringBackFromExcel: ["acting"],
   },
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
@@ -242,6 +246,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     untieExhibitAction: ["writer"],
     uploadExhibitVersion: ["writer"],
     uploadExhibits: ["writer"],
+    uploadPicture: ["writer"],
     restoreExhibitVersion: ["writer"],
     // D-233: a graphic in an answer, and a picture from a Word copy.
     putFigureAction: ["writer"],
@@ -301,6 +306,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     askGateExpertsAction: ["writer"],
     sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
+    setRowExpertsAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
     addPassageRowAction: ["writer"],

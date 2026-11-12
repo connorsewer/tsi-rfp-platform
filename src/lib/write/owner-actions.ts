@@ -63,7 +63,7 @@ function assignPreview(db: Db, i: { rfp_id: string; owner_id?: string | null }, 
   if (owner && owner !== principal.actor_id && !db.select({ id: people.person_id }).from(people).where(eq(people.person_id, owner)).get()) return nope("That person is not in the roster.");
   const questions = questionsInScope(db, i.rfp_id, scope);
   if (scope.kind === "questions" && questions.length !== new Set(scope.requirement_ids).size) return nope("That is not a question on this RFP. Read the Draft page again for its id.");
-  if (scope.kind === "rows" && questions.length !== new Set(scope.requirement_ids).size) return nope("Only questions and instructions on this RFP take an owner. Read the Requirements page again for their ids.");
+  if (scope.kind === "rows" && questions.length !== new Set(scope.requirement_ids).size) return nope("Only questions on this RFP take a writer. Read the Requirements page again for their ids.");
   if (!questions.length) return nope(scope.kind === "unassigned" ? "Every question already has a writer." : "No questions in that group.");
   const changing = questions.filter((q) => (q.proposed_domain_owner_id ?? null) !== owner);
   const notWriter = writerRefusal(db, owner, principal.actor_id, changing);
@@ -112,19 +112,19 @@ export const OWNER_ACTIONS = {
   }),
 
   /**
-   * D-205: Triage's owner, on one row or the rows picked there. A question's owner writes it; an
-   * instruction's owner confirms TSI can comply. The same owner Draft and Plan & assign read.
+   * D-205: Triage's writer, on one question or the questions picked there. The same writer Draft and Plan & assign read.
+   * D-509: an instruction's person is its expert (`requirement_expert_set`), never a writer.
    */
   owner_assign_rows: defineAction({
     name: "owner_assign_rows",
-    title: "Assign who is on requirements",
-    describe: "Names who writes questions or confirms instructions from the Requirements page's rows, or clears it.",
+    title: "Assign the writer of picked questions",
+    describe: "Names who writes questions picked on the Requirements page, or clears their writer.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
-      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each question's or instruction's id, from the RFP's Requirements page (rows[].id)."),
+      requirement_ids: z.array(z.string().min(1)).min(1).describe("Each question's id, from the RFP's Requirements page (rows[].id)."),
       owner_id,
       reason,
     }),
