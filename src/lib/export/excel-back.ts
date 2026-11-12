@@ -244,7 +244,6 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
   // Every answer slot of this workbook: the cells the copy wrote, and the empty ones a person may have typed into.
   const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
   const fileOf = fileOfRows(db, rfp_id, all);
-  const byId = new Map(all.map((r) => [r.requirement_id, r]));
   const wrote = new Map(copy.cells.filter((c) => !c.short).map((c) => [c.requirement_id, c]));
   const shorts = copy.cells.filter((c) => c.short);
   // A slot belongs to this workbook when its row was read from it, or its cell was read from these exact bytes (D-451).
