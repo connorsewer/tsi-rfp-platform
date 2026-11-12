@@ -1,0 +1,79 @@
+{
+ "key": "da24c14edb5d3800e61762c9dcba847a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dc893658b6aec6b006af4e3998a7887d1bdd0429ee970124c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc893658b6aec6b006af4e3998a7887d1bdd0429ee970124c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dc893658b6aec6b006af4e3998a7887d1bdd0429ee970124c",
+   "delta": "The card lets you change this RFP’s support tier from standard to white glove. Choose the tier and press it to record the change under your name. The tier has not changed yet. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dc893658b6aec6b006af4e3998a7887d1bdd0429ee970124c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc893658b6aec6b006af4e3998a7887d1bdd0429ee970124c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11228,
+     "noCache": 3,
+     "cacheRead": 11026,
+     "cacheWrite": 199
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11228,
+     "input_tokens_details": {
+      "cache_write_tokens": 199,
+      "cached_tokens": 11026
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11301
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dc893658b6aec6b006af4e398e86087d1896edff496c77848",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

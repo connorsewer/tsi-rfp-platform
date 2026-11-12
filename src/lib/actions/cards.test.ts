@@ -375,6 +375,7 @@ describe("cardViews", () => {
         says: 'Rename "Call the buyer" to "Call SGI\'s buyer"',
         undo: "none",
         lasting: "The task keeps its new name.",
+        changeable: null,
         source: null,
         decision: "pending",
         held: null,

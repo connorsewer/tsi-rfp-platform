@@ -1,0 +1,73 @@
+{
+ "key": "ce7c1d8e72c776f1a470b822cddeba3a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_GnnazoMvmg3lehMFU015Auqw",
+   "toolName": "area_rename"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_GnnazoMvmg3lehMFU015Auqw",
+   "delta": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_GnnazoMvmg3lehMFU015Auqw"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_GnnazoMvmg3lehMFU015Auqw",
+   "toolName": "area_rename",
+   "input": "{\"domain\":\"information_security\",\"subject\":\"Information security: controls and testing\",\"line_of_business\":null,\"to\":\"Security controls and testing\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c6b4af7df44c084006af4e6407bb487d1b6634f4ac2a9909b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9750,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 9747
+    },
+    "outputTokens": {
+     "total": 42,
+     "text": 42,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9750,
+     "input_tokens_details": {
+      "cache_write_tokens": 9747,
+      "cached_tokens": 0
+     },
+     "output_tokens": 42,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9792
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c6b4af7df44c084006af4e63f9e3c87d1813ba76a56ea163b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

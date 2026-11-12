@@ -99,7 +99,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, open, undrafted, emptySlots, marks, docx, filled, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
@@ -133,6 +133,17 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               <p className="text-table text-pretty text-muted-foreground">
                 {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
                 <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
+              </p>
+            )}
+            {/* D-451: the buyer's X columns. Neither line blocks the download. */}
+            {!closed && marks.unmarked > 0 && (
+              <p className="text-table text-pretty text-muted-foreground">
+                {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark. A row with no mark goes out with its mark cells empty.
+              </p>
+            )}
+            {!closed && marks.no_cost > 0 && (
+              <p className="text-table text-pretty text-muted-foreground">
+                {countLocale(marks.no_cost, "row")} {marks.no_cost === 1 ? "has" : "have"} a mark but no additional cost answer. An empty answer leaves that cell empty.
               </p>
             )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}

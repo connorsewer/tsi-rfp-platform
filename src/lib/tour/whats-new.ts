@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-11", place: "Requirements", text: "Signet now reads an Excel file the way you see it in Excel. It leaves out hidden sheets, columns and rows, and it shows each row's dropdown choices. Press Read again on the file to use it.", topic: "reread", ...writers },
+  { date: "2026-11-11", place: "Answers", text: "When the buyer's spreadsheet has Yes, partly, Yes, fully and No columns, each answer shows them. Choose one, and the filled file gets an X in that column.", topic: "export", ...writers },
   { date: "2026-11-11", place: "Today", text: "The CRM no longer moves an RFP your team works on. When it says a bid went out or has a result, Today asks a person to record it.", topic: "crm", ...writers },
   { date: "2026-11-11", place: "Overview", text: "The Overview shows the buyer's scope only when the read found it or a person confirmed it, the same as the other facts.", topic: "overview", ...anyone },
   { date: "2026-11-10", place: "Overview", text: "Counts of finished questions now include file uploads and buyer forms that are attached, so the Overview, the stage bar, People and Leadership match Send.", topic: "overview", ...anyone },

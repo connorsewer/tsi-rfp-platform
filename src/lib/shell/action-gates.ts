@@ -178,6 +178,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     unlinkSameQuestionAction: ["writer"],
     writeBestGuessAction: ["writer"],
     markOptionsAction: ["writer"],
+    markSheetAction: ["writer"],
+    clearSheetMarkAction: ["writer"],
+    sheetCostAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/governance-actions.ts": {
     runGovernanceChecks: ["writer"],

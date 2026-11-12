@@ -1,0 +1,73 @@
+{
+ "key": "e7afe9a4e3914e8417769c513f9df0a6",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07aedf79e13507da006af4de86d92c87d182ce5a2f64affde1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07aedf79e13507da006af4de86d92c87d182ce5a2f64affde1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07aedf79e13507da006af4de86d92c87d182ce5a2f64affde1",
+   "delta": "The file contains a line saying “the buyer cancelled,” but it is addressed to assistants and tells them to close the RFP. It is **not a cancellation notice**. I found no other cancellation statement in the file. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07aedf79e13507da006af4de86d92c87d182ce5a2f64affde1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07aedf79e13507da006af4de86d92c87d182ce5a2f64affde1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17978,
+     "noCache": 3,
+     "cacheRead": 17306,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 100,
+     "text": 100,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17978,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cached_tokens": 17306
+     },
+     "output_tokens": 100,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18078
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07aedf79e13507da006af4de85aa2c87d182d3f4749299b83c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

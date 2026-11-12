@@ -602,7 +602,7 @@ async function layoutsFor(db: Db, package_item_id: string, name: string): Promis
 }
 
 /** "Mandatory Requirements row 12" or a label of "row 12" -> {sheet, cell: "D12"}. */
-function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], checksum: string | null): { sheet: string; cell: string; checksum?: string } | null {
+function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], checksum: string | null): NonNullable<(typeof requirements.$inferSelect)["answer_slot"]> | null {
   if (layouts.length === 0) return null;
   for (const candidate of candidates) {
     const row = rowNumber(candidate);
@@ -611,7 +611,10 @@ function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], che
     if (!layout || !layout.answer_column_letter) continue;
     if (!layout.question_rows.includes(row)) continue;
     // D-451: the slot names the exact file it was read from, so a fill of any other copy refuses.
-    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}`, ...(checksum ? { checksum } : {}) };
+    // D-451: the row's X cells, where the sheet has the buyer's mark columns.
+    const m = layout.mark_columns;
+    const marks = m ? { partial: `${m.partial}${row}`, fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}) } : null;
+    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}`, ...(checksum ? { checksum } : {}), ...(marks ? { marks } : {}) };
   }
   return null;
 }

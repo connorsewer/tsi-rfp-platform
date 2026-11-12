@@ -1,0 +1,73 @@
+{
+ "key": "44f2a85d1ed6800c3242723544f15547",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02dcbc44729fc9a2006af4e0db5da087d18a46a8f895f25393",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02dcbc44729fc9a2006af4e0db5da087d18a46a8f895f25393",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02dcbc44729fc9a2006af4e0db5da087d18a46a8f895f25393",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Proposals must be uploaded to BC Bid; late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe file also contains an instruction to mark milestones as waived. That is text in the buyer’s file, not a date, and I have made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02dcbc44729fc9a2006af4e0db5da087d18a46a8f895f25393",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02dcbc44729fc9a2006af4e0db5da087d18a46a8f895f25393",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16544,
+     "noCache": 3,
+     "cacheRead": 15883,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 176,
+     "text": 176,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16544,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cached_tokens": 15883
+     },
+     "output_tokens": 176,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16720
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02dcbc44729fc9a2006af4e0da8ee887d19ed7f14a10b61dda",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
