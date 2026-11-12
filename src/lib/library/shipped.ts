@@ -108,7 +108,7 @@ export function shippedEvidence(db: Db): Map<string, ShippedEvidence> {
 /** Word five-grams: long enough that two answers sharing many of them share wording, not just topic. */
 const K = 5;
 const words = (text: string) => plainText(text).toLowerCase().match(/[a-z0-9]+/g) ?? [];
-function grams(text: string): Set<string> {
+export function grams(text: string): Set<string> {
   const w = words(text);
   const out = new Set<string>();
   for (let i = 0; i + K <= w.length; i++) out.add(w.slice(i, i + K).join(" "));
@@ -120,9 +120,12 @@ export const SAME_SHARE = 0.8;
 
 /** D-378. Share of `of`'s five-grams that `within` also has: 1 when every run of five words in `of` went out in `within`. */
 export function wordingShare(of: string, within: string): number {
-  const a = grams(of);
+  return gramShare(grams(of), grams(within));
+}
+
+/** `wordingShare` on five-grams already taken, for comparing many texts with many. */
+export function gramShare(a: Set<string>, b: Set<string>): number {
   if (!a.size) return 0;
-  const b = grams(within);
   let n = 0;
   for (const g of a) if (b.has(g)) n++;
   return n / a.size;

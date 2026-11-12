@@ -639,6 +639,15 @@ const DestinationReadSchema = z.object({
 });
 export const DestinationReadOutput = taskOutput(DestinationReadSchema);
 
+// AI-TASK-052 backtest_grader (D-512)
+export const BacktestGradeSchema = z.object({
+  result: z.enum(["usable", "small_edits", "rewrite", "nothing"]),
+  reason: z.enum(["none", "missing", "old_content", "bid_specific"]),
+  /** What the draft would need, at most 25 words; empty when usable. */
+  missing: z.string().max(300),
+});
+export const BacktestGradeOutput = taskOutput(BacktestGradeSchema);
+
 // AI-TASK-047 best_guess_writer (D-423)
 const BestGuessSchema = z.object({
   /** The parts of the question the current answer does not answer, in the question's words; all of them when there is no answer. */
@@ -704,4 +713,5 @@ export const TASK_OUTPUT_SCHEMAS = {
   "AI-TASK-045": UnclearSpotOutput,
   "AI-TASK-046": ProposalLetterOutput,
   "AI-TASK-047": BestGuessOutput,
+  "AI-TASK-052": BacktestGradeOutput,
 } as const;

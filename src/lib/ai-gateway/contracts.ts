@@ -44,6 +44,7 @@ const AI_TASK_IDS = [
   "AI-TASK-045", // unclear_spot_reader (D-397: the places in one RFP file worth a question to the buyer, by passage id)
   "AI-TASK-046", // proposal_letter_writer (D-414: the proposal's letter body from the bid's answers)
   "AI-TASK-047", // best_guess_writer (D-423: a best guess for the parts of a question the library does not cover, every TSI fact a blank)
+  "AI-TASK-052", // backtest_grader (D-512: a draft from today's Library graded against the answer TSI sent; the backtest only, never the app)
 ] as const;
 export type AiTaskId = (typeof AI_TASK_IDS)[number];
 
