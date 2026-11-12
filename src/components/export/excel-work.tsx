@@ -8,6 +8,9 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 
 type Upload = (formData: FormData) => Promise<{ ok: boolean; message: string; href?: string }>;
 
+/** A 44 px row on a touch screen, as the row's buttons have. */
+const TOUCH_ROW = "pointer-coarse:min-h-11";
+
 const XLSX = ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 /**
@@ -31,14 +34,17 @@ export function ExcelWork({ href, upload, copyOut }: { href: string; upload: Upl
           <ChevronDown aria-hidden className="size-3.5" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-auto min-w-52">
-          <DropdownMenuItem render={<a href={href} download />}>
+          <DropdownMenuItem className={TOUCH_ROW} render={<a href={href} download />}>
             <FileDown aria-hidden />
             Download for Excel
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => file.current?.click()}>
-            <FileUp aria-hidden />
-            Bring back from Excel
-          </DropdownMenuItem>
+          {/* While a copy is out, the row's own button brings it back; the menu does not repeat it. */}
+          {!copyOut && (
+            <DropdownMenuItem className={TOUCH_ROW} onClick={() => file.current?.click()}>
+              <FileUp aria-hidden />
+              Bring back from Excel
+            </DropdownMenuItem>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
       <UploadCopy upload={upload} label="Bring back from Excel" inputRef={file} accept={XLSX} reading="the Excel file" />
