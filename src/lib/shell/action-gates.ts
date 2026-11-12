@@ -306,6 +306,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     askGateExpertsAction: ["writer"],
     sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
+    setRowExpertsAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
     addPassageRowAction: ["writer"],

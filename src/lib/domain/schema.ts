@@ -600,6 +600,15 @@ export const requirements = sqliteTable(
      */
     heading_print: text({ enum: E.HEADING_PRINT }),
     proposed_domain_owner_id: text(),
+    /**
+     * D-509: the expert a person chose for the row, a person or a department, never both. With `expert_set_by` null nobody
+     * chose and the row shows Signet's suggestion (`coverLookup`); with it set and both ids null, a person chose no expert.
+     * Read through `questionExperts` (`lib/write/experts.ts`), never directly.
+     */
+    expert_person_id: text().references(() => people.person_id),
+    expert_department_id: text().references(() => departments.department_id),
+    expert_set_by: text(),
+    expert_set_at: text(),
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),
     ai_run_id: text(),

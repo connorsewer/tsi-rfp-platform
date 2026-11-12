@@ -96,7 +96,8 @@ export function gatesOf(rows: readonly RequirementView[]): ExportGate[] {
       text: r.text,
       same: [],
       choices: (r.gate.choices ?? []).map((c) => `${c.name ? `${c.name} ` : ""}${c.text.trim()}`),
-      assigned: r.owner?.name ?? null,
+      // D-509: the expert a person chose for the row; Signet's suggestion is never named as assigned.
+      assigned: r.expert && !r.expert.suggested && r.expert.kind !== "none" ? (r.expert.kind === "department" ? `${r.expert.name} department` : r.expert.name) : null,
     });
   }
   const name = (g: ExportGate) => [g.reference ?? g.label, fileWords(g.source)].filter(Boolean).join(", ");

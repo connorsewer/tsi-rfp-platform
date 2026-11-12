@@ -2103,6 +2103,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.owner_assigned": "Named a library item's owner",
   "content.rechecked": "Rechecked a library answer",
   "requirement.owner_assigned": "Assigned a question's writer",
+  "requirement.expert_set": "Chose an expert",
   "requirement_gate.added": "Made a requirement a gate",
   "requirement_gate.removed": "Removed a requirement as a gate",
   "person.away_set": "Marked someone away or back",
@@ -2135,7 +2136,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
   // One owner assignment over many questions is one act, and so are gate passes recorded
   // together: one line per batch (correlation id).
   const batched = (ev: (typeof events)[number]) =>
-    ev.event_type === "requirement.owner_assigned" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
+    ev.event_type === "requirement.owner_assigned" || ev.event_type === "requirement.expert_set" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
   const batchSize = new Map<string, number>();
   for (const ev of events) if (batched(ev)) batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
   const seenBatch = new Set<string>();
@@ -2149,6 +2150,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned writers to ${batch} questions`;
+    if (ev.event_type === "requirement.expert_set" && batch > 1) title = `Chose the expert for ${batch} requirements`;
     if (ev.event_type === "requirement_gate.disposition_recorded" && batch > 1) title = `Recorded ${batch} gates as pass`;
     if (ev.event_type === "person.away_set") title = `Marked ${ev.metadata.name ?? "someone"} ${ev.new_state ? "away" : "back"}`;
     if (ev.event_type === "domain_owner.named") title = `Named ${ev.metadata.name ?? "someone"} ${ev.metadata.role === "primary" ? "owner" : "backup"} for ${ev.metadata.subject ?? label(String(ev.metadata.domain ?? ""))}`;

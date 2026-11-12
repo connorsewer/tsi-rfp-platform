@@ -107,6 +107,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Brought back version ${typeof m.restored_from === "number" ? m.restored_from : "an earlier version"}'s words for ${q}`;
     case "requirement.owner_assigned":
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
+    case "requirement.expert_set":
+      return e.new_state === "none" ? `Said ${row} needs no expert` : e.new_state ? `Chose the expert for ${row}` : `Cleared the expert of ${row}`;
     case "comment.added":
       return `Commented on ${q}`;
     case "comment.replied":
