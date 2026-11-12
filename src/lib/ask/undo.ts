@@ -5,49 +5,20 @@ import type { Principal } from "@/lib/actions/principal";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { refusal } from "@/lib/actions/refusals";
 import { definitions } from "@/lib/actions/registry";
-import type { Reverser } from "@/lib/actions/reverse";
+import { reverserOf } from "@/lib/actions/reversers";
+import { changeOf, CLOSED, reverseChanges, type Kept } from "@/lib/actions/undo-core";
+import { answerName } from "@/lib/write/answer-name";
+export type { Kept } from "@/lib/actions/undo-core";
 import { decideProposed } from "@/lib/changes/proposed";
-import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
-import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
-import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
-import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
-import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
-import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
-import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
-import { HEADING_PRINT_REVERSERS } from "@/lib/extract/heading-print";
-import { QUESTION_PRINT_REVERSERS } from "@/lib/extract/question-print";
-import { MATRIX_REVERSERS } from "@/lib/export/matrix";
-import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
-import { FORM_REVERSERS } from "@/lib/extract/form-edit";
-import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
-import { EXPERT_DOCUMENT_REVERSERS } from "@/lib/review/expert-document-view";
-import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
-import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
-import { reverseNextStep } from "@/lib/rfp/next-step";
-import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
-import { withdrawDraftedQuestion } from "@/lib/review/sme";
-import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
-import { reverseOwners } from "@/lib/rfp/owner";
-import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
-import { reverseRename } from "@/lib/people/area-undo";
-import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
-import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
-import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
-import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
 import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { ask_turns, jobs, proposed_changes, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { withExpiry, isJobLive } from "@/lib/extract/jobs";
+import { ask_turns, jobs, proposed_changes, workflow_events } from "@/lib/domain/schema";
+import { drafterLive } from "@/lib/extract/jobs";
 import { txDb } from "@/lib/domain/tx";
 import { provisionOf } from "@/lib/library/artifacts";
 import { label } from "@/lib/rfp/labels";
-import { isClosed } from "@/lib/rfp/lifecycle";
 import { sectionName } from "@/lib/write/section-name";
-import { reverseSectionEvent } from "@/lib/write/sections";
-import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
-import { withdrawDraft, withdrawRestored } from "./draft-undo";
 
 /**
  * Undo this turn. Ask runs an act itself only when this can reverse it
@@ -60,7 +31,7 @@ import { withdrawDraft, withdrawRestored } from "./draft-undo";
  *
  * Acts the person pressed on the turn's cards that can't be undone stay, and Undo lists them; they
  * never stop it. Draft all pressed on the turn's card is undone draft by draft: each untouched draft
- * is withdrawn, and one someone has touched stays without keeping the others (`./draft-undo`). Undo
+ * is withdrawn, and one someone has touched stays without keeping the others (`lib/draft/draft-undo.ts`). Undo
  * waits while the run is still drafting. A card the turn left waiting is dismissed, so nothing from an undone turn can be
  * pressed later. New words the turn proposed for an answer that still wait are withdrawn, as a
  * rejection; words someone accepted are the answer's version now, and stay with the others.
@@ -71,64 +42,10 @@ import { withdrawDraft, withdrawRestored } from "./draft-undo";
  * `via: "ask"`, name what they reverse, and carry no turn, so they are never a turn's own writes.
  */
 
-/** Every event Undo this turn can reverse, by type: what the acts with `undo: "reversed"` write. */
-export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
-  ...PLAN_REVERSERS,
-  ...REQUIREMENT_REVERSERS,
-  ...GATE_REVERSERS,
-  ...DESTINATION_REVERSERS,
-  ...HEADING_PRINT_REVERSERS,
-  ...QUESTION_PRINT_REVERSERS,
-  ...MATRIX_REVERSERS,
-  ...EXHIBIT_PLACE_REVERSERS,
-  ...FORM_REVERSERS,
-  ...DRAFTING_REVERSERS,
-  ...PROPOSAL_REVERSERS,
-  ...REGISTRY_REVERSERS,
-  ...REVIEW_REVERSERS,
-  ...BUYER_REVERSERS,
-  ...PACKAGE_REVERSERS,
-  "rfp.details_edited": reverseDetailsEdited,
-  "rfp.next_step_set": reverseNextStep,
-  ...LIBRARY_REVERSERS,
-  "section.marked_ready": reverseSectionEvent,
-  "section.reopened": reverseSectionEvent,
-  "response_item.drafted": withdrawDraft,
-  "response_item.edited": withdrawRestored,
-  "sme_question.drafted": withdrawDraftedQuestion,
-  // The RFP header and the expert directory.
-  "rfp.owner_assigned": reverseOwners,
-  ...DIRECTORY_REVERSERS,
-  "subject_area.renamed": reverseRename,
-  // D-194: a note for the decision package.
-  ...TEAM_NOTE_REVERSERS,
-  ...PROPOSE_REVERSERS,
-  // D-211: comments Ask wrote, changed or settled as the person.
-  ...COMMENT_REVERSERS,
-  // D-217: a table kept on, or taken off, the person's Insights.
-  ...INSIGHT_REVERSERS,
-  // D-222: the RFP's exhibits.
-  ...EXHIBIT_REVERSERS,
-  // D-270: a document review closed.
-  ...EXPERT_DOCUMENT_REVERSERS,
-};
-
-/** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
-export function reverserOf(e: WorkflowEventRow): Reverser | undefined {
-  const r = REVERSERS[e.event_type];
-  return r && (!r.takes || r.takes(e)) ? r : undefined;
-}
-
 /** Where a turn's changes stand, for the panel: how many Undo can still take back, and how many it has. */
 export interface TurnUndo {
   open: number;
   undone: number;
-}
-
-/** One change Undo left in place, and why. */
-export interface Kept {
-  what: string;
-  why: string;
 }
 
 /** What an undo did: the changes it took back, newest first, and the ones that stay. */
@@ -347,8 +264,6 @@ function whatOfChange(events: readonly WorkflowEventRow[], answer: (requirement_
 const collapseRepeatedChanges = (head: string, also: readonly string[]) => [...new Set(also)].filter((a) => a !== head.replace(/^./, (c) => c.toLowerCase()));
 
 /** One change is the events one act wrote on one record: a new name and a new due date saved together count once. */
-const changeOf = (e: Pick<WorkflowEventRow, "correlation_id" | "related_object_id">) => `${e.correlation_id}|${e.related_object_id ?? ""}`;
-
 const turnIdOf = sql`json_extract(${workflow_events.metadata}, '$.turn_id')`;
 const undoesOf = sql`json_extract(${workflow_events.metadata}, '$.undoes_turn')`;
 
@@ -450,8 +365,6 @@ export function failedWrote(db: Db, principal: Pick<Principal, "actor_id">, turn
 
 /** The note a proposal Undo withdrew keeps, so the turn reads as undone. */
 const WITHDRAWN = "Withdrawn when its turn was undone.";
-/** Why nothing on a closed RFP comes back. */
-const CLOSED = "The RFP is closed now, so nothing on it changes.";
 
 /** The answer words these turns proposed for this person: text changes, batched by turn. */
 function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
@@ -460,12 +373,6 @@ function turnProposals(db: Db, actor_id: string, turn_ids: readonly string[]) {
     .from(proposed_changes)
     .where(and(inArray(proposed_changes.batch_id, [...turn_ids]), isNull(proposed_changes.action), eq(proposed_changes.created_by, actor_id)))
     .all();
-}
-
-/** A question as the app names it: its own label, or its place in the RFP ("#40") when the RFP gave it none. */
-export function answerName(db: Db, requirement_id: string): string {
-  const q = db.select({ label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
-  return q ? (q.label ?? `#${q.ordinal + 1}`) : "an answer";
 }
 
 /**
@@ -488,16 +395,6 @@ function withdrawProposals(db: Db, actor_id: string, turn_id: string, kept: Kept
 
 let byName: Map<string, ActionDef> | null = null;
 const defOf = (name: string) => (byName ??= new Map(definitions().map((d) => [d.name, d] as const))).get(name);
-
-/** A reverse that can't run: the savepoint rolls back whatever the change's other events did. `alone`: Undo goes on past it. */
-class Stays extends Error {
-  constructor(
-    readonly why: string,
-    readonly alone = false,
-  ) {
-    super(why);
-  }
-}
 
 /**
  * Whether a background run this turn started is still writing: Draft all pressed on its card (queued,
@@ -527,7 +424,7 @@ function liveJobs(db: Db, turn_ids: readonly string[]) {
     .from(jobs)
     .where(and(inArray(jobTurn, [...turn_ids]), isNull(jobs.finished_at)))
     .all()
-    .filter(({ job }) => isJobLive(withExpiry(job.kind === "drafting" && job.status === "cancelled" ? { ...job, status: "running" } : job)))
+    .filter(({ job }) => drafterLive(job))
     .map(({ job, turn_id }) => ({ kind: job.kind, turn_id }));
 }
 
@@ -549,42 +446,8 @@ export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone 
   return chargeTo(chargeOf(by), () =>
     db.transaction((tx): Undone => {
       const t = txDb(tx);
-      const reversed: string[] = [];
-      const kept: Kept[] = [];
-      const refresh = new Set<string>();
-      let stop: Kept | null = null;
-      let older = 0;
-
-      for (const events of openChanges(t, principal.actor_id, turn_id).values()) {
-        const what = whatOfChange(events, (id) => answerName(t, id));
-        const rfp_id = events[0].rfp_id;
-        if (stop) {
-          kept.push({ what, why: "Undo stopped at a newer change, so this one stays too." });
-          older++;
-          continue;
-        }
-        try {
-          if (rfp_id && isClosed(t.select({ s: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.s)) {
-            throw new Stays(CLOSED);
-          }
-          tx.transaction((sp) => {
-            for (const e of events) {
-              const done = reverserOf(e)!(txDb(sp), e, { principal: by, undoes_turn: turn_id });
-              if (!done.ok) throw new Stays(done.why, done.alone);
-            }
-          });
-          reversed.push(what);
-          if (rfp_id) refresh.add(`/rfps/${rfp_id}`);
-        } catch (err) {
-          if (!(err instanceof Stays)) throw err;
-          if (err.alone) {
-            kept.push({ what, why: err.why });
-            continue;
-          }
-          stop = { what, why: err.why };
-          kept.push(stop);
-        }
-      }
+      const { reversed, kept, stop, older, refresh: pages } = reverseChanges(tx, openChanges(t, principal.actor_id, turn_id).values(), { principal: by, undoes_turn: turn_id }, { what: (events) => whatOfChange(events, (id) => answerName(t, id)) });
+      const refresh = new Set(pages);
 
       // Acts pressed on the turn's cards that can't be undone stay, and say so; they don't stop Undo.
       const pressed = t

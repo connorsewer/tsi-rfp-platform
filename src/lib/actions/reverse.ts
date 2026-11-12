@@ -20,13 +20,15 @@ import type { Principal } from "./principal";
  */
 export type Reversal = { ok: true } | { ok: false; why: string; alone?: true };
 
-export interface Reversing {
+/** What a reverse takes back: an Ask turn or a page's batch (`undoes_turn`), or a background run (`undoes_run`, D-506). */
+type Undoes = { undoes_turn: string; undoes_run?: never } | { undoes_run: string; undoes_turn?: never };
+
+export type Reversing = Undoes & {
   /** The person undoing, as Ask: their events say `via: "ask"` and carry no turn. */
   principal: Principal;
-  undoes_turn: string;
-  /** The reason the reversing event carries, when it isn't Ask's Undo this turn (a page's Undo). */
+  /** The reason the reversing event carries, when it isn't Ask's Undo this turn (a page's Undo, Take back this run). */
   reason?: string;
-}
+};
 
 export type Reverser = ((db: Db, event: WorkflowEventRow, by: Reversing) => Reversal) & {
   /** Whether it takes this event at all: one it doesn't take was never Undo's to reverse. Left out, it takes every event of its type. */
@@ -36,11 +38,11 @@ export type Reverser = ((db: Db, event: WorkflowEventRow, by: Reversing) => Reve
 /** The reason a reversing event carries, which Activity shows beside it. */
 export const UNDID = "Undo this turn in Ask put this back.";
 
-/** The metadata every reversing event carries: the event it reverses, that event's kind, and the turn it undoes. */
-export const reverses = (event: Pick<WorkflowEventRow, "event_id" | "event_type">, by: Pick<Reversing, "undoes_turn">) => ({
+/** The metadata every reversing event carries: the event it reverses, that event's kind, and the turn or run it undoes. */
+export const reverses = (event: Pick<WorkflowEventRow, "event_id" | "event_type">, by: Undoes) => ({
   reverses: event.event_id,
   reverses_type: event.event_type,
-  undoes_turn: by.undoes_turn,
+  ...(by.undoes_run ? { undoes_run: by.undoes_run } : { undoes_turn: by.undoes_turn }),
 });
 
 /** The kind of event a reversing event took back, so a reader can say "Undid …"; null for any other event. */

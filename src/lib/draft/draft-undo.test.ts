@@ -21,9 +21,9 @@ import { batch, propose } from "@/lib/changes/proposed";
 import { editResponse, sendBack } from "@/lib/review/states";
 import { sha256Hex } from "@/lib/text/hash";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
-import { diff, snapshot } from "./eval/run";
-import { endTurn, openConversation, startTurn } from "./store";
-import { undoTurn, undoViews } from "./undo";
+import { diff, snapshot } from "@/lib/ask/eval/run";
+import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
+import { undoTurn, undoViews } from "@/lib/ask/undo";
 
 // Draft all from a card, and Undo this turn withdrawing what it drafted. Ask acts here.
 beforeEach(() => {
@@ -177,7 +177,7 @@ describe("Draft all on a card", () => {
     expect(s.db.select().from(S.jobs).get()?.payload).toEqual({ spend_owner: "joanna.neal", via: "button", queued: 3 });
     for (const e of eventsOf(s.db, "response_item.drafted")) {
       expect(e).toMatchObject({ actor_type: "system", actor_id: "draft.draftResponse" });
-      expect(Object.keys(e.metadata).sort()).toEqual(["cited_source_count", "rejected_source_ids", "required_reviews", "requirement_id", "stale_source_ids", "version", "via"]);
+      expect(Object.keys(e.metadata).sort()).toEqual(["cited_source_count", "rejected_source_ids", "required_reviews", "requirement_id", "requirement_status_before", "stale_source_ids", "text_sha256", "version", "via"]);
     }
   });
 });
@@ -216,7 +216,7 @@ describe("a question asked twice", () => {
     const copy = eventsOf(s.db, "response_item.drafted").find((e) => typeof e.metadata.from_response_item_id === "string")!;
     expect(copy).toMatchObject({ actor_type: "system", actor_id: "draft.sameQuestion" });
     // Where the copy came from is its `source`, so how the press arrived (`via`) does not write over it.
-    expect(Object.keys(copy.metadata).sort()).toEqual(["from_requirement_id", "from_response_item_id", "from_version", "requirement_id", "source", "version", "via"]);
+    expect(Object.keys(copy.metadata).sort()).toEqual(["from_requirement_id", "from_response_item_id", "from_version", "requirement_id", "requirement_status_before", "source", "text_sha256", "version", "via"]);
     expect(copy.metadata).toMatchObject({ source: "same_question", via: "button" });
   });
 });
