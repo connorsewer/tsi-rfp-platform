@@ -1,0 +1,73 @@
+{
+ "key": "30d67f990d16529e192ab164e5f31143",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d4610be198d913c006af5cea0e3c887d186f1c6bc690636f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4610be198d913c006af5cea0e3c887d186f1c6bc690636f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d4610be198d913c006af5cea0e3c887d186f1c6bc690636f2",
+   "delta": "Yes. **From RFPs** shows 8 answers waiting for library handling: 6 offered as new entries and 2 as updates to existing entries. It does not show that they are assigned specifically to you. [[/content/inbox]]\n\nOne of the 8 has blocked or conflicting claims flagged, so it needs care before reuse. [[response_item:⟨id:10⟩]]\n\nUse the **From RFPs** button below to see the list. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d4610be198d913c006af5cea0e3c887d186f1c6bc690636f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d4610be198d913c006af5cea0e3c887d186f1c6bc690636f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18262,
+     "noCache": 3,
+     "cacheRead": 18010,
+     "cacheWrite": 249
+    },
+    "outputTokens": {
+     "total": 120,
+     "text": 120,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18262,
+     "input_tokens_details": {
+      "cache_write_tokens": 249,
+      "cached_tokens": 18010
+     },
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18382
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d4610be198d913c006af5ce9fdc0487d1ad8648cfdce77692",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

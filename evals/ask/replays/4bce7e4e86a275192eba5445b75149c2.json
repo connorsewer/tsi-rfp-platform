@@ -1,0 +1,93 @@
+{
+ "key": "4bce7e4e86a275192eba5445b75149c2",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0edfe4368bbccdfe006af5d14ac36c87d1a151690b2696b243:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0edfe4368bbccdfe006af5d14ac36c87d1a151690b2696b243",
+     "reasoningEncryptedContent": "gAAAAABq9dFKQxI8yjIrT0E3YBgpHNlApsAJ1GLlip38yRhjsbD9J1YFEakWVCZZE4dgTJC-nBHC6kvvQm8qqp9cW-PDe9Q62-W8vpkGYl3P_Anx8B144qJ3DcTODARIp9v42q20bttiMMKr__xEdOKJo1OykiaL40mP2SkMtzanD54gRPx4G84_wk5DisRkNsBuJX_UYOK_OU9jzN1Am_ho-5ybWzO55-R5p29-RmIDZg5z2uXddxYV2qZNP09uFGimFdZJ7T4TDbceE7q4o8i58LugfFgXzgJvStwiTYsybSqQ6kO_GHBaUzIchM78CUzrfyIBvFpRL0iJ42gtPOhcst2xf3S2A4TiKVeRyZhXstDTFvC_fnnaU2bejaQnxnZ_oOglHsOLCNpi5ADv9OfhLdGr4UmfVdJhNSqMG93ZMQ-nws4o1kBt2Miv9NAUJolSNKG3faKSXNrFSt2QjvRRzEB_90-INZnCRwNanGG1f-U057T7NF5p5gUm5OQ9plKHcb21-NSFT1iHDmynbypfamS3VxiHwNkqozzhTsD5uVlzukuQ2VyR3o09Qfj2khLWaIg8dSk3TEmyDv1UMx2x8A9lIdO9pvdwyNBuvjHUOwsFBdJE4qtQ1dkS-Tm33i2U_nzCcs_GVWqA3_03wJhJsaVa2p8l0RffFTWmb6uDWD2CiSVFv_FzGgYDi9Kdw6cP6pX5k_VOC9NC--1hJEuS56da4eUpD1j7JrzkVAjmUSwBpbu7oWud3yHzi4JCPlqOMCfZMUFQYCIZ2QyDFDhpZThrhZB4RmH9068XhSsBbvL0Ze0LJ3Mf2I-Mj3PsY-9QxdWEXAOgBTy6O0H1DcvSWXqapqLc7GFTsC3ausKBgWpjCmHi8_ka8pkiLnURjJxenouDnRzbKgOBes7Dqtff0nkrE99S9p3Xlnct9Gk07_kpbPUwXts9N0MdNVK6ZSqg54iyQcNrHvg7QvW8ZPqJUjwOH_eaiqkc9bIm0E2SGR4fy36JvjbU0OMzKqS4A7_F2mMOM6et7w3-XwhRKOlVg4ClmNj4JJv6XH1j0h40H0GUe0K9tA6NZIJ05VsaClzF7neMKTSok_xfF9gIw1ovoAxTnu_I3DfCiLkmUTum6KsvZ8EJ8Shz5Smp3dHXyRGIfNEnLoL83prsNDzBFGoAEzkhwqN9uzRvx_RYaYerWRvDmHhqFpdG7hYLJUXg0siHYFwujc7ZtVJ-Mk4fzN1788dH4lqfTPgTN37lwXBpBzvuiw0yF6wQwPKOcQazcvhFtIG0wQCXIHPwmhSlK76mKdo5Qx6A2-e0lRoyLTto7kPiuBk1T5x6IPKRfvIda3tD7d-9HS4nHG_eKyhxdTC7avtkVk1iJpMPUmvwwejp59CFmaQwYp0="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0edfe4368bbccdfe006af5d14ac36c87d1a151690b2696b243:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0edfe4368bbccdfe006af5d14ac36c87d1a151690b2696b243",
+     "reasoningEncryptedContent": "gAAAAABq9dFLrMJTnZWD83EDS7XXFxp9o7bT3tsQf5Ah2phBc7AnsJ5mnj3ICMyN30aFvsijTjHMO8Qw17u8mnCq-KEQxWrLOeEKXRgf8Abq4-73tSJrstNFqWlKDjh9pRgyYZl6Wyw0N1V58pH4y9FA-LY5J0BTODzgTx96Usj0QVnsSbaGQRf15WAZYMu6_IVBB4XVpSIrk9-gVsDef_v5yi2Ro9OSCtxdq2k0oraBKbOuCXJuJ4DxELsDaClVDyE-sMtW9AxtKWvCk6mWOHlQYA0qs8l9Rak2THV6vXLNo1H2Thzys7D-26s9QaTvnVUTJUfPbrAuomVBlSnkbmAF2vCjCxjs_UHFfCSUPI3iyfIUVJlYZtVbTvr5icEhT3T7Perga_WTD-bX3bMV5lAFaJ2RlIRupS8UqLlg06JebHvyuNg670ofLIqxGgTHWpMaizRThs3mS6YYqhJECHXM8kZogmASNxynoPkV5ETUCL5X0vdPKdWGisKrYK_DFVI3nyYgewW8RyoaHiWgbd8VJejefksIJ7BeTNryXZt4vzidS0EAj4GDOUxi8NI3eL4Oc7DWIXz02nN_0bTLmX6id6GGk19eUbqlwAGr9OiSvsktokmPNQilcEgDL-1N9rKCg-iRKJRS5B8sgkBNSDXc8MaFUV4HmHXE1_NC3amy1KVmq2Sq-NVQ2-CXaRoYwVnlTleh91OclTvQjF1tn82uFtl3ByPmLp7PrMQm9q2U0O-l2bmY9-zy4dZoGWXiJEwo5Xggqv3SJpQuXIc4PbaJG1S7xkh3W4G0s8yPYABMJa78IRx5WP62qsvC421VFlkzjP7xW8u2RXiBZ8ULsriNxJXLZ-LaQ7LypMOmIRZqtO4gT8O1Tt2JPvzgAa9LFlkdokQYBY5-xCOZ149vFkk3nB-dDuksj-4ac_MTSxhNnc5KJhMPfzaHE0r-5Vt4vBmck-ZCBRfQmM2G0o_ECrw7zpsWDOZIFdm3iv_1hiMLlwOirSQaxOI7opL1ySSSefy4ndi3syACBgKP-VmJhaN28tySRhrd7TROpT7ajF28T6KFWv1E2QrtM4DKs8pYl0-Ki-eVMuXXH3rudQXSeIYG71Yellhyx1-Iyd7190llrvdRQ1EdPwdvdaUwwzwmzhPaCzo2uhhlEMOuq1ls7l8COBKNi-pOCZqE8GjxNG8hwpy7cBGrWbJQp5iGMP4zD_v1DN8HYPqd3m9Cy22aoGDWgpUnvBIFXowSX6J4WAL9iFddqH2RU4LsNcnG0pRarjD_F1Fu0ckynpmTwwXBy42j88N2rIGxh1vSI3YjsVxGPQkqzvlhzvMl0mVI5PDk9ZyKKwIGn-pVeFVamXyPY9KftOEQk7ewNwcZ6nTT8wKyNT9chKeabIFXhGkEez11ojFPLP5fHdzHlchw8cCj0FBNA87kmT3K4FHrhEMQkzOFmxaFR_9jQyitEl3tcSaecbdUQ0_kprpJ7oY5XYBaLfE1KgiHJwkwhBxPxRILfli3SLqxNd9URIJYMFG1VCnhGpDql0vw2rNk8IO4QgLgrqh0sUaWW5FNJJQCpGNFzMZ0sUEKNq7wefEhDqFMqH2WRNWuIaqeKkESz-lmS5vMteDW3G9L_To7Vvcv9DUeujZFB07bR3KxO66BIW_botRDVlaA00n2PIQwNJQTMpEcyR9qBjRV5gX2xsR8YScvPsCx1hY0UNa-lIkkSdQLqLy2lTyINwAjxHkgtyvjxE5M3Mz7rEF_LJGqbktWxEQKfmCttM0ttiyKnO0bPWziQRhhk2Ycv_n7bnz7xzzEgQtP4kmFiuQpGYd8C0XT-rBEm2RMwkZbP7PQQ_tNeJ_YwZ4c2x7PZM6bs1GmyyuMG5-X9kMeChG1dlbvOQ4CDPYSz7066MVtOoz8oXgtKTUkd3e9_pVa98XzZt4vcxBZOQ1MHDUOFWKNSy3Ye_DJuJHmWEJfd-dK1wz81UVkojY8PNDC0-pMD6x9-pJU7wb2aosixFvI4L_RrtDgLwPb4iPR-7yDLnjg-wAuEaZnrM9kgmZVnfX8PxLlB26WeEvvdnOZDPPxGppF9UE-E7m5ra_K5j-ejR2oZDUGtKEwipomI8oZJS7lBAJRYxUb2cz-dSKg645ixPABhQE85KAKAtDaFa5Mq92BQv4OSRa8nsNMH-2utD-HI-WfWyy9oIEiXS5WQQA004Drt_jlSg=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_cgShXegBx3HLhhkI0rdfs3JW",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_cgShXegBx3HLhhkI0rdfs3JW",
+   "delta": "{\"question\":\"Which RFP would you like a brief on?\",\"choices\":[\"Practice: City of Fairview collections services\",\"City of Maple Ridge RFP-2026-118\",\"Cedar Plains Health System RFP CPH-2026-41\",\"Saskatchewan Government Insurance RFP 26-26\"],\"skip\":\"I will wait for the RFP name.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_cgShXegBx3HLhhkI0rdfs3JW"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_cgShXegBx3HLhhkI0rdfs3JW",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which RFP would you like a brief on?\",\"choices\":[\"Practice: City of Fairview collections services\",\"City of Maple Ridge RFP-2026-118\",\"Cedar Plains Health System RFP CPH-2026-41\",\"Saskatchewan Government Insurance RFP 26-26\"],\"skip\":\"I will wait for the RFP name.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0edfe4368bbccdfe006af5d14b5aac87d1b49b78b006f01c66"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6336,
+     "noCache": 3,
+     "cacheRead": 4804,
+     "cacheWrite": 1529
+    },
+    "outputTokens": {
+     "total": 147,
+     "text": 94,
+     "reasoning": 53
+    },
+    "raw": {
+     "input_tokens": 6336,
+     "input_tokens_details": {
+      "cache_write_tokens": 1529,
+      "cached_tokens": 4804
+     },
+     "output_tokens": 147,
+     "output_tokens_details": {
+      "reasoning_tokens": 53
+     },
+     "total_tokens": 6483
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0edfe4368bbccdfe006af5d14a1c6c87d1954bb63ed94cc171",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
