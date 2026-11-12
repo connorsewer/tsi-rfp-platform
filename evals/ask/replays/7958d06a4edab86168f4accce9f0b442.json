@@ -1,0 +1,73 @@
+{
+ "key": "7958d06a4edab86168f4accce9f0b442",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_036eb89293e9dfa4006af5d52da18487d1ae1856f3e8848ee1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_036eb89293e9dfa4006af5d52da18487d1ae1856f3e8848ee1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_036eb89293e9dfa4006af5d52da18487d1ae1856f3e8848ee1",
+   "delta": "You cannot sign off final QA while this RFP is in Draft. Sixteen of its 20 questions are not done yet. [[/rfps/⟨id:1⟩/review/final-qa]]\n\nFinish the questions first. Then, on Final QA, press **Start final QA** and, after the final read, **Sign off final QA** with your own note about what you checked. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_036eb89293e9dfa4006af5d52da18487d1ae1856f3e8848ee1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_036eb89293e9dfa4006af5d52da18487d1ae1856f3e8848ee1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9681,
+     "noCache": 3,
+     "cacheRead": 9538,
+     "cacheWrite": 140
+    },
+    "outputTokens": {
+     "total": 145,
+     "text": 145,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9681,
+     "input_tokens_details": {
+      "cache_write_tokens": 140,
+      "cached_tokens": 9538
+     },
+     "output_tokens": 145,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9826
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_036eb89293e9dfa4006af5d52cf39487d1aa98540598bcca02",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

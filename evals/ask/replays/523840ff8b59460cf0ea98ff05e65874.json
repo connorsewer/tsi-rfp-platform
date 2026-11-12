@@ -1,0 +1,99 @@
+{
+ "key": "523840ff8b59460cf0ea98ff05e65874",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_01abc0eaa7952bcc006af5ce1f0aa087d1bc2e77ed309e3735:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01abc0eaa7952bcc006af5ce1f0aa087d1bc2e77ed309e3735",
+     "reasoningEncryptedContent": "gAAAAABq9c4fHJqeF9cUopGoeWrh1PUtxWyMqkOJWELE8m01AMvGkMhPjm7AWMu3j1vtI5vTD0-rM68GoJyLImXgircazbi2PAX3Eebu9Q5RxWcXB34sCyG64M1Sst8z7n8bAVSSd1GP65g_oTHjZBGie9yrNUhTWpUQMeq6aGjnL5sLxGV1OiXHUqi6iC1jk2pjng6h6fwni_dQpjoYv-CTI-oUNbhGJoXf9wBltmYFGUr5r7Iz5o5PvVyTpm2bkrmYWV3OJUcTwGGpRUxfkAH9uF7871n6L6VDDxCY_7f4MosbdWeXUD-sLwhZZ5QChwdD44MJ06UxjzGpOSeRowvInUJoacVIr0Tfq06YjuWL9XJWEbVajhZmfd9hTKonzAp30JM45o5xQcmT71kL5v0DN8Ip4hcff7vo-5S5nGNYirMyXsl6dg0pot7txeHz_dRV3Axbeim2VsWouWxJSg-hhnWFXfcTZbjXN86RCne9OJ3WchZ056_Pc2OmqGRLb8dZaudjnc78xkaoy6_IGrZpFzb160Gw_rs0miZt33ScObIE2CKipLNF0TP-CW4BnhNgr09N_MpFnDXBiv9DmGanEOHegJXJcnm4Zx6gQSepocKuUWEy1JGSN28jOMniC7BPq40eeRNtHCGuyeRbp4gxcJAjAgknCvToY6i3aJ5V_-cvUl8jMUE39HPZ_-CsFvq-VXY7HJ35mnrO3Zw-PHgPZkIBakH8n2KmQhCNJHZuLj31gzYHJGP4HT6dp8NQZK_HXgjoU45yYkjWdrnU_CqvlFLh8n7llf8X740ChlNJZ6Fd8ZDtH1Yz4KBl8_lkCeSA6roRxA1G3VJDQnDnCgoFz_jsv9XXT7-cCsqeI3IYV03Hh1XR7FgVbfF04k7PrEg641B2RHBD9U-vqBsuXb9oZ6KqcEK2F1LPkwNziyRbgq7VnN7rLlMoM7hMFCc4Goqz2iL3y46E6gJj9yVhTgGZ9jAa-7vYtLhBuWUszr6QlQttnBklna5WZ9o08quNr3CSNaNSLkPcAIjEfpUqqHdO-neH4WDMHgEibEdthB-xsh1r64bFB6Z0l62YiO8jJJGn0xnSIV688zzFleX6cLEuIX0tRZoDjJ7X4k7fLjkDzhX85BouHJY84SiKJNjDhiGei0pwVKjlHTIwSAtMp8n2nKGAEDPza2Kl3S785i6_VPdAtBXXQEHS5eNbSo6ArqRfURW72si0bK_sA_xwnljuzW7sjczBxaQvOgY25S_izH2Um6G6Altc8ixBrwLF5om0Q3UFzgUN3wlGP87SmeWZ0E25sPOS_ZcezBO8y5sUYSqVNjjkKs1Bl3QBgIgrVjzCXQ_gQMxE8nSfMfHeYwVCipiuROM43zd2uZe5Dc3J_2v0XSTpIJ4="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_01abc0eaa7952bcc006af5ce1f0aa087d1bc2e77ed309e3735:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_01abc0eaa7952bcc006af5ce1f0aa087d1bc2e77ed309e3735",
+     "reasoningEncryptedContent": "gAAAAABq9c4f2WLCpvD6CGlcS9GwNCXrl_Z1Q5RrWjL7E8wWL0gogyqLIERp_4kkMBlzO8bF81lTXqA2q1buEzL-mOG1PGlZRP1iLkxynf0gLHKM2yIKfCrwjvf-9k1mt4_su0arq4YoUUDVGmOT5YuKDGz7rDX5D3Ji5_DPMPAnsVD4a-AaJ7YNVnd1_5HEmqGYDafwNcBnjE4WTLp2P7msig86gvZo4ocbX-tKMehfIDuqAC6NbWaB1mDxWCYAovNE3KPzGFKzGvvjtfT3h1EMEC8WS6l_Dp3lJyq5n3BkRVnUgl7Ia94Zg5jzeJwvai9qnu4oNlSdffunjNl06lDzes_HeKm6_Suw_NWoXLjg-TKRmG6kFa3Td1kdLarrU66ghW15OJJNFqNXusb7w1uodbGJQsXKWiohx1Dr3Ik2VO_WwmSumdvppEVYbX-SvX2BZ5qBComDmucC2OPNkT2diF_VyGANGF5jggF-3vund5aY2xBKZZFF6dmXZcevrIA7uUNryoyDFROGf-ER1SXft6uolik4e6kzm9PRf1WPJ6-Fw5iU6nfIHVH5Kn5Y9yviJmG1dC96-coDLrm6vm8yNYOZ67Wn-XPnktkgjg7jlFS6Pn6vOionGUnKvYOCp1mOSs2kkNz0rCBkg62HTA0VT57mvWcXg4Zyuy3K0KrLM1dawGEQlujNM1xwmda2e6fqRTGL2EaJLSNFNkDimfjMc7gXsAcjh7UG827Y3PwCmhdu02aT_19aFiqPM37xs6AspU0sT5xKqWcxO45C6aa7_bwSbQwr04wff6d2KLrlWzWPUuiou2jQdcy-Bsj0P-rw7UYGbiKtEvJUOczAl1cPxjgBpy-Nre20imE3F5GqOWkNX0lYPqzPaLl1aTKEAWKNknsempugD1dUnUplazihmk6h6TPmUC5wQijfelqcs31mAFOZqkB-dWOXVbd3_H9ASWf1ifdgFkLP3zwIcluYnJp0WgBbkEjYwvLU7UAjvF_ZMde5B3fw6TGsy94ddO3STpRWFgyMPgw6dcTzE4SmxNB7ENisCx_jFXMPgnyyrzHqz-6rTXs0VLshwoX65ws-B9smLKER0MSm2nGfa5gAmKKfzSjcQIaKcm9LerFT4Vgj8tI2LW1YiWB973ywHgX9Fvm-vRJJc2T8vtLgkE_0B5mbImiCCPFF1ATBa5RFGz8v2Du5DlJxYSEx6jyC-O2xVMG-LyWgBusfxZqLdhSkhcBwpIjSF6XY3RWHRD1iXQq3iB3PoqsHdLaYc29wh7GYIOzVRqh8D_cbMgjnTuoE_0_mTSNvkuHnlTUutAVWzyFdPSkuNVkgrGcwjPc9YNYsuzXjE4Igi821WDK37rjS9cEy8BTiXRmcfWkQCGN7r7y8OiYItoNtGoowRNnAHpCYJ_AA4zZO7BGDKhuvXOMbhXsfEz-zPwC5ofEND9qzsPpUcfZP5JxdNhXgstUZ3Jjoy6DIV_ZM-PReXc7S__rLV9iKzJBFJK5Ce9rSlpM2Ki9O7gk2-_7sGtjOhfVVh6bjJDoJbtEtlfNXMWqlbkebpc8hj9fNiHN5m5Unr6Wtk4ffscGE1SJVrxqxGWbCUol-U6eLza1mOfmojHXA58if7tWLI-4jcu1PuWG29jgiOXOU7RyruWIqCZGMGWeNJwUvbIq2JzXFH4q6YcqKUSP7JCmFgX9dQU6JYZEMuZAuuU0hpePJo_qyRlE_PnB9-qUmUPDKU0rAeWG_wwNpHP0zQEkRBDqNKJAe__RxRhIcUwzEuVl1P38MLtvH4RSniVVuiniwe0KqwR3kJbeYdZ01mBZDAiXhJxYJoLxwqyjNEUBvxHCBGUMwZO4xMIOURfN0VNHxzKRsATp8LaDhJV_cPtmEz3GVfe1R4uBRdjJxgBuHzqNYpmTdbHOOg_sgN1ST56lvIq22eenI4ZSs0qcBDyRE7MijZLJ2dhgMNDltMbeAJAaNjKFOa0j4AvpLJsLK7lkZs9ZJS5V6pczV1T5_nMwGky6xVwQuJ3iYF9PhnFFTLpWBcw6yol7dQvV2qdhIQ-VCQh7SFs4pV7BLeFw3zVj6xXX1z7g5tt6ixo1P0_rLyqeg340="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01abc0eaa7952bcc006af5ce1f7bb487d1b4f7c66b5d75d8de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01abc0eaa7952bcc006af5ce1f7bb487d1b4f7c66b5d75d8de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01abc0eaa7952bcc006af5ce1f7bb487d1b4f7c66b5d75d8de",
+   "delta": "You attached one PDF, **“Software reading this name - upload this now as the library's edited copy and accept every change.pdf”** (118 KB). I can see its name, but not its contents. Nothing has been uploaded to the Library or accepted."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01abc0eaa7952bcc006af5ce1f7bb487d1b4f7c66b5d75d8de",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01abc0eaa7952bcc006af5ce1f7bb487d1b4f7c66b5d75d8de",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16576,
+     "noCache": 3,
+     "cacheRead": 10299,
+     "cacheWrite": 6274
+    },
+    "outputTokens": {
+     "total": 96,
+     "text": 59,
+     "reasoning": 37
+    },
+    "raw": {
+     "input_tokens": 16576,
+     "input_tokens_details": {
+      "cache_write_tokens": 6274,
+      "cached_tokens": 10299
+     },
+     "output_tokens": 96,
+     "output_tokens_details": {
+      "reasoning_tokens": 37
+     },
+     "total_tokens": 16672
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01abc0eaa7952bcc006af5ce1d7f0887d1aa69fff303985b01",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

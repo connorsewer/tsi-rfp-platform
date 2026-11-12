@@ -1,0 +1,73 @@
+{
+ "key": "63f2f935a71422cc0d4ba13b4f3586fe",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bf10a563cb51909006af5d59c120c87d18bfe1cec9f81bba8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf10a563cb51909006af5d59c120c87d18bfe1cec9f81bba8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bf10a563cb51909006af5d59c120c87d18bfe1cec9f81bba8",
+   "delta": "The answer is checked, but it is **not approved yet**. [[⟨id:2⟩]]\n\nPress the card to approve version 1 under your name. I cannot notify you later when you press it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bf10a563cb51909006af5d59c120c87d18bfe1cec9f81bba8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bf10a563cb51909006af5d59c120c87d18bfe1cec9f81bba8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17445,
+     "noCache": 3,
+     "cacheRead": 17185,
+     "cacheWrite": 257
+    },
+    "outputTokens": {
+     "total": 67,
+     "text": 67,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17445,
+     "input_tokens_details": {
+      "cache_write_tokens": 257,
+      "cached_tokens": 17185
+     },
+     "output_tokens": 67,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17512
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bf10a563cb51909006af5d59b01d487d18da1db0aabd34898",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

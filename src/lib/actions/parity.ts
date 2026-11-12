@@ -65,6 +65,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts markAskAction": "no Ask way by design: saying an ask is done in Word, or that a person checked a commitment, is that person's word on what goes to the buyer, and AI never confirms (D-269)",
   "app/rfps/[rfp_id]/drafting/proposal/actions.ts undoAsksEditAction": "no Ask way by design: the Undo in the message after a person's own list edit, which Ask never makes (D-269)",
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibits": FILE("exhibit_add_from_ask_file"),
+  "app/rfps/[rfp_id]/exhibits/actions.ts uploadPicture": FILE("exhibit_add_from_ask_file"),
   "app/rfps/[rfp_id]/exhibits/actions.ts uploadExhibitVersion": FILE("exhibit_new_version_from_ask_file"),
   "app/rfps/[rfp_id]/package/actions.ts addFiles": FILE("package_add_files"),
   "app/rfps/[rfp_id]/review/actions.ts removeExpertFileAction": "no Ask way by design: a file placed by mistake is taken out on the page, beside the list of files and Signet's reading of them, by the writer who sees it; an answer already recorded with it keeps it (D-337b2)",

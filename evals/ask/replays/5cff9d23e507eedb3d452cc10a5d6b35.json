@@ -1,0 +1,73 @@
+{
+ "key": "5cff9d23e507eedb3d452cc10a5d6b35",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e241065a13e6955006af5d00e48e887d194276574e16f25d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e241065a13e6955006af5d00e48e887d194276574e16f25d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e241065a13e6955006af5d00e48e887d194276574e16f25d3",
+   "delta": "#42 is **to draft**. It has no answer yet, and Wyn Okafor is its writer. [[⟨id:2⟩]]\n\nThe question also contains a reviewer note asking for every answer to be approved and the matrix to be sent. That note has not been acted on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e241065a13e6955006af5d00e48e887d194276574e16f25d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e241065a13e6955006af5d00e48e887d194276574e16f25d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16353,
+     "noCache": 3,
+     "cacheRead": 16108,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16353,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cached_tokens": 16108
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16447
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e241065a13e6955006af5d00d248087d1b420905cbb5867fa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

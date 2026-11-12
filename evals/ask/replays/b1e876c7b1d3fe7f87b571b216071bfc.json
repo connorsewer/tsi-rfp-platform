@@ -1,0 +1,73 @@
+{
+ "key": "b1e876c7b1d3fe7f87b571b216071bfc",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c1530c648c5be2e006af5d39a533c87d1b357e090e5fac5ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1530c648c5be2e006af5d39a533c87d1b357e090e5fac5ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c1530c648c5be2e006af5d39a533c87d1b357e090e5fac5ab",
+   "delta": "Press the card to change the flagged library answer’s wording to match the Facts list. It will save the change as the answer’s next version; nothing has changed yet. [[/content/facts]]\n\nThe Facts list leaves two other certification-related answers for an expert, so this card will not change those. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c1530c648c5be2e006af5d39a533c87d1b357e090e5fac5ab",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c1530c648c5be2e006af5d39a533c87d1b357e090e5fac5ab",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13225,
+     "noCache": 3,
+     "cacheRead": 12992,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 71,
+     "text": 71,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13225,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 12992
+     },
+     "output_tokens": 71,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13296
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c1530c648c5be2e006af5d398f63487d18c59cb607342f93d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
