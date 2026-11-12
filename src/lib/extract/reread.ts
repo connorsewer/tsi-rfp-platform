@@ -98,6 +98,14 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   // D-298: both ends of a compliance matrix link, removed ones too (the rows keep their history).
   const links = db.select({ a: requirement_links.requirement_id, b: requirement_links.answered_by_requirement_id }).from(requirement_links).where(eq(requirement_links.rfp_id, rfp_id)).all();
   add(links.flatMap((l) => [{ id: l.a }, { id: l.b }]));
+  // D-451: a row a person marked in the buyer's X columns, or answered Additional cost for.
+  add(
+    db
+      .select({ id: requirements.requirement_id })
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, rfp_id), sql`(${requirements.sheet_mark} is not null or ${requirements.sheet_cost} is not null)`))
+      .all(),
+  );
   add(db.select({ id: matrix_notes.requirement_id }).from(matrix_notes).where(eq(matrix_notes.rfp_id, rfp_id)).all());
   // D-399: the heading of a section sent to an expert, and the gate rows their answer counts on.
   for (const d of db.select({ heading: expert_documents.heading_requirement_id, covered: expert_documents.covered_requirement_ids }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all()) {

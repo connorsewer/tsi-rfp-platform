@@ -1,0 +1,73 @@
+{
+ "key": "f8cce5b4368923f5b7ae7d669bec0977",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0abc4661783463de006af4e3bfa3e887d1a93d68edeebc76ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0abc4661783463de006af4e3bfa3e887d1a93d68edeebc76ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0abc4661783463de006af4e3bfa3e887d1a93d68edeebc76ea",
+   "delta": "See **Key dates** on **Plan & assign**, beside the plan. The date for buyer questions is not recorded there for this RFP. [[/rfps/⟨id:1⟩/plan]]\n\nDates are confirmed on **Fields**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0abc4661783463de006af4e3bfa3e887d1a93d68edeebc76ea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0abc4661783463de006af4e3bfa3e887d1a93d68edeebc76ea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18388,
+     "noCache": 3,
+     "cacheRead": 18205,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18388,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cached_tokens": 18205
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18497
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0abc4661783463de006af4e3beb60c87d189e84c3a3af2959f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

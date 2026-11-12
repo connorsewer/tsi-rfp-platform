@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import ExcelJS from "exceljs";
-import { cellText } from "@/lib/ingest/text/xlsx";
+import { cellText } from "@/lib/ingest/text/workbook";
 
 /**
  * Responsive export reader (WO-retrieve item 2). Three .xlsx files, one sheet

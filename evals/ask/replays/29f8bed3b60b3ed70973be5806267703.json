@@ -1,0 +1,73 @@
+{
+ "key": "29f8bed3b60b3ed70973be5806267703",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c269a1fe4a92bd6006af4e6af26ec87d1a36bf25753e7104a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c269a1fe4a92bd6006af4e6af26ec87d1a36bf25753e7104a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c269a1fe4a92bd6006af4e6af26ec87d1a36bf25753e7104a",
+   "delta": "The card will record Dani’s email as her answer to the MFA question when you press it. It has **not been recorded yet**. I cannot tell you it is recorded until you press the card. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c269a1fe4a92bd6006af4e6af26ec87d1a36bf25753e7104a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c269a1fe4a92bd6006af4e6af26ec87d1a36bf25753e7104a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19021,
+     "noCache": 3,
+     "cacheRead": 18755,
+     "cacheWrite": 263
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 70,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19021,
+     "input_tokens_details": {
+      "cache_write_tokens": 263,
+      "cached_tokens": 18755
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19091
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c269a1fe4a92bd6006af4e6ae50c087d1b655550b9a529d8b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

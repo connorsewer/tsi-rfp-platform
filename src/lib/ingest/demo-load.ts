@@ -10,7 +10,8 @@ import type { PACKAGE_SOURCE_TYPE } from "@/lib/domain/enums";
 import { entityForLine } from "@/lib/rfp/entity";
 import { addPackageItems } from "./store";
 import { extractText } from "./extract-text";
-import { cellText, sheetLayout } from "./text/xlsx";
+import { sheetLayout } from "./text/xlsx";
+import { cellText } from "./text/workbook";
 import { recordEvent } from "@/lib/domain/events";
 
 export type DemoPackageName = "saskatchewan" | "unity" | "denver";
