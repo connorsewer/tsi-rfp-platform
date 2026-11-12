@@ -98,8 +98,9 @@ describe("type scale", () => {
       // D-222: an exhibit's name is its row's title cell; Upload's "Tie to a requirement" is a control label.
       "components/exhibits/answer-exhibits.tsx",
       "components/exhibits/exhibits-view.tsx",
-      // D-233: "Graphic" and "Place it after" are control labels; a picture row's title is its row's title cell.
-      "components/exhibits/put-graphic.tsx",
+      // D-233, D-459: "Picture" and "Place it after" are control labels; a picture row's title is its row's title cell.
+      "components/exhibits/put-picture.tsx",
+      "components/exhibits/picture-choice.tsx",
       "components/exhibits/word-pictures.tsx",
       "components/write/facts-registry.tsx",
       // Cohesion batch 1 (X-7): a row's title cell is 500 on every table: package files, plan tasks, library used.

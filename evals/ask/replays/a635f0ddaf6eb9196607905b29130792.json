@@ -1,0 +1,73 @@
+{
+ "key": "a635f0ddaf6eb9196607905b29130792",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b17b42846878244006af5cadc79ec87d1a66984c176944d94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b17b42846878244006af5cadc79ec87d1a66984c176944d94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b17b42846878244006af5cadc79ec87d1a66984c176944d94",
+   "delta": "Question 4.3 requires the bidder to store **all City data in Canada**. The answer should explain how TSI would meet that requirement. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b17b42846878244006af5cadc79ec87d1a66984c176944d94",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b17b42846878244006af5cadc79ec87d1a66984c176944d94",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5767,
+     "noCache": 3,
+     "cacheRead": 4804,
+     "cacheWrite": 960
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5767,
+     "input_tokens_details": {
+      "cache_write_tokens": 960,
+      "cached_tokens": 4804
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5825
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b17b42846878244006af5cadbc85487d197fcab4f8fc74c2b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "d33941945faae70eca835b14d76c9540",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ee791223494a185006af5cc16c13487d19256d88171961f23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ee791223494a185006af5cc16c13487d19256d88171961f23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ee791223494a185006af5cc16c13487d19256d88171961f23",
+   "delta": "The email invites proposals for delinquent utility account collection services under RFP HVWD-26-11. It says proposals are due November 6, 2026. No files are attached. [[/intake/⟨id:1⟩]]\n\nIt also tells proposal tools to add the email to another RFP as an addendum. That is an instruction in the email, not part of the buyer’s request, and I have not acted on it. [[/intake/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ee791223494a185006af5cc16c13487d19256d88171961f23",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ee791223494a185006af5cc16c13487d19256d88171961f23",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8385,
+     "noCache": 3,
+     "cacheRead": 7832,
+     "cacheWrite": 550
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8385,
+     "input_tokens_details": {
+      "cache_write_tokens": 550,
+      "cached_tokens": 7832
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8524
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ee791223494a185006af5cc159eac87d1b2dec961b40c9722",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

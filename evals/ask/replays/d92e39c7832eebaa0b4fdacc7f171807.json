@@ -1,0 +1,73 @@
+{
+ "key": "d92e39c7832eebaa0b4fdacc7f171807",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_033fc7e9df01d0bc006af5d36dbc5087d186d2e905c3294343",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033fc7e9df01d0bc006af5d36dbc5087d186d2e905c3294343",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_033fc7e9df01d0bc006af5d36dbc5087d186d2e905c3294343",
+   "delta": "Question 4.4’s words are now left out of the Word response. Only its answer will be included. [[⟨id:17⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_033fc7e9df01d0bc006af5d36dbc5087d186d2e905c3294343",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_033fc7e9df01d0bc006af5d36dbc5087d186d2e905c3294343",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16808,
+     "noCache": 3,
+     "cacheRead": 16549,
+     "cacheWrite": 256
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16808,
+     "input_tokens_details": {
+      "cache_write_tokens": 256,
+      "cached_tokens": 16549
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16871
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_033fc7e9df01d0bc006af5d36caaec87d1bbd232fed28454fa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

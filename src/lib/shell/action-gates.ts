@@ -246,6 +246,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     untieExhibitAction: ["writer"],
     uploadExhibitVersion: ["writer"],
     uploadExhibits: ["writer"],
+    uploadPicture: ["writer"],
     restoreExhibitVersion: ["writer"],
     // D-233: a graphic in an answer, and a picture from a Word copy.
     putFigureAction: ["writer"],
