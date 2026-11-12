@@ -23,6 +23,7 @@ import { compareEdits, confirmCarried, decideFactEditsAction, decideInboxCandida
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
+import { LibraryDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "From RFPs · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -58,6 +59,7 @@ export default async function LibraryInboxPage() {
     <PageFrame width="full">
       <PageHeader
         title="From RFPs"
+        more={<LibraryDownloadItems tab="inbox" />}
         meta={
           [
             waiting || in_library ? (parts.length ? parts.join(" · ") : "Nothing to decide") : null,

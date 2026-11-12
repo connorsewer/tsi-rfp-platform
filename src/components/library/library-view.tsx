@@ -11,6 +11,7 @@ import { useAddActs, type AddActsProps } from "./add-menu";
 import { DraftAnswerLink } from "./draft-answer-link";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { LibraryDownloadItems } from "./library-downloads";
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
@@ -387,15 +388,15 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
     [setP, p.cols],
   );
 
-  const exportHref = useMemo(() => {
+  // D-510: the list's own address, so the files hold what the list shows.
+  const listQuery = useMemo(() => {
     const qs = new URLSearchParams();
     if (p.q) qs.set("q", p.q);
     for (const k of FACET_KEYS) if (p[k].length) qs.set(k, p[k].join(","));
     if (p.queue) qs.set("queue", p.queue);
     if (p.all) qs.set("all", "1");
     if (p.sort && p.sort !== "match") qs.set("sort", p.sort);
-    const s = qs.toString();
-    return `/content/export${s ? `?${s}` : ""}`;
+    return qs.toString();
   }, [p]);
 
   const total = health.total;
@@ -472,14 +473,11 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
             <>
               {addActs.items}
               {adds && <DropdownMenuSeparator />}
-              <DropdownMenuItem render={<a href={exportHref} download />}>
-                <FileOutput aria-hidden />
-                Export CSV, this view
-              </DropdownMenuItem>
+              <LibraryDownloadItems tab="entries" query={listQuery} />
               {/* D-153: the whole usable Library as Markdown files, for other tools to read. */}
               <DropdownMenuItem render={<a href="/content/export/markdown" download />}>
                 <FileOutput aria-hidden />
-                Export Markdown, whole library
+                Download Markdown files, whole library
               </DropdownMenuItem>
             </>
           }

@@ -392,6 +392,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-461 | 2026-11-10 | Excel files are read as the bidder sees them: hidden sheets, rows and columns are left out and named, and each row carries its dropdown choices | here | |
 | D-506 | 2026-11-11 | First drafts are safe to start on their own: their cap counts what every run really spent, they never take the system reserve, one drafting run per RFP, and each question is checked again just before it is drafted (step 1 of the first switch) | here | |
 | D-505 | 2026-11-11 | An answer can be edited in the buyer's spreadsheet in Excel and brought back: each changed answer is a proposed change, and the final file is always made again from the original | here | |
+| D-510 | 2026-11-12 | Every Library tab downloads as CSV or Markdown, through one table writer, holding what the tab shows | here | Follows D-153 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3040,3 +3041,10 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Listed, not proposed.** A cleared answer (Send back returns a question), a number, date or formula, an unmatched row, typing outside the answers, a short Yes or No that disagrees, and comments. The review page lists each under Not brought back. None of it reaches the final file, which is made again from the buyer's original and the approved answers.
 - **Ask.** `rfp_upload_edited_copy` takes an attached .xlsx the same way, with the same checks before anything is kept (`readExcelCopy`).
 - Migration 0093: `document_imports.kind` ("word" or "excel") and `package_item_id`. New event `export.xlsx_working_copy`; proposed change source `excel`. Tests: `src/lib/export/excel-back.test.ts`.
+
+## D-510 · 2026-11-12 · Every Library tab downloads as CSV or Markdown, through one table writer, holding what the tab shows
+- **Why.** Connor, 12 Nov: any user should be able to download every Library page as CSV and Markdown, as Entries already allowed; To review, From RFPs, Facts and Owners had none.
+- **One writer.** `lib/export/table.ts` writes an `ExportTable` (columns, rows, a title and a note) as CSV (byte order mark, formula-safe cells through `csvCell`) or as Markdown (a heading, then one section per row: short values as a list, answer-length text as paragraphs that cannot start a heading). Nothing else writes these files.
+- **One builder per tab.** `lib/library/downloads.ts` builds each tab's table from the same functions its page reads: Entries from the list's search, filters and sort; To review from `reviewQueue` for the same view and owner; From RFPs from figures to update, repeated edits and answers to decide; Facts from the facts list with keeper and last confirmation; Owners from `suggestedOwnerRows`, which `ownerSuggestions` now also reads, so the page and the file count the same entries.
+- **Where.** `GET /content/export/<tab>?format=csv|md` (`entries`, `review`, `inbox`, `facts`, `owners`). `/content/export` stays as the Entries CSV for older links; `/content/export/markdown` stays the whole Library as a zip of files (D-153). Each tab's More menu ends with Download CSV and Download Markdown (`components/library/library-downloads.tsx`). Open to anyone who can see the Library, as before.
+- No migration, schema, enum, event or contract change. Ask reads nothing new. Tests: `src/lib/export/table.test.ts`, `src/lib/library/downloads.test.ts`.

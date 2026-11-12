@@ -30,6 +30,7 @@ import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
 import { EntryTitle } from "@/components/library/entry-title";
+import { LibraryDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "Review · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -91,6 +92,7 @@ export default async function ReviewPage({ searchParams }: PageProps<"/content/r
         <PageHeader
           className="px-(--gutter) pt-5 pb-3"
           title="To review"
+          more={<LibraryDownloadItems tab="review" query={scope(view)} />}
           meta={
             <>
               {view === "sent" ? (

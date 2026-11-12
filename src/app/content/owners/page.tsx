@@ -14,6 +14,7 @@ import { acceptEverySuggestedOwner, acceptSuggestedOwners, suggestedEntriesFor }
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesWriterEdits } from "@/lib/shell/who-can";
 import { WhoCan } from "@/components/shell/who-can";
+import { LibraryDownloadItems } from "@/components/library/library-downloads";
 
 export const metadata = { title: "Suggested owners · Library · Signet" };
 export const dynamic = "force-dynamic";
@@ -35,6 +36,7 @@ export default async function SuggestedOwnersPage() {
     <PageFrame width="full">
       <PageHeader
         title="Suggested owners"
+        more={<LibraryDownloadItems tab="owners" />}
         meta={
           [
             s.groups.length

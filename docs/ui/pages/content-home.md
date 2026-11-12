@@ -37,7 +37,7 @@ Nikki and writers (daily, looking up answers), custodians (Nikki, Connor, Joanna
 | Region | Element | Component | Source | Data | Notes |
 |---|---|---|---|---|---|
 | Header | Title, count line | `PageHeader` | custom | `count(content_items)`, latest `content.import_completed` event | |
-| Header | Export CSV | button | | new route handler `src/app/content/export/route.ts` using `csvCell` (`src/lib/export/csv.ts`) | Exports the current filtered set; Nikki asked for CSV and Excel |
+| Header | More › Download CSV, Download Markdown | menu items | | `src/app/content/export/[tab]/route.ts` through `lib/export/table.ts` (D-510) | The current filtered set; Nikki asked for CSV and Excel. Every Library tab has the same two items |
 | Search | Search box | `input-group` + `kbd` | shadcn | `searchContent()` (`src/lib/retrieve/search.ts`, FTS5 bm25) | Debounced 150 ms, `?q=` via nuqs. Results replace the table rows and add a "why it matched" snippet column |
 | Search | Search / Ask switch | `toggle-group` | shadcn | `?mode=` | Ask routes to `/content/search?ask=` (Wave 2); in Wave 1 the Ask segment is absent, not disabled |
 | Health | HealthStrip | `HealthStrip` | custom | approved = trust in (approved_trusted, approved_with_conditions); with owner = `owner_id` not null; ever reviewed = `last_reviewed_at` not null, median days since; stale = `trust_status = 'stale'` | Each figure has a neutral meter and one line saying what moves it ("Owners by rule not run yet"). A figure that can't be computed says so; it never shows a fake zero |
