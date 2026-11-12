@@ -12,10 +12,11 @@ import { propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
 import { withoutFigures } from "@/lib/exhibits/figures";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { cellText } from "@/lib/ingest/text/workbook";
-import { sheetLayout } from "@/lib/ingest/text/xlsx";
 import { checkZip, ROUND_TRIP_LIMITS, ZipTooLargeError } from "@/lib/ingest/zip-guard";
 import { FORMATTING_LOST, placeEdit, sameCell } from "./place-edit";
 import { copyIdOf, parseRef } from "./xlsx-cells";
+import { matchSheet, sameWords, type SheetMatch } from "./excel-match";
+import { plainText } from "@/lib/text/rich";
 import type { WorkingCell } from "./xlsx-fill";
 
 /**
@@ -52,8 +53,6 @@ export const TOO_DIFFERENT = `Most answers in this file differ from the copy it 
 /** The legacy Office header: an .xls, or an .xlsx Excel locked with a password. */
 const OLE = Buffer.from([0xd0, 0xcf, 0x11, 0xe0]);
 
-const sameWords = (text: string) => text.normalize("NFKC").replace(/ /g, " ").replace(/\s+/g, " ").trim().toLowerCase();
-
 export interface CopyMade {
   event_id: string;
   package_item_id: string;
@@ -88,8 +87,6 @@ function wordsIn(book: ExcelJS.Workbook): Set<string> {
   return out;
 }
 
-/** A row's question words in a sheet, by the question column the copy's layout names. */
-const questionAt = (sheet: ExcelJS.Worksheet, row: number, col: number) => sameWords(cellText(sheet.getRow(row).getCell(col)));
 
 /** Excel's own kind of value in a cell: words come back, a formula, date or number is listed. */
 function isText(cell: ExcelJS.Cell): boolean {
@@ -161,8 +158,9 @@ export async function readExcelCopy(db: Db, input: ExcelBackInput): Promise<Exce
   } catch (err) {
     return { ok: false, message: err instanceof ZipTooLargeError ? err.message : NOT_XLSX };
   }
+  // Every part, not only .xml and .rels: comments' drawings (.vml) are XML too. The zip guard has already bounded the sizes.
   for (const name of Object.keys(zip.files)) {
-    if (!/\.(xml|rels)$/i.test(name)) continue;
+    if (zip.files[name].dir) continue;
     if (/<!DOCTYPE/i.test(await zip.files[name].async("string"))) return { ok: false, message: UNSAFE };
   }
   const checksum = createHash("sha256").update(input.buffer).digest("hex");
@@ -224,22 +222,11 @@ export interface Read {
   tooDifferent: boolean;
 }
 
-/** The rows of a sheet in the copy that came back, by their question words, for finding a moved row. */
-function rowsByQuestion(sheet: ExcelJS.Worksheet, col: number): Map<string, number[]> {
-  const out = new Map<string, number[]>();
-  sheet.eachRow((row, n) => {
-    const w = sameWords(cellText(row.getCell(col)));
-    if (w) out.set(w, [...(out.get(w) ?? []), n]);
-  });
-  return out;
-}
-
 function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook, back: ExcelJS.Workbook): Read {
   const items: ExcelListed[] = [];
   const proposals: Proposal[] = [];
   let unchanged = 0;
   let found = 0;
-  let changedOrLost = 0;
 
   // Every answer slot of this workbook: the cells the copy wrote, and the empty ones a person may have typed into.
   const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
@@ -247,36 +234,34 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
   const wrote = new Map(copy.cells.filter((c) => !c.short).map((c) => [c.requirement_id, c]));
   const shorts = copy.cells.filter((c) => c.short);
   // A slot belongs to this workbook when its row was read from it, or its cell was read from these exact bytes (D-451).
-  const bytes = db.select({ checksum: package_items.checksum }).from(package_items).where(eq(package_items.package_item_id, copy.package_item_id)).get()?.checksum;
-  const ofThis = (r: (typeof all)[number]) => fileOf.get(r.requirement_id) === copy.package_item_id || (!!bytes && r.answer_slot?.checksum === bytes);
+  // D-243, as the fill reads it: a question read from another of the buyer's workbooks is that one's.
+  const files = db.select({ id: package_items.package_item_id, name: package_items.original_filename, checksum: package_items.checksum }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const otherBooks = new Set(files.filter((f) => f.id !== copy.package_item_id && /\.xls[xm]?$/i.test(f.name ?? "")).map((f) => f.id));
+  const bytes = files.find((f) => f.id === copy.package_item_id)?.checksum;
+  const ofThis = (r: (typeof all)[number]) => {
+    const from = fileOf.get(r.requirement_id);
+    return from === copy.package_item_id || (!!bytes && r.answer_slot?.checksum === bytes && !otherBooks.has(from ?? ""));
+  };
   const slots = all
     .filter((r) => r.answer_slot && (wrote.has(r.requirement_id) || ofThis(r)))
     .map((r) => ({ requirement: r, sheet: r.answer_slot!.sheet, cell: wrote.get(r.requirement_id)?.cell ?? r.answer_slot!.cell, version: wrote.get(r.requirement_id)?.version ?? 0 }));
 
-  // Per sheet: the copy's layout (its question column), and the rows of the file that came back by their question words.
-  const layouts = new Map<string, { question: number; rows: Map<string, number[]> } | null>();
-  const layoutOf = (name: string) => {
-    if (!layouts.has(name)) {
+  // Per sheet: where its columns and rows went in the file that came back.
+  const matches = new Map<string, SheetMatch | null>();
+  const matchOf = (name: string): SheetMatch | null => {
+    if (!matches.has(name)) {
       const ours = kept.getWorksheet(name);
       const theirs = back.getWorksheet(name);
-      const layout = ours ? sheetLayout(ours) : null;
-      layouts.set(name, layout && theirs ? { question: layout.question_column, rows: rowsByQuestion(theirs, layout.question_column) } : null);
+      matches.set(name, ours && theirs ? matchSheet(ours, theirs) : null);
     }
-    return layouts.get(name)!;
+    return matches.get(name)!;
   };
-  // Where each of the copy's rows went in the file that came back, per sheet.
-  const moved = new Map<string, Map<number, number>>();
-  const rowOf = (sheet: string, row: number): number | null => {
-    const layout = layoutOf(sheet);
-    const ours = kept.getWorksheet(sheet);
-    const theirs = back.getWorksheet(sheet);
-    if (!layout || !ours || !theirs) return null;
-    const asked = questionAt(ours, row, layout.question);
-    if (!asked) return null;
-    // The same row when it still asks the same question; else the one row that does.
-    const at = questionAt(theirs, row, layout.question) === asked ? row : (layout.rows.get(asked)?.length === 1 ? layout.rows.get(asked)![0] : null);
-    if (at !== null) moved.set(sheet, (moved.get(sheet) ?? new Map()).set(row, at));
-    return at;
+  /** The cell in the file that came back for a cell of the copy, or null when its row or column cannot be placed. */
+  const placeOf = (sheet: string, at: { row: number; col: number }) => {
+    const m = matchOf(sheet);
+    const row = m?.row(at.row) ?? null;
+    const col = m?.col(at.col) ?? null;
+    return row === null || col === null ? null : { row, col };
   };
 
   for (const s of slots) {
@@ -285,16 +270,15 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     const theirs = back.getWorksheet(s.sheet);
     if (!at || !ours) continue;
     found += s.version ? 1 : 0;
-    const row = theirs ? rowOf(s.sheet, at.row) : null;
-    if (row === null) {
+    const there = theirs ? placeOf(s.sheet, at) : null;
+    if (there === null) {
       if (s.version) {
         items.push({ kind: "unmatched", sheet: s.sheet, cell: s.cell, requirement_id: s.requirement.requirement_id });
-        changedOrLost++;
       }
       continue;
     }
     const wroteText = cellText(ours.getCell(at.row, at.col));
-    const cell = theirs!.getCell(row, at.col);
+    const cell = theirs!.getCell(there.row, there.col);
     const cellRef = `${cell.address}`;
     const text = cellText(cell);
     if (sameCell(text, wroteText)) {
@@ -308,7 +292,6 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     if (!text.trim()) {
       // An answer cannot be empty in Signet; Send back is the way to return one.
       items.push({ kind: "cleared", sheet: s.sheet, cell: cellRef, requirement_id: s.requirement.requirement_id });
-      changedOrLost++;
       continue;
     }
     const req = s.requirement;
@@ -320,7 +303,6 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
       unchanged++;
       continue;
     }
-    changedOrLost++;
     proposals.push({
       target_type: "response_item",
       target_id: req.requirement_id,
@@ -338,10 +320,10 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     const at = parseRef(s.cell);
     const ours = kept.getWorksheet(s.sheet);
     const theirs = back.getWorksheet(s.sheet);
-    if (!at || !ours || !theirs) continue;
-    const row = rowOf(s.sheet, at.row);
-    if (row === null) continue;
-    if (!sameCell(cellText(theirs.getCell(row, at.col)), cellText(ours.getCell(at.row, at.col)))) items.push({ kind: "short_disagrees", sheet: s.sheet, cell: theirs.getCell(row, at.col).address, requirement_id: s.requirement_id });
+    const there = at && ours && theirs ? placeOf(s.sheet, at) : null;
+    if (!there) continue;
+    const cell = theirs!.getCell(there.row, there.col);
+    if (!sameCell(cellText(cell), cellText(ours!.getCell(at!.row, at!.col)))) items.push({ kind: "short_disagrees", sheet: s.sheet, cell: cell.address, requirement_id: s.requirement_id });
   }
 
   // Typing outside the answers: on each matched row, any other cell that changed; any row or column the copy did not have.
@@ -359,21 +341,21 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
       }));
       return;
     }
-    const rows = moved.get(theirs.name) ?? new Map<number, number>();
-    const mapped = new Map([...rows].map(([o, t]) => [t, o]));
-    // The copy's rows whose question now sits on another row: what stands at their old place is new.
-    const left = new Set([...rows].filter(([o, t]) => o !== t).map(([o]) => o));
+    const m = matchOf(theirs.name);
     const cols = answerCols.get(theirs.name) ?? new Set<number>();
     theirs.eachRow((row, n) => {
-      const from = mapped.get(n) ?? (left.has(n) ? null : n);
+      // With no match for the sheet, the copy's own row and column stand for each cell.
+      const from = m ? m.ourRow(n) : n;
       row.eachCell({ includeEmpty: false }, (cell, col) => {
-        if (cell.note && !(from && ours.getCell(from, col).note)) {
+        const fromCol = m ? m.ourCol(col) : col;
+        const was = from !== null && fromCol !== null ? ours.getCell(from, fromCol) : null;
+        if (cell.note && !was?.note) {
           comments++;
           items.push({ kind: "comment", sheet: theirs.name, cell: cell.address });
         }
-        if (cols.has(col) && from !== null && mapped.has(n)) return;
-        const was = from ? cellText(ours.getCell(from, col)) : "";
-        if (!sameCell(cellText(cell), was)) items.push({ kind: "outside", sheet: theirs.name, cell: cell.address });
+        // An answer cell on a placed row was read above.
+        if (fromCol !== null && cols.has(fromCol) && from !== null && m?.row(from) === n) return;
+        if (!sameCell(cellText(cell), was ? cellText(was) : "")) items.push({ kind: "outside", sheet: theirs.name, cell: cell.address });
       });
     });
   });
@@ -387,9 +369,21 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     comments,
     items,
   };
-  // Most answers differ or are gone: the wrong file, not a page of edits.
-  const tooDifferent = found >= 4 && changedOrLost > found / 2 && excel.unmatched > found / 4;
+  // Most answers are gone, or most share almost no words with the answer the copy carried: the wrong file, not a page of edits.
+  const unlike = proposals.filter((p) => p.base_version && overlap(p.base_text, p.proposed_text) < UNLIKE).length;
+  const tooDifferent = found >= 4 && (unlike > found / 2 || excel.unmatched > found / 2);
   return { found, unchanged, proposals, excel, tooDifferent };
+}
+
+/** Below this share of the copy's words still in the answer, the answer reads as another answer, not an edit of it. */
+const UNLIKE = 0.2;
+
+/** The share of the copy's answer words that the answer brought back still has. */
+function overlap(before: string, after: string): number {
+  const was = new Set(sameWords(plainText(before)).split(" ").filter((w) => w.length > 2));
+  if (!was.size) return 1;
+  const now = new Set(sameWords(plainText(after)).split(" "));
+  return [...was].filter((w) => now.has(w)).length / was.size;
 }
 
 /** The buyer's workbook a working copy came from, and its name, for the page and Ask. */

@@ -11,7 +11,8 @@ import { content_items, document_imports, package_items, proposed_changes, requi
 import { exportDir } from "./paths";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { copyIdOf, writeCells } from "./xlsx-cells";
-import { BLANK_ORIGINAL, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED } from "./excel-back";
+import { BLANK_ORIGINAL, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, TOO_DIFFERENT } from "./excel-back";
+import { matchSheet } from "./excel-match";
 import { FORMATTING_LOST, placeEdit } from "./place-edit";
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsi-excel-back-"));
@@ -155,6 +156,42 @@ describe("bringing an Excel working copy back", () => {
     expect(r.excel.items.filter((i) => i.kind === "outside").map((i) => i.cell).sort()).toEqual(["A2", "B2"]);
   });
 
+  it("follows the answers when a column is deleted or inserted, by the header's words", async () => {
+    const { db, rfp_id, item, ids } = await seed([{ text: "A0." }, { text: "A1." }, { text: "A2." }, { text: "A3." }]);
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    // Notes typed in E, then the empty Yes/No column C deleted: the answers now stand in C and the notes in D.
+    const deleted = await editRewriting(copy.path, (sheet) => {
+      for (let r = 2; r <= 5; r++) sheet.getCell(`E${r}`).value = `My note ${r}.`;
+      sheet.getCell("D3").value = "A1 with more words.";
+      sheet.spliceColumns(3, 1);
+    });
+    const r = await bringBack(db, rfp_id, deleted);
+    if (!r.ok) throw new Error(r.message);
+    expect(r).toMatchObject({ changed: 1, unchanged: 3 });
+    expect(changesOf(db).map((c) => [c.target_id, c.proposed_text])).toEqual([[ids[1], "A1 with more words."]]);
+    expect(r.excel.items.filter((i) => i.kind === "outside").map((i) => i.cell).sort()).toEqual(["D2", "D3", "D4", "D5"]);
+
+    // A column inserted before the answers moves them right.
+    const inserted = await editRewriting(copy.path, (sheet) => {
+      sheet.spliceColumns(2, 0, ["Section", "S1", "S1", "S2", "S2"]);
+      sheet.getCell("E4").value = "A2 with more words.";
+    });
+    const again = await bringBack(db, rfp_id, inserted);
+    if (!again.ok) throw new Error(again.message);
+    expect(again).toMatchObject({ changed: 1 });
+    expect(changesOf(db).find((c) => c.target_id === ids[2])?.proposed_text).toBe("A2 with more words.");
+  });
+
+  it("refuses a file whose answers all read as other answers, though every row matched", async () => {
+    const { db, rfp_id, item } = await seed([{ text: "TSI uses role based access control." }, { text: "MFA is enforced for staff." }, { text: "Data is encrypted with AES-256." }, { text: "A firm tests the network yearly." }]);
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const back = await editRewriting(copy.path, (sheet) => {
+      for (let r = 2; r <= 5; r++) sheet.getCell(`D${r}`).value = `Something unrelated number ${r}.`;
+    });
+    expect(await bringBack(db, rfp_id, back)).toEqual({ ok: false, message: TOO_DIFFERENT });
+    expect(changesOf(db)).toHaveLength(0);
+  });
+
   it("lists, and does not propose, a cleared answer, a number, a formula and typing outside the answers", async () => {
     const { db, rfp_id, item, ids } = await seed([{ text: "A0." }, { text: "A1." }, { text: "A2." }, { text: "A3." }]);
     const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
@@ -199,5 +236,36 @@ describe("bringing an Excel working copy back", () => {
     const forged = await zip.generateAsync({ type: "nodebuffer" });
     expect(await bringBack(db, rfp_id, forged)).toEqual({ ok: false, message: NOT_A_COPY });
     expect(changesOf(db)).toHaveLength(0);
+  });
+});
+
+describe("matching a sheet that came back", () => {
+  const book = (rows: string[][]) => {
+    const sheet = new ExcelJS.Workbook().addWorksheet("S");
+    rows.forEach((r) => sheet.addRow(r));
+    return sheet;
+  };
+  const HEAD = ["ID", "Question", "Answer"];
+
+  it("places a repeated question by its id, and lists it when the ids do not settle it", () => {
+    const ours = book([HEAD, ["1", "Describe your approach.", "a"], ["2", "Comments", "b"], ["3", "Describe staffing.", "c"], ["4", "Comments", "d"]]);
+    // The two Comments rows swapped places.
+    const theirs = book([HEAD, ["1", "Describe your approach.", "a"], ["4", "Comments", "d"], ["3", "Describe staffing.", "c"], ["2", "Comments", "b"]]);
+    const m = matchSheet(ours, theirs)!;
+    expect([m.row(3), m.row(5)]).toEqual([5, 3]);
+    const noIds = book([["Question", "Answer", "Notes"], ["Describe your approach.", "a", ""], ["Comments", "b", ""], ["Describe staffing.", "c", ""], ["Comments", "d", ""]]);
+    const sorted = book([["Question", "Answer", "Notes"], ["Comments", "b", ""], ["Comments", "d", ""], ["Describe staffing.", "c", ""], ["Describe your approach.", "a", ""]]);
+    const n = matchSheet(noIds, sorted)!;
+    expect([n.row(3), n.row(5)]).toEqual([null, null]);
+    expect(n.row(4)).toBe(4);
+  });
+
+  it("reads a heading below an inserted row as the same heading, not as typing", () => {
+    const ours = book([HEAD, ["", "Section A", ""], ["1", "Describe your approach.", "a"], ["", "Section B", ""], ["2", "Describe staffing.", "b"]]);
+    const theirs = book([HEAD, ["", "A row a person added", ""], ["", "Section A", ""], ["1", "Describe your approach.", "a"], ["", "Section B", ""], ["2", "Describe staffing.", "b"]]);
+    const m = matchSheet(ours, theirs)!;
+    expect(m.row(3)).toBe(4);
+    expect(m.ourRow(5)).toBe(4);
+    expect(m.ourRow(3)).toBe(2);
   });
 });
