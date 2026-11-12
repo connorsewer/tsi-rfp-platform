@@ -82,7 +82,7 @@ const WORDS: Record<string, Words> = {
   "drafting.reworded_accept": { name: "How confident Signet must be that two questions ask the same thing", effect: "At or above this, the two questions share one answer.", stricter: "higher" },
   "drafting.addendum_change_accept": { name: "How confident Signet must be that an addendum changes an answer", effect: "At or above this, the answer is flagged for a look. Nothing is blocked.", stricter: "lower" },
   "drafting.promise_red_below": { name: "When an unsupported commitment shows red", effect: "A commitment Signet reads below this shows red instead of amber.", stricter: "higher" },
-  "drafting.autopilot_cap_usd": { name: "First-draft spend per RFP", effect: "Once the plan is approved, Signet drafts the questions the Library covers, with no work from you, up to this estimate." },
+  "drafting.autopilot_cap_usd": { name: "First-draft spend per RFP", effect: "Once drafting is allowed, Signet drafts every empty question, with no work from you, and writes a best guess where the Library has nothing. Every run on the RFP counts toward this amount." },
   "drafting.placement_accept": { name: "How confident Signet must be where an instruction is met", effect: "Below this, the suggested place is dropped from the compliance list.", stricter: "higher" },
   "drafting.addendum_answer_accept": { name: "How confident Signet must be that an addendum answers TSI's question", effect: "Below this, the buyer's answer is not linked to the question TSI asked.", stricter: "higher" },
   "governance.number_pick_confidence_min": { name: "How confident Signet must be which fact a number states", effect: "Below this, a number that looks wrong shows amber, not red.", stricter: "lower" },

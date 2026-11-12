@@ -42,6 +42,7 @@ export function ListActs({
   approveClean,
   review = false,
   scope = null,
+  takeBack = null,
 }: {
   rfpId: string;
   actorId: string;
@@ -63,10 +64,13 @@ export function ListActs({
   review?: boolean;
   /** D-202: "Drafts from DebtNext and shared entries." on a DebtNext or VetVantage bid. */
   scope?: string | null;
+  /** D-506 step 2: the newest first-drafts run, while something of it can still be taken back. */
+  takeBack?: { changes: number; run: Run } | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirmClean, setConfirmClean] = useState(false);
+  const [confirmTakeBack, setConfirmTakeBack] = useState(false);
   const call = (fn: () => Promise<{ ok: boolean; message: string }>, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -89,6 +93,25 @@ export function ListActs({
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <Button pending={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
             Approve {clean}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
+  const takeBackDialog = takeBack && (
+    <AlertDialog open={confirmTakeBack} onOpenChange={setConfirmTakeBack}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Take back the first drafts?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Signet withdraws the {count(takeBack.changes, "change")} its first drafts made, except a draft or best guess someone changed, and does not start first drafts again.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <Button variant="destructive" pending={pending} onClick={() => call(() => takeBack.run(rfpId), () => setConfirmTakeBack(false))}>
+            Take back {takeBack.changes}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -136,7 +159,7 @@ export function ListActs({
       <div className="flex items-center gap-2">
         {primary}
         {/* Assign owners moved to Plan & assign; More shows only when it holds something. */}
-        {(!!lastTime || (clean > 0 && running)) && (
+        {(!!lastTime || (clean > 0 && running) || (!!takeBack && !running)) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
             More
@@ -153,12 +176,14 @@ export function ListActs({
                 Approve {count(clean, "clean answer")}
               </DropdownMenuItem>
             )}
+            {takeBack && !running && <DropdownMenuItem onClick={() => setConfirmTakeBack(true)}>Take back the first drafts…</DropdownMenuItem>}
           </DropdownMenuContent>
         </DropdownMenu>
         )}
       </div>
       {scope && !running && remaining > 0 && <p className="text-pretty text-meta text-tertiary">{scope}</p>}
       {cleanDialog}
+      {takeBackDialog}
     </div>
   );
 }

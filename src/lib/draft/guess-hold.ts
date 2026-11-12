@@ -22,3 +22,12 @@ export function heldByGuess(db: Db, rfp_id: string): Set<string> {
       .map((g) => g.id),
   );
 }
+
+/** How many best guesses wait for a person to keep or remove them, for the counts Ask reads. */
+export function guessesWaiting(db: Db, rfp_id: string): number {
+  return db
+    .select({ id: proposed_changes.proposed_change_id })
+    .from(proposed_changes)
+    .where(and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, "best_guess"), eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.decision, "pending")))
+    .all().length;
+}

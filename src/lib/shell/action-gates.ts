@@ -174,6 +174,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     saveDraftingNotes: ["writer"],
     startFromLastTimeAction: ["writer"],
     stopDraftingRun: ["writer"],
+    takeBackFirstDrafts: ["writer"],
     undoRevision: ["writer"],
     unlinkSameQuestionAction: ["writer"],
     writeBestGuessAction: ["writer"],

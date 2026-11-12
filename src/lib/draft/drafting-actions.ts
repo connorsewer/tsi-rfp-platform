@@ -22,6 +22,8 @@ import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { copySameAnswer, unlinkSameQuestion } from "@/lib/write/reworded";
 import { stopDraftingAs, stoppedLine } from "./batch";
+import { takeBackPreview, takeBackRun } from "./take-back";
+import { refuse } from "@/lib/actions/refusal";
 import { checkAnswer, checkInBackground, isChecking } from "./check-answer";
 import { startConsistency } from "./consistency";
 import { draftResponse } from "./draft";
@@ -104,6 +106,35 @@ export const DRAFTING_ACTIONS = {
     run: (i, { db, principal }): Said => {
       const stopped = stopDraftingAs(db, i.rfp_id, { actor_type: principal.via === "mcp" ? "integration" : "user", actor_id: principal.actor_id, via: principal.via });
       return stopped ? { ok: true, message: stoppedLine(stopped) } : { ok: false, message: "No drafting run is going." };
+    },
+  }),
+
+  /**
+   * D-506 step 2: Take back this run. First drafts start with no press, so the person can take a whole run back: every
+   * draft and expert question it wrote that nobody changed since, and every best guess still waiting. Undo cannot reverse
+   * it, so Ask puts it on a card, and only a person's press withdraws the run. Draft all drafts them again.
+   */
+  take_back_first_drafts: defineAction({
+    name: "take_back_first_drafts",
+    title: "Take back the first drafts",
+    describe: "Withdraws the drafts, expert questions and waiting best guesses the RFP's newest first-drafts run wrote, where nobody changed them since.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "answer_draft" },
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => {
+      const run = takeBackPreview(db, i.rfp_id);
+      if (!run.ok) return refuse("invalid_input", run.message);
+      const n = run.changes.size + run.guesses;
+      return { says: `Take back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { changes: run.changes.size, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
+    },
+    lasting: "Each question goes back to empty or to its version before the draft, and a draft or guess someone changed stays.",
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const r = takeBackRun(db, principal, i);
+      return { ok: r.ok, message: r.message };
     },
   }),
 
