@@ -51,6 +51,7 @@ const DECLINE = new Set<string>();
 const { startFirstDrafts } = await import("./autopilot");
 const { takeBackRun } = await import("./take-back");
 const { guessesWaiting } = await import("./guess-hold");
+const { draftingRefusal, PRE_DECISION_DRAFTING_TASK } = await import("./draft");
 
 const NIKKI: Principal = { person_id: "p-nikki", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "press-1" };
 const idle = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
@@ -149,5 +150,19 @@ describe("first drafts while reading (D-506b)", () => {
     read();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).run();
     expect((await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).started).toBe(false);
+  });
+
+  it("does not start on a pre-decision authorization alone: a person drafts there by choice", async () => {
+    const { db, rfp, read } = seed(["approved"]);
+    read();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).run();
+    db.insert(S.pre_decision_work_authorizations)
+      .values({ rfp_id: rfp.rfp_id, status: "active", permitted_task_types: [PRE_DECISION_DRAFTING_TASK], expiration_at: new Date(Date.now() + 86_400_000).toISOString(), decision_due_at: new Date(Date.now() + 86_400_000).toISOString(), authorized_by: "nikki.parker", effort_cap_hours: 4, escalation_owner_id: "nikki.parker" })
+      .run();
+    // The authorization lets a person draft...
+    expect(draftingRefusal(db, rfp.rfp_id)).toBeNull();
+    // ...and first drafts still wait for the pursue decision.
+    expect(await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).toEqual({ started: false, reason: "First drafts start after the pursue decision." });
+    expect(db.select().from(S.jobs).all()).toHaveLength(0);
   });
 });

@@ -11,7 +11,7 @@ import { draftSmeQuestion } from "@/lib/review/sme";
 import { questionCover, questionDomains } from "@/lib/write/owners";
 import { EXPERTS_ONLY } from "./best-guess";
 import { enqueueDrafting, estimatedDraftCostUsd, estimatedTaskCostUsd, latestDraftingJob, requirementsNeedingDraft } from "./batch";
-import { draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
+import { draftingRefusal, openQuestionsFor, pastPursueDecision, type DraftResult } from "./draft";
 import { byWeight, scoringWeights } from "./bid-context";
 
 /**
@@ -255,6 +255,8 @@ export async function startFirstDrafts(db: Db, gateway: AiGateway, rfp_id: strin
   if (mode === "plan" && why !== "plan") return { started: false, reason: "First drafts start when the plan is confirmed." };
   const refusal = draftingRefusal(db, rfp_id);
   if (refusal) return { started: false, reason: refusal };
+  // D-506b: a pre-decision authorization lets a person draft; it never starts a run with no press.
+  if (mode === "reading" && !pastPursueDecision(db, rfp_id)) return { started: false, reason: "First drafts start after the pursue decision." };
   if (drafterLive(latestDraftingJob(db, rfp_id))) return { started: false, reason: "Drafting is already running." };
   // Each question is read against the library before it is drafted or guessed; the read starts the run when it ends.
   if (mode === "reading" && !latestCoverage(db, rfp_id)) return { started: false, reason: "The library read has not finished yet." };
