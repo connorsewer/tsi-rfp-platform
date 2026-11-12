@@ -22,7 +22,7 @@ import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { copySameAnswer, unlinkSameQuestion } from "@/lib/write/reworded";
 import { stopDraftingAs, stoppedLine } from "./batch";
-import { takeBackPreview, takeBackRun } from "./take-back";
+import { putBackPreview, putBackRun, takeBackPreview, takeBackRun } from "./take-back";
 import { refuse } from "@/lib/actions/refusal";
 import { checkAnswer, checkInBackground, isChecking } from "./check-answer";
 import { startConsistency } from "./consistency";
@@ -111,8 +111,9 @@ export const DRAFTING_ACTIONS = {
 
   /**
    * D-506 step 2: Take back this run. First drafts start with no press, so the person can take a whole run back: every
-   * draft and expert question it wrote that nobody changed since, and every best guess still waiting. Undo cannot reverse
-   * it, so Ask puts it on a card, and only a person's press withdraws the run. Draft all drafts them again.
+   * draft and expert question it wrote that nobody changed since, and every best guess still waiting. Undo this turn does
+   * not reverse it, so Ask puts it on a card, and only a person's press withdraws the run. Put back the first drafts
+   * (D-506b) brings it back: nothing is final until the RFP is sent.
    */
   take_back_first_drafts: defineAction({
     name: "take_back_first_drafts",
@@ -121,7 +122,7 @@ export const DRAFTING_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    back: { act: "answer_draft" },
+    back: { act: "put_back_first_drafts" },
     input: z.object({ rfp_id }),
     preview: (i, { db }) => {
       const run = takeBackPreview(db, i.rfp_id);
@@ -134,6 +135,34 @@ export const DRAFTING_ACTIONS = {
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = takeBackRun(db, principal, i);
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  /**
+   * D-506b: Put back the first drafts. What Take back withdrew comes back as it was, with no model run: each draft with its
+   * sources, and each best guess waiting for a person again. One whose question was answered since stays out.
+   */
+  put_back_first_drafts: defineAction({
+    name: "put_back_first_drafts",
+    title: "Put back the first drafts",
+    describe: "Brings back the drafts and best guesses that Take back the first drafts withdrew, where the question has no answer since.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "take_back_first_drafts" },
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => {
+      const run = putBackPreview(db, i.rfp_id);
+      if (!run.ok) return refuse("invalid_input", run.message);
+      const n = run.drafts + run.guesses;
+      return { says: `Put back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { drafts: run.drafts, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
+    },
+    lasting: "Each draft and best guess is back as it was before the take back, and first drafts may start again.",
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const r = putBackRun(db, principal, i);
       return { ok: r.ok, message: r.message };
     },
   }),

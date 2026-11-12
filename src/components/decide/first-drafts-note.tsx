@@ -21,8 +21,8 @@ export async function FirstDraftsNote({ db, rfpId }: { db: Db; rfpId: string }) 
     return (
       <>
         First drafts start on {qs(p.fits)}, about {usd(p.estimated_usd)} of the {usd(p.cap_usd)} budget
-        {rest > 0 ? `; ${rest} more the library covers wait for Draft all, on Draft › Answers` : ""}.{p.gaps > 0 ? ` ${cap(qs(p.gaps))} the library has nothing for go to experts.` : ""}{" "}
-        <DrafterReads db={db} rfpId={rfpId} />
+        {rest > 0 ? `; ${rest} more the library covers wait for Draft all, on Draft › Answers` : ""}.{p.gaps > 0 ? ` ${cap(qs(p.gaps))} the library has nothing for go to experts.` : ""}
+        <span className="block"><DrafterReads db={db} rfpId={rfpId} /></span>
       </>
     );
   }
@@ -34,8 +34,8 @@ export async function FirstDraftsNote({ db, rfpId }: { db: Db; rfpId: string }) 
     <>
       First drafts cover {qs(p.fits)}, about {usd(p.estimated_usd)} of the {usd(p.cap_usd)} budget
       {p.guesses ? `, with a best guess for each one the library has nothing for` : ""}
-      {rest > 0 ? `; ${rest} more wait for Draft all, on Draft › Answers` : ""}.{experts > 0 ? ` ${cap(qs(experts))} on pricing, legal or another expert subject wait for an expert.` : ""}{" "}
-      <DrafterReads db={db} rfpId={rfpId} />
+      {rest > 0 ? `; ${rest} more wait for Draft all, on Draft › Answers` : ""}.{experts > 0 ? ` ${cap(qs(experts))} on pricing, legal or another expert subject wait for an expert.` : ""}
+      <span className="block"><DrafterReads db={db} rfpId={rfpId} /></span>
     </>
   );
 }

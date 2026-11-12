@@ -77,8 +77,8 @@ import { actorName } from "@/lib/shell/people";
 import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { takeBackPreview } from "@/lib/draft/take-back";
-import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
+import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
+import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
@@ -215,6 +215,9 @@ export default async function WriteAnswersPage({
   // D-506 step 2: first drafts start with no press, so the newest run can be taken back whole while anything of it is left.
   const back = !drafting && canWrite ? takeBackPreview(db, rfp_id) : null;
   const firstDraftsBack = back?.ok ? { changes: back.changes.size + back.guesses, run: takeBackFirstDrafts } : null;
+  // D-506b: and what was taken back can be put back, so a take back is not final either.
+  const putBack = !drafting && canWrite ? putBackPreview(db, rfp_id) : null;
+  const firstDraftsPutBack = putBack?.ok ? { changes: putBack.drafts + putBack.guesses, run: putBackFirstDrafts } : null;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -467,6 +470,7 @@ export default async function WriteAnswersPage({
               review={approveView}
               scope={libraryScopeLine(db, rfp_id)}
               takeBack={firstDraftsBack}
+              putBack={firstDraftsPutBack}
             />
             {canWrite && !approveView && (
             <DraftingNotes

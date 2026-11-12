@@ -43,6 +43,7 @@ export function ListActs({
   review = false,
   scope = null,
   takeBack = null,
+  putBack = null,
 }: {
   rfpId: string;
   actorId: string;
@@ -66,6 +67,8 @@ export function ListActs({
   scope?: string | null;
   /** D-506 step 2: the newest first-drafts run, while something of it can still be taken back. */
   takeBack?: { changes: number; run: Run } | null;
+  /** D-506b: what a take back withdrew, while something of it can still be put back. */
+  putBack?: { changes: number; run: Run } | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -107,12 +110,12 @@ export function ListActs({
         <AlertDialogHeader>
           <AlertDialogTitle>Take back the first drafts?</AlertDialogTitle>
           <AlertDialogDescription>
-            Signet withdraws the {count(takeBack.changes, "change")} its first drafts made, except a draft or best guess someone changed; this cannot be undone, and first drafts do not start again.
+            Signet withdraws the {count(takeBack.changes, "change")} from its first drafts that nobody touched, and first drafts do not start again until you put them back from More.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel ref={keepFirstDrafts}>Cancel</AlertDialogCancel>
-          <Button variant="destructive" pending={pending} onClick={() => call(() => takeBack.run(rfpId), () => setConfirmTakeBack(false))}>
+          <Button pending={pending} onClick={() => call(() => takeBack.run(rfpId), () => setConfirmTakeBack(false))}>
             Take back {takeBack.changes}
           </Button>
         </AlertDialogFooter>
@@ -161,7 +164,7 @@ export function ListActs({
       <div className="flex items-center gap-2">
         {primary}
         {/* Assign owners moved to Plan & assign; More shows only when it holds something. */}
-        {(!!lastTime || (clean > 0 && running) || (!!takeBack && !running)) && (
+        {(!!lastTime || (clean > 0 && running) || ((!!takeBack || !!putBack) && !running)) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
             More
@@ -179,6 +182,11 @@ export function ListActs({
               </DropdownMenuItem>
             )}
             {takeBack && !running && <DropdownMenuItem onClick={() => setConfirmTakeBack(true)}>Take back the first drafts…</DropdownMenuItem>}
+            {putBack && !running && (
+              <DropdownMenuItem onClick={() => !pending && call(() => putBack.run(rfpId))}>
+                Put back {count(putBack.changes, "first-draft change")}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
         )}
