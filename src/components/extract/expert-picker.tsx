@@ -88,8 +88,8 @@ function ExpertChoices({ groups, onSave, onCancel, pending, error }: { groups: G
                 value={c.value}
                 className="flex min-h-8 items-center justify-between gap-4 rounded-sm px-2 text-left outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 data-checked:bg-surface-selected pointer-coarse:min-h-11"
               >
-                <span>{c.label}</span>
-                {c.hint && <span className="text-muted-foreground">{c.hint}</span>}
+                <span className="min-w-0">{c.label}</span>
+                {c.hint && <span className="shrink-0 whitespace-nowrap text-muted-foreground">{c.hint}</span>}
               </Radio.Root>
             ))}
           </div>
