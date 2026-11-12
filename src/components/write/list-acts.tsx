@@ -3,7 +3,7 @@
 import { count } from "@/lib/format/count";
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -99,17 +99,19 @@ export function ListActs({
     </AlertDialog>
   );
 
+  const keepFirstDrafts = useRef<HTMLButtonElement>(null);
   const takeBackDialog = takeBack && (
     <AlertDialog open={confirmTakeBack} onOpenChange={setConfirmTakeBack}>
-      <AlertDialogContent>
+      {/* The way out has the focus: Enter alone never takes the drafts back. */}
+      <AlertDialogContent initialFocus={keepFirstDrafts}>
         <AlertDialogHeader>
           <AlertDialogTitle>Take back the first drafts?</AlertDialogTitle>
           <AlertDialogDescription>
-            Signet withdraws the {count(takeBack.changes, "change")} its first drafts made, except a draft or best guess someone changed, and does not start first drafts again.
+            Signet withdraws the {count(takeBack.changes, "change")} its first drafts made, except a draft or best guess someone changed; this cannot be undone, and first drafts do not start again.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel ref={keepFirstDrafts}>Cancel</AlertDialogCancel>
           <Button variant="destructive" pending={pending} onClick={() => call(() => takeBack.run(rfpId), () => setConfirmTakeBack(false))}>
             Take back {takeBack.changes}
           </Button>
