@@ -1597,8 +1597,8 @@ function ExpertCell({ expert }: { expert: RequirementView["expert"] | undefined 
   const quiet = !expert || expert.suggested || expert.kind === "none";
   return (
     <span className={cn(quiet && "text-muted-foreground")}>
-      {expert?.suggested && <span className="sr-only">Suggested: </span>}
       {expertLabel(expert)}
+      {expert?.suggested && ", suggested"}
     </span>
   );
 }
