@@ -80,20 +80,22 @@ type ExcelBack = Extract<ExcelBackResult, { ok: true }>;
 
 /**
  * D-505. What an Excel working copy's bringing back says, on the page and on Ask's card alike:
- * "41 answers found: 4 changed, 2 not brought back, 35 unchanged. 1 row could not be matched."
+ * "41 answers found: 4 changed, 2 not brought back, 35 unchanged. 3 other cells to read."
  * Everything listed and not proposed is read on the same review page as the changes.
  */
 export function excelCopyOutcome(rfp_id: string, r: ExcelBack): CopyOutcome {
-  const e = r.excel;
-  const notBack = e.cleared + e.not_text;
-  const counts = [r.changed ? `${r.changed} changed` : "none changed", notBack ? `${notBack} not brought back` : null, r.unchanged ? `${r.unchanged} unchanged` : null].filter(Boolean).join(", ");
-  const toRead = e.outside + e.short_disagrees + e.comments;
-  const message = [
-    `${count(r.found, "answer")} found: ${counts}.`,
-    e.unmatched ? `${count(e.unmatched, "row")} could not be matched.` : null,
-    toRead ? `${count(toRead, "other cell")} to read.` : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
-  return { message, href: r.changed || notBack || e.unmatched || toRead ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
+  const { notBack, other } = excelGroups(r.excel);
+  const counts = [r.changed ? `${r.changed} changed` : "none changed", notBack.length ? `${notBack.length} not brought back` : null, r.unchanged ? `${r.unchanged} unchanged` : null].filter(Boolean).join(", ");
+  const message = [`${count(r.found, "answer")} found: ${counts}.`, other.length ? `${count(other.length, "other cell")} to read.` : null].filter(Boolean).join(" ");
+  return { message, href: r.changed || notBack.length || other.length ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
+}
+
+/**
+ * The two lists an Excel copy's review page shows, counted the same way as the line above them: answers
+ * that did not come back (emptied, not words, or their row not found), and the other cells to read
+ * (typing outside the answers, a short Yes or No that disagrees, comments).
+ */
+export function excelGroups(e: ExcelBack["excel"]) {
+  const answer = new Set(["cleared", "not_text", "unmatched"]);
+  return { notBack: e.items.filter((i) => answer.has(i.kind)), other: e.items.filter((i) => !answer.has(i.kind)) };
 }

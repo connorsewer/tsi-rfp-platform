@@ -63,6 +63,8 @@ async function main() {
   ]);
   const r = await importExcelCopy(db, { rfp_id: rfp.rfp_id, package_item_id: item.package_item_id, file_name: "Appendix E - Questionnaire (edited).xlsx", buffer: back.file, actor_id: "joana.silva" });
   if (!r.ok) throw new Error(r.message);
+  // A second copy goes out after the first came back, so Send shows Bring back from Excel first.
+  await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "nikki.parker", { mode: "working" });
   console.log(`/rfps/${rfp.rfp_id}/export /rfps/${rfp.rfp_id}/export/changes/${r.document_import_id}`);
 }
 

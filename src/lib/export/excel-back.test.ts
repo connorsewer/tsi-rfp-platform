@@ -13,6 +13,7 @@ import { fillQuestionnaire } from "./xlsx-fill";
 import { copyIdOf, writeCells } from "./xlsx-cells";
 import { BLANK_ORIGINAL, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, TOO_DIFFERENT } from "./excel-back";
 import { matchSheet } from "./excel-match";
+import { excelCopyOutcome } from "./upload-lines";
 import { FORMATTING_LOST, placeEdit } from "./place-edit";
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tsi-excel-back-"));
@@ -206,6 +207,8 @@ describe("bringing an Excel working copy back", () => {
     expect(r.changed).toBe(0);
     expect(changesOf(db)).toHaveLength(0);
     expect(r.excel).toMatchObject({ cleared: 1, not_text: 2, outside: 1 });
+    // The line and the two lists count the same cells.
+    expect(excelCopyOutcome(rfp_id, r).message).toBe("4 answers found: none changed, 3 not brought back, 1 unchanged. 1 other cell to read.");
     expect(r.excel.items.find((i) => i.kind === "cleared")?.requirement_id).toBe(ids[0]);
   });
 

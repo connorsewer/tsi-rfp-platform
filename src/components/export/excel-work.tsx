@@ -30,7 +30,7 @@ export function ExcelWork({ href, upload, copyOut }: { href: string; upload: Upl
           Work in Excel
           <ChevronDown aria-hidden className="size-3.5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
+        <DropdownMenuContent align="end" className="w-auto min-w-52">
           <DropdownMenuItem render={<a href={href} download />}>
             <FileDown aria-hidden />
             Download for Excel
