@@ -1,0 +1,73 @@
+{
+ "key": "123cf1ef81fa70c97935797054747f53",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02571e476189c2bc006af5f679dc9487d1a09ecc3de02db18f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02571e476189c2bc006af5f679dc9487d1a09ecc3de02db18f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02571e476189c2bc006af5f679dc9487d1a09ecc3de02db18f",
+   "delta": "Yes. **From RFPs has eight answers waiting for review.** I would look at these first: [[/content/inbox]]\n\n- **SGI, 4.01:** The answer is held because its HITRUST claim is blocked and its employee figure conflicts with the Facts registry. Do not add it to the library as it stands. [[response_item:⟨id:10⟩]]\n- **Cedar Plains, #48:** Xena Patel reports no unplanned outage in the last twelve months, but says TSI does not commit to a monthly uptime figure in contracts. Keep that distinction when reviewing the answer. [[sme_question:⟨id:3⟩]]\n- **Two possible library updates:** The Cedar Plains dispute answer matches *Handling disputes*, and the Lakeview call-recording answer matches *Call recording consent*. Review each against its existing entry before updating it. [[response_item:⟨id:7⟩]][[response_item:⟨id:14⟩]]\n\nOn **From RFPs**, use **Add to library** for a new entry or **Update the entry it matches** for a match. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02571e476189c2bc006af5f679dc9487d1a09ecc3de02db18f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02571e476189c2bc006af5f679dc9487d1a09ecc3de02db18f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12301,
+     "noCache": 3,
+     "cacheRead": 12098,
+     "cacheWrite": 200
+    },
+    "outputTokens": {
+     "total": 305,
+     "text": 305,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12301,
+     "input_tokens_details": {
+      "cache_write_tokens": 200,
+      "cached_tokens": 12098
+     },
+     "output_tokens": 305,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12606
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02571e476189c2bc006af5f678f8f887d184a6814b9ee266c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

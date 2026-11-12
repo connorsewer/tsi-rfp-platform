@@ -1,0 +1,73 @@
+{
+ "key": "588bb53a7ce56210a19a0427d3ca3d84",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05772e685000886f006af5f7dc93d087d18c8f873e7152ec38",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05772e685000886f006af5f7dc93d087d18c8f873e7152ec38",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05772e685000886f006af5f7dc93d087d18c8f873e7152ec38",
+   "delta": "The best guess is still waiting for you to accept it in this conversation; question #34 has no saved answer yet. [[⟨id:2⟩]]\n\nI did not fill the blank with **24 hours**. That would be a breach-notification commitment without a source. You can ask Xena Patel to confirm the timing, or accept the best guess and give me the exact sentence you want to add as your own words. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05772e685000886f006af5f7dc93d087d18c8f873e7152ec38",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05772e685000886f006af5f7dc93d087d18c8f873e7152ec38",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22903,
+     "noCache": 3,
+     "cacheRead": 22580,
+     "cacheWrite": 320
+    },
+    "outputTokens": {
+     "total": 137,
+     "text": 137,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22903,
+     "input_tokens_details": {
+      "cache_write_tokens": 320,
+      "cached_tokens": 22580
+     },
+     "output_tokens": 137,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23040
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05772e685000886f006af5f7db955c87d1bb788b17652e24a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
