@@ -142,6 +142,23 @@ describe("leaversWithWork with more than one leaver", () => {
   });
 });
 
+describe("a leaver's expert rows (D-509)", () => {
+  it("lists the rows a leaver is the chosen expert for on open RFPs, and not on closed ones", () => {
+    const { db } = seed();
+    const lee = person(db, "Lee Left");
+    owns(db, lee, "pricing", "contributor", "Pricing: rate cards", { effective_to: "2026-09-20T00:00:00Z" });
+    const open = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    const closed = db.insert(S.rfp_opportunities).values({ rfp_name: "Done", issuer_name: "I", lifecycle_state: "won_closed" }).returning().get();
+    const row = (rfp_id: string, i: number) =>
+      db.insert(S.requirements).values({ rfp_id, requirement_text: `I${i}`, normalized_requirement: `i${i}`, category: "pricing", kind: "instruction", ordinal: i, expert_person_id: lee.person_id, expert_set_by: NIKKI }).returning().get();
+    const mine = row(open.rfp_id, 0);
+    row(closed.rfp_id, 1);
+    const [l] = leaversWithWork(db);
+    expect(l).toMatchObject({ name: "Lee Left", questions: [] });
+    expect(l.expert_rows.map((r) => r.requirement_id)).toEqual([mine.requirement_id]);
+  });
+});
+
 describe("the expert line in Write", () => {
   it("reads the question's subject area for the RFP", () => {
     const { db } = seed();

@@ -7,6 +7,7 @@ import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
 import { undoTurn } from "@/lib/ask/undo";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { touchedRequirementIds } from "@/lib/extract/reread";
 import { questionExperts } from "./experts";
 import { expertState } from "./expert-undo";
 
@@ -60,6 +61,9 @@ describe("questionExperts", () => {
     expect(expertOf(s.question.requirement_id)).toMatchObject({ kind: "department", name: "Legal", suggested: false });
     expect(await run(s, atPage, { rfp_id: s.rfp_id, requirement_ids: [s.question.requirement_id], none: true })).toMatchObject({ ok: true });
     expect(expertOf(s.question.requirement_id)).toEqual({ kind: "none", suggested: false });
+    // Read again keeps the row, and with it the choice; an untouched row is free to be read again.
+    const touched = touchedRequirementIds(s.db, s.rfp_id);
+    expect([touched.has(s.question.requirement_id), touched.has(s.heading.requirement_id)]).toEqual([true, false]);
   });
 
   it("reads an archived department as unset, so the suggestion shows again", () => {
