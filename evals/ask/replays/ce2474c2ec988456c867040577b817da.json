@@ -1,0 +1,73 @@
+{
+ "key": "ce2474c2ec988456c867040577b817da",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09fa6921b09d1040006af5d25c326087d1b2c4a02ba1790b47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09fa6921b09d1040006af5d25c326087d1b2c4a02ba1790b47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09fa6921b09d1040006af5d25c326087d1b2c4a02ba1790b47",
+   "delta": "Press the card to change **Average speed to answer** from 28 seconds to **24 seconds for July through September 2026**, based on the Q3 contact-center report. It will also check library answers that state this fact. The change has not been made yet. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09fa6921b09d1040006af5d25c326087d1b2c4a02ba1790b47",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09fa6921b09d1040006af5d25c326087d1b2c4a02ba1790b47",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14181,
+     "noCache": 3,
+     "cacheRead": 13996,
+     "cacheWrite": 182
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14181,
+     "input_tokens_details": {
+      "cache_write_tokens": 182,
+      "cached_tokens": 13996
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14246
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09fa6921b09d1040006af5d25b61d487d189b04d3a07677b76",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

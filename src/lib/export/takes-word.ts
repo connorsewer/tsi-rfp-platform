@@ -5,7 +5,7 @@ import type { Role } from "@/lib/auth/accounts";
  * approved answers, the branded proposal). The Draft page gives them, so its acts' rule holds
  * them: a writer or a super admin (`writer()`, lib/shell/me.ts). A viewer reads every answer on the
  * page. A download is a write too: it records an export, and any export keeps Draft all's drafts
- * from Undo this turn (lib/ask/draft-undo.ts). The routes refuse, Ask's `word_copy` is offered to
+ * from Undo this turn (lib/draft/draft-undo.ts). The routes refuse, Ask's `word_copy` is offered to
  * nobody else, and the pages show the downloads to nobody else.
  */
 export const takesWord = (role: Role): boolean => role === "writer" || role === "super_admin";

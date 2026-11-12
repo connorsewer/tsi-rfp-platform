@@ -25,9 +25,9 @@ export function AnswerFigures({ requirementId, text, canWrite, children }: Figur
 /** The RFP's graphics the page handed down, for the pickers. */
 export const useFigures = () => useContext(Figures);
 
-/** "Graphic · Org chart.png · version 2 · also Exhibit 2". */
+/** "Picture · Org chart.png · version 2 · also Exhibit 2". */
 export function figureCaption(f: FigureInfo): string {
-  return ["Graphic", f.name, `version ${f.n}`, ...(f.number !== null ? [`also Exhibit ${f.number}`] : [])].join(" · ");
+  return ["Picture", f.name, `version ${f.n}`, ...(f.number !== null ? [`also Exhibit ${f.number}`] : [])].join(" · ");
 }
 
 export function AnswerFigure({ id }: { id: string }) {
@@ -38,7 +38,7 @@ export function AnswerFigure({ id }: { id: string }) {
     return (
       <p data-figure={id} className="flex items-center gap-2 rounded-sm border border-dashed border-border px-3 py-2 text-meta text-muted-foreground">
         <ImageOff aria-hidden className="size-3.5 shrink-0" />
-        {!f ? "A graphic" : !f.on ? `A graphic no longer on this RFP: ${f.name}` : `Graphic · ${f.name}`}
+        {!f ? "A picture" : !f.on ? `A picture no longer on this RFP: ${f.name}` : `Picture · ${f.name}`}
       </p>
     );
   const Draw = page.draw;

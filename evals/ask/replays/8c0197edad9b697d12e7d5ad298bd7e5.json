@@ -1,0 +1,73 @@
+{
+ "key": "8c0197edad9b697d12e7d5ad298bd7e5",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0374e73f26246441006af5d550843087d1b7ec745dc80e9e6d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0374e73f26246441006af5d550843087d1b7ec745dc80e9e6d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0374e73f26246441006af5d550843087d1b7ec745dc80e9e6d",
+   "delta": "Neil has no library entries in **To review**. [[/content/review]] Check whether his recheck link is already out; otherwise, a link can be made when an entry is due. Nothing was sent."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0374e73f26246441006af5d550843087d1b7ec745dc80e9e6d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0374e73f26246441006af5d550843087d1b7ec745dc80e9e6d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27776,
+     "noCache": 3,
+     "cacheRead": 27294,
+     "cacheWrite": 479
+    },
+    "outputTokens": {
+     "total": 48,
+     "text": 48,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27776,
+     "input_tokens_details": {
+      "cache_write_tokens": 479,
+      "cached_tokens": 27294
+     },
+     "output_tokens": 48,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27824
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0374e73f26246441006af5d54f8f2487d18af4b0cc1f21f939",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

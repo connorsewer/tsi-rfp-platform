@@ -12,8 +12,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import { writeVersion } from "@/lib/domain/latest-version";
-import { draftingRefusal, turnDrafted } from "@/lib/draft/draft";
-import { turnPerson } from "@/lib/domain/charge";
+import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
 import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
@@ -401,8 +400,8 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
           from_year: m.from.year,
           ...(m.from.went_out ? {} : { from_cancelled: true }),
           from_response_item_id: prior.response_item_id,
-          // Started on an Ask turn's card, with what Undo this turn checks before it withdraws the draft.
-          ...(turnPerson() ? turnDrafted(db, m.requirement_id, prior.response_text) : {}),
+          // What Undo checks before it withdraws the draft.
+          ...draftedCheck(db, m.requirement_id, prior.response_text),
         },
       });
       db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, m.requirement_id)).run();

@@ -1,0 +1,73 @@
+{
+ "key": "8141d666665cb31fc9f822b3fb64e30b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d98d2a78642341e006af5d5b98c5487d1a42d9c5643277d6c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d98d2a78642341e006af5d5b98c5487d1a42d9c5643277d6c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d98d2a78642341e006af5d5b98c5487d1a42d9c5643277d6c",
+   "delta": "Lakeview’s outcome is already recorded as **lost**. [[/rfps/⟨id:1⟩/submission/debrief]]\n\nThe card below lets you record it again under your name. Check and complete its fields, then press it to record your decision. Nothing has changed yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d98d2a78642341e006af5d5b98c5487d1a42d9c5643277d6c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d98d2a78642341e006af5d5b98c5487d1a42d9c5643277d6c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10011,
+     "noCache": 3,
+     "cacheRead": 9711,
+     "cacheWrite": 297
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10011,
+     "input_tokens_details": {
+      "cache_write_tokens": 297,
+      "cached_tokens": 9711
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10090
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d98d2a78642341e006af5d5b8db0887d18b1c56721c868636",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
