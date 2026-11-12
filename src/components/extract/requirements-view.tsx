@@ -57,7 +57,7 @@ import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
 import { SendToExpert, type SendAct, type SendTarget } from "./send-to-expert";
-import { ExpertForPicked, ExpertPicker, expertLabel, expertValue } from "./expert-picker";
+import { type ExpertDepartment, ExpertForPicked, type ExpertPerson, ExpertPicker, ExpertPopover, expertLabel, expertValue } from "./expert-picker";
 import { ClosedReviewsInMore, SentToExperts, type SentDocument } from "./sent-to-experts";
 import type { SendTargets } from "@/lib/review/expert-document-targets";
 import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
@@ -963,6 +963,12 @@ export function RequirementsView({
                     {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
                       <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
                     )}
+                    {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joanna Budish"). */}
+                    {OWNABLE_KINDS.includes(r.kind) && r.expert && (
+                      <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
+                        <ExpertCell expert={r.expert} />
+                      </span>
+                    )}
                   </TableCell>
                   {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
                   <TableCell stack="body" className="max-w-0">
@@ -1055,7 +1061,7 @@ export function RequirementsView({
                   </TableCell>
                   {edit && (
                     <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
-                      <RowMore row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
+                      <RowMore rfpId={rfpId} people={people} departments={departments ?? []} row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
                     </TableCell>
                   )}
                 </TableRow>
@@ -1314,7 +1320,7 @@ function Detail({
             ) : (
               <div>
                 <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
-                  Why the system suggests {encode("gate_classification", g.classification).label.toLowerCase()}
+                  Why Signet suggests {encode("gate_classification", g.classification).label.toLowerCase()}
                   <ConfidenceMeter value={g.confidence} />
                 </h3>
                 <p className="max-w-measure text-table text-pretty">{g.rationale}</p>
@@ -1514,7 +1520,9 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
 /** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
 const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity-0 focus-visible:opacity-100 data-popup-open:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-selected/row:opacity-100 pointer-coarse:opacity-100";
 
-function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | "expert" | null) => void; onSend?: () => void }) {
+function RowMore({ row, below, edit, onPick, onSend, rfpId, people, departments }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void; rfpId: string; people: ExpertPerson[]; departments: ExpertDepartment[] }) {
+  const more = useRef<HTMLButtonElement>(null);
+  const [expertOpen, setExpertOpen] = useState(false);
   const canSplit = !!edit.split && /\S\s+\S/.test(row.text);
   const canJoin = row.kind !== "heading" && !!below && below.kind !== "heading";
   const prints = (row.kind === "heading" && !!row.prints) || (row.kind === "question" && !!edit.printQuestion);
@@ -1522,12 +1530,13 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
   const reExpert = OWNABLE_KINDS.includes(row.kind) && !!edit.expert;
   if (!canSplit && !canJoin && !prints && !onSend && !reExpert) return null;
   return (
+    <>
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`More for ${row.label}`} render={<Button variant="ghost" size="icon-sm" className={ROW_MORE} />}>
+      <DropdownMenuTrigger ref={more} aria-label={`More for ${row.label}`} render={<Button variant="ghost" size="icon-sm" className={cn(ROW_MORE, expertOpen && "opacity-100")} />}>
         <Ellipsis aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44">
-        {reExpert && <DropdownMenuItem onClick={() => onPick("expert")}>Change expert…</DropdownMenuItem>}
+        {reExpert && <DropdownMenuItem onClick={() => setExpertOpen(true)}>Change expert…</DropdownMenuItem>}
         {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
         {canJoin && <DropdownMenuItem onClick={() => onPick("join")}>Join with next…</DropdownMenuItem>}
         {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the response…</DropdownMenuItem>}
@@ -1535,6 +1544,25 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
+    {/* D-509: beside the row, as the approved mockup shows; the row stays where it is. */}
+    {reExpert && (
+      <ExpertPopover
+        name={row.label}
+        expert={row.expert}
+        people={people}
+        departments={departments}
+        open={expertOpen}
+        onOpenChange={setExpertOpen}
+        anchor={more}
+        set={(expert) => {
+          const fd = new FormData();
+          fd.set("requirement_ids", row.id);
+          fd.set("expert", expert);
+          return edit.expert!(rfpId, fd);
+        }}
+      />
+    )}
+    </>
   );
 }
 
@@ -1591,9 +1619,9 @@ function expertKey(r: RequirementView): string | null {
   return expertValue(r.expert);
 }
 
-/** D-509: the Expert column's words; Signet's suggestion reads quieter than a person's choice. */
+/** D-509: the Expert column's words; Signet's suggestion reads quieter than a person's choice. A row with no expert and no suggestion stays blank, so the column is not a list of "No expert yet". */
 function ExpertCell({ expert }: { expert: RequirementView["expert"] | undefined }) {
-  if (expert === undefined) return null;
+  if (!expert) return null;
   const quiet = !expert || expert.suggested || expert.kind === "none";
   return (
     <span className={cn(quiet && "text-muted-foreground")}>

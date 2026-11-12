@@ -137,6 +137,8 @@ export const DIRECTORY_ACTIONS = {
       if (!leaver.successor) return { ok: false, message: `Nobody covers ${leaver.name}'s area yet. Name an owner or backup first.` };
       if (!onTeam(db, leaver.successor.person_id, principal.actor_id)) return { ok: false, message: notWriter(leaver.name, leaver.successor.name) };
       let moved = 0;
+      // One id for the whole move, so the record reads as one act.
+      const correlation_id = `leaver-${leaver.person_id}-${Date.now()}`;
       for (const rfp of moving) {
         const r = assignQuestionOwners(db, {
           rfp_id: rfp.id,
@@ -149,7 +151,7 @@ export const DIRECTORY_ACTIONS = {
         // D-509: their expert rows go to the successor by name, so an instruction's gate stays theirs to confirm.
         const ids = expertsByRfp.get(rfp.id) ?? [];
         const rows = ids.length ? db.select().from(requirements).where(inArray(requirements.requirement_id, ids)).all() : [];
-        for (const row of rows) writeExpertFor(db, row, `person:${leaver.successor.person_id}`, { actor_id: principal.actor_id, correlation_id: `leaver-${leaver.person_id}-${Date.now()}`, reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.` });
+        for (const row of rows) writeExpertFor(db, row, `person:${leaver.successor.person_id}`, { actor_id: principal.actor_id, correlation_id, reason: `${leaver.name} has left; ${leaver.successor.name} covers their area.` });
         moved += rows.length;
       }
       return { ok: true, message: `Moved ${moved} ${moved === 1 ? "item" : "items"} from ${leaver.name} to ${leaver.successor.name}.` };
