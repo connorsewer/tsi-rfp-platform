@@ -22,6 +22,8 @@ export function UploadCopy({
   size,
   labelClassName,
   inputRef,
+  accept = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  reading = "the file",
 }: {
   upload: Upload;
   label?: string;
@@ -31,6 +33,10 @@ export function UploadCopy({
   labelClassName?: string;
   /** Given, a menu opens the file picker through this ref and the button is left out. */
   inputRef?: RefObject<HTMLInputElement | null>;
+  /** The files the picker offers; a Word document unless said. */
+  accept?: string;
+  /** Said while the file is read, under a menu: "Reading the Excel file…". */
+  reading?: string;
 }) {
   const ownInput = useRef<HTMLInputElement>(null);
   const input = inputRef ?? ownInput;
@@ -57,7 +63,7 @@ export function UploadCopy({
       <input
         ref={input}
         type="file"
-        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        accept={accept}
         className="sr-only"
         tabIndex={-1}
         aria-hidden
@@ -70,7 +76,7 @@ export function UploadCopy({
         pending && (
           <span role="status" className="inline-flex items-center gap-1.5 text-table text-muted-foreground">
             <Spinner />
-            Reading {label === "Upload from Word" ? "the Word file" : "the file"}…
+            Reading {label === "Upload from Word" ? "the Word file" : reading}…
           </span>
         )
       ) : (

@@ -8,7 +8,7 @@ import { latestResponses } from "@/lib/domain/latest-version";
 import { package_items, requirements } from "@/lib/domain/schema";
 import { sheetLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
 import { cellText, columnLetter } from "@/lib/ingest/text/workbook";
-import { CellWriteError, writeCells, type CellWrite } from "./xlsx-cells";
+import { CellWriteError, withCopyId, writeCells, type CellWrite } from "./xlsx-cells";
 import { plainText, rowsAsWords } from "@/lib/text/rich";
 import { exportDir, exportKey, recordEvent, reusableExport, stamp } from "./paths";
 import { textForMode } from "./word-tags";
@@ -27,6 +27,8 @@ import { marksOf, markWrites } from "./sheet-marks";
 
 /** The version of the fill's writer, in the reuse key. */
 const FILL_WRITER = "fill:cells-1";
+/** D-505: a working copy's own key part, so it never reuses a final file or the other way round. */
+const WORKING_WRITER = "working:1";
 
 /** Said on a row left out because its cell no longer fits the row Signet read. */
 /** D-451: a row's X could not go in, because the file changed since Signet read the row or lost its sheet. */
@@ -54,6 +56,8 @@ export interface UnslottedAnswer {
 
 export interface FillResult {
   path: string;
+  /** D-505: a working copy's id, which the file also carries as a custom property. */
+  copy_id?: string;
   original_filename: string;
   written: FilledCell[];
   unslotted: UnslottedAnswer[];
@@ -61,18 +65,41 @@ export interface FillResult {
   reused?: { cells: string[]; unslotted: string[] };
 }
 
+/**
+ * D-505: what a fill is for. `final` is the buyer's file: approved answers, plain words, the X marks,
+ * and the event Send counts. `working` is the team's copy to edit in Excel: the latest answers, drafts
+ * included, with short citation markers ([S1]), its own event and name, so it can never become the
+ * buyer's file or count as sent. The marks come back in D-505's second step, so a working copy leaves
+ * them as the buyer's file has them.
+ */
+export type FillMode = "final" | "working";
+
+/** D-505: a working copy's name says what it is, so nobody emails it to the buyer. */
+export const WORKING_COPY_PREFIX = "WORKING COPY - not for the buyer - ";
+
+/** D-505: one answer cell a working copy wrote, without its words: the kept file holds them. */
+export interface WorkingCell {
+  requirement_id: string;
+  version: number;
+  sheet: string;
+  cell: string;
+  /** The short Yes or No beside the answer, which the final file writes from the answer again. */
+  short?: true;
+}
+
 export async function fillQuestionnaire(
   db: Db,
   rfp_id: string,
   package_item_id: string,
   actor_id = "export.fillQuestionnaire",
-  opts: { reuse?: boolean } = {},
+  opts: { reuse?: boolean; mode?: FillMode } = {},
 ): Promise<FillResult> {
+  const working = opts.mode === "working";
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   if (!item) throw new Error(`fillQuestionnaire: no package item ${package_item_id}`);
   if (item.rfp_id !== rfp_id) throw new Error("fillQuestionnaire: that questionnaire belongs to another RFP.");
 
-  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
+  const approved = latestResponses(db, rfp_id, { approvedOnly: !working });
   const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
   // D-243: a question read from another of the buyer's workbooks belongs to that one's fill, not this one's.
   const fileOf = fileOfRows(db, rfp_id, all);
@@ -103,14 +130,16 @@ export async function fillQuestionnaire(
   // FILL_WRITER: a file the earlier writer made is never served again.
   const original_filename = item.original_filename ?? `${item.normalized_display_name}.xlsx`;
   // D-451: the X marks are a person's word on every row of this file, answered or not.
-  const marked = all.filter((r) => (r.sheet_mark || r.sheet_cost !== null) && marksOf(r) && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
-  const key = exportKey([FILL_WRITER, item.storage_reference, bytesNow, ...marked.map((r) => `${r.requirement_id}:mark:${r.sheet_mark ?? ""}:${r.sheet_cost ?? ""}:${r.answer_slot?.checksum ?? ""}:${goes.get(r.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement_id)?.value ?? "")}`), ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
+  const marked = working ? [] : all.filter((r) => (r.sheet_mark || r.sheet_cost !== null) && marksOf(r) && !workbooks.has(fileOf.get(r.requirement_id) ?? ""));
+  const event_type = working ? "export.xlsx_working_copy" : "export.xlsx_filled";
+  const key = exportKey([FILL_WRITER, ...(working ? [WORKING_WRITER] : []), item.storage_reference, bytesNow, ...marked.map((r) => `${r.requirement_id}:mark:${r.sheet_mark ?? ""}:${r.sheet_cost ?? ""}:${r.answer_slot?.checksum ?? ""}:${goes.get(r.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement_id)?.value ?? "")}`), ...rows.map((r) => `${r.requirement.requirement_id}:${r.answer.version}:${r.requirement.answer_slot ? `${r.requirement.answer_slot.sheet}!${r.requirement.answer_slot.cell}:${r.requirement.answer_slot.checksum ?? ""}` : ""}:${goes.get(r.requirement.requirement_id)?.from === "suggested" ? "" : (goes.get(r.requirement.requirement_id)?.value ?? "")}`)]);
   if (opts.reuse) {
-    const last = reusableExport(db, rfp_id, "export.xlsx_filled", key, package_item_id);
+    const last = reusableExport(db, rfp_id, event_type, key, package_item_id);
     if (last) {
-      const m = last.event.metadata as { cells?: string[]; unslotted?: string[] };
+      const m = last.event.metadata as { cells?: string[]; unslotted?: string[]; copy_id?: string };
       return {
         path: last.file,
+        ...(m.copy_id ? { copy_id: m.copy_id } : {}),
         original_filename,
         written: [],
         unslotted: [],
@@ -130,6 +159,8 @@ export async function fillQuestionnaire(
   const writes: CellWrite[] = [];
   // The answer versions this file carries, so "Start from last time" reuses what went out.
   const answersWritten: string[] = [];
+  // D-505: which answer each cell of a working copy holds, so the copy can come back.
+  const workingCells: WorkingCell[] = [];
   // One layout read per sheet, only to find the sheet's short-answer column.
   const yesNoColumn = new Map<string, number | null>();
 
@@ -157,8 +188,10 @@ export async function fillQuestionnaire(
     }
 
     // D-060: the buyer's cell gets the words: no bold or italic marks, no citation markers.
-    const shipped = textForMode(plainText(answer.response_text), "s");
+    // D-505: the working copy keeps short markers, so accepting an edit keeps every citation.
+    const shipped = textForMode(plainText(answer.response_text), working ? "w" : "s");
     writes.push({ sheet: slot.sheet, cell: slot.cell, text: shipped });
+    workingCells.push({ requirement_id: requirement.requirement_id, version: answer.version, sheet: slot.sheet, cell: slot.cell });
     answersWritten.push(answer.response_item_id);
     written.push({
       requirement_id: requirement.requirement_id,
@@ -177,6 +210,7 @@ export async function fillQuestionnaire(
     const row = sheet.getCell(slot.cell).row;
     const shortCell = `${columnLetter(column)}${row}`;
     writes.push({ sheet: slot.sheet, cell: shortCell, text: short, optional: true });
+    workingCells.push({ requirement_id: requirement.requirement_id, version: answer.version, sheet: slot.sheet, cell: shortCell, short: true });
     written.push({
       requirement_id: requirement.requirement_id,
       source_label: requirement.source_label,
@@ -205,12 +239,14 @@ export async function fillQuestionnaire(
   }
 
   // BR-007: the original filename survives into the export's name.
-  const file = path.join(exportDir(rfp_id), `${stamp()}-${original_filename}`);
+  const file = path.join(exportDir(rfp_id), `${stamp()}-${working ? WORKING_COPY_PREFIX : ""}${original_filename}`);
   const out = await writeCells(original, writes);
-  fs.writeFileSync(file, out.file);
+  const copy_id = working ? crypto.randomUUID() : undefined;
+  fs.writeFileSync(file, copy_id ? await withCopyId(out.file, copy_id) : out.file);
   // A short Yes or No that could not go in (merged, or a formula) is not in the file, so it is not listed as written.
   const left = new Set(out.skipped.map((k) => `${k.sheet}!${k.cell}`));
   for (let i = written.length - 1; i >= 0; i--) if (left.has(`${written[i].sheet}!${written[i].cell}`)) written.splice(i, 1);
+  for (let i = workingCells.length - 1; i >= 0; i--) if (left.has(`${workingCells[i].sheet}!${workingCells[i].cell}`)) workingCells.splice(i, 1);
 
   // Read back from the saved file, not from the workbook still in memory.
   const saved = new ExcelJS.Workbook();
@@ -219,7 +255,7 @@ export async function fillQuestionnaire(
 
   recordEvent(db, {
     rfp_id,
-    event_type: "export.xlsx_filled",
+    event_type,
     actor_id,
     correlation_id: `export-${rfp_id}`,
     related_object_type: "package_item",
@@ -232,10 +268,12 @@ export async function fillQuestionnaire(
       unslotted: unslotted.map((u) => u.source_label ?? u.requirement_id),
       key,
       response_item_ids: answersWritten,
+      // D-505: the copy's id and which answer each cell holds. The words stay in the kept file, not in the record.
+      ...(copy_id ? { copy_id, working_cells: workingCells, checksum: crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex") } : {}),
     },
   });
 
-  return { path: file, original_filename, written, unslotted };
+  return { path: file, ...(copy_id ? { copy_id } : {}), original_filename, written, unslotted };
 }
 
 /** The short answer is taken from the text, never invented. No leading yes or no means no short answer. */

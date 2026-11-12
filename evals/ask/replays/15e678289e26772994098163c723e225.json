@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_KuyNK5nXtqjtXNOO9cCFv0z9",
+   "id": "call_YZXkWNdEUPUkEPUBIDomHQAY",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_KuyNK5nXtqjtXNOO9cCFv0z9",
-   "delta": "{\"words\":\"what is new expert due dates\"}"
+   "id": "call_YZXkWNdEUPUkEPUBIDomHQAY",
+   "delta": "{\"words\":\"what is new Signet expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_KuyNK5nXtqjtXNOO9cCFv0z9"
+   "id": "call_YZXkWNdEUPUkEPUBIDomHQAY"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_KuyNK5nXtqjtXNOO9cCFv0z9",
+   "toolCallId": "call_YZXkWNdEUPUkEPUBIDomHQAY",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new expert due dates\"}",
+   "input": "{\"words\":\"what is new Signet expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0cfd4c65b760b898006af4e47979b087d1b3dd1a0f4b3bee42"
+     "itemId": "fc_09732d0e8619168c006af522c914c887d1b61debba4c411df5"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8310,
+     "total": 8312,
      "noCache": 3,
-     "cacheRead": 4736,
-     "cacheWrite": 3571
+     "cacheRead": 0,
+     "cacheWrite": 8309
     },
     "outputTokens": {
-     "total": 23,
-     "text": 23,
+     "total": 25,
+     "text": 25,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8310,
+     "input_tokens": 8312,
      "input_tokens_details": {
-      "cache_write_tokens": 3571,
-      "cached_tokens": 4736
+      "cache_write_tokens": 8309,
+      "cached_tokens": 0
      },
-     "output_tokens": 23,
+     "output_tokens": 25,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8333
+     "total_tokens": 8337
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0cfd4c65b760b898006af4e478c40087d1889920ce5c52c4fc",
+     "responseId": "resp_09732d0e8619168c006af522c8857087d1a34be81ab0baaf42",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

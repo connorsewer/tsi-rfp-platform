@@ -170,6 +170,7 @@ const EVENT_LABEL: Record<string, string> = {
   "drafting.notes_saved": "Drafting notes saved",
   "drafting.stopped": "Drafting run stopped",
   "export.xlsx_filled": "Questionnaire filled",
+  "export.xlsx_working_copy": "Excel working copy downloaded",
   "export.zoho_csv_created": "CRM CSV written",
   "crm.fields_written": "Written to the CRM",
   "crm.record_linked": "Linked to a CRM record",

@@ -362,10 +362,12 @@ export const REVIEW_LINK_TARGET_TYPE = [...REVIEW_TARGET_TYPE, "sme_question", "
 /** Where a library text version came from (content_item_versions.via). */
 /** How a library version's words arrived. `ask`: pressed on Ask's always-human card, the version naming the card. */
 export const CONTENT_VERSION_VIA = ["import", "app", "review_link", "document_import", "ask"] as const;
+/** D-505: what kind of copy came back to Signet. */
+export const DOCUMENT_IMPORT_KIND = ["word", "excel"] as const;
 /** A change read from an uploaded document waits for a person to accept or reject it. */
 export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as const;
-/** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. D-423: `best_guess`, a best guess for the parts the library does not cover. */
-export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer", "best_guess"] as const;
+/** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. D-423: `best_guess`, a best guess for the parts the library does not cover. D-505: `excel`, an Excel working copy back. */
+export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer", "best_guess", "excel"] as const;
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
 /** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
 export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
@@ -467,7 +469,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "department.created", "department.renamed", "department.archived", "department.member_added", "department.member_removed",
   "department.asked", "department.ask_moved", "department.ask_due_changed", "department.ask_taken_back", "department.reminder_copied",
   "review_request.created", "review_request.revoked", "review_request.recorded", "expert_desk.created", "expert_desk.replaced", "expert_page.created", "expert_page.replaced", "expert_page.stopped", "expert_page.link_copied", "expert.reminder_copied", "expert_document.sent", "expert_document.finished", "expert_document.closed",
-  "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.zoho_csv_created", "export.gates_exported",
+  "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.xlsx_working_copy", "export.zoho_csv_created", "export.gates_exported",
   "proposal.settings_saved", "proposal.downloaded", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",

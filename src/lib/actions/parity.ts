@@ -70,6 +70,7 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/rfps/[rfp_id]/review/actions.ts removeExpertFileAction": "no Ask way by design: a file placed by mistake is taken out on the page, beside the list of files and Signet's reading of them, by the writer who sees it; an answer already recorded with it keeps it (D-337b2)",
   "app/rfps/[rfp_id]/requirements/gates-export/actions.ts gatesExportText": READ,
   "app/rfps/[rfp_id]/export/actions.ts uploadEditedCopy": FILE("rfp_upload_edited_copy"),
+  "app/rfps/[rfp_id]/export/actions.ts bringBackFromExcel": FILE("rfp_upload_edited_copy"),
   "app/rfps/[rfp_id]/submission/actions.ts markReminderAction": "no Ask way by design: saying the client's logo is added or the letter is signed is that person's word on what they did outside Signet, and AI never marks it (D-417, as D-269)",
   "app/settings/actions.ts loadDemoPackages": "loads the demo's sample packages, a setup step done by hand",
   "app/settings/agents/actions.ts createKeyAction": OPERATOR,

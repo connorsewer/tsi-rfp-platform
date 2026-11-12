@@ -1573,6 +1573,24 @@ export const expert_documents = sqliteTable(
  * document carries its id and version in a content control tag; the upload reads them back
  * and proposes one change per edited item. Nothing changes until a person accepts it.
  */
+/** D-505: what an Excel working copy brought back, beside the changes it proposed. */
+export interface ExcelBackCounts {
+  /** Answer cells cleared in Excel: listed, not proposed, since an answer cannot be empty. */
+  cleared: number;
+  /** Formula, date and number cells in an answer's place: listed, never proposed. */
+  not_text: number;
+  /** Rows the copy could not match to a question: listed, not guessed. */
+  unmatched: number;
+  /** Cells that changed outside Signet's answer cells; they will not be in the final file. */
+  outside: number;
+  /** Short Yes or No cells that no longer agree with their answer. */
+  short_disagrees: number;
+  /** Comments added in Excel; read in the kept file, never brought back. */
+  comments: number;
+  /** Each listed cell, by place only: the words outside the answers stay in the kept file. */
+  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment"; sheet: string; cell: string; requirement_id?: string }>;
+}
+
 export const document_imports = sqliteTable(
   "document_imports",
   {
@@ -1588,7 +1606,11 @@ export const document_imports = sqliteTable(
     /** Items found, unchanged, changed, and tags the app no longer knows. */
     /** D-204: `comments` counts what the file's comments did to the threads (comments/word.ts). */
     /** D-277: `lines`, the branded proposal's own lines in the file (the summary, the letter's); `found` counts answers or entries. */
-    summary: json<{ found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number } }>().notNull(),
+    summary: json<{ found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number }; excel?: ExcelBackCounts }>().notNull(),
+    /** D-505: what kind of copy came back: a Word copy, or an Excel working copy of one of the buyer's workbooks. */
+    kind: text({ enum: E.DOCUMENT_IMPORT_KIND }).notNull().default("word"),
+    /** D-505: for an Excel copy, the buyer's workbook it is a copy of. */
+    package_item_id: text().references(() => package_items.package_item_id),
   },
   (t) => [index("document_imports_rfp_idx").on(t.rfp_id, t.uploaded_at)],
 );
