@@ -47,6 +47,7 @@ describe("D-512: which questions are scored, and why a draft missed", () => {
     expect(tagPiece({ ...piece, question: "Company name" })).toBe("short_label");
     expect(tagPiece({ ...piece, answer: "x".repeat(16_000) })).toBe("whole_section");
     expect(tagPiece({ ...piece, question: "Provide an executive summary of your proposal and approach." })).toBe("summary");
+    expect(tagPiece({ ...piece, question: "FACS maintains a complete, date- and time-stamped history of all account activity:" })).toBe("answer_fragment");
     expect(tagPiece(piece)).toBe("kept");
   });
 

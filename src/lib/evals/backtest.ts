@@ -40,9 +40,10 @@ export interface SentPiece {
 
 export const MIN_QUESTION_CHARS = 40;
 export const MAX_ANSWER_CHARS = 15_000;
+const OWN_WORDS = /\b(TSI|FACS|RevIQ|our|we|us)\b/i;
 const SUMMARY = /\b(executive summary|cover letter|letter of transmittal|transmittal letter)\b/i;
 
-export type PieceTag = "kept" | "short_label" | "whole_section" | "summary" | "section";
+export type PieceTag = "kept" | "short_label" | "whole_section" | "summary" | "section" | "answer_fragment";
 
 /** Why a piece is left out of the scored set, or "kept". A piece asking several things is kept and tagged apart. */
 export function tagPiece(p: SentPiece): PieceTag {
@@ -50,6 +51,8 @@ export function tagPiece(p: SentPiece): PieceTag {
   if (p.question.trim().length < MIN_QUESTION_CHARS) return "short_label";
   if (p.answer.length > MAX_ANSWER_CHARS) return "whole_section";
   if (SUMMARY.test(p.question)) return "summary";
+  // The Word reader sometimes takes a bold lead-in of TSI's own answer for the question.
+  if (!p.question.includes("?") && OWN_WORDS.test(p.question.split(/\s+/).slice(0, 6).join(" "))) return "answer_fragment";
   return "kept";
 }
 
@@ -159,6 +162,8 @@ export interface BacktestRow {
   result: BacktestResult;
   reason: BacktestReason;
   missing: string;
+  /** False when the grader declined; the row is listed but not counted. */
+  graded: boolean;
   cited: string[];
   /** The entry sharing the most of the sent answer's wording, and how much. */
   closest_entry: string | null;
@@ -225,11 +230,13 @@ export async function backtestBid(db: Db, gateway: AiGateway, pieces: SentPiece[
       const closest = index.best(p.answer);
       const closestCited = !!closest && cited.includes(closest.content_item_id);
       let grade: BacktestGrade;
+      let graded = true;
       if (!draft) grade = { result: "nothing", reason: "missing", missing: (res.reason ?? "").slice(0, 300) };
       else {
         const g = await rec.generate(backtestGraderTask, { question: p.question, sent_answer: p.answer, draft }, { rfp_id, correlation_id: `${correlation_id}-grade` });
         cost += g.usage.cost_usd ?? 0;
-        grade = g.output.status === "ok" && g.output.result ? g.output.result : { result: "rewrite", reason: "missing", missing: "The grader declined to grade." };
+        graded = g.output.status === "ok" && !!g.output.result;
+        grade = g.output.result ?? { result: "rewrite", reason: "missing", missing: "The grader declined to grade." };
       }
       const row: BacktestRow = {
         bid_key: p.bid_key,
@@ -243,6 +250,7 @@ export async function backtestBid(db: Db, gateway: AiGateway, pieces: SentPiece[
         result: grade.result,
         reason: reasonFor(grade, { share: closest?.share ?? 0, cited: closestCited }),
         missing: grade.missing,
+        graded,
         cited,
         closest_entry: closest?.content_item_id ?? null,
         closest_share: closest ? Math.round(closest.share * 100) / 100 : 0,
@@ -264,6 +272,8 @@ export async function backtestBid(db: Db, gateway: AiGateway, pieces: SentPiece[
 
 export interface BacktestSummary {
   questions: number;
+  /** Drafted but not graded (the grader declined): listed in the rows, left out of every count here. */
+  ungraded: number;
   by_result: Record<string, number>;
   by_reason: Record<string, number>;
   /** Usable plus small edits, over every scored question. */
@@ -275,12 +285,14 @@ export interface BacktestSummary {
   cost_usd: number;
 }
 
-export function summarize(rows: BacktestRow[]): BacktestSummary {
+export function summarize(all: BacktestRow[]): BacktestSummary {
+  const rows = all.filter((r) => r.graded);
   const count = <K extends string>(f: (r: BacktestRow) => K) => rows.reduce<Record<string, number>>((m, r) => ((m[f(r)] = (m[f(r)] ?? 0) + 1), m), {});
   const near = (rs: BacktestRow[]) => (rs.length ? Math.round((rs.filter((r) => r.result === "usable" || r.result === "small_edits").length / rs.length) * 1000) / 1000 : 0);
   const bids = [...new Set(rows.map((r) => r.bid_key))];
   return {
     questions: rows.length,
+    ungraded: all.length - rows.length,
     by_result: count((r) => r.result),
     by_reason: count((r) => r.reason),
     near_ready: near(rows),
