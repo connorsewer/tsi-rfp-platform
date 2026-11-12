@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import os from "node:os";
+import { EXELON_SHEET, exelonLikeWorkbook } from "../__fixtures__/exelon-like";
 import { makeXlsxFixture } from "../__fixtures__/make";
 import { extractXlsxText, questionnaireLayoutForFile } from "./xlsx";
 
@@ -29,6 +31,28 @@ describe("xlsx text and layout", () => {
     expect(sheet!.question_column_letter).toBe("B");
     expect(sheet!.answer_column_letter).toBe("C");
     expect(sheet!.row_count).toBe(3);
+  });
+});
+
+describe("a buyer system's export with hidden ids, list sheets and a hidden copy (D-461, PECO)", () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-exelon-")), "q.xlsx");
+  beforeAll(async () => fs.writeFileSync(file, await exelonLikeWorkbook()));
+  afterAll(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
+
+  it("page text has only what Excel shows", async () => {
+    const { chunks } = await extractXlsxText(file);
+    expect(chunks.map((c) => c.locator_value)).toEqual([2, 3, 6, 7, 8, 9, 10].map((n) => `${EXELON_SHEET} row ${n}`));
+    expect(chunks[0].text).toBe("B: Questionnaire Name: | E: Bidder Contact Information");
+  });
+
+  it("finds the questionnaire on the visible sheet only, never in the hidden column", async () => {
+    const layouts = await questionnaireLayoutForFile(file);
+    expect(layouts.map((l) => l.sheet)).toEqual([EXELON_SHEET]);
+    expect(layouts[0].question_column_letter).toBe("D");
+    expect(layouts[0].question_rows).toEqual([7, 8, 9, 10]);
+    // The answer goes in RESPONSE TO QUESTION, never over the RESPONSE OPTIONS the buyer listed.
+    expect(layouts[0].answer_column_letter).toBe("F");
+    expect(layouts[0].id_column).toBe(3);
   });
 });
 
@@ -140,7 +164,7 @@ describe("a sheet with Yes/Partial/No marks and a comments column (NJNG Appendix
 describe("cellText number formats (Write test pass: 1.10 read as 1.1)", () => {
   it("reads a number formatted with fixed decimals as the sheet shows it", async () => {
     const ExcelJS = (await import("exceljs")).default;
-    const { cellText } = await import("./xlsx");
+    const { cellText } = await import("./workbook");
     const ws = new ExcelJS.Workbook().addWorksheet("Q");
     ws.getCell("A1").value = 1.1;
     ws.getCell("A1").numFmt = "0.00";

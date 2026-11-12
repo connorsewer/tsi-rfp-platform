@@ -75,7 +75,7 @@ const reverseWords: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** The Review event Undo this turn can reverse. An earlier version's words brought back are `withdrawRestored`'s (`lib/ask/draft-undo.ts`). */
+/** The Review event Undo this turn can reverse. An earlier version's words brought back are `withdrawRestored`'s (`lib/draft/draft-undo.ts`). */
 export const REVIEW_REVERSERS = {
   "sme_question.due_changed": reverseDueChange,
   "sme_question.words_changed": reverseWords,

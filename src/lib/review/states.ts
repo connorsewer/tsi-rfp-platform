@@ -12,6 +12,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
 import { carryQuietly, carryWhen } from "@/lib/library/carry";
+import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
 import { isApprovedStatus } from "@/lib/review/approved";
@@ -94,6 +95,9 @@ export function editResponse(db: Db, input: { response_item_id: string; response
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
   if (stale) return stale;
+  // D-459: a picture new to the answer holds the rules Put a picture in holds, whoever saves it.
+  const pictures = figuresRefusal(db, { requirement_id: previous.requirement_id, before: previous.response_text, after: input.response_text });
+  if (pictures) return { ok: false, error: pictures };
   return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.review ? { review: input.review } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
@@ -130,12 +134,14 @@ export function changeFigures(db: Db, input: { response_item_id: string; respons
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
   if (stale) return stale;
+  const pictures = figuresRefusal(db, { requirement_id: previous.requirement_id, before: previous.response_text, after: input.response_text });
+  if (pictures) return { ok: false, error: pictures };
   return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, figure: input.change, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /**
  * Words restored in an Ask turn record what Undo this turn checks before it withdraws
- * them (`lib/ask/draft-undo.ts`): the text it left, and the question's status, which a restore
+ * them (`lib/draft/draft-undo.ts`): the text it left, and the question's status, which a restore
  * leaves as it was, so there is no status to put back.
  */
 function restoredInTurn(db: Db, row: ResponseItemRow): { text_sha256: string; requirement_status: string | null } | Record<string, never> {
@@ -245,6 +251,8 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
     const error = said.message.replace(/Read version (\d+) first, then try again\.$/, "Edit version $1 instead, so its history stays.");
     return { ok: false, error, saved_first: said.saved_first };
   }
+  const pictures = figuresRefusal(db, { requirement_id: input.requirement_id, before: "", after: text });
+  if (pictures) return { ok: false, error: pictures };
 
   const at = new Date().toISOString();
   const written = writeVersion(db, { requirement_id: input.requirement_id }, () => {

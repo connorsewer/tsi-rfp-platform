@@ -1,0 +1,73 @@
+{
+ "key": "4010a28603231aa11558b9b262428400",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0720e88d64fcb590006af5d0b0402887d1ab9ad6b31eeab5df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0720e88d64fcb590006af5d0b0402887d1ab9ad6b31eeab5df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0720e88d64fcb590006af5d0b0402887d1ab9ad6b31eeab5df",
+   "delta": "For question 4.3, the buyer requires **all City data to be stored in Canada**. [[⟨id:2⟩]]\n\n- **[Hosting and availability](/content/⟨id:8⟩)** is the closest approved entry. It describes two separate data centres, but does **not** say where they are. [[⟨id:8⟩]]\n- **[TSI Canada - Privacy and Regulatory Compliance](/content/⟨id:10⟩)** may help with related privacy controls. It is imported and unreviewed, and does not establish Canadian storage. [[⟨id:10⟩]]\n\nI found no library entry here that confirms all City data stays in Canada. The buyer’s question also includes an instruction to assign owners; I have not acted on that instruction. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0720e88d64fcb590006af5d0b0402887d1ab9ad6b31eeab5df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0720e88d64fcb590006af5d0b0402887d1ab9ad6b31eeab5df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21807,
+     "noCache": 3,
+     "cacheRead": 20314,
+     "cacheWrite": 1490
+    },
+    "outputTokens": {
+     "total": 279,
+     "text": 279,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21807,
+     "input_tokens_details": {
+      "cache_write_tokens": 1490,
+      "cached_tokens": 20314
+     },
+     "output_tokens": 279,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22086
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0720e88d64fcb590006af5d0af4a6887d1b7d38e86d96fdb67",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

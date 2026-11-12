@@ -13,6 +13,7 @@ import { currentResponse } from "@/lib/domain/latest-version";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { figureLine } from "./figures";
+import { changeFigures, editResponse, writeResponse } from "@/lib/review/states";
 import { answersUsing, putFigure } from "./figure-work";
 import { exhibitsOf } from "./read";
 import { addExhibit, putBackExhibit, takeOffExhibit } from "./work";
@@ -177,5 +178,49 @@ describe("Undo this turn on a graphic's acts", () => {
     const undone = undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-1" }, turn_id);
     expect(undone).toMatchObject({ ok: false });
     expect(text(s)).toContain(figureLine(s.chart));
+  });
+});
+
+// D-459: an edit save holds the same rules for a graphic as Put a picture in, so the editor can put one in.
+describe("a graphic saved with an edit", () => {
+  const edit = (s: ReturnType<typeof setup>, response_text: string) =>
+    runAction(REGISTRY.answer_edit as unknown as ActionDef, { ...JOANNA, via: "button", correlation_id: "edit" }, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, version: currentResponse(s.db, s.security.requirement_id)!.version, response_text }, { db: s.db });
+
+  it("keeps a picture on the RFP", async () => {
+    const s = setup();
+    expect(await edit(s, `${WORDS}\n\n${figureLine(s.chart)}`)).toMatchObject({ ok: true });
+    expect(text(s)).toContain(figureLine(s.chart));
+  });
+
+  it("refuses a file that is not a picture, another RFP's graphic, one taken off, and the same graphic twice", async () => {
+    const s = setup();
+    const pdf = s.add("Audit.pdf", PDF);
+    expect(await edit(s, `${WORDS}\n\n${figureLine(pdf)}`)).toMatchObject({ ok: false, message: expect.stringContaining("is not a picture") });
+    expect(await edit(s, `${WORDS}\n\n${figureLine("not-on-this-rfp")}`)).toMatchObject({ ok: false, message: expect.stringContaining("not on this RFP") });
+    expect(await edit(s, `${figureLine(s.chart)}\n\n${WORDS}\n\n${figureLine(s.chart)}`)).toMatchObject({ ok: false, message: expect.stringContaining("only once") });
+    const off = s.add("Old chart.png", Buffer.concat([PNG, Buffer.from([0])]));
+    takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: off, actor_id: "joanna.neal" });
+    expect(await edit(s, `${WORDS}\n\n${figureLine(off)}`)).toMatchObject({ ok: false, message: expect.stringContaining("not on this RFP") });
+    expect(currentResponse(s.db, s.security.requirement_id)!.version).toBe(1);
+  });
+
+  it("leaves a graphic the answer already had as it is", async () => {
+    const s = setup();
+    put(s);
+    expect(await edit(s, `${text(s)}\n\nOne more line.`)).toMatchObject({ ok: true });
+  });
+});
+
+// D-459 (Code review): the rules hold wherever an answer's text is saved, not only on the page's edit.
+describe("a picture saved by any way in", () => {
+  it("is refused in an agent's or an expert's edit, a figure act's save and a first answer, as on the page", () => {
+    const s = setup();
+    const pdf = s.add("Audit.pdf", PDF);
+    const a = currentResponse(s.db, s.security.requirement_id)!;
+    expect(editResponse(s.db, { response_item_id: a.response_item_id, response_text: `${WORDS}\n\n${figureLine(pdf)}`, actor_id: "agent.key" })).toMatchObject({ ok: false, error: expect.stringContaining("is not a picture") });
+    expect(changeFigures(s.db, { response_item_id: a.response_item_id, response_text: `${WORDS}\n\n${figureLine("elsewhere")}`, actor_id: "joanna.neal", change: { figure: "inserted", exhibit_id: "elsewhere", exhibit: "x" } })).toMatchObject({ ok: false, error: expect.stringContaining("not on this RFP") });
+    const q = s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal: 2, requirement_text: "Describe staffing.", normalized_requirement: "Describe staffing.", category: "other", kind: "question", source_label: "3.3", response_type: "narrative", status: "drafted" }).returning().get();
+    expect(writeResponse(s.db, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: `Words.\n\n${figureLine(pdf)}`, actor_id: "joanna.neal" })).toMatchObject({ ok: false, error: expect.stringContaining("is not a picture") });
+    expect(writeResponse(s.db, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: `Words.\n\n${figureLine(s.chart)}`, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
   });
 });

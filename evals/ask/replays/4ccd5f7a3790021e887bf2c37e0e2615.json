@@ -1,0 +1,73 @@
+{
+ "key": "4ccd5f7a3790021e887bf2c37e0e2615",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0947f238a8cef68a006af5d12259f887d19f4a6d68a8e884a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0947f238a8cef68a006af5d12259f887d19f4a6d68a8e884a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0947f238a8cef68a006af5d12259f887d19f4a6d68a8e884a9",
+   "delta": "**Healthcare RCM: 0% win rate this year**, based on one decided RFP: Lakeview Medical Center’s self-pay collections bid, recorded as lost on September 18, 2026. [[/rfps/⟨id:8⟩/overview]][[/rfps/⟨id:8⟩/submission/debrief]]\n\nThere is no 2026 win rate to report for another line of business from the recorded outcomes. The other recorded loss was in 2023. [[/insights]][[/rfps/⟨id:9⟩/submission/debrief]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0947f238a8cef68a006af5d12259f887d19f4a6d68a8e884a9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0947f238a8cef68a006af5d12259f887d19f4a6d68a8e884a9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9770,
+     "noCache": 3,
+     "cacheRead": 8697,
+     "cacheWrite": 1070
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9770,
+     "input_tokens_details": {
+      "cache_write_tokens": 1070,
+      "cached_tokens": 8697
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9943
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0947f238a8cef68a006af5d120aec087d1bc5a3d8db2482ece",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

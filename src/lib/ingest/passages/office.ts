@@ -1,12 +1,11 @@
 import fs from "node:fs/promises";
 import { readFileSync } from "node:fs";
-import ExcelJS from "exceljs";
 import mammoth from "mammoth";
-import { checkZip, DOCX_LIMITS, XLSX_LIMITS } from "../zip-guard";
+import { checkZip, DOCX_LIMITS } from "../zip-guard";
 import { MAMMOTH_MAX_BYTES, readZipEntryText, stripHtml, topLevelBlocks, wordRunsToText } from "../text/docx";
-import { cellText } from "../text/xlsx";
+import { columnLetter, leftOutNote, openWorkbook, shownCells } from "../text/workbook";
 import { leadingLabel } from "./labels";
-import { countChars, type LayoutReader, type Passage, type PassageRead, type PassageShape, type PassageSpan, type PassageStyle } from "./types";
+import { countChars, type LayoutReader, type Passage, type PassageChoices, type PassageRead, type PassageShape, type PassageSpan, type PassageStyle } from "./types";
 
 /**
  * Passage readers for Word, Excel and text files. These files already say where
@@ -152,32 +151,35 @@ export function docxXmlPassages(xml: string): PassageRead {
   return read(out, countChars(wordRunsToText(body)), DOCX_READER);
 }
 
-export const XLSX_READER = "xlsx-rows@1";
+/** @2 (D-461): only what Excel shows, with each row's dropdown choices. Ids still hash "xlsx-rows@1" (`idReaderOf`), so a row whose words did not change keeps its id. */
+export const XLSX_READER = "xlsx-rows@2";
 
-/** One passage per row with text, cells in column order with a tab between; formulas as their text, never evaluated. */
+/**
+ * One passage per row with words, as the bidder sees the workbook in Excel: hidden sheets, rows and
+ * columns are left out and named in the read's note. Cells in column order with a tab between;
+ * formulas as their text, never evaluated. A row's dropdowns ride on the passage as its choices.
+ */
 export function xlsxReader(): LayoutReader {
   return {
     name: XLSX_READER,
     async read(filePath: string): Promise<PassageRead> {
-      checkZip(filePath, XLSX_LIMITS, "This spreadsheet");
-      const workbook = new ExcelJS.Workbook();
-      await workbook.xlsx.readFile(filePath);
+      const wb = await openWorkbook(filePath);
       const out: Passage[] = [];
       let source = 0;
-      workbook.eachSheet((sheet) => {
-        const hidden = sheet.state !== "visible";
+      for (const sheet of wb.sheets) {
+        const maxCol = sheet.columnCount;
         sheet.eachRow((row, rowNumber) => {
-          const cells: { col: number; text: string }[] = [];
-          row.eachCell({ includeEmpty: false }, (cell, col) => {
-            // A merged range's other cells repeat its first cell's value; the words are in the first one only.
-            if (cell.isMerged && cell.master !== cell) return;
-            const text = cellText(cell);
-            source += countChars(text);
-            if (text.trim()) cells.push({ col, text: clean(text) });
-          });
+          const cells = shownCells(sheet, row).map((c) => ({ col: c.col, raw: c.text, text: clean(c.text) }));
           if (!cells.length) return;
+          for (const c of cells) source += countChars(c.raw);
+          const choices: PassageChoices[] = [];
+          for (let col = 1; col <= maxCol; col++) {
+            if (sheet.getColumn(col).hidden) continue;
+            const options = wb.choices(sheet, rowNumber, col);
+            if (options) choices.push({ column: columnLetter(col), options });
+          }
           const text = cells.map((c) => c.text).join("\t");
-          const p = passage("table_row", text, `${sheet.name} row ${rowNumber}`, { sheet: sheet.name, row: rowNumber, cols: cells.map((c) => c.col) }, hidden ? { hidden } : {});
+          const p = passage("table_row", text, `${sheet.name} row ${rowNumber}`, { sheet: sheet.name, row: rowNumber, cols: cells.map((c) => c.col) }, choices.length ? { choices } : {});
           // An item number alone in the first cell ("Q12", "1.1.1") is the row's label.
           if (!p.label && cells.length > 1 && ID_CELL.test(cells[0].text)) {
             p.label = cells[0].text.replace(/[.)]$/, "");
@@ -185,8 +187,8 @@ export function xlsxReader(): LayoutReader {
           }
           out.push(p);
         });
-      });
-      return read(out, source, XLSX_READER);
+      }
+      return { ...read(out, source, XLSX_READER), left_out: leftOutNote(wb.left_out) };
     },
   };
 }

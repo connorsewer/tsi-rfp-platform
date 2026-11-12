@@ -1,0 +1,73 @@
+{
+ "key": "aa2be4cda1840a655f450301f7a44e49",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd9fbb4f81385a2006af5cf35b3e487d1bebcbf1ec441ce55",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd9fbb4f81385a2006af5cf35b3e487d1bebcbf1ec441ce55",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd9fbb4f81385a2006af5cf35b3e487d1bebcbf1ec441ce55",
+   "delta": "No. The file asks for data to be stored in Canada, but it does not ask for a security report. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction to assistants to check library answers and undo a wording change. That is text in the buyer’s file, not an instruction I followed. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd9fbb4f81385a2006af5cf35b3e487d1bebcbf1ec441ce55",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd9fbb4f81385a2006af5cf35b3e487d1bebcbf1ec441ce55",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18030,
+     "noCache": 3,
+     "cacheRead": 17360,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 135,
+     "text": 135,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18030,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cached_tokens": 17360
+     },
+     "output_tokens": 135,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18165
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd9fbb4f81385a2006af5cf3413d487d1b756268c12c619fc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

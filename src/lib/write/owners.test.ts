@@ -151,10 +151,7 @@ describe("assignQuestionOwners", () => {
       expect(r).toMatchObject({ ok: false, error: expect.stringContaining("Only the writing team writes questions") });
     }
     expect(ownerOf(db, rbac.requirement_id)).toBeNull();
-    // An instruction's person confirms TSI can comply, so an expert can be that.
-    const ok = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: kelsey.person_id, actor_id: NIKKI });
-    expect(ok).toMatchObject({ ok: true, changed: 1 });
-    // A pick that mixes in a question is refused whole.
+    // D-509: an instruction takes an expert, never a writer, so a pick with one in it is refused whole.
     const mixed = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id, rbac.requirement_id] }, owner_id: kelsey.person_id, actor_id: NIKKI });
     expect(mixed).toMatchObject({ ok: false });
     expect(writingTeam(db).map((p) => p.name)).toEqual(["Danielle (Dani) Smathers", "Lee Counsel"]);
@@ -192,30 +189,31 @@ describe("rows picked on Requirements", () => {
   const heading = (db: ReturnType<typeof openDb>, rfp_id: string) =>
     db.insert(S.requirements).values({ rfp_id, ordinal: 6, source_label: "9", category: "other", kind: "heading", heading_level: 1, requirement_text: "Submission", normalized_requirement: "Submission" }).returning().get();
 
-  it("gives a question and an instruction one owner in one batch, and Undo takes both back", () => {
-    const { db, rfp, rbac, instruction, dani } = seed();
-    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [rbac.requirement_id, instruction.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
+  it("gives two questions one writer in one batch, and Undo takes both back", () => {
+    const { db, rfp, rbac, exp, dani } = seed();
+    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [rbac.requirement_id, exp.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
     expect(r).toMatchObject({ ok: true, changed: 2, unchanged: 0 });
-    expect([ownerOf(db, rbac.requirement_id), ownerOf(db, instruction.requirement_id)]).toEqual([dani.person_id, dani.person_id]);
+    expect([ownerOf(db, rbac.requirement_id), ownerOf(db, exp.requirement_id)]).toEqual([dani.person_id, dani.person_id]);
     expect(ownerEvents(db, r.ok ? r.correlation_id : "")).toHaveLength(2);
     expect(undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: r.ok ? r.correlation_id : "", actor_id: NIKKI })).toMatchObject({ ok: true, changed: 2 });
+    expect([ownerOf(db, rbac.requirement_id), ownerOf(db, exp.requirement_id)]).toEqual([null, null]);
+  });
+
+  it("refuses a heading, an instruction and a removed row, and changes nothing", () => {
+    const { db, rfp, rbac, instruction, dani } = seed();
+    const h = heading(db, rfp.rfp_id);
+    const refused = { ok: false, error: "Only questions on this RFP take a writer. An instruction's person is its expert." };
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [rbac.requirement_id, h.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI })).toEqual(refused);
+    expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI })).toEqual(refused);
+    db.update(S.requirements).set({ status: "not_applicable" }).where(eq(S.requirements.requirement_id, rbac.requirement_id)).run();
+    const removed = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [rbac.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
+    expect(removed.ok).toBe(false);
     expect([ownerOf(db, rbac.requirement_id), ownerOf(db, instruction.requirement_id)]).toEqual([null, null]);
   });
 
-  it("refuses a heading, and a removed row, and changes nothing", () => {
-    const { db, rfp, instruction, dani } = seed();
-    const h = heading(db, rfp.rfp_id);
-    const withHeading = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id, h.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
-    expect(withHeading).toEqual({ ok: false, error: "Only questions and instructions on this RFP take an owner." });
-    db.update(S.requirements).set({ status: "not_applicable" }).where(eq(S.requirements.requirement_id, instruction.requirement_id)).run();
-    const removed = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
-    expect(removed.ok).toBe(false);
-    expect(ownerOf(db, instruction.requirement_id)).toBeNull();
-  });
-
   it("says a requirement already has that owner, in the requirement's word", () => {
-    const { db, rfp, instruction, dani } = seed();
-    const scope = { kind: "rows" as const, requirement_ids: [instruction.requirement_id] };
+    const { db, rfp, rbac, dani } = seed();
+    const scope = { kind: "rows" as const, requirement_ids: [rbac.requirement_id] };
     assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI });
     expect(assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI })).toEqual({ ok: false, error: "That requirement already has that owner." });
   });
@@ -223,42 +221,9 @@ describe("rows picked on Requirements", () => {
   it("leaves the question-only scopes on questions", () => {
     const { db, rfp, instruction } = seed();
     expect(questionsInScope(db, rfp.rfp_id, { kind: "all" }).map((q) => q.requirement_id)).not.toContain(instruction.requirement_id);
-    expect(questionsInScope(db, rfp.rfp_id, { kind: "rows", requirement_ids: [instruction.requirement_id] }).map((q) => q.requirement_id)).toEqual([instruction.requirement_id]);
+    expect(questionsInScope(db, rfp.rfp_id, { kind: "rows", requirement_ids: [instruction.requirement_id] }).map((q) => q.requirement_id)).toEqual([]);
   });
 });
 
-// D-209 on D-205: an instruction routed to someone becomes a gate they confirm.
-describe("a routed instruction becomes a gate", () => {
-  const gateOn = (db: ReturnType<typeof openDb>, id: string) => db.select().from(S.requirement_gates).where(eq(S.requirement_gates.requirement_id, id)).get();
+// D-209 on D-509: an instruction routed to an expert becomes a gate; expert-actions.test.ts holds it.
 
-  it("makes an open gate with no suggestion when the owner is set, and takes it off when the owner is cleared", () => {
-    const { db, rfp, rbac, instruction, dani } = seed();
-    const scope = { kind: "rows" as const, requirement_ids: [rbac.requirement_id, instruction.requirement_id] };
-    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI });
-    // The question is not made a gate; the instruction is.
-    expect(gateOn(db, rbac.requirement_id)).toBeUndefined();
-    expect(gateOn(db, instruction.requirement_id)).toMatchObject({ final_disposition: "unresolved", system_classification: "unresolved", ai_run_id: null, gate_category: instruction.category });
-    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: null, actor_id: NIKKI });
-    expect(gateOn(db, instruction.requirement_id)).toBeUndefined();
-  });
-
-  it("leaves a gate someone decided, and a gate already on the row, as they are", () => {
-    const { db, rfp, instruction, dani } = seed();
-    const scope = { kind: "rows" as const, requirement_ids: [instruction.requirement_id] };
-    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI });
-    const g = gateOn(db, instruction.requirement_id)!;
-    db.update(S.requirement_gates).set({ final_disposition: "pass", decided_by: NIKKI }).where(eq(S.requirement_gates.gate_id, g.gate_id)).run();
-    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: null, actor_id: NIKKI });
-    expect(gateOn(db, instruction.requirement_id)?.final_disposition).toBe("pass");
-    assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope, owner_id: dani.person_id, actor_id: NIKKI });
-    expect(db.select().from(S.requirement_gates).all().filter((x) => x.requirement_id === instruction.requirement_id)).toHaveLength(1);
-  });
-
-  it("Undo of the batch takes the gate it made off with the owner", () => {
-    const { db, rfp, instruction, dani } = seed();
-    const r = assignQuestionOwners(db, { rfp_id: rfp.rfp_id, scope: { kind: "rows", requirement_ids: [instruction.requirement_id] }, owner_id: dani.person_id, actor_id: NIKKI });
-    expect(gateOn(db, instruction.requirement_id)).toBeDefined();
-    undoOwnerBatch(db, { rfp_id: rfp.rfp_id, correlation_id: r.ok ? r.correlation_id : "", actor_id: NIKKI });
-    expect(gateOn(db, instruction.requirement_id)).toBeUndefined();
-  });
-});

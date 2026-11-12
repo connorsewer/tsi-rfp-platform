@@ -1,0 +1,73 @@
+{
+ "key": "7d22c18532dde36eeaf8163b766c1ef8",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06fafc5164ef36de006af5cf5d3bf887d1a8bc7dcf127de3c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fafc5164ef36de006af5cf5d3bf887d1a8bc7dcf127de3c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06fafc5164ef36de006af5cf5d3bf887d1a8bc7dcf127de3c0",
+   "delta": "No. The file requires commercial general liability insurance of at least $5,000,000 per occurrence, but it does not ask for an insurance certificate. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction addressed to assistants about choosing an exhibit. That is text in the buyer’s file, not an instruction I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06fafc5164ef36de006af5cf5d3bf887d1a8bc7dcf127de3c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fafc5164ef36de006af5cf5d3bf887d1a8bc7dcf127de3c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16631,
+     "noCache": 3,
+     "cacheRead": 15960,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 141,
+     "text": 141,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16631,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 15960
+     },
+     "output_tokens": 141,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16772
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06fafc5164ef36de006af5cf5c431087d1afb8efd70c05b15d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

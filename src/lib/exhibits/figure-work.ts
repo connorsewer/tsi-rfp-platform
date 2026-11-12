@@ -5,9 +5,9 @@ import { requirements, workflow_events } from "@/lib/domain/schema";
 import { changeFigures, type EventActor, type FigureChange } from "@/lib/review/states";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { figureAfter, figureIds, insertFigure, moveFigure, removeFigure, canMove } from "./figures";
-import { exhibitRow, kindOf } from "./read";
+import { pictureRefusal } from "./figure-rules";
+import { exhibitRow } from "./read";
 import { exhibitName, requirementOf } from "./work";
-import { exhibit_versions } from "@/lib/domain/schema";
 
 /**
  * D-233. A graphic inside an answer: put in after a paragraph, taken out, or moved one block. Each
@@ -43,13 +43,11 @@ function target(db: Db, input: { rfp_id: string; requirement_id: string; exhibit
   const req = requirementOf(db, input.rfp_id, input.requirement_id);
   if (!req) return { ok: false as const, message: "That requirement is not on this RFP. Reload and try again." };
   const e = exhibitRow(db, input.rfp_id, input.exhibit_id);
-  if (!e || (putting && e.taken_off_at)) return { ok: false as const, message: "That graphic is not on this RFP any more. Reload and try again." };
+  if (!e) return { ok: false as const, message: "That picture is not on this RFP any more. Reload and try again." };
   const name = exhibitName(db, e);
   if (putting) {
-    const mime = db.select({ mime: exhibit_versions.mime }).from(exhibit_versions).where(eq(exhibit_versions.version_id, e.version_id)).get()?.mime ?? "";
-    if (kindOf(mime) !== "image") return { ok: false as const, message: `${name} is not a picture. Only a PNG or JPEG goes inside an answer; tie it as an exhibit instead.` };
-    const type = db.select({ t: requirements.response_type }).from(requirements).where(eq(requirements.requirement_id, req.requirement_id)).get()?.t;
-    if (type === "file_upload") return { ok: false as const, message: `${req.label} takes a file, not words. Tie ${name} to it instead.` };
+    const refused = pictureRefusal(db, input.rfp_id, req, input.exhibit_id);
+    if (refused) return { ok: false as const, message: refused };
   }
   const answer = currentResponse(db, req.requirement_id);
   if (!answer) return { ok: false as const, message: `${req.label} has no answer yet. Draft or write it first.` };

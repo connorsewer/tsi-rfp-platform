@@ -4,7 +4,7 @@ import { digest } from "@/lib/actions/preview";
 import { refuse } from "@/lib/actions/refusal";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { chargedToStarter } from "@/lib/domain/charge";
-import { isJobLive } from "@/lib/extract/jobs";
+import { drafterLive } from "@/lib/extract/jobs";
 import { usdFine } from "@/lib/format/money";
 import { enqueueDrafting, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft } from "./batch";
 import { draftingRefusal } from "./draft";
@@ -39,7 +39,7 @@ export const DRAFT_ACTIONS = {
       const refusal = draftingRefusal(db, i.rfp_id);
       if (refusal) return refuse("invalid_input", refusal);
       const job = latestDraftingJob(db, i.rfp_id);
-      if (isJobLive(job)) return refuse("invalid_input", "A drafting run is already going. Its progress is on the Draft page.");
+      if (drafterLive(job)) return refuse("invalid_input", "A drafting run is already going. Its progress is on the Draft page.");
       const ids = requirementsNeedingDraft(db, i.rfp_id).map((r) => r.requirement_id);
       if (!ids.length) return refuse("invalid_input", NONE);
       const each = await estimatedDraftCostUsd(db, i.rfp_id);
@@ -53,7 +53,7 @@ export const DRAFT_ACTIONS = {
     run: async (i, { db, principal, gateway }) => {
       const refusal = draftingRefusal(db, i.rfp_id);
       if (refusal) return { ok: false, message: refusal };
-      if (isJobLive(latestDraftingJob(db, i.rfp_id))) return { ok: false, message: LIVE };
+      if (drafterLive(latestDraftingJob(db, i.rfp_id))) return { ok: false, message: LIVE };
       const count = requirementsNeedingDraft(db, i.rfp_id).length;
       if (count === 0) return { ok: false, message: NONE };
       try {
@@ -61,6 +61,7 @@ export const DRAFT_ACTIONS = {
         const g = gateway ?? (await import("@/lib/ai-gateway/index")).gateway;
         // D-182: charged to the person who pressed it. Pressed on an Ask turn, the run carries the turn and its mark.
         const job = enqueueDrafting(db, g, i.rfp_id, `draft-all-${i.rfp_id}-${Date.now()}`, `${count} to draft`, chargedToStarter(principal.actor_id));
+        if (!job) return { ok: false, message: LIVE };
         const message =
           principal.via === "ask"
             ? `Drafting ${plural(count)} in the background. The Draft page shows each as it lands; Stop there ends the run after the current draft.`

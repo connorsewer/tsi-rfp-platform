@@ -1,0 +1,73 @@
+{
+ "key": "f3e0b2920e817a8eb81c3aefdc8bd686",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0379704b4be3ee6b006af5d2f2ea7487d18f33db99f8ac1fbb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0379704b4be3ee6b006af5d2f2ea7487d18f33db99f8ac1fbb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0379704b4be3ee6b006af5d2f2ea7487d18f33db99f8ac1fbb",
+   "delta": "Yes. Press **⌘K** on a Mac or **Ctrl+K** on Windows from any page. You can search RFPs, questions and answers, jump to a page, or ask how to do something."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0379704b4be3ee6b006af5d2f2ea7487d18f33db99f8ac1fbb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0379704b4be3ee6b006af5d2f2ea7487d18f33db99f8ac1fbb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15816,
+     "noCache": 3,
+     "cacheRead": 15636,
+     "cacheWrite": 177
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15816,
+     "input_tokens_details": {
+      "cache_write_tokens": 177,
+      "cached_tokens": 15636
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15866
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0379704b4be3ee6b006af5d2f1fef887d1aaab3100ad20a0c2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
