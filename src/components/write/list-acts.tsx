@@ -66,7 +66,7 @@ export function ListActs({
   /** D-202: "Drafts from DebtNext and shared entries." on a DebtNext or VetVantage bid. */
   scope?: string | null;
   /** D-506 step 2: the newest first-drafts run, while something of it can still be taken back. */
-  takeBack?: { changes: number; run: Run } | null;
+  takeBack?: { changes: number; run: Run; undo: Run } | null;
   /** D-506b: what a take back withdrew, while something of it can still be put back. */
   putBack?: { changes: number; run: Run } | null;
 }) {
@@ -115,7 +115,19 @@ export function ListActs({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel ref={keepFirstDrafts}>Cancel</AlertDialogCancel>
-          <Button pending={pending} onClick={() => call(() => takeBack.run(rfpId), () => setConfirmTakeBack(false))}>
+          <Button
+            pending={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await takeBack.run(rfpId);
+                // The way back sits on the toast too, so a person need not remember More.
+                if (r.ok) toast(r.message, { duration: 10_000, action: { label: "Put back", onClick: () => call(() => takeBack.undo(rfpId)) } });
+                else toast.error(r.message);
+                setConfirmTakeBack(false);
+                router.refresh();
+              })
+            }
+          >
             Take back {takeBack.changes}
           </Button>
         </AlertDialogFooter>

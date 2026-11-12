@@ -214,7 +214,7 @@ export default async function WriteAnswersPage({
 
   // D-506 step 2: first drafts start with no press, so the newest run can be taken back whole while anything of it is left.
   const back = !drafting && canWrite ? takeBackPreview(db, rfp_id) : null;
-  const firstDraftsBack = back?.ok ? { changes: back.changes.size + back.guesses, run: takeBackFirstDrafts } : null;
+  const firstDraftsBack = back?.ok ? { changes: back.changes.size + back.guesses, run: takeBackFirstDrafts, undo: putBackFirstDrafts } : null;
   // D-506b: and what was taken back can be put back, so a take back is not final either.
   const putBack = !drafting && canWrite ? putBackPreview(db, rfp_id) : null;
   const firstDraftsPutBack = putBack?.ok ? { changes: putBack.drafts + putBack.guesses, run: putBackFirstDrafts } : null;
