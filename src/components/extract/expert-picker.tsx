@@ -75,7 +75,7 @@ function ExpertChoices({ groups, onSave, onCancel, pending, error }: { groups: G
         if (value && !pending) onSave(value);
       }}
     >
-      {many && <Input aria-label="Find a person or department" placeholder="Find a person or department…" value={find} onChange={(e) => setFind(e.target.value)} autoFocus />}
+      {many && <Input aria-label="Find a person or department" placeholder="Find…" value={find} onChange={(e) => setFind(e.target.value)} autoFocus />}
       <RadioGroup aria-label="Expert" value={value} onValueChange={(v) => setValue(String(v))} className="-mx-1 flex max-h-72 flex-col overflow-y-auto">
         {shown.map((g) => (
           <div key={g.name} role="group" aria-labelledby={`${id}-${g.name}`} className="flex flex-col">

@@ -1,0 +1,73 @@
+{
+ "key": "c4db2f631f86ba9e34adb25bf4d0091a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05157cc939763473006af6044a9f7887d198d3358d80614f06",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05157cc939763473006af6044a9f7887d198d3358d80614f06",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05157cc939763473006af6044a9f7887d198d3358d80614f06",
+   "delta": "The table is limited to the first 25 mandatory questions. There are 83 in the filtered list. [[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05157cc939763473006af6044a9f7887d198d3358d80614f06",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05157cc939763473006af6044a9f7887d198d3358d80614f06",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20046,
+     "noCache": 3,
+     "cacheRead": 19808,
+     "cacheWrite": 235
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20046,
+     "input_tokens_details": {
+      "cache_write_tokens": 235,
+      "cached_tokens": 19808
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20099
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05157cc939763473006af60449edc487d1a8ea13835f5f5de1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
