@@ -1,10 +1,10 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import { reverserOf } from "@/lib/actions/reversers";
 import { changeOf, reverseChanges, type Kept } from "@/lib/actions/undo-core";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { jobs, proposed_changes, requirements, response_items, source_references, workflow_events } from "@/lib/domain/schema";
+import { jobs, proposed_changes, requirements, response_items, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { appendEvent } from "@/lib/actions/events";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
@@ -187,6 +187,19 @@ function withdrawnDrafts(db: Db, rfp_id: string, correlation_id: string): Withdr
   });
 }
 
+/** The expert questions the run's take back withdrew (a run under "plan" asks them) that are not put back yet. */
+function withdrawnQuestions(db: Db, rfp_id: string, correlation_id: string): WorkflowEventRow[] {
+  const undoes = sql`json_extract(${workflow_events.metadata}, '$.undoes_run')`;
+  const rows = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn"), eq(undoes, correlation_id)))
+    .orderBy(workflow_events.sequence)
+    .all();
+  const back = putBackOf(db, rfp_id, rows.map((e) => e.event_id));
+  return rows.filter((e) => !back.has(e.event_id));
+}
+
 /** The run's best guesses its take back removed, still removed. */
 function removedGuesses(db: Db, rfp_id: string, correlation_id: string) {
   return db
@@ -200,7 +213,7 @@ function removedGuesses(db: Db, rfp_id: string, correlation_id: string) {
 export function putBackPreview(db: Db, rfp_id: string): { ok: true; correlation_id: string; drafts: number; guesses: number } | { ok: false; message: string } {
   const job = latestFirstDraftsRun(db, rfp_id);
   if (!job || !firstDraftsTakenBack(db, rfp_id)) return { ok: false, message: "No first drafts were taken back on this RFP." };
-  const drafts = withdrawnDrafts(db, rfp_id, job.correlation_id).length;
+  const drafts = withdrawnDrafts(db, rfp_id, job.correlation_id).length + withdrawnQuestions(db, rfp_id, job.correlation_id).length;
   const guesses = removedGuesses(db, rfp_id, job.correlation_id).length;
   if (!drafts && !guesses) return { ok: false, message: "Nothing that was taken back is left to put back." };
   return { ok: true, correlation_id: job.correlation_id, drafts, guesses };
@@ -212,7 +225,9 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
   if (!run.ok) return refused(run.message);
   const correlation_id = run.correlation_id;
   const by: Principal = { ...principal, correlation_id: `put-back.${correlation_id}` };
-  const answered = (tx: Db, requirement_id: string) => !!tx.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get();
+  // A version at or past the one withdrawn means someone answered the question since; an older one is what the draft was written over.
+  const answered = (tx: Db, requirement_id: string, version = 1) =>
+    !!tx.select({ id: response_items.response_item_id }).from(response_items).where(and(eq(response_items.requirement_id, requirement_id), gte(response_items.version, version))).get();
 
   const { reversed, kept } = db.transaction((t) => {
     const tx = txDb(t);
@@ -220,7 +235,7 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
     const kept: Kept[] = [];
     for (const w of withdrawnDrafts(tx, input.rfp_id, correlation_id)) {
       const what = `The draft of ${answerName(tx, w.kept.row.requirement_id)}`;
-      if (answered(tx, w.kept.row.requirement_id)) {
+      if (answered(tx, w.kept.row.requirement_id, w.kept.row.version ?? 1)) {
         kept.push({ what, why: "The question has an answer now, so the draft stays out." });
         continue;
       }
@@ -245,6 +260,26 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
         related_object_type: "response_item",
         related_object_id: w.kept.row.response_item_id,
         metadata: { requirement_id: w.kept.row.requirement_id, version: w.kept.row.version, puts_back: w.event.event_id, puts_back_run: correlation_id },
+      });
+      reversed.push(what);
+    }
+    for (const e of withdrawnQuestions(tx, input.rfp_id, correlation_id)) {
+      const q = e.related_object_id ? tx.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
+      const what = `The expert question about ${q?.requirement_id ? answerName(tx, q.requirement_id) : "an answer"}`;
+      if (!q || q.status !== "withdrawn") {
+        kept.push({ what, why: "It changed since, so it stays as it is." });
+        continue;
+      }
+      tx.update(sme_questions).set({ status: "pending_dispatch_approval" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+      appendEvent(tx, by, {
+        rfp_id: input.rfp_id,
+        event_type: "sme_question.put_back",
+        previous_state: "withdrawn",
+        new_state: "pending_dispatch_approval",
+        reason: PUT_BACK,
+        related_object_type: "sme_question",
+        related_object_id: q.sme_question_id,
+        metadata: { puts_back: e.event_id, puts_back_run: correlation_id },
       });
       reversed.push(what);
     }

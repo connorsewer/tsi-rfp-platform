@@ -133,6 +133,7 @@ const EVENT_LABEL: Record<string, string> = {
   "sme_question.expert_changed": "Expert question passed to someone else",
   "sme_question.words_changed": "Expert question reworded",
   "sme_question.withdrawn": "Expert question withdrawn",
+  "sme_question.put_back": "Expert question put back",
   "buyer_question.drafted": "Question for the buyer written",
   "buyer_question.edited": "Question for the buyer edited",
   "buyer_question.sent": "Question sent to the buyer",

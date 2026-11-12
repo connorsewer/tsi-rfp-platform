@@ -124,4 +124,25 @@ describe("Take back this run (D-506)", () => {
     expect(firstDraftsTakenBack(db, rfp.rfp_id)).toBe(true);
     expect(putBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: true, reversed: ["The draft of 1.00", "The best guess for 1.02"] });
   });
+
+  it("puts back an expert question a plan-mode run asked, and its draft", () => {
+    const { db, rfp, qs } = seed(1);
+    const c = `autopilot-${rfp.rfp_id}-4`;
+    run(db, rfp.rfp_id, c, { autopilot: true });
+    const row = drafted(db, rfp.rfp_id, qs[0].requirement_id, c);
+    const q = db
+      .insert(S.sme_questions)
+      .values({ rfp_id: rfp.rfp_id, requirement_id: qs[0].requirement_id, response_item_id: row.response_item_id, domain: "security", subject: "s", body: "b", status: "pending_dispatch_approval" })
+      .returning()
+      .get();
+    recordEvent(db, { correlation_id: c, rfp_id: rfp.rfp_id, event_type: "sme_question.drafted", actor_type: "system", actor_id: "draft", related_object_type: "sme_question", related_object_id: q.sme_question_id, metadata: { requirement_id: qs[0].requirement_id } });
+
+    expect(takeBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: true, reversed: ["The expert question about 1.00", "The draft of 1.00"] });
+    expect(putBackPreview(db, rfp.rfp_id)).toMatchObject({ ok: true, drafts: 2 });
+    expect(putBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: true, reversed: ["The draft of 1.00", "The expert question about 1.00"] });
+    expect(db.select().from(S.sme_questions).get()?.status).toBe("pending_dispatch_approval");
+    expect(db.select().from(S.response_items).all()).toHaveLength(1);
+    // And again: both come off a second time.
+    expect(takeBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: true, reversed: ["The expert question about 1.00", "The draft of 1.00"] });
+  });
 });
