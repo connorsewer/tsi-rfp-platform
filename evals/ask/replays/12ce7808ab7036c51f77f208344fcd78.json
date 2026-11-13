@@ -1,0 +1,73 @@
+{
+ "key": "12ce7808ab7036c51f77f208344fcd78",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f68ea478470f62b006af701a8fd8887d18dfb7a04446d8bf4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f68ea478470f62b006af701a8fd8887d18dfb7a04446d8bf4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f68ea478470f62b006af701a8fd8887d18dfb7a04446d8bf4",
+   "delta": "I proposed a rewrite of #45, and it is waiting for your review. It does **not** say customized reports are free: the approved reporting source does not address fees. [[⟨id:16⟩]][[⟨id:26⟩]]\n\nAn expert can confirm the fee, or you can provide the exact words to add as your own statement."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f68ea478470f62b006af701a8fd8887d18dfb7a04446d8bf4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f68ea478470f62b006af701a8fd8887d18dfb7a04446d8bf4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20183,
+     "noCache": 3,
+     "cacheRead": 19913,
+     "cacheWrite": 267
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20183,
+     "input_tokens_details": {
+      "cache_write_tokens": 267,
+      "cached_tokens": 19913
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20296
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f68ea478470f62b006af701a7e81c87d1a7d13fbc7b01cbb8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "6f7f85035b9b4bfe986c3c2f53835281",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02f871bfc32aeae1006af7001b3ac487d1b80064ef22ca7193",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f871bfc32aeae1006af7001b3ac487d1b80064ef22ca7193",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02f871bfc32aeae1006af7001b3ac487d1b80064ef22ca7193",
+   "delta": "Press **Add a note for Signet** to save your date-format preference for future conversations. It will apply to your conversations, not the whole team."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02f871bfc32aeae1006af7001b3ac487d1b80064ef22ca7193",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f871bfc32aeae1006af7001b3ac487d1b80064ef22ca7193",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8543,
+     "noCache": 3,
+     "cacheRead": 8393,
+     "cacheWrite": 147
+    },
+    "outputTokens": {
+     "total": 35,
+     "text": 35,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8543,
+     "input_tokens_details": {
+      "cache_write_tokens": 147,
+      "cached_tokens": 8393
+     },
+     "output_tokens": 35,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8578
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02f871bfc32aeae1006af7001a4ffc87d1bc931bad8b31638e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -196,6 +196,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   readonly lasting?: string;
   /**
+   * D-451: a confirm act whose record a person can change again on its own page (a row's spreadsheet mark), though no
+   * Undo takes it back. Its always-human card says this in place of "Cannot be undone", which would be untrue.
+   */
+  readonly changeable?: string;
+  /**
    * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
    * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
    * itself where recording again replaces the record), which anyone who may run this act may run too;

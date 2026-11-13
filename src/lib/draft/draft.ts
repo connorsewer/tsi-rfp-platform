@@ -112,6 +112,15 @@ export function closedRefusal(db: Db, rfp_id: string, done = "drafted"): string 
 }
 
 /**
+ * D-506b. Whether the RFP is at or past the pursue decision, with no authorization counted. First drafts start on their
+ * own only then: a pre-decision authorization lets a person draft, and does not start a run.
+ */
+export function pastPursueDecision(db: Db, rfp_id: string): boolean {
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  return !!rfp && RFP_LIFECYCLE_STATE.indexOf(rfp.state) >= DRAFTABLE_FROM;
+}
+
+/**
  * Drafting spends reasoning-tier money, so it waits for the pursue decision
  * unless a person authorized drafting before it (vault BR-006). Null means go.
  */
@@ -121,7 +130,7 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
   const state = rfpIs(rfp.lifecycle_state);
   const closed = closedRefusal(db, rfp_id);
   if (closed) return closed;
-  if (RFP_LIFECYCLE_STATE.indexOf(rfp.lifecycle_state) >= DRAFTABLE_FROM) return null;
+  if (pastPursueDecision(db, rfp_id)) return null;
   const authorized = db
     .select()
     .from(pre_decision_work_authorizations)
@@ -514,7 +523,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         required_reviews: routing.required_reviews,
         ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
-        ...(by ? turnDrafted(db, input.requirement_id, response_text) : {}),
+        ...draftedCheck(db, input.requirement_id, response_text),
       },
     });
 
@@ -530,10 +539,11 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 }
 
 /**
- * What a draft written in an Ask turn records for its withdrawal: the text it left, and
- * the question's status before it, which Undo this turn puts back. Read before the question is marked drafted.
+ * What every draft records for its withdrawal: the text it left, and the question's status before
+ * it, which Undo this turn or Take back this run (D-506) checks and puts back. Read before the
+ * question is marked drafted.
  */
-export function turnDrafted(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
+export function draftedCheck(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
   const before = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.status;
   return { text_sha256: sha256Hex(text), requirement_status_before: before ?? null };
 }

@@ -4,7 +4,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
 import { decomposeRequirements } from "./requirements";
-import { reverserOf } from "@/lib/ask/undo";
+import { reverserOf } from "@/lib/actions/reversers";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 

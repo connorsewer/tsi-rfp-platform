@@ -12,6 +12,7 @@ import { rfpLines, type Lines } from "./lines";
 import { DESTINATION_WORDS, type Destination } from "@/lib/extract/destinations";
 import { PRINT_WORDS, type HeadingPrintView } from "@/lib/extract/heading-print-words";
 import { documentStatuses } from "@/lib/review/expert-document-view";
+import { expertWords as expertLabel } from "@/lib/write/experts";
 import { VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { label } from "@/lib/rfp/labels";
 
@@ -71,8 +72,10 @@ function row(r: RequirementView, lines: Lines) {
         : { id: r.gate.gate_id, category: r.gate.category, suggested: r.gate.classification, decided: r.gate.disposition, by: r.gate.decided_by }
       : null,
     library: r.library?.level ?? null,
-    // D-205: who writes a question, or who confirms TSI can comply with an instruction (owner_assign_rows).
+    // D-205: who writes a question (owner_assign_rows).
     owner: r.owner?.name ?? null,
+    // D-509: who the row goes to (requirement_expert_set), and whether Signet only suggested them.
+    ...(r.expert && { expert: expertLabel(r.expert), ...(r.expert.suggested && { expert_suggested: true }) }),
     ...(r.goes && { goes: goes(r.goes) }),
     ...(r.scan && { scan: rowScanMark(r.scan) }),
     // D-393: a person changed the row's words (the page's "Words changed"); the opened row says who, when and the words before.
@@ -105,6 +108,8 @@ function opened(r: RequirementView, lines: Lines) {
     ...(r.question_words && !r.question_words.print && { question_words: { in_response: false, words: "Answer only: only the answer is included in the Word response, under its heading", ...(r.question_words.by && { set_by: r.question_words.by }) } }),
     part_of: r.parent_label,
     owner: r.owner ? { id: r.owner.id, name: r.owner.name } : null,
+    // D-509: the expert as a value requirement_expert_set takes: person_id, department_id or none.
+    expert: !r.expert ? null : r.expert.kind === "none" ? { none: true } : { [`${r.expert.kind}_id`]: r.expert.id, name: expertLabel(r.expert), ...(r.expert.suggested && { suggested: true }) },
     // What people settled for the same words on other RFPs, as the row says it.
     ...(r.taught.length > 0 && { carried_from_other_rfps: r.taught }),
     // The words the engine doubted, as it read them: the page has the buyer's.
@@ -205,6 +210,7 @@ export const requirementsPageView = defineView({
         gate: { label: "Gate", type: "state", at: ["gate", "decided"] },
         library: { label: "Library", type: "state" },
         owner: { label: "Owner", type: "text" },
+        expert: { label: "Expert", type: "text" },
       },
       filters: ["filter", "file", "words", "kind", "mandatory", "library", "q"],
       keep: (row) => !("heading" in row),

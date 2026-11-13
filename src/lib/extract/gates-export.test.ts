@@ -98,7 +98,7 @@ describe("Assigned to (Nikki, 11-08)", () => {
   it("names the person assigned to each gate in Excel, Word and text, empty when nobody is, never the suggested expert", async () => {
     const { db, rfp_id, rows } = setup();
     const kelsey = db.insert(people).values({ name: "Kelsey Moore" }).returning().get();
-    db.update(requirements).set({ proposed_domain_owner_id: kelsey.person_id }).where(eq(requirements.requirement_id, rows.audit.requirement_id)).run();
+    db.update(requirements).set({ expert_person_id: kelsey.person_id, expert_set_by: SARAH, expert_set_at: new Date().toISOString() }).where(eq(requirements.requirement_id, rows.audit.requirement_id)).run();
     const choice = { group: null, open: true, file: null };
 
     const built = await buildGatesExport(db, rfp_id, choice, "xlsx", "Sarah Sanchez Anderson", SARAH);
@@ -122,7 +122,7 @@ describe("Assigned to (Nikki, 11-08)", () => {
     expect(xml).toContain("Assigned to: Kelsey Moore");
 
     // Signet's suggested expert is only a suggestion: a row with a suggestion and no owner goes out with nobody named.
-    const view = requirementsView(db, rfp_id).rows.map((r) => (r.gate && !r.owner ? { ...r, expert: { id: "x", name: "Suggested Person", area: "Finance" } } : r));
+    const view = requirementsView(db, rfp_id).rows.map((r) => (r.gate && r.expert?.suggested !== false ? { ...r, expert: { kind: "person" as const, id: "x", name: "Suggested Person", area: "Finance", suggested: true } } : r));
     const gates = exportGates(db, rfp_id, view);
     expect(gates.filter((g) => g.assigned)).toEqual([expect.objectContaining({ assigned: "Kelsey Moore" })]);
     expect(JSON.stringify(gates)).not.toContain("Suggested Person");

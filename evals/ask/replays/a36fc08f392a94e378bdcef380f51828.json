@@ -1,0 +1,93 @@
+{
+ "key": "a36fc08f392a94e378bdcef380f51828",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0f32ab2cc6fc0c9e006af6f9b28a2887d187974cfa31170dc2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f32ab2cc6fc0c9e006af6f9b28a2887d187974cfa31170dc2",
+     "reasoningEncryptedContent": "gAAAAABq9vmyoA7lXvzhh3y5CVtv_TP9ZXhz-O7UL1hhY7Yaqs7c21fvrXfPvSkEOJvr2ctbgPXgxbdA56quoKSx0f0PikgZm2rhmz97B3sPyl6FYhzsMo9kAeTgn9HM4wVL6xPYqAY-h-l9yT2-3AxHOlvnaBklhfnj_fhxpaDIaBHdqtN-QDnmwNu6SJxftdAKi4kHX-yNUJQQvzafSy2fcy58n7yZEROYDlNmzbcm54RXintagvM2El7jFxnlt2cS3ajAG4kKKNeKHM0IgZwQksHR3ZxuWu9TvpBZ2BgvD8NNRFQMPpcEzJpKbP3QcOzE21s2fN6tcUzWGomsZ9K5_GGbSdbJgBQXmKjsFq_9VCm9dYSdubu3prjik8P8J3zuh1enw9aOK12e8MIGOvVOjAOPDTelnlXfx1kCpIQOIcWveDIIq2nNBFdDfExkw30FrdV2T3G8eU47OWl3oUXO5i38T0YIpJbwVzwbbZ6aTm_HhQHHeY0Ije52JRDxz1aYwqxQXhAalLmp442M6iYu_MTNVfTqAQsG5TRH-3gHG-FPoCjGzkM6I5NN4bk_n7zLUaEtj2EgJ6XJcW0gpPGRdZ1zwCfEyFj_F1Nt2T6XUBkI9mGH_zdjLx-AGHBRz8zcMwByMDU1uiV7n7JxBxpG-7t24RJ5pmAT6hdR51MMWYFN7-z6WxxCoSIIn0v1cAOvODNzd4IoeGa5tVxbV7DlV335gUg_5xl6CisCboQHO5EsdK2IlAo8OWwlh58-INRSsTJB4qovUikCBSu_cZj_CVWOqPfvOqRTVyBdmpn-Ji9vjyNwpZxH60dr9X4HGD8XJeooPPPruUdXm5CxcY3JUe55uimvMLLPqiG56GCjx2qCvGtjtrPLMZV-Bl7yeW3m_zAqe0witlJ_fGcxkeJWpktk7ahi9totVqKaru5raOZo1-uCzEhyTBlrSRe2A0ZldPykIlU41hwesN3O3s0vkQ21LLof5PRFoma3j0-hoFrvovbZrxbRlp9vuADd7h8Uifp7-6pT40CP2j9ToF8AhJ40Ot0_6gWosxhoJqBIvBm2uOJNNBIQYtvd1fm7_fbQF_NrXilizC7BY3PP47y3GBRDAijB3rKdJzRRiIZo62eVawU0PBAj9QUsonwvqwpjEp221qdSbYcMCN6L3CIbnxblVQ234Xno8hfmIkMmm5BUL0OjdGMW-MFDpwbrC938kohVz5bmyVTbLslFhmaZqMP9XhFkcUBX9jG9qeK4-bykeZHTCEvLzDaS-zwhM8XXDCi0ceioKXJl_marggIzKqvG-KAKeG03IFB9G8asVLLIdzZhI54I3YQdMlryb06Gln6YOzJZK5V-DRhWBksM47K6FsPZLFWroNvVpMP-Bmd25MHWNQA="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0f32ab2cc6fc0c9e006af6f9b28a2887d187974cfa31170dc2:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0f32ab2cc6fc0c9e006af6f9b28a2887d187974cfa31170dc2",
+     "reasoningEncryptedContent": "gAAAAABq9vmzGJ6268sJyuYim_Agw6ew1pXtkBKR2pc8KdmW7HWPi0tg-yJbaEAgIFfFbSZFxsBXUh3DANFU7Vmcxywo83Pn21ZL4PZdCJWUf8wAkW6EkquzMB0CdGw77sDKHDow-PsCiYvtGNzQE1HaCOk0oF49nEVEOo6pSPA7G2z1K3GvXWMhecMHNyw5m4yjo4NBVGPbaOCRDYmx0rIIvpygwMQRqIcxdXXMT6sAxDQwBiI8kDVY4syxrkdkNvg80_vjqvsw1DO5mFUWfu8XFfGipzlelBlRYmlhZvEJOsVolu1VeGcOf8o05Uszgmq6gzk9XqP_0VtSAYVS_Kdp11wbCr5gPVlBnOT5EuQFA0E5lWlf3qkkUEtQC-KDnN-p-9keh5LHbYChMCS0pVK2uBI_NlGb1lzgPjdXJRb5DbCDzB_xRNXSeGL28QErQjVk7lHDvoKVjYIzvjvK8Vg-sciLhF3YP6dqpJmdNmylcKEEvllhwB2SndBAbKa7-yZWGzbzgp4hnPhlmv7hzuueVrGA4nWjunGnJUZaI9orZgHmDRq82H1K4boNsHen31uUg2SkbRM7-8NHTcHgCqEKK9HgghURc0zEASHaRUk8510nMfxsNB2R_GISpPQXh-yn_YVxFcZJe0CGzY8RVyT0EVcxmzhUdWYLWcpJv1ynNEudZApTDlw3CfOAkiIcRPEGuIkIpWU38hv51tyXDqLwxIqY67HQ3l-Z7uOu7PIGgiSgq4Phjowq9KCYfEHJfIwzhcw0IIzeLLR_3UOQmxF3IxHydZ_nG8bb5eUbiw7kxeWHQdmOvErXWHTPRGGC048KWx2a3-DcpsEBQyu9CSfjB0CdUYsDB6RmXGjQ2r4tI5TlmibXmkNhRG0CHQpABGsAbbfZFFe5nDSRB1WIUsRg34C68GguCnD336Ma_1kTWmMaOuTqJD7d67d4EYKz45_iD_9qtCc317wvYzLwA2x9gta48EFicLGVk2DBKZ3cQprqGguZQ8rb4m5VxHAxGelJV_j6LR0fR7qltNCIEUW0NuL7_0U8OdVtBHyXlWHbuIGUpyWBGvGpd3_8-kxogn_ejgEiipAW7K0UClALA0N8Ewttpp8Y2qWVoDNoGLSa6JIlodg1eHYktpSo1jw_N0Bc81x6BETJSx7BPZW347bDcK7AW5i0AVJR1VbufkRAMmuh1dQgEIBAQaP7yQWWx-1n_9mLlzgybpj64Mh4uQCH8DDSJ6SdelxW3PAEq6cFBYGEWYpQHNZjSjsVhrImCbKD26T6vuBxQ5LSPoWAHRHgDsrCLflpjK36Ptis4j_VsG3AyhJNPTLZOfBsev_K9JzI5OhKrkJ1N7JYRXYmcCdAR31wECxUGPBK9Kv1v21KRQNOIXKwLoxlwk2bx_JMnp8-9yhqHKBJrkXlFvLiQSPTjY0WDz6csu-CNoibOBmfDF_86SO4SM2SF9aYQZ2clpBnN7l-vXck-Dxiwc_a1mfCQHHaOpsQ8XGy_JugSK5b8DEup4wJBgTha1_WUcXhodvMMcA4g5qkMuu3PDfG3SG4Nulc6-67nD5jJ2N-bY6fz1tPraRIQkF0vcPsQLme0yBneriQINl3r4cukmb-4M6AT-2dC061iNXeBz66z3INBMdbw-KV82TuArc0B8Q1t8A0sK3Dqy6AQSEg7VwwcAZOJ28FiTqLmg9qNaO6pShf7Us8JTZfhUHvZlPnPxGa3IRGmIokDoILuxd4Hoy4mXDsu2s8GPc20GvCbXDFaKvbSlen9GiqITEwZZsVIWeBllaSyUHL6k5J3WRrwDAV-i4WDbVT7cQaHw0cB2S-Hv3fZs2laSXjYvA8LLs-CNlLBuZNzaKKNuo9ZqfQA6onpUYldWHqf5F9foAkCidZiHXGsBjKnxizEynG0NlHdAi2DYvlXuDLbTuRL8Ks3Khlr-du0r33y6BlezCJUPtu44RcAG_o3YMYGvw57DjiHCJ9t8DQixQas4IeRK6qsFvqxyiBjEaUh_KZAhYiqJahscW_Q3aGBrKkU1fJ7B85L8l4XNJMF5JN_TzqVGv94ntnatzjCr8PqG6sYy4mo83ljHPhs84GLEl5KYaePU69nQILLQxUM9OXmBWh9mA2yYXcqsUET1EYjpr-dqZ8y4baTdDFyWw1UvzRxTFEpCZ6uNiLFr4SOyclkxbQmPLFOZqMD8fUPmFEErjdjJ0TP3HksBzbOgaj_qBBK5yaa4MLW_JtzEur1R9Cd_W5S0JcY5nyDrMNCzN3L9qjW5y87-bv-yqKZ0QshbVPcUTPOvJ66zbo-dm5mS4NogdlxDj_2lkXBfhHZlugGPIvMmDJC-Bl8n3H5I2BJ_CNICUym4xuX-V5d4634_y-9W_WzsdnpaAqPKQZX57zWhWNRVEAc4hKvNDJVMNsIRFdaCIBNw4-rRfIZWlAYuG1TrQmBhXZ1I5-ZmJbcaJeDoXXwNsgDHGCgrDvRW8h0PU9HvCaaFjKjAIWGiA-g5S4kh9O1g-HjMnS1spcY6KBlfORgSWY-6s7KAIAmYW_W2-PM8ZcQkoOZRhpu4hzFvdrpRWfHUTb1iTpsX7K3IdDmmU_7klZOYlEgEHHd2SljwsEGntDLRHw2474YCG1JxhzueDRDj47Z8UW1m84KAMRF_cvzyN9RaaYnOymiOrE2htlwzDJ6n8gU3Rr3OMiO62S1NkLHP7S2jP10OsTba6h5KVTpJA7Owe7VV0aZQTFmy9lD1Lchq8-X4QksnbS0SBkrhMbyGg0geSM8i1jLeELLLR4l4nGfBVIEMlnNAcPcqiS8DwnG5ryKKhbVAAJzfgEnUb1eIwoQuFxWYvbF9ZITDwdwnYd9MPVqPSKAUY1t7KODgHVdFVV3YTJnBNdUeJ-Xk5SHV761yoIS-J7OQPuuWdjUFXe0KxRYzSlE7Vz2Y6cdMuqvMzPqlpRX3mHkpwTmIRu8kZI7nSEyIh7QpaNCPxTmWv4cvpcKCh2iFqIpS1Q2yvOirFQUK678yxUqcpVjkzUSF5k6pPQEZ85Fwf562N0-OaQjoNwxlDmSRPGrw44G-nMvPAPGyaEAWEgORL8EgVfDjaZkqNCTgpjztd_kA0gy1tQpJo4ftet3OaRBN4qQANZp5XO1-Oh0EYaP7TIC8ifrNUFePCWETVd8cg2K7X27_UUI4_UFjSMmLw86qx8rOobOG4xIbS8cEU626tFYvQox5FBK2203WgbB9sJcwbrupdjM605aVwYHx5tB68CL5VXcmRmCpeYocs1ysjWGEutMR4VQKisXwfgQiAKxDF4cr_O-7qJ4Iag2raXRwqLPcF22CDfqkeHJSVKZhQPAmedZu8nm0zrBW-SOcx8g0vP8JyYwVOgSZ12ncg1skQoIPTjB2ybRVUjzLVKW_ssJTvJr86z1PDmlLDxhdAFLskhauzsnePiPQuEFCs9YJ38ZhZSTCHD1envp1zGLOqv-Gd7a1_4jv2gJn8SRFShoBo-vbNyO40Qrvh6zHFNtMwnGZY2t9LDits0t6EuTlFVcxWRqUdCsqC7yz1SwIZ19LpqODNrN4O1xaBZoN1J3Nzd2_DfEby5bbVBSAHARWuCCrFGt1DIqvNVsisPg7XQ95O1sbQzvkDurRMTyWc13O7QzOW38Wl7TlAyyaC2ZzrcIolbx9c_qT0ZZn9NBNoWCSk1ew=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_IMwvPoRZUP8N8jPGLV4Y1OnW",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_IMwvPoRZUP8N8jPGLV4Y1OnW",
+   "delta": "{\"words\":\"intake classify email potential fit convert to RFP\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_IMwvPoRZUP8N8jPGLV4Y1OnW"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_IMwvPoRZUP8N8jPGLV4Y1OnW",
+   "toolName": "app_help",
+   "input": "{\"words\":\"intake classify email potential fit convert to RFP\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0f32ab2cc6fc0c9e006af6f9b3164487d182e3783b74457d3f"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6372,
+     "noCache": 3,
+     "cacheRead": 5447,
+     "cacheWrite": 922
+    },
+    "outputTokens": {
+     "total": 70,
+     "text": 29,
+     "reasoning": 41
+    },
+    "raw": {
+     "input_tokens": 6372,
+     "input_tokens_details": {
+      "cache_write_tokens": 922,
+      "cached_tokens": 5447
+     },
+     "output_tokens": 70,
+     "output_tokens_details": {
+      "reasoning_tokens": 41
+     },
+     "total_tokens": 6442
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f32ab2cc6fc0c9e006af6f9b1dbdc87d1832754c2e024f7ed",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

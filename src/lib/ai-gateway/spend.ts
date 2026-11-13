@@ -203,6 +203,17 @@ export function personResetsAt(period: AllowancePeriod, now: Date = new Date()):
 /** D-182. The share of each pool kept for system work, between 0 and 1. */
 export const systemReserve = () => Math.min(Math.max(policy.spend.system_reserve_share.value, 0), 1);
 
+/**
+ * D-506. True when this week's spend on `provider` has reached the part of its pool people may use, so
+ * only the system reserve is left. Work the system starts on its own that can wait (first drafts) stops
+ * here, so reading files always keeps the reserve.
+ */
+export async function onlyReserveLeft(provider: AiProvider, db: Db = getDb()): Promise<boolean> {
+  const since = spendWindowStart(await getSpendWindowStart(db));
+  const spent = await spentSince(db, since, eq(ai_runs.provider, provider));
+  return spent >= ceilingFor(provider, db) * (1 - systemReserve());
+}
+
 /** What each owner has spent since `since`, the providers added together, most first. For Settings › System. */
 export function spendByOwner(db: Db, since: string): Array<{ owner: string; usd: number; runs: number }> {
   return db

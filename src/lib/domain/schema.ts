@@ -574,7 +574,14 @@ export const requirements = sqliteTable(
     evaluation_weight: real(),
     source_label: text(),
     /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
-    answer_slot: json<{ sheet: string; cell: string; /** D-451: the workbook's checksum when the reader set the slot. */ checksum?: string } | null>(),
+    answer_slot: json<{
+      sheet: string;
+      cell: string;
+      /** D-451: the workbook's checksum when the reader set the slot. */
+      checksum?: string;
+      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. */
+      marks?: { partial: string; fully: string; no: string; cost?: string; cost_label?: string };
+    } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
      * app's suggestion (`lib/extract/destinations.ts`), which is never stored.
@@ -593,6 +600,15 @@ export const requirements = sqliteTable(
      */
     heading_print: text({ enum: E.HEADING_PRINT }),
     proposed_domain_owner_id: text(),
+    /**
+     * D-509: the expert a person chose for the row, a person or a department, never both. With `expert_set_by` null nobody
+     * chose and the row shows Signet's suggestion (`coverLookup`); with it set and both ids null, a person chose no expert.
+     * Read through `questionExperts` (`lib/write/experts.ts`), never directly.
+     */
+    expert_person_id: text().references(() => people.person_id),
+    expert_department_id: text().references(() => departments.department_id),
+    expert_set_by: text(),
+    expert_set_at: text(),
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),
     ai_run_id: text(),
@@ -625,6 +641,14 @@ export const requirements = sqliteTable(
      * from the question (`lib/write/checkbox-options.ts`). Null: no box marked.
      */
     options_chosen: json<string[]>(),
+    /** D-451. The X a person chose for the buyer's spreadsheet: one of its three columns. Null: not marked. */
+    sheet_mark: text({ enum: E.SHEET_MARK }),
+    sheet_mark_by: text(),
+    sheet_mark_at: text(),
+    /** D-451. The buyer's Additional cost column, as a person chose it. Null: not chosen, and the cell stays empty. */
+    sheet_cost: integer({ mode: "boolean" }),
+    sheet_cost_by: text(),
+    sheet_cost_at: text(),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
@@ -1558,6 +1582,24 @@ export const expert_documents = sqliteTable(
  * document carries its id and version in a content control tag; the upload reads them back
  * and proposes one change per edited item. Nothing changes until a person accepts it.
  */
+/** D-505: what an Excel working copy brought back, beside the changes it proposed. */
+export interface ExcelBackCounts {
+  /** Answer cells cleared in Excel: listed, not proposed, since an answer cannot be empty. */
+  cleared: number;
+  /** Formula, date and number cells in an answer's place: listed, never proposed. */
+  not_text: number;
+  /** Rows the copy could not match to a question: listed, not guessed. */
+  unmatched: number;
+  /** Cells that changed outside Signet's answer cells; they will not be in the final file. */
+  outside: number;
+  /** Short Yes or No cells that no longer agree with their answer. */
+  short_disagrees: number;
+  /** Comments added in Excel; read in the kept file, never brought back. */
+  comments: number;
+  /** Each listed cell, by place only: the words outside the answers stay in the kept file. */
+  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment"; sheet: string; cell: string; requirement_id?: string }>;
+}
+
 export const document_imports = sqliteTable(
   "document_imports",
   {
@@ -1573,7 +1615,11 @@ export const document_imports = sqliteTable(
     /** Items found, unchanged, changed, and tags the app no longer knows. */
     /** D-204: `comments` counts what the file's comments did to the threads (comments/word.ts). */
     /** D-277: `lines`, the branded proposal's own lines in the file (the summary, the letter's); `found` counts answers or entries. */
-    summary: json<{ found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number } }>().notNull(),
+    summary: json<{ found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number }; excel?: ExcelBackCounts }>().notNull(),
+    /** D-505: what kind of copy came back: a Word copy, or an Excel working copy of one of the buyer's workbooks. */
+    kind: text({ enum: E.DOCUMENT_IMPORT_KIND }).notNull().default("word"),
+    /** D-505: for an Excel copy, the buyer's workbook it is a copy of. */
+    package_item_id: text().references(() => package_items.package_item_id),
   },
   (t) => [index("document_imports_rfp_idx").on(t.rfp_id, t.uploaded_at)],
 );

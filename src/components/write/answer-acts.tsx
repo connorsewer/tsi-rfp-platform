@@ -13,7 +13,8 @@ import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { KbdHint } from "@/components/tsi/kbd-hint";
-import { RichTextEditor, type EditorFigures } from "@/components/tsi/rich-text-editor";
+import { RichTextEditor } from "@/components/tsi/rich-text-editor";
+import type { EditorFigures } from "@/components/exhibits/editor-pictures";
 import { hasFigures } from "@/lib/exhibits/figures";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
@@ -45,7 +46,7 @@ import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
 import { AddToAskItem } from "@/components/ask/add-to-ask";
 import { TieAnExhibit } from "@/components/exhibits/answer-exhibits";
-import { PutAGraphic } from "@/components/exhibits/put-graphic";
+import { PutAPicture } from "@/components/exhibits/put-picture";
 import type { QuestionOption } from "@/components/exhibits/requirement-find";
 import type { ExhibitView } from "@/lib/exhibits/read";
 import { RedraftConfirm } from "./redraft-confirm";
@@ -653,7 +654,7 @@ export function ActionBar(props: ActionBarProps) {
                 <DropdownMenuContent align="start" side="top" className="min-w-48 [&_[role=menuitem]]:pointer-coarse:min-h-11">
                   {extras?.redraft && isLatest && <DropdownMenuItem onClick={() => setExtra("redraft")}>Redraft{extras.redraft.cost ? ` (${extras.redraft.cost})` : ""}</DropdownMenuItem>}
                   {extras?.tie && <DropdownMenuItem onClick={() => setExtra("tie")}>Tie an exhibit</DropdownMenuItem>}
-                  {extras?.graphic && isLatest && <DropdownMenuItem onClick={() => setExtra("graphic")}>Put a graphic in</DropdownMenuItem>}
+                  {extras?.graphic && isLatest && <DropdownMenuItem onClick={() => setExtra("graphic")}>Put a picture in</DropdownMenuItem>}
                   {extras?.wordHref && (
                     <DropdownMenuItem render={<a href={extras.wordHref} download />}>Word copy</DropdownMenuItem>
                   )}
@@ -774,7 +775,7 @@ export function ActionBar(props: ActionBarProps) {
       )}
       {extras?.tie && <TieAnExhibit rfpId={rfpId} req={extras.tie.req} others={extras.tie.others} questions={extras.tie.questions} open={extra === "tie"} onOpenChange={(open) => setExtra(open ? "tie" : null)} />}
       {extras?.graphic && (
-        <PutAGraphic rfpId={rfpId} requirementId={props.requirementId} label={props.label ?? "this question"} text={extras.graphic.text} open={extra === "graphic"} onOpenChange={(open) => setExtra(open ? "graphic" : null)} />
+        <PutAPicture rfpId={rfpId} requirementId={props.requirementId} label={props.label ?? "this question"} text={extras.graphic.text} open={extra === "graphic"} onOpenChange={(open) => setExtra(open ? "graphic" : null)} />
       )}
       <AskExpertSheet
         rfpId={rfpId}

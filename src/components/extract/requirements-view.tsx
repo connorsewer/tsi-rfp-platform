@@ -57,6 +57,7 @@ import { FileLists } from "./file-lists";
 import { ExportGates, type GatesExportActs } from "./gates-export";
 import { LeftOffList, leftOffCount, RemovedRows, removedCount } from "./off-list-views";
 import { SendToExpert, type SendAct, type SendTarget } from "./send-to-expert";
+import { type ExpertDepartment, ExpertForPicked, type ExpertPerson, ExpertPicker, ExpertPopover, expertLabel, expertValue } from "./expert-picker";
 import { ClosedReviewsInMore, SentToExperts, type SentDocument } from "./sent-to-experts";
 import type { SendTargets } from "@/lib/review/expert-document-targets";
 import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
@@ -109,8 +110,10 @@ export interface EditActs {
   propose?: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
   reread: (rfp_id: string) => Promise<GateActionResult>;
-  /** D-205: one owner for a row or the rows picked; an empty `owner_id` clears it. */
+  /** D-205: one writer for a question or the questions picked; an empty `owner_id` clears it. */
   owner: Act;
+  /** D-509: the expert for a row or the rows picked: `expert` is "person:<id>", "department:<id>" or "none". */
+  expert?: Act;
   /** D-209: a question or an instruction made a gate, a person-made gate taken off, a gate's category. */
   markGate?: Act;
   unmarkGate?: Act;
@@ -182,8 +185,10 @@ const PARAMS = {
   req: parseAsString,
   /** D-270: "Send to an expert…" open: "pick", or what it sends ("file:<id>", "heading:<id>"). */
   send: parseAsString,
-  /** X-3: the row act its More menu picked, opened in the row's detail ("split", "join"). */
-  act: parseAsStringLiteral(["split", "join"] as const),
+  /** X-3: the row act its More menu picked, opened in the row's detail ("split", "join", "expert"). */
+  act: parseAsStringLiteral(["split", "join", "expert"] as const),
+  /** D-509: one expert's rows: "person:<id>", "department:<id>", "none", or "suggested" for rows nobody chose yet. */
+  expert: parseAsString,
 };
 
 /** D-270: what the Send to an expert dialog shows and does. Left out for a viewer, who sees only the list. */
@@ -448,11 +453,12 @@ export function RequirementsView({
         (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
         (!p.file || (p.file === NO_FILE ? !r.file : r.file === p.file)) &&
         (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
+        (!p.expert || expertKey(r) === p.expert) &&
         (!p.words || (p.words === "changed") === !!r.words) &&
         (!p.gate || gateOrigin(r) === p.gate) &&
         words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.words, p.gate, p.q]);
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -469,17 +475,29 @@ export function RequirementsView({
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
   const ownerName = (v: string) => (v === NO_OWNER ? "No writer yet" : (owners.find(([id]) => id === v)?.[1] ?? "Someone else"));
+  // D-509: the experts on this RFP's rows, A to Z, then the rows nobody chose for yet; each with how many rows it holds.
+  const expertFacet = useMemo(() => {
+    const out = new Map<string, { label: string; n: number }>();
+    for (const r of data.rows) {
+      const k = expertKey(r);
+      if (!k) continue;
+      const e = out.get(k) ?? { label: k === "suggested" ? "Not chosen yet" : expertLabel(r.expert), n: 0 };
+      out.set(k, { ...e, n: e.n + 1 });
+    }
+    return [...out.entries()].sort(([a, x], [b, y]) => (a === "suggested" ? 1 : b === "suggested" ? -1 : x.label.localeCompare(y.label)));
+  }, [data.rows]);
 
   // D-205: of the rows picked, the ones that take an owner.
   const pickedRows = data.rows.filter((r) => picked.has(r.id) && OWNABLE_KINDS.includes(r.kind));
+  // D-509: a writer is a question's; an expert is any row's that takes one.
+  const pickedQuestions = pickedRows.filter((r) => r.kind === "question").map((r) => r.id);
   const pickedOwnable = pickedRows.map((r) => r.id);
   // D-302: once a question is in the pick, only the writing team can take it.
-  const assignable = pickedRows.some((r) => r.kind === "question") ? writers : people;
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
   // D-235, D-302: of the rows picked, the open gates, each with the expert its subject area suggests. A person picks who is asked.
   // D-455: an instruction's "Who confirms we can comply" goes with it and is pre-picked first; a question's Writer never is.
-  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert, confirms: r.kind === "instruction" ? r.owner : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: departments?.find((d) => d.key === expertGroup(r.gate!.category, r.category))?.id ?? null }] : []));
+  const pickedAskable: AskableGate[] = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by ? [{ id: r.id, name: r.label, expert: r.expert?.kind === "person" && r.expert.suggested ? { id: r.expert.id, name: r.expert.name, area: r.expert.area ?? "" } : null, confirms: r.expert?.kind === "person" && !r.expert.suggested ? { id: r.expert.id, name: r.expert.name } : null, out: r.gate.experts.filter((e) => e.status === "out").map((e) => e.person_id), department: r.expert?.kind === "department" ? r.expert.id : (departments?.find((d) => d.key === expertGroup(r.gate!.category, r.category))?.id ?? null) }] : []));
   // D-402: the picked open gates, in the list's order, that "Make one gate…" can take; the server checks the rest.
   const pickedOpenGates = data.rows.flatMap((r) => (picked.has(r.id) && r.gate && r.gate.disposition !== "not_a_gate" ? [{ id: r.id, name: r.label, text: r.text }] : []));
   const pickedShown = matches.reduce((n, r) => n + (picked.has(r.id) ? 1 : 0), 0);
@@ -714,6 +732,7 @@ export function RequirementsView({
                     {/* D-297: whose gate a row is. Picking one puts the view back on All, so the two never contradict. */}
                     <FacetMenu name="Gate" value={p.gate} options={GATE_ORIGINS} labelFor={(v) => GATE_ORIGIN_WORDS[v as GateOrigin]} count={(v) => originCounts[v as GateOrigin]} onChange={(v) => void setP({ gate: v as GateOrigin | null, filter: v ? null : p.filter })} />
                     <FacetMenu name="Requirement level" value={p.mandatory} options={MANDATORY_LEVEL} onChange={(v) => void setP({ mandatory: v })} />
+                    {expertFacet.length > 0 && <FacetMenu name="Expert" value={p.expert} options={expertFacet.map(([k]) => k)} labelFor={(v) => expertFacet.find(([k]) => k === v)?.[1].label ?? "Someone else"} count={(v) => expertFacet.find(([k]) => k === v)?.[1].n ?? 0} onChange={(v) => void setP({ expert: v })} />}
                     {owners.length > 0 && <FacetMenu name="Writer" value={p.owner} options={[...owners.map(([id]) => id), NO_OWNER]} labelFor={ownerName} onChange={(v) => void setP({ owner: v })} />}
                     {/* D-393: only once a person has changed some row's words. */}
                     {(changedCount > 0 || p.words) && (
@@ -801,7 +820,8 @@ export function RequirementsView({
           </button>
           {picked.size > 0 && (
           <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
-            {pickedOwnable.length > 0 && people.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedOwnable} people={assignable} assign={edit.owner} onDone={() => setPicked(new Set())} />}
+            {pickedQuestions.length > 0 && writers.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedQuestions} people={writers} assign={edit.owner} onDone={() => setPicked(new Set())} />}
+            {pickedOwnable.length > 0 && edit.expert && <ExpertForPicked rfpId={rfpId} ids={pickedOwnable} people={people} departments={departments ?? []} set={edit.expert} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
             {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
@@ -863,6 +883,8 @@ export function RequirementsView({
                 </TableHead>
               )}
               {/* D-297: the verdict drops last, so the Gate column stays beside the file too, narrower, and Answer type gives way first. */}
+              {/* D-509: who each row goes to, beside its gate. */}
+              <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
@@ -940,6 +962,12 @@ export function RequirementsView({
                     )}
                     {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
                       <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
+                    )}
+                    {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joanna Budish"). */}
+                    {OWNABLE_KINDS.includes(r.kind) && r.expert && (
+                      <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
+                        <ExpertCell expert={r.expert} />
+                      </span>
                     )}
                   </TableCell>
                   {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
@@ -1025,12 +1053,15 @@ export function RequirementsView({
                       )}
                     </TableCell>
                   )}
+                  <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
+                    <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) ? r.expert : undefined} />
+                  </TableCell>
                   <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
                     <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
                   </TableCell>
                   {edit && (
                     <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
-                      <RowMore row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
+                      <RowMore rfpId={rfpId} people={people} departments={departments ?? []} row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
                     </TableCell>
                   )}
                 </TableRow>
@@ -1041,7 +1072,7 @@ export function RequirementsView({
       )}
 
       {open && rowsView && (
-        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} picked={picked.size} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} departments={departments} picked={picked.size} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -1078,6 +1109,7 @@ function Detail({
   confirmWords,
   people,
   writers,
+  departments,
   picked,
   onSendSection,
 }: {
@@ -1086,7 +1118,7 @@ function Detail({
   /** D-270: a heading's section sent whole to an expert. */
   onSendSection?: () => void;
   /** X-3: the act the row's More menu picked, opened as the detail opens. */
-  act?: "split" | "join" | null;
+  act?: "split" | "join" | "expert" | null;
   row: RequirementView;
   /** The row under this one in the list, for Join. */
   below: RequirementView | null;
@@ -1102,6 +1134,8 @@ function Detail({
   confirmWords?: Act;
   people: OwnerPerson[];
   writers: OwnerPerson[];
+  /** D-509: the departments a row's expert can be. */
+  departments?: Array<{ id: string; name: string; members: number }>;
   /** How many rows are picked. Then Make a gate lives on the bar and aims at them, never at this open row, and Edit says it changes this row only. */
   picked: number;
 }) {
@@ -1146,13 +1180,29 @@ function Detail({
             </p>
           ))}
           {row.words && <WordsLine words={row.words} zone={zone} />}
-          {OWNABLE_KINDS.includes(row.kind) && <RowOwner rfpId={rfpId} row={row} people={row.kind === "question" ? writers : people} assign={edit?.owner} />}
-          {/* D-302: the area's expert is only suggested, for the ask dialogs; it never becomes the Writer. */}
-          {row.expert && (
-            <p className="text-meta text-pretty text-muted-foreground">
-              Suggested expert: {row.expert.name}, covers {row.expert.area}
-            </p>
-          )}
+          {row.kind === "question" && <RowOwner rfpId={rfpId} row={row} people={writers} assign={edit?.owner} />}
+          {/* D-509: who the row goes to. Signet's suggestion until a person chooses; it never becomes the Writer (D-302). */}
+          {OWNABLE_KINDS.includes(row.kind) &&
+            (edit?.expert ? (
+              <ExpertPicker
+                key={`${row.id}:${expertValue(row.expert)}`}
+                expert={row.expert}
+                people={people}
+                departments={departments ?? []}
+                startOpen={act === "expert"}
+                set={(expert) => {
+                  const fd = new FormData();
+                  fd.set("requirement_ids", row.id);
+                  fd.set("expert", expert);
+                  return edit.expert!(rfpId, fd);
+                }}
+              />
+            ) : (
+              <p className="flex flex-wrap items-baseline gap-x-2 text-table">
+                <span className="text-muted-foreground">Expert</span>
+                {expertLabel(row.expert)}
+              </p>
+            ))}
           <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           <QuestionPrintLine rfpId={rfpId} row={row} set={edit?.printQuestion} />
@@ -1270,7 +1320,7 @@ function Detail({
             ) : (
               <div>
                 <h3 className="mb-1 flex flex-wrap items-center gap-2 text-meta font-semibold text-muted-foreground">
-                  Why the system suggests {encode("gate_classification", g.classification).label.toLowerCase()}
+                  Why Signet suggests {encode("gate_classification", g.classification).label.toLowerCase()}
                   <ConfidenceMeter value={g.confidence} />
                 </h3>
                 <p className="max-w-measure text-table text-pretty">{g.rationale}</p>
@@ -1470,17 +1520,23 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact }: { artifacts: Arti
 /** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
 const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity-0 focus-visible:opacity-100 data-popup-open:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-selected/row:opacity-100 pointer-coarse:opacity-100";
 
-function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void }) {
+function RowMore({ row, below, edit, onPick, onSend, rfpId, people, departments }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void; rfpId: string; people: ExpertPerson[]; departments: ExpertDepartment[] }) {
+  const more = useRef<HTMLButtonElement>(null);
+  const [expertOpen, setExpertOpen] = useState(false);
   const canSplit = !!edit.split && /\S\s+\S/.test(row.text);
   const canJoin = row.kind !== "heading" && !!below && below.kind !== "heading";
   const prints = (row.kind === "heading" && !!row.prints) || (row.kind === "question" && !!edit.printQuestion);
-  if (!canSplit && !canJoin && !prints && !onSend) return null;
+  // D-509: every row that takes an expert can change it here.
+  const reExpert = OWNABLE_KINDS.includes(row.kind) && !!edit.expert;
+  if (!canSplit && !canJoin && !prints && !onSend && !reExpert) return null;
   return (
+    <>
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`More for ${row.label}`} render={<Button variant="ghost" size="icon-sm" className={ROW_MORE} />}>
+      <DropdownMenuTrigger ref={more} aria-label={`More for ${row.label}`} render={<Button variant="ghost" size="icon-sm" className={cn(ROW_MORE, expertOpen && "opacity-100")} />}>
         <Ellipsis aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-44">
+        {reExpert && <DropdownMenuItem onClick={() => setExpertOpen(true)}>Change expert…</DropdownMenuItem>}
         {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
         {canJoin && <DropdownMenuItem onClick={() => onPick("join")}>Join with next…</DropdownMenuItem>}
         {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the response…</DropdownMenuItem>}
@@ -1488,6 +1544,25 @@ function RowMore({ row, below, edit, onPick, onSend }: { row: RequirementView; b
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
+    {/* D-509: beside the row, as the approved mockup shows; the row stays where it is. */}
+    {reExpert && (
+      <ExpertPopover
+        name={row.label}
+        expert={row.expert}
+        people={people}
+        departments={departments}
+        open={expertOpen}
+        onOpenChange={setExpertOpen}
+        anchor={more}
+        set={(expert) => {
+          const fd = new FormData();
+          fd.set("requirement_ids", row.id);
+          fd.set("expert", expert);
+          return edit.expert!(rfpId, fd);
+        }}
+      />
+    )}
+    </>
   );
 }
 
@@ -1533,6 +1608,25 @@ function RowLines({ text }: { text: string }) {
   return (
     <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={words}>
       {words}
+    </span>
+  );
+}
+
+/** D-509: a row's Expert filter value: who a person chose, "none", or "suggested" while nobody chose. */
+function expertKey(r: RequirementView): string | null {
+  if (!OWNABLE_KINDS.includes(r.kind)) return null;
+  if (!r.expert || r.expert.suggested) return "suggested";
+  return expertValue(r.expert);
+}
+
+/** D-509: the Expert column's words; Signet's suggestion reads quieter than a person's choice. A row with no expert and no suggestion stays blank, so the column is not a list of "No expert yet". */
+function ExpertCell({ expert }: { expert: RequirementView["expert"] | undefined }) {
+  if (!expert) return null;
+  const quiet = !expert || expert.suggested || expert.kind === "none";
+  return (
+    <span className={cn(quiet && "text-muted-foreground")}>
+      {expertLabel(expert)}
+      {expert?.suggested && ", suggested"}
     </span>
   );
 }
