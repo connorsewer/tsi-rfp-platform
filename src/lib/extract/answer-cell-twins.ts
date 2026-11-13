@@ -2,6 +2,7 @@ import { and, asc, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { proposed_changes, requirements, response_items } from "@/lib/domain/schema";
 import { hangsOff, removeRequirement, requirementDependents } from "./edit";
+import { fileOfRows } from "./list-confirm";
 import { REMOVED_STATUS } from "./outline";
 
 /**
@@ -35,9 +36,13 @@ export function answerCellTwins(db: Db, rfp_id: string): Twin[] {
   );
   // The cell of one workbook (D-451: the slot names the exact file it was read from): two of the buyer's
   // workbooks may share a sheet name, a cell and the words, and each keeps its own row.
+  // A slot read before D-451 has no checksum: the file its row was read from stands for it, and a row with
+  // neither is its own group, never a twin.
+  const fileOf = fileOfRows(db, rfp_id, rows);
   const byCell = new Map<string, typeof rows>();
   for (const r of rows) {
-    const key = `${r.answer_slot!.checksum ?? ""}|${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
+    const book = r.answer_slot!.checksum ?? fileOf.get(r.requirement_id) ?? r.requirement_id;
+    const key = `${book}|${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
     byCell.set(key, [...(byCell.get(key) ?? []), r]);
   }
   const out: Twin[] = [];
