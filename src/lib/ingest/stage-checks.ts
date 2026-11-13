@@ -164,8 +164,8 @@ export function triageAttested(db: Db, rfp_id: string): boolean {
 }
 
 /**
- * D-520 (Signet Lite stop A3): whether a pursue waits on the Triage checks. The record, the decision page and Ask's
- * confirm card all read this one rule. Off by default: the checks stay as questions on Files and checks and Today.
+ * D-520 (Signet Lite stop A3): whether a pursue waits on the Triage checks. The record, the decision page, Ask's confirm
+ * card, Files and checks, Today and the RFP's landing all read this one rule. Off by default: the checks stay as questions.
  */
 export function pursueWaitsOnTriage(db: Db, rfp_id: string): boolean {
   const on = process.env.TRIAGE_CHECKS_BLOCK?.trim() === "on" || policy.decision.triage_checks_block_pursue.value;

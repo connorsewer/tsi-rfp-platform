@@ -859,7 +859,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         kind: "attest_package",
         title: noFiles ? "Add the RFP's files" : waits ? "Confirm the Triage checks" : `Check the ${what}`,
         objectLabel: `${short} · ${what}`,
-        dueAt: blockerDue,
+        // A question has no due date of its own; a blocker takes the next milestone's.
+        dueAt: noFiles || waits ? blockerDue : null,
         dueLabel: null,
         evidenceSummary: noFiles
           ? "No files are in yet. Add the RFP's files, or convert the Intake item that carries them; the Triage checks come after."

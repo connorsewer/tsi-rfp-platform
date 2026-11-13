@@ -25,7 +25,7 @@ export const canDecide = (state: string) => (DECIDABLE_STATES as readonly string
 
 /**
  * Passing on a bid needs no decision package: a no-pursue can be recorded from any state
- * before the decision, package or not. Pursuing still rests on the package (and the Triage checks).
+ * before the decision, package or not. Pursuing still rests on the package, and on the Triage checks only while D-520's switch is turned back.
  */
 const PASSABLE_STATES = BEFORE_DECISION;
 export const canPassWithoutPackage = (state: string) => (PASSABLE_STATES as readonly string[]).includes(state);
