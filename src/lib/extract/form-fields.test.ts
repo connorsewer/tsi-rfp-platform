@@ -32,4 +32,10 @@ describe("the fields of one form question", () => {
     expect(otherFieldsOfOneQuestion("Describe your process.", "Describe your process, please.")).toBe(false);
     expect(otherFieldsOfOneQuestion(`${ASK}\tPosition Title`, "2\tAnother question.\tPosition Title")).toBe(false);
   });
+
+  it("leaves a category column and an empty first cell alone: there the last cell is the question itself", () => {
+    expect(otherFieldsOfOneQuestion("Security\tDescribe how data is encrypted.", "Security\tExplain your encryption at rest.")).toBe(false);
+    expect(otherFieldsOfOneQuestion("\tDescribe how data is encrypted.", "\tExplain your encryption at rest.")).toBe(false);
+    expect(formFields([{ id: "a", text: "Security\tDescribe how data is encrypted." }, { id: "b", text: "Security\tExplain your encryption at rest." }]).size).toBe(0);
+  });
 });

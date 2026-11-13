@@ -94,9 +94,16 @@ describe("finding reworded questions", () => {
     // One questionnaire sheet answers every question in its own cell: a question asked again there is still the same question.
     const checks = q("Describe your background check process for employees.", 3, "C5");
     const again = q("Describe your background check process for employees, please.", 4, "C40");
+    // A category column, and an empty first cell, leave the question in the last cell: these still link.
+    const category = q("Security\tDescribe your background check process for staff.", 5, "D5");
+    const categoryAgain = q("Security\tDescribe your background check process for staff, please.", 6, "D6");
+    const blank = q("\tDescribe how TSI trains new collectors on privacy rules.", 7, "E5");
+    const blankAgain = q("\tDescribe how TSI trains new collectors on privacy rules, please.", 8, "E6");
     const groups = sameQuestions(db, rfp.rfp_id);
     expect(groups.has(title.requirement_id)).toBe(false);
     expect(groups.get(again.requirement_id)).toEqual({ primary_id: checks.requirement_id, others: [again.requirement_id] });
+    expect(groups.get(categoryAgain.requirement_id)?.primary_id).toBe(category.requirement_id);
+    expect(groups.get(blankAgain.requirement_id)?.primary_id).toBe(blank.requirement_id);
   });
 
   it("never asks the judge about two fields of one form question, and drops a link stored before that rule", async () => {
