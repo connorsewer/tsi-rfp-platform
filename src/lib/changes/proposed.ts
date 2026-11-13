@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { questionName } from "@/lib/rfp/source-label";
-import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
 import type { Role } from "@/lib/auth/accounts";
@@ -91,14 +91,14 @@ export function propose(
   return batch_id;
 }
 
-/** The newest proposal of these words for this item, decided or not: where a file brought back twice says its edit already waits. */
+/** The proposal of these words for this item, decided or not: one still waiting first, else the newest. Where a file brought back twice says its edit already waits. */
 export function earlierProposal(db: Db, target_id: string, text: string): Pick<ProposedChange, "proposed_change_id" | "batch_id" | "decision"> | null {
   return (
     db
       .select({ proposed_change_id: proposed_changes.proposed_change_id, batch_id: proposed_changes.batch_id, decision: proposed_changes.decision })
       .from(proposed_changes)
       .where(and(eq(proposed_changes.target_id, target_id), eq(proposed_changes.proposed_text, text)))
-      .orderBy(desc(proposed_changes.created_at))
+      .orderBy(sql`${proposed_changes.decision} = 'pending' desc`, desc(proposed_changes.created_at), desc(proposed_changes.proposed_change_id))
       .get() ?? null
   );
 }

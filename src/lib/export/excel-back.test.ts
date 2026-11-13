@@ -250,6 +250,23 @@ describe("bringing an Excel working copy back", () => {
     ]);
   });
 
+  it("names an edit of a written answer brought back again, by the earlier proposal's decision", async () => {
+    const { db, rfp_id, item, ids } = await seed([{ text: "A0." }, { text: "A1." }, { text: "A2." }, { text: "A3." }]);
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const back = await editKeeping(copy.path, [{ cell: "D3", text: "A1 edited." }]);
+    const first = await bringBack(db, rfp_id, back);
+    if (!first.ok) throw new Error(first.message);
+    // Decided since: the same words again name it as rejected, and the wrong-file check still counts four answers.
+    db.update(proposed_changes).set({ decision: "rejected" }).run();
+    const again = await bringBack(db, rfp_id, back);
+    if (!again.ok) throw new Error(again.message);
+    expect(again).toMatchObject({ found: 4, changed: 0, unchanged: 3 });
+    const [item1] = again.excel.items.filter((i) => i.kind === "brought_before");
+    expect(item1.requirement_id).toBe(ids[1]);
+    expect(broughtBeforeOf(db, rfp_id, [item1.proposed_change_id!]).get(item1.proposed_change_id!)).toMatchObject({ decision: "rejected", import_id: first.document_import_id });
+    expect(excelCopyOutcome(rfp_id, again).message).toBe("4 answers found: 1 brought back before, 3 unchanged.");
+  });
+
   it("gives a cell named twice to the row the copy wrote, though it comes later in the list", async () => {
     const { db, rfp_id, item, ids, original } = await seed([{ text: "A0." }, null, { text: "A2." }, { text: "A3." }]);
     // The second row is the one with an answer, so the copy writes it into D3.

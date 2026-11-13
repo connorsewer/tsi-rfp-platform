@@ -423,7 +423,7 @@ export const LISTED_WORDS: Record<ExcelListed["kind"], string> = {
   outside: "Typed outside the answers. It does not change any answer and does not go in the final file.",
   short_disagrees: "The short Yes or No was changed. The final file writes it from the answer, so change the answer if it is wrong.",
   comment: "A comment added in Excel. Read it in the file; comments do not come back.",
-  brought_before: "These words were already brought back for this answer. Signet does not propose them twice.",
+  brought_before: "These words were already proposed for this answer, so Signet did not propose them again.",
 };
 
 /** Where an edit brought back before stands now: its proposal's decision, and the file that proposed it when one did. */
