@@ -395,6 +395,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-506b | 2026-11-12 | First drafts start on their own once drafting is allowed: every empty question gets a draft or a best guess, nothing asks an expert, and a person can take the run back (step 2 of the first switch) | here | Follows D-506 |
 | D-506 | 2026-11-11 | First drafts are safe to start on their own: their cap counts what every run really spent, they never take the system reserve, one drafting run per RFP, and each question is checked again just before it is drafted (step 1 of the first switch) | here | |
 | D-505 | 2026-11-11 | An answer can be edited in the buyer's spreadsheet in Excel and brought back: each changed answer is a proposed change, and the final file is always made again from the original | here | |
+| D-514 | 2026-11-13 | First drafts follow the team's house style from Nikki's graded drafts (PR 1 of 3: rules and grader; depth by deal owner and prices on the deal sheet follow) | here | Follows D-512 |
 | D-512 | 2026-11-12 | The Library backtest: questions TSI answered in bids it sent are drafted again from a copy of today's Library and graded against what TSI sent | here | Follows D-450, D-152 |
 | D-504 | 2026-11-11 | Ask's acts that Undo reverses run in a conversation that read text from outside TSI too; `ASK_ACTS_MARKED` is deleted on live and stays only as the rollback | here | Settles decision B (WO-ask) |
 
@@ -3080,6 +3081,15 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Undo of older owner events.** An owner batch from before 0094 that touched instructions can still be undone by its own Undo; it puts the old owner column back and takes off the gate it made, as before. Nothing reads that column on an instruction now.
 - **Not in this step (PR 2).** One writer per RFP (`proposal_writer_ids[0]`) as every question's writer unless a question names its own, Plan's Who works on it, Today's choose writer, and the leavers' writer side. Owner suggestions and source changes still name a question's writer.
 - Tests: `src/lib/write/expert-actions.test.ts`, `src/lib/write/expert-migration.test.ts`.
+
+## D-514 · 2026-11-13 · First drafts follow the team's house style (PR 1 of 3: the rules, and the grader that checks them)
+- **Why.** Nikki graded 40 backtest drafts blind (11-13). She was stricter than the D-512 grader, and her notes named the rules the team writes by. Connor approved them as standing rules, with depth set by the deal owner and prices on the deal sheet (11-13, "Yes"). Plan: `library-inventory/d514-plan.md` in project files.
+- **The rules (AI-TASK-009, 1.13.0).** Open with a lead-in sentence. Accept a contract term plainly; confirm a service and then say how TSI provides it. Never name a trade name, former company name or predecessor. A price question gets the blank [To confirm: the price for this bid], never how TSI prices. A question about which services TSI proposes is answered only from the kick-off, else [To confirm: which services TSI is proposing]. Headings only in an answer past about 600 characters.
+- **The net.** `withoutShortHeadings` (`lib/draft/part-headings.ts`) drops the model's headings from an answer under 600 characters of words. A revision whose current answer has headings keeps them (a person may have chosen them).
+- **The grader (AI-TASK-052, 1.1.0)** checks the same rules, each one only lowering a result. It agrees with Nikki on near-ready or not for 28 of her 30 graded drafts, in two runs (24 before).
+- **Measured.** August and September bids, both graded by the new grader: near-ready 17% before, 21% with the rules and full-detail drafting notes (316 questions, $6.04).
+- **Next.** PR 2: answer depth (Full or Standard) on each person, used for the RFP's deal owner (migration). PR 3: a price list on the kick-off, used only for price questions.
+- **Not changed.** No migration, schema or enum change. Moves the drafting replays: re-recorded in its slot. Tests: `src/lib/draft/part-headings.test.ts`.
 
 ## D-512 · 2026-11-12 · The Library backtest: questions TSI answered in bids it sent are drafted again from a copy of today's Library and graded against what TSI sent
 - **Why.** Connor (11-12) asked how to make the Library healthier and first drafts 90 to 95% ready, and chose "Backtest on sent bids first". A measure on real past work says where drafts fall short and why, before anything is cut or written.
