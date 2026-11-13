@@ -1,0 +1,73 @@
+{
+ "key": "7bb5626336c5c4d42bbac6be04a18afb",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b1fe7d2fd66e674006af70257fdd887d1981491b4b6bb746b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1fe7d2fd66e674006af70257fdd887d1981491b4b6bb746b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b1fe7d2fd66e674006af70257fdd887d1981491b4b6bb746b",
+   "delta": "Press the card to choose and record your trust decision for **Penetration testing**. It has not been approved yet. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b1fe7d2fd66e674006af70257fdd887d1981491b4b6bb746b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b1fe7d2fd66e674006af70257fdd887d1981491b4b6bb746b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10040,
+     "noCache": 3,
+     "cacheRead": 9854,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 53,
+     "text": 53,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10040,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cached_tokens": 9854
+     },
+     "output_tokens": 53,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10093
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b1fe7d2fd66e674006af7025746e887d1907f257200b41089",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

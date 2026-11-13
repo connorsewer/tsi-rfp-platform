@@ -1,0 +1,89 @@
+import type { Reverser } from "@/lib/actions/reverse";
+import type { WorkflowEventType } from "@/lib/domain/enums";
+import type { WorkflowEventRow } from "@/lib/domain/events";
+import { PLAN_REVERSERS } from "@/lib/decide/plan-undo";
+import { DRAFTING_REVERSERS } from "@/lib/draft/drafting-undo";
+import { EXPERT_REVERSERS } from "@/lib/write/expert-undo";
+import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
+import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
+import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
+import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
+import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
+import { HEADING_PRINT_REVERSERS } from "@/lib/extract/heading-print";
+import { QUESTION_PRINT_REVERSERS } from "@/lib/extract/question-print";
+import { MATRIX_REVERSERS } from "@/lib/export/matrix";
+import { EXHIBIT_PLACE_REVERSERS } from "@/lib/exhibits/exhibit-place";
+import { FORM_REVERSERS } from "@/lib/extract/form-edit";
+import { REVIEW_REVERSERS } from "@/lib/review/review-undo";
+import { EXPERT_DOCUMENT_REVERSERS } from "@/lib/review/expert-document-view";
+import { PACKAGE_REVERSERS } from "@/lib/ingest/package-undo";
+import { reverseDetailsEdited } from "@/lib/rfp/details-undo";
+import { reverseNextStep } from "@/lib/rfp/next-step";
+import { LIBRARY_REVERSERS } from "@/lib/library/library-undo";
+import { withdrawDraftedQuestion } from "@/lib/review/sme";
+import { BUYER_REVERSERS } from "@/lib/rfp/buyer-undo";
+import { reverseOwners } from "@/lib/rfp/owner";
+import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
+import { reverseRename } from "@/lib/people/area-undo";
+import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
+import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
+import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
+import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
+import { reverseSectionEvent } from "@/lib/write/sections";
+import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
+import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
+
+/**
+ * The reversers, by the event each takes back: one registry, so every way back that reverses
+ * recorded events (Ask's Undo this turn, a page's Undo, Take back this run) uses the same ones and
+ * holds each change to the same checks.
+ */
+
+/** Every event Undo this turn can reverse, by type: what the acts with `undo: "reversed"` write. */
+export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
+  ...PLAN_REVERSERS,
+  ...REQUIREMENT_REVERSERS,
+  ...GATE_REVERSERS,
+  ...DESTINATION_REVERSERS,
+  ...HEADING_PRINT_REVERSERS,
+  ...QUESTION_PRINT_REVERSERS,
+  ...MATRIX_REVERSERS,
+  ...EXHIBIT_PLACE_REVERSERS,
+  ...FORM_REVERSERS,
+  ...DRAFTING_REVERSERS,
+  ...EXPERT_REVERSERS,
+  ...PROPOSAL_REVERSERS,
+  ...REGISTRY_REVERSERS,
+  ...REVIEW_REVERSERS,
+  ...BUYER_REVERSERS,
+  ...PACKAGE_REVERSERS,
+  "rfp.details_edited": reverseDetailsEdited,
+  "rfp.next_step_set": reverseNextStep,
+  ...LIBRARY_REVERSERS,
+  "section.marked_ready": reverseSectionEvent,
+  "section.reopened": reverseSectionEvent,
+  "response_item.drafted": withdrawDraft,
+  "response_item.edited": withdrawRestored,
+  "sme_question.drafted": withdrawDraftedQuestion,
+  // The RFP header and the expert directory.
+  "rfp.owner_assigned": reverseOwners,
+  ...DIRECTORY_REVERSERS,
+  "subject_area.renamed": reverseRename,
+  // D-194: a note for the decision package.
+  ...TEAM_NOTE_REVERSERS,
+  ...PROPOSE_REVERSERS,
+  // D-211: comments Ask wrote, changed or settled as the person.
+  ...COMMENT_REVERSERS,
+  // D-217: a table kept on, or taken off, the person's Insights.
+  ...INSIGHT_REVERSERS,
+  // D-222: the RFP's exhibits.
+  ...EXHIBIT_REVERSERS,
+  // D-270: a document review closed.
+  ...EXPERT_DOCUMENT_REVERSERS,
+};
+
+/** The reverser for one event, when Undo this turn takes it: one of a kind it reverses, and one its reverser takes. */
+export function reverserOf(e: WorkflowEventRow): Reverser | undefined {
+  const r = REVERSERS[e.event_type];
+  return r && (!r.takes || r.takes(e)) ? r : undefined;
+}

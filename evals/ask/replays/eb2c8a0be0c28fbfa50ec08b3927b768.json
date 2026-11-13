@@ -1,0 +1,73 @@
+{
+ "key": "eb2c8a0be0c28fbfa50ec08b3927b768",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00f8de25dfe37b3c006af700c1c7c487d1a2fc83cf387fbf35",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00f8de25dfe37b3c006af700c1c7c487d1a2fc83cf387fbf35",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00f8de25dfe37b3c006af700c1c7c487d1a2fc83cf387fbf35",
+   "delta": "I drafted a question to Xena Patel about whether TSI obtains consent before recording calls in two-party consent states. It is linked to question 40 and waits for a person to approve sending it. [[⟨id:14⟩]][[/rfps/⟨id:1⟩/review]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00f8de25dfe37b3c006af700c1c7c487d1a2fc83cf387fbf35",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00f8de25dfe37b3c006af700c1c7c487d1a2fc83cf387fbf35",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17783,
+     "noCache": 3,
+     "cacheRead": 17470,
+     "cacheWrite": 310
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17783,
+     "input_tokens_details": {
+      "cache_write_tokens": 310,
+      "cached_tokens": 17470
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17892
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00f8de25dfe37b3c006af700c0d07487d199386f35de83eed7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

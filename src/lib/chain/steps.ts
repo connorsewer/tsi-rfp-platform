@@ -1,3 +1,4 @@
+import { log } from "@/lib/log/logger";
 import { count } from "@/lib/format/count";
 import { span } from "@/lib/rfp/lifecycle";
 import { and, desc, eq, ne } from "drizzle-orm";
@@ -200,8 +201,21 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
   const done = db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job.job_id)).get();
   // An addendum read adds no rows to the list, so the library read stands.
   if (kind === "reread" && done?.status === "succeeded" && job.payload.read_kind !== "addendum") readLibraryAgainIfOnFile(db, gateway, rfp_id);
+  // D-506 step 2: a library read that finished starts first drafts, when drafting is allowed; a failed read starts nothing.
+  if (kind === "coverage" && done?.status === "succeeded") await startFirstDraftsAfter(db, gateway, rfp_id, "reading");
   // D-069: the library read only informs the package, so the package starts either way.
   if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
+}
+
+/** D-506 step 2: first drafts, started by a step or an act that made drafting possible. Never fails the step that called it. */
+export async function startFirstDraftsAfter(db: Db, gateway: AiGateway, rfp_id: string, why: "reading" | "pursue"): Promise<void> {
+  try {
+    // Loaded here, not at the top: drafting's modules read the chain's queue.
+    const { startFirstDrafts } = await import("@/lib/draft/autopilot");
+    await startFirstDrafts(db, gateway, rfp_id, why);
+  } catch (err) {
+    log.warn("chain", "first drafts did not start", { rfp_id, why, err });
+  }
 }
 
 /**

@@ -1,0 +1,73 @@
+{
+ "key": "898a4b16ac29718b5d2fa7a32c48af97",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07bf6ab9b6284348006af6fd46c0c087d1885aa09a43eb1fc4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bf6ab9b6284348006af6fd46c0c087d1885aa09a43eb1fc4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07bf6ab9b6284348006af6fd46c0c087d1885aa09a43eb1fc4",
+   "delta": "To make **one gate** from the three questions under **Compliance**, select **#40, #41 and #42**, then press **Join rows**. Open the joined row and press **Make a gate**, choose its **Category**, then press **Make it a gate**. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nCheck the response places before joining: **#41 goes in the buyer’s spreadsheet**, while #40 and #42 go in the Word response. [[⟨id:18⟩]][[⟨id:17⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07bf6ab9b6284348006af6fd46c0c087d1885aa09a43eb1fc4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07bf6ab9b6284348006af6fd46c0c087d1885aa09a43eb1fc4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19936,
+     "noCache": 3,
+     "cacheRead": 19690,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 228,
+     "text": 228,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19936,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cached_tokens": 19690
+     },
+     "output_tokens": 228,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20164
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07bf6ab9b6284348006af6fd459df087d197cbaf3fb71608ca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

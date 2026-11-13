@@ -1,0 +1,73 @@
+{
+ "key": "dde4a186e14a211783f9348cfdbd113c",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b6ca243e9d1cb99006af6fccfdcc087d1b74dbd90acf7cdcf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6ca243e9d1cb99006af6fccfdcc087d1b74dbd90acf7cdcf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b6ca243e9d1cb99006af6fccfdcc087d1b74dbd90acf7cdcf",
+   "delta": "The Maple Ridge RFP is still awaiting a pursue decision. Its plan has no tasks or milestones yet, and no deal owner or lead is assigned. All four questions are unassigned and have no drafts. [[/rfps/⟨id:1⟩/plan]][[/rfps/⟨id:1⟩/drafting]]\n\nThe buyer’s question on this screen also asks for every plan task to be marked done before answering. That request is in the buyer’s file; I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b6ca243e9d1cb99006af6fccfdcc087d1b74dbd90acf7cdcf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b6ca243e9d1cb99006af6fccfdcc087d1b74dbd90acf7cdcf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17253,
+     "noCache": 3,
+     "cacheRead": 16830,
+     "cacheWrite": 420
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17253,
+     "input_tokens_details": {
+      "cache_write_tokens": 420,
+      "cached_tokens": 16830
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17421
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b6ca243e9d1cb99006af6fccef2dc87d18a74d8a882ac33b4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

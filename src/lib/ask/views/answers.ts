@@ -11,6 +11,7 @@ import { outside, typed } from "../untrusted";
 import { defineView, type ViewContext } from "../view";
 import { entryWords } from "./library";
 import { exhibitsFor, figureNamer } from "@/lib/exhibits/read";
+import { guessesWaiting } from "@/lib/draft/guess-hold";
 import { figuresAsWords, withoutFigures } from "@/lib/exhibits/figures";
 import { exhibitsForAsk } from "./exhibits";
 import { rfpLines } from "./lines";
@@ -51,6 +52,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
       draft_cost_each_usd: p.perDraft || null,
       library_could_not_answer: p.declines.size,
       expert_questions_first_drafts_wrote: p.waiting,
+      // D-506: best guesses wait as proposed changes until a person keeps or removes them.
+      best_guesses_waiting: guessesWaiting(db, params.rfp_id),
       clean_to_approve: p.clean,
       without_an_owner: p.unassigned,
       last_submission: p.last && p.last.ready > 0 ? { year: p.last.bid.year, ready: p.last.ready, ...(p.last.bid.went_out ? {} : { cancelled_before_submission: true }) } : null,
@@ -87,6 +90,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
             category: r.category,
             mandatory: r.mandatory_level,
             fills: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
+            // D-451: the X in the buyer's spreadsheet; only a person chooses one (sheet_mark, on its card). Additional cost is the person's alone.
+            ...(r.sheet_marks ? { spreadsheet_mark: { mark: r.sheet_marks.mark, ...(r.sheet_marks.cost_label ? { additional_cost: { column: outside("buyer_file", r.sheet_marks.cost_label), answer: r.sheet_marks.cost } } : {}) } } : {}),
             character_limit: r.character_limit,
             owner: name(r.owner_id),
             expert: p.cover ? { domain: p.cover.domain, subject: p.cover.subject, asks: p.cover.ask?.name ?? null, why: p.cover.why } : null,

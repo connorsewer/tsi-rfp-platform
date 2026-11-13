@@ -1,8 +1,9 @@
 import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { currentResponse, savedMeanwhile, writeVersion, type SavedFirst } from "@/lib/domain/latest-version";
-import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -11,7 +12,9 @@ import { recordEvent } from "@/lib/domain/events";
 import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
 import { carryQuietly, carryWhen } from "@/lib/library/carry";
+import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { log } from "@/lib/log/logger";
+import { asksAboutGate } from "./gate-verdicts";
 import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
@@ -37,7 +40,7 @@ export interface EventActor {
 }
 
 function writeEvent(
-  db: Db,
+  db: Db | Tx,
   item: ResponseItemRow,
   event_type: WorkflowEventType,
   actor_id: string,
@@ -92,6 +95,9 @@ export function editResponse(db: Db, input: { response_item_id: string; response
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
   if (stale) return stale;
+  // D-459: a picture new to the answer holds the rules Put a picture in holds, whoever saves it.
+  const pictures = figuresRefusal(db, { requirement_id: previous.requirement_id, before: previous.response_text, after: input.response_text });
+  if (pictures) return { ok: false, error: pictures };
   return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.review ? { review: input.review } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
@@ -128,12 +134,14 @@ export function changeFigures(db: Db, input: { response_item_id: string; respons
   if (input.response_text === previous.response_text) return { ok: false, error: "Nothing changed, so no version was written." };
   const stale = staleVersion(db, previous);
   if (stale) return stale;
+  const pictures = figuresRefusal(db, { requirement_id: previous.requirement_id, before: previous.response_text, after: input.response_text });
+  if (pictures) return { ok: false, error: pictures };
   return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, figure: input.change, by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /**
  * Words restored in an Ask turn record what Undo this turn checks before it withdraws
- * them (`lib/ask/draft-undo.ts`): the text it left, and the question's status, which a restore
+ * them (`lib/draft/draft-undo.ts`): the text it left, and the question's status, which a restore
  * leaves as it was, so there is no status to put back.
  */
 function restoredInTurn(db: Db, row: ResponseItemRow): { text_sha256: string; requirement_status: string | null } | Record<string, never> {
@@ -243,6 +251,8 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
     const error = said.message.replace(/Read version (\d+) first, then try again\.$/, "Edit version $1 instead, so its history stays.");
     return { ok: false, error, saved_first: said.saved_first };
   }
+  const pictures = figuresRefusal(db, { requirement_id: input.requirement_id, before: "", after: text });
+  if (pictures) return { ok: false, error: pictures };
 
   const at = new Date().toISOString();
   const written = writeVersion(db, { requirement_id: input.requirement_id }, () => {
@@ -312,30 +322,77 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   if (!override && item.governance_flags.some((f) => f.verdict === "red")) return { ok: false, error: RED_NEEDS_REASON };
 
   const at = new Date().toISOString();
-  const row = db
-    .update(response_items)
-    .set({
-      status: "approved",
-      owner_approved_by: input.actor_id,
-      owner_approved_at: at,
-      change_history: [...item.change_history, { at, actor_id: input.actor_id, action: override ? "approved_with_override" : "approved", from_version: item.version }],
-    })
-    .where(eq(response_items.response_item_id, input.response_item_id))
-    .returning()
-    .get();
+  const row = db.transaction((tx) => {
+    const row = tx
+      .update(response_items)
+      .set({
+        status: "approved",
+        owner_approved_by: input.actor_id,
+        owner_approved_at: at,
+        change_history: [...item.change_history, { at, actor_id: input.actor_id, action: override ? "approved_with_override" : "approved", from_version: item.version }],
+      })
+      .where(eq(response_items.response_item_id, input.response_item_id))
+      .returning()
+      .get();
 
-  writeEvent(db, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
-    requirement_id: row.requirement_id,
-    version: row.version,
-    override_reason: override ?? null,
-    // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
-    overridden_flags: [] as string[],
-    note: input.note ?? null,
+    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+      requirement_id: row.requirement_id,
+      version: row.version,
+      override_reason: override ?? null,
+      // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
+      overridden_flags: [] as string[],
+      note: input.note ?? null,
+    });
+    tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    withdrawUnsentSignetQuestions(tx, row, input.actor_id);
+    return row;
   });
-  db.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
   // D-226: when the library takes approvals as they happen, this one reaches it now.
   if (carryWhen() === "approved") carryQuietly(db, { response_item_ids: [row.response_item_id] }, (err) => log.error("library", "carrying an approval failed", { err }));
   return { ok: true, response_item: row };
+}
+
+/** The reason a withdrawal by approval carries in its event. */
+export const WITHDRAWN_BY_APPROVAL = "answer_approved";
+
+/**
+ * D-456 (Nikki, Nov 9). An approved answer no longer waits on the expert questions Signet drafted
+ * for it on its own (autopilot's thin-draft questions), so approving withdraws each one that is
+ * still unsent and that nobody has touched since it was drafted. A question a person drafted,
+ * approved to send or worked on stays, and so does a gate question or one inside an expert
+ * document: those ask for more than a missing fact. Approval's way back is Send back, and sending
+ * the approved version back brings these questions back too (`restoreWithdrawnByApproval`).
+ */
+function withdrawUnsentSignetQuestions(tx: Tx, row: ResponseItemRow, actor_id: string): void {
+  const waiting = tx
+    .select()
+    .from(sme_questions)
+    .where(and(eq(sme_questions.requirement_id, row.requirement_id), eq(sme_questions.status, "pending_dispatch_approval")))
+    .all();
+  for (const q of waiting) {
+    if (q.expert_document_id || asksAboutGate(tx, q)) continue;
+    const events = tx
+      .select({ type: workflow_events.event_type, actor_type: workflow_events.actor_type })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.related_object_type, "sme_question"), eq(workflow_events.related_object_id, q.sme_question_id)))
+      .all();
+    // Only Signet's own draft, and nothing since: the drafted event is the question's only one.
+    if (events.length !== 1 || events[0].type !== "sme_question.drafted" || events[0].actor_type !== "system") continue;
+    tx.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    recordEvent(tx, {
+      correlation_id: correlationFor(row.response_item_id),
+      rfp_id: q.rfp_id,
+      event_type: "sme_question.withdrawn",
+      actor_type: "user",
+      actor_id,
+      previous_state: "pending_dispatch_approval",
+      new_state: "withdrawn",
+      reason: "The answer was approved before this question was sent.",
+      related_object_type: "sme_question",
+      related_object_id: q.sme_question_id,
+      metadata: { reason: WITHDRAWN_BY_APPROVAL, response_item_id: row.response_item_id, version: row.version, domain: q.domain },
+    });
+  }
 }
 
 /** Back to drafting with a reason. `needs_source` says what is missing: a source. */
@@ -345,19 +402,65 @@ export function sendBack(db: Db, input: { response_item_id: string; actor_id: st
   if (!input.reason.trim()) return { ok: false, error: "Say what is missing. The drafter reads this reason." };
 
   const at = new Date().toISOString();
-  const row = db
-    .update(response_items)
-    .set({
-      status: "needs_source",
-      change_history: [...item.change_history, { at, actor_id: input.actor_id, action: "sent_back", from_version: item.version }],
-    })
-    .where(eq(response_items.response_item_id, input.response_item_id))
-    .returning()
-    .get();
+  const row = db.transaction((tx) => {
+    const row = tx
+      .update(response_items)
+      .set({
+        status: "needs_source",
+        change_history: [...item.change_history, { at, actor_id: input.actor_id, action: "sent_back", from_version: item.version }],
+      })
+      .where(eq(response_items.response_item_id, input.response_item_id))
+      .returning()
+      .get();
 
-  writeEvent(db, row, "response_item.sent_back", input.actor_id, item.status, "needs_source", input.reason, {
-    requirement_id: row.requirement_id,
-    version: row.version,
+    writeEvent(tx, row, "response_item.sent_back", input.actor_id, item.status, "needs_source", input.reason, {
+      requirement_id: row.requirement_id,
+      version: row.version,
+    });
+    if (isApprovedStatus(item.status)) restoreWithdrawnByApproval(tx, row, input.actor_id);
+    return row;
   });
   return { ok: true, response_item: row };
+}
+
+/**
+ * D-456's way back. Send back is approval's (`answer_approve` names it), so sending back an approved
+ * version brings back the expert questions that approving it withdrew: each goes back to waiting for
+ * approval to send. Only while the question still is as the approval left it, withdrawn with that
+ * event its newest. The event is the swapped one, `sme_question.drafted`, naming the withdrawal it
+ * reverses, so readers that drop reversed events (`withoutReversed`) no longer show the withdrawal.
+ */
+function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: string): void {
+  const withdrawals = tx
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, row.rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn"), eq(workflow_events.related_object_type, "sme_question")))
+    .all()
+    .filter((e) => e.metadata?.reason === WITHDRAWN_BY_APPROVAL && e.metadata?.response_item_id === row.response_item_id);
+  for (const e of withdrawals) {
+    if (!e.related_object_id) continue;
+    const q = tx.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get();
+    if (!q || q.status !== "withdrawn") continue;
+    const newest = tx
+      .select({ id: workflow_events.event_id, sequence: workflow_events.sequence })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.related_object_type, "sme_question"), eq(workflow_events.related_object_id, q.sme_question_id)))
+      .all()
+      .sort((a, b) => b.sequence - a.sequence)[0];
+    if (newest?.id !== e.event_id) continue;
+    tx.update(sme_questions).set({ status: "pending_dispatch_approval" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    recordEvent(tx, {
+      correlation_id: correlationFor(row.response_item_id),
+      rfp_id: q.rfp_id,
+      event_type: "sme_question.drafted",
+      actor_type: "user",
+      actor_id,
+      previous_state: "withdrawn",
+      new_state: "pending_dispatch_approval",
+      reason: "The answer was sent back, so this question waits to be sent again.",
+      related_object_type: "sme_question",
+      related_object_id: q.sme_question_id,
+      metadata: { reverses: e.event_id, reverses_type: e.event_type, reason: "answer_sent_back", response_item_id: row.response_item_id, domain: q.domain },
+    });
+  }
 }

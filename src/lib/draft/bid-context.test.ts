@@ -100,7 +100,8 @@ describe("scoring weight orders the work (D-114)", () => {
     expect(plan.draft).toEqual([heavy, light, unweighted].map((r) => r.requirement_id));
   });
 
-  it("says what confirming will draft and spend before it runs, and nothing once answers exist", async () => {
+  it("says what confirming will draft and spend before it runs, and nothing once answers exist (before step 2)", async () => {
+    process.env.AUTOPILOT = "plan";
     const { db, rfp_id, q } = seed();
     const covered = q(0).requirement_id;
     const empty = q(1).requirement_id;
@@ -110,5 +111,17 @@ describe("scoring weight orders the work (D-114)", () => {
     expect(p.estimated_usd).toBeLessThanOrEqual(p.cap_usd);
     db.insert(S.response_items).values({ rfp_id, requirement_id: covered, response_text: "x", status: "drafted", source_content_item_ids: [], confidence_profile: { source_support: 1, requirement_coverage: 1, freshness: 1, promise_risk: 1, overall: 1 } }).run();
     expect(await firstDraftsPreview(db, rfp_id)).toBeNull();
+    delete process.env.AUTOPILOT;
+  });
+
+  it("D-506 step 2: says it guesses the gap, and still counts the questions left once some have answers", async () => {
+    const { db, rfp_id, q } = seed();
+    const covered = q(0).requirement_id;
+    const empty = q(1).requirement_id;
+    db.insert(S.workflow_events).values({ correlation_id: "t", rfp_id, event_type: "library.coverage_read", actor_type: "system", actor_id: "t", metadata: { rows: [{ r: covered, l: "approved", c: null, s: null }, { r: empty, l: "none", c: null, s: null }] } }).run();
+    const p = (await firstDraftsPreview(db, rfp_id))!;
+    expect([p.mode, p.fits, p.covered, p.gaps, p.guesses]).toEqual(["reading", 2, 1, 1, 1]);
+    db.insert(S.response_items).values({ rfp_id, requirement_id: covered, response_text: "x", status: "drafted", source_content_item_ids: [], confidence_profile: { source_support: 1, requirement_coverage: 1, freshness: 1, promise_risk: 1, overall: 1 } }).run();
+    expect((await firstDraftsPreview(db, rfp_id))!.fits).toBe(1);
   });
 });

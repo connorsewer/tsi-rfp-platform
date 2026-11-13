@@ -1,0 +1,73 @@
+{
+ "key": "878645b56d1599f4c3d0f5d107e39cfc",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_070d9461f297eead006af6f94a7e8c87d1a8a2ebbfe7c414b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070d9461f297eead006af6f94a7e8c87d1a8a2ebbfe7c414b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_070d9461f297eead006af6f94a7e8c87d1a8a2ebbfe7c414b4",
+   "delta": "No. This entry is still at version 1, and it shows no proposed changes or review history. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_070d9461f297eead006af6f94a7e8c87d1a8a2ebbfe7c414b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070d9461f297eead006af6f94a7e8c87d1a8a2ebbfe7c414b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9810,
+     "noCache": 3,
+     "cacheRead": 9443,
+     "cacheWrite": 364
+    },
+    "outputTokens": {
+     "total": 51,
+     "text": 51,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9810,
+     "input_tokens_details": {
+      "cache_write_tokens": 364,
+      "cached_tokens": 9443
+     },
+     "output_tokens": 51,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9861
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_070d9461f297eead006af6f9497c9487d180140f3d8fefe52d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

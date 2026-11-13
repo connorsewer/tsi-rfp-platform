@@ -1,0 +1,73 @@
+{
+ "key": "dbc22f6b8448cc6aa959c13a2b55f626",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c775343bc9d8447006af6ff8ea0e887d1ad1088e951e25fbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c775343bc9d8447006af6ff8ea0e887d1ad1088e951e25fbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c775343bc9d8447006af6ff8ea0e887d1ad1088e951e25fbf",
+   "delta": "I proposed shortening answer #31 to one sentence. The proposed words are waiting for you to review and accept, edit, or reject; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c775343bc9d8447006af6ff8ea0e887d1ad1088e951e25fbf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c775343bc9d8447006af6ff8ea0e887d1ad1088e951e25fbf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17658,
+     "noCache": 3,
+     "cacheRead": 17424,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17658,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 17424
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17718
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c775343bc9d8447006af6ff8d96a487d183a9790c5063ddfc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

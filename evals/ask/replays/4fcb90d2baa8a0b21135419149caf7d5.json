@@ -1,0 +1,73 @@
+{
+ "key": "4fcb90d2baa8a0b21135419149caf7d5",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c207d1f84683a4b006af6fd20140487d1b469068a077fbb27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c207d1f84683a4b006af6fd20140487d1b469068a077fbb27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c207d1f84683a4b006af6fd20140487d1b469068a077fbb27",
+   "delta": "The file asks us to send three items with the bid: the completed **Appendix A Questionnaire in its original format**, a **signed Form of Proposal (Appendix B)**, and a **completed Pricing Schedule (Appendix C)**. [[⟨id:9⟩]]\n\nIt also requires three client references from Canadian municipalities. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c207d1f84683a4b006af6fd20140487d1b469068a077fbb27",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c207d1f84683a4b006af6fd20140487d1b469068a077fbb27",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18271,
+     "noCache": 3,
+     "cacheRead": 17594,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18271,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cached_tokens": 17594
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18384
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c207d1f84683a4b006af6fd1f19f087d18697dd9cacf8820c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

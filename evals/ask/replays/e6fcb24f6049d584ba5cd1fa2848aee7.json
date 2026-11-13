@@ -1,0 +1,73 @@
+{
+ "key": "e6fcb24f6049d584ba5cd1fa2848aee7",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07e79b56634e8095006af70120cb1c87d185b136c9eae6190e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e79b56634e8095006af70120cb1c87d185b136c9eae6190e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07e79b56634e8095006af70120cb1c87d185b136c9eae6190e",
+   "delta": "Press the card to add Xena’s file to Exhibits for the signed Form of Proposal (Appendix B) and mark that form provided. It has not been added yet. [[⟨id:5⟩]][[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07e79b56634e8095006af70120cb1c87d185b136c9eae6190e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e79b56634e8095006af70120cb1c87d185b136c9eae6190e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13539,
+     "noCache": 3,
+     "cacheRead": 13280,
+     "cacheWrite": 256
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13539,
+     "input_tokens_details": {
+      "cache_write_tokens": 256,
+      "cached_tokens": 13280
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13626
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e79b56634e8095006af7011f91f487d18e1e84c2521f5728",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

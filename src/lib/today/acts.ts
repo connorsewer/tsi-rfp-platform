@@ -57,6 +57,7 @@ import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
 import { AWAITING_STATES, BEFORE_DECISION, CLOSED_STATES, isAwaiting, span } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { crmSays, crmSentence, type CrmSays } from "@/lib/rfp/crm-says";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
@@ -93,7 +94,7 @@ export const ACT_KINDS = [
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
-  "remind_department", "waiting_department",
+  "remind_department", "waiting_department", "record_outcome",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -405,39 +406,35 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   };
 
 
+  const crm = crmSays(db, rfps);
+
   for (const rfp of rfps) {
     const short = rfpShortName(rfp);
     const base = { rfpId: rfp.rfp_id, rfpName: rfp.rfp_name };
     const root = `/rfps/${rfp.rfp_id}`;
     const next = nextMilestone(rfp.rfp_id);
     const blockerDue = next?.planned_at ?? rfp.submission_deadline ?? null;
+    const said = crm.get(rfp.rfp_id);
 
-    // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for.
+    // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for, and the
+    // result when the CRM already has one (D-497: the CRM never records it here by itself).
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
     }
 
     // confirm_sent (D-088): the deadline passed with the RFP still open. One question replaces
     // the rest of its acts, so nothing about a bid that's over lingers.
     if (pastDeadline(rfp, now)) {
-      drafts.push({
-        ...base,
-        id: `confirm_sent:${rfp.rfp_id}`,
-        kind: "confirm_sent",
-        title: "Did this go out?",
-        objectLabel: `${short} · due ${shortDate(rfp.submission_deadline!)}`,
-        dueAt: rfp.submission_deadline,
-        dueLabel: null,
-        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
-        href: `${root}/submission`,
-        stage: "Submit",
-        formKind: "past_deadline",
-        priority: "deadline_risk",
-      });
+      drafts.push(confirmSentAct(rfp, base, short, root, said, true));
       continue;
     }
+
+    // D-497 (B17): before the deadline, the CRM says the bid went out or was passed. The same question
+    // asks a person, and the RFP's other acts stay: the CRM's word alone never takes work off a list.
+    if (said) drafts.push(confirmSentAct(rfp, base, short, root, said, false));
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
@@ -1716,6 +1713,49 @@ function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
   return out;
 }
 
+/**
+ * confirm_sent: "Did this go out?" (D-088) once the deadline passed, or before it when the CRM says the bid went out
+ * or was passed (D-497). One question, one form, on Today and on Submit.
+ */
+function confirmSentAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, said: CrmSays | undefined, late: boolean): Draft {
+  const at = label(rfp.lifecycle_state).toLowerCase();
+  const crm = said ? `${crmSentence(said.word)}. ` : "";
+  return {
+    ...base,
+    id: `confirm_sent:${rfp.rfp_id}`,
+    kind: "confirm_sent",
+    title: late || !said ? "Did this go out?" : said.word === "passed" ? "The CRM says TSI passed" : "The CRM says this went out",
+    objectLabel: late || !said ? `${short} · due ${shortDate(rfp.submission_deadline!)}` : `${short} · CRM: ${said.said}`,
+    dueAt: rfp.submission_deadline,
+    dueLabel: null,
+    evidenceSummary: late
+      ? `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${at}. ${crm}Record what happened, and its fields, gates and answers stop asking for work.`
+      : `${crm}Signet still has this RFP at ${at}, and does not change it until a person says what happened. If the CRM is wrong, keep working and fix the CRM.`,
+    href: `${root}/submission`,
+    stage: "Submit",
+    formKind: "past_deadline",
+    priority: "deadline_risk",
+  };
+}
+
+/** record_outcome (D-497, B17): sent, and the CRM already has the result. A person records it on Debrief. */
+function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, said: CrmSays): Draft {
+  return {
+    ...base,
+    id: `record_outcome:${rfp.rfp_id}`,
+    kind: "record_outcome",
+    title: `The CRM says this was ${said.word}`,
+    objectLabel: `${short} · CRM: ${said.said}`,
+    dueAt: null,
+    dueLabel: null,
+    evidenceSummary: `${crmSentence(said.word)}. Signet records a result only when a person does, so record it on Debrief if it is right.`,
+    href: `${root}/submission/debrief#d-outcome`,
+    stage: "Debrief",
+    formKind: "stage_form",
+    priority: "informational",
+  };
+}
+
 /** record_receipt: marked submitted, and no receipt on the record yet. */
 function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string): Draft | null {
   if (rfp.lifecycle_state !== "submitted" && rfp.submission_state !== "submitted_unconfirmed") return null;
@@ -2063,6 +2103,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.owner_assigned": "Named a library item's owner",
   "content.rechecked": "Rechecked a library answer",
   "requirement.owner_assigned": "Assigned a question's writer",
+  "requirement.expert_set": "Chose an expert",
   "requirement_gate.added": "Made a requirement a gate",
   "requirement_gate.removed": "Removed a requirement as a gate",
   "person.away_set": "Marked someone away or back",
@@ -2095,7 +2136,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
   // One owner assignment over many questions is one act, and so are gate passes recorded
   // together: one line per batch (correlation id).
   const batched = (ev: (typeof events)[number]) =>
-    ev.event_type === "requirement.owner_assigned" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
+    ev.event_type === "requirement.owner_assigned" || ev.event_type === "requirement.expert_set" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
   const batchSize = new Map<string, number>();
   for (const ev of events) if (batched(ev)) batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
   const seenBatch = new Set<string>();
@@ -2109,6 +2150,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned writers to ${batch} questions`;
+    if (ev.event_type === "requirement.expert_set" && batch > 1) title = `Chose the expert for ${batch} requirements`;
     if (ev.event_type === "requirement_gate.disposition_recorded" && batch > 1) title = `Recorded ${batch} gates as pass`;
     if (ev.event_type === "person.away_set") title = `Marked ${ev.metadata.name ?? "someone"} ${ev.new_state ? "away" : "back"}`;
     if (ev.event_type === "domain_owner.named") title = `Named ${ev.metadata.name ?? "someone"} ${ev.metadata.role === "primary" ? "owner" : "backup"} for ${ev.metadata.subject ?? label(String(ev.metadata.domain ?? ""))}`;

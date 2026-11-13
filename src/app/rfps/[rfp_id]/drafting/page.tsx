@@ -1,4 +1,5 @@
 
+import { takeOffExhibitAction, uploadPicture } from "../exhibits/actions";
 import { ClipboardCheck, PenLine } from "lucide-react";
 import { Card } from "@/components/tsi/card";
 import { AnswerExhibits, UploadSlot } from "@/components/exhibits/answer-exhibits";
@@ -6,7 +7,8 @@ import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
 import { AnswerFigures, FiguresProvider } from "@/components/exhibits/answer-figure";
 import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
-import { weekdayMonthDay } from "@/lib/format/date";
+import { monthDay, weekdayMonthDay } from "@/lib/format/date";
+import { SheetMarks, type SheetMarksView } from "@/components/write/sheet-marks";
 import { usd } from "@/lib/format/money";
 import Link from "next/link";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -75,7 +77,8 @@ import { actorName } from "@/lib/shell/people";
 import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction } from "./actions";
+import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
+import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
@@ -202,12 +205,19 @@ export default async function WriteAnswersPage({
   const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}${forYou.length ? `, ${forYou.length} for you` : ""}` : ""}${declined ? ` · ${declined} the library could not answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
-      ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
+      ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts by Signet: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
         ? held.count > 0
           ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on ${held.words === held.count ? "scanned pages" : held.words > 0 ? "the requirements list or scanned pages" : "the requirements list"}${tail}`
           : `Every question the library can answer has a draft${tail}`
         : `${notDrafted(remaining)}${tail}`;
+
+  // D-506 step 2: first drafts start with no press, so the newest run can be taken back whole while anything of it is left.
+  const back = !drafting && canWrite ? takeBackPreview(db, rfp_id) : null;
+  const firstDraftsBack = back?.ok ? { changes: back.changes.size + back.guesses, run: takeBackFirstDrafts, undo: putBackFirstDrafts } : null;
+  // D-506b: and what was taken back can be put back, so a take back is not final either.
+  const putBack = !drafting && canWrite ? putBackPreview(db, rfp_id) : null;
+  const firstDraftsPutBack = putBack?.ok ? { changes: putBack.drafts + putBack.guesses, run: putBackFirstDrafts } : null;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -459,6 +469,8 @@ export default async function WriteAnswersPage({
               approveClean={approveCleanAnswersAction}
               review={approveView}
               scope={libraryScopeLine(db, rfp_id)}
+              takeBack={firstDraftsBack}
+              putBack={firstDraftsPutBack}
             />
             {canWrite && !approveView && (
             <DraftingNotes
@@ -542,6 +554,19 @@ export default async function WriteAnswersPage({
                     {canWrite && !item && !declinedLine && r.response_type !== "file_upload" && <AskExpertLink />}
                     {canWrite && <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />}
                   </div>
+                  {/* D-451: the buyer's X columns for this row, shown only when the reader found them; no file is opened here. */}
+                  {r.sheet_marks && (
+                    <SheetMarks
+                      key={`marks-${r.requirement_id}`}
+                      rfpId={rfp_id}
+                      requirementId={r.requirement_id}
+                      canWrite={canWrite}
+                      view={sheetMarksView(r.sheet_marks, rosterNames)}
+                      mark={markSheetAction}
+                      clear={clearSheetMarkAction}
+                      cost={sheetCostAction}
+                    />
+                  )}
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
                   {notes.length === 1 && notes[0].node}
                   {notes.length > 1 && (
@@ -654,7 +679,7 @@ export default async function WriteAnswersPage({
                         <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {revision && canWrite && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
                         {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
-                        {/* A writer finds Redraft, Tie an exhibit, Put a graphic in and Word copy in the bar's More; with no bar, Word copy stays here. */}
+                        {/* A writer finds Redraft, Tie an exhibit, Put a picture in and Word copy in the bar's More; with no bar, Word copy stays here. */}
                         {takesWord(signed.role) && !canWrite && (
                           <a
                             href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
@@ -686,7 +711,7 @@ export default async function WriteAnswersPage({
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
-                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures }} flagged={marks}>
+                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures, add: { upload: uploadPicture.bind(null, rfp_id), takeOff: takeOffExhibitAction.bind(null, rfp_id) } }} flagged={marks}>
                         <AnswerFigures requirementId={r.requirement_id} text={item.response_text} canWrite={canWrite && item.version === detail.latestVersion}>
                         <AnswerBody
                           text={item.response_text}
@@ -791,3 +816,19 @@ export default async function WriteAnswersPage({
 
 /** The count the editor shows and the limit checks read: no formatting marks, no citation markers, no graphics (D-276). */
 const answerLength = (text: string) => stripMarkers(plainText(text)).length;
+
+/** D-451: the Draft row's marks as the person sees them, with who chose last and when ("Neil chose this, Nov 10"). */
+function sheetMarksView(
+  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null },
+  rosterNames: Parameters<typeof actorName>[1],
+): SheetMarksView {
+  const latest = [m.mark ? { by: m.mark_by, at: m.mark_at } : null, m.cost !== null ? { by: m.cost_by, at: m.cost_at } : null]
+    .filter((x): x is { by: string | null; at: string | null } => !!x?.at)
+    .sort((a, b) => b.at!.localeCompare(a.at!))[0];
+  return {
+    mark: m.mark,
+    cost: m.cost,
+    cost_label: m.cost_label,
+    chose: latest ? `${latest.by ? actorName(latest.by, rosterNames) : "Someone"} chose this, ${monthDay(latest.at!)}` : null,
+  };
+}
