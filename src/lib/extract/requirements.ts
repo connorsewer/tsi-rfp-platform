@@ -484,7 +484,6 @@ interface ReadableFile {
   passages: PassageRow[];
 }
 
-/** The files to read, questionnaire and solicitation first, each with its passages (read now if never read). */
 /** Files a person checked as an addendum (checkAddendum). */
 function checkedAsAddenda(db: Db, rfp_id: string): Set<string> {
   return new Set(
@@ -497,6 +496,7 @@ function checkedAsAddenda(db: Db, rfp_id: string): Set<string> {
   );
 }
 
+/** The files to read, questionnaire and solicitation first, each with its passages (read now if never read). */
 async function readable(db: Db, rfp_id: string, ids: string[]): Promise<ReadableFile[]> {
   if (!ids.length) return [];
   const rows = db.select().from(package_items).where(and(eq(package_items.rfp_id, rfp_id), inArray(package_items.package_item_id, ids))).all();
