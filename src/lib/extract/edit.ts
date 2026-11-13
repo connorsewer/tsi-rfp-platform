@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { txDb } from "@/lib/domain/tx";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import { document_passages, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
+import { makeRoom, type OrdinalChange, type Spot } from "./place";
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
 import { fileOfRows } from "./list-confirm";
 
@@ -78,8 +80,9 @@ function requirementFor(db: Db, rfp_id: string, requirement_id: string) {
 
 /**
  * A row a person adds. With `after`, just below that row (D-174: a heading the extraction missed,
- * between #69 and #70); with a number, where that number falls; otherwise at the end. An inserted row shares the ordinal of the row above
- * it and reads after it, so no other row's number changes.
+ * between #69 and #70); with a number, where that number falls; otherwise at the end. D-429: the new row
+ * takes its own number in the stored order and the rows below move down only as far as needed
+ * (`./place`), so every page reads it where the person put it.
  */
 /** D-342: `question_print` false adds a question whose words are left out of the response (a place for text under a heading). */
 export function addRequirement(db: Db, input: RequirementInput & { rfp_id: string; actor_id: string; after?: string | null; question_print?: boolean | null }): EditResult {
@@ -87,9 +90,6 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   const bad = checkInput(input);
   if (bad) return { ok: false, message: bad };
   const text = input.text.trim();
-  let ordinal: number;
-  // The ordinal later rows moved down from, so Undo this turn can move them back.
-  let shifted_from: number | null = null;
   let label = cleanLabel(input.label);
   const rows = input.after ? [] : inDocumentOrder(db, input.rfp_id);
   // With no row picked, the number places it.
@@ -97,59 +97,45 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   const heading = input.kind === "heading";
   const place = input.after ? { after: input.after } : at === null ? placeForLabel(rows, input.label) : heading || at === rows.length ? (at > 0 ? { after: rows[at - 1].requirement_id } : { first: true as const }) : null;
   if (at !== null) label = null;
-  if (at !== null && !heading && at < rows.length) {
-    // The RFP numbers nothing, so "#70" is a place in the list: the new question reads #70 and today's #70 reads #71.
-    ordinal = rows[at].ordinal;
-    shifted_from = ordinal;
-    db.update(requirements)
-      .set({ ordinal: sql`${requirements.ordinal} + 1` })
-      .where(and(eq(requirements.rfp_id, input.rfp_id), gte(requirements.ordinal, ordinal)))
-      .run();
-  } else if (place && "after" in place) {
-    const above = requirementFor(db, input.rfp_id, place.after);
-    if (!above) return { ok: false, message: "The row to add it under is gone. Reload and try again." };
-    ordinal = above.ordinal;
-  } else if (place) {
-    ordinal = rows[0].ordinal - 1;
-  } else {
-    ordinal = db
-      .select({ ordinal: requirements.ordinal })
-      .from(requirements)
-      .where(eq(requirements.rfp_id, input.rfp_id))
-      .all()
-      .reduce((max, r) => Math.max(max, r.ordinal + 1), 0);
-  }
+  if (place && "after" in place && !requirementFor(db, input.rfp_id, place.after)) return { ok: false, message: "The row to add it under is gone. Reload and try again." };
+  // The RFP numbers nothing, so "#70" is a place in the list: the new question reads #70 and today's #70 reads #71.
+  const spot: Spot = at !== null && !heading && at < rows.length ? { before: rows[at].requirement_id } : place && "after" in place ? place : place && rows.length ? { before: rows[0].requirement_id } : "end";
   const heading_level = levelFor(input.kind, input.heading_level) ?? null;
-  const row = db
-    .insert(requirements)
-    .values({
+  return db.transaction((tx) => {
+    const t = txDb(tx);
+    const room = makeRoom(t, input.rfp_id, spot)!;
+    const row = t
+      .insert(requirements)
+      .values({
+        rfp_id: input.rfp_id,
+        ordinal: room.ordinal,
+        requirement_text: text,
+        normalized_requirement: text,
+        category: "general",
+        kind: input.kind as RequirementKind,
+        heading_level,
+        mandatory_level: input.mandatory_level as MandatoryLevel,
+        source_label: label,
+        question_print: input.kind === "question" && input.question_print === false ? false : null,
+        // A person wrote it, so it starts confirmed rather than waiting on review.
+        status: "confirmed",
+      })
+      .returning()
+      .get();
+    recordEvent(t, {
       rfp_id: input.rfp_id,
-      ordinal,
-      requirement_text: text,
-      normalized_requirement: text,
-      category: "general",
-      kind: input.kind as RequirementKind,
-      heading_level,
-      mandatory_level: input.mandatory_level as MandatoryLevel,
-      source_label: label,
-      question_print: input.kind === "question" && input.question_print === false ? false : null,
-      // A person wrote it, so it starts confirmed rather than waiting on review.
-      status: "confirmed",
-    })
-    .returning()
-    .get();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "requirement.added",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    correlation_id: randomUUID(),
-    new_state: row.kind,
-    related_object_type: "requirement",
-    related_object_id: row.requirement_id,
-    metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, shifted_from, row, ...(row.question_print === false ? { question_print: false } : {}) },
+      event_type: "requirement.added",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id: randomUUID(),
+      new_state: row.kind,
+      related_object_type: "requirement",
+      related_object_id: row.requirement_id,
+      // `ordinals`: the rows it moved down to make room, so Undo can move them back.
+      metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, ordinals: room.changes, row, ...(row.question_print === false ? { question_print: false } : {}) },
+    });
+    return { ok: true as const, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
   });
-  return { ok: true, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
 }
 
 /** What still hangs off a question: drafts and expert questions. Plain words for a refusal. */
@@ -706,26 +692,14 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
   const headingPart = first.kind === "heading" ? "first" : second.kind === "heading" ? "second" : null;
   const keptNext = { ...fields(kept, keeps === "first" ? r.source_label : null), second_read_kind: null, heading_print: headingPart === keeps ? printed : null };
   const before = { requirement_text: r.requirement_text, normalized_requirement: r.normalized_requirement, source_label: r.source_label, kind: r.kind, heading_level: r.heading_level, mandatory_level: r.mandatory_level, second_read_kind: r.second_read_kind, heading_print: r.heading_print };
-  const ordinal = r.ordinal;
-  const rowid = sql`(select rowid from ${requirements} where ${requirements.requirement_id} = ${r.requirement_id})`;
   let added!: typeof requirements.$inferSelect;
-  let shifted_from: number | null = null;
+  let ordinals!: OrdinalChange[];
   db.transaction((tx) => {
-    // The new row takes the row's ordinal and, written last, reads after every row already at it. So
-    // the rows after it move down one place (a row added below it earlier shares its ordinal), and,
-    // when the new row goes above, the row itself does too.
-    const later = tx
-      .select({ id: requirements.requirement_id })
-      .from(requirements)
-      .where(and(eq(requirements.rfp_id, r.rfp_id), sql`(${requirements.ordinal} > ${ordinal} or (${requirements.ordinal} = ${ordinal} and rowid > ${rowid}))`))
-      .all();
-    if (keeps === "second" || later.length) {
-      shifted_from = ordinal;
-      tx.update(requirements)
-        .set({ ordinal: sql`${requirements.ordinal} + 1` })
-        .where(and(eq(requirements.rfp_id, r.rfp_id), sql`(${requirements.ordinal} > ${ordinal} or (${requirements.ordinal} = ${ordinal} and rowid ${keeps === "second" ? sql`>=` : sql`>`} ${rowid}))`))
-        .run();
-    }
+    // D-429: the new part goes right under the row, or right above it when the row keeps the second part,
+    // with its own number; the rows below move down only as far as needed.
+    const room = makeRoom(txDb(tx), r.rfp_id, keeps === "first" ? { after: r.requirement_id } : { before: r.requirement_id })!;
+    ordinals = room.changes;
+    const ordinal = room.ordinal;
     tx.update(requirements).set(keptNext).where(eq(requirements.requirement_id, r.requirement_id)).run();
     added = tx
       .insert(requirements)
@@ -769,7 +743,7 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     new_state: added.kind,
     related_object_type: "requirement",
     related_object_id: added.requirement_id,
-    metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, shifted_from, row: added },
+    metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, ordinals, row: added },
   });
   const name = r.source_label ?? `#${r.ordinal + 1}`;
   return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.`, requirement_id: r.requirement_id, batch: correlation_id };

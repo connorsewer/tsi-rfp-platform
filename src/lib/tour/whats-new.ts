@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-13", place: "Requirements", text: "A row you split, add below another row or move to the top now stays where you put it. The Requirements list, Draft and the Word response read the rows in one order: the order the RFP is saved in.", topic: "split", ...writers },
   { date: "2026-11-12", place: "Answers", text: "Once drafting is allowed, Signet now writes first drafts for you, with a best guess where the library has nothing. Take back the first drafts, in More, removes them, and Put back returns them.", topic: "first-drafts", ...writers },
   { date: "2026-11-12", place: "Requirements", text: "Each question and gate now has an expert: a person, a department, or No expert when the writer drafts it. Choose Change expert… from the row's More menu. Until someone chooses, the row shows Signet's suggestion.", topic: "row-expert", ...writers },
   { date: "2026-11-11", place: "Ask", text: "On an RFP page, Ask now makes a change that Undo can take back right away, and says what it did. Sending, approving and anything Undo cannot take back still wait for you to press.", ...writers },

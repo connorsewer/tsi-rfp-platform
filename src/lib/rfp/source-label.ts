@@ -83,22 +83,3 @@ function markedForm(label: string): RegExp {
   const l = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`^(?:\\(${l}\\)|${l}[.):])$`);
 }
-
-const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
-
-/** Labels in number order: "1.2" before "1.10". The Requirements list's own compare. */
-export const compareLabels = (a: string, b: string) => collator.compare(a, b);
-
-/**
- * Questionnaire order by label: "1.2" before "1.10", Section 2 before Section 3, whatever order the
- * sheets were read in. Rows without a label keep their place after the labelled ones.
- */
-export function byLabel<T>(rows: T[], label: (row: T) => string | null, ordinal: (row: T) => number): T[] {
-  return [...rows].sort((a, b) => {
-    const x = label(a);
-    const y = label(b);
-    if (x && y) return collator.compare(x, y) || ordinal(a) - ordinal(b);
-    if (x || y) return x ? -1 : 1;
-    return ordinal(a) - ordinal(b);
-  });
-}

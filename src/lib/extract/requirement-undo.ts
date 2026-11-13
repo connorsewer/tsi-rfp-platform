@@ -11,6 +11,7 @@ import { answer_comments, department_asks, answer_outcome_marks, matrix_notes, r
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
+import { changesOf, unplace } from "./place";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
 
@@ -71,7 +72,11 @@ const reverseAdded: Reverser = (db, e, by) => {
   db.delete(requirements).where(eq(requirements.requirement_id, id)).run();
   // D-349: a row added from a passage wrote its own page link, which goes with it.
   if (m.from_flagged_passage === true && row.source_reference_ids.length) db.delete(source_references).where(inArray(source_references.source_reference_id, row.source_reference_ids)).run();
-  const from = typeof m.shifted_from === "number" ? m.shifted_from : null;
+  // D-429: the rows it moved down to make room go back to their numbers, those not moved again since.
+  const placed = changesOf(m.ordinals);
+  const ordinals = placed ? unplace(db, row.rfp_id, placed) : undefined;
+  // An add from before D-429 moved every later row down one place from `shifted_from`.
+  const from = !placed && typeof m.shifted_from === "number" ? m.shifted_from : null;
   if (from !== null) db.update(requirements).set({ ordinal: sql`${requirements.ordinal} - 1` }).where(and(eq(requirements.rfp_id, row.rfp_id), gt(requirements.ordinal, from))).run();
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
@@ -80,7 +85,7 @@ const reverseAdded: Reverser = (db, e, by) => {
     reason: by.reason ?? UNDID,
     related_object_type: "requirement",
     related_object_id: id,
-    metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, row, shifted_from: from, ...reverses(e, by) },
+    metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, row, ...(ordinals ? { ordinals } : { shifted_from: from }), ...reverses(e, by) },
   });
   return { ok: true };
 };

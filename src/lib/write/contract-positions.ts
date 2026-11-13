@@ -6,7 +6,8 @@ import { latestOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { proseText } from "@/lib/text/rich";
-import { byLabel, labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer } from "@/lib/rfp/source-label";
+import { inDocumentOrder } from "@/lib/extract/outline";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { advisory, readChoice } from "@/lib/ai-gateway/judge-read";
@@ -181,9 +182,10 @@ export interface ContractTerm {
 
 /** This RFP's contract terms, in question order, each with TSI's last position on it. */
 export function contractTerms(db: Db, rfp_id: string): ContractTerm[] {
-  const reqs = db.select().from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question"))).all();
   const fix = labelFixer(db, rfp_id);
-  const terms = byLabel(reqs, (r) => fix(r.source_label), (r) => r.ordinal)
+  // D-429: in the RFP's stored order, as the list and the Word response read it.
+  const terms = inDocumentOrder(db, rfp_id)
+    .filter((r) => r.kind === "question")
     .flatMap((r) => {
       const clause = clauseOf(r.requirement_text, r.category);
       return clause ? [{ r, clause }] : [];

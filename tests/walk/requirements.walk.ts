@@ -37,6 +37,37 @@ flow("Requirements: Split a row, then Join it again", "After Split on Requiremen
   await expect(page.locator("tbody tr", { hasText: `${first} ${second}` })).toHaveCount(1);
 });
 
+flow("Requirements: Add a row under a row on a list with no headings", "After Add below on a list with no headings, the new row is not right under the row it was added below.", async (page) => {
+  await requirements(page);
+  await page.getByRole("link", { name: "1.03", exact: true }).click();
+  const detail = page.getByRole("region", { name: "1.03 detail" });
+  await detail.getByRole("button", { name: "Add below", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "Add below 1.03" });
+  const words = "D-429 walk: a row added below 1.03.";
+  await sheet.getByRole("textbox", { name: "The heading, as the RFP words it" }).fill(words);
+  await sheet.getByRole("combobox", { name: "Type" }).click();
+  await page.getByRole("option", { name: "Instruction" }).click();
+  await sheet.getByRole("button", { name: /^Add / }).click();
+  await expect(sheet).toBeHidden({ timeout: 20_000 });
+  // D-429: it reads right under 1.03, and stays there after a reload.
+  for (const again of [false, true]) {
+    if (again) await page.reload();
+    await expect(page.locator("tbody tr", { hasText: "1.03" }).first().locator("xpath=following-sibling::tr[1]")).toContainText(words);
+  }
+});
+
+flow("Requirements: Move a numbered row to the top", "After Move under, Top of the list, the row does not stay at the top of Requirements.", async (page) => {
+  await requirements(page);
+  await page.getByRole("checkbox", { name: "Select 2.01", exact: true }).click();
+  await page.getByRole("button", { name: "Move under…" }).click();
+  await page.getByRole("menuitem", { name: "Top of the list" }).click();
+  // D-429: the list reads the stored order, so 2.01 stays first, also after a reload.
+  for (const again of [false, true]) {
+    if (again) await page.reload();
+    await expect(page.locator("tbody tr").first()).toContainText("2.01");
+  }
+});
+
 flow("Requirements: a row edited to 5,000 characters, with emoji and right-to-left words", "Editing a row on Requirements to long text with emoji or right-to-left words fails, or the words come back changed.", async (page) => {
   await requirements(page);
   await page.getByRole("link", { name: "1.05", exact: true }).click();

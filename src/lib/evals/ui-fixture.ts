@@ -157,6 +157,10 @@ export function seedUiFixture(db: Db): UiFixture {
     .run();
 
   const reqIds: string[] = [];
+  // D-429: the prototype lists section 3 before section 2; the stored order (which every page reads) goes
+  // by section, as the questionnaire numbers them. Rows keep their sheet rows.
+  const section = (r: Json) => Number(String(r.label).split(".")[0]);
+  const place = new Map([...(D.reqs as Array<Json>)].sort((a, b) => section(a) - section(b)).map((r, i) => [r, i] as const));
   (D.reqs as Array<Json>).forEach((r, n) => {
     const row = n + 2;
     const chunk = crypto.randomUUID();
@@ -164,7 +168,7 @@ export function seedUiFixture(db: Db): UiFixture {
     const ref = db.insert(S.source_references).values({ source_object_type: "package_item", source_object_id: pkgItem, locator_type: "cell", locator_value: `Questions!B${row}`, evidence_text: r.text as string, captured_by: "fixture.seed" } as never).returning().get();
     db.insert(S.requirements)
       .values({
-        requirement_id: r.id as string, rfp_id: SGI, ordinal: n, requirement_text: r.text as string, normalized_requirement: r.text as string,
+        requirement_id: r.id as string, rfp_id: SGI, ordinal: place.get(r)!, requirement_text: r.text as string, normalized_requirement: r.text as string,
         category: r.category as string, kind: r.kind as never, mandatory_level: r.mand as never, source_label: r.label as string,
         answer_slot: r.slot ? { sheet: "Appendix E", cell: `F${row}` } : null, source_reference_ids: [ref.source_reference_id],
       })

@@ -1,11 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { txDb } from "@/lib/domain/tx";
 import { document_passages, requirement_reads, requirements } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { writeSourceReferences } from "./context";
 import { REMOVED_STATUS, type EditResult } from "./edit";
 import { inDocumentOrder } from "./outline";
+import { makeRoom, type Spot } from "./place";
 import { bodyOf, CAPTURED_BY, sameKey } from "./requirements";
 
 /**
@@ -19,11 +21,10 @@ type Passage = typeof document_passages.$inferSelect;
 export interface PassagePlan {
   passage: Passage;
   text: string;
-  ordinal: number;
+  /** Where it goes in the stored order (D-429: its own number, `./place`). */
+  spot: Spot;
   /** The row it goes after, null when it goes before the file's first row or at the end. */
   after: string | null;
-  /** Before the file's first row: that row's ordinal, from which the rows move down a place to make room. */
-  shifts: number | null;
 }
 
 /** Where the passage's row goes, or why it can't be added, in a sentence. */
@@ -50,31 +51,25 @@ export function planPassageRow(db: Db, input: { rfp_id: string; passage_id: stri
   const held = rows.flatMap((r) => (r.passage_ids ?? []).flatMap((id) => (ordinalOf.has(id) ? [{ r, at: ordinalOf.get(id)! }] : [])));
   const before = held.filter((h) => h.at < p.ordinal).sort((a, b) => b.at - a.at)[0];
   const firstOfFile = [...held].sort((a, b) => a.at - b.at)[0];
-  // Before the file's first row, it takes that row's ordinal and the rows from there move down a place, so no ordinal goes below 0.
-  const shifts = !before && firstOfFile ? firstOfFile.r.ordinal : null;
-  const ordinal = before ? before.r.ordinal : (shifts ?? rows.reduce((max, r) => Math.max(max, r.ordinal + 1), 0));
-  return { passage: p, text, ordinal, after: before?.r.requirement_id ?? null, shifts };
+  const spot: Spot = before ? { after: before.r.requirement_id } : firstOfFile ? { before: firstOfFile.r.requirement_id } : "end";
+  return { passage: p, text, spot, after: before?.r.requirement_id ?? null };
 }
 
 export function addPassageRow(db: Db, input: { rfp_id: string; passage_id: string; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Adding a row needs a named person." };
   const plan = planPassageRow(db, input);
   if (typeof plan === "string") return { ok: false, message: plan };
-  const { passage: p, text, ordinal } = plan;
+  const { passage: p, text } = plan;
 
   const correlation_id = randomUUID();
   const row = db.transaction((tx) => {
-    if (plan.shifts !== null)
-      tx.update(requirements)
-        .set({ ordinal: sql`${requirements.ordinal} + 1` })
-        .where(and(eq(requirements.rfp_id, input.rfp_id), gte(requirements.ordinal, plan.shifts)))
-        .run();
+    const room = makeRoom(txDb(tx), input.rfp_id, plan.spot)!;
     const ref = writeSourceReferences(tx as unknown as Db, [{ source_object_type: "package_item", source_object_id: p.package_item_id, locator_type: p.page ? "page" : "paragraph", locator_value: p.page ? `page ${p.page}` : p.locator, evidence_text: p.text.slice(0, 600) }], CAPTURED_BY);
     const added = tx
       .insert(requirements)
       .values({
         rfp_id: input.rfp_id,
-        ordinal,
+        ordinal: room.ordinal,
         requirement_text: text,
         normalized_requirement: text,
         category: "general",
@@ -97,7 +92,7 @@ export function addPassageRow(db: Db, input: { rfp_id: string; passage_id: strin
       new_state: added.kind,
       related_object_type: "requirement",
       related_object_id: added.requirement_id,
-      metadata: { text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: null, after: plan.after, shifted_from: plan.shifts, from_flagged_passage: true, passage_id: p.passage_id, row: added },
+      metadata: { text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: null, after: plan.after, ordinals: room.changes, from_flagged_passage: true, passage_id: p.passage_id, row: added },
     });
     return added;
   });

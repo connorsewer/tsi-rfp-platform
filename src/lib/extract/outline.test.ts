@@ -122,7 +122,7 @@ describe("headingPaths", () => {
 });
 
 describe("structure a writer fixes in the app", () => {
-  it("marks rows as headings at a level and adds one between two rows without renumbering", () => {
+  it("marks rows as headings at a level and adds one between two rows, each row its own number (D-429)", () => {
     const { db, rfp_id } = setup();
     const [scope, , q2, q3] = rows(db, rfp_id, [["Scope of Engagement", "boilerplate"], ["Describe your firm."], ["Describe your reporting."], ["Describe your security."]]);
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [scope.requirement_id], kind: "heading", heading_level: "1", actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "1 marked Heading 1." });
@@ -137,7 +137,7 @@ describe("structure a writer fixes in the app", () => {
       ["#2", "Describe your firm.", "question", null],
       ["#3", "Describe your reporting.", "question", null],
       ["H1", "Data Protection", "heading", 1],
-      ["#4", "Describe your security.", "question", null],
+      ["#5", "Describe your security.", "question", null],
     ]);
     expect(view.facts.requirements).toBe(3);
     expect(inDocumentOrder(db, rfp_id).at(-1)!.requirement_id).toBe(q3.requirement_id);
@@ -231,12 +231,12 @@ describe("adding a row by its number (Nikki, 8 Oct)", () => {
     expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "#3 Missed", "#4 Three"]);
   });
 
-  it("slots a heading typed as #3 in front of #3 without renumbering", () => {
+  it("slots a heading typed as #3 in front of #3, the rows below moving down one (D-429)", () => {
     const { db, rfp_id } = setup();
     rows(db, rfp_id, [["One"], ["Two"], ["Three"]]);
     addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Partner Expectations", label: "70", mandatory_level: "mandatory", kind: "heading", heading_level: "2" });
     addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Scope", label: "3", mandatory_level: "mandatory", kind: "heading", heading_level: "1" });
-    expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "H Scope", "#3 Three", "H Partner Expectations"]);
+    expect(view(db, rfp_id)).toEqual(["#1 One", "#2 Two", "H Scope", "#4 Three", "H Partner Expectations"]);
   });
 
   it("follows the RFP's own numbers when it has them", () => {

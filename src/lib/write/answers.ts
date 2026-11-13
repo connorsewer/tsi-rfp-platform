@@ -13,7 +13,7 @@ import { policy } from "@/config/policy";
 import { actorName } from "@/lib/shell/people";
 import { encodeFlag } from "@/lib/tsi/governance-map";
 import { withCurrentProof } from "@/lib/governance/registry";
-import { byLabel, labelFixer } from "@/lib/rfp/source-label";
+import { labelFixer } from "@/lib/rfp/source-label";
 import { headingPaths, inDocumentOrder, isHeading } from "@/lib/extract/outline";
 import { filterOf, matchesFilter, type AnswerFilter, type AnswerRow } from "./answer-filters";
 import { boxesOf } from "./checkbox-options";
@@ -61,9 +61,24 @@ export function sectionOf(label: string | null): string {
 }
 
 /**
+ * D-429. Each row's section on an RFP with no headings, in the order the rows read: a numbered row's from
+ * its label ("4.01" is Section 4), a row with no number the section of the row above it, "Other" before any.
+ */
+export function labelSections<T extends { requirement_id: string; source_label: string | null }>(rows: readonly T[], label: (r: T) => string | null = (r) => r.source_label): Map<string, string> {
+  const out = new Map<string, string>();
+  let last = "Other";
+  for (const r of rows) {
+    const l = label(r);
+    if (l) last = sectionOf(l);
+    out.set(r.requirement_id, last);
+  }
+  return out;
+}
+
+/**
  * D-174. Each question's section and place, one read per RFP. Once the RFP has headings, a
- * question's section is the top heading it sits under, in the RFP's own words, and the RFP's own
- * order wins; until then, sections come from labels as before (`sectionOf`, `byLabel`).
+ * question's section is the top heading it sits under, in the RFP's own words. Until then, sections
+ * come from labels (`labelSections`). D-429: questions read in the RFP's stored order either way.
  */
 export function outlineFor(db: Db, rfpId: string): {
   headed: boolean;
@@ -74,9 +89,10 @@ export function outlineFor(db: Db, rfpId: string): {
   const rows = inDocumentOrder(db, rfpId);
   const headed = rows.some(isHeading);
   const paths = headed ? headingPaths(rows) : new Map<string, typeof rows>();
+  const sections = headed ? new Map<string, string>() : labelSections(rows);
   return {
     headed,
-    section: (q) => (headed ? (paths.get(q.requirement_id)?.[0]?.requirement_text ?? "Before the first heading") : sectionOf(q.source_label)),
+    section: (q) => (headed ? (paths.get(q.requirement_id)?.[0]?.requirement_text ?? "Before the first heading") : (sections.get(q.requirement_id) ?? sectionOf(q.source_label))),
     subsection: (q) => {
       const path = paths.get(q.requirement_id) ?? [];
       const h = path.length > 1 ? path[path.length - 1] : null;
@@ -110,7 +126,7 @@ export function answerRows(db: Db, rfpId: string, ids: readonly string[], ranks:
   const outline = outlineFor(db, rfpId);
   // D-480: a slot is filled by the same rule every count reads (a File upload, or a buyer form sent there, with its exhibit tied).
   const filled = new Set(questionStates(db, rfpId).filter((s) => s.slotFilled).map((s) => s.requirement_id));
-  const ordered = outline.headed ? [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? 0) - (outline.place.get(b.requirement_id) ?? 0)) : byLabel(questions, (q) => fix(q.source_label), (q) => q.ordinal);
+  const ordered = [...questions].sort((a, b) => (outline.place.get(a.requirement_id) ?? Infinity) - (outline.place.get(b.requirement_id) ?? Infinity));
   return ordered.map((q) => {
     const d = latest.get(q.requirement_id);
     return {
