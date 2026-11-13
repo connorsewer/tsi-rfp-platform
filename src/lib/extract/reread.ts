@@ -1,8 +1,9 @@
 import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
-import { heldByGuess } from "@/lib/draft/guess-hold";
-import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, requirement_gates, requirement_links, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { personDraftWork, untouchedSignetWork } from "@/lib/draft/untouched";
+import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, proposed_changes, requirement_gates, requirement_links, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { GUESS_SET_ASIDE_BY } from "@/lib/draft/guess-hold";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -37,6 +38,9 @@ export interface RereadResult {
   /** Kept rows that came only from a file no longer read for requirements: someone worked on them. */
   from_unread: number;
 }
+
+/** D-521: the `via` a re-read's own `requirement.edited` carries, when it moved Signet's draft onto a row with other words. Not a person's change. */
+export const REREAD_VIA = "reread";
 
 /** Why the requirements can't be read again now, or null. */
 export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | null {
@@ -75,7 +79,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   const add = (rows: Array<{ id: string | null }>) => rows.forEach((r) => r.id && ids.add(r.id));
   // D-383: a row a person moved keeps its place, so the reader neither replaces it nor puts it back where the file has it.
   for (const id of movedRequirementIds(db, rfp_id)) ids.add(id);
-  // A row a person added, changed or removed; one Ask changed and Undo this turn put back wasn't touched.
+  // A row a person added, changed or removed; one Ask changed and Undo this turn put back wasn't touched. A re-read that
+  // carried Signet's draft onto new words (D-521) is not a person's change.
   add(
     withoutReversed(
       db
@@ -84,12 +89,12 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
         .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.added", "requirement.edited", "requirement.removed"])))
         .orderBy(asc(workflow_events.sequence))
         .all(),
-    ),
+    ).filter((e) => (e.metadata as { via?: unknown } | null)?.via !== REREAD_VIA),
   );
-  add(db.select({ id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all());
+  // D-521: drafting work holds a row only once a person worked on it. Signet's untouched drafts and waiting best guesses
+  // move to the new row on a re-read (`carryUntouched`), so nothing is left behind and nothing is paid for twice (D-506).
+  for (const id of personDraftWork(db, rfp_id)) ids.add(id);
   add(db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all());
-  // D-506: a best guess waiting on the question, or one a person removed: a new id would leave the guess behind and pay for another.
-  for (const id of heldByGuess(db, rfp_id)) ids.add(id);
   // D-409: a gate sent to a department, open or ended: the item keeps pointing at its row.
   add(db.select({ id: department_asks.requirement_id }).from(department_asks).where(eq(department_asks.rfp_id, rfp_id)).all());
   // A comment on the question, withdrawn ones too (D-204): one can sit on a question nothing is drafted for yet.
@@ -187,6 +192,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   }
 
   const gone = [...replacing];
+  const work = carryUntouched(db, rfp_id, correlation_id, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
   if (gone.length) {
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
@@ -212,7 +218,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);
-  const result = { replaced: gone.length, kept: before.length - gone.length, written, questions, from_unread, ...(note ? { note } : {}) };
+  const result = { replaced: gone.length, kept: before.length - gone.length, written, questions, from_unread, ...(work.carried || work.dropped ? work : {}), ...(note ? { note } : {}) };
   recordEvent(db, {
     rfp_id,
     event_type: "requirements.reread",
@@ -227,6 +233,66 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
 }
 
 type Row = { requirement_id: string; ordinal: number; requirement_text: string; normalized_requirement: string | null };
+
+const sameWords = (a: string, b: string) => a.replace(/\s+/g, " ").trim() === b.replace(/\s+/g, " ").trim();
+const passagesKey = (ids: readonly string[] | null) => (ids?.length ? [...ids].sort().join("|") : "");
+
+/**
+ * D-521. Signet's untouched drafts and waiting best guesses on the rows a re-read replaces move to the new row the reader
+ * wrote for the same question: the same passages first, then the row holding its first passage, then the same words (`sameKey`). Nothing is left behind and
+ * nothing is paid for twice (D-506). When the new row's words differ, a `requirement.edited` with `via: "reread"`
+ * records them, so the answer is marked as written on words its question no longer has. A replaced row the reader did
+ * not meet again loses its untouched draft, and its waiting guess is set aside, as the question is gone.
+ */
+function carryUntouched(db: Db, rfp_id: string, correlation_id: string, replaced: readonly (typeof requirements.$inferSelect)[], had: ReadonlySet<string>): { carried: number; dropped: number } {
+  const signet = untouchedSignetWork(db, rfp_id);
+  const leaving = replaced.filter((r) => signet.has(r.requirement_id));
+  if (!leaving.length) return { carried: 0, dropped: 0 };
+  const fresh = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().filter((r) => !had.has(r.requirement_id) && r.kind === "question");
+  const byPassages = new Map<string, (typeof fresh)[number]>();
+  const byPassage = new Map<string, (typeof fresh)[number]>();
+  const byWords = new Map<string, (typeof fresh)[number]>();
+  for (const r of fresh) {
+    const p = passagesKey(r.passage_ids);
+    if (p && !byPassages.has(p)) byPassages.set(p, r);
+    for (const id of r.passage_ids ?? []) if (!byPassage.has(id)) byPassage.set(id, r);
+    const w = sameKey(r.requirement_text);
+    if (w && !byWords.has(w)) byWords.set(w, r);
+  }
+  const taken = new Set<string>();
+  let carried = 0;
+  let dropped = 0;
+  for (const r of leaving) {
+    const free = (n: (typeof fresh)[number] | undefined) => (n && !taken.has(n.requirement_id) ? n : undefined);
+    // The same passages, then a new row that holds the old row's first passage (the reader joined or cut it), then the same words.
+    const first = r.passage_ids?.[0];
+    const to = free(byPassages.get(passagesKey(r.passage_ids))) ?? free(first ? byPassage.get(first) : undefined) ?? free(byWords.get(sameKey(r.requirement_text)));
+    const guesses = and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, "best_guess"), eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.target_id, r.requirement_id), eq(proposed_changes.decision, "pending"));
+    if (!to) {
+      db.delete(response_items).where(eq(response_items.requirement_id, r.requirement_id)).run();
+      db.update(proposed_changes).set({ decision: "rejected", decided_by: GUESS_SET_ASIDE_BY, decided_at: new Date().toISOString() }).where(guesses).run();
+      dropped++;
+      continue;
+    }
+    taken.add(to.requirement_id);
+    db.update(response_items).set({ requirement_id: to.requirement_id }).where(eq(response_items.requirement_id, r.requirement_id)).run();
+    db.update(proposed_changes).set({ target_id: to.requirement_id }).where(guesses).run();
+    carried++;
+    if (!sameWords(r.requirement_text, to.requirement_text)) {
+      recordEvent(db, {
+        rfp_id,
+        event_type: "requirement.edited",
+        actor_type: "system",
+        actor_id: "extract.reread",
+        correlation_id,
+        related_object_type: "requirement",
+        related_object_id: to.requirement_id,
+        metadata: { changed: ["requirement_text"], via: REREAD_VIA, carried_from: r.requirement_id, before: { requirement_text: r.requirement_text }, after: { requirement_text: to.requirement_text } },
+      });
+    }
+  }
+  return { carried, dropped };
+}
 
 /**
  * Where each row stands after a re-read, as a sort key. A new row is where the reader wrote it; a

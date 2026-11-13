@@ -44,6 +44,8 @@ export function wordsChanged(db: Db, rfp_id: string, current: ReadonlyMap<string
   for (const e of events) {
     const m = (e.metadata ?? {}) as Meta;
     if (!e.id || !Array.isArray(m.changed) || !m.changed.includes("requirement_text")) continue;
+    // D-521: a re-read that carried Signet's draft onto the reader's new words is not a person's change.
+    if (m.via === "reread") continue;
     // A Split or Join keeps the file's words, so it is not a change; after a person's change it cuts or joins their words
     // with other rows', so the words before are no longer this row's file words and the row loses its Before.
     if (m.split_into || m.joined) {
