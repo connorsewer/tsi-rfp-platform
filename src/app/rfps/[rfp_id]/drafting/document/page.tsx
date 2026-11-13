@@ -19,7 +19,9 @@ import { SelectionBar, type AnswerExperts } from "@/components/write/selection-b
 import { askOn } from "@/lib/ask/flag";
 import { rfpLob } from "@/lib/people/directory";
 import { ownedDomains, routeToOwner } from "@/lib/review/sme";
-import { draftRemainingAnswers, reviseAnswer, undoRevision } from "../actions";
+import { approveCleanAnswersAction, draftRemainingAnswers, reviseAnswer, undoRevision } from "../actions";
+import { answerMarks } from "@/lib/write/answer-marks";
+import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { uploadEditedCopy } from "../../export/actions";
 import { WordDesk, type WordScopeOption } from "@/components/write/word-desk";
 import type { SectionOut } from "@/components/write/document-view";
@@ -75,6 +77,8 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         threads={threads}
         me={signed.name}
         people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []}
+        marks={Object.fromEntries(answerMarks(db, rfp_id))}
+        approve={canWrite ? { clean: cleanAnswerIds(db, rfp_id).length, run: approveCleanAnswersAction } : null}
         instructions={canWrite ? { state: placementState(db, rfp_id), check: suggestPlacementsAction } : null}
         draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers, scope: libraryScopeLine(db, rfp_id) } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}

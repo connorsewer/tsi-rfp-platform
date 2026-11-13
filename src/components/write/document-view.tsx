@@ -34,6 +34,9 @@ import { plainDetail } from "@/components/tsi/governance-map";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { MARK_WORDS, markCounts, shows, type AnswerMark, type ShowFilter } from "@/lib/write/answer-mark";
+import { ApproveCleanDialog } from "@/components/write/approve-clean-dialog";
+import { Button } from "@/components/ui/button";
 
 type Mode = "writing" | "print";
 
@@ -82,6 +85,8 @@ export function DocumentView({
   threads = {},
   me = "You",
   people = [],
+  marks,
+  approve = null,
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -108,7 +113,16 @@ export function DocumentView({
   me?: string;
   /** Who a comment can be for: everyone on People. */
   people?: CommentPerson[];
+  /** Lite Draft page: each question's one mark, from `answerMarks` (the same read as Approve N clean). */
+  marks?: Record<string, AnswerMark>;
+  /** Approve N clean answers, on the page's top row (the same dialog and act as Answers). */
+  approve?: { clean: number; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
 }) {
+  const [show, setShow] = useState<ShowFilter>("all");
+  const [confirmClean, setConfirmClean] = useState(false);
+  const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
+  const counts = markCounts(markMap);
+  const approvedIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "approved").length;
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
   const someMine = sections.some((s) => s.mine) && sections.some((s) => !s.mine);
@@ -173,7 +187,27 @@ export function DocumentView({
           <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} />
         )}
         {desk && <div className="ml-auto">{desk}</div>}
+        {!print && canWrite && approve && approve.clean > 0 && (
+          <Button size="sm" className={cn(!desk && "ml-auto")} onClick={() => setConfirmClean(true)}>
+            Approve {counted(approve.clean, "clean answer")}
+          </Button>
+        )}
       </div>
+      {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} />}
+      {!print && marks && (
+        <Segmented
+          label="Show"
+          value={show}
+          onValueChange={setShow}
+          options={[
+            { value: "all", label: `All ${counts.all}` },
+            { value: "best_guess", label: `Best guess ${counts.best_guess}` },
+            { value: "to_confirm", label: `To confirm ${counts.to_confirm}` },
+            { value: "not_approved", label: `Not approved ${counts.not_approved}` },
+            ...(someMine ? [{ value: "mine" as const, label: "Only mine" }] : []),
+          ]}
+        />
+      )}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
@@ -191,12 +225,12 @@ export function DocumentView({
                         {out[s.requirement_id ?? "opening"] && <span className="truncate text-meta text-activity">In Word with {outWho(out[s.requirement_id ?? "opening"])}</span>}
                         {openIn(s) > 0 && <span className="truncate text-meta text-tertiary">{counted(openIn(s), "open comment")}</span>}
                       </span>
-                      <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : `${s.drafted}/${s.total}`}</span>
+                      <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : marks ? `${approvedIn(s)} of ${s.total}` : `${s.drafted}/${s.total}`}</span>
                     </a>
                   </li>
                 ))}
               </ol>
-              {someMine && (
+              {someMine && !marks && (
                 <button
                   type="button"
                   aria-pressed={onlyMine}
@@ -247,13 +281,14 @@ export function DocumentView({
                       {!print && b.label && <span className="mr-2 font-mono text-meta tabular-nums text-tertiary">{b.label}</span>}
                       {b.text}
                     </p>
-                  ) : (
+                  ) : !print && marks && !shows(show, markMap.get(b.requirement_id), b.mine) ? null : (
                     <Fragment key={b.requirement_id}>
                     {/* With no headings set, the labels' sections head the page as Answers names them; the Word file has no such heading, so As in Word leaves them out. */}
                     {!print && b.group && b.group !== groupBefore(s.blocks, i) && <h3 className="mt-2 font-reading text-title font-semibold">{b.group}</h3>}
                     <Answer
                       rfpId={rfpId}
                       a={b}
+                      mark={markMap.get(b.requirement_id)}
                       threads={threads[b.requirement_id] ?? []}
                       me={me}
                       people={people}
@@ -295,6 +330,7 @@ export function DocumentView({
 function Answer({
   rfpId,
   a,
+  mark,
   threads,
   me,
   people,
@@ -309,6 +345,8 @@ function Answer({
 }: {
   rfpId: string;
   a: DocumentAnswer;
+  /** Lite Draft page: the answer's one mark, and its one act on the row. */
+  mark?: AnswerMark;
   threads: ThreadView[];
   me: string;
   people: CommentPerson[];
@@ -343,6 +381,8 @@ function Answer({
           <span className="min-w-0 text-pretty wrap-break-word">{a.question}</span>
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
+              {mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
+              {mark && MARK_WORDS[mark].act && canWrite && !editor && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
               {folded &&
                 count > 0 &&
@@ -489,4 +529,10 @@ function groupBefore(blocks: DocumentSection["blocks"], i: number): string | und
 function PrintTag({ print }: { print: DocumentHeading["print"] }) {
   if (print === "contents") return null;
   return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not included" : "Not in the table of contents"}</span>;
+}
+
+/** One mark per answer, with no citation numbers (Lite walk, Draft note 6). A blank and a waiting decision read darker. */
+function MarkChip({ mark }: { mark: AnswerMark }) {
+  const strong = mark === "to_confirm" || mark === "question_changed" || mark === "proposed_change" || mark === "best_guess";
+  return <span className={cn("rounded-xs border px-1.5 text-meta", strong ? "border-foreground/40 text-foreground" : "border-border text-tertiary")}>{MARK_WORDS[mark].mark}</span>;
 }
