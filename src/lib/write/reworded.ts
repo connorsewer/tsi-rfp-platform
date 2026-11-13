@@ -15,7 +15,7 @@ import { meaningOn, unit } from "@/lib/retrieve/embeddings";
 import { plainText } from "@/lib/text/rich";
 import { questionSimilarity, questionWords, wordSimilarity } from "./last-time";
 import { listHold } from "@/lib/extract/list-gate";
-import { answerCellsOf } from "@/lib/extract/answer-cell-twins";
+import { otherFieldsOfOneQuestion } from "@/lib/extract/form-fields";
 
 /**
  * D-124 (AI review item 10). The same question asked twice in one RFP, in other words: "Describe
@@ -54,8 +54,6 @@ export interface QuestionText {
   ordinal: number;
   text: string;
   parent_requirement_id: string | null;
-  /** The answer cell the buyer's workbook gives it, when it has one (`answerCellsOf`). */
-  answer_cell?: { sheet: string; cell: string } | null;
 }
 
 export interface Link {
@@ -83,24 +81,22 @@ const setHash = (qs: QuestionText[]) =>
     .slice(0, 20);
 
 export function questionsOf(db: Db, rfp_id: string): QuestionText[] {
-  const cells = answerCellsOf(db, rfp_id);
   return db
     .select({ requirement_id: requirements.requirement_id, ordinal: requirements.ordinal, text: requirements.requirement_text, parent_requirement_id: requirements.parent_requirement_id })
     .from(requirements)
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .orderBy(asc(requirements.ordinal))
-    .all()
-    .map((q) => ({ ...q, answer_cell: cells.get(q.requirement_id) ?? null }));
+    .all();
 }
 
 /**
- * Never "the same question": a question and the sub-question under it, and two fields of one form,
- * answered in different cells of one sheet of one workbook (PECO's Contact Person and Position Title).
+ * Never "the same question": a question and the sub-question under it, and two fields of one form
+ * question (PECO's "Please identify one individual… ⇥ Contact Person" and "… ⇥ Position Title").
  */
 const neverSame = (a: QuestionText, b: QuestionText) =>
   a.parent_requirement_id === b.requirement_id ||
   b.parent_requirement_id === a.requirement_id ||
-  (!!a.answer_cell && !!b.answer_cell && a.answer_cell.sheet === b.answer_cell.sheet && a.answer_cell.cell !== b.answer_cell.cell);
+  otherFieldsOfOneQuestion(a.text, b.text);
 
 function stored(db: Db, rfp_id: string): Stored | null {
   const row = db

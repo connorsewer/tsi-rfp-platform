@@ -82,27 +82,30 @@ describe("finding reworded questions", () => {
     expect(sameQuestions(db, rfp_id).has(screening.requirement_id)).toBe(false);
   });
 
-  it("never links two fields of one form, answered in different cells of one sheet (PECO's contact rows)", async () => {
-    const db = openDb(":memory:");
-    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "RFP", issuer_name: "PECO", lifecycle_state: "drafting" }).returning().get();
-    const q = (text: string, ordinal: number, cell: string, checksum: string) =>
-      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: "question", ordinal, answer_slot: { sheet: "1.Bidder", cell, checksum } }).returning().get();
-    const contact = q("1\tPlease identify one individual for this RFP.\tContact Person", 0, "H7", "book-a");
-    const title = q("1\tPlease identify one individual for this RFP.\tPosition Title", 1, "H8", "book-a");
-    // The same field in another of the buyer's workbooks is the same question asked again.
-    const again = q("1\tPlease identify one individual for this RFP.\tContact Person", 2, "H7", "book-b");
-    const groups = sameQuestions(db, rfp.rfp_id);
-    expect(groups.has(title.requirement_id)).toBe(false);
-    expect(groups.get(again.requirement_id)).toEqual({ primary_id: contact.requirement_id, others: [again.requirement_id] });
-  });
-
-  it("never asks the judge about two fields of one sheet, and drops a link stored before that rule", async () => {
+  it("never links two fields of one form question (PECO's contact rows), and still links a question asked again on the same sheet", () => {
     const db = openDb(":memory:");
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "RFP", issuer_name: "PECO", lifecycle_state: "drafting" }).returning().get();
     const q = (text: string, ordinal: number, cell: string) =>
       db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: "question", ordinal, answer_slot: { sheet: "1.Bidder", cell, checksum: "book-a" } }).returning().get();
-    const contact = q("Please name one person for this RFP: Contact Person", 0, "H7");
-    const title = q("Please name one person for this RFP: Position Title", 1, "H8");
+    const ask = "1\tPlease identify one individual to lead your response to this RFP.";
+    q(`${ask}\tContact Person`, 0, "H7");
+    const title = q(`${ask}\tPosition Title`, 1, "H8");
+    q(`${ask}\tPhone Number`, 2, "H9");
+    // One questionnaire sheet answers every question in its own cell: a question asked again there is still the same question.
+    const checks = q("Describe your background check process for employees.", 3, "C5");
+    const again = q("Describe your background check process for employees, please.", 4, "C40");
+    const groups = sameQuestions(db, rfp.rfp_id);
+    expect(groups.has(title.requirement_id)).toBe(false);
+    expect(groups.get(again.requirement_id)).toEqual({ primary_id: checks.requirement_id, others: [again.requirement_id] });
+  });
+
+  it("never asks the judge about two fields of one form question, and drops a link stored before that rule", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "RFP", issuer_name: "PECO", lifecycle_state: "drafting" }).returning().get();
+    const q = (text: string, ordinal: number) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: "question", ordinal }).returning().get();
+    const contact = q("1\tPlease name one person for this RFP.\tContact Person", 0);
+    const title = q("1\tPlease name one person for this RFP.\tPosition Title", 1);
     const calls = { judge: 0 };
     await linkReworded(db, gateway([[contact.requirement_text, title.requirement_text]], calls), rfp.rfp_id, "c1");
     expect(calls.judge).toBe(0);

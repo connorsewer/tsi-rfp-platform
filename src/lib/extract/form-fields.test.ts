@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formFields } from "./form-fields";
+import { formFields, otherFieldsOfOneQuestion } from "./form-fields";
 
 const ASK = "1\t* Please identify one individual to be the lead decision-maker for your company's RFP response.";
 
@@ -24,5 +24,12 @@ describe("the fields of one form question", () => {
       { id: "b", text: `${ASK}\tPosition Title` },
     ]);
     expect(f.size).toBe(0);
+  });
+
+  it("tells two fields of one question apart from the same question, and from other questions", () => {
+    expect(otherFieldsOfOneQuestion(`${ASK}\tPosition Title`, `${ASK}\tPhone Number`)).toBe(true);
+    expect(otherFieldsOfOneQuestion(`${ASK}\tPosition Title`, `${ASK}\tPosition Title`)).toBe(false);
+    expect(otherFieldsOfOneQuestion("Describe your process.", "Describe your process, please.")).toBe(false);
+    expect(otherFieldsOfOneQuestion(`${ASK}\tPosition Title`, "2\tAnother question.\tPosition Title")).toBe(false);
   });
 });

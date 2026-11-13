@@ -14,6 +14,12 @@ export interface FormField {
 
 const cellsOf = (text: string) => text.split("\t").map((c) => c.trim());
 
+/** Two rows of one form question that ask for different fields: every cell but the last the same, the last different. */
+export function otherFieldsOfOneQuestion(a: string, b: string): boolean {
+  const [x, y] = [cellsOf(a), cellsOf(b)];
+  return x.length >= 2 && x.length === y.length && x.slice(0, -1).join("\t") === y.slice(0, -1).join("\t") && x[x.length - 1] !== y[y.length - 1];
+}
+
 export function formFields(rows: ReadonlyArray<{ id: string; text: string }>): Map<string, FormField> {
   const byQuestion = new Map<string, Array<{ id: string; cells: string[] }>>();
   for (const r of rows) {
