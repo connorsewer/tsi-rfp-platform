@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { asc, eq } from "drizzle-orm";
 import { openDb, type Db } from "@/lib/domain/db";
 import { answer_comments, buyer_questions, document_chunks, package_items, portal_checklists, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { GUESS_SET_ASIDE_BY } from "@/lib/draft/guess-hold";
+import { GUESS_SET_ASIDE_BY, heldByGuess } from "@/lib/draft/guess-hold";
+import { firstDraftsTakenBack, putBackPreview } from "@/lib/draft/take-back";
 import { questionChangedSince } from "@/lib/write/question-changed";
 import { wordsChanged } from "./words-changed";
 import { addRequirement, changeRequirementKinds } from "./edit";
@@ -315,5 +316,9 @@ describe("Read again carries Signet's untouched drafts (D-521)", () => {
     expect(r).toMatchObject({ carried: 0, dropped: 2 });
     expect(db.select().from(response_items).all()).toHaveLength(0);
     expect(db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, g.proposed_change_id)).get()).toMatchObject({ decision: "rejected", decided_by: GUESS_SET_ASIDE_BY });
+    // What the re-read dropped is not a person's: it holds no question, and Put back has nothing of it to offer.
+    expect(heldByGuess(db, rfp_id).has(migration.requirement_id)).toBe(false);
+    expect(firstDraftsTakenBack(db, rfp_id)).toBe(false);
+    expect(putBackPreview(db, rfp_id).ok).toBe(false);
   });
 });

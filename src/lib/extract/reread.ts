@@ -15,6 +15,7 @@ import { personGatedRows } from "./gate-mark";
 import { placedRows } from "./destinations";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { readNote } from "./run";
+import { byReread } from "./words-changed";
 import { readPlaces } from "./destinations";
 import { rowsFromFile, rowsFromUnreadFiles } from "./sources";
 
@@ -39,8 +40,6 @@ export interface RereadResult {
   from_unread: number;
 }
 
-/** D-521: the `via` a re-read's own `requirement.edited` carries, when it moved Signet's draft onto a row with other words. Not a person's change. */
-export const REREAD_VIA = "reread";
 
 /** Why the requirements can't be read again now, or null. */
 export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | null {
@@ -89,7 +88,7 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
         .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.added", "requirement.edited", "requirement.removed"])))
         .orderBy(asc(workflow_events.sequence))
         .all(),
-    ).filter((e) => (e.metadata as { via?: unknown } | null)?.via !== REREAD_VIA),
+    ).filter((e) => !byReread(e.metadata)),
   );
   // D-521: drafting work holds a row only once a person worked on it. Signet's untouched drafts and waiting best guesses
   // move to the new row on a re-read (`carryUntouched`), so nothing is left behind and nothing is paid for twice (D-506).
@@ -240,8 +239,8 @@ const passagesKey = (ids: readonly string[] | null) => (ids?.length ? [...ids].s
 /**
  * D-521. Signet's untouched drafts and waiting best guesses on the rows a re-read replaces move to the new row the reader
  * wrote for the same question: the same passages first, then the row holding its first passage, then the same words (`sameKey`). Nothing is left behind and
- * nothing is paid for twice (D-506). When the new row's words differ, a `requirement.edited` with `via: "reread"`
- * records them, so the answer is marked as written on words its question no longer has. A replaced row the reader did
+ * nothing is paid for twice (D-506). When the new row's words differ, a `requirement.edited`
+ * (`carried_from`) records them, so the answer is marked as written on words its question no longer has. A replaced row the reader did
  * not meet again loses its untouched draft, and its waiting guess is set aside, as the question is gone.
  */
 function carryUntouched(db: Db, rfp_id: string, correlation_id: string, replaced: readonly (typeof requirements.$inferSelect)[], had: ReadonlySet<string>): { carried: number; dropped: number } {
@@ -287,7 +286,7 @@ function carryUntouched(db: Db, rfp_id: string, correlation_id: string, replaced
         correlation_id,
         related_object_type: "requirement",
         related_object_id: to.requirement_id,
-        metadata: { changed: ["requirement_text"], via: REREAD_VIA, carried_from: r.requirement_id, before: { requirement_text: r.requirement_text }, after: { requirement_text: to.requirement_text } },
+        metadata: { changed: ["requirement_text"], carried_from: r.requirement_id, before: { requirement_text: r.requirement_text }, after: { requirement_text: to.requirement_text } },
       });
     }
   }
