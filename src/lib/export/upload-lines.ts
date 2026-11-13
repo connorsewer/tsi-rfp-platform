@@ -84,18 +84,28 @@ type ExcelBack = Extract<ExcelBackResult, { ok: true }>;
  * Everything listed and not proposed is read on the same review page as the changes.
  */
 export function excelCopyOutcome(rfp_id: string, r: ExcelBack): CopyOutcome {
-  const { notBack, other } = excelGroups(r.excel);
-  const counts = [r.changed ? `${r.changed} changed` : "none changed", notBack.length ? `${notBack.length} not brought back` : null, r.unchanged ? `${r.unchanged} unchanged` : null].filter(Boolean).join(", ");
+  const { before, notBack, other } = excelGroups(r.excel);
+  const counts = [
+    r.changed ? `${r.changed} changed` : before.length ? null : "none changed",
+    before.length ? `${before.length} brought back before` : null,
+    notBack.length ? `${notBack.length} not brought back` : null,
+    r.unchanged ? `${r.unchanged} unchanged` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
   const message = [`${count(r.found, "answer")} found: ${counts}.`, other.length ? `${count(other.length, "other cell")} to read.` : null].filter(Boolean).join(" ");
-  return { message, href: r.changed || notBack.length || other.length ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
+  return { message, href: r.changed || before.length || notBack.length || other.length ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
 }
 
 /**
- * The two lists an Excel copy's review page shows, counted the same way as the line above them: answers
- * that did not come back (emptied, not words, or their row not found), and the other cells to read
- * (typing outside the answers, a short Yes or No that disagrees, comments).
+ * The three lists an Excel copy's review page shows, counted the same way as the line above them: edits
+ * an earlier bring-back already proposed, answers that did not come back (emptied, not words, or their
+ * row not found), and the other cells to read (typing outside the answers, a short Yes or No that
+ * disagrees, comments).
  */
 export function excelGroups(e: ExcelBack["excel"]) {
   const answer = new Set(["cleared", "not_text", "unmatched"]);
-  return { notBack: e.items.filter((i) => answer.has(i.kind)), other: e.items.filter((i) => !answer.has(i.kind)) };
+  const before = e.items.filter((i) => i.kind === "brought_before");
+  const rest = e.items.filter((i) => i.kind !== "brought_before");
+  return { before, notBack: rest.filter((i) => answer.has(i.kind)), other: rest.filter((i) => !answer.has(i.kind)) };
 }
