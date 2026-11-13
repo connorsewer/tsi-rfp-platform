@@ -4,7 +4,7 @@ import os from "node:os";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, jobs, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
 import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
 import { decomposeRequirements, isNoise, listItemKeys, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
@@ -196,10 +196,17 @@ describe("decomposeRequirements", () => {
         return stub.generate(task, input, o);
       },
     };
+    // The extraction job that runs this read started before the file came.
+    db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "c1", status: "running", started_at: new Date(Date.now() - 60_000).toISOString() }).run();
     const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
     expect(r.files.map((f) => f.package_item_id)).toContain(late);
     expect(readsOf(db, rfp_id).filter((x) => x.package_item_id === late)).toHaveLength(1);
     expect(addendaToCheck(db, rfp_id)).toEqual([]);
+    // A file read by a later read (Read the RFP again) is still an addendum to check.
+    const addendum = addTextFile(db, rfp_id, "Addendum 1.txt", SCOPE.replace("approach", "insurance"));
+    db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "c2", status: "running", started_at: new Date(Date.now() + 60_000).toISOString() }).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } }), rfp_id, "c2");
+    expect(addendaToCheck(db, rfp_id).map((a) => a.package_item_id)).toEqual([addendum]);
   });
 
   it("leaves a file a person already checked as an addendum to the addendum path", async () => {
