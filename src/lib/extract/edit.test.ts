@@ -5,6 +5,8 @@ import { document_chunks, package_items, portal_checklists, proposed_changes, re
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
 import { decomposeRequirements } from "./requirements";
 import { reverserOf } from "@/lib/actions/reversers";
+import { heldByGuess } from "@/lib/draft/guess-hold";
+import { putBackPreview } from "@/lib/draft/take-back";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
@@ -230,6 +232,9 @@ describe("removeRequirement", () => {
     expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" }).ok).toBe(true);
     expect(db.select().from(response_items).all()).toHaveLength(0);
     expect(db.select().from(proposed_changes).get()).toMatchObject({ decision: "rejected" });
+    // Set aside as the system's: it holds no question, and the first-drafts Put back does not offer it.
+    expect(heldByGuess(db, rfp_id).has(requirement_id!)).toBe(false);
+    expect(putBackPreview(db, rfp_id).ok).toBe(false);
     const by = { principal: { person_id: "p-a", actor_id: "a.b", role: "writer", via: "button", correlation_id: "u-1" } as const, undoes_turn: "turn-1" };
     const [removed] = events(db, "requirement.removed");
     expect(reverserOf(removed)!(db, removed, by)).toEqual({ ok: true });
