@@ -99,6 +99,8 @@ export const policy = {
     addendum_change_accept: pending(0.7, "Nikki Parker", "Set by hand; no labelled reads yet. It only flags; nothing is blocked."),
     /** Promise check: below this Jev read, a commitment is flagged red (not supported at all) instead of amber. */
     promise_red_below: pending(0.2, "Nikki Parker / Legal", "Set by hand; no labelled reads yet."),
+    /** D-519 (Signet Lite stop A1): drafting, first drafts included, does not wait for the pursue decision. Env DRAFT_BEFORE_PURSUE=off turns it back. */
+    before_pursue: approved(true, "Connor Laughlin", "2026-11-11T16:18:00Z", "Lite decision 9 and the November 11 call: the pursue decision never blocks anything; about 4 in 10 RFPs are not pursued and a draft costs a few dollars, inside the $20 first-drafts cap. Confirmed with the Lite order on 13 Nov."),
     /** D-506: what first drafts may spend on one RFP, every run together: drafts, checks and best guesses. */
     autopilot_cap_usd: approved(20, "Connor Laughlin", "2026-11-11T22:17:00Z", "Connor chose the first switch on 11 Nov: first drafts start once drafting is allowed, for every empty question, with a best guess where the library has nothing, up to $20 per RFP across every run. Env AUTOPILOT=plan starts them only at plan confirm, AUTOPILOT=off turns them off; AUTOPILOT_CAP_USD overrides the cap."),
     /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
