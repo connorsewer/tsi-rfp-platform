@@ -61,6 +61,7 @@ describe("server action gates", () => {
       "app/r/[token]/actions.ts saveDocumentAnswerAction",
       "app/r/[token]/actions.ts sendFileAction",
       "app/r/[token]/actions.ts sendGateFilesAction",
+      "app/settings/rfp-view-actions.ts saveMyRfpViewAction",
       "app/settings/zone-actions.ts saveMyZoneAction",
       "app/sign-in/actions.ts acceptInviteAction",
       "app/sign-in/actions.ts firstAdminAction",

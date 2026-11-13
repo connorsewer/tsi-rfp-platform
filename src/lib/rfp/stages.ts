@@ -13,6 +13,8 @@ export interface SubView {
   /** Path under /rfps/[id]/, optionally with a query that tells it apart ("review?view=packets"). */
   path: string;
   label: string;
+  /** D-516: the Lite tab this view lights. Every view has one, so the two bars read one table. */
+  lite: LiteTabKey;
   /** Shown only while the RFP has it, or while it is on screen: D-298's compliance matrix, which most RFPs don't carry. */
   only?: "matrix";
 }
@@ -32,17 +34,17 @@ export const STAGES: Stage[] = [
     about: "Read the files, check the requirements and gates, and decide whether to pursue",
     // Triage's own work, in the order Nikki does it. The routes are unchanged.
     sub: [
-      { path: "package", label: "Files and checks" },
-      { path: "requirements", label: "Requirements" },
-      { path: "extraction", label: "Fields" },
-      { path: "decision", label: "Decision" },
+      { path: "package", label: "Files and checks", lite: "plan" },
+      { path: "requirements", label: "Requirements", lite: "plan" },
+      { path: "extraction", label: "Fields", lite: "plan" },
+      { path: "decision", label: "Decision", lite: "decide" },
     ],
   },
   { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, who owns what, and the questions to ask the buyer",
     sub: [
-      { path: "plan", label: "Plan" },
+      { path: "plan", label: "Plan", lite: "plan" },
       // D-251: what TSI asked the buyer and what came back, beside the questions deadline the plan shows.
-      { path: "qa", label: "Buyer Q&A" },
+      { path: "qa", label: "Buyer Q&A", lite: "plan" },
     ],
   },
   {
@@ -50,15 +52,15 @@ export const STAGES: Stage[] = [
     label: "Draft",
     about: "Write every answer from the library and shape the branded proposal",
     sub: [
-      { path: "drafting", label: "Answers" },
+      { path: "drafting", label: "Answers", lite: "draft" },
       // Writer view W1: the whole proposal as one page in the buyer's reading order.
-      { path: "drafting/document", label: "Document" },
-      { path: "drafting/library", label: "Library used" },
-      { path: "drafting/registry", label: "Facts registry" },
+      { path: "drafting/document", label: "Document", lite: "draft" },
+      { path: "drafting/library", label: "Library used", lite: "draft" },
+      { path: "drafting/registry", label: "Facts registry", lite: "draft" },
       // D-177: the whole package in Nikki's branded template, from the day drafting starts.
-      { path: "drafting/proposal", label: "Proposal" },
+      { path: "drafting/proposal", label: "Proposal", lite: "draft" },
       // D-298: the compliance matrix, once it is switched on (Draft › Compliance matrix, D-332).
-      { path: "drafting/matrix", label: "Compliance matrix", only: "matrix" },
+      { path: "drafting/matrix", label: "Compliance matrix", only: "matrix", lite: "draft" },
     ],
   },
   {
@@ -67,12 +69,12 @@ export const STAGES: Stage[] = [
     about: "Approve answers, get experts' confirmations, and sign off final QA",
     sub: [
       // Its own view of the answers waiting for approval, so a filter change keeps Review lit.
-      { path: "review/approve", label: "To approve" },
+      { path: "review/approve", label: "To approve", lite: "draft" },
       // One row for Review.
-      { path: "review", label: "Expert questions" },
-      { path: "review?view=packets", label: "Reviewer packets" },
+      { path: "review", label: "Expert questions", lite: "signoff" },
+      { path: "review?view=packets", label: "Reviewer packets", lite: "signoff" },
       // Final QA is the last read of the whole response, so it closes Review.
-      { path: "review/final-qa", label: "Final QA" },
+      { path: "review/final-qa", label: "Final QA", lite: "send" },
     ],
   },
   {
@@ -81,12 +83,12 @@ export const STAGES: Stage[] = [
     about: "Export the files, add the exhibits, authorize and record the receipt",
     sub: [
       // D-251: every file that leaves the app is on Export; the exhibits go in with it; the checklist closes Submit.
-      { path: "export", label: "Export" },
-      { path: "exhibits", label: "Exhibits" },
-      { path: "submission", label: "Checklist" },
+      { path: "export", label: "Export", lite: "send" },
+      { path: "exhibits", label: "Exhibits", lite: "send" },
+      { path: "submission", label: "Checklist", lite: "send" },
     ],
   },
-  { key: "debrief", label: "Debrief", about: "Record the outcome and what to reuse next time", sub: [{ path: "submission/debrief", label: "Debrief" }] },
+  { key: "debrief", label: "Debrief", about: "Record the outcome and what to reuse next time", sub: [{ path: "submission/debrief", label: "Debrief", lite: "send" }] },
 ];
 
 /** Activity sits beside the stages, not among them: it is the record, not a step. */
@@ -109,19 +111,68 @@ export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "q
 export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
   for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
-  const q = new URLSearchParams(search);
-  let best: { stage: Stage; sub: SubView; score: number } | null = null;
-  for (const stage of STAGES) {
-    for (const sub of stage.sub) {
-      const [path, query] = sub.path.split("?");
-      if (!(joined === path || joined.startsWith(`${path}/`))) continue;
-      if (query && [...new URLSearchParams(query)].some(([k, v]) => q.get(k) !== v)) continue;
-      const score = path.length * 2 + (query ? 1 : 0);
-      if (!best || score > best.score) best = { stage, sub, score };
-    }
-  }
-  return best ? { stage: best.stage, sub: best.sub } : { stage: STAGES[0], sub: null };
+  const best = bestView(joined, search);
+  return best ? { stage: STAGES.find((s) => s.sub.includes(best))!, sub: best } : { stage: STAGES[0], sub: null };
 }
+
+/** The view a path and query open: the longest matching path wins, and a view's own query breaks a tie. */
+function bestView(joined: string, search: string): SubView | null {
+  const q = new URLSearchParams(search);
+  let best: { sub: SubView; score: number } | null = null;
+  for (const sub of [...STAGES.flatMap((s) => s.sub), ...APART_VIEWS]) {
+    const [path, query] = sub.path.split("?");
+    if (!(joined === path || joined.startsWith(`${path}/`))) continue;
+    if (query && [...new URLSearchParams(query)].some(([k, v]) => q.get(k) !== v)) continue;
+    const score = path.length * 2 + (query ? 1 : 0);
+    if (!best || score > best.score) best = { sub, score };
+  }
+  return best?.sub ?? null;
+}
+
+export type LiteTabKey = "start" | "plan" | "draft" | "signoff" | "send" | "decide";
+
+export interface LiteTab {
+  key: LiteTabKey;
+  label: string;
+  /** The view the tab opens, under /rfps/[id]/. Each Lite screen moves its tab to its own page. */
+  path: string;
+  /** Go or no-go sits beside the path, never on it. */
+  apart?: true;
+}
+
+/**
+ * D-516: Signet Lite's tabs, in order. Lite is a lens: the same pages, records and acts as Full, with
+ * five tabs on the RFP bar instead of six stages. Which view lights which tab is on the view itself
+ * (`SubView.lite`); the tab on screen still lists its views until its own page holds that work.
+ */
+export const LITE_TABS: LiteTab[] = [
+  { key: "start", label: "Start", path: OVERVIEW_PATH },
+  { key: "plan", label: "Plan", path: "requirements" },
+  { key: "draft", label: "Draft", path: "drafting/document" },
+  { key: "signoff", label: "Sign-off", path: "review" },
+  { key: "send", label: "Send", path: "export" },
+  { key: "decide", label: "Go/no-go", path: "decision", apart: true },
+];
+
+/** The Overview and Activity sit apart from the stages, but each still lights a Lite tab. */
+export const APART_VIEWS: SubView[] = [
+  { path: OVERVIEW_PATH, label: "Overview", lite: "start" },
+  { path: ACTIVITY_PATH, label: "Activity", lite: "start" },
+];
+
+/** The Lite tab a path lights, and the view on screen. /rfps/[id] itself lights Start, where Lite lands. */
+export function locateLiteTab(rest: string[], search = ""): { tab: LiteTab | null; sub: SubView | null } {
+  const sub = rest.length ? bestView(rest.join("/"), search) : APART_VIEWS[0];
+  return { tab: LITE_TABS.find((p) => p.key === sub?.lite) ?? null, sub };
+}
+
+/** The views a Lite tab holds, in Full's order: the row under the tab until its own page holds the work. */
+export function liteTabViews(key: LiteTabKey): SubView[] {
+  return [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)].filter((v) => v.lite === key);
+}
+
+/** Where /rfps/[id] lands in Lite: Start. */
+export const LITE_LANDING = OVERVIEW_PATH;
 
 /**
  * The one idea of "the stage an RFP is in". The lifecycle state decides it everywhere: the RFPs

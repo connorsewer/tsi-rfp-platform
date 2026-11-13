@@ -481,6 +481,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     previewPortalWatch: ["writer"],
     runPortalWatch: ["writer"],
   },
+  "app/settings/rfp-view-actions.ts": {
+    saveMyRfpViewAction: [],
+  },
   "app/settings/zone-actions.ts": {
     saveMyZoneAction: [],
     saveTeamZoneAction: ["superAdmin"],
@@ -543,6 +546,7 @@ export const OPEN: Record<string, string> = {
   "app/r/[token]/actions.ts sendGateFilesAction": "authenticated by the gate question's own link token, and scoped to files that person sent on it, kept and never read (D-337b1)",
   "app/r/[token]/actions.ts removeDocumentFileAction": "authenticated by the expert link's token, and scoped to files that person kept with an open \"only confirm\" send (D-399)",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
+  "app/settings/rfp-view-actions.ts saveMyRfpViewAction": "a person's own choice of Lite or Full, for them alone (D-516)",
 };
 
 /** Files whose every action is open, with the reason. D-131: getting started records only where each person is in it (who() checks site access). */

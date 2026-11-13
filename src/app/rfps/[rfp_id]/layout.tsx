@@ -6,6 +6,8 @@ import { takesWord } from "@/lib/export/takes-word";
 import { ChainLine } from "@/components/rfp/chain-line";
 import { lensFor } from "@/lib/rfp/stages";
 import { StageBar } from "@/components/rfp/stage-bar";
+import { LiteBar } from "@/components/rfp/lite-bar";
+import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
 import { CondenseOnScroll } from "@/components/rfp/condense-on-scroll";
 import { RfpDrawer } from "@/components/rfp/rfp-drawer";
 import { chainStatus } from "@/lib/chain/status";
@@ -69,6 +71,9 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const { rfp } = frame;
   // D-289: the act this RFP waits on the person for; a closed RFP waits on no one.
   const move = CLOSED_STATES.has(rfp.lifecycle_state) ? null : status.waiting;
+  // A closed RFP runs no steps, so its bar carries no working line.
+  const working = CLOSED_STATES.has(rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />;
+  const view = await myRfpViewChoice();
 
   return (
     // On phones the whole frame scrolls, so the header scrolls away and the stage bar sticks. That holds for
@@ -77,7 +82,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
-        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} offerLite={view === "full"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}
@@ -91,8 +96,12 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
       </CondenseOnScroll>
       {/* On phones only the stage's views stay at the top (StageBar); the stages and the working line scroll away with the header. The frame's scroll padding keeps a row scrolled into view clear of that pinned row. */}
       <div className="sticky top-0 z-20 shrink-0 bg-surface @max-xl:contents">
-        {/* A closed RFP runs no steps, so the stage bar carries no working line. */}
-        <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} has={{ matrix: frame.rfp.matrix_on }} background={lensFor(signed.role, frame.facts).background} status={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />} />
+        {/* D-516: the one place Lite or Full is applied. Both bars read one table of views (stages.ts); the pages under them are the same. */}
+        {view === "lite" ? (
+          <LiteBar rfpId={rfp_id} has={{ matrix: frame.rfp.matrix_on }} status={working} />
+        ) : (
+          <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} has={{ matrix: frame.rfp.matrix_on }} background={lensFor(signed.role, frame.facts).background} status={working} />
+        )}
       </div>
       {/* D-198: "Skip to content" lands here, on the stage's work, past the header and the stage bar. */}
       <div id="work" tabIndex={-1} aria-label="Work" className="relative min-h-0 flex-1 overflow-y-auto px-4 pt-5 @max-xl:order-2 pb-10 outline-none @xl:px-rfp has-[[data-page-bleed]]:p-0 @xl:has-[[data-page-bleed]]:overflow-hidden @max-xl:not-has-[[data-page-panes]]:flex-none @max-xl:not-has-[[data-page-panes]]:overflow-visible @max-xl:has-[[data-page-panes]]:overflow-hidden">

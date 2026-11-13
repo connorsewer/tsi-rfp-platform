@@ -508,6 +508,10 @@ export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
  */
 export const ACCOUNT_ROLE = ["super_admin", "writer", "viewer"] as const;
 
+/** D-516. How a person sees an RFP: Lite (five tabs) or Full (the stages). Null on their People row means Full. */
+export const RFP_VIEW = ["lite", "full"] as const;
+export type RfpView = (typeof RFP_VIEW)[number];
+
 /** Agent lanes (D-079). There is no lane for the always-human list. */
 export const AGENT_LANE = ["read", "work", "propose", "ask"] as const;
 /** What an agent may ask a person to do (D-079). The person does it; the agent never does. `act`: an act's card the person presses (D-189). */

@@ -1,0 +1,1 @@
+ALTER TABLE `people` ADD `rfp_view` text;

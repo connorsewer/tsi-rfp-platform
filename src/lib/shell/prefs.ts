@@ -11,6 +11,8 @@ export const PREF_COOKIES = {
   viewAs: "tsi_view_as",
   /** "off" when this browser has turned single-key shortcuts off on the `?` sheet. */
   singleKeys: "tsi_single_keys",
+  /** D-516. Lite or Full, picked in this browser while sign-in is off. */
+  rfpView: "tsi_rfp_view",
 } as const;
 
 export type Density = "comfortable" | "compact";
