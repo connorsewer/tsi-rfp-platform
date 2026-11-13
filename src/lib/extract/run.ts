@@ -1,6 +1,6 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, extracted_fields, jobs, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { document_chunks, extracted_fields, jobs, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed, isLive, span } from "@/lib/rfp/lifecycle";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
@@ -113,6 +113,21 @@ export function markPackageReady(db: Db, rfp_id: string, correlation_id: string,
   return true;
 }
 
+/** The job line while the requirements are read, first or again: how many parts of the package are done. */
+export function requirementsLine(done: number, total: number, again = false): string {
+  return `Reading the requirements${again ? " again" : ""}, part ${Math.min(done, total)} of ${total}`;
+}
+
+/** Whether a file of this RFP had its text stored after `at`: one the fields read that started then did not see. */
+export function filesAddedSince(db: Db, rfp_id: string, at: string): boolean {
+  return !!db
+    .select({ id: package_items.package_item_id })
+    .from(package_items)
+    .where(and(eq(package_items.rfp_id, rfp_id), gt(package_items.text_extracted_at, at)))
+    .limit(1)
+    .get();
+}
+
 /**
  * Parsing step 2: what the job line adds when the requirements read isn't whole. A passage no read gave
  * a kind is never dropped quietly, and a row the two reads disagree on waits for a person.
@@ -158,18 +173,32 @@ export async function runExtraction(
     }
     const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
 
-    const metadata = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
+    const fieldsReadFrom = new Date().toISOString();
+    let metadata = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
     if (metadata.status === "skipped") {
       finish({ status: "failed", progress: 0, progress_message: metadata.reason ?? "Skipped", error: metadata.reason });
       return { ok: false, job_id: job.job_id, reason: metadata.reason, metadata, cost_usd: 0 };
     }
     kept = true;
-    db.update(jobs)
-      .set({ progress: 0.33, progress_message: `${metadata.fields_written} fields read. Decomposing requirements` })
-      .where(eq(jobs.job_id, job.job_id))
-      .run();
+    const fields = metadata.fields_written;
+    const say = (progress: number, progress_message: string) => db.update(jobs).set({ progress, progress_message }).where(eq(jobs.job_id, job.job_id)).run();
+    say(0.33, `${fields} fields read. Reading the requirements`);
 
-    const requirementsResult = await decomposeRequirements(db, gateway, rfp_id, correlation_id, opts.maxChars ? { maxChars: opts.maxChars } : {});
+    // D-518. The longest step: a large RFP is many parts read one after another, so the line counts them.
+    const requirementsResult = await decomposeRequirements(db, gateway, rfp_id, correlation_id, {
+      ...(opts.maxChars ? { maxChars: opts.maxChars } : {}),
+      onProgress: (done, total) => say(0.33 + 0.4 * (done / total), `${fields} fields read. ${requirementsLine(done, total)}`),
+    });
+
+    // A file added after the fields were read had its questions read above; its fields are read now too.
+    // A read again keeps every field a person confirmed (extractMetadata).
+    let fieldsCost = metadata.cost_usd ?? 0;
+    if (filesAddedSince(db, rfp_id, fieldsReadFrom)) {
+      say(0.73, "Reading the fields of the files added during the read");
+      const again = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
+      fieldsCost += again.cost_usd ?? 0;
+      if (again.status !== "skipped") metadata = again;
+    }
     db.update(jobs)
       .set({ progress: 0.75, progress_message: `${requirementsResult.requirements_written} requirements. Assessing gates` })
       .where(eq(jobs.job_id, job.job_id))
@@ -201,7 +230,7 @@ export async function runExtraction(
       });
     }
 
-    const cost_usd = (metadata.cost_usd ?? 0) + requirementsResult.cost_usd + (gates.cost_usd ?? 0);
+    const cost_usd = fieldsCost + requirementsResult.cost_usd + (gates.cost_usd ?? 0);
     const result = {
       fields: metadata.fields_written,
       conflicting: metadata.conflicting,

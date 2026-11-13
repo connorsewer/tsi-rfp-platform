@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-13", place: "Requirements", text: "While Signet reads a large RFP, the status line now counts the parts it has read. A file you add while a read runs is now read before that read ends.", topic: "requirements", ...writers },
   { date: "2026-11-13", place: "Send", text: "An Excel file you bring back now finds answers on rows that repeat one question, as PECO's questionnaire does, and each typed answer is one change to accept.", topic: "excel-changes", ...writers },
   { date: "2026-11-12", place: "Answers", text: "Once drafting is allowed, Signet now writes first drafts for you, with a best guess where the library has nothing. Take back the first drafts, in More, removes them, and Put back returns them.", topic: "first-drafts", ...writers },
   { date: "2026-11-12", place: "Requirements", text: "Each question and gate now has an expert: a person, a department, or No expert when the writer drafts it. Choose Change expert… from the row's More menu. Until someone chooses, the row shows Signet's suggestion.", topic: "row-expert", ...writers },

@@ -150,6 +150,44 @@ describe("decomposeRequirements", () => {
     expect(rowsOf(db, rfp_id)).toHaveLength(3);
   });
 
+  it("reads a file added while the read ran before it ends, and counts its parts in the progress", async () => {
+    const { db, rfp_id } = setup();
+    const first = addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const stub = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    // Nikki adds a second file on Files while the first one is still being read.
+    let second = "";
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        if (!second) second = addTextFile(db, rfp_id, "Attachment A.txt", SCOPE.replace("approach", "staffing"));
+        return stub.generate(task, input, o);
+      },
+    };
+    const progress: Array<[number, number]> = [];
+
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1", { onProgress: (done, total) => progress.push([done, total]) });
+
+    expect(r.files.map((f) => f.package_item_id)).toEqual([first, second]);
+    expect(r).toMatchObject({ status: "ok", requirements_written: 6, complete: true });
+    // Two calls a file (one part each read); the total grows when the added file is found.
+    expect(progress).toEqual([
+      [1, 2],
+      [2, 2],
+      [3, 4],
+      [4, 4],
+    ]);
+    expect(readsOf(db, rfp_id).map((x) => x.package_item_id).sort()).toEqual([first, second].sort());
+  });
+
+  it("reads only the file it was given when Read this file runs, even if another came in meanwhile", async () => {
+    const { db, rfp_id } = setup();
+    const only = addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    addTextFile(db, rfp_id, "Attachment A.txt", SCOPE);
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1", { package_item_ids: [only] });
+    expect(r.files.map((f) => f.package_item_id)).toEqual([only]);
+  });
+
   it("refuses an answer for a passage it was not given, asks once more, and lists a passage nobody answered as not read", async () => {
     const { db, rfp_id } = setup();
     addTextFile(db, rfp_id, "RFP.txt", SCOPE);

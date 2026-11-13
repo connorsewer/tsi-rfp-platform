@@ -143,7 +143,7 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
  * `file`: Read this file. Only that file is read, and only the untouched rows that came only from it
  * are replaced; every other row, from other files or worked on, stays as it is.
  */
-export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string } = {}): Promise<RereadResult> {
+export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string; onProgress?: (done: number, total: number) => void } = {}): Promise<RereadResult> {
   const refusal = rereadRefusal(db, rfp_id, opts.file);
   if (refusal) throw new Error(refusal);
 
@@ -170,7 +170,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   let seenAgain: Map<string, number>;
   let note: string;
   try {
-    const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing, ...(opts.file ? { package_item_ids: [opts.file] } : {}) });
+    const read = await decomposeRequirements(db, gateway, rfp_id, correlation_id, { replacing, onProgress: opts.onProgress, ...(opts.file ? { package_item_ids: [opts.file] } : {}) });
     written = read.requirements_written;
     seenAgain = read.seen_again ?? new Map();
     // One file's read that finds nothing where it found rows before has failed; its rows stay as they were.
