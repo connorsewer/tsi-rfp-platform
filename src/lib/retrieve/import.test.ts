@@ -226,7 +226,8 @@ describe("facts-registry parser", () => {
     expect(overlay.map((r) => r.label)).toEqual(["Company headcount", "Certifications"]);
     expect(overlay.every((r) => r.source === "demo_overlay" && r.governance === "approved")).toBe(true);
     expect(overlay[0]).toMatchObject({ value_text: "10,000+", value_number: 10000 });
-    expect(overlay[1].value_text).toContain("HITRUST aligned (neither certified");
+    expect(overlay[1].value_text).toContain("ISO 27001 aligned (not certified)");
+    expect(overlay[1].value_text).not.toMatch(/HITRUST/);
   });
 });
 
