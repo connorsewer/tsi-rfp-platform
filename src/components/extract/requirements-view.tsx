@@ -42,6 +42,7 @@ import { count } from "@/lib/format/count";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
+import { formFields, type FormField } from "@/lib/extract/form-fields";
 import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPicked, MovePicked, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
@@ -471,6 +472,8 @@ export function RequirementsView({
     }
     return out;
   }, [matches, p.file, data.reads, data.rows]);
+  // Rows of one form question name their field first, or every one reads the same once cut to two lines (PECO).
+  const fields = useMemo(() => formFields(data.rows), [data.rows]);
   const changedCount = useMemo(() => data.rows.filter((r) => r.kind !== "heading" && r.words).length, [data.rows]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
@@ -979,7 +982,7 @@ export function RequirementsView({
                       <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
                         {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                             row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-                        <RowLines text={r.text} />
+                        <RowLines text={r.text} field={fields.get(r.id)} />
                         {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
                         {(fileShown.has(r.id) || r.words) && (
                           <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta font-normal text-muted-foreground">
@@ -1603,8 +1606,15 @@ function WordsLine({ words: w, zone }: { words: NonNullable<RequirementView["wor
 }
 
 /** D-407: a row's words in the list, a buyer's table as its rows' words. */
-function RowLines({ text }: { text: string }) {
+function RowLines({ text, field }: { text: string; field?: FormField }) {
   const words = rowsAsWords(text);
+  if (field)
+    return (
+      <span title={words}>
+        <span className="block break-words">{field.field}</span>
+        <span className="line-clamp-1 text-meta text-muted-foreground">{field.question}</span>
+      </span>
+    );
   return (
     <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={words}>
       {words}
