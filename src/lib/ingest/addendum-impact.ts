@@ -3,7 +3,7 @@ import { isBackground } from "./file-roles";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_chunks, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
@@ -383,6 +383,15 @@ export function addendaToCheck(db: Db, rfp_id: string): AddendumImpact[] {
     // A background file is never checked as an addendum: it is read for nothing.
     .filter((i) => i.at > first.at && !isBackground(i));
   if (!later.length) return [];
+  // D-518: a file a read of the requirements took in (one added while that read ran) is part of the RFP, not an addendum.
+  const readAsRfp = new Set(
+    db
+      .select({ id: requirement_reads.package_item_id })
+      .from(requirement_reads)
+      .where(and(eq(requirement_reads.rfp_id, rfp_id), inArray(requirement_reads.package_item_id, later.map((i) => i.id))))
+      .all()
+      .map((r) => r.id),
+  );
   const checked = new Set(
     db
       .select({ id: workflow_events.related_object_id })
@@ -392,7 +401,7 @@ export function addendaToCheck(db: Db, rfp_id: string): AddendumImpact[] {
       .map((e) => e.id),
   );
   return later
-    .filter((i) => !checked.has(i.id))
+    .filter((i) => !checked.has(i.id) && !readAsRfp.has(i.id))
     .sort((a, b) => a.at.localeCompare(b.at))
     .map((i) => impactOf(db, rfp_id, i.id))
     .filter((x): x is AddendumImpact => x !== null);

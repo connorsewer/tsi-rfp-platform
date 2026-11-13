@@ -13,6 +13,8 @@ import { readNote } from "./run";
 import { changeRequirementKinds } from "./edit";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
+import { addendaToCheck } from "@/lib/ingest/addendum-impact";
+import { recordEvent } from "@/lib/domain/events";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
 afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
@@ -175,8 +177,48 @@ describe("decomposeRequirements", () => {
       [2, 2],
       [3, 4],
       [4, 4],
+      [4, 4],
     ]);
     expect(readsOf(db, rfp_id).map((x) => x.package_item_id).sort()).toEqual([first, second].sort());
+  });
+
+  it("reads a file added after the first rows once, as part of the RFP, not again as an addendum", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    addTextFile(db, rfp_id, "Part 2.txt", SCOPE.replace("approach", "plan"));
+    const stub = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    // Added while the second file is read: the first file's rows are already on the list.
+    let late = "";
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        if (!late && stub.calls.length === 2) late = addTextFile(db, rfp_id, "Attachment A.txt", SCOPE.replace("approach", "staffing"));
+        return stub.generate(task, input, o);
+      },
+    };
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r.files.map((f) => f.package_item_id)).toContain(late);
+    expect(readsOf(db, rfp_id).filter((x) => x.package_item_id === late)).toHaveLength(1);
+    expect(addendaToCheck(db, rfp_id)).toEqual([]);
+  });
+
+  it("leaves a file a person already checked as an addendum to the addendum path", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const stub = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    let late = "";
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        if (!late) {
+          late = addTextFile(db, rfp_id, "Addendum 1.txt", SCOPE.replace("approach", "staffing"));
+          recordEvent(db, { rfp_id, event_type: "package_item.addendum_checked", actor_type: "user", actor_id: "nikki.parker", correlation_id: `addendum-${late}`, new_state: "checked", related_object_type: "package_item", related_object_id: late, metadata: {} });
+        }
+        return stub.generate(task, input, o);
+      },
+    };
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r.files.map((f) => f.package_item_id)).not.toContain(late);
   });
 
   it("reads only the file it was given when Read this file runs, even if another came in meanwhile", async () => {

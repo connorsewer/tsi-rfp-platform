@@ -176,9 +176,11 @@ export async function decomposeRequirements(
     const next = queue.shift();
     if (!next) {
       // D-518: a file that came in while this read ran (added on Files during the read) is read now. Left for later,
-      // it would be in no read at all: it came before the rows, so it is not an addendum either.
+      // it would be in no read at all when it came before the first rows. Once read here it is no addendum
+      // (addendaToCheck); one a person already checked as an addendum stays one.
       if (opts.package_item_ids || lookedAgain++ >= LOOK_AGAIN) break;
-      const added = (await readable(db, rfp_id, requirementFiles(db, rfp_id)[pool].filter((id) => !listed.has(id)))).filter((i) => i.passages.length);
+      const checked = checkedAsAddenda(db, rfp_id);
+      const added = (await readable(db, rfp_id, requirementFiles(db, rfp_id)[pool].filter((id) => !listed.has(id) && !checked.has(id)))).filter((i) => i.passages.length);
       if (!added.length) break;
       for (const i of added) {
         listed.add(i.package_item_id);
@@ -422,6 +424,8 @@ export async function decomposeRequirements(
       .run();
   }
 
+  // The second read checks only what the first read classed, so it can take fewer parts than planned: the line ends whole.
+  if (windows) opts.onProgress?.(windows, windows);
   const complete = accounts.every((a) => a.complete);
   recordEvent(db, {
     correlation_id,
@@ -481,6 +485,18 @@ interface ReadableFile {
 }
 
 /** The files to read, questionnaire and solicitation first, each with its passages (read now if never read). */
+/** Files a person checked as an addendum (checkAddendum). */
+function checkedAsAddenda(db: Db, rfp_id: string): Set<string> {
+  return new Set(
+    db
+      .select({ id: workflow_events.related_object_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.addendum_checked")))
+      .all()
+      .flatMap((e) => (e.id ? [e.id] : [])),
+  );
+}
+
 async function readable(db: Db, rfp_id: string, ids: string[]): Promise<ReadableFile[]> {
   if (!ids.length) return [];
   const rows = db.select().from(package_items).where(and(eq(package_items.rfp_id, rfp_id), inArray(package_items.package_item_id, ids))).all();

@@ -194,7 +194,7 @@ export async function runExtraction(
     // A read again keeps every field a person confirmed (extractMetadata).
     let fieldsCost = metadata.cost_usd ?? 0;
     if (filesAddedSince(db, rfp_id, fieldsReadFrom)) {
-      say(0.73, "Reading the fields of the files added during the read");
+      say(0.73, "Reading the fields of the files added while this ran");
       const again = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
       fieldsCost += again.cost_usd ?? 0;
       if (again.status !== "skipped") metadata = again;
