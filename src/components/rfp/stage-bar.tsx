@@ -88,7 +88,11 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
     check();
     const ro = new ResizeObserver(check);
     ro.observe(row);
-    return () => ro.disconnect();
+    nav.addEventListener("scroll", check, { passive: true });
+    return () => {
+      ro.disconnect();
+      nav.removeEventListener("scroll", check);
+    };
   }, [level, pathname, navRef]);
   // What the AI is working on, or a step that stopped (ChainLine). The act the RFP waits on you for is the name row's chip (D-289).
   const move = (className?: string) =>
