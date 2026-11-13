@@ -6,14 +6,14 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import { TableCell, TableHeader, TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import { HardBreak } from "@tiptap/extension-hard-break";
-import { NodeSelection, Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
+import { Plugin, PluginKey, type EditorState } from "@tiptap/pm/state";
 import { Slice } from "@tiptap/pm/model";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import { BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd, BetweenVerticalStart, Bold, ChevronDown, Italic, List, ListOrdered, Redo2, Table2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
-import { useId, useLayoutEffect, useMemo, useRef } from "react";
-import { exhibitFileUrl, type FigureInfo } from "@/lib/exhibits/read";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { addPictureFiles, figureNode, missedLine, picturePaste, PictureTool, EditorPictureBox, type EditorFigures } from "@/components/exhibits/editor-pictures";
 import { docToMd, hasMergedCells, headingLevel, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
@@ -176,63 +176,6 @@ function reasonAt(state: EditorState): string | null {
   return (hit?.spec.reason as string | undefined) ?? null;
 }
 
-/** The RFP's graphics an answer can show, for the editor to draw (D-233). */
-export interface EditorFigures {
-  rfpId: string;
-  figures: Record<string, FigureInfo>;
-}
-
-/**
- * D-233. A graphic in an answer, in the editor: a block that drags to another spot or deletes as
- * a whole, but can't be typed into. It shows the picture small with its name, so the picture
- * itself is alt="" beside it. With the graphic selected, Alt+↑ and Alt+↓ move it one block, the
- * keyboard's way to do what a drag does.
- */
-function figureNode(f: EditorFigures) {
-  return Node.create({
-    name: "figure",
-    group: "block",
-    atom: true,
-    selectable: true,
-    draggable: true,
-    addAttributes: () => ({ id: { default: "" } }),
-    parseHTML: () => [{ tag: "div[data-figure]", getAttrs: (el) => ({ id: (el as HTMLElement).dataset.figure ?? "" }) }],
-    renderHTML: ({ node }) => {
-      const info = f.figures[String(node.attrs.id)];
-      const name = info ? `Graphic · ${info.name}` : "A graphic";
-      const shown = info?.on && info.image;
-      return [
-        "div",
-        {
-          "data-figure": node.attrs.id,
-          contenteditable: "false",
-          title: "A graphic. Drag it, or select it and press Alt+↑ or Alt+↓, to move it; it cannot be typed into.",
-          class: "my-3 flex w-fit max-w-full cursor-grab items-center gap-3 rounded-sm border border-border bg-surface-raised p-1.5 pr-3 font-sans text-meta text-muted-foreground",
-        },
-        ...(shown ? [["img", { src: exhibitFileUrl(f.rfpId, info.exhibit_id, info.version_id), alt: "", class: "h-12 w-auto max-w-24 rounded-xs object-contain" }]] : []),
-        ["span", { class: "min-w-0 break-words" }, info && !info.on ? `${name} (no longer on this RFP)` : name],
-      ];
-    },
-    renderText: ({ node }) => `[[figure:${node.attrs.id}]]`,
-    addKeyboardShortcuts() {
-      const move = (way: -1 | 1) => () => {
-        const { state, view } = this.editor;
-        const sel = state.selection;
-        if (!(sel instanceof NodeSelection) || sel.node.type.name !== "figure") return false;
-        const $at = state.doc.resolve(sel.from);
-        const next = $at.index() + way;
-        // At the top or the bottom it stays where it is, and the key does nothing else.
-        if ($at.depth !== 0 || next < 0 || next >= $at.parent.childCount) return true;
-        const beside = $at.parent.child(next).nodeSize;
-        const to = way < 0 ? sel.from - beside : sel.from + beside;
-        const tr = state.tr.delete(sel.from, sel.to).insert(to, sel.node);
-        view.dispatch(tr.setSelection(NodeSelection.create(tr.doc, to)).scrollIntoView());
-        return true;
-      };
-      return { "Alt-ArrowUp": move(-1), "Alt-ArrowDown": move(1) };
-    },
-  });
-}
 
 /**
  * D-334: the heading level of a pasted paragraph. Word puts its own Heading 1 to 9 on the clipboard as
@@ -400,7 +343,7 @@ function StyleMenu({ editor, current, inList, alt }: { editor: Editor; current: 
       <DropdownMenuTrigger
         aria-label={`Style: ${label}`}
         disabled={!editor.isEditable}
-        className="flex h-7 w-28 items-center justify-between gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50"
+        className="flex h-7 w-28 shrink-0 items-center whitespace-nowrap justify-between gap-1 rounded-xs px-2 text-meta text-foreground outline-none hover:bg-surface-hover focus-visible:focus-ring disabled:opacity-50"
       >
         {label}
         <ChevronDown aria-hidden className="size-3.5 text-muted-foreground" />
@@ -508,7 +451,7 @@ function TableBar({ editor }: { editor: Editor }) {
   );
 }
 
-function Toolbar({ editor }: { editor: Editor }) {
+function Toolbar({ editor, pictures }: { editor: Editor; pictures?: { box: EditorPictureBox; onOpen: () => void } }) {
   const s = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -526,7 +469,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   const alt = isMac() ? "⌘⌥" : "Ctrl+Alt+";
   const chain = () => editor.chain().focus();
   return (
-    <div role="toolbar" aria-label="Formatting" className="flex items-center gap-0.5 border-b border-border px-1.5 py-1">
+    <div role="toolbar" aria-label="Formatting" className="@container/toolbar flex flex-wrap items-center gap-x-0.5 gap-y-1 border-b border-border px-1.5 py-1">
       <StyleMenu editor={editor} current={s.style} inList={s.bullets || s.numbers} alt={alt} />
       <span aria-hidden className="mx-1 h-4 w-px bg-border" />
       <Tool editor={editor} label="Bold" keys={`${mod}B`} active={s.bold} onRun={() => chain().toggleBold().run()}>
@@ -551,6 +494,7 @@ function Toolbar({ editor }: { editor: Editor }) {
       >
         <Table2 aria-hidden className="size-4" />
       </Tool>
+      {pictures && <PictureTool editor={editor} box={pictures.box} onOpen={pictures.onOpen} />}
       <span className="flex-1" />
       {(s.undo || s.redo) && (
         <>
@@ -606,16 +550,25 @@ export function RichTextEditor({
   useLayoutEffect(() => {
     changed.current = onChange;
   });
-  // The editor is made once, so its graphics are the ones it opened with.
+  // D-459: the editor's pictures, the page's (refreshed with it) and each one added while it is open.
+  const [box] = useState(() => (figures ? new EditorPictureBox(figures.rfpId, figures.figures, figures.add ?? null) : null));
+  useLayoutEffect(() => {
+    if (figures) box?.merge(figures.figures);
+  });
+  const [missed, setMissed] = useState(0);
+  // The editor is made once; its picture block reads the box above.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const figure = useMemo(() => (figures ? figureNode(figures) : null), []);
+  const figure = useMemo(() => (box ? figureNode(box) : null), []);
+  // D-459: a picture pasted or dropped alone goes in; pictures that came with words are counted on a line that stays.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const pasting = useMemo(() => picturePaste({ onFiles: box?.acts ? (files, pos) => { const e = box.editor(); if (e) void addPictureFiles(e, box, files, pos); } : null, onMissed: (n) => setMissed((m) => m + n) }), []);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const marked = useMemo(() => (marks?.length ? markExtension(marks) : null), []);
   const reasonId = useId();
   const pasted = useRef(false);
   const editor = useEditor({
     immediatelyRender: false,
-    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, HeadingCheck, ...AnswerTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), ...(marked ? [marked] : [])],
+    extensions: [KIT, LineBreak, AnswerHeading, AnswerLead, HeadingCheck, ...AnswerTables, ...(atoms ? [Citation] : []), ...(figure ? [figure] : []), pasting, ...(marked ? [marked] : [])],
     content: mdToDoc(value, atoms, !!figure) as never,
     autofocus: autoFocus ? "end" : false,
     editorProps: {
@@ -651,6 +604,9 @@ export function RichTextEditor({
       changed.current(md, headingProblem(doc));
     },
   });
+  useLayoutEffect(() => {
+    box?.attach(editor);
+  });
 
   return (
     <div
@@ -668,7 +624,15 @@ export function RichTextEditor({
         className,
       )}
     >
-      {editor ? <Toolbar editor={editor} /> : <div aria-hidden className="h-9 border-b border-border" />}
+      {editor ? <Toolbar editor={editor} pictures={box?.acts ? { box, onOpen: () => setMissed(0) } : undefined} /> : <div aria-hidden className="h-9 border-b border-border" />}
+      {missed > 0 && (
+        <div role="status" className="flex items-center gap-3 border-b border-border px-3 py-1.5 text-meta text-muted-foreground">
+          <span className="min-w-0 flex-1">{missedLine(missed)}</span>
+          <button type="button" onClick={() => setMissed(0)} className="shrink-0 rounded-xs px-1 text-foreground outline-none hover:underline focus-visible:focus-ring pointer-coarse:min-h-11">
+            Dismiss
+          </button>
+        </div>
+      )}
       {editor && <TableBar editor={editor} />}
       <EditorContent editor={editor} />
       {marked && <MarkReason id={reasonId} editor={editor} />}

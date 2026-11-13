@@ -100,7 +100,7 @@ describe("the Final QA view", () => {
     const read = await readView(db, nikki, `/rfps/${rfp.rfp_id}/review/final-qa`, VIEWS);
     if (!read.ok) throw new Error(read.message);
     expect(read.title).toBe("Final QA");
-    expect(read.data).toMatchObject({ state: "not_ready", not_ready: { questions: 1, unapproved: 1 }, started: null, across_the_response: null, next: "approve_every_question" });
+    expect(read.data).toMatchObject({ state: "not_ready", not_ready: { questions: 1, not_done: 1 }, started: null, across_the_response: null, next: "approve_every_question" });
 
     db.update(S.rfp_opportunities).set({ lifecycle_state: "final_qa" }).run();
     recordEvent(db, { correlation_id: `final-qa-${rfp.rfp_id}`, rfp_id: rfp.rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: "nikki.parker", new_state: "final_qa" });

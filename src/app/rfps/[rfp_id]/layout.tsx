@@ -15,7 +15,7 @@ import { getDb } from "@/lib/domain/db";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { hiddenRfp } from "@/lib/shell/missing";
-import { shownMe, myActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
+import { shownMe, myRfpActs, myViewer, seesSuperAdminEdits } from "@/lib/shell/me";
 import { signInOn } from "@/lib/shell/actor";
 import { isMyMove } from "@/lib/today/acts";
 import { rfpDeletePreview } from "@/lib/rfp/delete";
@@ -46,7 +46,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   // D-132: someone else's practice RFP reads as one that was never there (the proxy answers its 404 first).
   const frame = hiddenRfp(db, rfp_id, signed.actorId) ? null : rfpFrameForPage(db, rfp_id);
   if (!frame) notFound();
-  const acts = (await myActs()).filter((a) => a.rfpId === rfp_id);
+  const acts = await myRfpActs(rfp_id);
   const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
   // Retry and Dismiss on a stopped step, for anyone who can change the RFP.
   const stopAct = status.failed && signed.role !== "viewer" ? { retry: retryStepAction.bind(null, rfp_id, status.failed.job_id), dismiss: dismissStepAction.bind(null, rfp_id, status.failed.job_id) } : undefined;

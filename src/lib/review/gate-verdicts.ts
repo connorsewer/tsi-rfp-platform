@@ -1,5 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { expert_documents, people, requirement_gates, requirements, sme_questions } from "@/lib/domain/schema";
 import { choiceWords } from "@/lib/extract/choice-words";
 import { recordEvent } from "@/lib/domain/events";
@@ -227,7 +228,7 @@ export function gatesOfQuestion(db: Db, sme_question_id: string): { rfp_id: stri
 }
 
 /** Whether one question asks its expert about a gate: on a gate's own row, or confirming a whole section. */
-export function asksAboutGate(db: Db, q: typeof sme_questions.$inferSelect): boolean {
+export function asksAboutGate(db: Db | Tx, q: typeof sme_questions.$inferSelect): boolean {
   if (q.expert_document_id) {
     const doc = db.select({ kind: expert_documents.ask_kind }).from(expert_documents).where(eq(expert_documents.expert_document_id, q.expert_document_id)).get();
     if (doc && askKind(doc.kind).coversGates) return true;

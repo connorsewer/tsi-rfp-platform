@@ -87,6 +87,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
             category: r.category,
             mandatory: r.mandatory_level,
             fills: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
+            // D-451: the X in the buyer's spreadsheet; only a person chooses one (sheet_mark, on its card). Additional cost is the person's alone.
+            ...(r.sheet_marks ? { spreadsheet_mark: { mark: r.sheet_marks.mark, ...(r.sheet_marks.cost_label ? { additional_cost: { column: outside("buyer_file", r.sheet_marks.cost_label), answer: r.sheet_marks.cost } } : {}) } } : {}),
             character_limit: r.character_limit,
             owner: name(r.owner_id),
             expert: p.cover ? { domain: p.cover.domain, subject: p.cover.subject, asks: p.cover.ask?.name ?? null, why: p.cover.why } : null,

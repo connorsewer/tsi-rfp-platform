@@ -1,0 +1,73 @@
+{
+ "key": "fe18e9ba7812dfb9fcb7723b1d62a781",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dc0a7c3dbfa15ee006af5d59125a087d18a87af559bfe5760",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc0a7c3dbfa15ee006af5d59125a087d18a87af559bfe5760",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dc0a7c3dbfa15ee006af5d59125a087d18a87af559bfe5760",
+   "delta": "The card lets you record **Pursue** for the Denver Health RFP. Enter “strong fit for our healthcare collections team” as your rationale, then press the card to record the decision under your name. It has not been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dc0a7c3dbfa15ee006af5d59125a087d18a87af559bfe5760",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dc0a7c3dbfa15ee006af5d59125a087d18a87af559bfe5760",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9495,
+     "noCache": 3,
+     "cacheRead": 9261,
+     "cacheWrite": 231
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9495,
+     "input_tokens_details": {
+      "cache_write_tokens": 231,
+      "cached_tokens": 9261
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9580
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dc0a7c3dbfa15ee006af5d59048bc87d186f981d87f0527a1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

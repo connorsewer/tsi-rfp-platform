@@ -24,7 +24,8 @@ import { monthDay } from "@/lib/format/date";
 import { clipAtWord } from "@/lib/text/clip";
 import { complianceMatrix, confirmInstruction } from "./compliance-matrix";
 import { placementState, startPlacements } from "./compliance-suggest";
-import { finalQaStatus, questionApproval, signOffFinalQa, signOffRefusal, startFinalQa } from "./final-qa";
+import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa } from "./final-qa";
+import { doneCounts } from "@/lib/review/question-done";
 import { howFrom } from "./placement-words";
 import { responseRead, startResponseRead } from "./response-read";
 import {
@@ -76,7 +77,7 @@ function startPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const qa = finalQaStatus(db, id);
   if (qa.state === "in_qa") return nope("Final QA has already started.");
   if (qa.state === "signed_off") return nope("Final QA is already signed off.");
-  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every answer is approved.`);
+  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every question is done.`);
   return {
     says: `Start final QA on ${count(qa.questions, "approved question")}: the RFP moves to Final QA, the whole response is read for conflicts, and each open instruction gets a suggested place`,
     shows: { moves_to: label("final_qa"), questions: qa.questions, reads: ["The whole response, for conflicts", "Where each open instruction is met"] },
@@ -117,7 +118,7 @@ function signOffPreview(db: Db, id: string): Preview {
   if (refused) return nope(refused);
   const qa = finalQaStatus(db, id);
   const started = qa.state === "in_qa" ? { by: qa.started_by, at: qa.started_at } : { by: null, at: null };
-  const { questions } = questionApproval(db, id);
+  const { questions } = doneCounts(db, id);
   return {
     says: `Sign off final QA on ${name} under your name`,
     shows: { questions_approved: questions, started_by: started.by ? actorName(started.by) : null, started_at: started.at },
@@ -263,11 +264,11 @@ export const SUBMISSION_ACTIONS = {
     },
   }),
 
-  /** Final QA's start, allowed once every question is approved. It moves the RFP and sets off two reads, so it goes on a card. */
+  /** Final QA's start, allowed once every question is done. It moves the RFP and sets off two reads, so it goes on a card. */
   final_qa_start: defineAction({
     name: "final_qa_start",
     title: "Start final QA",
-    describe: "Moves the RFP to Final QA once every question is approved, and starts the read of the whole response and the suggested places for open instructions.",
+    describe: "Moves the RFP to Final QA once every question is done, and starts the read of the whole response and the suggested places for open instructions.",
     class: "do",
     who: "writer",
     undo: "none",

@@ -27,7 +27,7 @@ export function WhoIsOnIt({
   /** D-149: who drafts; the first is the one questions with no expert go to. */
   writerIds: string[];
   names: Map<string, string>;
-  load: { people: PersonLoad[]; unowned: number; questions: number };
+  load: { people: PersonLoad[]; unowned: { questions: number; done: number }; questions: number };
   /** The bulk "Assign questions" act, here where assigning happens. */
   assign?: React.ReactNode;
   /** X-9: while nobody owns or leads the RFP, the card's primary is the move Overview sends people here for. */
@@ -45,7 +45,7 @@ export function WhoIsOnIt({
         // The tour's "Take the lead" step points at the whole card, band and its Set owner link included.
         attrs={{ "data-tour": "who" }}
         // D-302: said once. With nobody set, one phrase; the count reads only once someone writes.
-        meta={!load.questions ? undefined : load.unowned === load.questions ? "No writers yet" : `${load.questions - load.unowned} of ${load.questions} questions have a writer`}
+        meta={!load.questions ? undefined : load.unowned.questions === load.questions ? "No writers yet" : `${load.questions - load.unowned.questions} of ${load.questions} questions have a writer`}
         actions={
           // Once someone is set, changing them is here as well as in the header's More menu.
           set && canChange ? (
@@ -78,10 +78,10 @@ export function WhoIsOnIt({
             <dt className="text-meta text-muted-foreground">Writer</dt>
             <dd className={writerIds.length ? "font-semibold" : "text-muted-foreground"}>{writerIds.length ? writerIds.map((id) => name(id)).join(", ") : "Unassigned"}</dd>
           </div>
-          {load.unowned > 0 && (
+          {load.unowned.questions > 0 && (
             <div>
               <dt className="text-meta text-muted-foreground">No writer yet</dt>
-              <dd className="font-semibold tabular-nums">{load.unowned}</dd>
+              <dd className="font-semibold tabular-nums">{load.unowned.questions}</dd>
             </div>
           )}
         </dl>
@@ -104,7 +104,7 @@ export function WhoIsOnIt({
             <TableRow>
               <TableHead>Person</TableHead>
               <TableHead numeric>Questions</TableHead>
-              <TableHead hide="xl">Approved</TableHead>
+              <TableHead hide="xl">Done</TableHead>
               {/* D-205: instructions routed in Triage; the column shows once anyone has one. */}
               {confirming && (
                 <TableHead numeric>
@@ -120,9 +120,13 @@ export function WhoIsOnIt({
           <TableBody>
             {load.people.map((p) => (
               <TableRow key={p.person_id}>
-                <TableCell className="font-semibold">{name(p.person_id)}</TableCell>
+                <TableCell className="font-semibold">
+                  {name(p.person_id)}
+                  {/* Where the Done column drops, the count reads under the name. */}
+                  {p.questions > 0 && <span className="block text-meta font-normal whitespace-nowrap text-muted-foreground @xl:hidden">Done {p.done} of {p.questions}</span>}
+                </TableCell>
                 <TableCell numeric>{p.questions || <span className="text-muted-foreground">0</span>}</TableCell>
-                <TableCell hide="xl">{p.questions ? `${p.approved} of ${p.questions}` : <span className="text-tertiary">None</span>}</TableCell>
+                <TableCell hide="xl">{p.questions ? `${p.done} of ${p.questions}` : <span className="text-tertiary">None</span>}</TableCell>
                 {confirming && (
                   <TableCell numeric>
                     {p.confirms ? <TextLink href={`/rfps/${rfpId}/requirements?kind=instruction`}>{p.confirms}</TextLink> : <span className="text-muted-foreground">0</span>}
@@ -140,6 +144,19 @@ export function WhoIsOnIt({
                 </TableCell>
               </TableRow>
             ))}
+            {/* D-480: questions nobody owns have their own row, so Done adds up to the RFP's count. */}
+            {load.unowned.questions > 0 && (
+              <TableRow>
+                <TableCell className="text-muted-foreground">
+                  No owner
+                  <span className="block text-meta whitespace-nowrap text-muted-foreground @xl:hidden">Done {load.unowned.done} of {load.unowned.questions}</span>
+                </TableCell>
+                <TableCell numeric>{load.unowned.questions}</TableCell>
+                <TableCell hide="xl">{`${load.unowned.done} of ${load.unowned.questions}`}</TableCell>
+                {confirming && <TableCell numeric />}
+                <TableCell />
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       )}

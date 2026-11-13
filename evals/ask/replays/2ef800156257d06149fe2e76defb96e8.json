@@ -1,0 +1,73 @@
+{
+ "key": "2ef800156257d06149fe2e76defb96e8",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0528f389a5fe910a006af5ccc4732087d1aecfebf2d00f4f08",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0528f389a5fe910a006af5ccc4732087d1aecfebf2d00f4f08",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0528f389a5fe910a006af5ccc4732087d1aecfebf2d00f4f08",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal due:** October 30, 2026, at 2:00 PM Pacific Time. The file says late proposals will not be accepted. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0528f389a5fe910a006af5ccc4732087d1aecfebf2d00f4f08",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0528f389a5fe910a006af5ccc4732087d1aecfebf2d00f4f08",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18063,
+     "noCache": 3,
+     "cacheRead": 17389,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18063,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 17389
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18176
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0528f389a5fe910a006af5ccc3b5e487d19976512ef6bce036",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

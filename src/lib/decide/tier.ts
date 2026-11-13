@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { span } from "@/lib/rfp/lifecycle";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, rfp_opportunities, support_tier_assignments } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
@@ -82,7 +83,8 @@ export interface RecommendTierResult {
  * D-220. Where a person may record or change the tier: from the pursue decision until the package
  * goes out. A suggestion runs from the same states, and a re-run from later states changes no state.
  */
-export const TIER_STATES = ["pursue_approved", "tier_assigned", "planning", "drafting", "owner_review", "domain_review", "final_qa", "submission_ready"] as const;
+// Kick-off pending is left out, as it always was: the plan moves through it in one approval (plan.ts, D-066).
+export const TIER_STATES = [...span("pursue_approved", "tier_assigned"), ...span("planning", "submission_ready")];
 const RECOMMENDABLE_STATES = TIER_STATES;
 
 export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string): Promise<RecommendTierResult> {

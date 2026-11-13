@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { GUESS_SET_ASIDE_BY } from "./guess-hold";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { bestGuessWriterTask, type BestGuessOutputT } from "@/lib/ai-gateway/tasks/best-guess-writer";
@@ -230,7 +231,7 @@ export function waitingGuess(db: Db, requirement_id: string) {
 function withdrawGuess(db: Db, proposed_change_id: string) {
   const done = db
     .update(proposed_changes)
-    .set({ decision: "rejected", decided_by: "draft.writeBestGuess", decided_at: new Date().toISOString(), note: "Withdrawn: the answer changed since the guess was written." })
+    .set({ decision: "rejected", decided_by: GUESS_SET_ASIDE_BY, decided_at: new Date().toISOString(), note: "Withdrawn: the answer changed since the guess was written." })
     .where(and(eq(proposed_changes.proposed_change_id, proposed_change_id), eq(proposed_changes.decision, "pending")))
     .run();
   if (!done.changes) return;

@@ -141,6 +141,20 @@ A script that opens the live database as root says so in one warning line. Files
 
 The `check` job's 30-minute ceiling (`.github/workflows/ci.yml`) is for the scanned-page tests, which run the real engine (`vitest.config.ts` runs those two files one at a time in their own project). CI runs them as their own step (`vitest run --project scans`, 8-minute limit) after the rest (`--project unit`). If the scans step runs over about 3 minutes, or the `check` job's total passes 25 minutes (5 under the 30-minute ceiling), whichever step grew, act: move the scanned-page tests to a job of their own behind a path filter, or trim what the slower step runs. `npm test` still runs both projects for local runs.
 
+## The check after each deploy (D-428)
+
+After a merge deploys, the Railway thread runs, with a super admin's read-only key named "health" from Settings › Agents:
+
+```
+SIGNET_HEALTH_KEY=rfx_… npx tsx scripts/after-deploy.ts --commit <merge sha>
+```
+
+It waits up to 30 minutes for that commit to answer, watches it for 30 minutes, and prints "Passed" or "Failed" with one plain line per failure, for example "Commit 1c87c75 started 14:02 Central. Watched 30 minutes. No errors. Passed." It only reads, and it refuses a key that could change anything. Proxy 502s during the restart are not in it: read Railway's logs for those. Exit 0 passed, 1 failed, 2 could not check.
+
+## The weekly walk (D-428)
+
+The weekly walk is a weekly check of the main flows. `npm run walk` builds main and walks those flows in a browser on the fixture, in a folder of its own, never on live. It refuses to start with an AI provider key set (run it as `env -u OPENAI_API_KEY -u TYPESAFE_API_KEY npm run walk` where the shell has one) or with a `data/` folder in the repo. The report is `walk-results/report.txt`, with a screenshot per failure under `walk-results/`. It runs every Monday at 05:47 Central as a scheduled task, which starts its own thread in the project with the report. `--no-build` reuses the last build.
+
 ## Rolling back live (today, while live deploys `main`)
 
 `rollback.yml` works only once live deploys the `production` branch (below). Until then, a bad release is undone in Railway, then on `main`. Whoever notices tells the coordinator first, which holds the merge slot.

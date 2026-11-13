@@ -524,6 +524,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       use_expert_copy: { ...any, expert_file_read_id: "file-1", required_artifact_id: "form-1" },
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
+      sheet_mark: { ...any, requirement_id: "q-1", mark: "fully" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },

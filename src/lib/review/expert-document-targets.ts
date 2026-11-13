@@ -82,7 +82,8 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
     const g = gates.get(r.requirement_id);
     // As planDocumentSend reads it: an instruction is a gate once owned, Not a gate and decided gates stay off.
     if (g && (g.final_disposition === "not_a_gate" || g.final_disposition !== "unresolved" || g.decided_by)) continue;
-    const owner = r.proposed_domain_owner_id ? { id: r.proposed_domain_owner_id, name: names.get(r.proposed_domain_owner_id) ?? "someone else" } : null;
+    // D-509: an instruction's person is its expert; a question's own writer is not who it is sent to.
+    const owner = r.kind !== "question" && r.expert_person_id ? { id: r.expert_person_id, name: names.get(r.expert_person_id) ?? "someone else" } : null;
     items.push({
       id: r.requirement_id,
       label: fix(r.source_label) ?? `#${r.ordinal + 1}`,

@@ -100,10 +100,10 @@ describe("Final QA", () => {
     expect(await preview(db, "final_qa_start", { rfp_id, note: "" })).toMatchObject({ ok: false, message: "Final QA has already started." });
   });
 
-  it("refuses to start before every question is approved", async () => {
+  it("refuses to start before every question is done", async () => {
     const { db, rfp_id } = seed();
     db.update(S.response_items).set({ status: "drafted" }).run();
-    expect(await preview(db, "final_qa_start", { rfp_id, note: "" })).toMatchObject({ ok: false, message: "1 of 1 question has no approved answer. Final QA starts when every answer is approved." });
+    expect(await preview(db, "final_qa_start", { rfp_id, note: "" })).toMatchObject({ ok: false, message: "1 of 1 question is not done yet. Final QA starts when every question is done." });
   });
 
   it("charges a read or search pressed for to the presser (D-182)", async () => {
@@ -245,7 +245,7 @@ describe("Final QA's sign-off and an instruction's place on Ask's always-human c
     await run(db, "instruction_confirm", { rfp_id, requirement_id: instructionId(db), how: "Cover letter" }, BUTTON);
     const ready = await card(db, "final_qa_sign_off", { rfp_id });
     db.update(S.response_items).set({ status: "drafted" }).run();
-    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "1 of 1 question lost its approval during final QA. Approve it again, then sign off." });
+    expect(await preview(db, "final_qa_sign_off", { rfp_id })).toMatchObject({ ok: false, message: "1 of 1 question is no longer done: an answer changed or a file came off during final QA. Approve or attach it again, then sign off." });
     // The card made before reads as moved on, and nothing runs.
     expect(await pressed(db, ready, { note: "Read it all." })).toMatchObject({ ok: false, code: "moved_on" });
     expect(eventOf(db, rfp_id, "final_qa.signed_off")).toBeUndefined();

@@ -8,7 +8,7 @@ import { ai_runs, jobs, requirements, response_items, workflow_events } from "@/
 import type { Via } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
-import { startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, vouch } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
@@ -17,6 +17,7 @@ import { byWeight, scoringWeights } from "./bid-context";
 import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 import { heldByList } from "@/lib/extract/list-gate";
+import { heldByGuess } from "./guess-hold";
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -39,8 +40,8 @@ export interface DraftAllOptions {
    * Returns the expert question it drafted, if any, and what that cost.
    */
   afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
-  /** Read before each draft: a sentence ends the run there (an agent's daily cap, which other runs spend too). */
-  stopBefore?: () => string | null;
+  /** Read before each draft: a sentence ends the run there (an agent's daily cap, first drafts' budget, which other runs spend too). */
+  stopBefore?: () => string | null | Promise<string | null>;
 }
 
 /**
@@ -69,7 +70,15 @@ export function requirementsNeedingDraft(db: Db, rfp_id: string) {
   const declined = draftDeclines(db, rfp_id);
   // D-196: a question whose list waits on a person's confirm isn't drafted with the rest.
   const held = heldByList(db, rfp_id);
-  return requirementsWithoutAnswer(db, rfp_id).filter((r) => !declined.has(r.requirement_id) && !held.has(r.requirement_id));
+  // D-506: a best guess waiting for a person, or one a person removed, holds its question too.
+  const guessed = heldByGuess(db, rfp_id);
+  return requirementsWithoutAnswer(db, rfp_id).filter((r) => !declined.has(r.requirement_id) && !held.has(r.requirement_id) && !guessed.has(r.requirement_id));
+}
+
+/** D-506. Read just before a run drafts the question: still no answer, and no best guess holding it. */
+function stillNeedsDraft(db: Db, rfp_id: string, requirement_id: string): boolean {
+  if (db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).get()) return false;
+  return !heldByGuess(db, rfp_id).has(requirement_id);
 }
 
 function requirementsWithoutAnswer(db: Db, rfp_id: string) {
@@ -119,7 +128,7 @@ export async function draftAll(
     batchSize = batch.length;
     if (refusal) stopped_reason = refusal;
     // D-124: a question asked twice in other words is drafted once; the later one copies it.
-    if (!refusal && batch.length && !opts.stopBefore?.()) {
+    if (!refusal && batch.length && !(await opts.stopBefore?.())) {
       try {
         await linkReworded(db, gateway, rfp_id, correlation_id);
       } catch (err) {
@@ -137,12 +146,15 @@ export async function draftAll(
         cancelled = true;
         break;
       }
-      const stop = opts.stopBefore?.();
+      // D-506: the run is checked again before each question: a no-pursue or a closed RFP ends it, and a
+      // question a person drafted or guessed at since the batch was set out is passed by, never written over.
+      const stop = draftingRefusal(db, rfp_id) ?? (await opts.stopBefore?.());
       if (stop) {
         const left = batch.length - i;
         stopped_reason = `${stop} ${i === 0 ? "No question was drafted." : left === 1 ? "1 question was not drafted." : `${left} questions were not drafted.`}`;
         break;
       }
+      if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
       try {
         const copied = sameAnswerSource(db, rfp_id, requirement.requirement_id)
           ? copySameAnswer(db, { rfp_id, requirement_id: requirement.requirement_id, actor_id: "draft.sameQuestion", actor_type: "system", correlation_id })
@@ -219,9 +231,12 @@ export interface DraftingPayload extends Record<string, unknown> {
 
 /**
  * A drafting run goes in the queue. Draft all, first drafts and a run picked up after
- * a restart all start here, and the row alone is enough to run it.
+ * a restart all start here, and the row alone is enough to run it. D-506: one run per RFP. Null when
+ * one is already live; the check and the insert run with no await between them, so two starts cannot
+ * both pass it.
  */
-export function enqueueDrafting(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, progress_message: string, payload: DraftingPayload = {}): JobRow {
+export function enqueueDrafting(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, progress_message: string, payload: DraftingPayload = {}): JobRow | null {
+  if (drafterLive(latestDraftingJob(db, rfp_id))) return null;
   return enqueue(db, { kind: "drafting", rfp_id, correlation_id, progress_message, payload }, { gateway });
 }
 
@@ -240,6 +255,8 @@ defineJobKind("drafting", {
       limit: p.limit,
       only: Array.isArray(p.only) ? new Set(p.only) : undefined,
       payload: p,
+      // D-506: first drafts stop at their own budget for the RFP, and before the week's pool is down to the reserve.
+      stopBefore: p.autopilot ? async () => (await import("./autopilot")).firstDraftsStop(db, job.rfp_id!) : undefined,
       afterEach: ask.size
         ? async ({ requirement_id, draft }) => {
             if (!ask.has(requirement_id)) return { sme_question_id: null, cost_usd: 0 };

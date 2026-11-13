@@ -6,15 +6,17 @@ import { package_items, requirements, rfp_opportunities, workflow_events } from 
 import { crmPreview } from "@/lib/export/crm";
 import { lastEvent, type ExportEventRow } from "@/lib/export/paths";
 import { documentImportsFor } from "@/lib/export/upload";
-import { tiedRequirementIds } from "@/lib/exhibits/read";
+import { questionStates } from "@/lib/review/question-done";
 import { exportPlaces } from "@/lib/export/places";
+import { markGaps } from "@/lib/export/sheet-marks";
 import { sourceStored } from "@/lib/export/source-stored";
 
-function lastFill(db: Db, rfp_id: string, package_item_id: string): ExportEventRow | undefined {
+/** The newest final fill of a workbook, or (D-505) its newest Excel working copy. */
+function lastFill(db: Db, rfp_id: string, package_item_id: string, event_type: "export.xlsx_filled" | "export.xlsx_working_copy" = "export.xlsx_filled"): ExportEventRow | undefined {
   return db
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "export.xlsx_filled"), eq(workflow_events.related_object_id, package_item_id)))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, event_type), eq(workflow_events.related_object_id, package_item_id)))
     .orderBy(desc(workflow_events.sequence))
     .get();
 }
@@ -36,27 +38,37 @@ export function exportPage(db: Db, rfp_id: string) {
 
   // S-02: the pre-flight. Questions without an approved answer, and questionnaire cells that would go out empty.
   const latest = latestResponses(db, rfp_id);
-  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
+  const reqs = db.select({ id: requirements.requirement_id, kind: requirements.kind, slot: requirements.answer_slot, type: requirements.response_type, sheet_mark: requirements.sheet_mark, sheet_cost: requirements.sheet_cost, status: requirements.status }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).all();
   const questions = reqs.filter((r) => r.kind === "question");
-  // D-222: a File upload row with an exhibit tied to it is done, with no draft.
-  const filled = tiedRequirementIds(db, rfp_id);
-  const uploadRow = new Set(reqs.filter((r) => r.type === "file_upload").map((r) => r.id));
-  const approved = (id: string) => latest.get(id)?.status === "approved" || (uploadRow.has(id) && filled.has(id));
+  // D-480: done by the one rule (a written answer approved, or its file or buyer form attached).
+  const done = new Set(questionStates(db, rfp_id).filter((s) => s.done).map((s) => s.requirement_id));
+  const approved = (id: string) => done.has(id);
   const open = questions.filter((q) => !approved(q.id));
   const undrafted = open.filter((q) => !latest.get(q.id) || latest.get(q.id)!.status === "not_started").length;
   const emptySlots = questionnaires.length > 0 ? reqs.filter((r) => r.slot && !approved(r.id)).length : 0;
+  // D-451: rows of the buyer's spreadsheet with no X yet, and marked rows whose additional cost nobody answered. Neither blocks a download.
+  const marks = questionnaires.length > 0 ? markGaps(reqs.map((q) => ({ answer_slot: q.slot, sheet_mark: q.sheet_mark, sheet_cost: q.sheet_cost, status: q.status }))) : { unmarked: 0, no_cost: 0 };
 
   const docx = lastEvent(db, rfp_id, "export.docx_created");
   const fills = new Map(questionnaires.map((q) => [q.package_item_id, lastFill(db, rfp_id, q.package_item_id)] as const));
   const csv = lastEvent(db, rfp_id, "export.zoho_csv_created");
   const preview = crmPreview(db, rfp_id);
   const uploads = documentImportsFor(db, rfp_id);
+  // D-505: a workbook whose Excel working copy went out after the last one came back offers Bring back first.
+  const copyOut = new Set(
+    questionnaires
+      .filter((q) => {
+        const out = lastFill(db, rfp_id, q.package_item_id, "export.xlsx_working_copy");
+        return out && !uploads.some((u) => u.kind === "excel" && u.package_item_id === q.package_item_id && u.uploaded_at >= out.event_at);
+      })
+      .map((q) => q.package_item_id),
+  );
   const approvedCount = questions.length - open.length;
   // D-250: what goes out where, so each place gets its own file and the pre-flight names suggestions still open.
   const places = exportPlaces(db, rfp_id);
   // D-419: every file that goes apart from the Word response, named as the proposal lists it, with where it goes.
   const separate = appendixLines(db, rfp_id).filter((l) => l.place === "upload" && !l.same_file_as);
-  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, docx, filled: fills, csv, preview, uploads, approvedCount, places, separate };
+  return { questionnaires, questions: questions.length, open: open.length, undrafted, emptySlots, marks, docx, filled: fills, copyOut, csv, preview, uploads, approvedCount, places, separate };
 }
 
 export type ExportPage = NonNullable<ReturnType<typeof exportPage>>;

@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { finalQaStatus, questionApproval, questionsNotDrafted, signOffFinalQa, startFinalQa } from "./final-qa";
+import { doneCounts } from "@/lib/review/question-done";
+import { finalQaStatus, questionsNotDrafted, signOffFinalQa, startFinalQa } from "./final-qa";
 import { authorizeSubmission, confirmNoArtifacts, submissionChecklist } from "./submission";
 import { confirmStageChecks, stageStatus } from "@/lib/ingest/stage-checks";
 
@@ -62,8 +63,8 @@ describe("questionsNotDrafted", () => {
 describe("finalQaStatus", () => {
   it("is not ready while a question has no approved answer, and says how many", () => {
     const { db, rfp } = seed();
-    expect(questionApproval(db, rfp.rfp_id)).toEqual({ questions: 2, unapproved: 1 });
-    expect(finalQaStatus(db, rfp.rfp_id)).toEqual({ state: "not_ready", questions: 2, unapproved: 1, reason: "1 of 2 questions has no approved answer." });
+    expect(doneCounts(db, rfp.rfp_id)).toMatchObject({ questions: 2, done: 1 });
+    expect(finalQaStatus(db, rfp.rfp_id)).toEqual({ state: "not_ready", questions: 2, notDone: 1, reason: "1 of 2 questions is not done yet." });
   });
 
   it("uses the checklist's rule: a later unapproved version reopens an approved question", () => {
@@ -71,7 +72,7 @@ describe("finalQaStatus", () => {
     approve(db, open.response_item_id);
     expect(finalQaStatus(db, rfp.rfp_id).state).toBe("ready");
     db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q1.requirement_id, version: 2, response_text: "Edited.", status: "needs_domain_review" }).run();
-    expect(finalQaStatus(db, rfp.rfp_id)).toMatchObject({ state: "not_ready", unapproved: 1 });
+    expect(finalQaStatus(db, rfp.rfp_id)).toMatchObject({ state: "not_ready", notDone: 1 });
     expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.ok).toBe(false);
   });
 
@@ -84,10 +85,10 @@ describe("finalQaStatus", () => {
 });
 
 describe("startFinalQa", () => {
-  it("refuses until every question is approved, and moves nothing", () => {
+  it("refuses until every question is done, and moves nothing", () => {
     const { db, rfp } = seed();
     const r = startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
-    expect(r.ok === false && r.error).toBe("1 of 2 questions has no approved answer. Final QA starts when every answer is approved.");
+    expect(r.ok === false && r.error).toBe("1 of 2 questions is not done yet. Final QA starts when every question is done.");
     expect(state(db, rfp.rfp_id)).toBe("drafting");
     expect(qaEvents(db)).toHaveLength(0);
   });
@@ -143,7 +144,7 @@ describe("signOffFinalQa", () => {
     const { db, rfp, q1 } = inQa();
     db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: q1.requirement_id, version: 2, response_text: "Edited in QA.", status: "needs_domain_review" }).run();
     const r = signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: NOTE });
-    expect(r.ok === false && r.error).toBe("1 of 2 questions lost its approval during final QA. Approve it again, then sign off.");
+    expect(r.ok === false && r.error).toBe("1 of 2 questions is no longer done: an answer changed or a file came off during final QA. Approve or attach it again, then sign off.");
   });
 });
 
@@ -159,10 +160,10 @@ describe("the checklist's final QA item", () => {
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, note: "The solicitation asks for the response only." });
 
     expect(item()).toMatchObject({ label: "Final QA is signed off", ok: false, blocking: true });
-    expect(item().detail).toBe("Final QA cannot start yet. 1 of 2 questions has no approved answer.");
+    expect(item().detail).toBe("Final QA cannot start yet. 1 of 2 questions is not done yet.");
 
     approve(db, db.select().from(S.response_items).all().find((r) => r.status === "drafted")!.response_item_id);
-    expect(item().detail).toBe("Every question is approved. Final QA has not started.");
+    expect(item().detail).toBe("Every question is done. Final QA has not started.");
     startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
     expect(item().detail).toBe(`Final QA started by ${NIKKI}. It needs a sign-off.`);
     const refused = authorizeSubmission(db, input);

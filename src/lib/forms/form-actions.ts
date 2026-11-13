@@ -28,6 +28,8 @@ export const FORM_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    // D-488: linking again replaces the place.
+    back: { act: "artifact_link" },
     input: z.object({
       rfp_id,
       required_artifact_id,
@@ -66,6 +68,7 @@ export const FORM_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "form_take_back" },
     input: z.object({
       rfp_id,
       required_artifact_id,

@@ -11,6 +11,7 @@ import { currentResponse } from "@/lib/domain/latest-version";
 import { proposed_changes, requirements } from "@/lib/domain/schema";
 import { writeBestGuess } from "@/lib/draft/best-guess";
 import { draftingRefusal } from "@/lib/draft/draft";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-423. The act behind "Write a best guess", for the page's button and for Ask alike. The guess
@@ -26,7 +27,7 @@ export async function bestGuessFor(db: Db, principal: Principal, input: { rfp_id
   const closed = draftingRefusal(db, input.rfp_id);
   if (closed) return refuse("not_allowed", closed);
   const current = currentResponse(db, input.requirement_id);
-  if (principal.via !== "button" && (current?.status === "approved" || current?.status === "final")) return left(`It is ${current.status}, so it stays as it is.`);
+  if (principal.via !== "button" && (isApprovedStatus(current?.status))) return left(`It is ${current.status}, so it stays as it is.`);
   if (await allowanceUsedUp(db, principal.actor_id)) return refusalFor("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
 
   try {

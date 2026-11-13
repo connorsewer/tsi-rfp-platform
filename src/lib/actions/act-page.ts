@@ -68,6 +68,10 @@ export const ACT_PAGE: Record<string, string> = {
   answer_redo: "/rfps/[rfp_id]/drafting/changes",
   answer_write: "/rfps/[rfp_id]/drafting",
   answer_choose_option: "/rfps/[rfp_id]/drafting",
+  // D-451: the spreadsheet's X marks, on the Draft row.
+  sheet_mark: "/rfps/[rfp_id]/drafting",
+  sheet_mark_clear: "/rfps/[rfp_id]/drafting",
+  sheet_cost: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
   comment_add: "/rfps/[rfp_id]/drafting/document",
   comment_reply: "/rfps/[rfp_id]/drafting/document",

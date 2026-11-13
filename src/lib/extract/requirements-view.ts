@@ -10,8 +10,7 @@ import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
-import { coverLookup } from "@/lib/write/owners";
-import { label as areaLabel } from "@/lib/rfp/labels";
+import { questionExperts, type QuestionExpert } from "@/lib/write/experts";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
@@ -126,16 +125,16 @@ export interface RequirementView {
   citations: CitationRef[];
   gate: GateView | null;
   /**
-   * D-205: who owns the row, a person id and their name; null on a row with nobody named, and always
-   * on a heading or boilerplate, which take no owner. A question's owner writes it; an instruction's
-   * owner confirms TSI can comply.
+   * D-205: a question's own writer, a person id and their name; null when nobody is named, and on every row that is
+   * not a question (D-509: an instruction's person is its `expert`).
    */
   owner: { id: string; name: string } | null;
   /**
-   * D-302: who the app suggests asking, by the row's subject area (`questionCover`), on a row that takes an
-   * owner; null where nobody is on file. Only a suggestion: the ask dialogs pre-pick it and a person confirms.
+   * D-509: the row's expert, on a row that takes one: the person or department a person chose, "none", or until
+   * someone chooses, who the app suggests by the row's subject area (D-302, `suggested`); null where nobody is on file.
+   * The ask dialogs pre-pick it and a person confirms.
    */
-  expert: { id: string; name: string; area: string } | null;
+  expert: QuestionExpert | null;
   /**
    * Parsing step 2: what the second, independent read called this row when the two reads differ
    * on whether it is a question. Listed as a question until a person settles it; null otherwise.
@@ -344,7 +343,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const cite = citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids));
 
   const roster = peopleNames(db);
-  const coverOf = coverLookup(db, rfp_id);
+  const expertOf = questionExperts(db, rfp_id);
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
@@ -434,11 +433,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       reads_differ: r.second_read_kind ?? null,
       kind_from: carriedKind(lessons, { text: r.requirement_text, kind: r.kind }, (id) => actorName(id, roster), shortDay),
       taught: taughtLines(lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
-      owner: r.proposed_domain_owner_id && OWNABLE_KINDS.includes(r.kind) ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
-      expert: (() => {
-        const c = OWNABLE_KINDS.includes(r.kind) ? coverOf(r) : null;
-        return c?.ask ? { id: c.ask.person_id, name: c.ask.name, area: c.subject ?? areaLabel(c.domain) } : null;
-      })(),
+      // D-509: a question's own writer; an instruction's person is its expert.
+      owner: r.proposed_domain_owner_id && r.kind === "question" ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
+      expert: OWNABLE_KINDS.includes(r.kind) ? expertOf(r) : null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
       passage_gone: gone.has(r.requirement_id),

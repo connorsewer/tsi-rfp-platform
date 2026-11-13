@@ -3,7 +3,7 @@ import { currentStage, lensFor, locate, RFP_VIEWS, nextStagePath, stageOfState, 
 
 const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
 
-const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, approved: 1, submitted: false, hasOutcome: false, hasOwner: true };
+const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, done: 1, approved: 1, toApprove: 82, submitted: false, hasOutcome: false, hasOwner: true };
 
 describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, the Overview and Activity apart", () => {
@@ -41,14 +41,14 @@ describe("stages", () => {
     expect(stageProgress("draft", F).done).toBe(true);
     expect(stageProgress("triage", F).done).toBe(true);
     expect(stageProgress("review", F).done).toBe(false);
-    expect(stageProgress("review", F).text).toBe(`${F.drafted - F.approved} to approve`);
+    expect(stageProgress("review", F).text).toBe(`${F.toApprove} to approve`);
     // One drafted and approved: To approve is empty, so the tab shows no count.
-    expect(stageProgress("review", { ...F, drafted: 1, approved: 1 }).text).toBeNull();
+    expect(stageProgress("review", { ...F, drafted: 1, done: 1, approved: 1, toApprove: 0 }).text).toBeNull();
     expect(stageProgress("draft", { ...F, drafted: 10 }).text).toBe("10 of 83");
     expect(stageProgress("debrief", { ...F, state: "won_closed", hasOutcome: true }).done).toBe(true);
     expect(stageProgress("debrief", { ...F, state: "awaiting_outcome" }).done).toBe(false);
     expect(nextStagePath(F)).toBe("review/approve");
-    expect(nextStagePath({ ...F, approved: 83 })).toBe("review/final-qa");
+    expect(nextStagePath({ ...F, done: 83 })).toBe("review/final-qa");
     // D-151: the Triage checks hold the landing on Files only until a bid decision; unread files always do.
     const triage = { ...F, state: "decision_pending" };
     expect(nextStagePath({ ...triage, attested: false, hasDecision: false })).toBe("package");
@@ -88,7 +88,7 @@ describe("stages", () => {
   });
 
   it("lands a writer on the Document once there are questions in Draft or Review; everyone else on the stage", () => {
-    const f = (state: string, questions = 4) => ({ state, attested: true, extracted: true, hasDecision: true, hasTier: true, questions, drafted: 1, approved: 0, submitted: false, hasOutcome: false, hasOwner: true });
+    const f = (state: string, questions = 4) => ({ state, attested: true, extracted: true, hasDecision: true, hasTier: true, questions, drafted: 1, done: 0, approved: 0, toApprove: 1, submitted: false, hasOutcome: false, hasOwner: true });
     expect(lensFor("writer", f("drafting"))).toEqual({ landing: "drafting/document#start", background: ["triage", "plan"] });
     expect(lensFor("writer", f("owner_review")).landing).toBe("drafting/document#start");
     expect(lensFor("writer", f("drafting", 0)).landing).toBeNull();

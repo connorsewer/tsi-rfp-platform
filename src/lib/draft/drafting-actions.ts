@@ -34,7 +34,7 @@ import * as P from "./drafting-previews";
  * the Changes pages serve these through `serverAction` in `app/rfps/[rfp_id]/drafting/*actions.ts`;
  * Ask and outside agents run the same definitions. A draft, a restore and a copy write the
  * question's next version, which Undo this turn withdraws while nobody has touched it since
- * (`lib/ask/draft-undo.ts`); the checks that read each new version are the person's (D-182), so
+ * (`lib/draft/draft-undo.ts`); the checks that read each new version are the person's (D-182), so
  * Undo waits for them. Approving the clean answers is a person's claim (confirm), and writing a
  * revision straight into a version, or deciding a proposed change, stays on the page (line).
  */
@@ -142,6 +142,7 @@ export const DRAFTING_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "answer_send_back" },
     input: z.object({ rfp_id, leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose.") }),
     person: [{ name: "leave_out", label: "Answers to leave out", kind: "leave_out" }],
     preview: (i, { db }) => P.approveCleanPreview(db, i),
@@ -349,6 +350,7 @@ export const DRAFTING_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "answer_send_back" },
     input: z.object({ rfp_id, change_id: z.string().min(1).describe("The proposed change's id, from the changes page."), seen_version: z.number().int().nonnegative().nullish().describe("The version the person saw the proposal against, or null when not known.") }),
     // The press is the person's approval; the card asks nothing more, as a contradicted claim sends it to Review for the reason.
     person: [],

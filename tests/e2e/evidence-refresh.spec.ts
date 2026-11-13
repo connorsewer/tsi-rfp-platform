@@ -1,7 +1,5 @@
-import fs from "node:fs";
-import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { E2E } from "../../playwright.config";
+import { JOANNA, signInJoanna } from "./second-person";
 
 /**
  * The evidence panel after a save on the page (evidence-cache.ts). With Evidence open on a fact, a
@@ -10,24 +8,13 @@ import { E2E } from "../../playwright.config";
  *
  * The renames are acts, and an act by the e2e person retires Today's welcome (onboarding.ts
  * welcomeRetired), which press-areas.spec.ts counts. So these run as a second super admin, Joanna,
- * signed in once from the invite the seed made (seed-second-person.ts): the first one's record is untouched.
+ * signed in from the invite the seed made (second-person.ts): the first one's record is untouched.
  */
 
 const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
 const FACT = "operational-scale-agents";
 const NAME = "Operational scale — agents";
-const JOANNA = path.join(path.dirname(E2E.storageState), "joanna.json");
-
-test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage({ storageState: { cookies: [], origins: [] } });
-  await page.goto(fs.readFileSync(E2E.inviteFile, "utf8"));
-  await page.getByLabel("New password").fill("e2e-only-password-0002");
-  await page.getByLabel("Type it again").fill("e2e-only-password-0002");
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL("**/today");
-  await page.context().storageState({ path: JOANNA });
-  await page.context().close();
-});
+test.beforeAll(({ browser }) => signInJoanna(browser));
 test.use({ storageState: JOANNA });
 
 async function rename(page: Page, to: string) {

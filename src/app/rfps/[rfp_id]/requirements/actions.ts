@@ -109,6 +109,25 @@ export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: 
   reason: field(formData, "reason") || null,
 }));
 
+/**
+ * D-509: the expert for the rows picked, or the open row. `expert` is "person:<id>", "department:<id>" or "none". The ids
+ * come comma-separated in `requirement_ids`.
+ */
+export const setRowExpertsAction = serverAction("requirement_expert_set", (rfp_id: string, formData: FormData) => {
+  const [kind, id] = (() => {
+    const v = field(formData, "expert");
+    const at = v.indexOf(":");
+    return at < 0 ? [v, ""] : [v.slice(0, at), v.slice(at + 1)];
+  })();
+  return {
+    rfp_id,
+    requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
+    person_id: kind === "person" ? id : null,
+    department_id: kind === "department" ? id : null,
+    none: kind === "none" ? true : null,
+  };
+});
+
 /** A soft remove, refused while a draft, an expert question or a gate depends on it. */
 export const removeRequirementAction = serverAction("requirement_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id") }));
 
