@@ -242,9 +242,18 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     const from = fileOf.get(r.requirement_id);
     return from === copy.package_item_id || (!!bytes && r.answer_slot?.checksum === bytes && !otherBooks.has(from ?? ""));
   };
-  const slots = all
+  const named = all
     .filter((r) => r.answer_slot && (wrote.has(r.requirement_id) || ofThis(r)))
     .map((r) => ({ requirement: r, sheet: r.answer_slot!.sheet, cell: wrote.get(r.requirement_id)?.cell ?? r.answer_slot!.cell, version: wrote.get(r.requirement_id)?.version ?? 0 }));
+  // One cell is one answer. Where a read listed a question twice (PECO), both rows name the cell: the
+  // one the copy wrote reads it, else the first in reading order, so a typed answer is one change.
+  const reader = new Map<string, (typeof named)[number]>();
+  for (const s of named) {
+    const key = `${s.sheet}!${s.cell}`;
+    const had = reader.get(key);
+    if (!had || (!had.version && s.version)) reader.set(key, s);
+  }
+  const slots = named.filter((s) => reader.get(`${s.sheet}!${s.cell}`) === s);
 
   // Per sheet: where its columns and rows went in the file that came back.
   const matches = new Map<string, SheetMatch | null>();
