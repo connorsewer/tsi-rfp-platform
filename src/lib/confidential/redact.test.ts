@@ -9,7 +9,7 @@ const signature: RedactItem = { id: "b", label: "Signature", boxes: [{ ...box, y
 const page = (over: Partial<DrawnPage> = {}): DrawnPage => {
   const words = over.words ?? [{ text: "TSI", conf: 92 }, { text: "serves", conf: 93 }, { text: "public", conf: 95 }, { text: "agencies.", conf: 91 }];
   const layer = words.map((w) => w.text).join(" ");
-  return { page: 1, confidence: 92, words, layer, text: layer, unread: 0, boxes: [{ item: "a", dark: 1 }, { item: "b", dark: 0.995 }], ...over };
+  return { page: 1, confidence: 92, words, layer, text: layer, unread: 0, expected: 0, read: 0, boxes: [{ item: "a", dark: 1 }, { item: "b", dark: 0.995 }], ...over };
 };
 const file = (...pages: DrawnPage[]): DrawnFile => ({ pageCount: pages.length, pages });
 const kinds = (items: RedactItem[], f: DrawnFile) => judge(items, f).map((p) => p.kind);
@@ -41,6 +41,11 @@ describe("judge", () => {
     expect(kinds([], file(page({ words: [], unread: 2 })))).toEqual(["unclear"]);
     expect(kinds([], file(page({ unread: 1 })))).toEqual(["unclear"]);
     expect(kinds([], file(page({ words: [], confidence: 0 })))).toEqual([]);
+  });
+  it("refuses a page that read back far less of its own text than it holds (drawn without its font)", () => {
+    expect(kinds([], file(page({ expected: 400, read: 20 })))).toEqual(["unclear"]);
+    expect(kinds([], file(page({ expected: 400, read: 300 })))).toEqual([]);
+    expect(kinds([], file(page({ expected: 30, read: 0 })))).toEqual([]);
   });
   it("refuses a box on a page the file does not have", () => {
     expect(kinds([{ ...signature, boxes: [{ ...box, page: 3 }] }], file(page()))).toContain("no_page");

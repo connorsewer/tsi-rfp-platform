@@ -6,6 +6,8 @@
 // bytes and checked: its text, and each box drawn again, for `redact.ts` to judge.
 // Plain JS on purpose: the child loads this file as is, outside the Next build.
 import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createCanvas } from "@napi-rs/canvas";
 import { PDFDocument, PDFName, StandardFonts, TextRenderingMode, beginText, endText, moveText, setCharacterSqueeze, setFontAndSize, setTextRenderingMode, showText } from "pdf-lib";
@@ -22,7 +24,12 @@ const beat = setInterval(() => send({ type: "rss", mb: rssMb() }), 500);
 const PAD = 1.5;
 /** Pixels in from a box's edge that its check skips (the picture's compression softens edges). */
 const INSET = 3;
-const open = (data) => getDocument({ data, isEvalSupported: false, disableFontFace: true, verbosity: 0 });
+// The 14 standard fonts a PDF may name without carrying them (Helvetica, Times) are drawn from pdf.js's own
+// files, never from the system's: a server with no fonts would otherwise draw their words as nothing.
+const standardFontDataUrl = path.join(path.dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json")), "standard_fonts") + path.sep;
+const open = (data) => getDocument({ data, isEvalSupported: false, disableFontFace: true, useSystemFonts: false, standardFontDataUrl, verbosity: 0 });
+/** Letters and digits in a string. */
+const letters = (t) => (String(t).match(/[\p{L}\p{N}]/gu) ?? []).length;
 const lum = (d, i) => 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
 
 /** A box in the page's own space (origin bottom left) as whole pixels on the drawn picture. */
@@ -86,6 +93,12 @@ try {
     const page = await doc.getPage(n);
     try {
       const base = page.getViewport({ scale: 1 });
+      // The source's own text outside the boxes: what the picture must show, so a page drawn as nothing is caught.
+      const sourceText = (await page.getTextContent()).items.filter((i) => {
+        const [x, y] = [i.transform?.[4] ?? 0, i.transform?.[5] ?? 0];
+        return !(boxes[n] ?? []).some((b) => x >= b.x0 - PAD && x <= b.x1 + PAD && y >= b.y0 - PAD && y <= b.y1 + PAD);
+      });
+      const expected = sourceText.reduce((t, i) => t + letters(i.str ?? ""), 0);
       const scale = pageScale(base, { dpi, maxSide, maxPixels });
       const viewport = page.getViewport({ scale });
       const width = Math.ceil(viewport.width);
@@ -146,7 +159,8 @@ try {
       }
       // pdf-lib adds an empty list of links to every page it touches; the copy has none, so it says none.
       outPage.node.delete(PDFName.of("Annots"));
-      drawn.push({ page: n, scale, width, height, rects, unread, confidence, words: words.map((w) => ({ text: w.text, conf: w.conf })), layer: layer.join(" ") });
+      const read = words.filter((w) => w.conf >= wordFloor).reduce((t, w) => t + letters(w.text), 0);
+      drawn.push({ page: n, scale, width, height, rects, unread, expected, read, confidence, words: words.map((w) => ({ text: w.text, conf: w.conf })), layer: layer.join(" ") });
       await send({ type: "page", phase: "draw", page: n, mb: rssMb() });
     } finally {
       page.cleanup();

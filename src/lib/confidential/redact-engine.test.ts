@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { createCanvas } from "@napi-rs/canvas";
+import { createCanvas, GlobalFonts } from "@napi-rs/canvas";
 import { PDFDocument, rgb, StandardFonts, type PDFFont } from "pdf-lib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { notClean, redactPdf, type RedactBox, type RedactItem } from "./redact";
@@ -11,6 +11,8 @@ import { notClean, redactPdf, type RedactBox, type RedactItem } from "./redact";
  * line, a client's name in a table cell, a signature picture, a scanned page) through the real
  * drawing and the real OCR engine. No client file is used; FAME and JMU are replayed outside the repo.
  */
+// Canvas text in the fixtures uses a font shipped with pdf.js, so a machine with no fonts of its own draws the same pictures.
+GlobalFonts.registerFromPath(path.join(process.cwd(), "node_modules/pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf"), "Fixture Sans");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "redact-"));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
@@ -76,7 +78,7 @@ beforeAll(async () => {
   c.fillStyle = "#f6f4ee";
   c.fillRect(0, 0, W, H);
   c.fillStyle = "#151515";
-  c.font = "30px sans-serif";
+  c.font = "30px \"Fixture Sans\"";
   c.fillText("We collect on behalf of public agencies in nine states.", 150, 300);
   const lead2 = "Client reference: ";
   const name = "Cedar Valley Utilities District";
@@ -97,7 +99,7 @@ beforeAll(async () => {
   g.fillRect(0, 0, W, H);
   g.filter = "blur(7px)";
   g.fillStyle = "#333";
-  g.font = "30px sans-serif";
+  g.font = "30px \"Fixture Sans\"";
   for (let i = 0; i < 20; i++) g.fillText("This paragraph cannot be read once it has been blurred this much.", 150, 300 + i * 50);
   const bdoc = await PDFDocument.create();
   bdoc.addPage([612, 792]).drawImage(await bdoc.embedJpg(bad.toBuffer("image/jpeg", 60)), { x: 0, y: 0, width: 612, height: 792 });

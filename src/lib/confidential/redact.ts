@@ -56,6 +56,9 @@ export const REDACT_LIMITS = {
   confidenceFloor: 60,
   /** A word read with less sureness than this accounts for none of its ink and stays out of the layer; it is still checked for leaks. */
   wordFloor: 30,
+  /** A page whose source text has at least `drawnMinLetters` letters outside the boxes must read back at least `drawnShare` of them; less means the page was not drawn as it shows (a missing font). */
+  drawnMinLetters: 40,
+  drawnShare: 0.25,
   /** Ink pixels (at 200 dpi) that make a place on the page writing, about one small character. A page with such a place the engine could not read, outside every box and every picture a person kept, is refused. */
   placeInk: 80,
   /** A box must be at least this share dark when the copy's page is drawn again. */
@@ -84,6 +87,9 @@ export interface DrawnPage {
   text: string;
   /** Places on the page with ink the engine could not read, even on a second read of each place alone. */
   unread: number;
+  /** Letters and digits in the source page's own text outside the boxes, and in the words read back with sureness. */
+  expected: number;
+  read: number;
   boxes: Array<{ item: string; dark: number }>;
 }
 
@@ -116,7 +122,9 @@ export function judge(items: readonly RedactItem[], drawn: DrawnFile, limits = R
       if (b.page < 1 || b.page > drawn.pageCount) problems.push({ kind: "no_page", item_id: item.id, page: b.page, message: `${quoteLabel(item)} names page ${b.page}, and the file has ${drawn.pageCount}.` });
 
   for (const p of drawn.pages) {
-    if (p.unread > 0)
+    if (p.expected >= limits.drawnMinLetters && p.read < p.expected * limits.drawnShare)
+      problems.push({ kind: "unclear", page: p.page, message: `Signet could not draw page ${p.page} as it shows, so it cannot check it.` });
+    else if (p.unread > 0)
       problems.push({ kind: "unclear", page: p.page, message: `Page ${p.page} shows writing or marks Signet could not read (${p.unread} ${p.unread === 1 ? "place" : "places"}). Black them out, or keep them as a picture.` });
     else if (p.words.length && p.confidence < limits.confidenceFloor)
       problems.push({ kind: "unclear", page: p.page, message: `Signet could not read page ${p.page} back clearly enough to check it.` });
