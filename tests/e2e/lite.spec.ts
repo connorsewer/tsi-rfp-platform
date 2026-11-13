@@ -1,0 +1,49 @@
+import { expect, test, type Page } from "@playwright/test";
+import { open, SGI } from "./every-page";
+import { findBreaks } from "./overflow";
+
+/**
+ * D-516: a person turns Lite on from an RFP's More menu, sees five tabs and Go/no-go over the same
+ * pages, finds every view under its tab, and goes back to Full from the bar. The setting is the signed-in
+ * person's own, so the test always leaves it on Full for the specs after it.
+ */
+const RFP = `/rfps/${SGI}`;
+const bar = (page: Page) => page.getByRole("navigation", { name: "RFP", exact: true });
+
+async function backToFull(page: Page) {
+  if (await bar(page).isVisible()) {
+    await page.getByRole("button", { name: /^Use Full/ }).click();
+    await expect(page.getByRole("navigation", { name: "Stages" })).toBeVisible();
+  }
+}
+
+test("Lite shows five tabs over the same pages, and Full comes back on the same page", async ({ page }) => {
+  await open(page, `${RFP}/drafting/registry`);
+  try {
+    await page.getByRole("button", { name: "More for this RFP" }).click();
+    await page.getByRole("menuitem", { name: "Use Lite" }).click();
+    await expect(bar(page)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${RFP}/drafting/registry$`));
+    await expect(bar(page).getByRole("link")).toHaveText(["Start", "Plan", "Draft", "Sign-off", "Send", "Go/no-go"]);
+    // The facts registry sits under Draft, and Draft's views stay one press away.
+    await expect(bar(page).getByRole("link", { name: "Draft" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Draft views" }).getByRole("link", { name: "Facts registry" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Draft");
+    // An RFP opens on Start in Lite.
+    await open(page, RFP);
+    await expect(page).toHaveURL(new RegExp(`${RFP}/overview$`));
+    await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
+    // Send holds Final QA and Debrief, so nothing in Full is out of reach.
+    await bar(page).getByRole("link", { name: "Send" }).click();
+    await expect(page.getByRole("navigation", { name: "Send views" }).getByRole("link")).toHaveText(["Final QA", "Export", "Exhibits", "Checklist", "Debrief"]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByRole("button", { name: /^Use Full/ })).toBeInViewport();
+    expect(await findBreaks(page)).toEqual([]);
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.getByRole("button", { name: /^Use Full/ }).click();
+    await expect(page.getByRole("navigation", { name: "Stages" })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`${RFP}/export$`));
+  } finally {
+    await backToFull(page);
+  }
+});

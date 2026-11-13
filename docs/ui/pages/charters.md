@@ -34,6 +34,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions:** the numbered stages with their labels, Overview and Activity, and the one "Waiting on you" line.
 - **Budget at 1280:** With the rail open every stage keeps its label; only Overview and Activity may fold to their icons. Past that the bar folds in steps (counts, then other stages' labels) only when the pane really overflows, and the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
 
+### Lite bar (D-516)
+- **Job:** The same map as the stage bar for a person who chose Lite: five tabs (Start, Plan, Draft, Sign-off, Send), Go/no-go apart at the end, and Full to go back.
+- **Regions:** the tabs, the one working line, and under the tab on screen its views, until that tab's own page holds the work.
+- **Not here:** a stepper, a "the RFP is here" dot, counts. Start says where the RFP is.
+- **Budget:** All tabs keep their labels at 1280 with the rail open. On a phone the tabs scroll and Full stays in view.
+
 ### Ask dock
 - **Job:** The conversation with Signet beside the page.
 - **Budget:** Opening it never hides the page's primary act; the shell folds by rule 11.
