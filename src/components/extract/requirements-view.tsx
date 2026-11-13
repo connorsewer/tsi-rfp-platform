@@ -1614,9 +1614,11 @@ function RowLines({ text, field }: { text: string; field?: FormField }) {
   const words = rowsAsWords(text);
   if (field)
     return (
-      <span title={words}>
+      <span>
         <span className="block break-words">{field.field}</span>
-        <span className="line-clamp-1 text-meta text-muted-foreground">{field.question}</span>
+        <span className="line-clamp-1 text-meta text-muted-foreground" title={field.question}>
+          {field.question}
+        </span>
       </span>
     );
   return (
