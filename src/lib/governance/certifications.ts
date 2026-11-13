@@ -51,12 +51,12 @@ function blockedPattern(phrase: string): RegExp {
 }
 
 /**
- * TSI holds neither HITRUST nor ISO 27001 (certification is under way). Each
- * may be called "aligned" and nothing more, and even that is best left out, so the blocked message
- * says only to leave it out rather than coaching the "aligned" wording.
+ * TSI is ISO 27001 aligned, not certified, and has no HITRUST (Connor, 2026-11-13). ISO 27001 may be
+ * called "aligned" and nothing more, and even that is best left out. HITRUST may not be named at all.
+ * The blocked message says only to leave the claim out rather than coaching other wording.
  */
 function allowedPhrasing(phrase: string): string {
-  if (/hitrust/i.test(phrase)) return "TSI does not hold HITRUST. Remove this claim.";
+  if (/hitrust/i.test(phrase)) return "TSI has no HITRUST. Remove this mention.";
   if (/iso/i.test(phrase)) return "TSI does not hold ISO 27001. Remove this claim.";
   return "Compliance has to supply the allowed phrasing.";
 }
@@ -68,8 +68,7 @@ const ISO_27001 = /\bISO(?:\/IEC)?[\s-]*27001(?::\d{4})?(?:[\s-]+(?:certified|ce
 const ALIGNED = /\balign(?:ed|ment)\b/i;
 /** A claim word on the mention itself is never excused by "aligned" elsewhere in the sentence (D-050). */
 const ISO_CLAIM = /(?:certified|certification|compliant|compliance|accredited)$/i;
-const HITRUST_CLAIM = /(?:r2|i1|e1|validated|validation|certified|certification|assessed|assessment|status)$/i;
-/** "aligned" softens a mention only when it sits right beside it: "aligned with ISO 27001", "HITRUST aligned". */
+/** "aligned" softens an ISO 27001 mention only when it sits right beside it: "aligned with ISO 27001", "ISO 27001 aligned". */
 const alignedBeside = (sentence: string, at: number, length: number) => ALIGNED.test(sentence.slice(Math.max(0, at - 30), at + length + 20));
 
 /** Sentences, so "aligned" only excuses the ISO mention it sits next to. */
@@ -102,10 +101,8 @@ export function certificationCheck(text: string, certifications_row: string = D3
   };
 
   for (const { text: sentence, start } of sentences(text)) {
-    for (const hit of sentence.matchAll(HITRUST)) {
-      if (!HITRUST_CLAIM.test(hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index, "HITRUST");
-      else block(hit[0], start + hit.index, "HITRUST");
-    }
+    // Any HITRUST mention is blocked, "HITRUST aligned" included: TSI has no HITRUST (Connor, 2026-11-13).
+    for (const hit of sentence.matchAll(HITRUST)) block(hit[0], start + hit.index, "HITRUST");
     for (const hit of sentence.matchAll(ISO_27001)) {
       if (!ISO_CLAIM.test(hit[0]) && alignedBeside(sentence, hit.index, hit[0].length)) aligned(hit[0], start + hit.index, "ISO 27001");
       else block(hit[0], start + hit.index, "ISO 27001");

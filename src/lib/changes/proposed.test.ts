@@ -147,7 +147,7 @@ describe("decideProposed", () => {
     expect(db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, adds.proposed_change_id)).get()!.decision).toBe("pending");
     expect(latest().version).toBe(1);
     // The person edits the claim out, then accepts.
-    expect(decideProposed(db, { change_id: adds.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1, edited_text: "We use RBAC and are HITRUST aligned." })).toMatchObject({ ok: true, version: 2 });
+    expect(decideProposed(db, { change_id: adds.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", seen_version: 1, edited_text: "We use RBAC and are ISO 27001 aligned." })).toMatchObject({ ok: true, version: 2 });
     // A claim already in the words the change read against is the approve gate's, not the change's.
     const held = changeIn(propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal({ base_version: 2, current_version: 2, base_text: "We are ISO 27001 certified.", proposed_text: "We are ISO 27001 certified, audited yearly." })] }));
     expect(decideProposed(db, { change_id: held.proposed_change_id, decision: "accepted", actor_id: "nikki.parker" })).toMatchObject({ ok: true, version: 3 });

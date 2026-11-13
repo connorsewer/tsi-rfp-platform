@@ -190,7 +190,7 @@ describe("certificationCheck", () => {
     const blocked = certificationCheck(text).filter((f) => f.verdict === "blocked");
     expect(blocked).toHaveLength(5);
     expect(blocked.every((f) => f.kind === "d3_certification")).toBe(true);
-    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("TSI does not hold HITRUST. Remove this claim.");
+    expect(blocked.find((f) => /hitrust/i.test(f.claim_text))!.detail).toContain("TSI has no HITRUST. Remove this mention.");
     expect(blocked.find((f) => /iso/i.test(f.claim_text))!.detail).toContain("TSI does not hold ISO 27001. Remove this claim.");
   });
 
@@ -206,7 +206,8 @@ describe("certificationCheck", () => {
       expect(blocked(text), text).toHaveLength(1);
     }
     expect(blocked("TSI's controls are aligned with ISO 27001.")).toEqual([]);
-    expect(blocked("TSI's controls are HITRUST aligned.")).toEqual([]);
+    // Connor (2026-11-13): TSI has no HITRUST, so "aligned" no longer excuses a HITRUST mention.
+    expect(blocked("TSI's controls are HITRUST aligned.")).toHaveLength(1);
     expect(blocked("TSI is HITRUST certified and aligned.")).toHaveLength(1);
     expect(blocked("Our program shows alignment with ISO/IEC 27001. We are ISO 27001 certified.")).toHaveLength(1);
   });
@@ -233,11 +234,19 @@ describe("certificationCheck", () => {
     }
   });
 
-  it("is amber for \"aligned\": allowed, but TSI holds neither and it is better left out", () => {
-    for (const text of ["TSI's controls are aligned with ISO 27001.", "TSI is ISO 27001 aligned.", "TSI is HITRUST aligned.", "Our controls are aligned with HITRUST CSF."]) {
+  it("is amber for \"ISO 27001 aligned\": allowed, but TSI is not certified and it is better left out", () => {
+    for (const text of ["TSI's controls are aligned with ISO 27001.", "TSI is ISO 27001 aligned."]) {
       const flags = certificationCheck(text);
       expect(flags.map((f) => f.verdict), text).toEqual(["amber"]);
       expect(flags[0].detail).toContain("better left out");
+    }
+  });
+
+  it("blocks HITRUST even when called aligned: TSI has no HITRUST (Connor, 2026-11-13)", () => {
+    for (const text of ["TSI is HITRUST aligned.", "Our controls are aligned with HITRUST CSF.", "TSI follows HITRUST."]) {
+      const flags = certificationCheck(text);
+      expect(flags.map((f) => f.verdict), text).toEqual(["blocked"]);
+      expect(flags[0].detail).toContain("TSI has no HITRUST. Remove this mention.");
     }
   });
 
