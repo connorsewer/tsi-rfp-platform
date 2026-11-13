@@ -33,14 +33,17 @@ export function answerCellTwins(db: Db, rfp_id: string): Twin[] {
       ? db.select({ id: response_items.requirement_id }).from(response_items).where(inArray(response_items.requirement_id, rows.map((r) => r.requirement_id))).all().map((r) => r.id)
       : [],
   );
+  // The cell of one workbook (D-451: the slot names the exact file it was read from): two of the buyer's
+  // workbooks may share a sheet name, a cell and the words, and each keeps its own row.
   const byCell = new Map<string, typeof rows>();
   for (const r of rows) {
-    const key = `${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
+    const key = `${r.answer_slot!.checksum ?? ""}|${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
     byCell.set(key, [...(byCell.get(key) ?? []), r]);
   }
   const out: Twin[] = [];
-  for (const [cell, group] of byCell) {
+  for (const group of byCell.values()) {
     if (group.length < 2) continue;
+    const cell = `${group[0].answer_slot!.sheet}!${group[0].answer_slot!.cell}`;
     const kept = group.find((r) => answered.has(r.requirement_id)) ?? group[0];
     for (const r of group) {
       if (r === kept) continue;

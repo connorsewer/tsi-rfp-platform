@@ -8,13 +8,15 @@ import { REMOVED_STATUS } from "./outline";
 function seed() {
   const db = openDb(":memory:");
   const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Twins RFP", issuer_name: "Buyer", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
-  const row = (ordinal: number, text: string, cell: string, label: string) =>
-    db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", source_label: label, response_type: "narrative", answer_slot: { sheet: "1.Bidder", cell } }).returning().get();
+  const row = (ordinal: number, text: string, cell: string, label: string, checksum = "book-a") =>
+    db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", source_label: label, response_type: "narrative", answer_slot: { sheet: "1.Bidder", cell, checksum } }).returning().get();
   const contact = row(1, "1\tPlease identify one individual.\tContact Person", "H7", "#25");
   const title = row(2, "1\tPlease identify one individual.\tPosition Title", "H8", "#26");
   const contactAgain = row(40, "1\tPlease identify one individual.\tContact Person", "H7", "#62");
   const titleAgain = row(41, "1\tPlease identify  one individual.\tPosition Title", "H8", "#63");
   const other = row(42, "Something else in the same cell.", "H8", "#64");
+  // Another of the buyer's workbooks, with the same sheet, cell and words: its own question, never a twin.
+  row(43, "1\tPlease identify one individual.\tContact Person", "H7", "#65", "book-b");
   return { db, rfp_id: rfp.rfp_id, contact, title, contactAgain, titleAgain, other };
 }
 
