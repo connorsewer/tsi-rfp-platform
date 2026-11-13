@@ -42,7 +42,7 @@ _Avoid_: dashboard, summary page
 An RFP that was submitted and settled, or passed on. Its work can be read but not changed, except to reopen it, debrief it, record its outcome, or make and share its go/no-go summary.
 
 **Lite**:
-How a person can choose to see RFPs (D-516): five tabs, Start, Plan, Draft, Sign-off and Send, with Go/no-go at the end, over the same pages as Full. Each person chooses in Settings; it changes nothing anyone else sees.
+How a person can choose to see RFPs (D-516): five tabs, Start, Plan, Draft, Sign-off and Send, with Go or no-go at the end, over the same pages as Full. Each person chooses in Settings; it changes nothing anyone else sees.
 _Avoid_: Light, simple mode
 
 **Full**:

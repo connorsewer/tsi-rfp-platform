@@ -3,7 +3,7 @@ import { open, SGI } from "./every-page";
 import { findBreaks } from "./overflow";
 
 /**
- * D-516: a person turns Lite on from an RFP's More menu, sees five tabs and Go/no-go over the same
+ * D-516: a person turns Lite on from an RFP's More menu, sees five tabs and Go or no-go over the same
  * pages, finds every view under its tab, and goes back to Full from the bar. The setting is the signed-in
  * person's own, so the test always leaves it on Full for the specs after it.
  */
@@ -24,7 +24,7 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await page.getByRole("menuitem", { name: "Use Lite" }).click();
     await expect(bar(page)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${RFP}/drafting/registry$`));
-    await expect(bar(page).getByRole("link")).toHaveText(["Start", "Plan", "Draft", "Sign-off", "Send", "Go/no-go"]);
+    await expect(bar(page).getByRole("link")).toHaveText(["Start", "Plan", "Draft", "Sign-off", "Send", "Go or no-go"]);
     // The facts registry sits under Draft, and Draft's views stay one press away.
     await expect(bar(page).getByRole("link", { name: "Draft" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Draft views" }).getByRole("link", { name: "Facts registry" })).toHaveAttribute("aria-current", "page");
@@ -38,6 +38,10 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await expect(page.getByRole("navigation", { name: "Send views" }).getByRole("link")).toHaveText(["Final QA", "Export", "Exhibits", "Checklist", "Debrief"]);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole("button", { name: /^Use Full/ })).toBeInViewport();
+    // More holds the same way back, which is always in view on a phone.
+    await page.getByRole("button", { name: "More for this RFP" }).click();
+    await expect(page.getByRole("menuitem", { name: "Use Full" })).toBeVisible();
+    await page.keyboard.press("Escape");
     expect(await findBreaks(page)).toEqual([]);
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("button", { name: /^Use Full/ }).click();

@@ -14,7 +14,7 @@ const TAB =
   "flex h-10 pointer-coarse:h-11 pointer-coarse:min-w-11 shrink-0 snap-start items-center justify-center border-b-2 px-2 text-control font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
 
 /**
- * D-516. Signet Lite's bar: five tabs, then Go/no-go apart, and a way back to Full. The tabs are
+ * D-516. Signet Lite's bar: five tabs, then Go or no-go apart, and a way back to Full. The tabs are
  * places over the same pages Full shows, so it never hides one: the tab on screen lists its views on
  * a row under it, as Full's stages do, until its own page holds that work. No stepper, no "the RFP is
  * here" dot and no counts: Start says where the RFP is.
@@ -73,7 +73,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
             onClick={full}
             aria-busy={pending || undefined}
             aria-label="Use Full: the stages and their views"
-            className="ml-2 flex h-10 shrink-0 items-center px-2 text-control text-tertiary outline-none hover:text-foreground focus-visible:focus-ring pointer-coarse:h-11"
+            className="ml-2 flex h-10 shrink-0 items-center px-2 text-control font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring pointer-coarse:h-11"
           >
             Full
           </button>
