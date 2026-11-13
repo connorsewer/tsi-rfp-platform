@@ -237,7 +237,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                       {r.label}
                     </span>
                     {/* Below 2xl the Value column steps aside, so the number moves under the name; on a phone it wraps whole. */}
-                    <span className={"hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal"} title={r.value_text}>
+                    <span className="hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal" title={r.value_text}>
                       {r.value_text}
                       {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
@@ -261,7 +261,7 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
                       )}
                     </span>
                   </TableRowHead>
-                  <TableCell top hide="2xl" className={"max-w-0 tabular-nums"}>
+                  <TableCell top hide="2xl" className="max-w-0 tabular-nums">
                     {/* One line: the value (with its unit), then the verdict on library answers as a mark with a link (never stacked in the value). */}
                     <span className="flex items-baseline gap-2">
                       <span className="min-w-0 truncate" title={r.value_text}>
