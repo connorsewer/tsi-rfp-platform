@@ -7,9 +7,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  * the tab on screen (`aria-current="page"`) scrolled into view, says which edges still hide tabs (for
  * the edge fades), and measures one underline that slides to the tab on screen. Until the underline is
  * measured, the tab draws its own, so the first paint never lacks one; the slide starts from the second move.
- * `key` changes whenever the tabs may have moved: the page, its query, or how far a bar folds.
+ * `scrollKey` changes when the tab on screen should be scrolled into view again (the page, how far a bar
+ * folds); `measureKey` whenever the tabs may have moved (its query too).
  */
-export function useTabStrip(key: string) {
+export function useTabStrip(scrollKey: string, measureKey: string) {
   const navRef = useRef<HTMLElement>(null);
   const [line, setLine] = useState<{ left: number; width: number; moved: boolean } | null>(null);
   const [fade, setFade] = useState({ start: false, end: false });
@@ -18,13 +19,17 @@ export function useTabStrip(key: string) {
     const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
     if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
     nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-  }, [key]);
+  }, [scrollKey]);
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
     const measure = () => {
       const tab = nav.querySelector<HTMLElement>('[aria-current="page"]');
-      setLine((prev) => (tab ? { left: tab.offsetLeft, width: tab.offsetWidth, moved: !!prev } : null));
+      setLine((prev) => {
+        if (!tab) return null;
+        const next = { left: tab.offsetLeft, width: tab.offsetWidth, moved: !!prev };
+        return prev && prev.left === next.left && prev.width === next.width && prev.moved === next.moved ? prev : next;
+      });
       const start = nav.scrollLeft > 1;
       const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
       setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
@@ -38,7 +43,7 @@ export function useTabStrip(key: string) {
       ro.disconnect();
       nav.removeEventListener("scroll", measure);
     };
-  }, [key]);
+  }, [measureKey]);
   return { navRef, line, fade };
 }
 

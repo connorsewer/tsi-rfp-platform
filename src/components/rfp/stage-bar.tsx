@@ -62,7 +62,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
   const level = fold.path === pathname ? fold.level : 0;
   const readingsFolded = level >= 1;
   // On a phone the tabs scroll sideways; the stage on screen is scrolled into view, and one underline slides to it.
-  const { navRef, line, fade } = useTabStrip(`${pathname}?${search}#${level}`);
+  const { navRef, line, fade } = useTabStrip(`${pathname}#${level}`, `${pathname}?${search}#${level}`);
   // Rule 4: each fold step's width is measured as it shows; the bar folds one step while it won't fit
   // its pane, and opens out a step once the step before it would fit again.
   const widths = useRef<{ path: string; at: number[] }>({ path: pathname, at: [] });

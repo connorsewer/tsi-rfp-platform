@@ -3,8 +3,8 @@ import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * D-516: Lite is a lens. Only the files that draw the RFP bar, decide where an RFP opens, name the
- * crumb or keep the setting may read a person's Lite or Full choice. A page that read it would make
+ * D-516: Lite is a lens. Only the files that draw the RFP bar, decide where an RFP opens, carry the
+ * choice to the breadcrumb or keep the setting may read a person's Lite or Full choice. A page that read it would make
  * Lite a second app; this test fails first.
  */
 const ALLOWED = new Set([
@@ -16,9 +16,14 @@ const ALLOWED = new Set([
   "src/lib/ask/views/rfp.ts",
   "src/app/settings/page.tsx",
   "src/app/settings/rfp-view-actions.ts",
+  "src/lib/shell/prefs.ts",
+  "src/lib/shell/state.ts",
+  "src/app/layout.tsx",
+  "src/app/api/shell/route.ts",
+  "src/components/shell/breadcrumb.tsx",
 ]);
 
-const READS = /\b(myRfpViewChoice|rfpViewOfPerson|rfp_view)\b/;
+const READS = /\b(myRfpViewChoice|rfpViewOfPerson|rfp_view|rfpViewChoice|tsi_rfp_view|PREF_COOKIES\.rfpView)\b/;
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {

@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
+import { toast } from "sonner";
 import { saveMyRfpViewAction } from "@/app/settings/rfp-view-actions";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
 import { LITE_TABS, liteTabViews, locateLiteTab } from "./stages";
-import { useAnnounceLite } from "./lite-crumb";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 
 const TAB =
@@ -24,10 +24,9 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
   const search = useSearchParams().toString();
   const router = useRouter();
   const [pending, start] = useTransition();
-  useAnnounceLite(rfpId);
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { tab: active, sub: activeSub } = locateLiteTab(rest, search);
-  const { navRef, line, fade } = useTabStrip(`${pathname}?${search}`);
+  const { navRef, line, fade } = useTabStrip(pathname, `${pathname}?${search}`);
   const views = active ? liteTabViews(active.key).filter((v) => !v.only || has[v.only] || v === activeSub) : [];
   const path = LITE_TABS.filter((t) => !t.apart);
   const apart = LITE_TABS.filter((t) => t.apart);
@@ -51,6 +50,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
     start(async () => {
       const saved = await saveMyRfpViewAction("full");
       if (saved.ok) router.refresh();
+      else toast(saved.message);
     });
   return (
     <>
