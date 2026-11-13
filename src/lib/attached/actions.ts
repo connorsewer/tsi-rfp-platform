@@ -176,8 +176,10 @@ async function excelCopyPreview(db: Db, file: AskFileRow, rfp_id: string, rfp: s
   const r = await readExcelCopy(db, { rfp_id, file_name: file.name, buffer });
   if (!r.ok) return nope(r.message);
   const changed = r.read.proposals.length;
+  // An edit an earlier bring-back already proposed is said, never folded into "unchanged".
+  const before = r.read.excel.brought_before ?? 0;
   return {
-    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed, and each change waits for a person to accept it`,
+    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed${before ? `, ${before} brought back before and waiting where they were first brought back` : ""}, and each change waits for a person to accept it`,
     shows: { file: viewOf(file), answers: r.read.found, changed },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     from: "ask_file",

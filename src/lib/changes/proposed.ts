@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { questionName } from "@/lib/rfp/source-label";
-import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
 import type { Role } from "@/lib/auth/accounts";
@@ -91,13 +91,21 @@ export function propose(
   return batch_id;
 }
 
+/** The proposal of these words for this item, decided or not: one still waiting first, else the newest. Where a file brought back twice says its edit already waits. */
+export function earlierProposal(db: Db, target_id: string, text: string): Pick<ProposedChange, "proposed_change_id" | "batch_id" | "decision"> | null {
+  return (
+    db
+      .select({ proposed_change_id: proposed_changes.proposed_change_id, batch_id: proposed_changes.batch_id, decision: proposed_changes.decision })
+      .from(proposed_changes)
+      .where(and(eq(proposed_changes.target_id, target_id), eq(proposed_changes.proposed_text, text)))
+      .orderBy(sql`${proposed_changes.decision} = 'pending' desc`, desc(proposed_changes.created_at), desc(proposed_changes.proposed_change_id))
+      .get() ?? null
+  );
+}
+
 /** True when these words were already proposed for this item, decided or not: the same proposal never lists twice. */
 export function proposedBefore(db: Db, target_id: string, text: string): boolean {
-  return !!db
-    .select({ id: proposed_changes.proposed_change_id })
-    .from(proposed_changes)
-    .where(and(eq(proposed_changes.target_id, target_id), eq(proposed_changes.proposed_text, text)))
-    .get();
+  return earlierProposal(db, target_id, text) !== null;
 }
 
 /** D-422: the passes that rewrite an answer from its sources, so a rewrite that moved on can be drawn again. */
