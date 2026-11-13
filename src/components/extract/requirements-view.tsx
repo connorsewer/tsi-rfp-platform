@@ -74,9 +74,9 @@ import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 import { RfpWords } from "@/components/tsi/rich-text";
 import { rowsAsWords } from "@/lib/text/rich";
 
-const VIEWS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
+const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
-const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
+const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", twice: "Listed twice", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -443,11 +443,14 @@ export function RequirementsView({
     setPickOn(false);
   };
 
+  // A question a read listed twice for one answer cell: the view shows each copy beside the row it repeats, so a person can remove it.
+  const twice = useMemo(() => new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : []))), [data.rows]);
   const matches = useMemo(() => {
     const words = p.q.toLowerCase().split(/\s+/).filter(Boolean);
     return data.rows.filter(
       (r) =>
         (p.filter !== "gates" || isGate(r)) &&
+        (p.filter !== "twice" || twice.has(r.id)) &&
         (!p.kind || r.kind === p.kind) &&
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
@@ -459,7 +462,7 @@ export function RequirementsView({
         (!p.gate || gateOrigin(r) === p.gate) &&
         words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  }, [data.rows, twice, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -622,7 +625,7 @@ export function RequirementsView({
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   // D-376: the views that list requirement rows; the others list forms, removed rows or passages.
-  const rowsView = p.filter === "all" || p.filter === "gates";
+  const rowsView = p.filter === "all" || p.filter === "gates" || p.filter === "twice";
   const paged = rowsView && data.reads.length > 0;
   // D-375: the counts come from the server, the same numbers Ask reads.
   const gateCount = f.gates;
@@ -631,7 +634,7 @@ export function RequirementsView({
     for (const r of data.rows) n[gateOrigin(r)]++;
     return n;
   }, [data.rows]);
-  const counts = { all: f.requirements, gates: gateCount, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
+  const counts = { all: f.requirements, gates: gateCount, twice: data.rows.filter((r) => r.twin_of).length, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
   const usualGate = useMemo(() => {
@@ -991,6 +994,7 @@ export function RequirementsView({
                             {r.words && <span className="whitespace-nowrap">Words changed</span>}
                           </span>
                         )}
+                        {r.twin_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">Listed twice: the same question as {r.twin_of.label ?? "another row"}</span>}
                         {/* D-402: a one-choice gate says how many choices it holds; a choice row says whose gate it is in. */}
                         {r.gate?.choices && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">One of {r.gate.choices.length} choices</span>}
                         {r.gate?.choice_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">A choice in the gate on {r.gate.choice_of.name}</span>}
