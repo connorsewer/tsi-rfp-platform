@@ -129,7 +129,7 @@ describe("structure a writer fixes in the app", () => {
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [q2.requirement_id], kind: "heading", heading_level: "5", actor_id: "nikki.parker" }).ok).toBe(false);
 
     const added = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Data Protection", mandatory_level: "mandatory", kind: "heading", heading_level: "1", after: q2.requirement_id });
-    expect(added).toMatchObject({ ok: true, message: "Heading 1 added. 1 row below now has a new # name." });
+    expect(added).toMatchObject({ ok: true, message: "Heading 1 added. 1 other row now has a new # name." });
 
     const view = requirementsView(db, rfp_id);
     expect(view.rows.map((r) => [r.label, r.text, r.kind, r.heading_level])).toEqual([

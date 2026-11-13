@@ -39,7 +39,7 @@ describe("adding a passage left off the list as a row (D-349)", () => {
   it("puts a cover line before the file's first row, as a confirmed boilerplate row holding the passage, and takes it off the note", () => {
     const s = setup();
     const r = addPassageRow(s.db, { rfp_id: s.rfp_id, passage_id: "p0", actor_id: JOANA });
-    expect(r).toMatchObject({ ok: true, message: "Added as a row: State of Minnesota. 2 rows below now have new # names." });
+    expect(r).toMatchObject({ ok: true, message: "Added as a row: State of Minnesota. 2 other rows now have new # names." });
     expect(order(s)).toEqual(["State of Minnesota", "Describe your approach.", "Describe your staffing."]);
     // The file's first row moves down a place, so no number goes below #1.
     expect(inDocumentOrder(s.db, s.rfp_id).map((r) => r.ordinal)).toEqual([0, 1, 2]);

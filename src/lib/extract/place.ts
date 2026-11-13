@@ -94,5 +94,5 @@ export function renamedRows(db: Db, changes: readonly OrdinalChange[], except: r
 export function renamedLine(n: number, undo = false): string {
   if (!n) return "";
   if (undo) return n === 1 ? " 1 row has its # name back." : ` ${n} rows have their # names back.`;
-  return n === 1 ? " 1 row below now has a new # name." : ` ${n} rows below now have new # names.`;
+  return n === 1 ? " 1 other row now has a new # name." : ` ${n} other rows now have new # names.`;
 }

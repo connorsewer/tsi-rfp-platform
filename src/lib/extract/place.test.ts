@@ -170,9 +170,9 @@ describe("D-429: one order on an RFP with no headings", () => {
     ]);
     const [first, , third] = inDocumentOrder(db, rfp_id);
     const added = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Added under the first.", mandatory_level: "mandatory", kind: "question", after: first.requirement_id });
-    expect(added.message).toBe("Question added. 2 rows below now have new # names.");
+    expect(added.message).toBe("Question added. 2 other rows now have new # names.");
     const moved = moveRequirements(db, { rfp_id, requirement_ids: [third.requirement_id], under: TOP_OF_LIST, actor_id: "nikki.parker" });
-    expect(moved.message).toMatch(/ 3 rows below now have new # names\.$/);
+    expect(moved.message).toMatch(/ 3 other rows now have new # names\.$/);
     expect(unmoveRequirements(db, nikki, { rfp_id, batch: moved.batch! }).message).toBe("The rows are back where they were. 3 rows have their # names back.");
   });
 
@@ -183,7 +183,7 @@ describe("D-429: one order on an RFP with no headings", () => {
     ]);
     const [row] = inDocumentOrder(db, rfp_id);
     const r = splitRow(db, { rfp_id, requirement_id: row.requirement_id, second_starts: "Second part", first_kind: "question", second_kind: "question", actor_id: "nikki.parker" });
-    expect(r.message).toMatch(/ 1 row below now has a new # name\.$/);
+    expect(r.message).toMatch(/ 1 other row now has a new # name\.$/);
     expect(unsplitRow(db, nikki, { rfp_id, batch: r.batch! }).message).toBe("#1 is one row again. 1 row has its # name back.");
   });
 
