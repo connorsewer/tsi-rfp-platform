@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { proposed_changes, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { answerCellTwins, removeAnswerCellTwins } from "./answer-cell-twins";
+import { document_passages, package_items, proposed_changes, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins } from "./answer-cell-twins";
 import { REMOVED_STATUS } from "./outline";
 
 function seed() {
@@ -23,12 +23,29 @@ function seed() {
 }
 
 describe("a question a read listed twice for one answer cell", () => {
+  it("finds a twin whose slot has no checksum, when its row was read from the file the other slot names (PECO after Read again)", () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(rfp_opportunities).values({ rfp_name: "R", issuer_name: "B", lifecycle_state: "drafting", submission_deadline: "2099-01-01T00:00:00.000Z" }).returning().get();
+    const file = db.insert(package_items).values({ rfp_id: rfp.rfp_id, source_type: "portal_download", original_filename: "Q.xlsx", normalized_display_name: "Q.xlsx", document_type: "questionnaire", captured_by: "test", storage_reference: "q.xlsx", checksum: "sum-q" }).returning().get();
+    db.insert(document_passages).values({ passage_id: "p1", package_item_id: file.package_item_id, rfp_id: rfp.rfp_id, ordinal: 1, shape: "table_row", text: "Q", locator: "1.Bidder row 8", anchor: [], style: {}, char_count: 1 }).run();
+    const text = "1\tPlease identify one individual.\tPosition Title";
+    const add = (ordinal: number, label: string, slot: { checksum?: string }, passage_ids: string[]) =>
+      db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", source_label: label, response_type: "narrative", passage_ids, answer_slot: { sheet: "1.Bidder", cell: "H8", ...slot } }).run();
+    // Read again refreshed this row's slot with the file's checksum; its passage is gone from the new read.
+    add(2, "#26", { checksum: "sum-q" }, []);
+    // The twin it did not meet keeps its old slot, with no checksum, and its passage in the same file.
+    add(41, "#63", {}, ["p1"]);
+    expect(answerCellTwins(db, rfp.rfp_id).map((t) => [t.kept.label, t.twin.label])).toEqual([["#26", "#63"]]);
+  });
+
   it("keeps the first, finds the twin with the same words only, and takes it off the list as Remove does", () => {
     const { db, rfp_id, contact, title, contactAgain, titleAgain } = seed();
     expect(answerCellTwins(db, rfp_id).map((t) => [t.cell, t.kept.label, t.twin.label, t.stays])).toEqual([
       ["1.Bidder!H7", "#25", "#62", null],
       ["1.Bidder!H8", "#26", "#63", null],
     ]);
+    // The dry run says which rows with the same words for H7 it left alone, and what each names.
+    expect(answerCellsLeftApart(db, rfp_id).map((a) => [a.cell, a.rows.map((r) => r.label)])).toEqual([["1.Bidder!H7", ["#25", "#62", "#65", "#66"]]]);
     // A change brought back from Excel waits on the second twin: it stays, and says why.
     db.insert(proposed_changes).values({ rfp_id, source: "excel", batch_id: "b", target_type: "response_item", target_id: titleAgain.requirement_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "VP", created_by: "joana" }).run();
     const r = removeAnswerCellTwins(db, rfp_id, "connor");

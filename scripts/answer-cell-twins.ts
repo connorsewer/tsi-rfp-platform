@@ -19,7 +19,7 @@ import { backupNow, backupOn } from "@/lib/backup/backup";
 import type { Db } from "@/lib/domain/db";
 import { ROOT_ON_LIVE_DB, rootOnLiveDb } from "@/lib/domain/db";
 import * as schema from "@/lib/domain/schema";
-import { answerCellTwins, removeAnswerCellTwins, type Twin } from "@/lib/extract/answer-cell-twins";
+import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins, type Twin } from "@/lib/extract/answer-cell-twins";
 
 const flag = (name: string) => process.argv.flatMap((a, i) => (a === `--${name}` && process.argv[i + 1] ? [process.argv[i + 1]] : []))[0] ?? null;
 const line = (t: Twin) => `${t.cell}: ${t.twin.label ?? t.twin.requirement_id} repeats ${t.kept.label ?? t.kept.requirement_id}. ${t.stays ? `Stays: ${t.stays}` : "Comes off."}`;
@@ -42,6 +42,11 @@ async function main() {
 
   const twins = answerCellTwins(db, rfp_id);
   console.log([`# Questions listed twice for one answer cell${apply ? "" : " (dry run: nothing written)"}`, "", ...twins.map(line)].join("\n"));
+  const apart = answerCellsLeftApart(db, rfp_id);
+  if (apart.length) {
+    console.log(`\nSame words for one cell, but read from different files or from none, so left alone (${apart.length}):`);
+    for (const a of apart) console.log(`${a.cell}: ${a.rows.map((r) => `${r.label ?? r.requirement_id} (${r.book})`).join(", ")}`);
+  }
   const off = twins.filter((t) => !t.stays).length;
   console.log(`\n${twins.length === 1 ? "1 twin" : `${twins.length} twins`}: ${off} can come off, ${twins.length - off} stay.`);
   if (!off) return console.log("Nothing to do.");
