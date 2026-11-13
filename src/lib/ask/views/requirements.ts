@@ -233,7 +233,8 @@ export const requirementsPageView = defineView({
     const file = search.get("file");
     const changed = WORDS_FILTER.find((w) => w === search.get("words")) ?? null;
     const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
-    // The page's Listed twice view: each copy of a question a read listed twice for one answer cell, beside the row it repeats.
+    // The page's Listed twice view (said only when there is one, as the page shows it): each copy of a question a read listed twice for one answer cell, beside the row it repeats.
+    const twins = data.rows.filter((r) => r.twin_of).length;
     const twice = new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : [])));
     const matches = data.rows.filter(
       (r) =>
@@ -251,7 +252,7 @@ export const requirementsPageView = defineView({
     const sent = documentStatuses(db, rfp_id);
     return {
       filter,
-      counts: { requirements: f.requirements, headings: f.headings, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length, removed_rows: data.removed.length, listed_twice: data.rows.filter((r) => r.twin_of).length, left_off_the_list: data.reads.reduce((n, r) => n + r.unaccounted.length + r.more_unread + r.furniture.length + r.more_furniture, 0) },
+      counts: { requirements: f.requirements, headings: f.headings, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length, removed_rows: data.removed.length, ...(twins > 0 && { listed_twice: twins }), left_off_the_list: data.reads.reduce((n, r) => n + r.unaccounted.length + r.more_unread + r.furniture.length + r.more_furniture, 0) },
       // D-376: the files the rows come from; file=<id> lists one file's rows, as the page's File filter does.
       files: data.reads.map((r) => ({ id: r.package_item_id, name: outside("buyer_file", r.name), rows: data.rows.filter((x) => x.kind !== "heading" && x.file === r.package_item_id).length })),
       ...(data.rows.some((r) => !r.file) && { added_by_hand: data.rows.filter((r) => r.kind !== "heading" && !r.file).length }),
