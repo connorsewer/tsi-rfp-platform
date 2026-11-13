@@ -1,3 +1,5 @@
+import { eq } from "drizzle-orm";
+import { response_items } from "@/lib/domain/schema";
 import type { Db } from "@/lib/domain/db";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
@@ -6,6 +8,7 @@ import { sourceChanges, type SourceChange } from "@/lib/library/source-changes";
 import { buyerQuestionsByRequirement, type BuyerQuestionRow } from "@/lib/rfp/buyer-questions";
 import { sameQuestionNote, sameQuestions, type SameQuestion, type SameQuestionNote } from "./reworded";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { questionChangedSince } from "./question-changed";
 
 /**
  * The things to know about a question that aren't in its words: a cited entry that
@@ -33,6 +36,7 @@ export type AnswerNote = NoteBase &
     | { type: "buyer"; question: BuyerQuestionRow }
     | { type: "restricted"; entries: Array<{ id: string; title: string; words: string }> }
     | { type: "same"; same: SameQuestionNote }
+    | { type: "question_changed" }
   );
 
 /** What the notes read once per RFP, so the Document doesn't ask again for every question. */
@@ -44,6 +48,8 @@ export interface NotesContext {
   groups: Map<string, SameQuestion>;
   /** requirement_id → its label ("3.3.1"), for "the same question as 3.2". */
   labels: ReadonlyMap<string, string>;
+  /** D-521: the answer versions written on words their question no longer has. */
+  moved: ReadonlySet<string>;
 }
 
 export function notesContext(db: Db, rfp_id: string, labels: ReadonlyMap<string, string>): NotesContext {
@@ -58,6 +64,7 @@ export function notesContext(db: Db, rfp_id: string, labels: ReadonlyMap<string,
     buyer: buyerQuestionsByRequirement(db, rfp_id),
     groups: sameQuestions(db, rfp_id),
     labels,
+    moved: questionChangedSince(db, db.select({ response_item_id: response_items.response_item_id, requirement_id: response_items.requirement_id, created_at: response_items.created_at }).from(response_items).where(eq(response_items.rfp_id, rfp_id)).all()),
   };
 }
 
@@ -73,6 +80,18 @@ export function answerNotes(
   const root = `/rfps/${ctx.rfp_id}`;
   const notes: AnswerNote[] = [];
   const approved = isApprovedStatus(q.item?.status);
+
+  // D-521: the question's words changed after this answer was written (an edit, a Split or Join, or a re-read).
+  if (q.item && ctx.moved.has(q.item.response_item_id)) {
+    notes.push({
+      type: "question_changed",
+      key: "question_changed",
+      kind: "its question changed since this was written",
+      urgent: true,
+      text: "Read the answer against the question's words now, or redraft it. It is not approved with the clean answers until then.",
+      href: `${root}/requirements`,
+    });
+  }
 
   const change = q.item ? ctx.changes.get(q.item.response_item_id) : undefined;
   if (change?.kind === "retired") {
