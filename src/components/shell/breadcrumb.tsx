@@ -5,7 +5,6 @@ import { titleParts } from "@/lib/library/reading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { liteTabViews, locate, locateLiteTab } from "@/components/rfp/stages";
-import { useLiteFor } from "@/components/rfp/lite-crumb";
 import { CONTENT_SEGMENT_LABELS, PLACE_ICONS, SEGMENT_LABELS } from "./nav";
 import { IconTile } from "@/components/tsi/icon-tile";
 import { PLACE_HUE } from "@/lib/design/identity";
@@ -85,7 +84,7 @@ export function Breadcrumb() {
   const named = useCrumbName(pathname);
   const segments = pathname.split("/").filter(Boolean);
   const inRfp = segments[0] === "rfps" && segments.length > 2;
-  const lite = useLiteFor(inRfp ? segments[1] : null);
+  const lite = shell.rfpViewChoice === "lite";
   const settings = settingsPlace(segments);
   const crumbs: Crumb[] = settings ?? segments.slice(0, inRfp ? 2 : segments.length).flatMap((segment, i) => {
     const inContent = segments[0] === "content";
