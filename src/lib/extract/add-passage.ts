@@ -7,7 +7,7 @@ import { recordEvent } from "@/lib/export/paths";
 import { writeSourceReferences } from "./context";
 import { REMOVED_STATUS, type EditResult } from "./edit";
 import { inDocumentOrder } from "./outline";
-import { makeRoom, type Spot } from "./place";
+import { makeRoom, renamedLine, renamedRows, type Spot } from "./place";
 import { bodyOf, CAPTURED_BY, sameKey } from "./requirements";
 
 /**
@@ -94,7 +94,7 @@ export function addPassageRow(db: Db, input: { rfp_id: string; passage_id: strin
       related_object_id: added.requirement_id,
       metadata: { text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: null, after: plan.after, ordinals: room.changes, from_flagged_passage: true, passage_id: p.passage_id, row: added },
     });
-    return added;
+    return { added, renamed: renamedLine(renamedRows(txDb(tx), room.changes)) };
   });
-  return { ok: true, message: `Added as a row: ${text.length > 60 ? `${text.slice(0, 59)}…` : text}`, requirement_id: row.requirement_id, batch: correlation_id };
+  return { ok: true, message: `Added as a row: ${text.length > 60 ? `${text.slice(0, 59)}…` : text}${row.renamed ? `.${row.renamed}` : ""}`, requirement_id: row.added.requirement_id, batch: correlation_id };
 }

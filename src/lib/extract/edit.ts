@@ -7,7 +7,7 @@ import { document_passages, package_items, required_artifacts, requirement_gates
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
-import { makeRoom, type OrdinalChange, type Spot } from "./place";
+import { makeRoom, renamedLine, renamedRows, type OrdinalChange, type Spot } from "./place";
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
 import { fileOfRows } from "./list-confirm";
 
@@ -134,7 +134,9 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
       // `ordinals`: the rows it moved down to make room, so Undo can move them back.
       metadata: { text, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind, heading_level, after: input.after ?? null, ordinals: room.changes, row, ...(row.question_print === false ? { question_print: false } : {}) },
     });
-    return { ok: true as const, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
+    // D-429: rows below with no number of their own read a new "#N" name, so the toast says how many.
+    const renamed = renamedLine(renamedRows(t, room.changes));
+    return { ok: true as const, message: `${row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`}${renamed}`, requirement_id: row.requirement_id };
   });
 }
 
@@ -746,5 +748,5 @@ export function splitRow(db: Db, input: SplitInput & { actor_id: string }): Edit
     metadata: { text: added.requirement_text, label: added.source_label, mandatory_level: added.mandatory_level, kind: added.kind, heading_level: added.heading_level, split_from: r.requirement_id, ordinals, row: added },
   });
   const name = r.source_label ?? `#${r.ordinal + 1}`;
-  return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.`, requirement_id: r.requirement_id, batch: correlation_id };
+  return { ok: true, message: `${name} split in two: ${partWord(first)}, then ${partWord(second)}.${renamedLine(renamedRows(db, ordinals, [r.requirement_id]))}`, requirement_id: r.requirement_id, batch: correlation_id };
 }

@@ -10,6 +10,7 @@ import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/export/paths";
 import { clipAtWord } from "@/lib/text/clip";
 import type { EditResult } from "./edit";
+import { renamedLine, renamedRows } from "./place";
 import { TOP_OF_LIST } from "./top-of-list";
 import { HEADING_LEVELS, headingPaths, headingWords, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 
@@ -187,7 +188,8 @@ export function moveRequirements(db: Db, input: { rfp_id: string; requirement_id
       metadata: { under: plan.under?.requirement_id ?? TOP_OF_LIST, moved: plan.moved.map((r) => r.requirement_id), ordinals: plan.ordinals, levels: plan.levels, order },
     });
   });
-  return { ok: true, message: sentence(plan), batch: correlation_id };
+  // D-429: other rows with no number of their own read a new "#N" name, so the toast says how many.
+  return { ok: true, message: `${sentence(plan)}${renamedLine(renamedRows(db, plan.ordinals, plan.moved.map((r) => r.requirement_id)))}`, batch: correlation_id };
 }
 
 const changes = <C extends Change | LevelChange>(v: unknown, ok: (x: unknown) => boolean): C[] | null => (Array.isArray(v) && v.every((c) => Array.isArray(c) && c.length === 3 && typeof c[0] === "string" && ok(c[1]) && ok(c[2])) ? (v as C[]) : null);
@@ -240,5 +242,7 @@ export function unmoveRequirements(db: Db, principal: Principal, input: { rfp_id
   if (!e) return { ok: false, message: "There is no move to undo." };
   if (alreadyReversed(db, input.rfp_id, e.event_id)) return { ok: false, message: "That move is already undone." };
   const done = db.transaction((tx) => reverseMoved(txDb(tx), e, { principal, undoes_turn: input.batch, reason: UNMOVED }));
-  return done.ok ? { ok: true, message: "The rows are back where they were." } : { ok: false, message: done.why };
+  const m = (e.metadata ?? {}) as { ordinals?: Change[]; moved?: string[] };
+  const back = done.ok ? renamedLine(renamedRows(db, m.ordinals ?? [], m.moved ?? []), true) : "";
+  return done.ok ? { ok: true, message: `The rows are back where they were.${back}` } : { ok: false, message: done.why };
 }

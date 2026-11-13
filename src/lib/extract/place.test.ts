@@ -162,6 +162,31 @@ describe("D-429: one order on an RFP with no headings", () => {
     ]);
   });
 
+  it("says in the toast how many rows below get a new # name, and Undo says they have them back", () => {
+    const { db, rfp_id } = setup([
+      [null, "First."],
+      [null, "Second."],
+      [null, "Third."],
+    ]);
+    const [first, , third] = inDocumentOrder(db, rfp_id);
+    const added = addRequirement(db, { rfp_id, actor_id: "nikki.parker", text: "Added under the first.", mandatory_level: "mandatory", kind: "question", after: first.requirement_id });
+    expect(added.message).toBe("Question added. 2 rows below now have new # names.");
+    const moved = moveRequirements(db, { rfp_id, requirement_ids: [third.requirement_id], under: TOP_OF_LIST, actor_id: "nikki.parker" });
+    expect(moved.message).toMatch(/ 3 rows below now have new # names\.$/);
+    expect(unmoveRequirements(db, nikki, { rfp_id, batch: moved.batch! }).message).toBe("The rows are back where they were. 3 rows have their # names back.");
+  });
+
+  it("splits a row with no number and says 1 row below gets a new # name; Undo gives it back", () => {
+    const { db, rfp_id } = setup([
+      [null, "First part. Second part."],
+      [null, "Next row."],
+    ]);
+    const [row] = inDocumentOrder(db, rfp_id);
+    const r = splitRow(db, { rfp_id, requirement_id: row.requirement_id, second_starts: "Second part", first_kind: "question", second_kind: "question", actor_id: "nikki.parker" });
+    expect(r.message).toMatch(/ 1 row below now has a new # name\.$/);
+    expect(unsplitRow(db, nikki, { rfp_id, batch: r.batch! }).message).toBe("#1 is one row again. 1 row has its # name back.");
+  });
+
   it("puts back an add made before D-429 by the number it moved rows down from", () => {
     const { db, rfp_id, id } = setup();
     const row = db.insert(requirements).values({ rfp_id, ordinal: 1, requirement_text: "Old add.", normalized_requirement: "Old add.", category: "general", kind: "question", mandatory_level: "mandatory", status: "confirmed" }).returning().get();

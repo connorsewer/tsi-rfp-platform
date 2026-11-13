@@ -11,7 +11,7 @@ import { answer_comments, department_asks, answer_outcome_marks, matrix_notes, r
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
-import { changesOf, unplace } from "./place";
+import { changesOf, renamedLine, renamedRows, unplace } from "./place";
 import { REMOVED_STATUS } from "./outline";
 import { normalize } from "./requirements";
 
@@ -318,7 +318,8 @@ export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string
     if (err instanceof Stays) return { ok: false, message: err.message };
     throw err;
   }
-  return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} is one row again.` };
+  const back = renamedLine(renamedRows(db, changesOf(meta(added).ordinals) ?? [], [edited.related_object_id ?? ""]), true);
+  return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} is one row again.${back}` };
 }
 
 /** The reason a join taken back on the page carries, which Activity shows beside it. */

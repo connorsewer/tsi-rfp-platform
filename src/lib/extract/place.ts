@@ -1,6 +1,7 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements } from "@/lib/domain/schema";
+import { REMOVED_STATUS } from "./outline";
 
 /**
  * D-429. Room for one new row in an RFP's stored order (ordinal), so every row keeps its own number and every
@@ -72,4 +73,26 @@ export function unplace(db: Db, rfp_id: string, changes: readonly OrdinalChange[
     if (done.changes) back.push([id, after, before]);
   }
   return back;
+}
+
+/**
+ * How many of these rows show a "#N" name that the change gave a new number: rows with no number of their own,
+ * not headings and not removed. `except`: the rows the act itself placed, which the toast names on its own.
+ */
+export function renamedRows(db: Db, changes: readonly OrdinalChange[], except: readonly string[] = []): number {
+  const ids = changes.map(([id]) => id).filter((id) => !except.includes(id));
+  if (!ids.length) return 0;
+  return db
+    .select({ label: requirements.source_label, kind: requirements.kind, status: requirements.status })
+    .from(requirements)
+    .where(inArray(requirements.requirement_id, ids))
+    .all()
+    .filter((r) => !r.label && r.kind !== "heading" && r.status !== REMOVED_STATUS).length;
+}
+
+/** The toast's line about those names: after the act, and after its Undo. Empty when no name changed. */
+export function renamedLine(n: number, undo = false): string {
+  if (!n) return "";
+  if (undo) return n === 1 ? " 1 row has its # name back." : ` ${n} rows have their # names back.`;
+  return n === 1 ? " 1 row below now has a new # name." : ` ${n} rows below now have new # names.`;
 }
