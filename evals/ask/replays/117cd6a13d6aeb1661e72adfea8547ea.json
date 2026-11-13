@@ -1,0 +1,73 @@
+{
+ "key": "117cd6a13d6aeb1661e72adfea8547ea",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_052d3523f4208443006af702859d7487d1847f237db4841ec3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052d3523f4208443006af702859d7487d1847f237db4841ec3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_052d3523f4208443006af702859d7487d1847f237db4841ec3",
+   "delta": "A super admin closes this RFP on **The RFP**. Ask them to record that TSI withdrew and close it there. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_052d3523f4208443006af702859d7487d1847f237db4841ec3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_052d3523f4208443006af702859d7487d1847f237db4841ec3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9396,
+     "noCache": 3,
+     "cacheRead": 9069,
+     "cacheWrite": 324
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9396,
+     "input_tokens_details": {
+      "cache_write_tokens": 324,
+      "cached_tokens": 9069
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9459
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_052d3523f4208443006af702845c8087d18d1db07f9b4b6f24",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -112,6 +112,15 @@ export function closedRefusal(db: Db, rfp_id: string, done = "drafted"): string 
 }
 
 /**
+ * D-506b. Whether the RFP is at or past the pursue decision, with no authorization counted. First drafts start on their
+ * own only then: a pre-decision authorization lets a person draft, and does not start a run.
+ */
+export function pastPursueDecision(db: Db, rfp_id: string): boolean {
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  return !!rfp && RFP_LIFECYCLE_STATE.indexOf(rfp.state) >= DRAFTABLE_FROM;
+}
+
+/**
  * Drafting spends reasoning-tier money, so it waits for the pursue decision
  * unless a person authorized drafting before it (vault BR-006). Null means go.
  */
@@ -121,7 +130,7 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
   const state = rfpIs(rfp.lifecycle_state);
   const closed = closedRefusal(db, rfp_id);
   if (closed) return closed;
-  if (RFP_LIFECYCLE_STATE.indexOf(rfp.lifecycle_state) >= DRAFTABLE_FROM) return null;
+  if (pastPursueDecision(db, rfp_id)) return null;
   const authorized = db
     .select()
     .from(pre_decision_work_authorizations)

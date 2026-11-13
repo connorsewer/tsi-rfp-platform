@@ -35,6 +35,10 @@ export const draftRemainingAnswers = serverAction("draft_all", (rfp_id: string) 
 
 /** Ends the drafting run after the draft in progress. What it drafted stays. */
 export const stopDraftingRun = serverAction("draft_all_stop", (rfp_id: string) => ({ rfp_id }));
+/** D-506 step 2: withdraws what the newest first-drafts run wrote that nobody changed since. */
+export const takeBackFirstDrafts = serverAction("take_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
+/** D-506b: brings back what Take back the first drafts withdrew, where the question has room for it. */
+export const putBackFirstDrafts = serverAction("put_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
 export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (rfp_id: string) => ({ rfp_id }));

@@ -1,0 +1,73 @@
+{
+ "key": "a5c0a15a105a55100af39e3e9beb8058",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00e681fc2845aeb8006af701d4056c87d19955abd980343fcc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e681fc2845aeb8006af701d4056c87d19955abd980343fcc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00e681fc2845aeb8006af701d4056c87d19955abd980343fcc",
+   "delta": "I proposed a best-guess draft for question #34 about breach notification. It leaves blanks for TSI details the library does not support, including how quickly Cedar Plains would be notified. The proposal waits for you to review, edit, accept, or reject it; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00e681fc2845aeb8006af701d4056c87d19955abd980343fcc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00e681fc2845aeb8006af701d4056c87d19955abd980343fcc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17375,
+     "noCache": 3,
+     "cacheRead": 17151,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17375,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cached_tokens": 17151
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17465
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00e681fc2845aeb8006af701d2392087d1bc0cf4c367af870a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

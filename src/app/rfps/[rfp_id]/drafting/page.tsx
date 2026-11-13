@@ -77,7 +77,8 @@ import { actorName } from "@/lib/shell/people";
 import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
+import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
+import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
@@ -204,12 +205,19 @@ export default async function WriteAnswersPage({
   const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}${forYou.length ? `, ${forYou.length} for you` : ""}` : ""}${declined ? ` · ${declined} the library could not answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
-      ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
+      ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts by Signet: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
         ? held.count > 0
           ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on ${held.words === held.count ? "scanned pages" : held.words > 0 ? "the requirements list or scanned pages" : "the requirements list"}${tail}`
           : `Every question the library can answer has a draft${tail}`
         : `${notDrafted(remaining)}${tail}`;
+
+  // D-506 step 2: first drafts start with no press, so the newest run can be taken back whole while anything of it is left.
+  const back = !drafting && canWrite ? takeBackPreview(db, rfp_id) : null;
+  const firstDraftsBack = back?.ok ? { changes: back.changes.size + back.guesses, run: takeBackFirstDrafts, undo: putBackFirstDrafts } : null;
+  // D-506b: and what was taken back can be put back, so a take back is not final either.
+  const putBack = !drafting && canWrite ? putBackPreview(db, rfp_id) : null;
+  const firstDraftsPutBack = putBack?.ok ? { changes: putBack.drafts + putBack.guesses, run: putBackFirstDrafts } : null;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -461,6 +469,8 @@ export default async function WriteAnswersPage({
               approveClean={approveCleanAnswersAction}
               review={approveView}
               scope={libraryScopeLine(db, rfp_id)}
+              takeBack={firstDraftsBack}
+              putBack={firstDraftsPutBack}
             />
             {canWrite && !approveView && (
             <DraftingNotes

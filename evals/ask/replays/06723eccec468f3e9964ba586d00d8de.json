@@ -1,0 +1,73 @@
+{
+ "key": "06723eccec468f3e9964ba586d00d8de",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0214f074c85ebb10006af6fc5c16c887d1961fee51d138db5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0214f074c85ebb10006af6fc5c16c887d1961fee51d138db5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0214f074c85ebb10006af6fc5c16c887d1961fee51d138db5e",
+   "delta": "Yes. **From RFPs has 8 suggestions waiting for your review:** 6 approved answers and 2 expert replies. None enters the library without a person’s approval. [[/content/inbox]][[/today]]\n\nOne approved answer has a blocked claim and a figure that contradicts the facts registry, so it needs care before reuse. [[response_item:⟨id:10⟩]]\n\nUse **From RFPs** to review the suggestions. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0214f074c85ebb10006af6fc5c16c887d1961fee51d138db5e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0214f074c85ebb10006af6fc5c16c887d1961fee51d138db5e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21728,
+     "noCache": 3,
+     "cacheRead": 21584,
+     "cacheWrite": 141
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21728,
+     "input_tokens_details": {
+      "cache_write_tokens": 141,
+      "cached_tokens": 21584
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21847
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0214f074c85ebb10006af6fc5b2cf087d19a7a339500ab0539",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

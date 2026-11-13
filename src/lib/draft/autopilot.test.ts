@@ -1,8 +1,11 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { askAboutThinDraft, autopilotPlan, startAutopilot } from "./autopilot";
+import { askAboutThinDraft, autopilotPlan, startFirstDrafts } from "./autopilot";
+
+// Before step 2 of D-506: first drafts start at plan confirm only. `first-drafts-reading.test.ts` holds step 2.
+const startAutopilot = (db: Parameters<typeof startFirstDrafts>[0], gw: AiGateway, rfp_id: string) => startFirstDrafts(db, gw, rfp_id, "plan");
 import type { DraftResult } from "./draft";
 
 function seed(levels: Array<"approved" | "partial" | "none" | null>) {
@@ -19,6 +22,9 @@ function seed(levels: Array<"approved" | "partial" | "none" | null>) {
 const failing = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
 
 describe("autopilot first drafts (AI plan phase 3)", () => {
+  beforeEach(() => {
+    process.env.AUTOPILOT = "plan";
+  });
   afterEach(() => {
     delete process.env.AUTOPILOT;
   });
@@ -40,12 +46,13 @@ describe("autopilot first drafts (AI plan phase 3)", () => {
     expect(autopilotPlan(db, rfp.rfp_id, 0.03, 0.01).ask).toEqual([qs[1].requirement_id, qs[2].requirement_id]);
   });
 
+  // The cap is $20 per RFP (policy, 2026-11-11).
   it("keeps expert questions under the same spend cap", () => {
     const { db, rfp } = seed(["partial", "partial", "partial"]);
-    const plan = autopilotPlan(db, rfp.rfp_id, 0.3, 0.2);
+    const plan = autopilotPlan(db, rfp.rfp_id, 6, 4);
     expect(plan.fits).toBe(2);
     expect(plan.ask).toHaveLength(2);
-    expect(plan.estimated_usd).toBe(1);
+    expect(plan.estimated_usd).toBe(20);
   });
 
   it("asks for the answer itself when a thin question's draft is declined, and nothing when the draft found everything", async () => {
@@ -71,14 +78,14 @@ describe("autopilot first drafts (AI plan phase 3)", () => {
 
   it("stops at the spend cap", () => {
     const { db, rfp } = seed(["approved", "approved", "approved"]);
-    expect(autopilotPlan(db, rfp.rfp_id, 0.4).fits).toBe(2);
+    expect(autopilotPlan(db, rfp.rfp_id, 8).fits).toBe(2);
   });
 
   it("runs once: not when the RFP already has answers, and not when switched off", async () => {
     const { db, rfp, qs } = seed(["approved"]);
     process.env.AUTOPILOT = "off";
-    expect(await startAutopilot(db, failing, rfp.rfp_id)).toEqual({ started: false, reason: "Autopilot is off." });
-    delete process.env.AUTOPILOT;
+    expect(await startAutopilot(db, failing, rfp.rfp_id)).toEqual({ started: false, reason: "First drafts are off." });
+    process.env.AUTOPILOT = "plan";
     db.insert(S.response_items).values({ rfp_id: rfp.rfp_id, requirement_id: qs[0].requirement_id, response_text: "Yes.", status: "drafted" }).run();
     expect(await startAutopilot(db, failing, rfp.rfp_id)).toMatchObject({ started: false });
   });

@@ -1,0 +1,73 @@
+{
+ "key": "d52688d0762078a93deb231892def885",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01381cc6b0f97dad006af6f9371c1c87d18a0befd198b9b7b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01381cc6b0f97dad006af6f9371c1c87d18a0befd198b9b7b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01381cc6b0f97dad006af6f9371c1c87d18a0befd198b9b7b3",
+   "delta": "**Not an exact duplicate that I found.** The closest match is **Patient payment options**, which also says an agent can set up a payment plan. [[⟨id:1⟩]][[⟨id:3⟩]]\n\nThis entry adds a distinct point: the plan’s terms follow the client’s financial assistance policy. The closest match does not say that. I would treat them as overlapping, not identical. [[⟨id:1⟩]][[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01381cc6b0f97dad006af6f9371c1c87d18a0befd198b9b7b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01381cc6b0f97dad006af6f9371c1c87d18a0befd198b9b7b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13300,
+     "noCache": 3,
+     "cacheRead": 11856,
+     "cacheWrite": 1441
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13300,
+     "input_tokens_details": {
+      "cache_write_tokens": 1441,
+      "cached_tokens": 11856
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13468
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01381cc6b0f97dad006af6f9363c7c87d188eb09f428bbdb2e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -7,7 +7,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
-import { latestStepJob, startStep, STEP_NAME } from "@/lib/chain/steps";
+import { latestStepJob, startFirstDraftsAfter, startStep, STEP_NAME } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { DECISION_SOURCE, PURSUIT_DECISION } from "@/lib/domain/enums";
 import { isJobLive } from "@/lib/extract/jobs";
@@ -125,7 +125,11 @@ function decide(revises: boolean) {
     }
     const moved = result.new_state === result.previous_state ? "The RFP stays where it is." : `The RFP is now ${rfpIs(result.new_state)}.`;
     // A pursued RFP gets its tier suggestion and a plan drafted for it in one background step.
-    const next = result.new_state === "pursue_approved" && startStep(db, await gatewayOf(gateway), i.rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
+    const pursued = result.new_state === "pursue_approved";
+    const gw = pursued ? await gatewayOf(gateway) : null;
+    const next = gw && startStep(db, gw, i.rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
+    // D-506 step 2: pursuing allows drafting, so first drafts start now, with the plan or without it.
+    if (gw) await startFirstDraftsAfter(db, gw, i.rfp_id, "pursue");
     return { ok: true, message: `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
   };
 }
