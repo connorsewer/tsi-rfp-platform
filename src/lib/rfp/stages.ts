@@ -151,7 +151,7 @@ export const LITE_TABS: LiteTab[] = [
   { key: "draft", label: "Draft", path: "drafting/document" },
   { key: "signoff", label: "Sign-off", path: "review" },
   { key: "send", label: "Send", path: "export" },
-  { key: "decide", label: "Go/no-go", path: "decision", apart: true },
+  { key: "decide", label: "Go or no-go", path: "decision", apart: true },
 ];
 
 /** The Overview and Activity sit apart from the stages, but each still lights a Lite tab. */
