@@ -58,7 +58,7 @@ function oneOrder(db: Db, rfp_id: string) {
   return o.word.map((id) => words(db, id));
 }
 const stored = (db: Db, rfp_id: string) => inDocumentOrder(db, rfp_id, { removed: true }).map((r) => [r.requirement_id, r.ordinal]);
-const lastEvent = (db: Db, type: string) => db.select().from(workflow_events).where(eq(workflow_events.event_type, type)).all().at(-1)!;
+const lastEvent = (db: Db, type: "requirement.added") => db.select().from(workflow_events).where(eq(workflow_events.event_type, type)).all().at(-1)!;
 
 describe("D-429: one order on an RFP with no headings", () => {
   it("reads 1.10 after 1.02 because the RFP stores it there, and every page agrees", () => {
