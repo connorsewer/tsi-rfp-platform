@@ -101,6 +101,7 @@ describe("fact links kept on every write", () => {
 const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }> = {
   "ask/eval/fixture.ts": { writes: 2, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
   "domain/trust.ts": { writes: 1, refreshes: true, why: "trust decisions" },
+  "evals/backtest.ts": { writes: 2, refreshes: false, why: "archives and restores entries on the backtest's own copy of the database, never the app's" },
   "evals/draft-eval.ts": { writes: 2, refreshes: false, why: "test data for the drafting eval" },
   "evals/ui-fixture.ts": { writes: 1, refreshes: false, why: "test data; scripts/seed-ui-fixture.ts refreshes once after it" },
   "library/bulk.ts": { writes: 3, refreshes: true, why: "an undone trust decision refreshes; tags and review dates do not touch the links" },

@@ -39,7 +39,11 @@ async function main() {
   const out = opt("out") ?? "./backtest-out";
   fs.mkdirSync(out, { recursive: true });
   const copy = path.join(os.tmpdir(), `backtest-${Date.now()}.sqlite`);
-  fs.copyFileSync(src, copy);
+  // A WAL database can hold committed pages in -wal that a file copy misses; SQLite's backup reads them.
+  const Database = (await import("better-sqlite3")).default;
+  const source = new Database(src, { readonly: true, fileMustExist: true });
+  await source.backup(copy);
+  source.close();
   // The app's gateway opens DATABASE_PATH: point it at the copy before anything opens a database.
   process.env.DATABASE_PATH = copy;
 
