@@ -15,6 +15,7 @@ import { meaningOn, unit } from "@/lib/retrieve/embeddings";
 import { plainText } from "@/lib/text/rich";
 import { questionSimilarity, questionWords, wordSimilarity } from "./last-time";
 import { listHold } from "@/lib/extract/list-gate";
+import { answerCellsOf } from "@/lib/extract/answer-cell-twins";
 
 /**
  * D-124 (AI review item 10). The same question asked twice in one RFP, in other words: "Describe
@@ -53,6 +54,8 @@ export interface QuestionText {
   ordinal: number;
   text: string;
   parent_requirement_id: string | null;
+  /** The answer cell the buyer's workbook gives it, when it has one (`answerCellsOf`). */
+  answer_cell?: { sheet: string; cell: string } | null;
 }
 
 export interface Link {
@@ -80,16 +83,24 @@ const setHash = (qs: QuestionText[]) =>
     .slice(0, 20);
 
 export function questionsOf(db: Db, rfp_id: string): QuestionText[] {
+  const cells = answerCellsOf(db, rfp_id);
   return db
     .select({ requirement_id: requirements.requirement_id, ordinal: requirements.ordinal, text: requirements.requirement_text, parent_requirement_id: requirements.parent_requirement_id })
     .from(requirements)
     .where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.kind, "question")))
     .orderBy(asc(requirements.ordinal))
-    .all();
+    .all()
+    .map((q) => ({ ...q, answer_cell: cells.get(q.requirement_id) ?? null }));
 }
 
-/** A question and the sub-question under it are never "the same question". */
-const related = (a: QuestionText, b: QuestionText) => a.parent_requirement_id === b.requirement_id || b.parent_requirement_id === a.requirement_id;
+/**
+ * Never "the same question": a question and the sub-question under it, and two fields of one form,
+ * answered in different cells of one sheet of one workbook (PECO's Contact Person and Position Title).
+ */
+const neverSame = (a: QuestionText, b: QuestionText) =>
+  a.parent_requirement_id === b.requirement_id ||
+  b.parent_requirement_id === a.requirement_id ||
+  (!!a.answer_cell && !!b.answer_cell && a.answer_cell.sheet === b.answer_cell.sheet && a.answer_cell.cell !== b.answer_cell.cell);
 
 function stored(db: Db, rfp_id: string): Stored | null {
   const row = db
@@ -132,7 +143,7 @@ function wordLinks(qs: QuestionText[]): Link[] {
   const words = qs.map((q) => questionWords(q.text));
   for (let i = 0; i < qs.length; i++)
     for (let j = i + 1; j < qs.length; j++) {
-      if (related(qs[i], qs[j])) continue;
+      if (neverSame(qs[i], qs[j])) continue;
       const s = wordSimilarity(words[i], words[j]);
       if (s >= WORDS_ALONE) out.push({ a: qs[i].requirement_id, b: qs[j].requirement_id, p: Math.round(s * 1000) / 1000, via: "words" });
     }
@@ -158,7 +169,7 @@ export function sameQuestions(db: Db, rfp_id: string): Map<string, SameQuestion>
   const current = (l: Link) => {
     const a = byId.get(l.a);
     const b = byId.get(l.b);
-    return !!a && !!b && (rec?.hash === setHash(qs) || rec?.verdicts[pairKey(a, b)] !== undefined);
+    return !!a && !!b && !neverSame(a, b) && (rec?.hash === setHash(qs) || rec?.verdicts[pairKey(a, b)] !== undefined);
   };
   const cut = unlinked(db, rfp_id);
   const links = [...(rec?.links ?? []).filter(current), ...wordLinks(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
@@ -231,7 +242,7 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
   const verdicts: Record<string, number> = { ...(rec?.verdicts ?? {}) };
   const candidates = new Map<string, [QuestionText, QuestionText]>();
   const add = (a: QuestionText, b: QuestionText) => {
-    if (a.requirement_id === b.requirement_id || related(a, b)) return;
+    if (a.requirement_id === b.requirement_id || neverSame(a, b)) return;
     const [x, y] = a.ordinal <= b.ordinal ? [a, b] : [b, a];
     candidates.set(pairKey(x, y), [x, y]);
   };

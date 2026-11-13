@@ -46,6 +46,16 @@ function rowsAndBooks(db: Db, rfp_id: string) {
 
 const cellOf = (r: typeof requirements.$inferSelect) => `${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
 
+/**
+ * Each live row's answer cell: the sheet of the workbook it was read from, and the cell. Two rows on one
+ * sheet of one workbook at different cells are separate fields (Contact Person in H7, Position Title in
+ * H8), however alike their words; Signet never treats them as one question asked again.
+ */
+export function answerCellsOf(db: Db, rfp_id: string): Map<string, { sheet: string; cell: string }> {
+  const { rows, bookOf } = rowsAndBooks(db, rfp_id);
+  return new Map(rows.map((r) => [r.requirement_id, { sheet: `${bookOf(r)}|${r.answer_slot!.sheet}`, cell: r.answer_slot!.cell }] as const));
+}
+
 export function answerCellTwins(db: Db, rfp_id: string): Twin[] {
   const { rows, bookOf } = rowsAndBooks(db, rfp_id);
   const answered = new Set(

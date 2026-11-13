@@ -82,6 +82,37 @@ describe("finding reworded questions", () => {
     expect(sameQuestions(db, rfp_id).has(screening.requirement_id)).toBe(false);
   });
 
+  it("never links two fields of one form, answered in different cells of one sheet (PECO's contact rows)", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "RFP", issuer_name: "PECO", lifecycle_state: "drafting" }).returning().get();
+    const q = (text: string, ordinal: number, cell: string, checksum: string) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: "question", ordinal, answer_slot: { sheet: "1.Bidder", cell, checksum } }).returning().get();
+    const contact = q("1\tPlease identify one individual for this RFP.\tContact Person", 0, "H7", "book-a");
+    const title = q("1\tPlease identify one individual for this RFP.\tPosition Title", 1, "H8", "book-a");
+    // The same field in another of the buyer's workbooks is the same question asked again.
+    const again = q("1\tPlease identify one individual for this RFP.\tContact Person", 2, "H7", "book-b");
+    const groups = sameQuestions(db, rfp.rfp_id);
+    expect(groups.has(title.requirement_id)).toBe(false);
+    expect(groups.get(again.requirement_id)).toEqual({ primary_id: contact.requirement_id, others: [again.requirement_id] });
+  });
+
+  it("never asks the judge about two fields of one sheet, and drops a link stored before that rule", async () => {
+    const db = openDb(":memory:");
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "RFP", issuer_name: "PECO", lifecycle_state: "drafting" }).returning().get();
+    const q = (text: string, ordinal: number, cell: string) =>
+      db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: "question", ordinal, answer_slot: { sheet: "1.Bidder", cell, checksum: "book-a" } }).returning().get();
+    const contact = q("Please name one person for this RFP: Contact Person", 0, "H7");
+    const title = q("Please name one person for this RFP: Position Title", 1, "H8");
+    const calls = { judge: 0 };
+    await linkReworded(db, gateway([[contact.requirement_text, title.requirement_text]], calls), rfp.rfp_id, "c1");
+    expect(calls.judge).toBe(0);
+    expect(sameQuestions(db, rfp.rfp_id).size).toBe(0);
+    const job = db.select().from(S.jobs).where(eq(S.jobs.kind, REWORDED_KIND)).get()!;
+    const result = job.result as { links: unknown[] };
+    db.update(S.jobs).set({ result: { ...result, links: [{ a: contact.requirement_id, b: title.requirement_id, p: 0.93, via: "judge" }] } }).where(eq(S.jobs.job_id, job.job_id)).run();
+    expect(sameQuestions(db, rfp.rfp_id).size).toBe(0);
+  });
+
   it("links on words alone when there is no judge", async () => {
     const { db, rfp_id, screening, hours } = seed();
     process.env.EMBEDDINGS = "off";
