@@ -25,12 +25,12 @@ export function ExcelListed({ rfpId, excel, labels, before }: { rfpId: string; e
 
 /** Where an edit brought back before stands now: waiting on the earlier file's page, accepted, or rejected. */
 function BroughtBeforeWords({ rfpId, at }: { rfpId: string; at: BroughtBefore | undefined }) {
-  if (at?.decision === "accepted") return <>Brought back before and accepted then.</>;
-  if (at?.decision === "rejected") return <>Brought back before and rejected then. To use these words, edit the answer in Signet.</>;
+  if (at?.decision === "accepted") return <>Accepted when it was first brought back.</>;
+  if (at?.decision === "rejected") return <>Rejected when it was first brought back. To use these words, edit the answer in Signet.</>;
   if (at?.decision === "pending" && at.import_id) {
     return (
       <>
-        Brought back before, {formatDateTime(at.uploaded_at ?? null)}. The change waits for review there.{" "}
+        {formatDateTime(at.uploaded_at ?? null)}. The change waits for review there.{" "}
         <TextLink inline href={`/rfps/${rfpId}/export/changes/${at.import_id}`}>
           Review it
         </TextLink>
