@@ -3,17 +3,13 @@
 // memory over the limit, or when the file is done. Plain JS on purpose: the child loads this file
 // as is, outside the Next build.
 //
-// Nothing here reaches the network. The engine's files (worker, core, English data) are all taken from
-// the installed packages by explicit path, and no language data is cached anywhere.
+// Nothing here reaches the network (see `ocr-engine.mjs`).
 import fs from "node:fs";
-import path from "node:path";
-import { createRequire } from "node:module";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createCanvas } from "@napi-rs/canvas";
 import { regionCrop } from "./region-crop.mjs";
-import { createWorker } from "tesseract.js";
+import { pageScale, startOcrWorker } from "./ocr-engine.mjs";
 
-const require = createRequire(import.meta.url);
 const { filePath, pages, dpi, maxSide, maxPixels, regions } = JSON.parse(process.argv[2]);
 
 // D-351: with `regions`, only those boxes of each page are read (a heading's number drawn as a small picture),
@@ -49,11 +45,6 @@ async function readRegions(page, boxes) {
   return words;
 }
 
-const packageDir = (name) => path.dirname(require.resolve(`${name}/package.json`));
-const langPath = path.join(packageDir("@tesseract.js-data/eng"), "4.0.0_best_int");
-const corePath = packageDir("tesseract.js-core");
-const workerPath = path.join(packageDir("tesseract.js"), "src/worker-script/node/index.js");
-
 // Resolves once the message has gone: the child exits right after its last one, which would otherwise be lost.
 const send = (m) => new Promise((resolve) => (process.send ? process.send(m, () => resolve()) : resolve()));
 const rssMb = () => Math.round(process.memoryUsage().rss / (1024 * 1024));
@@ -64,8 +55,7 @@ let loadingTask = null;
 try {
   loadingTask = getDocument({ data: new Uint8Array(fs.readFileSync(filePath)), isEvalSupported: false, disableFontFace: true, verbosity: 0 });
   const doc = await loadingTask.promise;
-  // No download, no cache: the data is read from the package and nothing is written.
-  worker = await createWorker("eng", 1, { workerPath, corePath, langPath, gzip: true, cacheMethod: "none", cachePath: "/nonexistent", logger: () => {} });
+  worker = await startOcrWorker();
   if (regions) await worker.setParameters({ tessedit_pageseg_mode: "7" });
   for (const pageNumber of pages) {
     const page = await doc.getPage(pageNumber);
@@ -76,9 +66,7 @@ try {
         continue;
       }
       const base = page.getViewport({ scale: 1 });
-      // 200 dpi, but never more than `maxSide` pixels on the long side or `maxPixels` in all.
-      let scale = Math.min(dpi / 72, maxSide / Math.max(base.width, base.height), Math.sqrt(maxPixels / (base.width * base.height)));
-      scale = Math.max(scale, 0.5);
+      const scale = pageScale(base, { dpi, maxSide, maxPixels });
       const viewport = page.getViewport({ scale });
       const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
       const ctx = canvas.getContext("2d");
