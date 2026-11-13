@@ -3,12 +3,12 @@ import fs from "node:fs";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { document_imports, package_items, requirements, response_items, workflow_events, type ExcelBackCounts } from "@/lib/domain/schema";
+import { document_imports, package_items, proposed_changes, requirements, response_items, workflow_events, type ExcelBackCounts } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
-import { propose, proposedBefore, type Proposal } from "@/lib/changes/proposed";
+import { earlierProposal, propose, type Proposal } from "@/lib/changes/proposed";
 import { withoutFigures } from "@/lib/exhibits/figures";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { cellText } from "@/lib/ingest/text/workbook";
@@ -26,7 +26,8 @@ import type { WorkingCell } from "./xlsx-fill";
  * answer whose words changed. Nothing changes an answer until a person accepts it. Everything
  * else Excel can do to a cell is listed, never guessed: a cleared answer, a formula, date or
  * number in an answer's place, a row that matches no question, typing outside the answers, a
- * short Yes or No that no longer agrees with its answer, and comments. The final file is always
+ * short Yes or No that no longer agrees with its answer, comments, and an edit an earlier bring-back
+ * of the file already proposed (it names that proposal, so a file brought back twice never reads as unchanged). The final file is always
  * made again from the buyer's original and the approved answers, so nothing listed reaches it.
  */
 
@@ -201,7 +202,7 @@ export async function readExcelCopy(db: Db, input: ExcelBackInput): Promise<Exce
   return { ok: true, copy, read, checksum };
 }
 
-const countsOf = (e: ExcelBackSummary) => ({ cleared: e.cleared, not_text: e.not_text, unmatched: e.unmatched, outside: e.outside, short_disagrees: e.short_disagrees, comments: e.comments });
+const countsOf = (e: ExcelBackSummary) => ({ cleared: e.cleared, not_text: e.not_text, unmatched: e.unmatched, outside: e.outside, short_disagrees: e.short_disagrees, comments: e.comments, brought_before: e.brought_before ?? 0 });
 
 /** Whether a final file Signet made for the buyer carried this name. */
 function finalFillNamed(db: Db, rfp_id: string, file_name: string): boolean {
@@ -215,6 +216,7 @@ function finalFillNamed(db: Db, rfp_id: string, file_name: string): boolean {
 }
 
 export interface Read {
+  /** The answers the copy carried, and the empty answer cells a person typed words into. */
   found: number;
   unchanged: number;
   proposals: Proposal[];
@@ -227,6 +229,8 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
   const proposals: Proposal[] = [];
   let unchanged = 0;
   let found = 0;
+  // The answers the copy wrote: only these say whether the file is the wrong one.
+  let carried = 0;
 
   // Every answer slot of this workbook: the cells the copy wrote, and the empty ones a person may have typed into.
   const all = db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).orderBy(asc(requirements.ordinal)).all();
@@ -278,6 +282,7 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     const ours = kept.getWorksheet(s.sheet);
     const theirs = back.getWorksheet(s.sheet);
     if (!at || !ours) continue;
+    carried += s.version ? 1 : 0;
     found += s.version ? 1 : 0;
     const there = theirs ? placeOf(s.sheet, at) : null;
     if (there === null) {
@@ -294,6 +299,8 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
       if (s.version) unchanged++;
       continue;
     }
+    // An empty answer cell a person typed into is an answer the file holds.
+    if (!s.version) found++;
     if (!isText(cell) || /^\s*=/.test(text)) {
       items.push({ kind: "not_text", sheet: s.sheet, cell: cellRef, requirement_id: s.requirement.requirement_id });
       continue;
@@ -308,8 +315,10 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     const latest = db.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, req.requirement_id)).orderBy(desc(response_items.version)).get()?.v ?? 0;
     const baseWords = base ? withoutFigures(base.response_text) : "";
     const placed = base ? placeEdit(baseWords, wroteText, text) : { text: text.trim(), formatting_lost: false };
-    if (proposedBefore(db, req.requirement_id, placed.text)) {
-      unchanged++;
+    // The same words already proposed (this file, or one like it, was brought back before): named, never proposed twice.
+    const earlier = earlierProposal(db, req.requirement_id, placed.text);
+    if (earlier) {
+      items.push({ kind: "brought_before", sheet: s.sheet, cell: cellRef, requirement_id: req.requirement_id, proposed_change_id: earlier.proposed_change_id });
       continue;
     }
     proposals.push({
@@ -376,11 +385,12 @@ function readBack(db: Db, rfp_id: string, copy: CopyMade, kept: ExcelJS.Workbook
     outside: items.filter((i) => i.kind === "outside").length,
     short_disagrees: items.filter((i) => i.kind === "short_disagrees").length,
     comments,
+    brought_before: items.filter((i) => i.kind === "brought_before").length,
     items,
   };
   // Most answers are gone, or most share almost no words with the answer the copy carried: the wrong file, not a page of edits.
   const unlike = proposals.filter((p) => p.base_version && overlap(p.base_text, p.proposed_text) < UNLIKE).length;
-  const tooDifferent = found >= 4 && (unlike > found / 2 || excel.unmatched > found / 2);
+  const tooDifferent = carried >= 4 && (unlike > carried / 2 || excel.unmatched > carried / 2);
   return { found, unchanged, proposals, excel, tooDifferent };
 }
 
@@ -413,4 +423,33 @@ export const LISTED_WORDS: Record<ExcelListed["kind"], string> = {
   outside: "Typed outside the answers. It does not change any answer and does not go in the final file.",
   short_disagrees: "The short Yes or No was changed. The final file writes it from the answer, so change the answer if it is wrong.",
   comment: "A comment added in Excel. Read it in the file; comments do not come back.",
+  brought_before: "These words were already brought back for this answer. Signet does not propose them twice.",
 };
+
+/** Where an edit brought back before stands now: its proposal's decision, and the file that proposed it when one did. */
+export interface BroughtBefore {
+  decision: "pending" | "accepted" | "rejected";
+  /** The earlier bring-back that proposed it; absent when the words were proposed another way (Ask, notes). */
+  import_id?: string;
+  uploaded_at?: string;
+}
+
+/** Each named proposal's state now, for the review page: a pending one links to the page where it waits. */
+export function broughtBeforeOf(db: Db, rfp_id: string, proposal_ids: string[]): Map<string, BroughtBefore> {
+  if (!proposal_ids.length) return new Map();
+  const rows = db
+    .select({ id: proposed_changes.proposed_change_id, decision: proposed_changes.decision, batch_id: proposed_changes.batch_id })
+    .from(proposed_changes)
+    .where(and(eq(proposed_changes.rfp_id, rfp_id), inArray(proposed_changes.proposed_change_id, proposal_ids)))
+    .all();
+  const batches = [...new Set(rows.map((r) => r.batch_id))];
+  const imports = new Map(
+    db
+      .select({ id: document_imports.document_import_id, at: document_imports.uploaded_at })
+      .from(document_imports)
+      .where(and(eq(document_imports.rfp_id, rfp_id), inArray(document_imports.document_import_id, batches)))
+      .all()
+      .map((i) => [i.id, i.at]),
+  );
+  return new Map(rows.map((r) => [r.id, { decision: r.decision, ...(imports.has(r.batch_id) ? { import_id: r.batch_id, uploaded_at: imports.get(r.batch_id) } : {}) }]));
+}

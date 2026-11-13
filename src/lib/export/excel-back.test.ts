@@ -11,7 +11,7 @@ import { content_items, document_imports, package_items, proposed_changes, requi
 import { exportDir } from "./paths";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { copyIdOf, writeCells } from "./xlsx-cells";
-import { BLANK_ORIGINAL, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, TOO_DIFFERENT } from "./excel-back";
+import { BLANK_ORIGINAL, broughtBeforeOf, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, TOO_DIFFERENT } from "./excel-back";
 import { matchSheet } from "./excel-match";
 import { excelCopyOutcome } from "./upload-lines";
 import { FORMATTING_LOST, placeEdit } from "./place-edit";
@@ -220,6 +220,34 @@ describe("bringing an Excel working copy back", () => {
     const r = await bringBack(db, rfp_id, await editKeeping(copy.path, [{ cell: "D3", text: "Typed in Excel." }]));
     expect(r).toMatchObject({ ok: true, changed: 1 });
     expect(changesOf(db).map((c) => [c.target_id, c.proposed_text])).toEqual([[ids[1], "Typed in Excel."]]);
+  });
+
+  it("names the earlier bring-back for answers typed into empty cells and brought back twice, never unchanged (PECO)", async () => {
+    // As Joana's copy: no drafts yet, two answers typed into empty cells, and the same file brought back again.
+    const { db, rfp_id, item, ids } = await seed([null, null, null, null]);
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const back = await editKeeping(copy.path, [{ cell: "D2", text: "Typed one." }, { cell: "D4", text: "Typed two." }]);
+    const first = await bringBack(db, rfp_id, back);
+    if (!first.ok) throw new Error(first.message);
+    expect(first).toMatchObject({ found: 2, changed: 2, unchanged: 0 });
+    expect(excelCopyOutcome(rfp_id, first).message).toBe("2 answers found: 2 changed.");
+
+    const again = await bringBack(db, rfp_id, back);
+    if (!again.ok) throw new Error(again.message);
+    expect(again).toMatchObject({ found: 2, changed: 0, unchanged: 0 });
+    expect(again.excel.brought_before).toBe(2);
+    expect(changesOf(db)).toHaveLength(2);
+    const outcome = excelCopyOutcome(rfp_id, again);
+    expect(outcome.message).toBe("2 answers found: 2 brought back before.");
+    expect(outcome.href).toBe(`/rfps/${rfp_id}/export/changes/${again.document_import_id}`);
+    // Each names the proposal the first file made, which waits on the first file's page.
+    const before = again.excel.items.filter((i) => i.kind === "brought_before");
+    expect(before.map((i) => i.requirement_id)).toEqual([ids[0], ids[2]]);
+    const at = broughtBeforeOf(db, rfp_id, before.map((i) => i.proposed_change_id!));
+    expect([...at.values()]).toEqual([
+      expect.objectContaining({ decision: "pending", import_id: first.document_import_id }),
+      expect.objectContaining({ decision: "pending", import_id: first.document_import_id }),
+    ]);
   });
 
   it("gives a cell named twice to the row the copy wrote, though it comes later in the list", async () => {

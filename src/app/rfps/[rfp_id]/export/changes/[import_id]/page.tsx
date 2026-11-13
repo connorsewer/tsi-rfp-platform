@@ -22,7 +22,8 @@ import { rfpKnownWords } from "@/lib/export/upload-lines";
 import { count } from "@/lib/format/count";
 import { fromWordLine } from "@/lib/comments/word";
 import { ExcelListed } from "@/components/export/excel-listed";
-import { excelCopyOutcome } from "@/lib/export/upload-lines";
+import { excelCopyOutcome, excelGroups } from "@/lib/export/upload-lines";
+import { broughtBeforeOf } from "@/lib/export/excel-back";
 
 export const metadata = { title: "Changes from Word · Signet" };
 export const dynamic = "force-dynamic";
@@ -40,6 +41,13 @@ export default async function RfpChangesPage({
   const excel =
     view.import.kind === "excel" ? view.import.summary.excel : undefined;
   const extras = excel ? null : await alsoInFile(view.import.file_path, rfp_id);
+  // An edit an earlier bring-back already proposed: where it stands now, so the page links to where it waits.
+  const before = excel ? excelGroups(excel).before : [];
+  const broughtBefore = broughtBeforeOf(
+    db,
+    rfp_id,
+    before.flatMap((i) => (i.proposed_change_id ? [i.proposed_change_id] : [])),
+  );
   // D-204: the file's comments are on their threads now, so here they are a count, not a list.
   const fromWord = fromWordLine(view.import.summary.comments);
   // D-233: the pictures that differ from the answers' graphics, beside the words.
@@ -85,7 +93,7 @@ export default async function RfpChangesPage({
           </p>
         )}
         {/* A file with no edits says so here, not as a list's lone line under the card. */}
-        {view.rows.length === 0 && pictures.length === 0 && (
+        {view.rows.length === 0 && pictures.length === 0 && before.length === 0 && (
           <p>Nothing in it changes an answer.</p>
         )}
         {fromWord && (
@@ -101,6 +109,7 @@ export default async function RfpChangesPage({
         <ExcelListed
           rfpId={rfp_id}
           excel={excel}
+          before={broughtBefore}
           labels={labelsOf(
             excel.items.flatMap((i) =>
               i.requirement_id ? [i.requirement_id] : [],

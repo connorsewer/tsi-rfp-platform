@@ -1,7 +1,8 @@
 /**
  * D-505 shots only (not part of the app). Run on the UI fixture after its seed. Saskatchewan gets a
  * buyer's spreadsheet with four of its questions, an Excel working copy of it, and that copy brought
- * back with one answer edited, one emptied and one note typed outside the answers. Nothing calls a model.
+ * back with one answer edited, one emptied and one note typed outside the answers, then the same file
+ * brought back again. Nothing calls a model.
  *
  *   DATABASE_PATH=<fixture db> npx tsx scripts/seed-excel-back-shots.ts
  */
@@ -63,9 +64,12 @@ async function main() {
   ]);
   const r = await importExcelCopy(db, { rfp_id: rfp.rfp_id, package_item_id: item.package_item_id, file_name: "Appendix E - Questionnaire (edited).xlsx", buffer: back.file, actor_id: "joana.silva" });
   if (!r.ok) throw new Error(r.message);
+  // The same file brought back again: its edit already waits on the first file's page, and this one says so.
+  const again = await importExcelCopy(db, { rfp_id: rfp.rfp_id, package_item_id: item.package_item_id, file_name: "Appendix E - Questionnaire (edited).xlsx", buffer: back.file, actor_id: "joana.silva" });
+  if (!again.ok) throw new Error(again.message);
   // A second copy goes out after the first came back, so Send shows Bring back from Excel first.
   await fillQuestionnaire(db, rfp.rfp_id, item.package_item_id, "nikki.parker", { mode: "working" });
-  console.log(`/rfps/${rfp.rfp_id}/export /rfps/${rfp.rfp_id}/export/changes/${r.document_import_id}`);
+  console.log(`/rfps/${rfp.rfp_id}/export /rfps/${rfp.rfp_id}/export/changes/${r.document_import_id} /rfps/${rfp.rfp_id}/export/changes/${again.document_import_id}`);
 }
 
 main();
