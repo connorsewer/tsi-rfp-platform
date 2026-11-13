@@ -263,6 +263,20 @@ describe("matching a sheet that came back", () => {
     expect(n.row(4)).toBe(4);
   });
 
+  it("places a question asked on several rows with one id by the rest of each row's words, as PECO's questionnaire asks", () => {
+    const PECO = ["QUESTION NUMBER", "QUESTION TITLE", "RESPONSE OPTIONS", "RESPONSE TO QUESTION", ""];
+    const ask = "Please identify one individual to be the lead contact.";
+    const ours = book([PECO, ["1", ask, "Contact Person", "", ""], ["1", ask, "Position Title", "", ""], ["1", ask, "Phone Number", "", ""], ["2", "Company legal name.", "Company Name", "", ""]]);
+    // Two answers typed, and a word typed in an empty cell beside the second row, as Joana did.
+    const theirs = book([PECO, ["1", ask, "Contact Person", "Jane Doe", ""], ["1", ask, "Position Title", "Director", "TEST"], ["1", ask, "Phone Number", "", ""], ["2", "Company legal name.", "Company Name", "", ""]]);
+    const m = matchSheet(ours, theirs)!;
+    expect([m.row(2), m.row(3), m.row(4), m.row(5)]).toEqual([2, 3, 4, 5]);
+    // Sorted by the response options, each row still finds its own.
+    const sorted = book([PECO, ["2", "Company legal name.", "Company Name", "", ""], ["1", ask, "Contact Person", "Jane Doe", ""], ["1", ask, "Phone Number", "", ""], ["1", ask, "Position Title", "Director", ""]]);
+    const s = matchSheet(ours, sorted)!;
+    expect([s.row(2), s.row(3), s.row(4), s.row(5)]).toEqual([3, 5, 4, 2]);
+  });
+
   it("reads a heading below an inserted row as the same heading, not as typing", () => {
     const ours = book([HEAD, ["", "Section A", ""], ["1", "Describe your approach.", "a"], ["", "Section B", ""], ["2", "Describe staffing.", "b"]]);
     const theirs = book([HEAD, ["", "A row a person added", ""], ["", "Section A", ""], ["1", "Describe your approach.", "a"], ["", "Section B", ""], ["2", "Describe staffing.", "b"]]);
