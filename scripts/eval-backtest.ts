@@ -88,6 +88,9 @@ async function main() {
 
   const cap = Number(opt("cap") ?? "0");
   if (!cap) throw new Error("A paid run needs --cap <dollars>.");
+  // The copy keeps the app's weekly spend ceilings, which would stop a long run part way: --cap is the limit here.
+  process.env.OPENAI_SPEND_CEILING_USD ??= String(cap * 2);
+  process.env.ANTHROPIC_SPEND_CEILING_USD ??= String(cap * 2);
   const { gateway } = await import("@/lib/ai-gateway");
   const notReady = B.meaningSearchReady(db, gateway);
   if (notReady) throw new Error(`The backtest drafts as live does, and the meaning search would not run: ${notReady}`);
@@ -100,6 +103,7 @@ async function main() {
     console.log(`${bid}: ${pieces.length} questions`);
     const r = await B.backtestBid(db, gateway, pieces, retired.get(bid) ?? new Set(), {
       concurrency: Number(opt("concurrency") ?? "3"),
+      notes: opt("notes") ?? undefined,
       stop: () => spent >= cap,
       onRow: (row) => {
         spent += row.cost_usd;

@@ -159,6 +159,8 @@ export interface BacktestRow {
   many_parts: boolean;
   /** Code's own: ok, declined (nothing relevant), skipped (the app called no model). */
   draft_status: string;
+  /** The first draft as a writer would read it, so a person can check the grade. */
+  draft: string;
   result: BacktestResult;
   reason: BacktestReason;
   missing: string;
@@ -190,7 +192,7 @@ export function reasonFor(grade: BacktestGrade, closest: { share: number; cited:
 const LOB = new Set(["HCRCM", "ARM", "CXBPO", "DEBTNEXT", "LOAN_SERVICING", "TSI_CANADA", "VETVANTAGE", "OTHER"]);
 
 /** Drafts one bid's questions on the copy, with that bid's own later entries retired for the run, and grades each. */
-export async function backtestBid(db: Db, gateway: AiGateway, pieces: SentPiece[], retired: Set<string>, opts: { concurrency?: number; onRow?: (r: BacktestRow) => void; stop?: () => boolean } = {}): Promise<BacktestRow[]> {
+export async function backtestBid(db: Db, gateway: AiGateway, pieces: SentPiece[], retired: Set<string>, opts: { concurrency?: number; notes?: string; onRow?: (r: BacktestRow) => void; stop?: () => boolean } = {}): Promise<BacktestRow[]> {
   const first = pieces[0];
   const before = retired.size
     ? db.select({ id: S.content_items.content_item_id, trust: S.content_items.trust_status }).from(S.content_items).where(inArray(S.content_items.content_item_id, [...retired])).all()
@@ -202,7 +204,7 @@ export async function backtestBid(db: Db, gateway: AiGateway, pieces: SentPiece[
   const rfp_id = crypto.randomUUID();
   const lob = first.line_of_business && LOB.has(first.line_of_business) ? first.line_of_business : "OTHER";
   db.insert(S.rfp_opportunities)
-    .values({ rfp_id, rfp_name: `Backtest: ${first.bid_key}`, issuer_name: first.buyer, lifecycle_state: "pursue_approved", line_of_business: lob as (typeof S.rfp_opportunities.$inferInsert)["line_of_business"], entity: (first.entity ?? null) as (typeof S.rfp_opportunities.$inferInsert)["entity"] })
+    .values({ rfp_id, rfp_name: `Backtest: ${first.bid_key}`, issuer_name: first.buyer, lifecycle_state: "pursue_approved", drafting_notes: opts.notes ?? null, line_of_business: lob as (typeof S.rfp_opportunities.$inferInsert)["line_of_business"], entity: (first.entity ?? null) as (typeof S.rfp_opportunities.$inferInsert)["entity"] })
     .run();
   const index = new WordingIndex(
     db
@@ -247,6 +249,7 @@ export async function backtestBid(db: Db, gateway: AiGateway, pieces: SentPiece[
         question: p.question,
         many_parts: manyParts(p.question),
         draft_status: res.status,
+        draft: draft ?? "",
         result: grade.result,
         reason: reasonFor(grade, { share: closest?.share ?? 0, cited: closestCited }),
         missing: grade.missing,
