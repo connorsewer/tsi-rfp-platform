@@ -1,6 +1,7 @@
 import type ExcelJS from "exceljs";
 import { cellText } from "@/lib/ingest/text/workbook";
-import { sheetLayout } from "@/lib/ingest/text/xlsx";
+import { sheetLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
+import { parseRef } from "./xlsx-cells";
 
 /**
  * D-505. Where a working copy's sheet went in the file that came back. Columns are found by the
@@ -22,6 +23,16 @@ export interface SheetMatch {
 export const sameWords = (text: string) => text.normalize("NFKC").replace(/ /g, " ").replace(/\s+/g, " ").trim().toLowerCase();
 
 const words = (sheet: ExcelJS.Worksheet, row: number, col: number) => sameWords(cellText(sheet.getRow(row).getCell(col)));
+
+/** The buyer's X columns (D-451), as numbers: they are answers, never words that tell a row apart. */
+function markColumns(l: QuestionnaireLayout): number[] {
+  const m = l.mark_columns;
+  if (!m) return [];
+  return [m.partial, m.fully, m.no, m.cost].flatMap((letter) => {
+    const at = letter ? parseRef(`${letter}1`) : null;
+    return at ? [at.col] : [];
+  });
+}
 
 /** Each distinct header's column, 1-based; a header that repeats, or is empty, places no column. */
 function byHeader(header: string[]): Map<string, number> {
@@ -84,17 +95,31 @@ export function matchSheet(ours: ExcelJS.Worksheet, theirs: ExcelJS.Worksheet): 
     const t = words(theirs, r, q.theirs) === asked ? r : there.length === 1 ? there[0] : null;
     if (t !== null) placed.set(r, t);
   }
-  // A question asked on more than one row ("Comments") is placed by its id, or else only where no row moved.
+  // A question asked on more than one row ("Comments"; PECO's "Please identify one individual" over four
+  // rows, each naming what goes in it) is placed by its id, else by the rest of the row's words, else only
+  // where no row moved.
   const still = [...ourRows.values()].filter((at) => at.length === 1).every((at) => placed.get(at[0]) === at[0]);
+  const answers = new Set([a.answer_column, a.yes_no_column, ...markColumns(a)].filter((c): c is number => c != null));
+  /** The rows of `there` whose cells hold every word the copy's row holds outside its answers: typing in an empty cell does not unsettle it. */
+  const sameRow = (r: number, there: number[]) => {
+    const kept: Array<[number, string]> = [];
+    for (let c = 1; c <= ours.columnCount; c++) {
+      const w = answers.has(c) ? "" : words(ours, r, c);
+      if (!w) continue;
+      const tc = col(c);
+      if (tc === null) return [];
+      kept.push([tc, w]);
+    }
+    return there.filter((x) => kept.every(([tc, w]) => words(theirs, x, tc) === w));
+  };
   for (const [asked, r] of repeats) {
     const there = theirRows.get(asked) ?? [];
     let t: number | null = null;
-    if (id.ours && id.theirs) {
-      const mine = words(ours, r, id.ours);
-      const hits = mine ? there.filter((x) => words(theirs, x, id.theirs!) === mine) : [];
-      t = hits.length === 1 ? hits[0] : null;
-    } else if (still && words(theirs, r, q.theirs) === asked) t = r;
-    if (t !== null) placed.set(r, t);
+    const byId = id.ours && id.theirs && words(ours, r, id.ours) ? there.filter((x) => words(theirs, x, id.theirs!) === words(ours, r, id.ours!)) : [];
+    const byRow = byId.length === 1 ? byId : sameRow(r, there);
+    if (byRow.length === 1) t = byRow[0];
+    else if (still && words(theirs, r, q.theirs) === asked) t = r;
+    if (t !== null && ![...placed.values()].includes(t)) placed.set(r, t);
   }
 
   // A row between placed rows stands for the copy's row at the same distance from its nearest placed neighbour.
