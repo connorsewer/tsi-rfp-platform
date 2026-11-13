@@ -156,7 +156,7 @@ describe("structure a writer fixes in the app", () => {
     const { db, rfp_id } = setup();
     const [h, a, b, c] = rows(db, rfp_id, [["Areas to Cover", "heading"], ["Describe your dispute process."], ["Include timelines."], ["Describe your staffing."]]);
     expect(joinWithNext(db, { rfp_id, requirement_id: h.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
-    db.insert(response_items).values({ rfp_id, requirement_id: c.requirement_id, response_text: "Draft." }).run();
+    db.insert(response_items).values({ rfp_id, requirement_id: c.requirement_id, response_text: "Draft.", edited_by: "joana" }).run();
     expect(joinWithNext(db, { rfp_id, requirement_id: b.requirement_id, next_id: c.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
 
     expect(joinWithNext(db, { rfp_id, requirement_id: a.requirement_id, next_id: b.requirement_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "#3 joined into #2." });
