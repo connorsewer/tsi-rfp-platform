@@ -31,7 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-13", place: "Requirements", text: "Selecting rows is fast again on a long list, such as PECO. Before, each box you pressed could take a second or more.", topic: "requirements", ...writers },
-  { date: "2026-11-13", place: "Send", text: "An Excel file you bring back now finds answers on rows that repeat one question, as PECO's questionnaire does. If your answers did not come back before, bring the same file back again.", topic: "excel-changes", ...writers },
+  { date: "2026-11-13", place: "Send", text: "An Excel file you bring back now finds answers on rows that repeat one question, as PECO's questionnaire does, and each typed answer is one change to accept.", topic: "excel-changes", ...writers },
   { date: "2026-11-12", place: "Answers", text: "Once drafting is allowed, Signet now writes first drafts for you, with a best guess where the library has nothing. Take back the first drafts, in More, removes them, and Put back returns them.", topic: "first-drafts", ...writers },
   { date: "2026-11-12", place: "Requirements", text: "Each question and gate now has an expert: a person, a department, or No expert when the writer drafts it. Choose Change expert… from the row's More menu. Until someone chooses, the row shows Signet's suggestion.", topic: "row-expert", ...writers },
   { date: "2026-11-11", place: "Ask", text: "On an RFP page, Ask now makes a change that Undo can take back right away, and says what it did. Sending, approving and anything Undo cannot take back still wait for you to press.", ...writers },
