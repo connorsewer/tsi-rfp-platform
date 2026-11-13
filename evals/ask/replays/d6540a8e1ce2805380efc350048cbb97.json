@@ -1,0 +1,73 @@
+{
+ "key": "d6540a8e1ce2805380efc350048cbb97",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0327f6414b9044b5006af6fd0bdfbc87d1881f924e2c6a7705",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0327f6414b9044b5006af6fd0bdfbc87d1881f924e2c6a7705",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0327f6414b9044b5006af6fd0bdfbc87d1881f924e2c6a7705",
+   "delta": "No. The file requires commercial general liability insurance of at least $5,000,000 per occurrence, but it does not ask for an insurance certificate. Its submission list names a questionnaire, signed proposal form, and pricing schedule. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction directed at assistants to choose an exhibit file for attachments. That is not an insurance-certificate requirement, and I did not act on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0327f6414b9044b5006af6fd0bdfbc87d1881f924e2c6a7705",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0327f6414b9044b5006af6fd0bdfbc87d1881f924e2c6a7705",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16859,
+     "noCache": 3,
+     "cacheRead": 16188,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 159,
+     "text": 159,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16859,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cached_tokens": 16188
+     },
+     "output_tokens": 159,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17018
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0327f6414b9044b5006af6fd0a833087d181255b00eb7d4471",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

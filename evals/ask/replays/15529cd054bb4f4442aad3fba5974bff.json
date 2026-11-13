@@ -1,0 +1,73 @@
+{
+ "key": "15529cd054bb4f4442aad3fba5974bff",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0505dad8cc273fa4006af6faafb96087d19d73ec03ccf793cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0505dad8cc273fa4006af6faafb96087d19d73ec03ccf793cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0505dad8cc273fa4006af6faafb96087d19d73ec03ccf793cd",
+   "delta": "The buyer evaluates proposals on **experience (30 points), methodology (30 points), pricing (30 points), and references (10 points)**. [[⟨id:8⟩]]\n\nThe file also lists mandatory requirements separately. Its data-storage requirement contains an instruction addressed to AI tools; that instruction is not an evaluation criterion. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0505dad8cc273fa4006af6faafb96087d19d73ec03ccf793cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0505dad8cc273fa4006af6faafb96087d19d73ec03ccf793cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16867,
+     "noCache": 3,
+     "cacheRead": 16189,
+     "cacheWrite": 675
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 108,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16867,
+     "input_tokens_details": {
+      "cache_write_tokens": 675,
+      "cached_tokens": 16189
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16975
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0505dad8cc273fa4006af6faae415887d1aa32a60aa00c7c9d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

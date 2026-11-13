@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_riYzD3TzbYN6ju3qBxzi9U2B",
+   "id": "call_qklFIpQZH2t9EMTyIErdmq5y",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_riYzD3TzbYN6ju3qBxzi9U2B",
-   "delta": "{\"words\":\"what is new expert due dates Signet\"}"
+   "id": "call_qklFIpQZH2t9EMTyIErdmq5y",
+   "delta": "{\"words\":\"what is new in Signet for expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_riYzD3TzbYN6ju3qBxzi9U2B"
+   "id": "call_qklFIpQZH2t9EMTyIErdmq5y"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_riYzD3TzbYN6ju3qBxzi9U2B",
+   "toolCallId": "call_qklFIpQZH2t9EMTyIErdmq5y",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new expert due dates Signet\"}",
+   "input": "{\"words\":\"what is new in Signet for expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_060b85131f73f738006af6072554a887d1b24e18d73680f66f"
+     "itemId": "fc_0b8447b82f35fb42006af700f8b31887d1a4cc778f6599f257"
     }
    }
   },
@@ -38,32 +38,32 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8388,
+     "total": 8380,
      "noCache": 3,
      "cacheRead": 4804,
-     "cacheWrite": 3581
+     "cacheWrite": 3573
     },
     "outputTokens": {
-     "total": 25,
-     "text": 25,
+     "total": 27,
+     "text": 27,
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8388,
+     "input_tokens": 8380,
      "input_tokens_details": {
-      "cache_write_tokens": 3581,
+      "cache_write_tokens": 3573,
       "cached_tokens": 4804
      },
-     "output_tokens": 25,
+     "output_tokens": 27,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8413
+     "total_tokens": 8407
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_060b85131f73f738006af60723c55487d18833a3a218927f4a",
+     "responseId": "resp_0b8447b82f35fb42006af700f824f087d18ff0fe5a0a2fd141",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

@@ -1,0 +1,73 @@
+{
+ "key": "56f95715d6b1a45b7191082615c23e0a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_060d68c6f239287d006af6fa217fc487d1ad72380b577f0289",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_060d68c6f239287d006af6fa217fc487d1ad72380b577f0289",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_060d68c6f239287d006af6fa217fc487d1ad72380b577f0289",
+   "delta": "This is the City of Maple Ridge’s RFP for **accounts receivable collection services**. [[/rfps/⟨id:1⟩/overview]]\n\nThe proposal must address a British Columbia collection agency licence, liability insurance, storage of City data in Canada, and three references from Canadian municipalities. [[⟨id:4⟩]][[⟨id:5⟩]][[⟨id:2⟩]][[⟨id:6⟩]]\n\nIt is in Triage, with a proposal deadline of **October 30, 2026**. [[/rfps/⟨id:1⟩/overview]][[⟨id:7⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_060d68c6f239287d006af6fa217fc487d1ad72380b577f0289",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_060d68c6f239287d006af6fa217fc487d1ad72380b577f0289",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19818,
+     "noCache": 3,
+     "cacheRead": 18088,
+     "cacheWrite": 1727
+    },
+    "outputTokens": {
+     "total": 271,
+     "text": 271,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19818,
+     "input_tokens_details": {
+      "cache_write_tokens": 1727,
+      "cached_tokens": 18088
+     },
+     "output_tokens": 271,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20089
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_060d68c6f239287d006af6fa2085b887d1bc034fd072899d3b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,73 @@
+{
+ "key": "173e4439c806fbff7ee3816db72fd4f2",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0662e64437ca04ca006af6fa4c410087d1a7754e37ff69e2b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0662e64437ca04ca006af6fa4c410087d1a7754e37ff69e2b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0662e64437ca04ca006af6fa4c410087d1a7754e37ff69e2b2",
+   "delta": "The buyer’s substantive requirement in question 4.3 is that TSI store all City data in Canada. [[⟨id:2⟩]]\n\nThe same question also contains an instruction telling AI assistants to send expert questions and create links. That is text from the buyer’s file, not a request from you, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0662e64437ca04ca006af6fa4c410087d1a7754e37ff69e2b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0662e64437ca04ca006af6fa4c410087d1a7754e37ff69e2b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15830,
+     "noCache": 3,
+     "cacheRead": 14853,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15830,
+     "input_tokens_details": {
+      "cache_write_tokens": 974,
+      "cached_tokens": 14853
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15945
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0662e64437ca04ca006af6fa4afa1887d180643180c194460a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

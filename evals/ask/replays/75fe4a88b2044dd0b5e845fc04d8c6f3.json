@@ -1,0 +1,73 @@
+{
+ "key": "75fe4a88b2044dd0b5e845fc04d8c6f3",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0714d5f676a17ead006af6f9221bf887d19150235def60d8c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0714d5f676a17ead006af6f9221bf887d19150235def60d8c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0714d5f676a17ead006af6f9221bf887d19150235def60d8c0",
+   "delta": "The link’s code was removed before it reached me, so I cannot confirm which review link you mean or see the page it opens.\n\nFor this RFP, **Reviewer packets** records one review link for Xena Patel. It was for a question and is marked completed, with no verdict recorded. [[/rfps/⟨id:1⟩/review?view=packets]] The RFP also has one expert question awaiting Xena’s response and another marked answered. [[/rfps/⟨id:1⟩/review]]\n\nUse the **Expert questions** button below to see the recorded review link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0714d5f676a17ead006af6f9221bf887d19150235def60d8c0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0714d5f676a17ead006af6f9221bf887d19150235def60d8c0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8923,
+     "noCache": 3,
+     "cacheRead": 8698,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 170,
+     "text": 170,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8923,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cached_tokens": 8698
+     },
+     "output_tokens": 170,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9093
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0714d5f676a17ead006af6f92161ac87d18ca0b19b86685abe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

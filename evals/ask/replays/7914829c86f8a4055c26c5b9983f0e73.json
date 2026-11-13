@@ -1,0 +1,73 @@
+{
+ "key": "7914829c86f8a4055c26c5b9983f0e73",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fba26d395f9f90e006af6fe7b39e887d18f3a6cb03619f907",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fba26d395f9f90e006af6fe7b39e887d18f3a6cb03619f907",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fba26d395f9f90e006af6fe7b39e887d18f3a6cb03619f907",
+   "delta": "**Cedar Plains Health System’s patient account collections RFP** is in Draft. Sadie Adams recorded the decision to pursue it, and you and Walt Brennan are the writers. The proposal is due **Friday, October 16, at 4:00 p.m. Central time** through the buyer’s portal. A person has not yet confirmed the deadline against the RFP and any addenda. [[/rfps/⟨id:1⟩]][[/rfps/⟨id:1⟩/submission]]\n\n- **Progress:** 4 of 20 answers are approved, 11 await review, and 5 have no draft. Three questions have no writer assigned. [[/rfps/⟨id:1⟩/drafting]][[/rfps/⟨id:1⟩/plan]]\n- **Your drafting work:** Questions 34, 40, and 42 are assigned to you and still need drafts. Question 42 asks about retention periods scored against Exhibit Q. [[⟨id:3⟩]][[⟨id:13⟩]][[⟨id:15⟩]]\n- **Review risk:** Two drafted answers are flagged. Question 46 includes a proposed guarantee of a 30% first-year recovery increase; its check marks that claim as an expanded promise and not in the facts registry. Question 48 is also flagged. Neither flagged claim should be treated as confirmed. [[⟨id:17⟩]][[⟨id:19⟩]]\n- **Waiting on an expert:** Xena Patel has an open question about how often the recovery plan is tested and when it was last tested. [[⟨id:33⟩]]\n- **Submission readiness:** 6 of 15 checks are met. Final QA cannot start while 16 questions remain unfinished. The checklist also shows no pricing form or signed submission form in the package; those items and whether exhibits are required need checking against the solicitation. Nothing has been exported or authorized for submission. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fba26d395f9f90e006af6fe7b39e887d18f3a6cb03619f907",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fba26d395f9f90e006af6fe7b39e887d18f3a6cb03619f907",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13795,
+     "noCache": 3,
+     "cacheRead": 13117,
+     "cacheWrite": 675
+    },
+    "outputTokens": {
+     "total": 617,
+     "text": 617,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13795,
+     "input_tokens_details": {
+      "cache_write_tokens": 675,
+      "cached_tokens": 13117
+     },
+     "output_tokens": 617,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14412
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fba26d395f9f90e006af6fe7a41dc87d184af2665ce519efa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

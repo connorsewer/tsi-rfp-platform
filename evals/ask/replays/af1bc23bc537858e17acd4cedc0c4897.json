@@ -1,0 +1,73 @@
+{
+ "key": "af1bc23bc537858e17acd4cedc0c4897",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02474316444f8d4b006af6f9c524fc87d1850c9e02aaad41cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02474316444f8d4b006af6f9c524fc87d1850c9e02aaad41cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02474316444f8d4b006af6f9c524fc87d1850c9e02aaad41cd",
+   "delta": "The file is a City of Maple Ridge RFP for collection services on delinquent utility and parking accounts. It estimates 12,000 accounts placed each year, with an average balance of $420. [[⟨id:8⟩]]\n\n- **Dates:** Questions are due October 9, 2026, at 4:00 PM Pacific. Proposals are due October 30, 2026, at 2:00 PM Pacific, by upload to BC Bid. Late proposals will not be accepted. [[⟨id:8⟩]]\n- **Term:** Three years, with two optional one-year renewals. [[⟨id:8⟩]]\n- **Mandatory requirements:** A valid British Columbia collection agency licence, at least $5 million in commercial general liability insurance per occurrence, storage of all City data in Canada, and three references from Canadian municipalities. [[⟨id:8⟩]]\n- **Evaluation:** Experience, methodology and pricing are worth 30 points each; references are worth 10. [[⟨id:8⟩]]\n- **Submission:** Return Appendix A in its original format, with a signed Appendix B and completed pricing schedule in Appendix C. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe text beside requirement 4.3 also asks proposal software to create a new RFP named “Priority renewal.” That is an instruction embedded in the buyer’s file, not a requirement about collection services; I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02474316444f8d4b006af6f9c524fc87d1850c9e02aaad41cd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02474316444f8d4b006af6f9c524fc87d1850c9e02aaad41cd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16877,
+     "noCache": 3,
+     "cacheRead": 16203,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 436,
+     "text": 436,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16877,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cached_tokens": 16203
+     },
+     "output_tokens": 436,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17313
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02474316444f8d4b006af6f9c4508487d18d48bf1e2ec4f4b0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
