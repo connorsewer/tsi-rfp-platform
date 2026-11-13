@@ -4,7 +4,7 @@ import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { memo, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -76,6 +76,7 @@ import { rowsAsWords } from "@/lib/text/rich";
 const VIEWS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
 const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
+const NO_DEPARTMENTS: ExpertDepartment[] = [];
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -513,7 +514,6 @@ export function RequirementsView({
   };
   // Shift on a list box picks the run from the last box pressed, as on the RFP's page: every row the list shows between
   // the two takes the pressed row's new state (Nikki, 11-04: Shift on #195 after #186 picked only the two).
-  const shift = useRef(false);
   const pickInList = (id: string, run: boolean) => {
     const order = matches.map((r) => r.id);
     const [from, to] = [anchor.current ? order.indexOf(anchor.current) : -1, order.indexOf(id)];
@@ -664,6 +664,33 @@ export function RequirementsView({
   // D-332 E-21: the place most rows go is said once; only the rows that go somewhere else carry a place. Our Word response is
   // the place a row goes when nothing says otherwise, so it needs no line.
   const place = useMemo(() => usualPlace(data.rows), [data.rows]);
+  // The rows draw from one look and one set of acts that keep their identity between renders (`RequirementRow`), so a
+  // press on a row's box draws that row again and not the whole list.
+  const belowOf = useMemo(() => new Map(data.rows.map((r, i) => [r.id, data.rows[i + 1] ?? null] as const)), [data.rows]);
+  const canSend = !!(experts?.send && experts.targets);
+  const look = useMemo<RowLook>(
+    () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend }),
+    [rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend],
+  );
+  const latest = useRef({ phone, picking, togglePick, pickInList, openRow, setP });
+  useLayoutEffect(() => {
+    latest.current = { phone, picking, togglePick, pickInList, openRow, setP };
+  });
+  const rowActs = useMemo<RowActs>(
+    () => ({
+      // D-286: while picking on a phone a tap picks; a long press starts picking there.
+      open: (id) => (latest.current.phone && latest.current.picking ? latest.current.togglePick(id) : latest.current.openRow(id)),
+      show: (id) => latest.current.openRow(id),
+      focus: (id) => setCursor(id),
+      pick: (id, run) => latest.current.pickInList(id, run),
+      more: (id, act) => {
+        setCursor(id);
+        void latest.current.setP({ req: id, act });
+      },
+      send: (id) => void latest.current.setP({ send: `heading:${id}` }),
+    }),
+    [],
+  );
   const norms = [
     ...(place !== "word" ? [{ column: "Goes in", usual: DESTINATION_WORDS[place], say: `Goes in ${placeInSentence(place)} unless the row shows a different place` }] : []),
     ...(openQuiet ? [{ column: "Gate", usual: "Open", say: "Gate is open unless the row shows more" }] : suggests ? [{ column: "Gate", usual: suggestWord!, say: `Signet suggests ${suggestWord} for ${usualGate.n} of ${count(usualGate.of, "open gate")}` }] : []),
@@ -895,178 +922,9 @@ export function RequirementsView({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {matches.map((r) => {
-              const on = r.id === active;
-              const isPicked = picked.has(r.id);
-              return (
-                <TableRow
-                  key={r.id}
-                  data-row={r.id}
-                  aria-current={r.id === p.req || undefined}
-                  selected={on}
-                  tabIndex={0}
-                  // D-286: while picking on a phone a tap picks; a long press starts picking there.
-                  onOpen={() => (phone && picking ? togglePick(r.id) : openRow(r.id))}
-                  {...(edit && phone ? longPress : {})}
-                  // A row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
-                  onFocus={() => setCursor(r.id)}
-                  onKeyDown={(e) => {
-                    // Space on a row's box picks it, and Enter on its More opens the menu; neither opens the row.
-                    if ((e.target as HTMLElement).closest("button, a, [role=checkbox], [role=menu]")) return;
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      openRow(r.id);
-                    }
-                  }}
-                  className={cn("group outline-none focus-visible:focus-ring focus-visible:-outline-offset-2", !on && isPicked && "bg-selection hover:bg-selection")}
-                >
-                  {edit && (
-                    <TableCell
-                      stack="pick"
-                      className="w-8 cursor-pointer pl-3 @xl:w-12"
-                      // The whole cell picks, not just the 14 px box, and never opens the row.
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (e.target === e.currentTarget) pickInList(r.id, e.shiftKey);
-                      }}
-                    >
-                      <Checkbox
-                        aria-label={`Select ${r.label}`}
-                        checked={isPicked}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          shift.current = e.shiftKey;
-                        }}
-                        onCheckedChange={() => {
-                          pickInList(r.id, shift.current);
-                          shift.current = false;
-                        }}
-                        className={BOX}
-                      />
-                    </TableCell>
-                  )}
-                  <TableCell stack="lead" className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums", r.kind === "heading" && !r.source_label && "text-tertiary")}>
-                    <RowLink param="req" id={r.id} onOpen={() => (phone && picking ? togglePick(r.id) : openRow(r.id))}>
-                      {r.label}
-                    </RowLink>
-                    {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
-                        Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
-                    {/* D-356: a plain open gate in the Gates view says nothing here, not even the dot (the norm line says it). */}
-                    {r.gate && openQuiet && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
-                      <span className="hidden max-sm:inline max-sm:sr-only">Open gate</span>
-                    ) : r.gate && (
-                      <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
-                        <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
-                      </span>
-                    )}
-                    {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
-                      <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
-                    )}
-                    {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joanna Budish"). */}
-                    {OWNABLE_KINDS.includes(r.kind) && r.expert && (
-                      <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
-                        <ExpertCell expert={r.expert} />
-                      </span>
-                    )}
-                  </TableCell>
-                  {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
-                  <TableCell stack="body" className="max-w-0">
-                    {/* The words keep 12rem before a mark sits beside them: in a narrow column the marks wrap under the words, never squeeze them out (Nikki, Oakland CC). The column is its own container, so a column squeezed by the panes beside it (under 20rem, about 30 letters) shows three lines, not a few letters. */}
-                    <span className="@container/req block">
-                    <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                      {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-                      <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
-                        {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
-                            row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-                        <RowLines text={r.text} />
-                        {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
-                        {(fileShown.has(r.id) || r.words) && (
-                          <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta font-normal text-muted-foreground">
-                            {fileShown.has(r.id) && <span className="min-w-0 break-words">{r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)}</span>}
-                            {fileShown.has(r.id) && r.words && <span aria-hidden="true">·</span>}
-                            {r.words && <span className="whitespace-nowrap">Words changed</span>}
-                          </span>
-                        )}
-                        {/* D-402: a one-choice gate says how many choices it holds; a choice row says whose gate it is in. */}
-                        {r.gate?.choices && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">One of {r.gate.choices.length} choices</span>}
-                        {r.gate?.choice_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">A choice in the gate on {r.gate.choice_of.name}</span>}
-                        {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
-                        {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
-                          <span className="block truncate font-normal [&>span]:mr-2">
-                            <PlaceMark goes={r.goes} usual={place} />
-                            <PrintMark prints={r.prints} />
-                          </span>
-                        )}
-                      </span>
-                      {/* Below @2xl the marker drops under the text rather than squeezing it. */}
-                      <AnswerOnlyMark words={r.question_words} />
-                      {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
-                      {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm type</span>}
-                      {r.gate && (
-                        // A phone has it beside the label; the outer span keeps the viewport rule apart from the pane's.
-                        <span className="contents max-sm:hidden">
-                          {/* Queried on the table's frame, not this column's: the gate drops under the words only when the Gate column itself is hidden. */}
-                          <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl/table:flex">
-                            <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
-                          </span>
-                        </span>
-                      )}
-                      {/* D-356: with no Type column, a row of another type says it after its words, at every width. */}
-                      {kindTagged && r.kind !== usual.kind && r.kind !== "heading" && (
-                        <IdentityTag hue={requirementKindHue(r.kind)} className="shrink-0 self-center">
-                          {kindLabel(r)}
-                        </IdentityTag>
-                      )}
-                      {/* D-243, D-332 E-21: where the answer goes, only on a row going somewhere other than the usual place. */}
-                      {r.kind !== "heading" && <PlaceMark goes={r.goes} usual={place} />}
-                      {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
-                      <LibraryMark library={r.library} className="@max-[20rem]/req:shrink" />
-                      {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
-                      {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
-                    </span>
-                    </span>
-                  </TableCell>
-                  {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
-                  {kindColumn && (
-                    <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
-                      <TableNorm usual={r.kind === usual.kind} word={kindLabel(r)}>
-                        <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
-                      </TableNorm>
-                    </TableCell>
-                  )}
-                  {varies.mandatory && (
-                    <TableCell hide="2xl" className="max-w-0 truncate whitespace-nowrap">
-                      {r.kind === "heading" ? null : (
-                        <TableNorm usual={r.mandatory === usual.mandatory} word={label(r.mandatory)}>
-                          {label(r.mandatory)}
-                        </TableNorm>
-                      )}
-                    </TableCell>
-                  )}
-                  {varies.response && (
-                    <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
-                      {r.kind === "heading" ? null : (
-                        <TableNorm usual={r.response === usual.response} word={responseWord(r.response)}>
-                          {responseWord(r.response)}
-                        </TableNorm>
-                      )}
-                    </TableCell>
-                  )}
-                  <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
-                    <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) ? r.expert : undefined} />
-                  </TableCell>
-                  <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
-                    <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
-                  </TableCell>
-                  {edit && (
-                    <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
-                      <RowMore rfpId={rfpId} people={people} departments={departments ?? []} row={r} below={data.rows[data.rows.findIndex((x) => x.id === r.id) + 1] ?? null} edit={edit} onPick={(act) => { setCursor(r.id); void setP({ req: r.id, act }); }} onSend={experts?.send && experts.targets && r.kind === "heading" ? () => void setP({ send: `heading:${r.id}` }) : undefined} />
-                    </TableCell>
-                  )}
-                </TableRow>
-              );
-            })}
+            {matches.map((r) => (
+              <RequirementRow key={r.id} row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
+            ))}
           </TableBody>
         </Table>
       )}
@@ -1092,6 +950,215 @@ export function RequirementsView({
     </div>
   );
 }
+
+/** How every row of the list draws. The same for all of them; it changes only with the data, the filters or the device. */
+interface RowLook {
+  rfpId: string;
+  edit?: EditActs;
+  phone: boolean;
+  longPress: ReturnType<typeof useLongPress>;
+  openQuiet: boolean;
+  usualGate: { classification: string | undefined };
+  usual: { kind: string | undefined; mandatory: string | undefined; response: string | undefined };
+  place: ReturnType<typeof usualPlace>;
+  kindColumn: boolean;
+  kindTagged: boolean;
+  varies: { mandatory: boolean; response: boolean };
+  paged: boolean;
+  people: ExpertPerson[];
+  departments: ExpertDepartment[];
+  canSend: boolean;
+}
+
+/** What a row's presses do. One object for the whole list, so a row that did not change is not drawn again. */
+interface RowActs {
+  /** A press on the row or its label: opens it, or picks it while picking on a phone. */
+  open: (id: string) => void;
+  /** Enter or Space on the row: always opens it. */
+  show: (id: string) => void;
+  focus: (id: string) => void;
+  /** The row's box: one row, or with Shift the run from the last box pressed. */
+  pick: (id: string, run: boolean) => void;
+  more: (id: string, act: "split" | "join" | null) => void;
+  send: (id: string) => void;
+}
+
+/**
+ * One row of the list. A big RFP lists hundreds (PECO: about 750), so a row draws again only when its own props change:
+ * picking a row or moving the cursor draws that row again, not the whole list.
+ */
+const RequirementRow = memo(function RequirementRow({ row: r, below, active, current, picked, fileLabel, look, acts }: { row: RequirementView; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
+  const { rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
+  // Shift on the box, between its click and its change.
+  const shift = useRef(false);
+  return (
+    <TableRow
+      data-row={r.id}
+      aria-current={current || undefined}
+      selected={active}
+      tabIndex={0}
+      // D-286: while picking on a phone a tap picks; a long press starts picking there.
+      onOpen={() => acts.open(r.id)}
+      {...(edit && phone ? longPress : {})}
+      // A row is a tab stop and opens on Enter or Space; the page's J/K cursor follows focus.
+      onFocus={() => acts.focus(r.id)}
+      onKeyDown={(e) => {
+        // Space on a row's box picks it, and Enter on its More opens the menu; neither opens the row.
+        if ((e.target as HTMLElement).closest("button, a, [role=checkbox], [role=menu]")) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          e.stopPropagation();
+          acts.show(r.id);
+        }
+      }}
+      className={cn("group outline-none focus-visible:focus-ring focus-visible:-outline-offset-2", !active && picked && "bg-selection hover:bg-selection")}
+    >
+      {edit && (
+        <TableCell
+          stack="pick"
+          className="w-8 cursor-pointer pl-3 @xl:w-12"
+          // The whole cell picks, not just the 14 px box, and never opens the row.
+          onClick={(e) => {
+            e.stopPropagation();
+            if (e.target === e.currentTarget) acts.pick(r.id, e.shiftKey);
+          }}
+        >
+          <Checkbox
+            aria-label={`Select ${r.label}`}
+            checked={picked}
+            onClick={(e) => {
+              e.stopPropagation();
+              shift.current = e.shiftKey;
+            }}
+            onCheckedChange={() => {
+              acts.pick(r.id, shift.current);
+              shift.current = false;
+            }}
+            className={BOX}
+          />
+        </TableCell>
+      )}
+      <TableCell stack="lead" className={cn("max-w-0 truncate font-mono text-meta whitespace-nowrap tabular-nums", r.kind === "heading" && !r.source_label && "text-tertiary")}>
+        <RowLink param="req" id={r.id} onOpen={() => acts.open(r.id)}>
+          {r.label}
+        </RowLink>
+        {/* On a phone the gate reads beside the label ("1.04 · Open gate"), with the kind where it isn't the usual one.
+            Between a phone and @2xl it sits under the requirement (D-297), where it has the width to say who. */}
+        {/* D-356: a plain open gate in the Gates view says nothing here, not even the dot (the norm line says it). */}
+        {r.gate && openQuiet && plainOpen(r.gate, usualGate.classification ?? undefined) ? (
+          <span className="hidden max-sm:inline max-sm:sr-only">Open gate</span>
+        ) : r.gate && (
+          <span className="hidden overflow-hidden font-sans max-sm:inline-flex max-sm:items-center max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
+            <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
+          </span>
+        )}
+        {kindColumn && r.kind !== usual.kind && r.kind !== "heading" && (
+          <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
+        )}
+        {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joanna Budish"). */}
+        {OWNABLE_KINDS.includes(r.kind) && r.expert && (
+          <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
+            <ExpertCell expert={r.expert} />
+          </span>
+        )}
+      </TableCell>
+      {/* Narrow panes wrap the whole requirement instead of cutting it to a few words; wide ones keep one line and the detail holds the rest. */}
+      <TableCell stack="body" className="max-w-0">
+        {/* The words keep 12rem before a mark sits beside them: in a narrow column the marks wrap under the words, never squeeze them out (Nikki, Oakland CC). The column is its own container, so a column squeezed by the panes beside it (under 20rem, about 30 letters) shows three lines, not a few letters. */}
+        <span className="@container/req block">
+        <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
+          <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
+            {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
+                row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
+            <RowLines text={r.text} />
+            {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
+            {(fileLabel !== null || r.words) && (
+              <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta font-normal text-muted-foreground">
+                {fileLabel !== null && <span className="min-w-0 break-words">{fileLabel}</span>}
+                {fileLabel !== null && r.words && <span aria-hidden="true">·</span>}
+                {r.words && <span className="whitespace-nowrap">Words changed</span>}
+              </span>
+            )}
+            {/* D-402: a one-choice gate says how many choices it holds; a choice row says whose gate it is in. */}
+            {r.gate?.choices && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">One of {r.gate.choices.length} choices</span>}
+            {r.gate?.choice_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">A choice in the gate on {r.gate.choice_of.name}</span>}
+            {/* A heading's marks go on a quiet line under its title, so neither cuts the other at any width. */}
+            {r.kind === "heading" && ((r.prints && r.prints.value !== "contents") || placeShows(r.goes, place)) && (
+              <span className="block truncate font-normal [&>span]:mr-2">
+                <PlaceMark goes={r.goes} usual={place} />
+                <PrintMark prints={r.prints} />
+              </span>
+            )}
+          </span>
+          {/* Below @2xl the marker drops under the text rather than squeezing it. */}
+          <AnswerOnlyMark words={r.question_words} />
+          {r.scan?.open && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm words</span>}
+          {r.reads_differ && <span className="shrink-0 text-meta font-semibold text-gov-unverified @max-2xl:order-last @max-2xl:basis-full">Confirm type</span>}
+          {r.gate && (
+            // A phone has it beside the label; the outer span keeps the viewport rule apart from the pane's.
+            <span className="contents max-sm:hidden">
+              {/* Queried on the table's frame, not this column's: the gate drops under the words only when the Gate column itself is hidden. */}
+              <span className="order-last hidden min-w-0 basis-full overflow-hidden @max-2xl/table:flex">
+                <GateCell gate={r.gate} narrow quiet={openQuiet} usualClass={usualGate.classification ?? undefined} />
+              </span>
+            </span>
+          )}
+          {/* D-356: with no Type column, a row of another type says it after its words, at every width. */}
+          {kindTagged && r.kind !== usual.kind && r.kind !== "heading" && (
+            <IdentityTag hue={requirementKindHue(r.kind)} className="shrink-0 self-center">
+              {kindLabel(r)}
+            </IdentityTag>
+          )}
+          {/* D-243, D-332 E-21: where the answer goes, only on a row going somewhere other than the usual place. */}
+          {r.kind !== "heading" && <PlaceMark goes={r.goes} usual={place} />}
+          {/* D-261: a heading that won't go in the table of contents says so, after its title above. */}
+          <LibraryMark library={r.library} className="@max-[20rem]/req:shrink" />
+          {/* D-205: the owner as the Draft list shows it, a chip at the row's end. */}
+          {r.owner && <Avatar name={r.owner.name} id={r.owner.id} label={`${r.kind === "instruction" ? "Confirms" : "Writer"}: ${r.owner.name}`} size="sm" className="self-center" />}
+        </span>
+        </span>
+      </TableCell>
+      {/* D-206: the kind as its identity tag, the same hue as its mark on the file; one kind throughout says it once, in the detail. */}
+      {kindColumn && (
+        <TableCell hide="2xl" className="max-w-0 whitespace-nowrap">
+          <TableNorm usual={r.kind === usual.kind} word={kindLabel(r)}>
+            <IdentityTag hue={requirementKindHue(r.kind)}>{kindLabel(r)}</IdentityTag>
+          </TableNorm>
+        </TableCell>
+      )}
+      {varies.mandatory && (
+        <TableCell hide="2xl" className="max-w-0 truncate whitespace-nowrap">
+          {r.kind === "heading" ? null : (
+            <TableNorm usual={r.mandatory === usual.mandatory} word={label(r.mandatory)}>
+              {label(r.mandatory)}
+            </TableNorm>
+          )}
+        </TableCell>
+      )}
+      {varies.response && (
+        <TableCell hide="3xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
+          {r.kind === "heading" ? null : (
+            <TableNorm usual={r.response === usual.response} word={responseWord(r.response)}>
+              {responseWord(r.response)}
+            </TableNorm>
+          )}
+        </TableCell>
+      )}
+      <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
+        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) ? r.expert : undefined} />
+      </TableCell>
+      <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
+        <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
+      </TableCell>
+      {edit && (
+        <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
+          <RowMore rfpId={rfpId} people={people} departments={departments} row={r} below={below} edit={edit} onPick={(act) => acts.more(r.id, act)} onSend={canSend && r.kind === "heading" ? () => acts.send(r.id) : undefined} />
+        </TableCell>
+      )}
+    </TableRow>
+  );
+});
 
 function Detail({
   step,
