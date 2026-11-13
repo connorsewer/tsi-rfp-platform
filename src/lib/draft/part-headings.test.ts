@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseBlocks } from "@/lib/text/rich";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { partHeadings } from "./draft";
-import { boldTitlesToHeadings, hasBoldTitles } from "./part-headings";
+import { boldTitlesToHeadings, hasBoldTitles, withoutShortHeadings } from "./part-headings";
 
 const C = "[3f80aaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa]";
 
@@ -77,5 +77,28 @@ describe("D-424 which answers get headings", () => {
     expect(contentRetrievalAndResponseDraftTask.buildPrompt({ ...input, part_headings: true }).user).toContain('"part_headings": true');
     expect(contentRetrievalAndResponseDraftTask.buildPrompt(input).user).not.toContain("part_headings");
     expect(contentRetrievalAndResponseDraftTask.buildPrompt(input).system).toContain("Never open a paragraph with a bold phrase as its title.");
+  });
+});
+
+describe("D-514 a short answer has no headings", () => {
+  it("drops the model's headings from an answer under 600 characters and keeps its paragraphs", () => {
+    const text = `# Company Name\n\nTSI's legal name is Transworld Systems Inc. ${C}\n\n# Headquarters\n\nTSI is headquartered in Fort Washington, Pennsylvania. ${C}`;
+    const out = withoutShortHeadings(text);
+    expect(out.dropped).toBe(2);
+    expect(out.text).toBe(`TSI's legal name is Transworld Systems Inc. ${C}\n\nTSI is headquartered in Fort Washington, Pennsylvania. ${C}`);
+  });
+
+  it("keeps the headings of a long answer", () => {
+    const body = "TSI assigns a dedicated team that works the account every day. ".repeat(12);
+    const text = `# Staffing\n\n${body}\n\n# Reporting\n\n${body}`;
+    expect(withoutShortHeadings(text)).toEqual({ text, dropped: 0 });
+  });
+
+  it("tells the drafter to open with a lead-in and to keep headings out of short answers", () => {
+    const { system } = contentRetrievalAndResponseDraftTask.buildPrompt({ requirement_id: "r", requirement_text: "q", retrieved_sources: [], format_constraints: {} } as never);
+    expect(system).toContain("Open with a lead-in sentence");
+    expect(system).toContain("Put no heading in a short answer");
+    expect(system).toContain("Never name a trade name, former company name");
+    expect(system).toContain("[To confirm: the price for this bid]");
   });
 });

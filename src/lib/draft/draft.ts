@@ -34,7 +34,7 @@ import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
 import { metaTalkIn } from "./voice";
-import { boldTitlesToHeadings, hasBoldTitles } from "./part-headings";
+import { boldTitlesToHeadings, hasBoldTitles, withoutShortHeadings } from "./part-headings";
 import { destinations } from "@/lib/extract/destinations";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
@@ -406,7 +406,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const filled = withoutFigures(fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name));
   // D-424: bold titles the model still wrote become headings, unless the answer being revised already had one (a person chose it).
   const titled = headings && !(revising && hasBoldTitles(revising.response_text)) ? boldTitlesToHeadings(filled) : { text: filled, made: 0 };
-  const drafted = titled.text;
+  // D-514: a short answer reads as one paragraph, so the model's headings in one go (never a person's: a revision that had them keeps them).
+  const drafted = revising && /^#{1,3} \S/m.test(revising.response_text) ? titled.text : withoutShortHeadings(titled.text).text;
   // D-233: the drafter never adds or drops a graphic; each one the answer has stays after the same paragraph.
   const standing = currentResponse(db, input.requirement_id);
   const response_text = standing ? keepFigures(standing.response_text, drafted) : drafted;
