@@ -2,9 +2,14 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { document_passages, package_items, proposed_changes, requirements, rfp_opportunities } from "@/lib/domain/schema";
+<<<<<<< HEAD
 import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins, twinsOfRows } from "./answer-cell-twins";
 import { fileOfRows } from "./list-confirm";
 import { REMOVED_STATUS, inDocumentOrder } from "./outline";
+=======
+import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins } from "./answer-cell-twins";
+import { REMOVED_STATUS } from "./outline";
+>>>>>>> origin/claude/project-thread-xqt6f2
 
 function seed() {
   const db = openDb(":memory:");
