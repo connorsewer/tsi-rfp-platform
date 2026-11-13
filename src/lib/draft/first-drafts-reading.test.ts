@@ -166,10 +166,7 @@ describe("first drafts while reading (D-506b)", () => {
     read();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "no_pursue_closed" }).run();
     expect((await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).started).toBe(false);
-    vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
-    onTestFinished(() => {
-    vi.unstubAllEnvs();
-  });
+    offBeforePursue();
     expect((await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).started).toBe(false);
   });
 
