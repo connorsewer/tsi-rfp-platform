@@ -222,6 +222,18 @@ describe("bringing an Excel working copy back", () => {
     expect(changesOf(db).map((c) => [c.target_id, c.proposed_text])).toEqual([[ids[1], "Typed in Excel."]]);
   });
 
+  it("gives a cell named twice to the row the copy wrote, though it comes later in the list", async () => {
+    const { db, rfp_id, item, ids, original } = await seed([{ text: "A0." }, null, { text: "A2." }, { text: "A3." }]);
+    // The second row is the one with an answer, so the copy writes it into D3.
+    const again = db.insert(requirements).values({ rfp_id, ordinal: 9, requirement_text: QUESTIONS[1], normalized_requirement: QUESTIONS[1].toLowerCase(), category: "security", source_label: "Q1 again", response_type: "narrative", answer_slot: { sheet: SHEET, cell: "D3", checksum: sha(original) } }).returning().get();
+    db.insert(response_items).values({ rfp_id, requirement_id: again.requirement_id, response_text: "A1.", status: "approved", source_content_item_ids: [] }).run();
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const r = await bringBack(db, rfp_id, await editKeeping(copy.path, [{ cell: "D3", text: "A1 edited." }]));
+    expect(r).toMatchObject({ ok: true, changed: 1 });
+    expect(changesOf(db).map((c) => c.target_id)).toEqual([again.requirement_id]);
+    expect(changesOf(db).map((c) => c.target_id)).not.toContain(ids[1]);
+  });
+
   it("matches a copy that lost its id by its words", async () => {
     const { db, rfp_id, item, ids } = await seed([{ text: "A first answer with enough words." }, { text: "A second answer with enough words." }, { text: "A third answer with enough words." }, null]);
     const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
