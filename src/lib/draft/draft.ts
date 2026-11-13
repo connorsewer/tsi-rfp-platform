@@ -121,8 +121,26 @@ export function pastPursueDecision(db: Db, rfp_id: string): boolean {
 }
 
 /**
- * Drafting spends reasoning-tier money, so it waits for the pursue decision
- * unless a person authorized drafting before it (vault BR-006). Null means go.
+ * D-519 (Signet Lite stop A1): whether drafting waits for the pursue decision at all. On by Connor's approval; env
+ * DRAFT_BEFORE_PURSUE=off turns it back to the vault rule (BR-006), as each Lite switch can be.
+ */
+export function draftsBeforePursue(): boolean {
+  return process.env.DRAFT_BEFORE_PURSUE?.trim() !== "off" && policy.drafting.before_pursue.value;
+}
+
+/**
+ * D-519. The one rule for "may this RFP draft now, with no press": people's drafting acts read it through
+ * `draftingRefusal`, and first drafts read it before they start, so the two can never disagree. With the switch on,
+ * any open RFP may; with it off, only one at or past the pursue decision (a pre-decision authorization lets a person
+ * draft, but never starts first drafts, D-506b).
+ */
+export function firstDraftsMayStart(db: Db, rfp_id: string): boolean {
+  return closedRefusal(db, rfp_id) === null && (draftsBeforePursue() || pastPursueDecision(db, rfp_id));
+}
+
+/**
+ * Drafting spends reasoning-tier money. With D-519's switch on it never waits for the pursue decision; with it off it
+ * waits unless a person authorized drafting before it (vault BR-006). Null means go.
  */
 export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -130,7 +148,7 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
   const state = rfpIs(rfp.lifecycle_state);
   const closed = closedRefusal(db, rfp_id);
   if (closed) return closed;
-  if (pastPursueDecision(db, rfp_id)) return null;
+  if (draftsBeforePursue() || pastPursueDecision(db, rfp_id)) return null;
   const authorized = db
     .select()
     .from(pre_decision_work_authorizations)
