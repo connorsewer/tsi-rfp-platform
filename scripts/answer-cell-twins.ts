@@ -44,7 +44,7 @@ async function main() {
   console.log([`# Questions listed twice for one answer cell${apply ? "" : " (dry run: nothing written)"}`, "", ...twins.map(line)].join("\n"));
   const apart = answerCellsLeftApart(db, rfp_id);
   if (apart.length) {
-    console.log(`\nSame words for one cell, but read from different files or from none, so left alone (${apart.length}):`);
+    console.log(`\nSame words for one cell, read from more than one file or from none (${apart.length}). Only rows of the same file are twins:`);
     for (const a of apart) console.log(`${a.cell}: ${a.rows.map((r) => `${r.label ?? r.requirement_id} (${r.book})`).join(", ")}`);
   }
   const off = twins.filter((t) => !t.stays).length;
