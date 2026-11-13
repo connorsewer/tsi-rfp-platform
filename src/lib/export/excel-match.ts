@@ -1,6 +1,7 @@
 import type ExcelJS from "exceljs";
 import { cellText } from "@/lib/ingest/text/workbook";
 import { sheetLayout, type QuestionnaireLayout } from "@/lib/ingest/text/xlsx";
+import { parseRef } from "./xlsx-cells";
 
 /**
  * D-505. Where a working copy's sheet went in the file that came back. Columns are found by the
@@ -27,7 +28,10 @@ const words = (sheet: ExcelJS.Worksheet, row: number, col: number) => sameWords(
 function markColumns(l: QuestionnaireLayout): number[] {
   const m = l.mark_columns;
   if (!m) return [];
-  return [m.partial, m.fully, m.no, m.cost].flatMap((letter) => (letter ? [[...letter.toUpperCase()].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0)] : []));
+  return [m.partial, m.fully, m.no, m.cost].flatMap((letter) => {
+    const at = letter ? parseRef(`${letter}1`) : null;
+    return at ? [at.col] : [];
+  });
 }
 
 /** Each distinct header's column, 1-based; a header that repeats, or is empty, places no column. */
