@@ -121,7 +121,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/package",
     title: "Triage: files and checks",
-    body: "The AI reads every file when the package arrives. Check the portal and the files against the list, and mark anything that looks missing. A pursue waits on these checks.",
+    body: "The AI reads every file when the package arrives. Check the portal and the files against the list, and mark anything that looks missing.",
     anchor: "#complete-h",
     next: "Confirm Triage checks",
     names: ["Confirm Triage checks"],

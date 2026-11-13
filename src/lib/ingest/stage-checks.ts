@@ -10,6 +10,7 @@ import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { portalExpected } from "./portal-expected";
+import { policy } from "@/config/policy";
 
 /**
  * D-151. The portal checks, by the stage whose work they belong to: what was in the
@@ -160,6 +161,15 @@ export function lastTriageEvent(db: Db, rfp_id: string): { sequence: number; act
 /** The Triage checks are on the record: the paper trail of what the portal held when the files were pulled. */
 export function triageAttested(db: Db, rfp_id: string): boolean {
   return !!latestChecklist(db, rfp_id) && stageStatus(db, rfp_id, "triage").met;
+}
+
+/**
+ * D-520 (Signet Lite stop A3): whether a pursue waits on the Triage checks. The record, the decision page and Ask's
+ * confirm card all read this one rule. Off by default: the checks stay as questions on Files and checks and Today.
+ */
+export function pursueWaitsOnTriage(db: Db, rfp_id: string): boolean {
+  const on = process.env.TRIAGE_CHECKS_BLOCK?.trim() === "on" || policy.decision.triage_checks_block_pursue.value;
+  return on && !triageAttested(db, rfp_id);
 }
 
 /** "Confirm the Draft checks before starting final QA: Questionnaire sections reviewed, Upload sections reviewed." */

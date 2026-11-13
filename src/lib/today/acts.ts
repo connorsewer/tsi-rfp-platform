@@ -39,7 +39,7 @@ import { label } from "@/lib/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/lib/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
-import { STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage, STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { documentsToRenew } from "@/lib/library/artifact-match";
@@ -207,7 +207,7 @@ export interface DoneAct {
 const PAST_DRAFTING = new Set<string>(span("final_qa", "awaiting_outcome"));
 /** Where a final QA act can come from: the states it starts from, and final QA itself. */
 const QA_STATES = new Set<string>(span("drafting", "final_qa"));
-/** Before the bid decision: where the Triage checks are the next thing a pursue waits on (D-151). */
+/** Before the bid decision: where the Triage checks are asked (D-151; a pursue waits on them only with D-520's switch turned back). */
 const TRIAGE_STATES = new Set<string>(BEFORE_DECISION);
 
 const hasAuthorization = (db: Db, rfp_id: string) =>
@@ -843,29 +843,33 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // attest_package (D-151: the Triage checks). Before the bid decision only: a pursue waits on them.
+    // attest_package (D-151: the Triage checks). Before the bid decision only. A pursue waits on them only with
+    // D-520's switch turned back; by default they are a question to check, below the blockers.
     if (TRIAGE_STATES.has(rfp.lifecycle_state) && !triageAttested(db, rfp.rfp_id)) {
       const triage = stageStatus(db, rfp.rfp_id, "triage");
       const how = triage.methods.map((m) => label(m).toLowerCase()).join(" and ");
       // With no files there is nothing to confirm yet, so the act asks for the files.
       const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).limit(1).get();
+      const waits = pursueWaitsOnTriage(db, rfp.rfp_id);
+      const what = triage.portal ? "portal and downloadable files" : "downloadable files";
+      const after = waits ? " A pursue decision waits on it." : "";
       drafts.push({
         ...base,
         id: `attest_package:${rfp.rfp_id}`,
         kind: "attest_package",
-        title: noFiles ? "Add the RFP's files" : "Confirm the Triage checks",
-        objectLabel: `${short} · ${triage.portal ? "portal and downloadable files" : "downloadable files"}`,
+        title: noFiles ? "Add the RFP's files" : waits ? "Confirm the Triage checks" : `Check the ${what}`,
+        objectLabel: `${short} · ${what}`,
         dueAt: blockerDue,
         dueLabel: null,
         evidenceSummary: noFiles
           ? "No files are in yet. Add the RFP's files, or convert the Intake item that carries them; the Triage checks come after."
           : triage.portal
-            ? "Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here. A pursue decision waits on it."
-            : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here. A pursue decision waits on it.`,
+            ? `Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here.${after}`
+            : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here.${after}`,
         href: `${root}/package`,
         stage: "Triage › Files and checks",
         formKind: "attest_package",
-        priority: "package_blocker",
+        priority: noFiles || waits ? "package_blocker" : "content",
       });
     }
 

@@ -4,7 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { bid_decisions, pre_decision_work_authorizations, rfp_opportunities } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { emit, latestPackage, loadRfp, packageById, requireState, transition } from "./context";
-import { stageRefusal, stageStatus, triageAttested } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage, stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
 /**
  * WO-decide item 3. The pursue decision. AGENTS.md rule 12 and vault BR-002:
@@ -118,8 +118,8 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
     requireState(rfp, DECIDABLE_STATES, "A bid decision");
   }
 
-  // D-151: pursuing rests on a record of what the portal held. A no-pursue or a wait doesn't.
-  if ((input.decision === "pursue" || input.decision === "conditional_pursue") && !triageAttested(db, input.rfp_id)) {
+  // D-151, D-520: with the switch on, pursuing rests on a record of what the portal held. A no-pursue or a wait never does.
+  if ((input.decision === "pursue" || input.decision === "conditional_pursue") && pursueWaitsOnTriage(db, input.rfp_id)) {
     throw new Error(`${stageRefusal(stageStatus(db, input.rfp_id, "triage")) ?? "Confirm the Triage checks before recording a pursue decision."} They are on Triage › Files and checks.`);
   }
 

@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-13", place: "Decision", text: "A pursue decision no longer waits on the Triage checks. The checks stay on Files and checks, and Today asks you to check the portal and files.", topic: "package", ...writers },
   { date: "2026-11-13", place: "Answers", text: "Signet now writes first drafts as soon as it has read the files, before anyone decides to pursue. The decision is still yours to record; drafting no longer waits for it.", topic: "first-drafts", ...writers },
   { date: "2026-11-13", place: "Send", text: "When you bring back an Excel file with answers you already brought back, Signet now says so and links to the earlier file, where those changes wait for you. Answers typed into empty cells now count.", topic: "excel-changes", ...writers },
   { date: "2026-11-13", place: "Send", text: "An Excel file you bring back now finds answers on rows that repeat one question, as PECO's questionnaire does, and each typed answer is one change to accept.", topic: "excel-changes", ...writers },
