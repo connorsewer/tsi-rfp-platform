@@ -14,7 +14,7 @@ export function RfpViewForm({ mine }: { mine: RfpView }) {
   const router = useRouter();
   return (
     <ul>
-      <SettingRow label="How RFPs open" help="Lite shows five tabs over the same pages.">
+      <SettingRow label="How RFPs open">
         <Segmented
           label="How RFPs open"
           value={mine}
