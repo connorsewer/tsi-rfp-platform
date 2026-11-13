@@ -35,9 +35,4 @@ describe("rfpLanding's last clause (D-193)", () => {
     const closed = { ...F, state: "won_closed", hasOutcome: true, submitted: true };
     for (const role of ["super_admin", "writer", "viewer"]) expect(await rfpLanding("r-1", closed, role, () => [])).toBe("/rfps/r-1/overview");
   });
-
-  it("lands Lite on Start, whatever the stage and the acts (D-516)", async () => {
-    expect(await rfpLanding("r-1", F, "writer", () => [act("/rfps/r-1/drafting")], "?ask=c-1", "lite")).toBe("/rfps/r-1/overview?ask=c-1");
-    expect(await rfpLanding("r-1", F, "writer", () => [], "", "full")).toBe("/rfps/r-1/drafting/document#start");
-  });
 });

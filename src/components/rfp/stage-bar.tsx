@@ -3,8 +3,7 @@
 import { Check, History, LayoutDashboard } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Fragment, useLayoutEffect, useRef, useState } from "react";
-import { fadeMask, useTabStrip } from "./use-tab-strip";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SubNav } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
 import { ACTIVITY_PATH, currentStage, locate, OVERVIEW_PATH, stageProgress, STAGES, type StageFacts } from "./stages";
@@ -61,11 +60,33 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
   const [fold, setFold] = useState({ level: 0, path: pathname });
   const level = fold.path === pathname ? fold.level : 0;
   const readingsFolded = level >= 1;
-  // On a phone the tabs scroll sideways; the stage on screen is scrolled into view, and one underline slides to it.
-  const { navRef, line, fade } = useTabStrip(`${pathname}#${level}`, `${pathname}?${search}#${level}`);
+  // On a phone the tabs scroll sideways; the stage on screen is scrolled into view.
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname, level]);
+  // One underline that slides to the stage on screen. Until it is measured, the tab
+  // draws its own, so the first paint never lacks one; the slide starts from the second move.
+  const [line, setLine] = useState<{ left: number; width: number; moved: boolean } | null>(null);
+  useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => {
+      const tab = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      setLine((prev) => (tab ? { left: tab.offsetLeft, width: tab.offsetWidth, moved: !!prev } : null));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    return () => ro.disconnect();
+  }, [pathname, search, level]);
   // Rule 4: each fold step's width is measured as it shows; the bar folds one step while it won't fit
   // its pane, and opens out a step once the step before it would fit again.
   const widths = useRef<{ path: string; at: number[] }>({ path: pathname, at: [] });
+  const [fade, setFade] = useState({ start: false, end: false });
   const [ownLine, setOwnLine] = useState(false);
   useLayoutEffect(() => {
     const nav = navRef.current;
@@ -81,6 +102,9 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
       at[level] = nav.scrollWidth;
       if (at[level] > room + 1 && level < MAX_FOLD) setFold({ level: level + 1, path: pathname });
       else if (level > 0 && at[level - 1] !== undefined && at[level - 1] <= room) setFold({ level: level - 1, path: pathname });
+      const start = nav.scrollLeft > 1;
+      const end = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1;
+      setFade((f) => (f.start === start && f.end === end ? f : { start, end }));
       // The working line keeps its slot beside the stages while both fit (its 256 px minimum and the row's gap);
       // where they don't, it takes its own line under them, left-aligned as on a phone, never squeezed in at the edge.
       setOwnLine(nav.scrollWidth + parseFloat(rs.columnGap || "0") + 256 > room + 1);
@@ -93,7 +117,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
       ro.disconnect();
       nav.removeEventListener("scroll", check);
     };
-  }, [level, pathname, navRef]);
+  }, [level, pathname]);
   // What the AI is working on, or a step that stopped (ChainLine). The act the RFP waits on you for is the name row's chip (D-289).
   const move = (className?: string) =>
     status ? (
@@ -107,7 +131,7 @@ export function StageBar({ rfpId, facts, counts, status, background = [], has = 
     <>
       {/* D-285: on a phone the stages scroll away with the header; where the stage has no views row they stay at the top instead. */}
       <div className={cn("flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border bg-surface px-4 @xl:px-rfp", !views && "@max-xl:sticky @max-xl:top-0 @max-xl:z-20")}>
-        <nav ref={navRef} aria-label="Stages" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2", fadeMask(fade))}>
+        <nav ref={navRef} aria-label="Stages" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-0.5 overflow-x-auto [scrollbar-width:none] @max-xl:-mx-4 @max-xl:px-2", fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-16px),transparent)]", fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-16px),transparent)]", fade.start && fade.end && "[mask-image:linear-gradient(to_right,transparent,black_16px,black_calc(100%-16px),transparent)]")}>
           <Link
             href={`/rfps/${rfpId}/${OVERVIEW_PATH}`}
             aria-current={onOverview ? "page" : undefined}

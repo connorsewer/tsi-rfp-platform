@@ -41,13 +41,6 @@ _Avoid_: dashboard, summary page
 **Closed RFP**:
 An RFP that was submitted and settled, or passed on. Its work can be read but not changed, except to reopen it, debrief it, record its outcome, or make and share its go/no-go summary.
 
-**Lite**:
-How a person can choose to see RFPs (D-516): five tabs, Start, Plan, Draft, Sign-off and Send, with Go or no-go at the end, over the same pages as Full. Each person chooses in Settings; it changes nothing anyone else sees.
-_Avoid_: Light, simple mode
-
-**Full**:
-The default way to see an RFP: every stage and its views on the stage bar. The other choice is Lite.
-
 **Go/no-go summary**:
 One page for sales and executives on whether to bid: the decision or the system's suggestion first, then fit, value, risks, effort and what's open, each line with its page. Each version is frozen when made; a link, a Word file or a CRM note carries one version.
 _Avoid_: brief, report, executive summary

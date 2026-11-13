@@ -13,8 +13,6 @@ import { FormField } from "@/components/tsi/form-field";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { saveMyRfpViewAction } from "@/app/settings/rfp-view-actions";
-import type { RfpView } from "@/lib/domain/enums";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,10 +90,7 @@ export function RfpMoreMenu({
   assign = false,
   guide = true,
   fold,
-  otherView,
 }: {
-  /** D-516: the view to offer, "Use Lite" in Full or "Use Full" in Lite; the same setting either way. */
-  otherView?: RfpView;
   /** D-332: what the header folds in here when it has no room. */
   fold?: HeaderFold;
   rfpId: string;
@@ -126,14 +121,6 @@ export function RfpMoreMenu({
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [folded, setFolded] = useState<Folded>({ facts: false, rfp: false, exports: false });
-
-  // D-516: the person's own setting, for every RFP; the page stays, only the bar changes.
-  const switchView = (view: RfpView) =>
-    start(async () => {
-      const r = await saveMyRfpViewAction(view);
-      if (r.ok) router.refresh();
-      else toast(r.message);
-    });
 
   const run = (fd: FormData, done?: () => void) => {
     if (!close) return;
@@ -190,7 +177,6 @@ export function RfpMoreMenu({
           {stageHref && <DropdownMenuItem render={<Link href={stageHref} />}>How this stage works</DropdownMenuItem>}
           {assign && <DropdownMenuItem render={<Link href="?assign=1" scroll={false} />}>Change deal owner, lead or writer</DropdownMenuItem>}
           {details && <DropdownMenuItem onClick={() => setEditing(true)}>Edit RFP details…</DropdownMenuItem>}
-          {otherView && <DropdownMenuItem onClick={() => switchView(otherView)}>{otherView === "lite" ? "Use Lite" : "Use Full"}</DropdownMenuItem>}
           {offer && (
             <>
               {(top || stageHref || assign || details) && <DropdownMenuSeparator />}

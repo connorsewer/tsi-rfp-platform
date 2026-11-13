@@ -1,4 +1,3 @@
-import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/lib/domain/db";
 import { canRead, shownMe, myViewer } from "@/lib/shell/me";
@@ -13,5 +12,5 @@ export async function GET(request: NextRequest) {
   if (!(await canRead(hasSiteAccess(request.headers.get("authorization"))))) return new NextResponse(null, { status: 401 });
   const path = request.nextUrl.searchParams.get("path") ?? "/";
   if (isReviewPath(path)) return new NextResponse(null, { status: 404 });
-  return NextResponse.json(shellState(getDb(), path, await myViewer(), undefined, await shownMe(), request.nextUrl.searchParams.get("turn"), await myRfpViewChoice()), { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json(shellState(getDb(), path, await myViewer(), undefined, await shownMe(), request.nextUrl.searchParams.get("turn")), { headers: { "Cache-Control": "no-store" } });
 }

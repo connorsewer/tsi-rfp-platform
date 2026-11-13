@@ -1,7 +1,7 @@
 import { OwnerForm } from "@/components/work/owner-form";
 import { closeRfpAction, reopenRfpAction, saveRfpDetails } from "@/app/work/actions";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
-import { ENTITY, type RfpView } from "@/lib/domain/enums";
+import { ENTITY } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
 import { ExportMenu } from "./export-menu";
@@ -41,7 +41,6 @@ export function RfpHeader({
   remove,
   move,
   ownAct = false,
-  otherView,
   canEdit = false,
   canWrite = true,
   canTakeWord = false,
@@ -70,8 +69,6 @@ export function RfpHeader({
   move?: { title: string; href: string } | null;
   /** D-355: an open act of the person's on this RFP waits on them (it is in their Today queue). */
   ownAct?: boolean;
-  /** D-516: the view More offers, "Use Lite" in Full or "Use Full" in Lite. */
-  otherView?: RfpView;
 }) {
   const { rfp, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -184,7 +181,6 @@ export function RfpHeader({
               assign={canWrite}
               guide={!closed}
               fold={fold}
-              otherView={otherView}
             />
             {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. D-225: a super admin's at any stage. */}
             {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-5xl:hidden" />}

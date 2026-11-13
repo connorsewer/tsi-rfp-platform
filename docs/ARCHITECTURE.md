@@ -7,6 +7,7 @@ src/lib/
   domain/        schema, enums, db, transactions, and the one writer for the record: `events.ts` (`recordEvent`), the only place a workflow_events row is inserted
   ai-gateway/    generate (Vercel AI SDK, generateObject), judge (TypeSafe "Jev" + LLM fallback), spend ceilings, cost telemetry
   chain/         the background job queue (claims, retries, recovery after a restart), the extraction chain
+  proc/          `runGuardedChild`: a child process with a time limit per page, a total time limit and a memory limit (scanned-page reading and the public copy both run in one)
   intake/        mailbox import, AI-TASK-001 classification, triage, review outcomes, convert or add to an RFP
   ingest/        package upload and inventory, PDF/DOCX/XLSX text with locators -> document_chunks; every file cut into passages with the buyer's numbers and a coverage count -> document_passages, document_reads (`passages/`, parsing step 1)
   extract/       AI tasks 003, 005 (metadata, gates); requirements read on passages by 036 (what each passage is, by id) and 037 (a second read of the questions), rows copied verbatim from the passage, every passage accounted for -> requirements, requirement_reads (D-195); 004 reads addenda only
@@ -21,6 +22,7 @@ src/lib/
   library/       library browse, trust decisions, Inbox, rechecks, cleanup, bulk changes, labels
   facts/         the facts registry: stewardship, edits, proposals from drafts, terms
   export/        DOCX writer, XLSX fill-in-place, branded proposal templates, CRM CSV preview, Word round-trip tags
+  confidential/  the public copy of a final PDF (D-494): pages drawn to pictures with the boxes burned in, an invisible text layer read back by OCR off those pictures only, then checked and refused when anything blacked out can still be read, a box is not solid, a page cannot be read back, or the file holds more than pictures and that layer
   outcomes/      submission, outcome, lessons and loss themes, similar past bids, CRM pipeline import (D-082, D-087)
   crm/           the CRM connection: adapter, Zoho reader, five-minute sync (D-136), write-back (D-139), create (D-180), the write switch
   rfp/           RFP details, close and reopen, stages, lifecycle, labels, short names, deadline words

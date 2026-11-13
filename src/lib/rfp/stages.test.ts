@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readdirSync } from "node:fs";
-import { join } from "node:path";
-import { currentStage, lensFor, LITE_LANDING, LITE_TABS, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
+import { currentStage, lensFor, locate, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
 
 const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
 
@@ -98,43 +96,5 @@ describe("stages", () => {
     expect(lensFor("writer", f("submission_ready")).landing).toBeNull();
     expect(lensFor("super_admin", f("drafting")).landing).toBeNull();
     expect(lensFor("viewer", f("drafting")).landing).toBeNull();
-  });
-});
-
-/** Every page under /rfps/[id]/, read from disk, so a new page with no Lite tab fails here. A dynamic segment reads as "x". */
-function rfpPages(dir = join(process.cwd(), "src/app/rfps/[rfp_id]"), at: string[] = []): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
-    e.isDirectory() ? rfpPages(join(dir, e.name), [...at, e.name.startsWith("[") ? "x" : e.name]) : e.name === "page.tsx" ? [at.join("/")] : [],
-  );
-}
-
-describe("Lite tabs (D-516)", () => {
-  it("lights exactly the expected Lite tab for every RFP page on disk", () => {
-    const expected: Record<string, LiteTabKey> = {
-      "": "start", overview: "start", timeline: "start",
-      package: "plan", requirements: "plan", extraction: "plan", plan: "plan", qa: "plan",
-      drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", "drafting/changes": "draft", "review/approve": "draft",
-      review: "signoff",
-      export: "send", "export/changes/x": "send", exhibits: "send", submission: "send", "review/final-qa": "send", "submission/debrief": "send",
-      decision: "decide", "decision/summary": "decide",
-    };
-    const pages = rfpPages();
-    expect(pages.length).toBeGreaterThan(20);
-    for (const page of pages) expect(locateLiteTab(page ? page.split("/") : []).tab?.key, page).toBe(expected[page]);
-    expect(locateLiteTab(["review"], "view=packets").tab?.key).toBe("signoff");
-  });
-
-  it("opens each Lite tab on a view that lights that same tab, and lists that view first or among its views", () => {
-    for (const tab of LITE_TABS) {
-      const [path, search = ""] = tab.path.split("?");
-      const { tab: lit, sub } = locateLiteTab(path.split("/"), search);
-      expect(lit?.key, tab.key).toBe(tab.key);
-      expect(liteTabViews(tab.key)).toContain(sub);
-    }
-  });
-
-  it("gives every Full view a Lite tab, so the two bars cannot drift", () => {
-    for (const v of STAGES.flatMap((s) => s.sub)) expect(LITE_TABS.map((p) => p.key)).toContain(v.lite);
-    expect(LITE_LANDING).toBe(LITE_TABS[0].path);
   });
 });

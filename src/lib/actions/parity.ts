@@ -102,7 +102,6 @@ export const ASK_EXCLUDED: Record<string, string> = {
   "app/settings/system/labels/actions.ts samplePairsAction": LABEL,
   "app/settings/system/labels/actions.ts undoLabelAction": LABEL,
   "app/settings/system/portals/actions.ts previewPortalWatch": PREVIEW,
-  "app/settings/rfp-view-actions.ts saveMyRfpViewAction": "a person's own choice of Lite or Full, set by them on Settings or the RFP bar",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, set on their own settings page",
   "app/settings/zone-actions.ts saveTeamZoneAction": ADMIN,
   "app/work/delete-actions.ts deleteContentAction": DELETE,

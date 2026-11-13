@@ -1,8 +1,16 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+
+/** D-519: drafting waits for the pursue decision again, for this test only. */
+const offBeforePursue = () => {
+  vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 
 /**
  * D-506b: first drafts start on their own once drafting is allowed. Every empty question gets a draft
@@ -145,7 +153,28 @@ describe("first drafts while reading (D-506b)", () => {
     expect(await startFirstDrafts(db, idle, rfp.rfp_id, "pursue")).toEqual({ started: false, reason: "First drafts are off." });
   });
 
+  it("starts at the end of reading before any pursue decision, with no press and no authorization (D-519)", async () => {
+    const { db, rfp, read } = seed(["approved"]);
+    read();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).run();
+    expect(draftingRefusal(db, rfp.rfp_id)).toBeNull();
+    expect((await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).started).toBe(true);
+  });
+
+  it("never starts on a closed RFP, switch on or off", async () => {
+    const { db, rfp, read } = seed(["approved"]);
+    read();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "no_pursue_closed" }).run();
+    expect((await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).started).toBe(false);
+    vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+    onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+    expect((await startFirstDrafts(db, idle, rfp.rfp_id, "reading")).started).toBe(false);
+  });
+
   it("does not start before the RFP may be drafted", async () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, rfp, read } = seed(["approved"]);
     read();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).run();
@@ -153,6 +182,7 @@ describe("first drafts while reading (D-506b)", () => {
   });
 
   it("does not start on a pre-decision authorization alone: a person drafts there by choice", async () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, rfp, read } = seed(["approved"]);
     read();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).run();

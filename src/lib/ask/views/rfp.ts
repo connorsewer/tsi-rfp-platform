@@ -6,7 +6,6 @@ import { awardWords } from "@/lib/rfp/award-date";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrame } from "@/lib/rfp/frame";
 import { rfpLanding } from "@/lib/rfp/landing";
-import { rfpViewOfPerson } from "@/lib/rfp/rfp-view";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { currentStage, STAGES, stageProgress } from "@/lib/rfp/stages";
 import { actorName } from "@/lib/shell/people";
@@ -77,7 +76,7 @@ export const rfpView = defineView({
         return { stage: s.key, label: s.label, done: p.done, progress: p.text };
       }),
       counts: frame.counts,
-      lands_on: await rfpLanding(rfp_id, facts, principal.role, () => acts, "", rfpViewOfPerson(db, principal.person_id)),
+      lands_on: await rfpLanding(rfp_id, facts, principal.role, () => acts),
       // A closed RFP lands on its Overview (D-193), but its outcome and debrief are still recorded on Debrief.
       still_open_when_closed: closed ? { what: "Record the outcome and the debrief", opens: `/rfps/${rfp_id}/submission/debrief` } : null,
       // The stage bar's line: a step running or stopped, drafting, checks, or the act it waits on.

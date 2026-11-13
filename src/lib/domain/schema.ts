@@ -29,8 +29,6 @@ export const people = sqliteTable("people", {
   away_until: text(),
   /** D-164. The IANA zone this person reads times in; null follows the team's zone. */
   time_zone: text(),
-  /** D-516. Lite or Full, this person's own choice; null follows the default, Full. */
-  rfp_view: text({ enum: E.RFP_VIEW }),
   created_at: now().notNull(),
 });
 

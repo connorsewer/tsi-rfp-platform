@@ -19,8 +19,6 @@ import { adminGateOn } from "@/lib/shell/admin-gate";
 import { signInOn } from "@/lib/shell/actor";
 import { shownMe, seesSuperAdminEdits } from "@/lib/shell/me";
 import { ZoneForm } from "./settings-forms";
-import { RfpViewForm } from "./rfp-view-form";
-import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
 import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -168,10 +166,6 @@ export default async function SettingsPage() {
             </p>
           </SettingsGroup>
         )}
-
-        <SettingsGroup id="rfp-view" title="Lite or Full">
-          <RfpViewForm mine={await myRfpViewChoice()} />
-        </SettingsGroup>
 
         <SettingsGroup
           id="time-zone"

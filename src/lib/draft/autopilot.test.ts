@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -7,6 +7,14 @@ import { askAboutThinDraft, autopilotPlan, startFirstDrafts } from "./autopilot"
 // Before step 2 of D-506: first drafts start at plan confirm only. `first-drafts-reading.test.ts` holds step 2.
 const startAutopilot = (db: Parameters<typeof startFirstDrafts>[0], gw: AiGateway, rfp_id: string) => startFirstDrafts(db, gw, rfp_id, "plan");
 import type { DraftResult } from "./draft";
+
+/** D-519: drafting waits for the pursue decision again, for this test only. */
+const offBeforePursue = () => {
+  vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 
 function seed(levels: Array<"approved" | "partial" | "none" | null>) {
   const db = openDb(":memory:");
@@ -102,6 +110,7 @@ describe("autopilot first drafts (AI plan phase 3)", () => {
   });
 
   it("won't draft before the RFP may be drafted", async () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, rfp } = seed(["approved"]);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).run();
     expect((await startAutopilot(db, failing, rfp.rfp_id)).started).toBe(false);

@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { titleParts } from "@/lib/library/reading";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { liteTabViews, locate, locateLiteTab } from "@/components/rfp/stages";
+import { locate } from "@/components/rfp/stages";
 import { CONTENT_SEGMENT_LABELS, PLACE_ICONS, SEGMENT_LABELS } from "./nav";
 import { IconTile } from "@/components/tsi/icon-tile";
 import { PLACE_HUE } from "@/lib/design/identity";
@@ -41,15 +41,6 @@ function rfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
   return showSub ? [{ ...head, last: false }, { label: sub!.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
 }
 
-/** D-516: in Lite the crumb names the Lite tab, as the Lite bar does, then the view when the tab lists more than one. */
-function liteRfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] {
-  const { tab, sub } = locateLiteTab(rest, search);
-  const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
-  if (!tab) return [];
-  const head = { label: tab.label, href: `${rfpHref}/${tab.path}` };
-  return sub && liteTabViews(tab.key).length > 1 ? [{ ...head, last: false }, { label: sub.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
-}
-
 /**
  * Every Settings view is titled "Settings" and its tabs say which one you're on, so the
  * tabs are the crumb. Policy lives at /policy but is one of those views.
@@ -84,7 +75,6 @@ export function Breadcrumb() {
   const named = useCrumbName(pathname);
   const segments = pathname.split("/").filter(Boolean);
   const inRfp = segments[0] === "rfps" && segments.length > 2;
-  const lite = shell.rfpViewChoice === "lite";
   const settings = settingsPlace(segments);
   const crumbs: Crumb[] = settings ?? segments.slice(0, inRfp ? 2 : segments.length).flatMap((segment, i) => {
     const inContent = segments[0] === "content";
@@ -105,7 +95,7 @@ export function Breadcrumb() {
     if (noPage) return [{ label, href: pathname, last: true }];
     return [{ label, href: `/${segments.slice(0, i + 1).join("/")}`, last: i === segments.length - 1 }];
   });
-  if (inRfp && !settings) crumbs.push(...(lite ? liteRfpPlace : rfpPlace)(`/rfps/${segments[1]}`, segments.slice(2), search));
+  if (inRfp && !settings) crumbs.push(...rfpPlace(`/rfps/${segments[1]}`, segments.slice(2), search));
   // A page that names itself (an intake item) ends the crumb with its name.
   // The 404 names itself too; an address under no place starts from Today.
   if (named && !settings && !crumbs[crumbs.length - 1]?.last) {
