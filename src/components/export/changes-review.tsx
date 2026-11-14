@@ -245,6 +245,14 @@ function NoRedo({ said, href }: { said: string; href: string }) {
   );
 }
 
+/** What a card says while its press waits with Undo (D-204), by what was pressed. */
+const HELD_LINE: Record<"accepted" | "rejected" | "resolve" | "letter", (threads: number) => string> = {
+  accepted: () => "Accepting. Undo keeps the answer as it is.",
+  rejected: () => "Rejecting. Undo keeps the change waiting.",
+  resolve: (n) => `Accepting, and resolving ${n === 1 ? "the comment on these words" : `${n} comments on these words`}. Undo takes back both.`,
+  letter: () => "Using these words as the letter body. Undo keeps the letter as it was.",
+};
+
 function RedoBox({ row, redo, reject, rejecting, busy, onDecide }: { row: ChangeRow; redo: Redo; reject: () => void; rejecting: boolean; busy: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
   const recordsAs = useContext(RecordsAs);
   const [proposed, setProposed] = useState(false);
@@ -329,15 +337,26 @@ function ChangeCard({
   // The person can change the proposal in the preview before it is saved.
   const [text, setText] = useState(row.editable);
   const on = (d: "accepted" | "rejected" | "approved") => busy && chose === d;
+  // D-204: a press that waits with Undo writes nothing while the toast offers Undo; the card says what waits.
+  const { hold } = useUndo();
+  const heldKey = `change:${row.change_id}`;
+  const held = useHeld(heldKey);
+  const [heldAs, setHeldAs] = useState<"accepted" | "rejected" | "resolve" | "letter">("accepted");
+  // D-522: Accept and Reject wait UNDO_MS before they are written, as Accept and resolve does (D-100, D-204): Undo cancels the write.
   const act = (decision: "accepted" | "rejected") => {
-    setChose(decision);
-    onDecide(row.change_id, async () => {
-      const r = await decide({ change_id: row.change_id, decision, seen_version: row.current_version, ...(decision === "accepted" && editing ? { edited_text: text } : {}) });
-      if (r.ok) {
-        setEditing(false);
-        if (r.touched?.length || r.facts?.length) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
-        toast(r.message);
-      } else toast.error(r.message);
+    const edited = decision === "accepted" && editing ? { edited_text: text } : {};
+    setHeldAs(decision);
+    hold({
+      key: heldKey,
+      message: `${decision === "accepted" ? "Accepted" : "Rejected"} the change to ${row.label}`,
+      commit: async () => {
+        const r = await decide({ change_id: row.change_id, decision, seen_version: row.current_version, ...edited });
+        if (r.ok) {
+          setEditing(false);
+          if (r.touched?.length || r.facts?.length) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
+        }
+        return r;
+      },
     });
   };
   // D-250: accepts, waits while the checks read the new words, then approves them where Approve would.
@@ -352,12 +371,10 @@ function ChangeCard({
       } else toast.error(r.message);
     });
   };
-  // D-204: "Accept and resolve" is one press and one Undo: nothing is written while the toast offers Undo.
-  const { hold } = useUndo();
-  const heldKey = `change:${row.change_id}`;
-  const held = useHeld(heldKey);
   const one = row.threads === 1;
-  const acceptAndResolve = () =>
+  // D-204: "Accept and resolve" is one press and one Undo.
+  const acceptAndResolve = () => {
+    setHeldAs("resolve");
     hold({
       key: heldKey,
       message: `Accepted ${row.label} and resolved ${one ? "the comment on its words" : `${row.threads} comments`}`,
@@ -367,13 +384,16 @@ function ChangeCard({
         return r;
       },
     });
+  };
   // D-414: the letter typed outside its box replaces the whole body, so its press waits with Undo before anything is written.
-  const takeAsLetter = () =>
+  const takeAsLetter = () => {
+    setHeldAs("letter");
     hold({
       key: heldKey,
       message: "Used as the letter body",
       commit: () => decide({ change_id: row.change_id, decision: "accepted", seen_version: row.current_version }),
     });
+  };
   const line = row.target_type === "proposal_field";
   const from = line ? "the downloaded copy" : row.base_version ? `version ${row.base_version}` : "a blank answer";
   const meta =
@@ -455,7 +475,7 @@ function ChangeCard({
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
       ) : row.decision === "pending" && held ? (
         // The buttons' height, so the card doesn't jump while Undo is offered.
-        <p className="flex min-h-8 items-center text-table text-muted-foreground">{row.outside ? "Using these words as the letter body. Undo keeps the letter as it was." : <>Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</>}</p>
+        <p className="flex min-h-8 items-center text-table text-muted-foreground">{HELD_LINE[heldAs](row.threads)}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>

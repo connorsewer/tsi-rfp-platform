@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { useActsIfAny } from "@/components/write/answer-acts";
+import { useHeld, useUndo } from "@/components/shell/undo";
 import type { GuessView } from "@/lib/write/best-guess-view";
 import { cn } from "@/lib/utils";
 
@@ -176,12 +177,14 @@ export function BestGuessBlock({
   write: Write;
   quiet?: boolean;
 }) {
-  const router = useRouter();
   // On the Document page there is no Ask an expert sheet: Edit in the row's More opens the answer, where it is.
   const ask = useActsIfAny()?.ask ?? null;
   const [words, setWords] = useState(guess.words);
   const [editing, setEditing] = useState(false);
-  const [pending, start] = useTransition();
+  const { hold } = useUndo();
+  const heldKey = `guess:${guess.change_id}`;
+  const held = useHeld(heldKey);
+  const [heldAs, setHeldAs] = useState<"accepted" | "rejected">("accepted");
   const left = words.match(new RegExp(BLANK.source, "gi")) ?? [];
 
   if (guess.stale) {
@@ -193,17 +196,23 @@ export function BestGuessBlock({
     );
   }
 
-  const run = (decision: "accepted" | "rejected") =>
-    start(async () => {
-      const base = guess.base_text;
-      const edited = words.trim() !== guess.words.trim() ? (base.trim() ? `${base.trimEnd()}\n\n${words.trim()}` : words.trim()) : undefined;
-      const r = await decide(rfpId, { change_id: guess.change_id, decision, edited_text: decision === "accepted" && edited ? edited : undefined, seen_version: guess.base_version || undefined });
-      const message = r.message ?? r.error ?? "";
-      if (r.ok) {
-        toast(decision === "accepted" ? `Kept as your edit. ${left.length ? `Fill ${left.length === 1 ? "its blank" : `its ${left.length} blanks`} before the bid goes out.` : ""}`.trim() : "The best guess was removed.");
-        router.refresh();
-      } else toast.error(message || "Nothing changed.");
+  // D-522: Keep and Remove wait UNDO_MS before they are written (D-100): the toast offers Undo, which cancels the write.
+  const run = (decision: "accepted" | "rejected") => {
+    const base = guess.base_text;
+    const edited = words.trim() !== guess.words.trim() ? (base.trim() ? `${base.trimEnd()}\n\n${words.trim()}` : words.trim()) : undefined;
+    const blanks = left.length ? ` Fill ${left.length === 1 ? "its blank" : `its ${left.length} blanks`} before the bid goes out.` : "";
+    setHeldAs(decision);
+    hold({
+      key: heldKey,
+      message: decision === "accepted" ? `Kept the best guess as your edit.${blanks}` : "Removed the best guess",
+      commit: async () => {
+        const r = await decide(rfpId, { change_id: guess.change_id, decision, edited_text: decision === "accepted" && edited ? edited : undefined, seen_version: guess.base_version || undefined });
+        return { ok: r.ok, message: r.message ?? r.error ?? (r.ok ? "" : "Nothing changed.") };
+      },
     });
+  };
+
+  if (held) return <p className="flex min-h-8 items-center text-table text-muted-foreground">{heldAs === "accepted" ? "Keeping the best guess. Undo keeps it waiting." : "Removing the best guess. Undo keeps it waiting."}</p>;
 
   return (
     <section aria-label="Best guess" className="flex flex-col gap-3 rounded-sm border border-dashed border-gov-unverified px-5 py-4">
@@ -225,7 +234,7 @@ export function BestGuessBlock({
       )}
       {canWrite && (
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Button size="sm" variant={quiet ? "secondary" : "default"} pending={pending} onClick={() => run("accepted")}>
+          <Button size="sm" variant={quiet ? "secondary" : "default"} onClick={() => run("accepted")}>
             Keep
           </Button>
           <span className="text-meta text-muted-foreground">Records as {me}</span>
