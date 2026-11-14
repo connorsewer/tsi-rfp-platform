@@ -21,55 +21,74 @@ export interface Twin {
 
 const sameWords = (t: string) => t.normalize("NFKC").replace(/\s+/g, " ").trim().toLowerCase();
 
-/** The live rows with an answer cell, in reading order, and the workbook each was read from. */
-function rowsAndBooks(db: Db, rfp_id: string) {
-  const rows = db
-    .select()
-    .from(requirements)
-    .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS)))
-    .orderBy(asc(requirements.ordinal))
-    .all()
-    .filter((r) => r.answer_slot);
+type Row = typeof requirements.$inferSelect;
+
+/**
+ * The live rows with an answer cell, in reading order, and the workbook each was read from. A caller
+ * that already holds the RFP's live rows in reading order, and the file of each, passes them in.
+ */
+function rowsAndBooks(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: Map<string, string | null> }) {
+  const rows = (
+    given?.rows ??
+    db
+      .select()
+      .from(requirements)
+      .where(and(eq(requirements.rfp_id, rfp_id), ne(requirements.status, REMOVED_STATUS)))
+      .orderBy(asc(requirements.ordinal))
+      .all()
+  ).filter((r) => r.answer_slot);
   // The cell of one workbook: two of the buyer's workbooks may share a sheet name, a cell and the words,
   // and each keeps its own row. The workbook is the file the row was read from, else the file whose bytes
   // the slot names (D-451). A Read again refreshes the slot of the row it meets, not of its twin, so one
   // twin may carry a checksum and the other none (PECO): both still name the same file. A row with neither
   // is its own group, never a twin.
-  const fileOf = fileOfRows(db, rfp_id, rows);
+  if (!rows.length) return { rows, bookOf: (r: Row) => `row:${r.requirement_id}` };
+  const fileOf = given?.fileOf ?? fileOfRows(db, rfp_id, rows);
   const bySum = new Map(db.select({ id: package_items.package_item_id, sum: package_items.checksum }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all().map((f) => [f.sum, f.id] as const));
-  const bookOf = (r: (typeof rows)[number]) => {
+  const bookOf = (r: Row) => {
     const sum = r.answer_slot!.checksum;
     return fileOf.get(r.requirement_id) ?? (sum ? (bySum.get(sum) ?? `sum:${sum}`) : `row:${r.requirement_id}`);
   };
   return { rows, bookOf };
 }
 
-const cellOf = (r: typeof requirements.$inferSelect) => `${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
+const cellOf = (r: Row) => `${r.answer_slot!.sheet}!${r.answer_slot!.cell}`;
 
-export function answerCellTwins(db: Db, rfp_id: string): Twin[] {
-  const { rows, bookOf } = rowsAndBooks(db, rfp_id);
-  const answered = new Set(
-    rows.length
-      ? db.select({ id: response_items.requirement_id }).from(response_items).where(inArray(response_items.requirement_id, rows.map((r) => r.requirement_id))).all().map((r) => r.id)
-      : [],
-  );
-  const byCell = new Map<string, typeof rows>();
+/** The twins and the row each repeats, without asking whether any can come off: one query for the answers. */
+function pairs(db: Db, rfp_id: string, given?: { rows: Row[]; fileOf: Map<string, string | null> }): Array<{ kept: Row; twin: Row }> {
+  const { rows, bookOf } = rowsAndBooks(db, rfp_id, given);
+  const byCell = new Map<string, Row[]>();
   for (const r of rows) {
     const key = `${bookOf(r)}|${cellOf(r)}`;
     byCell.set(key, [...(byCell.get(key) ?? []), r]);
   }
-  const out: Twin[] = [];
-  for (const group of byCell.values()) {
-    if (group.length < 2) continue;
+  const groups = [...byCell.values()].filter((g) => g.length > 1);
+  const ids = groups.flat().map((r) => r.requirement_id);
+  const answered = new Set(ids.length ? db.select({ id: response_items.requirement_id }).from(response_items).where(inArray(response_items.requirement_id, ids)).all().map((r) => r.id) : []);
+  const out: Array<{ kept: Row; twin: Row }> = [];
+  for (const group of groups) {
     const kept = group.find((r) => answered.has(r.requirement_id)) ?? group[0];
-    for (const r of group) {
-      if (r === kept) continue;
-      // Only the same question twice: other words in one cell are for a person to read.
-      if (sameWords(r.requirement_text) !== sameWords(kept.requirement_text)) continue;
-      out.push({ cell: cellOf(kept), kept: { requirement_id: kept.requirement_id, label: kept.source_label }, twin: { requirement_id: r.requirement_id, label: r.source_label }, stays: staysWhy(db, r.requirement_id) });
-    }
+    // Only the same question twice: other words in one cell are for a person to read.
+    for (const r of group) if (r !== kept && sameWords(r.requirement_text) === sameWords(kept.requirement_text)) out.push({ kept, twin: r });
   }
   return out;
+}
+
+export function answerCellTwins(db: Db, rfp_id: string): Twin[] {
+  return pairs(db, rfp_id).map(({ kept, twin }) => ({
+    cell: cellOf(kept),
+    kept: { requirement_id: kept.requirement_id, label: kept.source_label },
+    twin: { requirement_id: twin.requirement_id, label: twin.source_label },
+    stays: staysWhy(db, twin.requirement_id),
+  }));
+}
+
+/**
+ * For Requirements' Listed twice view: each twin's id, and the row it repeats. The view passes the live
+ * rows it already read, in reading order, and the file of each, so this adds two small queries at most.
+ */
+export function twinsOfRows(db: Db, rfp_id: string, rows: Row[], fileOf: Map<string, string | null>): Map<string, { requirement_id: string; label: string | null }> {
+  return new Map(pairs(db, rfp_id, { rows, fileOf }).map(({ kept, twin }) => [twin.requirement_id, { requirement_id: kept.requirement_id, label: kept.source_label }] as const));
 }
 
 /**

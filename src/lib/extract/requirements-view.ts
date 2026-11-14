@@ -21,6 +21,7 @@ import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
 import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
+import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 import { wordsChanged, type WordsChange } from "./words-changed";
 
@@ -162,6 +163,8 @@ export interface RequirementView {
   scan: { source: "picture" | "layer"; confidence: number | null; doubtful: Array<{ word: string; conf: number }>; open: boolean } | null;
   /** D-393: set when a person changed the row's words, with who, when and the file's words before; null otherwise. */
   words: WordsChange | null;
+  /** The row this one repeats, when a read listed one question twice for one answer cell (PECO); null otherwise. */
+  twin_of: { requirement_id: string; label: string | null } | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -389,6 +392,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     };
   };
   const fileOf = fileOfRows(db, rfp_id, reqs);
+  const twinOf = twinsOfRows(db, rfp_id, reqs, fileOf);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
@@ -438,6 +442,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
       words: changedWords.get(r.requirement_id) ?? null,
+      twin_of: twinOf.get(r.requirement_id) ?? null,
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
