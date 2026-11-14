@@ -9,7 +9,7 @@ import { wordsChanged } from "./words-changed";
 import { addRequirement, changeRequirementKinds } from "./edit";
 import { decomposeRequirements } from "./requirements";
 import { moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
-import { movedRequirementIds, rereadRefusal, rereadRequirements, touchedRequirementIds } from "./reread";
+import { movedRequirementIds, REREAD_DROPPED, rereadRefusal, rereadRequirements, touchedRequirementIds } from "./reread";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
 const LIST = ["Areas to Cover in Your Proposal", "- Areas to Cover", "- Proposed platform", "- Functional capabilities mapped to Berkley requirements", "- Migration approach", "- Migration", "- Q one", "- Q two"].join("\n");
@@ -274,6 +274,7 @@ describe("Read again carries Signet's untouched drafts (D-521)", () => {
     expect(r).toMatchObject({ replaced: 2, kept: 0, carried: 2, dropped: 0 });
     const [p2, m2] = db.select().from(requirements).orderBy(asc(requirements.ordinal)).all();
     expect(p2.requirement_id).not.toBe(platform.requirement_id);
+    expect(p2.status).toBe(platform.status);
     expect(db.select().from(response_items).where(eq(response_items.response_item_id, a.response_item_id)).get()?.requirement_id).toBe(p2.requirement_id);
     expect(db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, g.proposed_change_id)).get()).toMatchObject({ target_id: m2.requirement_id, decision: "pending" });
     expect(questionChangedSince(db, [{ ...a, requirement_id: p2.requirement_id }]).size).toBe(0);
@@ -306,6 +307,17 @@ describe("Read again carries Signet's untouched drafts (D-521)", () => {
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, platform.requirement_id)).get()).toBeTruthy();
   });
 
+  it("keeps a row whose draft a person asked Signet to revise, with their note, when the new reading no longer has it", async () => {
+    const { db, rfp_id } = setup();
+    await decomposeRequirements(db, reads({ P3: "question", P6: "question" }), rfp_id, "c1");
+    const [platform] = db.select().from(requirements).orderBy(asc(requirements.ordinal)).all();
+    const v = draft(db, rfp_id, platform.requirement_id, { version: 2 });
+    db.insert(workflow_events).values({ rfp_id, correlation_id: "rev", event_type: "response_item.drafted", actor_type: "system", actor_id: "draft.draftResponse", related_object_type: "response_item", related_object_id: v.response_item_id, metadata: { requirement_id: platform.requirement_id, version: 2, revised_from: 1, notes: [{ kind: "person" }] } }).run();
+    const r = await rereadRequirements(db, reads({ P7: "question" }), rfp_id, "c2", "nikki.parker");
+    expect(r).toMatchObject({ kept: 1 });
+    expect(db.select().from(response_items).where(eq(response_items.response_item_id, v.response_item_id)).get()?.requirement_id).toBe(platform.requirement_id);
+  });
+
   it("drops the untouched draft of a question the new reading no longer has, and sets its guess aside", async () => {
     const { db, rfp_id } = setup();
     await decomposeRequirements(db, reads({ P3: "question", P6: "question" }), rfp_id, "c1");
@@ -315,6 +327,10 @@ describe("Read again carries Signet's untouched drafts (D-521)", () => {
     const r = await rereadRequirements(db, reads({ P7: "question" }), rfp_id, "c2", "nikki.parker");
     expect(r).toMatchObject({ carried: 0, dropped: 2 });
     expect(db.select().from(response_items).all()).toHaveLength(0);
+    // Withdrawn as Undo this turn withdraws: the version is kept on its event, under the re-read, never as a take back.
+    const [gone] = db.select().from(workflow_events).all().filter((e) => e.event_type === "response_item.draft_withdrawn");
+    expect(gone).toMatchObject({ correlation_id: "c2", reason: REREAD_DROPPED, metadata: { requirement_id: platform.requirement_id, dropped_by_reread: "c2", kept: { row: { requirement_id: platform.requirement_id } } } });
+    expect((gone.metadata as Record<string, unknown>).undoes_run).toBeUndefined();
     expect(db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, g.proposed_change_id)).get()).toMatchObject({ decision: "rejected", decided_by: GUESS_SET_ASIDE_BY });
     // What the re-read dropped is not a person's: it holds no question, and Put back has nothing of it to offer.
     expect(heldByGuess(db, rfp_id).has(migration.requirement_id)).toBe(false);

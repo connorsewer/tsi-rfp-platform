@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { proposed_changes, response_items } from "@/lib/domain/schema";
+import { proposed_changes, response_items, workflow_events } from "@/lib/domain/schema";
 import { GUESS_SET_ASIDE_BY } from "./guess-hold";
 
 /**
@@ -10,7 +10,8 @@ import { GUESS_SET_ASIDE_BY } from "./guess-hold";
  *
  * Per question and run-agnostic: a first-drafts run, a person's Draft all and a best guess all count as Signet's work
  * while nobody has changed them. A person has worked on a question's drafting when any version of its answer was
- * written by a person (`edited_by`) or has gone past review (approved or final), or when a person rejected a best
+ * written by a person (`edited_by`) or rewritten from a person's revision note (Revise, its `response_item.drafted`
+ * carries `revised_from`), or has gone past review (approved or final), or when a person rejected a best
  * guess on it. Comments, expert questions, outcome marks and the rest are read where they are today
  * (`touchedRequirementIds`), not here.
  */
@@ -28,6 +29,8 @@ export function personDraftWork(db: Db, rfp_id: string): Set<string> {
     .all()) {
     if (r.by || r.owner || r.final || !BEFORE_APPROVAL.has(r.status)) out.add(r.id);
   }
+  // A version a person asked Signet to rewrite, with their note, is theirs to keep (Code, 14 Nov).
+  for (const id of revisedQuestions(db, rfp_id)) out.add(id);
   for (const g of db
     .select({ id: proposed_changes.target_id, decision: proposed_changes.decision, by: proposed_changes.decided_by })
     .from(proposed_changes)
@@ -37,6 +40,29 @@ export function personDraftWork(db: Db, rfp_id: string): Set<string> {
     if (g.decision === "rejected" && g.by && g.by !== GUESS_SET_ASIDE_BY) out.add(g.id);
   }
   return out;
+}
+
+/** The questions with a live version written from a person's revision note. */
+function revisedQuestions(db: Db, rfp_id: string): Set<string> {
+  const revised = sql`json_extract(${workflow_events.metadata}, '$.revised_from')`;
+  const ids = db
+    .select({ id: workflow_events.related_object_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "response_item.drafted"), isNotNull(revised)))
+    .all()
+    .map((e) => e.id)
+    .filter((id): id is string => !!id);
+  if (!ids.length) return new Set();
+  const live = new Set(ids);
+  return new Set(
+    db
+      .select({ item: response_items.response_item_id, id: response_items.requirement_id })
+      .from(response_items)
+      .where(eq(response_items.rfp_id, rfp_id))
+      .all()
+      .filter((r) => live.has(r.item))
+      .map((r) => r.id),
+  );
 }
 
 /** The questions that carry drafting work, a draft or a waiting best guess, that is Signet's alone. */

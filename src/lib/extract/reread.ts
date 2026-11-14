@@ -1,9 +1,10 @@
-import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { personDraftWork, untouchedSignetWork } from "@/lib/draft/untouched";
 import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, proposed_changes, requirement_gates, requirement_links, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { GUESS_SET_ASIDE_BY } from "@/lib/draft/guess-hold";
+import { withdrawVersion } from "@/lib/draft/draft-undo";
 import { extractText } from "@/lib/ingest/extract-text";
 import { recordEvent } from "@/lib/export/paths";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -40,6 +41,8 @@ export interface RereadResult {
   from_unread: number;
 }
 
+/** The reason a draft a re-read dropped carries, which Activity shows beside it. */
+export const REREAD_DROPPED = "Read again did not find this question, so Signet's draft went with it.";
 
 /** Why the requirements can't be read again now, or null. */
 export function rereadRefusal(db: Db, rfp_id: string, file?: string): string | null {
@@ -191,7 +194,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   }
 
   const gone = [...replacing];
-  const work = carryUntouched(db, rfp_id, correlation_id, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
+  const work = carryUntouched(db, rfp_id, correlation_id, actor_id, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
   if (gone.length) {
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
@@ -243,7 +246,7 @@ const passagesKey = (ids: readonly string[] | null) => (ids?.length ? [...ids].s
  * (`carried_from`) records them, so the answer is marked as written on words its question no longer has. A replaced row the reader did
  * not meet again loses its untouched draft, and its waiting guess is set aside, as the question is gone.
  */
-function carryUntouched(db: Db, rfp_id: string, correlation_id: string, replaced: readonly (typeof requirements.$inferSelect)[], had: ReadonlySet<string>): { carried: number; dropped: number } {
+function carryUntouched(db: Db, rfp_id: string, correlation_id: string, actor_id: string, replaced: readonly (typeof requirements.$inferSelect)[], had: ReadonlySet<string>): { carried: number; dropped: number } {
   const signet = untouchedSignetWork(db, rfp_id);
   const leaving = replaced.filter((r) => signet.has(r.requirement_id));
   if (!leaving.length) return { carried: 0, dropped: 0 };
@@ -268,13 +271,17 @@ function carryUntouched(db: Db, rfp_id: string, correlation_id: string, replaced
     const to = free(byPassages.get(passagesKey(r.passage_ids))) ?? free(first ? byPassage.get(first) : undefined) ?? free(byWords.get(sameKey(r.requirement_text)));
     const guesses = and(eq(proposed_changes.rfp_id, rfp_id), eq(proposed_changes.source, "best_guess"), eq(proposed_changes.target_type, "response_item"), eq(proposed_changes.target_id, r.requirement_id), eq(proposed_changes.decision, "pending"));
     if (!to) {
-      db.delete(response_items).where(eq(response_items.requirement_id, r.requirement_id)).run();
+      // Withdrawn and kept on the event, as Undo this turn withdraws (Code, 14 Nov): the version's own sources go with it, and it is never a take back.
+      for (const v of db.select().from(response_items).where(eq(response_items.requirement_id, r.requirement_id)).orderBy(desc(response_items.version)).all())
+        withdrawVersion(db, v, { principal: { actor_id, correlation_id, via: "button" }, reason: REREAD_DROPPED, status_before: null, link: { dropped_by_reread: correlation_id } });
       db.update(proposed_changes).set({ decision: "rejected", decided_by: GUESS_SET_ASIDE_BY, decided_at: new Date().toISOString() }).where(guesses).run();
       dropped++;
       continue;
     }
     taken.add(to.requirement_id);
     db.update(response_items).set({ requirement_id: to.requirement_id }).where(eq(response_items.requirement_id, r.requirement_id)).run();
+    // The new row stands where the old one did, so Requirements counts it as Answers does.
+    db.update(requirements).set({ status: r.status }).where(eq(requirements.requirement_id, to.requirement_id)).run();
     db.update(proposed_changes).set({ target_id: to.requirement_id }).where(guesses).run();
     carried++;
     if (!sameWords(r.requirement_text, to.requirement_text)) {
