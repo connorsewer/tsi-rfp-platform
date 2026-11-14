@@ -36,16 +36,18 @@ export function answerMark(f: MarkFacts): AnswerMark {
 }
 
 /** The Show filter's counts, from the same marks. */
-export function markCounts(marks: ReadonlyMap<string, AnswerMark>): { all: number; best_guess: number; to_confirm: number; not_approved: number } {
+export function markCounts(marks: ReadonlyMap<string, AnswerMark>): { all: number; best_guess: number; to_confirm: number; not_approved: number; not_drafted: number } {
+  let not_drafted = 0;
   let best_guess = 0;
   let to_confirm = 0;
   let not_approved = 0;
   for (const m of marks.values()) {
+    if (m === "not_drafted") not_drafted++;
     if (m === "best_guess") best_guess++;
     if (m === "to_confirm") to_confirm++;
     if (m !== "approved") not_approved++;
   }
-  return { all: marks.size, best_guess, to_confirm, not_approved };
+  return { all: marks.size, best_guess, to_confirm, not_approved, not_drafted };
 }
 
 /** The words each mark shows on its row, and the row's one act. A mark says what to do next: a finished or clean answer shows none. */
@@ -53,8 +55,9 @@ export const MARK_WORDS: Record<AnswerMark, { mark: string | null; act: string |
   not_drafted: { mark: null, act: null },
   to_confirm: { mark: "To confirm", act: "Fill the blank" },
   question_changed: { mark: "Question changed", act: "Read again" },
-  proposed_change: { mark: "Change waiting", act: "Accept or keep" },
-  best_guess: { mark: "Best guess", act: "Accept wording" },
+  // Design, 14 Nov: no accept act on words the row does not show. Until the old and new words are on the row, both open the answer to read.
+  proposed_change: { mark: "Change waiting", act: "Read it" },
+  best_guess: { mark: "Best guess", act: "Read it" },
   to_read: { mark: "Library", act: "Read it" },
   clean: { mark: null, act: null },
   approved: { mark: null, act: null },

@@ -135,6 +135,8 @@ export function DocumentView({
   const outline = sections.length > 1;
   const total = sections.reduce((n, s) => n + s.total, 0);
   const drafted = sections.reduce((n, s) => n + s.drafted, 0);
+  // D-522: with marks, a question waiting on its best guess has that mark, not "not drafted", as the rows and Show say.
+  const waitingDraft = marks ? Object.values(marks).filter((m) => m === "not_drafted").length : total - drafted;
   const [editing, setEditing] = useState<string | null>(null);
   const mineAnswers = sections.flatMap((s) => s.blocks).filter((b): b is DocumentAnswer => b.kind === "answer" && b.mine);
   const yours = mineAnswers.length ? { count: mineAnswers.length, undrafted: mineAnswers.filter((a) => !a.item).length } : null;
@@ -158,7 +160,9 @@ export function DocumentView({
 
   const countLine = (
     <>
-      {print ? `${template} template` : total - drafted > 0 ? notDrafted(total - drafted) : EVERY_DRAFTED}
+      {print ? `${template} template` : waitingDraft > 0 ? notDrafted(waitingDraft) : EVERY_DRAFTED}
+      {/* Design, 14 Nov: the count and Draft all must agree, or say why not (a declined question, a list a person still confirms). */}
+      {!print && draftAll && !draftAll.running && waitingDraft > draftAll.remaining && ` · Draft all skips ${waitingDraft - draftAll.remaining} that ${waitingDraft - draftAll.remaining === 1 ? "needs" : "need"} a person first`}
       {!print && draftAll?.running && " · drafting the rest now"}
     </>
   );
@@ -396,7 +400,7 @@ function Answer({
           {!print && mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
           {!print && mark && MARK_WORDS[mark].act && canWrite && !editor && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
           {/* On a narrow page the question takes its own full line under the number and mark. */}
-          <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full @2xl:order-none @2xl:flex-1 @2xl:basis-0")}>{a.question}</span>
+          <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full")}>{a.question}</span>
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
