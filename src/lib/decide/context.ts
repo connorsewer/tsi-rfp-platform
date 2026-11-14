@@ -306,7 +306,8 @@ export function requirementsAndGatesSummary(inputs: DecisionInputs): string {
 }
 
 /** The one line every decide prompt reads for the time left, in the header's words. */
-export const timeToDeadline = (inputs: Pick<DecisionInputs, "deadline_words">): string => `Time to the deadline: ${inputs.deadline_words ?? "unknown"}.`;
+export const timeToDeadline = (inputs: Pick<DecisionInputs, "days_remaining" | "deadline_words">): string =>
+  inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining} calendar days (${inputs.deadline_words}).`;
 
 export function packageCompletenessSummary(inputs: DecisionInputs): string {
   const missing = inputs.fields.filter((f) => f.status === "missing" || f.status === "ambiguous").map((f) => f.field_name);

@@ -43,11 +43,11 @@ const MON_1130PM = new Date("2026-11-17T07:30:00.000Z");
 const TUE_8AM = new Date("2026-11-17T16:00:00.000Z"); // the day itself, before the moment
 const TUE_3PM = new Date("2026-11-17T23:00:00.000Z"); // the day itself, after the moment
 
-function seed() {
+function seed(deadline = DEADLINE, timezone: string | null = ZONE) {
   const db = openDb(":memory:");
   const rfp = db
     .insert(rfp_opportunities)
-    .values({ rfp_name: "Days left RFP", issuer_name: "Issuer", line_of_business: "HCRCM", lifecycle_state: "decision_pending", submission_deadline: DEADLINE, submission_timezone: ZONE })
+    .values({ rfp_name: "Days left RFP", issuer_name: "Issuer", line_of_business: "HCRCM", lifecycle_state: "decision_pending", submission_deadline: deadline, submission_timezone: timezone })
     .returning()
     .get();
   return { db, rfp_id: rfp.rfp_id };
@@ -65,7 +65,7 @@ function readers(now: Date) {
     goNoGo: s.effort.days_left,
     goNoGoNote: summaryWords(s, { at: now.toISOString(), by: "nikki.parker" }, name, "America/Chicago").glance.find((g) => g.label === "Responses due")?.note,
     ai: inputs.days_remaining,
-    aiWords: /Time to the deadline: ([^.]*)\./.exec(packageCompletenessSummary(inputs))?.[1],
+    aiWords: /Days remaining: -?\d+ calendar days \(([^)]*)\)\./.exec(packageCompletenessSummary(inputs))?.[1],
   };
 }
 
@@ -85,6 +85,30 @@ describe("one deadline, one count", () => {
       expect(r[0]).toMatchObject({ header: 0, chip: "Due today", goNoGo: 0, goNoGoNote: "Due today", ai: 0, aiWords: "Due today" });
       expect(r[1]).toMatchObject({ header: 0, chip: "Late today", goNoGo: 0, goNoGoNote: "Late today", ai: 0, aiWords: "Late today" });
     }
+  });
+});
+
+describe("an RFP that names no zone", () => {
+  // 12:30 AM Eastern Nov 20 is still Nov 19 in Central: the deadline is read on TSI's clock (D-164), never the viewer's.
+  const deadline = "2026-11-20T05:30:00.000Z";
+  const now = new Date("2026-11-19T15:00:00.000Z");
+  it("gives the header's count on the go/no-go note, whoever reads it", () => {
+    for (const r of inEveryZone(() => {
+      const { db, rfp_id } = seed(deadline, null);
+      const s = goNoGoSummary(db, rfp_id, now);
+      return { header: daysLeft(deadline, now, null), goNoGo: s.effort.days_left, note: summaryWords(s, { at: now.toISOString(), by: "x" }, name, "America/Chicago").glance.find((g) => g.label === "Responses due")?.note };
+    }))
+      expect(r).toEqual({ header: 1, goNoGo: 1, note: "Due in 1 day" });
+  });
+});
+
+describe("a go/no-go version made before the count changed", () => {
+  it("keeps the number it froze", () => {
+    const { db, rfp_id } = seed();
+    const s = goNoGoSummary(db, rfp_id, MON_8AM);
+    const { timezone: _drop, ...old } = s.effort;
+    const note = summaryWords({ ...s, effort: { ...old, days_left: 2 } }, { at: MON_8AM.toISOString(), by: "x" }, name, ZONE).glance.find((g) => g.label === "Responses due")?.note;
+    expect(note).toBe("Due in 2 days");
   });
 });
 
@@ -115,6 +139,12 @@ describe("a portal notice", () => {
     expect(watchFor(at, new Date("2026-11-07T14:00:00.000Z"))).toMatch(/, in 10 days\.$/);
     expect(watchFor(at, new Date("2026-11-06T14:00:00.000Z")) ?? "").not.toMatch(/Responses/);
   });
+  it("reads a bare day or a floating midnight as the end of that day", () => {
+    const noon = new Date("2026-11-17T17:00:00.000Z");
+    expect(watchFor("2026-11-17", noon)).toMatch(/, today\.$/);
+    expect(watchFor("2026-11-17T00:00:00", noon)).toMatch(/, today\.$/);
+    expect(watchFor("2026-11-17", new Date("2026-11-18T05:30:00.000Z"))).toMatch(/^Responses were due /);
+  });
   it("says a notice past its due moment was due, never a negative count", () => {
     expect(watchFor(at, new Date("2026-11-17T20:00:00.000Z"))).toMatch(/^Responses were due /);
     expect(watchFor(at, new Date("2026-11-19T14:00:00.000Z"))).toMatch(/^Responses were due /);
@@ -123,13 +153,13 @@ describe("a portal notice", () => {
 });
 
 describe("no reader divides a deadline by a day", () => {
-  const FILES = ["src/lib/decide/go-no-go.ts", "src/lib/decide/context.ts", "src/lib/decide/decision-view.ts", "src/lib/decide/plan.ts", "src/lib/decide/tier.ts", "src/lib/decide/package.ts", "src/lib/portals/package.ts"];
-  const COUNT = /Math\.(?:ceil|floor|round)\([^;]*\/\s*(?:DAY|86_400_000|86400000)\b/;
+  const FILES = ["src/lib/go-no-go/words.ts", "src/lib/decide/go-no-go.ts", "src/lib/decide/context.ts", "src/lib/decide/decision-view.ts", "src/lib/decide/plan.ts", "src/lib/decide/tier.ts", "src/lib/decide/package.ts", "src/lib/portals/package.ts"];
+  const COUNT = /Math\.(?:ceil|floor|round)\([^;]*\/\s*(?:DAY|DAY_MS|86_400_000|86400000|864e5)\b/;
   it("counts days only through daysLeft", () => {
     const found = FILES.flatMap((path) =>
       readFileSync(path, "utf8")
         .split("\n")
-        .map((line, i) => (COUNT.test(line) && !/const late = /.test(line) ? `${path}:${i + 1}` : null))
+        .map((line, i) => (COUNT.test(line) && !(path.endsWith("decision-view.ts") && /const late = /.test(line)) ? `${path}:${i + 1}` : null))
         .filter((x): x is string => !!x),
     );
     expect(found).toEqual([]);

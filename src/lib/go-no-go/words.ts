@@ -1,8 +1,8 @@
 import type { Cite, GoNoGoFact, GoNoGoLine, GoNoGoSummary } from "@/lib/decide/go-no-go";
 import { monthDay, monthDayYear } from "@/lib/format/date";
 import { usdCompact } from "@/lib/format/money";
-import { formatDateTime } from "@/lib/rfp/dates";
-import { deadlineState } from "@/lib/rfp/deadline-state";
+import { formatDateTime, isPast } from "@/lib/rfp/dates";
+import { stateOfDays } from "@/lib/rfp/deadline-state";
 import { label } from "@/lib/rfp/labels";
 import { COMPANY, isEntity } from "@/lib/rfp/entity";
 import { RFX_TYPE_CRM, type RfxType } from "@/lib/domain/enums";
@@ -115,10 +115,20 @@ function headlineOf(s: GoNoGoSummary, name: Name, zone: string): Pick<SummaryWor
 const said = (t: string) => t.trim().length > 0;
 const keep = (lines: GoNoGoLine[]) => lines.filter((l) => said(l.text));
 
+/**
+ * The count the version froze, in the header's words: "Due today" until the moment passed at `read_at`, then late. The moment
+ * is read on the deadline's own clock (TSI's when the RFP names none); versions made before 11-14 carry no zone, so the viewer's.
+ */
+function deadlineNote(effort: GoNoGoSummary["effort"], readAt: string, viewerZone: string): string | null {
+  if (effort.days_left == null || !effort.deadline) return null;
+  const zone = "timezone" in effort ? effort.timezone : viewerZone;
+  return stateOfDays(effort.days_left, isPast(effort.deadline, new Date(readAt), zone)).words;
+}
+
 export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string }, name: Name, zone: string): SummaryWords {
   const rfx = s.rfp.rfx_type ? (RFX_TYPE_CRM[s.rfp.rfx_type as RfxType] ?? label(s.rfp.rfx_type)) : null;
   const deadline = s.effort.deadline
-    ? { label: "Responses due", value: formatDateTime(s.effort.deadline, zone), note: s.effort.days_left == null ? null : (deadlineState(s.effort.deadline, s.effort.timezone ?? zone, new Date(s.read_at))?.words ?? null), cites: [] }
+    ? { label: "Responses due", value: formatDateTime(s.effort.deadline, zone), note: deadlineNote(s.effort, s.read_at, zone), cites: [] }
     : null;
   const analysed = !!s.package;
   const notAnalysed = "Not analysed: decided without a decision package.";
