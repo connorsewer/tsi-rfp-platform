@@ -98,6 +98,7 @@ export interface AddFilesActionResult {
   /** The inventory restarted on its own so the new files get typed. */
   inventory_started?: boolean;
   added?: Array<{
+    id: string;
     name: string;
     /** When the earlier file it replaces arrived; null when it replaces none. */
     replaces: string | null;
@@ -149,6 +150,7 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
       inventory_started: !!typing,
       message: addedLine(result.added, !!typing),
       added: result.added.map((a) => ({
+        id: a.package_item_id,
         name: a.original_filename,
         replaces: a.supersedes?.captured_at ?? null,
         replaces_name: a.supersedes?.original_filename ?? null,
