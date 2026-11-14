@@ -956,7 +956,7 @@ export function RequirementsView({
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
               {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
-              <TableHead className={cn("w-10", !edit && "@xl:w-[68px]")}>
+              <TableHead className={cn("w-[52px]", !edit && "@xl:w-[68px]")}>
                 <span className="sr-only">Ticked</span>
               </TableHead>
               {edit && (
@@ -1208,7 +1208,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
         <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
       </TableCell>
-      <TableCell stack="end" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
+      <TableCell stack="end" className="py-0" onClick={(e) => e.stopPropagation()}>
         <RowTick rfpId={rfpId} row={r} set={edit?.check} />
       </TableCell>
       {edit && (
