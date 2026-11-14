@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
+import { cardable, confirmable } from "@/lib/actions/cards";
 import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
 import { undoTurn } from "@/lib/ask/undo";
 import { openDb } from "@/lib/domain/db";
@@ -48,6 +49,13 @@ function turnOf(s: Setup): Principal & { turn_id: string } {
 }
 
 describe("requirement_check", () => {
+  it("is a person's word: Ask offers it only on a card the person presses, and an outside agent never runs it", () => {
+    const def = REGISTRY.requirement_check as ActionDef;
+    expect(def.class).toBe("confirm");
+    expect(confirmable(def)).toBe(true);
+    expect(cardable(def)).toBe(false);
+  });
+
   it("ticks rows for everyone, says who ticked, and takes a tick off", async () => {
     const s = setup();
     expect(await tick(s, at(NIKKI, "b-1"), [s.qs[0].requirement_id, s.qs[1].requirement_id])).toMatchObject({ ok: true, message: "Checked 2 rows." });

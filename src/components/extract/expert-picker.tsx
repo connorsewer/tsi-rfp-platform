@@ -23,7 +23,6 @@ export type ExpertDepartment = { id: string; name: string; members: number };
 
 /** "person:<id>", "department:<id>" or "none": what the act takes, and what the picker's value is. */
 export { expertValue } from "@/lib/extract/row-filter";
-import { expertValue } from "@/lib/extract/row-filter";
 
 /** The words for a row's expert: "Neil Carter", "Legal department", "No expert · writer drafts it". */
 export function expertLabel(e: QuestionExpert | null): string {
