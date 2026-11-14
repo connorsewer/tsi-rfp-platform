@@ -478,7 +478,7 @@ export function RequirementsView({
     return p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
   }, [data.rows, facets, p.filter, p.group]);
   const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
-  const groupStart = useMemo(() => new Map(groups.length > 1 ? groups.map((g) => [g.rows[0].id, g] as const) : []), [groups]);
+  const groupStart = useMemo(() => new Map(p.group === "expert" && p.filter === "all" ? groups.flatMap((g) => (g.rows.length ? [[g.rows[0].id, g] as const] : [])) : []), [groups, p.group, p.filter]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -955,12 +955,13 @@ export function RequirementsView({
               <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
-              <TableHead className="w-10">
+              {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
+              <TableHead className={cn("w-10", !edit && "@xl:w-[68px]")}>
                 <span className="sr-only">Ticked</span>
               </TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
-                <TableHead hide="xl" className="w-10">
+                <TableHead hide="xl" className="w-10 @xl:w-[68px]">
                   <span className="sr-only">More</span>
                 </TableHead>
               )}

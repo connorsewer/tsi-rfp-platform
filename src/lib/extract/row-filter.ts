@@ -101,15 +101,22 @@ export function planCounts(rows: readonly RequirementView[]): Record<PlanView, n
   return Object.fromEntries(PLAN_VIEWS.map((v) => [v, rows.filter((r) => rowMatches(r, PRESETS[v].facets)).length])) as Record<PlanView, number>;
 }
 
-/** D-523 By expert: the rows grouped by who a person chose, A to Z, then the rows nobody chose for, then rows that take no expert. List order inside each group. */
+/**
+ * D-523 By expert: the rows grouped by who each goes to. A person's choice first, A to Z; then Signet's suggestion where
+ * nobody chose, A to Z, said as suggested; then rows with no one chosen or suggested; then rows that take no expert.
+ * Each group keeps the list's order.
+ */
 export function byExpert<R extends RequirementView>(rows: readonly R[], labelOf: (r: R) => string): Array<{ key: string; label: string; rows: R[] }> {
-  const groups = new Map<string, { key: string; label: string; rows: R[] }>();
+  const groups = new Map<string, { key: string; label: string; rows: R[]; rank: number }>();
   for (const r of rows) {
-    const key = expertKey(r) ?? "";
-    const g = groups.get(key) ?? { key, label: key === "suggested" ? "Not chosen yet" : key === "" ? "No expert needed" : labelOf(r), rows: [] };
+    const k = expertKey(r);
+    const suggested = k === "suggested" && r.expert ? `suggested:${expertValue(r.expert)}` : null;
+    const key = suggested ?? k ?? "";
+    const rank = k === null ? 3 : suggested ? 1 : k === "suggested" ? 2 : 0;
+    const label = rank === 3 ? "No expert needed" : rank === 2 ? "Not chosen yet" : rank === 1 ? `${labelOf(r)}, suggested` : labelOf(r);
+    const g = groups.get(key) ?? { key, label, rows: [], rank };
     g.rows.push(r);
     groups.set(key, g);
   }
-  const last = (k: string) => (k === "suggested" ? 1 : k === "" ? 2 : 0);
-  return [...groups.values()].sort((a, b) => last(a.key) - last(b.key) || a.label.localeCompare(b.label));
+  return [...groups.values()].sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label)).map(({ key, label, rows }) => ({ key, label, rows }));
 }

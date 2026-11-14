@@ -48,11 +48,14 @@ describe("the Plan page's views", () => {
   it("By expert holds every row once, in list order inside each group, with the rows nobody chose for last", () => {
     const { db, rfp_id } = sgi();
     const rows = requirementsView(db, rfp_id).rows;
-    const groups = byExpert(rows, (r) => r.expert?.kind === "none" ? "No expert" : (r.expert && "name" in r.expert ? r.expert.name : ""));
+    // One choice by a person, so both kinds of group show.
+    const groups = byExpert(rows, (r) => (r.expert?.kind === "none" ? "No expert" : r.expert && "name" in r.expert ? r.expert.name : ""));
     expect(groups.flatMap((g) => g.rows).length).toBe(rows.length);
     for (const g of groups) expect(g.rows.map((r) => rows.indexOf(r))).toEqual([...g.rows.map((r) => rows.indexOf(r))].sort((a, b) => a - b));
-    const keys = groups.map((g) => g.key);
-    if (keys.includes("suggested")) expect(keys.indexOf("suggested")).toBeGreaterThanOrEqual(keys.filter((k) => k !== "suggested" && k !== "").length);
+    // A person's choice comes before Signet's suggestions, and those before the rows with neither.
+    const rank = (k: string) => (k === "" ? 3 : k === "suggested" ? 2 : k.startsWith("suggested:") ? 1 : 0);
+    const ranks = groups.map((g) => rank(g.key));
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
   });
 
   it("calls a row Unsure only for a reading doubt", () => {
