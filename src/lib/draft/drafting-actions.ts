@@ -128,7 +128,6 @@ export const DRAFTING_ACTIONS = {
       return { says: `Take back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { changes: run.changes.size, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
     },
     lasting: "Each question goes back to empty or to its version before the draft, and a draft or guess someone changed stays.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = takeBackRun(db, principal, i);
@@ -156,7 +155,6 @@ export const DRAFTING_ACTIONS = {
       return { says: `Put back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { drafts: run.drafts, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
     },
     lasting: "Each draft and best guess is back as it was before the take back, and first drafts may start again.",
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
       const r = putBackRun(db, principal, i);
