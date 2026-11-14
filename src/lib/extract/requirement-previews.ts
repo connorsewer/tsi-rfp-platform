@@ -665,7 +665,7 @@ export function expertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_
   };
 }
 
-/** D-524 PR 2: the rows the buyer's new version dropped that Take off the list would take off, each with what is on it. */
+/** D-524 PR 2: the rows the buyer's new version dropped that Remove from the list would remove, each with what is on it. */
 export function takeOffDroppedPreview(db: Db, i: { rfp_id: string; requirement_ids: string[] }): Preview {
   const p = takeOffPreview(db, i);
   if (!p.ok) return nope(p.message);
@@ -673,8 +673,8 @@ export function takeOffDroppedPreview(db: Db, i: { rfp_id: string; requirement_i
   const told = whoIsTold(p.rows);
   return {
     says: `Remove ${count(p.rows.length, "question")} the buyer's new version does not ask from the list.${stake ? ` ${stake}` : ""}${told ? ` ${told}` : ""} The drafts stay, and Put back brings each back.`,
-    shows: { rows: p.rows.map((r) => ({ label: r.label, text: clipAtWord(rowsAsWords(r.text), 120), answer: r.answer, questions: r.questions, asks: r.asks })) },
-    versions: { [`requirements:${i.rfp_id}:dropped`]: digest(p.rows.map((r) => [r.id, r.answer, r.questions, r.asks])) },
+    shows: { rows: p.rows.map((r) => ({ label: r.label, text: clipAtWord(rowsAsWords(r.text), 120), answer: r.answer, questions: r.questions })) },
+    versions: { [`requirements:${i.rfp_id}:dropped`]: digest(p.rows.map((r) => [r.id, r.answer, r.questions])) },
     from: "buyer_file",
   };
 }

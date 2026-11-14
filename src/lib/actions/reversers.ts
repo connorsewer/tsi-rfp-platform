@@ -32,7 +32,7 @@ import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
 import { reverseSectionEvent } from "@/lib/write/sections";
 import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
-import { NOT_IN_NEW_VERSION_REVERSERS } from "@/lib/extract/not-in-new-version";
+import { NOT_IN_NEW_VERSION_REVERSERS } from "@/lib/extract/withdrawn-questions";
 
 /**
  * The reversers, by the event each takes back: one registry, so every way back that reverses

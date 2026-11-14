@@ -8,7 +8,7 @@ import { RecordsAs } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { actorName } from "@/lib/shell/people";
-import { atStake, whoIsTold } from "@/lib/extract/dropped-words";
+import { atStake, heldByGate, whoIsTold } from "@/lib/extract/dropped-words";
 import { cn } from "@/lib/utils";
 
 /** One row the buyer's new version dropped, as the preview lists it. */
@@ -20,24 +20,24 @@ export interface DroppedRowView {
   answer: string | null;
   approved: boolean;
   questions: number;
-  asks: number;
+  gate: boolean;
 }
 
 type Act = (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string; batch?: string }>;
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
-/** What is on a row, in one short line: its answer, then its open asks. */
+/** What is on a row, in one short line: its answer, then its open expert questions, or the gate that holds it. */
 function onRow(r: DroppedRowView): string {
+  if (r.gate) return "Gate, stays";
   const parts = [r.answer ?? "No answer"];
   if (r.questions) parts.push(r.questions === 1 ? "expert question open" : `${r.questions} expert questions open`);
-  if (r.asks) parts.push(r.asks === 1 ? "department ask open" : `${r.asks} department asks open`);
   return parts.join(", ");
 }
 
 /**
  * D-524 PR 2: Remove from the list. The questions that come only from files Signet no longer reads, listed with what is on
- * each (approved answers first), then taken off in one act with their open asks. The toast's Undo brings all of them back;
+ * each (approved answers first), then removed in one act with their open expert questions. A row with a gate is listed and stays. The toast's Undo brings all of them back;
  * Put back on Requirements brings one back.
  */
 export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: string; actorId: string; rows: DroppedRowView[]; act: Act; undo: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }> }) {
@@ -46,8 +46,11 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
   const [pending, start] = useTransition();
   const router = useRouter();
   const files = [...new Set(rows.map((r) => r.file))];
-  const stake = atStake(rows);
-  const told = whoIsTold(rows);
+  // A row with a gate stays, as Remove keeps it: it is listed, and the act takes only the others.
+  const going = rows.filter((r) => !r.gate);
+  const stake = atStake(going);
+  const told = whoIsTold(going);
+  const held = heldByGate(rows);
   return (
     <>
       <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => (setError(null), setOpen(true))}>
@@ -56,9 +59,9 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Remove {plural(rows.length, "question")} from the list</DialogTitle>
+            <DialogTitle>Remove {plural(going.length, "question")} from the list</DialogTitle>
             <DialogDescription>
-              {rows.length === 1 ? "It comes" : "They come"} only from {files.map((f) => `“${f}”`).join(" and ")}, which Signet no longer reads.{stake && ` ${stake}`}
+              {rows.length === 1 ? "It comes" : "They come"} only from {files.map((f) => `“${f}”`).join(" and ")}, which Signet no longer reads.{stake && ` ${stake}`}{held && ` ${held}`}
             </DialogDescription>
           </DialogHeader>
           <ul className="grid max-h-72 grid-cols-[auto_minmax(0,1fr)] overflow-y-auto rounded-sm border border-border sm:grid-cols-[auto_minmax(0,1fr)_auto]" aria-label="Questions to take off">
@@ -66,7 +69,7 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
               <li key={r.id} className="col-span-full grid grid-cols-subgrid gap-x-3 border-b border-border px-3 py-2 last:border-b-0">
                 <span className="text-meta text-muted-foreground tabular-nums">{r.label}</span>
                 <span className="truncate text-table" title={r.text}>{r.text}</span>
-                <span className={cn("col-start-2 text-meta whitespace-nowrap sm:col-start-3", r.approved ? "text-foreground" : "text-muted-foreground")}>{onRow(r)}</span>
+                <span className={cn("col-start-2 text-meta whitespace-nowrap sm:col-start-3", r.approved && !r.gate ? "text-foreground" : "text-muted-foreground")}>{onRow(r)}</span>
               </li>
             ))}
           </ul>
@@ -81,11 +84,12 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
             <Button
               type="button"
               pending={pending}
+              disabled={!going.length}
               className="max-sm:order-last"
               onClick={() => {
                 if (pending) return;
                 const fd = new FormData();
-                for (const r of rows) fd.append("requirement_id", r.id);
+                for (const r of going) fd.append("requirement_id", r.id);
                 setError(null);
                 start(async () => {
                   const r = await act(rfpId, fd);
@@ -97,7 +101,7 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
                 });
               }}
             >
-              Remove {rows.length} from the list
+              Remove {going.length} from the list
             </Button>
             <RecordsAs actorName={actorName(actorId)} className="basis-full text-meta sm:order-last sm:text-right" />
           </DialogFooter>

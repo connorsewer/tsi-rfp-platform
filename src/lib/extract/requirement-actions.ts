@@ -685,13 +685,13 @@ export const REQUIREMENT_ACTIONS = {
   requirement_take_off_dropped: defineAction({
     name: "requirement_take_off_dropped",
     title: "Remove questions the new version dropped",
-    describe: "Takes the questions that come only from replaced or unread files off the list, with their open asks; their drafts stay.",
+    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions, while none has a gate; their drafts stay.",
     class: "do",
     who: "writer",
     undo: "reversed",
     input: z.object({
       rfp_id,
-      requirement_ids: z.array(requirement_id).min(1).max(1000).describe("The rows to take off, from `dropped` on Files and checks: each must come only from a file Signet no longer reads."),
+      requirement_ids: z.array(requirement_id).min(1).max(1000).describe("The rows to remove, from `dropped` on Files and checks: each must come only from a file Signet no longer reads and have no gate."),
     }),
     preview: (i, { db }) => P.takeOffDroppedPreview(db, i),
     rfp: onRfp,

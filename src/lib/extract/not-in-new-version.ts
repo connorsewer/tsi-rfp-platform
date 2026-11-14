@@ -1,38 +1,36 @@
 import { and, desc, eq, inArray, ne } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
-import { reverses, type Reverser, type Reversing } from "@/lib/actions/reverse";
+import type { Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { department_asks, package_items, requirements, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { package_items, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { txDb } from "@/lib/domain/tx";
+import { setAsideSignetWork } from "@/lib/draft/untouched";
 import { isApprovedStatus } from "@/lib/review/approved";
-import { settleRfp } from "@/lib/review/gate-verdicts";
 import { label } from "@/lib/rfp/labels";
+import { AWAITING_STATES, CLOSED_STATES } from "@/lib/rfp/lifecycle";
+import { requirementDependents } from "./edit";
 import { REMOVED_STATUS } from "./outline";
 import { REQUIREMENT_REVERSERS } from "./requirement-undo";
 import { rowsOnlyFromUnreadFiles } from "./sources";
+import { NOT_IN_NEW_VERSION, NOT_IN_NEW_VERSION_REVERSERS, OPEN_QUESTION, ours, TAKEN_OFF, withdrawOpenQuestions } from "./withdrawn-questions";
 
 /**
  * D-524 PR 2. Questions the buyer's new version no longer asks. After a read again, a row whose
  * citations all point at a file that is not read now (a replaced file, or one set to background) came
  * only from the old version. D-521 already takes Signet's untouched drafts off such rows; the rows
- * left have a person's work on them, so a person takes them off, in one act, after a preview that
+ * left have a person's work on them, so a person removes them, in one act, after a preview that
  * lists every row with what is on it.
  *
- * The act sets each row to removed, as Remove does, even with a draft: the drafts, expert questions
- * and comments stay in the record. It withdraws the row's open expert questions and takes back its
- * open department asks under the same act, so nobody keeps working on a question the buyer dropped.
- * Undo takes back all of it; Put back on one row brings back that row and its asks.
+ * The act removes each row as Remove does, even with a draft: the drafts, expert questions and
+ * comments stay in the record, and Signet's own waiting work is set aside as Remove sets it aside.
+ * It withdraws the row's open expert questions under the same act. A row with a gate is refused, as
+ * Remove refuses it: the gate is recorded first, on Requirements. Undo takes back all of it; Put back
+ * on one row brings back that row and its expert questions (withdrawn-questions.ts).
  */
 
-/** The reason every event of the act carries in its metadata, and which the reversers below take. */
-export const NOT_IN_NEW_VERSION = "not_in_new_version";
-/** The reason Activity shows beside each row the act took off. */
-export const TAKEN_OFF = "The buyer's new version does not ask this question.";
-
-/** An expert question still out: not answered and not withdrawn. */
-const OPEN_QUESTION = ["draft", "pending_dispatch_approval", "approved_for_dispatch", "awaiting_response", "overdue"] as const;
+export { NOT_IN_NEW_VERSION, TAKEN_OFF } from "./withdrawn-questions";
 
 export interface DroppedRow {
   id: string;
@@ -45,7 +43,8 @@ export interface DroppedRow {
   answer: string | null;
   approved: boolean;
   questions: number;
-  asks: number;
+  /** It has a gate not recorded as not a gate, so it stays until a person records the gate (as Remove asks). */
+  gate: boolean;
 }
 
 /** The rows that came only from files not read now, approved answers first, then in list order. */
@@ -69,7 +68,8 @@ export function droppedRows(db: Db, rfp_id: string): DroppedRow[] {
     if (!was || a.version > was.version) answers.set(a.r, { version: a.version, status: a.status });
   }
   const questions = countBy(chunked(ids, (part) => db.select({ r: sme_questions.requirement_id }).from(sme_questions).where(and(inArray(sme_questions.requirement_id, part), inArray(sme_questions.status, [...OPEN_QUESTION]))).all()).flatMap((q) => (q.r ? [q.r] : [])));
-  const asks = countBy(chunked(ids, (part) => db.select({ r: department_asks.requirement_id }).from(department_asks).where(and(inArray(department_asks.requirement_id, part), eq(department_asks.state, "open"))).all()).map((a) => a.r));
+  // As requirementDependents reads a gate: any gate not recorded as not a gate.
+  const gated = new Set(chunked(ids, (part) => db.select({ r: requirement_gates.requirement_id }).from(requirement_gates).where(and(inArray(requirement_gates.requirement_id, part), ne(requirement_gates.final_disposition, "not_a_gate"))).all()).map((g) => g.r));
   return rows
     .sort((a, b) => a.ordinal - b.ordinal)
     .map((r) => {
@@ -82,15 +82,18 @@ export function droppedRows(db: Db, rfp_id: string): DroppedRow[] {
         answer: a ? label(a.status) : null,
         approved: isApprovedStatus(a?.status),
         questions: questions.get(r.requirement_id) ?? 0,
-        asks: asks.get(r.requirement_id) ?? 0,
+        gate: gated.has(r.requirement_id),
       };
     })
     .sort((a, b) => Number(b.approved) - Number(a.approved));
 }
 
-/** What Take off the list would take off now, or why it can't. Every id must be a row on the list now. Reads and never writes. */
+/** What Remove from the list would remove now, or why it can't. Every id must be a row on the list now. Reads and never writes. */
 export function takeOffPreview(db: Db, input: { rfp_id: string; requirement_ids: readonly string[] }): { ok: true; rows: DroppedRow[] } | { ok: false; message: string } {
-  if (!input.requirement_ids.length) return { ok: false, message: "Choose at least one question to take off the list." };
+  if (!input.requirement_ids.length) return { ok: false, message: "Choose at least one question to remove from the list." };
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
+  if (!rfp) return { ok: false, message: "That RFP is gone. Reload the page." };
+  if (CLOSED_STATES.has(rfp.state) || AWAITING_STATES.has(rfp.state)) return { ok: false, message: "The RFP is sent or closed, so its list stays as it is." };
   const dropped = new Map(droppedRows(db, input.rfp_id).map((r) => [r.id, r] as const));
   const rows: DroppedRow[] = [];
   for (const id of new Set(input.requirement_ids)) {
@@ -98,9 +101,10 @@ export function takeOffPreview(db: Db, input: { rfp_id: string; requirement_ids:
     if (!r) {
       const row = db.select({ label: requirements.source_label, status: requirements.status, rfp: requirements.rfp_id }).from(requirements).where(eq(requirements.requirement_id, id)).get();
       if (!row || row.rfp !== input.rfp_id) return { ok: false, message: "A question in the list is not on this RFP. Reload the page." };
-      if (row.status === REMOVED_STATUS) return { ok: false, message: `${row.label ?? "A question"} is off the list already. Reload the page.` };
+      if (row.status === REMOVED_STATUS) return { ok: false, message: `${row.label ?? "A question"} is removed already. Reload the page.` };
       return { ok: false, message: `${row.label ?? "A question"} still comes from a file Signet reads, so it stays on the list.` };
     }
+    if (r.gate) return { ok: false, message: `${r.label} has a gate. Record the gate as not a gate on Requirements first, then remove the question.` };
     rows.push(r);
   }
   return { ok: true, rows };
@@ -109,47 +113,19 @@ export function takeOffPreview(db: Db, input: { rfp_id: string; requirement_ids:
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * Takes the rows off the list, with their open expert questions and department asks, under the principal's
- * correlation id, so Undo takes all of it back. A row's answers stay where they are.
+ * Removes the rows, with their open expert questions, under the principal's correlation id, so Undo takes all of it
+ * back. A row's answers stay where they are; Signet's own waiting work on it is set aside, as Remove sets it aside.
  */
 export function takeOffList(db: Db, principal: Principal, input: { rfp_id: string; requirement_ids: readonly string[] }): { ok: boolean; message: string; batch?: string } {
   const p = takeOffPreview(db, input);
   if (!p.ok) return p;
-  const done = db.transaction((t) => {
+  const questions = db.transaction((t) => {
     const tx = txDb(t);
     let questions = 0;
-    let asks = 0;
     for (const v of p.rows) {
       const row = tx.select().from(requirements).where(eq(requirements.requirement_id, v.id)).get()!;
-      for (const q of tx.select().from(sme_questions).where(and(eq(sme_questions.requirement_id, row.requirement_id), inArray(sme_questions.status, [...OPEN_QUESTION]))).all()) {
-        tx.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
-        appendEvent(tx, principal, {
-          rfp_id: input.rfp_id,
-          event_type: "sme_question.withdrawn",
-          previous_state: q.status,
-          new_state: "withdrawn",
-          reason: TAKEN_OFF,
-          related_object_type: "sme_question",
-          related_object_id: q.sme_question_id,
-          metadata: { reason: NOT_IN_NEW_VERSION, requirement_id: row.requirement_id, domain: q.domain },
-        });
-        questions++;
-      }
-      const at = new Date().toISOString();
-      for (const a of tx.select().from(department_asks).where(and(eq(department_asks.requirement_id, row.requirement_id), eq(department_asks.state, "open"))).all()) {
-        tx.update(department_asks).set({ state: "taken_back", closed_by: principal.actor_id, closed_at: at }).where(eq(department_asks.department_ask_id, a.department_ask_id)).run();
-        appendEvent(tx, principal, {
-          rfp_id: input.rfp_id,
-          event_type: "department.ask_taken_back",
-          previous_state: "open",
-          new_state: "taken_back",
-          reason: TAKEN_OFF,
-          related_object_type: "department_ask",
-          related_object_id: a.department_ask_id,
-          metadata: { reason: NOT_IN_NEW_VERSION, requirement_id: row.requirement_id, department_id: a.department_id, send_id: a.send_id },
-        });
-        asks++;
-      }
+      questions += withdrawOpenQuestions(tx, principal, input.rfp_id, row.requirement_id);
+      if (requirementDependents(tx, row.requirement_id).signet) setAsideSignetWork(tx, row.requirement_id, { principal, correlation_id: principal.correlation_id });
       tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, row.requirement_id)).run();
       appendEvent(tx, principal, {
         rfp_id: input.rfp_id,
@@ -162,91 +138,10 @@ export function takeOffList(db: Db, principal: Principal, input: { rfp_id: strin
         metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, reason: NOT_IN_NEW_VERSION, answer: v.answer, approved: v.approved },
       });
     }
-    return { questions, asks };
+    return questions;
   });
-  // A gate whose row left, or whose department ask ended, counts again without it.
-  if (done.asks || p.rows.length) settleRfp(db, input.rfp_id, principal.actor_id);
-  const also = [done.questions ? count(done.questions, "expert question") : null, done.asks ? count(done.asks, "department ask") : null].filter(Boolean);
   const approved = p.rows.filter((r) => r.approved).length;
-  return { ok: true, message: `${count(p.rows.length, "question")} removed from the list${approved ? `, ${approved} with an approved answer` : ""}.${also.length ? ` ${also.join(" and ")} withdrawn.` : ""}`, batch: principal.correlation_id };
-}
-
-/** Whether the event was written by Take off the list. */
-const ours = (e: WorkflowEventRow) => (e.metadata as { reason?: unknown } | null)?.reason === NOT_IN_NEW_VERSION;
-
-/** The newest event on a record, so a reverse runs only while nothing happened to it since. */
-function newestOn(db: Db, id: string) {
-  return db.select({ id: workflow_events.event_id }).from(workflow_events).where(eq(workflow_events.related_object_id, id)).orderBy(desc(workflow_events.sequence)).get();
-}
-
-/** An expert question the act withdrew goes back to where it was, while nothing has happened to it since. */
-const reverseWithdrawnQuestion: Reverser = (db, e, by) => {
-  const q = e.related_object_id ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get() : undefined;
-  if (!q) return { ok: false, why: "The expert question is gone.", alone: true };
-  if (q.status !== "withdrawn" || newestOn(db, q.sme_question_id)?.id !== e.event_id) return { ok: false, why: "Someone changed the expert question since, so it stays as it is.", alone: true };
-  const back = (e.previous_state ?? "pending_dispatch_approval") as (typeof OPEN_QUESTION)[number];
-  db.update(sme_questions).set({ status: back }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
-  appendEvent(db, by.principal, {
-    rfp_id: e.rfp_id,
-    event_type: "sme_question.put_back",
-    previous_state: "withdrawn",
-    new_state: back,
-    reason: by.reason ?? null,
-    related_object_type: "sme_question",
-    related_object_id: q.sme_question_id,
-    metadata: { ...reverses(e, by), requirement_id: q.requirement_id, domain: q.domain },
-  });
-  return { ok: true };
-};
-reverseWithdrawnQuestion.takes = ours;
-
-/** A department ask the act took back is open again, unless the department has another open ask on that row now. */
-const reverseTakenBackAsk: Reverser = (db, e, by) => {
-  const a = e.related_object_id ? db.select().from(department_asks).where(eq(department_asks.department_ask_id, e.related_object_id)).get() : undefined;
-  if (!a) return { ok: false, why: "The department ask is gone.", alone: true };
-  if (a.state !== "taken_back" || newestOn(db, a.department_ask_id)?.id !== e.event_id) return { ok: false, why: "The department ask changed since, so it stays as it is.", alone: true };
-  const other = db
-    .select({ id: department_asks.department_ask_id })
-    .from(department_asks)
-    .where(and(eq(department_asks.requirement_id, a.requirement_id), eq(department_asks.department_id, a.department_id), eq(department_asks.state, "open"), ne(department_asks.department_ask_id, a.department_ask_id)))
-    .get();
-  if (other) return { ok: false, why: "The department was asked about it again, so the earlier ask stays closed.", alone: true };
-  db.update(department_asks).set({ state: "open", closed_by: null, closed_at: null }).where(eq(department_asks.department_ask_id, a.department_ask_id)).run();
-  appendEvent(db, by.principal, {
-    rfp_id: e.rfp_id,
-    event_type: "department.asked",
-    previous_state: "taken_back",
-    new_state: "open",
-    reason: by.reason ?? null,
-    related_object_type: "department_ask",
-    related_object_id: a.department_ask_id,
-    metadata: { ...reverses(e, by), requirement_id: a.requirement_id, department_id: a.department_id, send_id: a.send_id },
-  });
-  settleRfp(db, a.rfp_id, by.principal.actor_id);
-  return { ok: true };
-};
-reverseTakenBackAsk.takes = ours;
-
-/** The act's own reversers, in the one registry. Its `requirement.removed` goes back by the row's own reverser. */
-export const NOT_IN_NEW_VERSION_REVERSERS = {
-  "sme_question.withdrawn": reverseWithdrawnQuestion,
-  "department.ask_taken_back": reverseTakenBackAsk,
-} as const;
-
-/**
- * Put back on one row the act took off brings back that row's expert questions and department asks too,
- * each while nothing has happened to it since. Called after the row itself is back.
- */
-export function putBackAsks(db: Db, by: Pick<Reversing, "principal" | "reason">, removal: WorkflowEventRow): void {
-  if (!ours(removal) || !removal.related_object_id || !removal.rfp_id) return;
-  const withdrawn = db
-    .select()
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, removal.rfp_id), eq(workflow_events.correlation_id, removal.correlation_id), inArray(workflow_events.event_type, ["sme_question.withdrawn", "department.ask_taken_back"])))
-    .all()
-    .filter((e) => ours(e as WorkflowEventRow) && (e.metadata as { requirement_id?: unknown } | null)?.requirement_id === removal.related_object_id);
-  const reversing: Reversing = { principal: by.principal, reason: by.reason, undoes_turn: removal.correlation_id };
-  for (const e of withdrawn as WorkflowEventRow[]) NOT_IN_NEW_VERSION_REVERSERS[e.event_type as keyof typeof NOT_IN_NEW_VERSION_REVERSERS](db, e, reversing);
+  return { ok: true, message: `${count(p.rows.length, "question")} removed from the list${approved ? `, ${approved} with an approved answer` : ""}.${questions ? ` ${count(questions, "expert question")} withdrawn.` : ""}`, batch: principal.correlation_id };
 }
 
 function chunked<T>(ids: readonly string[], read: (part: string[]) => T[]): T[] {
@@ -275,7 +170,7 @@ export function undoTakeOff(db: Db, principal: Principal, input: { rfp_id: strin
     .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch)))
     .orderBy(desc(workflow_events.sequence))
     .all()
-    .filter((e) => ours(e as WorkflowEventRow)) as WorkflowEventRow[];
+    .filter((e) => ours(e)) as WorkflowEventRow[];
   if (!events.some((e) => e.event_type === "requirement.removed")) return { ok: false, message: "Nothing was removed, so there is nothing to put back." };
   const by: Reversing = { principal, undoes_turn: input.batch, reason: TAKE_OFF_UNDONE };
   const { back, stayed } = db.transaction((t) => {
@@ -290,7 +185,6 @@ export function undoTakeOff(db: Db, principal: Principal, input: { rfp_id: strin
     }
     return { back, stayed };
   });
-  settleRfp(db, input.rfp_id, principal.actor_id);
   if (!back) return { ok: false, message: "Nothing came back: each question was put back or changed since." };
   return { ok: true, message: `${count(back, "question")} back on the list.${stayed ? ` ${count(stayed, "question")} ${stayed === 1 ? "stays" : "stay"} as ${stayed === 1 ? "it is" : "they are"}, since someone changed ${stayed === 1 ? "it" : "them"}.` : ""}` };
 }
