@@ -78,6 +78,7 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 import { RfpWords } from "@/components/tsi/rich-text";
 import { rowsAsWords } from "@/lib/text/rich";
+import { useSteady, useSteadyActs, useSteadyRows } from "@/components/tsi/use-steady";
 
 const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
@@ -85,6 +86,7 @@ const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: 
 const NO_DEPARTMENTS: ExpertDepartment[] = [];
 /** D-523: what Show can hold: a Plan view, or one of the views off the rows (Gates, Forms and exhibits, Removed rows, Left off). */
 type ShowValue = PlanView | Exclude<(typeof VIEWS)[number], "all">;
+const NO_PEOPLE: OwnerPerson[] = [];
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -385,20 +387,20 @@ function useLongPress(onLong: (id: string) => void) {
 
 export function RequirementsView({
   rfpId,
-  data,
+  data: sent,
   actorId,
   actorName,
   record,
   recordPasses,
   readCoverage,
-  edit,
+  edit: sentEdit,
   confirm,
   confirmWords,
   gated = false,
-  people = [],
-  writers = people,
+  people: sentPeople = NO_PEOPLE,
+  writers: sentWriters,
   emailOn = false,
-  departments,
+  departments: sentDepartments,
   experts,
   matrix,
   gatesExport,
@@ -435,6 +437,14 @@ export function RequirementsView({
   /** D-412: Copy reminder's message for each expert who has a form out, as Today would copy it. */
   formReminders?: Record<string, FormReminder>;
 }) {
+  // A refresh after an act keeps each unchanged row's object, so only the rows the act changed draw again (PECO).
+  const rows = useSteadyRows(sent.rows);
+  const data = useMemo(() => ({ ...sent, rows }), [sent, rows]);
+  // As the rows: the lists and acts the server sends again with each refresh keep their identity while they are the same.
+  const edit = useSteadyActs(sentEdit);
+  const people = useSteady(sentPeople);
+  const writers = useSteady(sentWriters ?? sentPeople);
+  const departments = useSteady(sentDepartments);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
   const [cursor, setCursor] = useState<string | null>(p.req);
@@ -653,12 +663,13 @@ export function RequirementsView({
     void setP({ filter: null, mandatory: null, library: null, file: null, expert: null, words: null, gate: null, q: null, group: preset.group, check: preset.facets.check ?? null, kind: preset.facets.kind ?? null, owner: preset.facets.owner ?? null });
   };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
+  const usual = useSteady(useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]));
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
-  const usualGate = useMemo(() => {
+  const usualGate = useSteady(useMemo(() => {
     const open = data.rows.filter((r) => r.gate && r.gate.disposition === "unresolved" && !r.gate.decided_by && !r.gate.made_by);
     const u = usualOf(open.map((r) => r.gate!.classification));
     return { classification: u, n: open.filter((r) => r.gate!.classification === u).length, of: open.length };
-  }, [data.rows]);
+  }, [data.rows]));
   // D-376: said once, in the norm line over the rows.
   const suggestWord = usualGate.classification ? encode("gate_classification", usualGate.classification).label.toLowerCase() : null;
   const suggests = !!suggestWord && usualGate.of > 1 && usualGate.n > 1;
