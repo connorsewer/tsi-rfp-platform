@@ -17,6 +17,9 @@ import { isBackground } from "./file-roles";
  */
 
 type FileRow = typeof package_items.$inferSelect;
+
+/** The form field for the earlier file a new one replaces, one per file on Add files, one on the pencil. */
+export const REPLACES_FIELD = "file_replaces";
 type Who = { actor_id: string; actor_type: (typeof E.ACTOR_TYPE)[number]; correlation_id: string; via?: E.Via };
 
 /** The files a later file replaces. */
@@ -102,4 +105,36 @@ export function setReplaces(
     },
   });
   return { ok: true, message: old ? `${nameOf(file)} now replaces ${nameOf(old)}. Signet no longer reads or fills ${nameOf(old)}; it stays listed.` : `${nameOf(file)} no longer replaces an earlier file.` };
+}
+
+/** Version words a buyer adds to a reissued file's name: v3, version 2, rev 1, revised, updated, final, amended, a date, "(1)". */
+const VERSION_WORDS = /\b(?:v|ver|version|rev|revision)\s*\.?\s*\d+(?:\.\d+)*\b|\b(?:revised|updated|update|final|amended|clean|redline)\b|\b\d{1,4}[-./_]\d{1,2}[-./_]\d{1,4}\b|\(\d+\)/gi;
+
+/** A file's name with its version words taken out, for comparing a new copy with an earlier one. */
+export function versionlessName(name: string): string {
+  const dot = name.lastIndexOf(".");
+  const [base, ext] = dot > 0 ? [name.slice(0, dot), name.slice(dot).toLowerCase()] : [name, ""];
+  const words = base
+    .replace(/[_]+/g, " ")
+    .replace(VERSION_WORDS, " ")
+    .replace(/[\s\-–—]+/g, " ")
+    .trim()
+    .toLowerCase();
+  return `${words}${ext}`;
+}
+
+/**
+ * D-524. Signet's guess at the earlier file a new one replaces: the one file of this RFP, of the same
+ * kind (RFP or background), not yet replaced, whose name matches once version words are taken out.
+ * A same-named file is the name match's, so it is not guessed here. Null when none or several match.
+ */
+export function guessReplaces(name: string, files: ReadonlyArray<Pick<FileRow, "package_item_id" | "original_filename" | "normalized_display_name" | "version_status" | "supersedes_package_item_id">>, opts: { background?: boolean } = {}): string | null {
+  const replaced = replacedIds(files);
+  const key = versionlessName(name);
+  if (!key) return null;
+  const hits = files.filter((f) => {
+    const own = f.original_filename ?? f.normalized_display_name;
+    return own !== name && !replaced.has(f.package_item_id) && isBackground(f) === !!opts.background && versionlessName(own) === key;
+  });
+  return hits.length === 1 ? hits[0].package_item_id : null;
 }

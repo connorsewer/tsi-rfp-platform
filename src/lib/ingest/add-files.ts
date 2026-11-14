@@ -41,7 +41,7 @@ export interface AddedFile {
   original_filename: string;
   size_bytes: number;
   /** The earlier file of the same name this one replaces, if any. */
-  supersedes: { package_item_id: string; identical_bytes: boolean; captured_at: string } | null;
+  supersedes: { package_item_id: string; identical_bytes: boolean; captured_at: string; original_filename: string | null } | null;
   text: AddedFileText;
   /** Read for requirements (true), not (false), or the app decides by type (null). */
   requirements_source: boolean | null;
@@ -135,7 +135,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   const previous = new Map(
     rows.some((r) => r.supersedes_package_item_id)
       ? db
-          .select({ id: package_items.package_item_id, checksum: package_items.checksum, captured_at: package_items.downloaded_or_captured_at })
+          .select({ id: package_items.package_item_id, checksum: package_items.checksum, captured_at: package_items.downloaded_or_captured_at, name: package_items.original_filename })
           .from(package_items)
           .where(inArray(package_items.package_item_id, rows.map((r) => r.supersedes_package_item_id).filter((x): x is string => !!x)))
           .all()
@@ -179,6 +179,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
             package_item_id: row.supersedes_package_item_id,
             identical_bytes: previous.get(row.supersedes_package_item_id)?.checksum === row.checksum,
             captured_at: previous.get(row.supersedes_package_item_id)?.captured_at ?? "",
+            original_filename: previous.get(row.supersedes_package_item_id)?.name ?? null,
           }
         : null,
       text,

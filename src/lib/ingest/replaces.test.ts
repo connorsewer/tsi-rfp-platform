@@ -160,3 +160,24 @@ describe("Add files with Replaces (D-524)", () => {
     expect(count()).toBe(n);
   });
 });
+
+describe("guessReplaces (D-524)", () => {
+  const f = (id: string, name: string, extra: Partial<{ version_status: "current" | "reference"; supersedes_package_item_id: string | null }> = {}) => ({ package_item_id: id, original_filename: name, normalized_display_name: name, version_status: "current" as "current" | "reference", supersedes_package_item_id: null as string | null, ...extra });
+  it("finds New Jersey's earlier files by their names without version words", async () => {
+    const { guessReplaces, versionlessName } = await import("./replaces");
+    const files = [f("wb2", "Appendix 1 NJR RFP for AR Collection Solution v2.xlsx"), f("pdf1", "Request for Proposal (RFP) for NJR AR Collection Solution.pdf"), f("exd", "Exhibit D Implementation Plan.docx")];
+    expect(guessReplaces("Appendix 1 NJR RFP for AR Collection Solution v3.xlsx", files)).toBe("wb2");
+    expect(guessReplaces("Request for Proposal (RFP) for NJR AR Collection Solution v2.pdf", files)).toBe("pdf1");
+    expect(guessReplaces("Pricing Form_revised 11-13-2026.xlsx", [f("p", "Pricing Form.xlsx")])).toBe("p");
+    expect(versionlessName("Addendum 1.pdf")).toBe("addendum 1.pdf");
+  });
+  it("guesses nothing for a new name, another extension, two matches, a replaced file, or the same name", async () => {
+    const { guessReplaces } = await import("./replaces");
+    expect(guessReplaces("Addendum 2.pdf", [f("a1", "Addendum 1.pdf")])).toBeNull();
+    expect(guessReplaces("Appendix v3.pdf", [f("x", "Appendix v2.xlsx")])).toBeNull();
+    expect(guessReplaces("Appendix v3.xlsx", [f("x", "Appendix v1.xlsx"), f("y", "Appendix v2.xlsx")])).toBeNull();
+    expect(guessReplaces("Appendix v3.xlsx", [f("x", "Appendix v1.xlsx"), f("y", "Appendix v2.xlsx", { supersedes_package_item_id: "x" })])).toBe("y");
+    expect(guessReplaces("Appendix v2.xlsx", [f("y", "Appendix v2.xlsx")])).toBeNull();
+    expect(guessReplaces("Appendix v3.xlsx", [f("bg", "Appendix v2.xlsx", { version_status: "reference" })])).toBeNull();
+  });
+});
