@@ -79,7 +79,10 @@ const STACKED = {
   lead: "max-sm:col-start-2 max-sm:block max-sm:text-body",
   body: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-(length:--text-reading) max-sm:leading-[22px]",
   meta: "max-sm:col-start-2 max-sm:mt-1 max-sm:block max-sm:text-meta max-sm:text-muted-foreground",
-  pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:pr-3! max-sm:pt-0.5!",
+  // The box shows only while rows are picked: the table says so with `data-picking`, so a pick starting or ending
+  // changes one attribute, not every cell (a context change drew every cell again, about 0.5 s on 750 rows). The rule
+  // matches any picking table above the cell, so never put a stacked table inside one that picks.
+  pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:hidden max-sm:in-data-picking:block max-sm:pr-3! max-sm:pt-0.5!",
   drop: "max-sm:hidden",
   // A full-width row (a group heading, an opened note, the empty line) keeps the phone's whole width, not a shrunk table's.
   full: "max-sm:block max-sm:w-full",
@@ -88,7 +91,7 @@ const STACKED = {
 export type TableStack = "lead" | "body" | "meta" | "pick"
 
 /** A `stack` table, and whether its rows are being picked (the boxes show on a phone only then). */
-const Stacked = React.createContext<{ picking: boolean } | null>(null)
+const Stacked = React.createContext(false)
 
 /** How many columns the header shows right now; null before the first measure. */
 const ColumnsShown = React.createContext<number | null>(null)
@@ -127,7 +130,6 @@ function Table({
   /** The norms the header says (`TableHead norm`), said once in a line over the rows at every width. */
   norms?: ReadonlyArray<{ column: string; usual: string; /** The line in a page's own words, in place of "<column> is <usual> unless the row shows a different value". */ say?: string }>
 }) {
-  const stacked = React.useMemo(() => (stack ? { picking } : null), [stack, picking])
   const tableRef = React.useRef<HTMLTableElement | null>(null)
   const frameRef = React.useRef<HTMLDivElement>(null)
   const [shown, setShown] = React.useState<number | null>(null)
@@ -171,7 +173,7 @@ function Table({
       )}
     >
       <ColumnsShown.Provider value={shown}>
-      <Stacked.Provider value={stacked}>
+      <Stacked.Provider value={!!stack}>
       <table
         ref={setTable}
         data-slot="table"
@@ -182,6 +184,7 @@ function Table({
           stack && STACKED.table,
           className
         )}
+        data-picking={(stack && picking) || undefined}
         {...props}
       >
         {norms && norms.length > 0 && (
@@ -340,7 +343,7 @@ function TableCell({
         top ? "align-top" : "align-middle",
         numeric && "text-right tabular-nums",
         hide && HIDE[hide],
-        stacked && [STACKED.cell, !stack || (stack === "pick" && !stacked.picking) ? STACKED.drop : STACKED[stack]],
+        stacked && [STACKED.cell, stack ? STACKED[stack] : STACKED.drop],
         className
       )}
       data-stack={stacked && stack ? stack : undefined}
@@ -368,7 +371,7 @@ function TableRowHead({
         "h-(--row-h) border-b border-border px-(--cell-px) py-1.5 text-left font-normal",
         top ? "align-top" : "align-middle",
         hide && HIDE[hide],
-        stacked && [STACKED.cell, !place || (place === "pick" && !stacked.picking) ? STACKED.drop : STACKED[place]],
+        stacked && [STACKED.cell, place ? STACKED[place] : STACKED.drop],
         className
       )}
       data-stack={stacked && place ? place : undefined}

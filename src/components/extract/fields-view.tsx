@@ -183,12 +183,12 @@ export function FieldsView({
 
   useKeys(
     [
-      { keys: "j", label: "Next field", run: walk },
-      { keys: "k", label: "Previous field", run: walk },
-      { keys: "enter", label: "Open the selected field", run: walk },
+      { keys: "j", moves: true, label: "Next field", run: walk },
+      { keys: "k", moves: true, label: "Previous field", run: walk },
+      { keys: "enter", moves: true, label: "Open the selected field", run: walk },
       // Esc in a field belongs to the field.
-      { keys: "escape", label: "Close the field", enabled: !!p.field, run: (e) => (typingIn(e.target) ? false : walk(e)) },
-      { keys: "e", label: "Edit the confirmed value", enabled: open?.status === "human_confirmed", run: () => setEditing(true) },
+      { keys: "escape", moves: true, label: "Close the field", enabled: !!p.field, run: (e) => (typingIn(e.target) ? false : walk(e)) },
+      { keys: "e", moves: true, label: "Edit the confirmed value", enabled: open?.status === "human_confirmed", run: () => setEditing(true) },
     ],
     { group: "Extracted fields" },
   );

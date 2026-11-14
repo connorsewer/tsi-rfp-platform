@@ -126,12 +126,12 @@ test("the RFP header opens again when the list is back at the top, while the pag
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
   // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
   await page.setViewportSize({ width: 1440, height: 900 });
-  // Draft waits for the list: no draft button on a held question, and a line saying why.
+  // D-521 step 3: drafting no longer waits for the list, before or after it is confirmed.
   await requirements(page);
   const drafting = url.replace(/requirements$/, "drafting");
   await page.goto(drafting);
-  await expect(page.getByText("Drafting waits on the requirements list.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Draft this answer" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Draft this answer" }).first()).toBeVisible();
+  await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
 
   await page.goto(url);
   // The confirm is live from the start; pressed early, it says what comes first.
@@ -161,8 +161,7 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByText(/^Confirmed by .+ · /)).toBeVisible();
   await expect(confirm).toHaveCount(0);
   await page.goto(drafting);
-  await expect(page.getByRole("button", { name: "Draft this answer" })).toBeVisible();
-  await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Draft this answer" }).first()).toBeVisible();
 });
 
 test("a long passage in Correct this question keeps Save in view, on a laptop and a phone", async ({ page }) => {

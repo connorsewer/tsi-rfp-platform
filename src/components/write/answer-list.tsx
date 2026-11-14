@@ -192,9 +192,9 @@ export function AnswerList({
   useEffect(() => publishSteps(), [selectedId, ids, rows, filter, q]);
   useKeys(
     [
-      { keys: "/", label: "Filter the answers", run: () => inputRef.current?.focus() },
-      { keys: "j", label: "Next answer", run: () => step(1) },
-      { keys: "k", label: "Previous answer", run: () => step(-1) },
+      { keys: "/", moves: true, label: "Filter the answers", run: () => inputRef.current?.focus() },
+      { keys: "j", moves: true, label: "Next answer", run: () => step(1) },
+      { keys: "k", moves: true, label: "Previous answer", run: () => step(-1) },
     ],
     { group: "Draft › Answers" },
   );

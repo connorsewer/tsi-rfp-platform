@@ -92,17 +92,18 @@ export function PolicyView({ rows, edit }: { rows: PolicyViewRow[]; edit: Policy
 
   useKeys(
     [
-      { keys: "j", label: "Next value", run: () => move(1) },
-      { keys: "k", label: "Previous value", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next value", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous value", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open or close the selected value",
         run: (e) => {
           if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
           toggle(cursor);
         },
       },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Policy" },
   );
