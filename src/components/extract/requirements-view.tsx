@@ -396,7 +396,7 @@ export function RequirementsView({
   confirmWords,
   gated = false,
   people: sentPeople = NO_PEOPLE,
-  writers = sentPeople,
+  writers: sentWriters,
   emailOn = false,
   departments: sentDepartments,
   experts,
@@ -438,6 +438,7 @@ export function RequirementsView({
   // As the rows: the lists and acts the server sends again with each refresh keep their identity while they are the same.
   const edit = useSteadyActs(sentEdit);
   const people = useSteady(sentPeople);
+  const writers = useSteady(sentWriters ?? sentPeople);
   const departments = useSteady(sentDepartments);
   const [p, setP] = useQueryStates(PARAMS, { history: "replace" });
   const findRef = useRef<HTMLInputElement>(null);
