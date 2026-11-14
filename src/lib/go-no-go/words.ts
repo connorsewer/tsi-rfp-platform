@@ -2,6 +2,7 @@ import type { Cite, GoNoGoFact, GoNoGoLine, GoNoGoSummary } from "@/lib/decide/g
 import { monthDay, monthDayYear } from "@/lib/format/date";
 import { usdCompact } from "@/lib/format/money";
 import { formatDateTime } from "@/lib/rfp/dates";
+import { deadlineState } from "@/lib/rfp/deadline-state";
 import { label } from "@/lib/rfp/labels";
 import { COMPANY, isEntity } from "@/lib/rfp/entity";
 import { RFX_TYPE_CRM, type RfxType } from "@/lib/domain/enums";
@@ -117,7 +118,7 @@ const keep = (lines: GoNoGoLine[]) => lines.filter((l) => said(l.text));
 export function summaryWords(s: GoNoGoSummary, made: { at: string; by: string }, name: Name, zone: string): SummaryWords {
   const rfx = s.rfp.rfx_type ? (RFX_TYPE_CRM[s.rfp.rfx_type as RfxType] ?? label(s.rfp.rfx_type)) : null;
   const deadline = s.effort.deadline
-    ? { label: "Responses due", value: formatDateTime(s.effort.deadline, zone), note: s.effort.days_left == null ? null : s.effort.days_left > 0 ? `${plural(s.effort.days_left, "day")} left` : "Late", cites: [] }
+    ? { label: "Responses due", value: formatDateTime(s.effort.deadline, zone), note: s.effort.days_left == null ? null : (deadlineState(s.effort.deadline, s.effort.timezone ?? zone, new Date(s.read_at))?.words ?? null), cites: [] }
     : null;
   const analysed = !!s.package;
   const notAnalysed = "Not analysed: decided without a decision package.";

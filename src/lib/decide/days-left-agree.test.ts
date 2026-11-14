@@ -63,7 +63,7 @@ function readers(now: Date) {
     header: daysLeft(DEADLINE, now, ZONE),
     chip: deadlineState(DEADLINE, ZONE, now)?.words,
     goNoGo: s.effort.days_left,
-    goNoGoNote: summaryWords(s, { at: now.toISOString(), by: "nikki.parker" }, name, "America/Chicago").deadline?.note,
+    goNoGoNote: summaryWords(s, { at: now.toISOString(), by: "nikki.parker" }, name, "America/Chicago").glance.find((g) => g.label === "Responses due")?.note,
     ai: inputs.days_remaining,
     aiWords: /Time to the deadline: ([^.]*)\./.exec(packageCompletenessSummary(inputs))?.[1],
   };
@@ -106,14 +106,14 @@ describe("the decision line", () => {
 describe("a portal notice", () => {
   const match = { search: "Billing", line_of_business: "HCRCM", matched: ["billing"] } as unknown as PortalMatch;
   const history: FitHistory = { bids: [], questionnaires: [] };
-  const watchFor = (due: string, now: Date) => packageFor({ source: "sam", notice_id: "n", country: "US", buyer: "Buyer", due } as unknown as PortalNotice, match, history, now).watch[0];
+  const watchFor = (due: string, now: Date) => packageFor({ source: "sam", notice_id: "n", country: "US", buyer: "Buyer", due, documents: [] } as unknown as PortalNotice, match, history, now).watch[0];
   // TSI's clock: Tue Nov 17, 2:00 PM Eastern.
   const at = "2026-11-17T19:00:00.000Z";
   it("says today, tomorrow and in N days on TSI's clock", () => {
     expect(watchFor(at, new Date("2026-11-17T14:00:00.000Z"))).toMatch(/, today\.$/);
     expect(watchFor(at, new Date("2026-11-16T14:00:00.000Z"))).toMatch(/, tomorrow\.$/);
     expect(watchFor(at, new Date("2026-11-07T14:00:00.000Z"))).toMatch(/, in 10 days\.$/);
-    expect(watchFor(at, new Date("2026-11-06T14:00:00.000Z"))).not.toMatch(/Responses/);
+    expect(watchFor(at, new Date("2026-11-06T14:00:00.000Z")) ?? "").not.toMatch(/Responses/);
   });
   it("says a notice past its due moment was due, never a negative count", () => {
     expect(watchFor(at, new Date("2026-11-17T20:00:00.000Z"))).toMatch(/^Responses were due /);
