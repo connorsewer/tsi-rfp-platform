@@ -1,4 +1,6 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { checkedRows } from "./checked";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Via } from "@/lib/domain/enums";
@@ -97,6 +99,8 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
   // D-521: drafting work holds a row only once a person worked on it. Signet's untouched drafts and waiting best guesses
   // move to the new row on a re-read (`carryUntouched`), so nothing is left behind and nothing is paid for twice (D-506).
   for (const id of personDraftWork(db, rfp_id)) ids.add(id);
+  // D-523: a row a person ticked as checked against the RFP. The tick is their word on these words, so Read again keeps the row.
+  for (const id of checkedRows(db, rfp_id).keys()) ids.add(id);
   add(db.select({ id: sme_questions.requirement_id }).from(sme_questions).where(eq(sme_questions.rfp_id, rfp_id)).all());
   // D-409: a gate sent to a department, open or ended: the item keeps pointing at its row.
   add(db.select({ id: department_asks.requirement_id }).from(department_asks).where(eq(department_asks.rfp_id, rfp_id)).all());

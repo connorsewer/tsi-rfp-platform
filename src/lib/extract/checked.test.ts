@@ -11,6 +11,7 @@ import * as S from "@/lib/domain/schema";
 import { draftedCheck } from "@/lib/draft/draft";
 import { takeBackRun } from "@/lib/draft/take-back";
 import { checkedRows } from "./checked";
+import { touchedRequirementIds } from "./reread";
 
 // D-523: a tick per row on the Plan page, kept only in the record, shared, and taken back only by Undo.
 beforeEach(() => {
@@ -75,6 +76,26 @@ describe("requirement_check", () => {
     expect(checkedRows(s.db, s.rfp_id).size).toBe(0);
     const reversing = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "requirement.checked")).all().filter((e) => (e.metadata as { reverses?: string }).reverses);
     expect(reversing.map((e) => e.related_object_id)).toEqual([s.qs[0].requirement_id]);
+  });
+
+  it("Undo leaves a tick someone took off and put back since (Code, 14 Nov)", async () => {
+    const s = setup();
+    const turn = turnOf(s);
+    await tick(s, turn, [s.qs[0].requirement_id]);
+    await tick(s, at(JOANA, "b-2"), [s.qs[0].requirement_id], false);
+    await tick(s, at(JOANA, "b-3"), [s.qs[0].requirement_id]);
+    undoTurn(s.db, at(NIKKI, "b-4"), turn.turn_id);
+    expect(checkedRows(s.db, s.rfp_id).get(s.qs[0].requirement_id)?.by).toBe("joana.neal");
+  });
+
+  it("a ticked row is a person's work, so Read again keeps it", async () => {
+    const s = setup();
+    expect(touchedRequirementIds(s.db, s.rfp_id).has(s.qs[0].requirement_id)).toBe(false);
+    await tick(s, at(NIKKI, "b-1"), [s.qs[0].requirement_id]);
+    expect(touchedRequirementIds(s.db, s.rfp_id).has(s.qs[0].requirement_id)).toBe(true);
+    // Taken off again, the row is free for Read again to replace.
+    await tick(s, at(NIKKI, "b-2"), [s.qs[0].requirement_id], false);
+    expect(touchedRequirementIds(s.db, s.rfp_id).has(s.qs[0].requirement_id)).toBe(false);
   });
 
   it("drafting and Take back this run leave the tick as it was", async () => {

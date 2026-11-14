@@ -37,6 +37,19 @@ export function checkedRows(db: Db, rfp_id: string): Map<string, Checked> {
   return out;
 }
 
+/** The id of a row's latest tick or untick that Undo has not taken back. */
+function latestEvent(db: Db, rfp_id: string, requirement_id: string): string | null {
+  const events = withoutReversed(
+    db
+      .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, CHECKED_EVENT), eq(workflow_events.related_object_id, requirement_id)))
+      .orderBy(asc(workflow_events.sequence))
+      .all(),
+  );
+  return events.at(-1)?.event_id ?? null;
+}
+
 type Row = Pick<typeof requirements.$inferSelect, "requirement_id" | "rfp_id" | "source_label" | "ordinal">;
 
 /** One row ticked or unticked, as its event; `reversing` marks Undo's own change. */
@@ -58,10 +71,10 @@ const reverseChecked: Reverser = (db, e: WorkflowEventRow, by) => {
   const r = e.related_object_id ? db.select().from(requirements).where(eq(requirements.requirement_id, e.related_object_id)).get() : undefined;
   const name = r ? (r.source_label ?? `#${r.ordinal + 1}`) : String((e.metadata as { source_label?: unknown } | null)?.source_label ?? "That row");
   if (!r) return { ok: false, why: `${name} is no longer on the list, so there is nothing to put back.` };
-  const now = checkedRows(db, r.rfp_id).has(r.requirement_id);
-  // A tick builds on nothing else, so one that stays never stops Undo for the other rows.
-  if (now !== (e.new_state === "checked")) return { ok: false, why: `Someone changed the tick on ${name} since, so it stays as it is now.`, alone: true };
-  setChecked(db, by.principal, r, !now, reverses(e, by));
+  // Only the row's latest tick or untick goes back: an untick and a new tick since look the same as the tick, so the
+  // state alone cannot tell. A tick builds on nothing else, so one that stays never stops Undo for the other rows.
+  if (latestEvent(db, r.rfp_id, r.requirement_id) !== e.event_id) return { ok: false, why: `Someone changed the tick on ${name} since, so it stays as it is now.`, alone: true };
+  setChecked(db, by.principal, r, e.new_state !== "checked", reverses(e, by));
   return { ok: true };
 };
 
