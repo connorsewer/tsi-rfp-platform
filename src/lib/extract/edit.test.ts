@@ -1,4 +1,5 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { viaOf } from "@/lib/actions/events";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_chunks, package_items, portal_checklists, proposed_changes, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
@@ -263,6 +264,26 @@ describe("removeRequirement", () => {
     expect(reverserOf(edit)!(db, edit, by)).toEqual({ ok: true });
     expect(db.select().from(requirements).get()!.kind).toBe("question");
     expect(db.select().from(response_items).all()).toHaveLength(1);
+  });
+
+  it("records how the person acted on what it sets aside: a turn in Ask is named as Ask (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Signet's draft." }).run();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", via: "ask" }).ok).toBe(true);
+    expect(events(db, "response_item.draft_withdrawn").map(viaOf)).toEqual(["ask"]);
+  });
+
+  it("leaves Signet's draft in place when the row's own change fails: one transaction (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Signet's draft." }).run();
+    db.run(sql`create trigger requirements_fail before update on requirements begin select raise(abort, 'no'); end`);
+    expect(() => removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toThrow();
+    expect(() => changeRequirementKinds(db, { rfp_id, requirement_ids: [requirement_id!], kind: "instruction", actor_id: "a.b" })).toThrow();
+    expect(() => editRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "instruction" })).toThrow();
+    expect(db.select().from(response_items).all()).toHaveLength(1);
+    expect(events(db, "response_item.draft_withdrawn")).toHaveLength(0);
   });
 
   it("refuses while a gate is open or decided, and allows it once the gate is not a gate", () => {
