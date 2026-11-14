@@ -99,6 +99,14 @@ export function AddFilesDialog({
     return replacing[key] ?? guessOf(f, a !== "" && isKind(a));
   };
 
+  // The line says Signet guessed only while a guess is on screen: an answer or a Replaces the person has not changed.
+  const showsGuess = (f: File) => {
+    const key = pickedKey(f);
+    if (answers[key] === undefined && guessAnswer(f.name, hasRequirements) !== null) return true;
+    const a = answerOf(f);
+    return earlier.length > 0 && a !== "" && replacing[key] === undefined && guessOf(f, isKind(a)) !== NO_EARLIER;
+  };
+
   function onOpenChange(next: boolean) {
     setOpen(next);
     if (!next) {
@@ -124,7 +132,7 @@ export function AddFilesDialog({
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
-          {!done && files.some((f) => guessAnswer(f.name, hasRequirements) !== null) && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
+          {!done && files.some(showsGuess) && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
         </DialogHeader>
 
         {done && result ? (

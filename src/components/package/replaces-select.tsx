@@ -15,7 +15,6 @@ export const NO_EARLIER = "none";
 
 /**
  * D-524: "Replaces" for one file. The earlier files of the same kind, after "No earlier file".
- * On touch each choice is 44 px, as every ChoiceSelect is.
  */
 export function ReplacesSelect({
   id,
