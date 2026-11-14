@@ -14,9 +14,9 @@ import { checkingIds } from "./check-answer";
 import { consistencyPlan } from "./consistency";
 import { estimatedDraftCostUsd, latestDraftingJob } from "./batch";
 import { draftingRefusal } from "./draft";
-import { notesPlan, NOTES_CHARS, NOTES_SAME, speedToApply } from "./notes";
+import { applyWords, notesPlan, NOTES_CHARS, NOTES_SAME } from "./notes";
 import { revisedFrom } from "./revise";
-import { SPEED_MEANS, SPEED_SAME, SPEED_WORDS } from "./speed";
+import { SPEED_MEANS, SPEED_SAME, SPEED_WORDS, speedOf } from "./speed";
 import { sentBackNote } from "@/lib/write/answers";
 import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { lastTime, sourceWords, type LastBid } from "@/lib/write/last-time";
@@ -193,7 +193,7 @@ export function notesPreview(db: Db, i: { rfp_id: string; notes: string }): Prev
 export function speedPreview(db: Db, i: { rfp_id: string; speed: DraftingSpeed }): Preview {
   const rfp = db.select({ speed: rfp_opportunities.drafting_speed }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return nope("That RFP does not exist.");
-  if (rfp.speed === i.speed) return nope(SPEED_SAME(i.speed));
+  if (speedOf(db, i.rfp_id)?.speed === i.speed) return nope(SPEED_SAME(i.speed));
   return {
     says: `Make new drafts on this RFP ${SPEED_WORDS[i.speed]}: ${SPEED_MEANS[i.speed].toLowerCase()} Answers already drafted stay as they are`,
     versions: { [`drafting_speed:${i.rfp_id}`]: digest(rfp.speed ?? null) },
@@ -213,15 +213,14 @@ export function consistencyPreview(db: Db, i: { rfp_id: string }): Preview {
 
 export function applyNotesPreview(db: Db, i: { rfp_id: string }): Preview {
   const plan = notesPlan(db, i.rfp_id);
-  const speed = speedToApply(db, i.rfp_id);
-  if (!plan.notes.trim() && !speed) return nope("Write the notes or choose a drafting speed first.");
-  if (plan.running) return nope("The notes are already being applied.");
+  const what = applyWords(plan);
+  if (!what) return nope("Write the notes or choose a drafting speed first.");
+  if (plan.running) return nope("Answers are already being brought in line.");
   if (plan.targets.length === 0) return nope(plan.waiting ? "Every drafted answer already has a change to review." : "No drafted answer to apply them to.");
-  const what = [plan.notes.trim() ? "the drafting notes" : null, speed ? `${SPEED_WORDS[speed]} answers` : null].filter(Boolean).join(" and ");
   return {
     says: `Bring ${count(plan.targets.length, "drafted answer")} in line with ${what}, each as a change to review, charged to you`,
     shows: { answers: plan.targets.length, approved_left_alone: plan.approved },
-    versions: { [`drafting_notes:${i.rfp_id}`]: digest(plan.notes, speed, [...plan.targets].sort()) },
+    versions: { [`drafting_notes:${i.rfp_id}`]: digest(plan.notes, plan.speedToApply, [...plan.targets].sort()) },
   };
 }
 

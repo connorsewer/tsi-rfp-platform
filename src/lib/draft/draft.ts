@@ -43,7 +43,7 @@ import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { listHold } from "@/lib/extract/list-gate";
-import { speedOf } from "./speed";
+import { speedFor } from "./speed";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -394,7 +394,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
       ...(headings ? { part_headings: true as const } : {}),
       // D-515: a summary or a letter keeps its own shape at either speed.
-      ...(!kind && speedOf(db, input.rfp_id)?.speed === "full" ? { speed: "full" as const } : {}),
+      ...(!kind && speedFor(db, rfp).speed === "full" ? { speed: "full" as const } : {}),
     },
     {
       rfp_id: input.rfp_id,

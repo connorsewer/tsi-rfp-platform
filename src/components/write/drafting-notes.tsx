@@ -54,7 +54,7 @@ export function DraftingNotes({
   setSpeed,
   quiet = false,
 }: {
-  /** D-5: with no notes and nothing to apply, check or review, the line is not drawn; the Document's brief opens the sheet. */
+  /** D-5: with no notes and nothing to apply, check or review, the line shows only the speed and Change (D-515). */
   quiet?: boolean;
   rfpId: string;
   view: DraftingNotesView;

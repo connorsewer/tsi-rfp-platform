@@ -94,3 +94,22 @@ describe("a person's speed on People", () => {
     expect(updatePerson(db, { person_id: person_id!, name: "Barb Doe", drafting_speed: "fast", actor_id: "nikki.parker" }).ok).toBe(false);
   });
 });
+
+describe("Apply after a speed change", () => {
+  it("brings only the answers drafted before the change to the new speed, and nothing at a speed that came from the deal owner", async () => {
+    const { notesPlan, applyWords } = await import("./notes");
+    const { db, rfp_id } = seed({ speed: "full" });
+    const q = (n: number) => db.insert(S.requirements).values({ rfp_id, ordinal: n, source_label: `1.${n}`, category: "security", requirement_text: `q${n}`, normalized_requirement: `q${n}` }).returning().get();
+    const [a, b] = [q(1), q(2)];
+    db.insert(S.response_items).values({ rfp_id, requirement_id: a.requirement_id, version: 1, response_text: "TSI encrypts data.", created_at: "2026-11-01T00:00:00.000Z" }).run();
+    // Drafted at the deal owner's Full: nothing to apply.
+    expect(notesPlan(db, rfp_id)).toMatchObject({ speedToApply: null, behind: [], targets: [] });
+    expect(applyWords(notesPlan(db, rfp_id))).toBeNull();
+
+    setDraftingSpeed(db, { rfp_id, speed: "standard", actor_id: "nikki.parker" });
+    db.insert(S.response_items).values({ rfp_id, requirement_id: b.requirement_id, version: 1, response_text: "TSI backs up daily.", created_at: "2099-01-01T00:00:00.000Z" }).run();
+    const plan = notesPlan(db, rfp_id);
+    expect(plan).toMatchObject({ speedToApply: "standard", behind: [a.requirement_id], targets: [a.requirement_id] });
+    expect(applyWords(plan)).toBe("Standard answers");
+  });
+});
