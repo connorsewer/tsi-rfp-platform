@@ -61,7 +61,7 @@ describe("answerMarks", () => {
     const { db, fx } = seeded();
     const [a, b] = Object.values(fx.questions).filter((x) => x.state === "clean" && x !== fx.questions["#32"]);
     expect(cleanAnswerIds(db, fx.rfps.DRAFT)).toEqual(expect.arrayContaining([a.answer_id, b.answer_id]));
-    const wait = (target_id: string, source: string) =>
+    const wait = (target_id: string, source: "word" | "best_guess") =>
       db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source, batch_id: "t", target_type: "response_item", target_id, base_version: 1, base_text: "x", current_version: 1, proposed_text: "y", decision: "pending", created_by: "joana" }).run();
     wait(a.requirement_id, "word");
     wait(b.requirement_id, "best_guess");
