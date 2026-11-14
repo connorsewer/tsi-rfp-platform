@@ -14,6 +14,8 @@ import { DocumentEdit } from "@/components/write/document-edit";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
+import { BestGuessBlock, type Decide, type Write } from "./best-guess";
+import type { GuessView } from "@/lib/write/best-guess-view";
 import { citedIds, stripMarkersKeepLines } from "@/lib/write/citations";
 import type { AboutNote, DocumentAnswer, DocumentHeading, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
 import { firstOpen } from "@/lib/write/document-start";
@@ -87,6 +89,7 @@ export function DocumentView({
   me = "You",
   people = [],
   marks,
+  guesses,
   approve = null,
 }: {
   rfpId: string;
@@ -116,6 +119,8 @@ export function DocumentView({
   people?: CommentPerson[];
   /** Lite Draft page: each question's one mark, from `answerMarks` (the same read as Approve N clean). */
   marks?: Record<string, AnswerMark>;
+  /** Design, 14 Nov: Signet's best guess on each row marked Best guess, to read, edit and keep in place; null for a viewer. */
+  guesses?: { views: Record<string, GuessView>; me: string; cost: string | null; decide: Decide; write: Write } | null;
   /** Approve N clean answers, on the page's top row (the same dialog and act as Answers). */
   approve?: { clean: number; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
 }) {
@@ -307,6 +312,9 @@ export function DocumentView({
                       rfpId={rfpId}
                       a={b}
                       mark={markMap.get(b.requirement_id)}
+                      guess={!print && guesses?.views[b.requirement_id] ? (
+                        <BestGuessBlock rfpId={rfpId} requirementId={b.requirement_id} guess={guesses.views[b.requirement_id]} me={guesses.me} cost={guesses.cost} canWrite={canWrite} decide={guesses.decide} write={guesses.write} quiet={!b.item} />
+                      ) : null}
                       threads={threads[b.requirement_id] ?? []}
                       me={me}
                       people={people}
@@ -349,6 +357,7 @@ function Answer({
   rfpId,
   a,
   mark,
+  guess,
   threads,
   me,
   people,
@@ -365,6 +374,8 @@ function Answer({
   a: DocumentAnswer;
   /** Lite Draft page: the answer's one mark, and its one act on the row. */
   mark?: AnswerMark;
+  /** Design, 14 Nov: Signet's best guess, shown on the row to read and keep, so the row never asks to accept words it does not show. */
+  guess?: React.ReactNode;
   threads: ThreadView[];
   me: string;
   people: CommentPerson[];
@@ -398,7 +409,7 @@ function Answer({
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           {/* The mark leads: it is what to read first, with its one act beside it (Design, 14 Nov). */}
           {!print && mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
-          {!print && mark && MARK_WORDS[mark].act && canWrite && !editor && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
+          {!print && mark && MARK_WORDS[mark].act && canWrite && !editor && !guess && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
           {/* On a narrow page the question takes its own full line under the number and mark. */}
           <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full")}>{a.question}</span>
           {!print && (
@@ -456,8 +467,9 @@ function Answer({
             </AnswerFigures>
           </div>
         ) : (
-          (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>)
+          (guess ? null : (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>))
         ))}
+        {!editor && guess}
       </div>
       {(showMargin || showThreads) && (
         <div className="flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6">

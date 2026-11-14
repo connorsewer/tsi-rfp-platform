@@ -19,8 +19,10 @@ import { SelectionBar, type AnswerExperts } from "@/components/write/selection-b
 import { askOn } from "@/lib/ask/flag";
 import { rfpLob } from "@/lib/people/directory";
 import { ownedDomains, routeToOwner } from "@/lib/review/sme";
-import { approveCleanAnswersAction, draftRemainingAnswers, reviseAnswer, undoRevision } from "../actions";
+import { approveCleanAnswersAction, decideRfpChange, draftRemainingAnswers, reviseAnswer, undoRevision, writeBestGuessAction } from "../actions";
 import { answerMarks } from "@/lib/write/answer-marks";
+import { guessView } from "@/lib/write/best-guess-view";
+import type { GuessView } from "@/lib/write/best-guess-view";
 import { uploadEditedCopy } from "../../export/actions";
 import { WordDesk, type WordScopeOption } from "@/components/write/word-desk";
 import type { SectionOut } from "@/components/write/document-view";
@@ -63,6 +65,13 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   const remaining = canWrite ? requirementsNeedingDraft(db, rfp_id).length : 0;
   // D-522: one read gives each answer's mark and the clean count.
   const marked = answerMarks(db, rfp_id);
+  // Design, 14 Nov: a Best guess row shows Signet's words to read and keep. Read only for the rows that carry the mark.
+  const now = new Date();
+  const guesses: Record<string, GuessView> = {};
+  for (const s of sections) for (const b of s.blocks) if (b.kind === "answer" && marked.marks.get(b.requirement_id) === "best_guess") {
+    const g = guessView(db, b.requirement_id, b.item?.version ?? null, now);
+    if (g) guesses[b.requirement_id] = g;
+  }
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
     <div className={poppins.variable}>
@@ -79,6 +88,7 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         me={signed.name}
         people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []}
         marks={Object.fromEntries(marked.marks)}
+        guesses={canWrite ? { views: guesses, me: signed.name, cost: perDraft ? `About ${usd(perDraft)}.` : null, decide: decideRfpChange, write: writeBestGuessAction } : null}
         approve={canWrite ? { clean: marked.clean, run: approveCleanAnswersAction } : null}
         instructions={canWrite ? { state: placementState(db, rfp_id), check: suggestPlacementsAction } : null}
         draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers, scope: libraryScopeLine(db, rfp_id) } : null}

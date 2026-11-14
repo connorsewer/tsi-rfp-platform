@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 
 type Said = { ok: boolean; message?: string; error?: string };
 type Proposed = { proposed: { change_id: string; label: string } } | { left: { label: string; why: string } } | { ok: false; message?: string; error?: string };
-type Decide = (rfp_id: string, sent: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Said>;
-type Write = (rfp_id: string, requirement_id: string) => Promise<Proposed>;
+export type Decide = (rfp_id: string, sent: { change_id: string; decision: "accepted" | "rejected"; edited_text?: string; seen_version?: number }) => Promise<Said>;
+export type Write = (rfp_id: string, requirement_id: string) => Promise<Proposed>;
 
 const BLANK = /(\[To confirm:[^\]\n]*\])/i;
 const isBlank = (s: string) => /^\[To confirm:/i.test(s);
