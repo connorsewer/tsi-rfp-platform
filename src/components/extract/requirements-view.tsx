@@ -662,7 +662,6 @@ export function RequirementsView({
     // A view sets its own filters and puts every other one back to Any.
     void setP({ filter: null, mandatory: null, library: null, file: null, expert: null, words: null, gate: null, q: null, group: preset.group, check: preset.facets.check ?? null, kind: preset.facets.kind ?? null, owner: preset.facets.owner ?? null });
   };
-  const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   const usual = useSteady(useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]));
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
   const usualGate = useSteady(useMemo(() => {
