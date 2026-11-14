@@ -958,7 +958,7 @@ export function RequirementsView({
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
               {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
-              <TableHead className={cn("w-[76px]", !edit && "@xl:w-[92px]")}>Checked</TableHead>
+              <TableHead className={cn("w-[96px]", !edit && "@xl:w-[112px]")}>Checked</TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
                 <TableHead hide="xl" className="w-10 @xl:w-[68px]">
