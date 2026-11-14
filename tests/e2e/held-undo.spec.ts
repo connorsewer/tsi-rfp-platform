@@ -14,7 +14,7 @@ async function document(page: Page) {
   await open(page, `/rfps/${rfp}/drafting/document`);
   return rfp;
 }
-const toast = (page: Page) => page.locator("[data-sonner-toast]");
+const toast = (page: Page) => page.locator("[data-sonner-toast][data-front=true]");
 
 for (const width of [1280, 400]) {
   test(`at ${width} px: Accept waits with Undo, a move keeps it, and Undo leaves the change waiting`, async ({ page }) => {
