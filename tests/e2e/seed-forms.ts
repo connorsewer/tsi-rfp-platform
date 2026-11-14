@@ -27,8 +27,9 @@ function seedForms() {
 
   const person = (name: string, department: string) => db.insert(people).values({ name, department, email: `${name.split(" ")[0].toLowerCase()}@example.com` }).returning().get();
   const kelsey = person("Kelsey Lund", "Contracts");
-  const sam = person("Sam Ortiz", "Finance");
-  const omar = person("Omar Haddad", "Risk");
+  // Two people the fixture already has, so People keeps under eight rows (tests/e2e/norm.ts reads eight as a table).
+  const [sam, omar] = db.select().from(people).all().filter((p) => p.person_id !== kelsey.person_id && p.email);
+  if (!sam || !omar) throw new Error("The fixture needs two people with an email for the forms seed.");
 
   const form = (name: string) => db.insert(required_artifacts).values({ rfp_id: rfp.rfp_id, name, kind: "form", timing: "with_bid" }).returning().get();
   const price = form("Attachment B - Price Proposal Form");
