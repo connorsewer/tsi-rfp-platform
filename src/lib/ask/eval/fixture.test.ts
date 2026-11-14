@@ -79,8 +79,9 @@ describe("DRAFT", () => {
     const byState = (state: string) => Object.values(fx.questions).filter((q) => q.state === state);
     expect([byState("clean").length, byState("flagged").length, byState("empty").length, byState("approved").length]).toEqual([8, 3, 5, 4]);
 
-    // As the app reads them: one-click approval takes exactly the clean ones.
-    expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual(byState("clean").map((q) => q.answer_id).sort());
+    // As the app reads them: one-click approval takes exactly the clean ones, except #32, whose change waits for a person
+    // (an approval would land on the version that change is about to replace).
+    expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual(byState("clean").filter((q) => q !== fx.questions["#32"]).map((q) => q.answer_id).sort());
     for (const q of byState("empty")) {
       expect(q.answer_id).toBeNull();
       expect(latestAnswer(q.requirement_id)).toBeUndefined();

@@ -154,10 +154,10 @@ export function ContentEditor({
   }, [headingProblem, dirty, pending, save, saveAndApprove, draftTitle, draftBody, note, version, router]);
 
   const formRef = useRef<HTMLFormElement>(null);
-  useKeys([{ keys: "e", label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
+  useKeys([{ keys: "e", moves: true, label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
   useKeys([{ keys: "mod+enter", label: "Save the new version", enabled: editing, run: () => saveAs("review") }], { within: formRef, group: "Library entry" });
   // Esc leaves editing from anywhere on the page while the editor is open.
-  useKeys([{ keys: "escape", label: "Stop editing", enabled: editing, run: () => void cancel() }], { layer: "page", within: formRef, group: "Library entry" });
+  useKeys([{ keys: "escape", moves: true, label: "Stop editing", enabled: editing, run: () => void cancel() }], { layer: "page", within: formRef, group: "Library entry" });
   useUnsavedGuard(editing && dirty, "Discard your changes to this entry?", otherEntry);
 
   const latest = history.at(-1);

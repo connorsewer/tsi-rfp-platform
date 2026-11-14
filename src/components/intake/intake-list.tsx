@@ -112,10 +112,11 @@ export function IntakeList({
 
   useKeys(
     [
-      { keys: "j", label: "Next item", run: () => move(1) },
-      { keys: "k", label: "Previous item", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next item", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous item", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected item",
         run: (e) => {
           if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
@@ -131,7 +132,7 @@ export function IntakeList({
           trigger.click();
         },
       },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Intake" },
   );

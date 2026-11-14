@@ -346,7 +346,7 @@ function DueEditor({
   useKeys(
     [
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Cancel the new due date",
         enabled: editing,
         run: () => setEditing(false),
@@ -428,7 +428,7 @@ function WordsEditor({
   useKeys(
     [
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Cancel the rewording",
         enabled: editing,
         run: () => setEditing(false),
@@ -568,7 +568,7 @@ function ExpertEditor({
   useKeys(
     [
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Cancel changing the expert",
         enabled: editing,
         run: () => setEditing(false),
@@ -845,10 +845,11 @@ export function SmeQuestions({
 
   useKeys(
     [
-      { keys: "j", label: "Next question", run: () => move(1) },
-      { keys: "k", label: "Previous question", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next question", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous question", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Go to the open question",
         run: (e) => {
           if (!open || (e.target as HTMLElement | null)?.closest?.("button,a"))
@@ -876,6 +877,7 @@ export function SmeQuestions({
       },
       {
         keys: "p",
+        moves: true,
         label: "Go to review packets",
         run: () => router.push(`/rfps/${rfpId}/review?view=packets`),
       },
