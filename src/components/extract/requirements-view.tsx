@@ -31,6 +31,7 @@ import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
+import { RowTick } from "./row-tick";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -118,6 +119,8 @@ export interface EditActs {
   owner: Act;
   /** D-509: the expert for a row or the rows picked: `expert` is "person:<id>", "department:<id>" or "none". */
   expert?: Act;
+  /** D-523: rows ticked as worked through, or the tick taken off. */
+  check?: Act;
   /** D-209: a question or an instruction made a gate, a person-made gate taken off, a gate's category. */
   markGate?: Act;
   unmarkGate?: Act;
@@ -929,6 +932,10 @@ export function RequirementsView({
               {/* D-509: who each row goes to, beside its gate. */}
               <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
+              {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
+              <TableHead className="w-10">
+                <span className="sr-only">Ticked</span>
+              </TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
                 <TableHead hide="xl" className="w-10">
@@ -1084,7 +1091,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
         <span className="@container/req block">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-          <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
+          <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in" || r.checked) && "text-muted-foreground")}>
             {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                 row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
             <RowLines text={r.text} field={field} />
@@ -1167,6 +1174,9 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
       </TableCell>
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
         <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
+      </TableCell>
+      <TableCell stack="end" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
+        <RowTick rfpId={rfpId} row={r} set={edit?.check} />
       </TableCell>
       {edit && (
         <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>

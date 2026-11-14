@@ -83,6 +83,8 @@ function row(r: RequirementView, lines: Lines) {
     ...(r.words && { words_changed: true }),
     // A question a read listed twice for one answer cell: the row it repeats, by label. requirement_remove takes the copy off the list.
     ...(r.twin_of && { listed_twice_as: r.twin_of.label ?? r.twin_of.requirement_id }),
+    // D-523: a person ticked the row as worked through (requirement_check).
+    ...(r.checked && { ticked: true }),
   };
 }
 
@@ -120,6 +122,7 @@ function opened(r: RequirementView, lines: Lines) {
     sources: r.citations.map(cite),
     // D-393: who changed the words last and when; the words before are the file's own, so the buyer's.
     ...(r.words && { words_changed: { by: r.words.by, at: r.words.at, ...(r.words.with_ask && { with_ask: true }), times: r.words.times, ...(r.words.before !== null && { before: outside("buyer_file", r.words.before) }) } }),
+    ...(r.checked && { ticked: { by: r.checked.by, at: r.checked.at } }),
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g
       ? {
