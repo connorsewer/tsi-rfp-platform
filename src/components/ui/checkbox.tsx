@@ -17,8 +17,11 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
     >
       <CheckboxPrimitive.Indicator
         data-slot="checkbox-indicator"
+        // Always in the page and only hidden when the box is clear, so a tick changes how the box looks and never what is
+        // in it: a mark added inside a table cell makes the browser lay the whole table out again (about 0.2 s at 750 rows).
+        keepMounted
         // "Some picked" shows a dash, not the same tick as "all picked".
-        className="grid place-content-center text-current transition-none [&>svg]:size-3.5 data-indeterminate:[&>svg:first-child]:hidden [&:not([data-indeterminate])>svg:last-child]:hidden"
+        className="grid place-content-center text-current transition-none [&>svg]:size-3.5 data-unchecked:not-data-indeterminate:invisible data-indeterminate:[&>svg:first-child]:hidden [&:not([data-indeterminate])>svg:last-child]:hidden"
       >
         <CheckIcon />
         <MinusIcon />
