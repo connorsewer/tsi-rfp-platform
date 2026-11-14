@@ -1,0 +1,77 @@
+{
+ "key": "cd233c64c0b6f8acaa7bb983ea733a49",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06807bb698fcece2006af88cf9461c87d1b52c7a67248d745f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06807bb698fcece2006af88cf9461c87d1b52c7a67248d745f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06807bb698fcece2006af88cf9461c87d1b52c7a67248d745f",
+   "delta": "Cedar Plains is not ready to submit. The Checklist shows 16 of 20 questions unfinished, Final QA not signed off, and the pricing and signed submission forms missing. No package files have been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nYou or a super admin can authorize the submission on **Checklist** after those items are resolved. A person must submit the package to Cedar Plains and record the receipt. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06807bb698fcece2006af88cf9461c87d1b52c7a67248d745f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06807bb698fcece2006af88cf9461c87d1b52c7a67248d745f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18743,
+     "noCache": 3,
+     "cacheRead": 18501,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 149,
+     "text": 149,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18743,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 18501
+     },
+     "output_tokens": 149,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18892
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06807bb698fcece2006af88cf85d2087d194277486651566d2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

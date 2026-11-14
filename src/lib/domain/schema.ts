@@ -31,6 +31,8 @@ export const people = sqliteTable("people", {
   time_zone: text(),
   /** D-515. The speed RFPs this person is deal owner on draft at, unless the RFP says otherwise. Null: Standard. */
   drafting_speed: text({ enum: E.DRAFTING_SPEED }),
+  /** D-516. Lite or Full, this person's own choice; null follows the default, Full. */
+  rfp_view: text({ enum: E.RFP_VIEW }),
   created_at: now().notNull(),
 });
 

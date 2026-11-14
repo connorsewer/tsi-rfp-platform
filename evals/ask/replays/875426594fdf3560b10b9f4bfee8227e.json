@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_qklFIpQZH2t9EMTyIErdmq5y",
+   "id": "call_JQ8h8CqBDRX5UkK8QyUFNKHr",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_qklFIpQZH2t9EMTyIErdmq5y",
-   "delta": "{\"words\":\"what is new in Signet for expert due dates\"}"
+   "id": "call_JQ8h8CqBDRX5UkK8QyUFNKHr",
+   "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_qklFIpQZH2t9EMTyIErdmq5y"
+   "id": "call_JQ8h8CqBDRX5UkK8QyUFNKHr"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_qklFIpQZH2t9EMTyIErdmq5y",
+   "toolCallId": "call_JQ8h8CqBDRX5UkK8QyUFNKHr",
    "toolName": "app_help",
-   "input": "{\"words\":\"what is new in Signet for expert due dates\"}",
+   "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0b8447b82f35fb42006af700f8b31887d1a4cc778f6599f257"
+     "itemId": "fc_0eeb8b8cb0140b30006af88a9bb8e487d19ce1c889dc604f81"
     }
    }
   },
@@ -44,26 +44,30 @@
      "cacheWrite": 3573
     },
     "outputTokens": {
-     "total": 27,
-     "text": 27,
+     "total": 23,
+     "text": 23,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 8380,
      "input_tokens_details": {
       "cache_write_tokens": 3573,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 3573
+      },
       "cached_tokens": 4804
      },
-     "output_tokens": 27,
+     "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8407
+     "total_tokens": 8403
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0b8447b82f35fb42006af700f824f087d18ff0fe5a0a2fd141",
+     "responseId": "resp_0eeb8b8cb0140b30006af88a9b188887d184e87086da4ca947",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

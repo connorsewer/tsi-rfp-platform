@@ -45,7 +45,7 @@ export function KickoffQuestionsEditor({
 
   const dirty = JSON.stringify(draft.map((d) => [d.id, d.text.trim()])) !== JSON.stringify(questions.map((q) => [q.id, q.text]));
   useUnsavedGuard(dirty, "Your changes to the kick-off questions are not saved.");
-  useKeys([{ keys: "escape", label: "Cancel the change", run: close }], { within: formRef, group: "Kick-off questions" });
+  useKeys([{ keys: "escape", moves: true, label: "Cancel the change", run: close }], { within: formRef, group: "Kick-off questions" });
 
   const missing = draft.some((d) => d.text.trim()) ? null : "Keep at least one question.";
   const set = (key: string, text: string) => setDraft((prev) => prev.map((d) => (d.key === key ? { ...d, text } : d)));

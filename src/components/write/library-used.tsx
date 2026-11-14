@@ -356,20 +356,21 @@ export function LibraryUsedView({
   // The send sheet is a dialog, so the keymap stands these down while it is open.
   useKeys(
     [
-      { keys: "j", label: "Next entry", run: () => move(1) },
-      { keys: "k", label: "Previous entry", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next entry", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous entry", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected entry",
         run: (e) => {
           if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
           openItem(cursor);
         },
       },
-      { keys: "x", label: "Choose the selected entry", run: () => void (cursor && toggle(cursor)) },
-      { keys: "shift+x", label: "Pick every entry that needs review", run: () => selectAll() },
-      { keys: "s", label: "Send the picked entries for review", enabled: chosen.length > 0, run: () => setSheet(true) },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "x", moves: true, label: "Choose the selected entry", run: () => void (cursor && toggle(cursor)) },
+      { keys: "shift+x", moves: true, label: "Pick every entry that needs review", run: () => selectAll() },
+      { keys: "s", moves: true, label: "Send the picked entries for review", enabled: chosen.length > 0, run: () => setSheet(true) },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Library used" },
   );
