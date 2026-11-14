@@ -48,16 +48,16 @@ export function markCounts(marks: ReadonlyMap<string, AnswerMark>): { all: numbe
   return { all: marks.size, best_guess, to_confirm, not_approved };
 }
 
-/** The words each mark shows on its row, and the row's one act. Null: no act on the row. */
+/** The words each mark shows on its row, and the row's one act. A mark says what to do next: a finished or clean answer shows none. */
 export const MARK_WORDS: Record<AnswerMark, { mark: string | null; act: string | null }> = {
   not_drafted: { mark: null, act: null },
   to_confirm: { mark: "To confirm", act: "Fill the blank" },
   question_changed: { mark: "Question changed", act: "Read again" },
   proposed_change: { mark: "Change waiting", act: "Accept or keep" },
   best_guess: { mark: "Best guess", act: "Accept wording" },
-  to_read: { mark: "To read", act: null },
-  clean: { mark: "Library", act: null },
-  approved: { mark: "Approved", act: null },
+  to_read: { mark: "Library", act: "Read it" },
+  clean: { mark: null, act: null },
+  approved: { mark: null, act: null },
 };
 
 /** The Show filter: which marks each option keeps. */

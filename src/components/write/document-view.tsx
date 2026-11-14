@@ -37,6 +37,7 @@ import { isApprovedStatus } from "@/lib/review/approved";
 import { MARK_WORDS, markCounts, shows, type AnswerMark, type ShowFilter } from "@/lib/write/answer-mark";
 import { ApproveCleanDialog } from "@/components/write/approve-clean-dialog";
 import { Button } from "@/components/ui/button";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 type Mode = "writing" | "print";
 
@@ -183,6 +184,32 @@ export function DocumentView({
             { value: "print", label: "As in Word" },
           ]}
         />
+        {!print && marks && (
+          <ChoiceSelect
+            aria-label="Show"
+            className="w-auto"
+            value={show}
+            onValueChange={(v) => setShow(v as ShowFilter)}
+            options={[
+              { value: "all", label: `All ${counts.all}` },
+              ...(counts.best_guess ? [{ value: "best_guess", label: `Best guess ${counts.best_guess}` }] : []),
+              ...(counts.to_confirm ? [{ value: "to_confirm", label: `To confirm ${counts.to_confirm}` }] : []),
+              ...(counts.not_approved && counts.not_approved < counts.all ? [{ value: "not_approved", label: `Not approved ${counts.not_approved}` }] : []),
+              ...(someMine ? [{ value: "mine", label: "Only mine" }] : []),
+            ]}
+          />
+        )}
+        {!print && marks && outline && (
+          // At a phone's width the section list is gone: a menu goes to a section and says how many are approved.
+          <ChoiceSelect
+            aria-label="Go to section"
+            className="w-auto @4xl:hidden"
+            value=""
+            placeholder="Sections"
+            onValueChange={(v) => document.getElementById(v)?.scrollIntoView({ block: "start" })}
+            options={listed.map((x) => ({ value: anchor(x), label: `${x.title ?? "Opening questions"} · ${approvedIn(x)} of ${x.total} approved` }))}
+          />
+        )}
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
           <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} />
         )}
@@ -194,20 +221,6 @@ export function DocumentView({
         )}
       </div>
       {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} />}
-      {!print && marks && (
-        <Segmented
-          label="Show"
-          value={show}
-          onValueChange={setShow}
-          options={[
-            { value: "all", label: `All ${counts.all}` },
-            { value: "best_guess", label: `Best guess ${counts.best_guess}` },
-            { value: "to_confirm", label: `To confirm ${counts.to_confirm}` },
-            { value: "not_approved", label: `Not approved ${counts.not_approved}` },
-            ...(someMine ? [{ value: "mine" as const, label: "Only mine" }] : []),
-          ]}
-        />
-      )}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
@@ -215,13 +228,14 @@ export function DocumentView({
           <nav aria-label="Sections" className="hidden @4xl:block">
             <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto">
               {brief && <WriterBriefCard bare brief={brief} yours={yours} className="border-b border-border px-2 pb-4" />}
+              {marks && <p className="px-2 text-meta text-tertiary">Approved by section</p>}
               <ol className="flex flex-col gap-0.5">
                 {listed.map((s) => (
                   <li key={anchor(s)}>
                     <a href={`#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
                       <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate">{s.title ?? "Opening questions"}</span>
+                        <span className={marks ? "line-clamp-2 text-pretty" : "truncate"}>{s.title ?? "Opening questions"}</span>
                         {out[s.requirement_id ?? "opening"] && <span className="truncate text-meta text-activity">In Word with {outWho(out[s.requirement_id ?? "opening"])}</span>}
                         {openIn(s) > 0 && <span className="truncate text-meta text-tertiary">{counted(openIn(s), "open comment")}</span>}
                       </span>
@@ -376,13 +390,15 @@ function Answer({
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
         {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
-        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
+        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-x-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "flex-wrap gap-y-1 text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
-          <span className="min-w-0 text-pretty wrap-break-word">{a.question}</span>
+          {/* The mark leads: it is what to read first, with its one act beside it (Design, 14 Nov). */}
+          {!print && mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
+          {!print && mark && MARK_WORDS[mark].act && canWrite && !editor && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
+          {/* On a narrow page the question takes its own full line under the number and mark. */}
+          <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full @2xl:order-none @2xl:flex-1 @2xl:basis-0")}>{a.question}</span>
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
-              {mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
-              {mark && MARK_WORDS[mark].act && canWrite && !editor && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
               {folded &&
                 count > 0 &&
