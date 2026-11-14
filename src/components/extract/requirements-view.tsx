@@ -702,8 +702,8 @@ export function RequirementsView({
   const belowOf = useMemo(() => new Map(data.rows.map((r, i) => [r.id, data.rows[i + 1] ?? null] as const)), [data.rows]);
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
-    () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend }),
-    [rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend],
+    () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
+    [rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size],
   );
   const latest = useRef({ phone, picking, togglePick, pickInList, openRow, setP });
   useLayoutEffect(() => {
@@ -1016,6 +1016,8 @@ interface RowLook {
   people: ExpertPerson[];
   departments: ExpertDepartment[];
   canSend: boolean;
+  /** D-523: By expert draws the rows under their expert's heading, so a row does not name its expert again. */
+  grouped: boolean;
 }
 
 /** What a row's presses do. One object for the whole list, so a row that did not change is not drawn again. */
@@ -1104,7 +1106,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
           <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
         )}
         {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joanna Budish"). */}
-        {OWNABLE_KINDS.includes(r.kind) && r.expert && (
+        {OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
           <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
             <ExpertCell expert={r.expert} />
           </span>
@@ -1195,7 +1197,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
         </TableCell>
       )}
       <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
-        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) ? r.expert : undefined} />
+        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
       </TableCell>
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
         <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
