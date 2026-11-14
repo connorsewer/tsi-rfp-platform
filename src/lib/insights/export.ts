@@ -17,6 +17,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { dataToFix } from "./data-fix";
 import { companyLabel, filterWords, isFiltered, NO_FILTER, scopeOf, type InsightsFilter } from "./filter";
 import { leadershipInsights } from "./leadership";
+import { DUE_WINDOW_DAYS } from "./filter-words";
 import { libraryInsights } from "./library";
 import { teamInsights } from "./team";
 import { passReasonLabel } from "@/lib/crm/pass-reasons";
@@ -70,7 +71,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
         columns: [{ header: "Number" }, { header: "Value", kind: "number" }, { header: "Estimated value", kind: "usd" }, { header: "RFPs valued", kind: "number" }],
         rows: [
           ["Live RFPs", d.live.count, d.live.value_usd, d.live.valued],
-          ["Due in 30 days", d.due_30, null, null],
+          [`Due in ${DUE_WINDOW_DAYS} days`, d.due_30, null, null],
           ["Late", d.late_30, null, null],
           ["At risk in 30 days", d.at_risk_30, null, null],
           ["Win rate (%)", d.win.rate === null ? null : Math.round(d.win.rate * 100), null, null],
@@ -116,8 +117,8 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
       },
       {
         key: "due",
-        title: d.late_30 > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days",
-        how: "Open RFPs due in the next 30 days, and any already late. A question is done when a person approved its latest answer, or when its file or buyer form is attached.",
+        title: d.late_30 > 0 ? `Late and due in the next ${DUE_WINDOW_DAYS} days` : `Due in the next ${DUE_WINDOW_DAYS} days`,
+        how: `Open RFPs due in the next ${DUE_WINDOW_DAYS} days, and any already late. A question is done when a person approved its latest answer, or when its file or buyer form is attached.`,
         columns: [{ header: "RFP", width: 40 }, { header: "Deadline", kind: "date" }, { header: "Days left", kind: "number" }, { header: "Stage" }, { header: "Questions done", kind: "number" }, { header: "Questions", kind: "number" }, { header: "Written answers approved", kind: "number" }, { header: "Schedule" }],
                 // A late row's schedule is left empty, as on screen: its deadline already says it is late.
         rows: d.due.map((r) => [r.short_name, day(r.submission_deadline, r.submission_timezone), r.days, label(r.lifecycle_state), r.done, r.questions, r.approved, r.days >= 0 && r.schedule ? SCHEDULE_WORD[r.schedule] : null]),

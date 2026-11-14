@@ -12,6 +12,7 @@ import { AWAITING_STATES, BEFORE_DECISION, span, states, WENT_OUT_STATES } from 
 import { stageLabel, stageOfState } from "@/lib/rfp/stages";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { DUE_WINDOW_DAYS } from "./filter-words";
 import { inRange, keeps, lastQuarters, NO_FILTER, periodRange, previousRange, scopeOf, type InsightsFilter, type Range } from "./filter";
 import { noResultCount, sentLongAgo } from "./no-result";
 import { passReasonLabel } from "@/lib/crm/pass-reasons";
@@ -298,7 +299,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     });
   }
   due.sort((a, b) => a.submission_deadline.localeCompare(b.submission_deadline));
-  const within30 = due.filter((d) => d.days <= 30);
+  const within30 = due.filter((d) => d.days <= DUE_WINDOW_DAYS);
 
   return {
     active: {

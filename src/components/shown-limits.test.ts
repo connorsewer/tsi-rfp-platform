@@ -9,11 +9,12 @@ import { REVIEW_DUE_DAYS } from "@/lib/library/facets";
 import { EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { ADMIN_HOURS } from "@/lib/shell/admin-hours";
+import { DUE_WINDOW_DAYS } from "@/lib/insights/filter-words";
 import { PINNED_EMPTY } from "@/components/ask/conversations";
 import { PICTURE_REFUSED } from "@/components/feedback/send-feedback";
 import { QUEUE_WORDS } from "@/components/library/library-view";
 
-const LIMITS: Record<string, number> = { KEEP_DAYS, INVITE_DAYS, ADMIN_HOURS, REVIEW_DUE_DAYS, EXPIRING_DAYS, UPLOAD_LIMIT_MB, PICTURE_MAX_MB };
+const LIMITS: Record<string, number> = { KEEP_DAYS, INVITE_DAYS, ADMIN_HOURS, DUE_WINDOW_DAYS, REVIEW_DUE_DAYS, EXPIRING_DAYS, UPLOAD_LIMIT_MB, PICTURE_MAX_MB };
 
 /**
  * Words written in JSX or a template in a file, with each limit put in by name as a page would:
@@ -40,6 +41,9 @@ const SENTENCES: Record<string, string> = {
   admin_on: shown("app/settings/page.tsx", "`On. Those edits ask for the admin password, once per browser for ${ADMIN_HOURS} hours.`"),
   exhibit: shown("components/exhibits/exhibits-view.tsx", "PDF, Word, Excel, PowerPoint or an image, up to {UPLOAD_LIMIT_MB} MB."),
   saved_view: shown("components/library/saved-views.tsx", "`Review due in ${REVIEW_DUE_DAYS} days`"),
+  due_tile: shown("components/insights/leadership-view.tsx", "`Due in ${DUE_WINDOW_DAYS} days`"),
+  due_card: shown("lib/insights/export.ts", "`Open RFPs due in the next ${DUE_WINDOW_DAYS} days, and any already late."),
+  tour_insights: shown("lib/tour/steps.ts", "`Live RFPs, what is due in the next ${DUE_WINDOW_DAYS} days, the win rate"),
   renew: shown("lib/today/acts.ts", '"expire"} within ${EXPIRING_DAYS} days`'),
 };
 
@@ -59,6 +63,9 @@ describe("screen words that name a limit", () => {
       admin_on: "`On. Those edits ask for the admin password, once per browser for 12 hours.`",
       exhibit: "PDF, Word, Excel, PowerPoint or an image, up to 50 MB.",
       saved_view: "`Review due in 30 days`",
+      due_tile: "`Due in 30 days`",
+      due_card: "`Open RFPs due in the next 30 days, and any already late.",
+      tour_insights: "`Live RFPs, what is due in the next 30 days, the win rate",
       renew: '"expire"} within 30 days`',
     });
     expect(PICTURE_MAX_BYTES).toBe(10 * 1024 * 1024);
