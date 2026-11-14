@@ -1,10 +1,13 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
+import { viaOf } from "@/lib/actions/events";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, package_items, portal_checklists, proposed_changes, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, removeRequiredArtifact, removeRequirement } from "./edit";
 import { decomposeRequirements } from "./requirements";
 import { reverserOf } from "@/lib/actions/reversers";
+import { heldByGuess } from "@/lib/draft/guess-hold";
+import { putBackPreview } from "@/lib/draft/take-back";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
 
@@ -106,7 +109,7 @@ describe("editRequirement", () => {
   it("won't turn a question with a draft into an instruction", () => {
     const { db, rfp_id } = setup();
     const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
-    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Draft." }).run();
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Draft.", edited_by: "a.b" }).run();
     const r = editRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "instruction" });
     expect(r).toEqual({ ok: false, message: "It has a draft answer, so it has to stay a question." });
   });
@@ -208,13 +211,79 @@ describe("removeRequirement", () => {
   it("refuses when a draft or an expert question depends on it, and says so", () => {
     const { db, rfp_id } = setup();
     const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
-    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Draft." }).run();
+    // A person's draft holds the row (D-521: Signet's own untouched draft would go with it).
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Draft.", edited_by: "a.b" }).run();
     db.insert(sme_questions).values({ rfp_id, requirement_id: requirement_id!, domain: "security", subject: "S", body: "B" }).run();
     expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toEqual({
       ok: false,
       message: "It has a draft answer and an expert question that depend on it, so it cannot be removed.",
     });
     expect(db.select().from(requirements).get()!.kind).toBe("question");
+  });
+
+  it("removes a question whose only work is Signet's untouched draft and guess, and Undo brings all three back (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    const draft = db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Signet's draft." }).returning().get();
+    const guess = db
+      .insert(proposed_changes)
+      .values({ rfp_id, source: "best_guess", batch_id: "autopilot", target_type: "response_item", target_id: requirement_id!, base_version: 0, base_text: "", current_version: 0, proposed_text: "[To confirm: x]", decision: "pending", created_by: "system" })
+      .returning()
+      .get();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" }).ok).toBe(true);
+    expect(db.select().from(response_items).all()).toHaveLength(0);
+    expect(db.select().from(proposed_changes).get()).toMatchObject({ decision: "rejected" });
+    // Set aside as the system's: it holds no question, and the first-drafts Put back does not offer it.
+    expect(heldByGuess(db, rfp_id).has(requirement_id!)).toBe(false);
+    expect(putBackPreview(db, rfp_id).ok).toBe(false);
+    const by = { principal: { person_id: "p-a", actor_id: "a.b", role: "writer", via: "button", correlation_id: "u-1" } as const, undoes_turn: "turn-1" };
+    const [removed] = events(db, "requirement.removed");
+    expect(reverserOf(removed)!(db, removed, by)).toEqual({ ok: true });
+    expect(db.select().from(requirements).get()!.kind).toBe("question");
+    expect(db.select().from(response_items).get()).toMatchObject({ response_item_id: draft.response_item_id, response_text: "Signet's draft." });
+    expect(db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, guess.proposed_change_id)).get()).toMatchObject({ decision: "pending" });
+  });
+
+  it("refuses to remove a question whose draft Signet rewrote from a person's note: that version is theirs (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    const v = db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Rewritten from the note.", version: 2 }).returning().get();
+    db.insert(workflow_events).values({ rfp_id, correlation_id: "rev", event_type: "response_item.drafted", actor_type: "system", actor_id: "draft.draftResponse", related_object_type: "response_item", related_object_id: v.response_item_id, metadata: { requirement_id, version: 2, revised_from: 1 } }).run();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toMatchObject({ ok: false });
+    expect(db.select().from(response_items).all()).toHaveLength(1);
+  });
+
+  it("retypes a question whose only work is Signet's draft, and Undo makes it a question with its draft again (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Signet's draft." }).run();
+    expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [requirement_id!], kind: "instruction", actor_id: "a.b" }).ok).toBe(true);
+    expect(db.select().from(response_items).all()).toHaveLength(0);
+    const by = { principal: { person_id: "p-a", actor_id: "a.b", role: "writer", via: "button", correlation_id: "u-2" } as const, undoes_turn: "turn-2" };
+    const edit = events(db, "requirement.edited").at(-1)!;
+    expect(reverserOf(edit)!(db, edit, by)).toEqual({ ok: true });
+    expect(db.select().from(requirements).get()!.kind).toBe("question");
+    expect(db.select().from(response_items).all()).toHaveLength(1);
+  });
+
+  it("records how the person acted on what it sets aside: a turn in Ask is named as Ask (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Signet's draft." }).run();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", via: "ask" }).ok).toBe(true);
+    expect(events(db, "response_item.draft_withdrawn").map(viaOf)).toEqual(["ask"]);
+  });
+
+  it("leaves Signet's draft in place when the row's own change fails: one transaction (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Signet's draft." }).run();
+    db.run(sql`create trigger requirements_fail before update on requirements begin select raise(abort, 'no'); end`);
+    expect(() => removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toThrow();
+    expect(() => changeRequirementKinds(db, { rfp_id, requirement_ids: [requirement_id!], kind: "instruction", actor_id: "a.b" })).toThrow();
+    expect(() => editRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "instruction" })).toThrow();
+    expect(db.select().from(response_items).all()).toHaveLength(1);
+    expect(events(db, "response_item.draft_withdrawn")).toHaveLength(0);
   });
 
   it("refuses while a gate is open or decided, and allows it once the gate is not a gate", () => {
