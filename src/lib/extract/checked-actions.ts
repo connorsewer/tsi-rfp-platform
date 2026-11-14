@@ -37,10 +37,13 @@ export const CHECKED_ACTIONS = {
     name: "requirement_check",
     title: "Tick rows on the list",
     describe: "Ticks rows on Requirements as worked through, or takes the tick off, and a ticked row stays on the list.",
-    class: "do",
+    // A tick is a person's word that they read the row against the RFP, and Read again keeps a ticked row, so Ask
+    // only offers it on a card the person presses; an outside agent never runs it (D-523, Code review).
+    class: "confirm",
     who: "writer",
     undo: "reversed",
     input,
+    person: [],
     preview: (i, { db }) => {
       const closed = closedRefusal(db, i.rfp_id, "changed");
       if (closed) return refuse("invalid_input", closed);
