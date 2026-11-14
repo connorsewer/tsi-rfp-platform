@@ -131,18 +131,19 @@ export function FactsRegistryView({ rfpId, rows, proposals, people, asks, add, s
 
   useKeys(
     [
-      { keys: "j", label: "Next fact", run: () => move(1) },
-      { keys: "k", label: "Previous fact", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next fact", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous fact", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected fact",
         run: (e) => {
           if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
           openFact(cursor);
         },
       },
-      { keys: "u", label: "Facts this RFP uses, or all", enabled: !!rfpId, run: () => void setP({ used: usedHere ? "all" : null }) },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "u", moves: true, label: "Facts this RFP uses, or all", enabled: !!rfpId, run: () => void setP({ used: usedHere ? "all" : null }) },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Facts registry" },
   );

@@ -267,7 +267,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
   useKeys(
     [
       {
-        keys: "mod+z",
+        keys: "mod+z", moves: true,
         label: "Undo the last act",
         run: () => {
           if (!store.last) return false;

@@ -595,10 +595,11 @@ export function RequirementsView({
   // D-100: no G here. G starts the app's "G then T" chords; the Gates filter stays a button.
   useKeys(
     [
-      { keys: "j", label: "Next requirement", run: () => move(1) },
-      { keys: "k", label: "Previous requirement", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next requirement", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous requirement", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected requirement",
         run: (e) => {
           if (!active || activatable(e.target)) return false;
@@ -606,13 +607,13 @@ export function RequirementsView({
         },
       },
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Close the requirement",
         enabled: !!p.req,
         // Esc in a field belongs to the field.
         run: (e) => (typingIn(e.target) ? false : void setP({ req: null })),
       },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Requirements" },
   );

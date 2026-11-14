@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
 import { isSingleKey, parseKeys, type Chord } from "@/lib/keys/chord";
 import { candidates, type Layer } from "@/lib/keys/resolve";
-import { onlyMoves } from "@/lib/keys/moves";
 import { PREF_COOKIES, readPref, setPref } from "./prefs";
 
 /**
@@ -21,6 +20,8 @@ export interface KeyBinding {
   /** Return false to pass the key on to the next binding in line. */
   run: (e: KeyboardEvent) => boolean | void;
   enabled?: boolean;
+  /** D-522: the binding only moves, opens, finds or closes, so a held act (D-100) keeps its Undo through it. Left out, it may write: a held act is written first. */
+  moves?: boolean;
 }
 
 export interface KeysOptions {
@@ -41,6 +42,7 @@ export interface Entry {
   enabled: boolean;
   within: RefObject<HTMLElement | null> | undefined;
   run: (e: KeyboardEvent) => boolean | void;
+  moves: boolean;
 }
 
 const SEQUENCE_MS = 1200;
@@ -142,7 +144,7 @@ export function KeymapProvider({ children }: { children: React.ReactNode }) {
       });
       for (const { binding, full } of found) {
         if (!full) continue;
-        if (!onlyMoves(binding.keys)) for (const fn of keyActListeners) fn();
+        if (!binding.entry.moves) for (const fn of keyActListeners) fn();
         if (binding.entry.run(e) === false) continue;
         e.preventDefault();
         prefix = [];
@@ -173,7 +175,7 @@ export function useKeys(bindings: KeyBinding[], options: KeysOptions = {}) {
     latest.current = bindings;
   });
   const { layer = options.within ? "region" : "page", within, group = "This page" } = options;
-  const signature = bindings.map((b) => `${b.keys}\u0000${b.label ?? ""}\u0000${b.enabled !== false}`).join("\u0001");
+  const signature = bindings.map((b) => `${b.keys}\u0000${b.label ?? ""}\u0000${b.enabled !== false}\u0000${b.moves === true}`).join("\u0001");
 
   useEffect(() => {
     if (!registry) return;
@@ -184,6 +186,7 @@ export function useKeys(bindings: KeyBinding[], options: KeysOptions = {}) {
         group,
         layer,
         enabled: b.enabled !== false,
+        moves: b.moves === true,
         within,
         run: (e) => latest.current[i]?.run(e),
       }),

@@ -98,10 +98,11 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
 
   useKeys(
     [
-      { keys: "j", label: "Next event", run: () => move(1) },
-      { keys: "k", label: "Previous event", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next event", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous event", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected event",
         run: (e) => {
           if (cursor === null || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
@@ -118,14 +119,14 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
         },
       },
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Show every run",
         enabled: !!p.correlation_id && !p.ev,
         // Esc in the find box belongs to the box.
         run: (e) => (typingIn(e.target) ? false : void setP({ correlation_id: null })),
       },
-      { keys: "a", label: "Show or hide AI work", run: () => void setP({ ai: ai ? null : "1" }) },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "a", moves: true, label: "Show or hide AI work", run: () => void setP({ ai: ai ? null : "1" }) },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Timeline" },
   );
