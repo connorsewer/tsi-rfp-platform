@@ -10,8 +10,11 @@ import { actorName } from "@/lib/shell/people";
  * The rule is never widened to make a test pass.
  */
 export function seedPeople(db: Db, ...ids: readonly string[]): void {
-  for (const person_id of ids) db.insert(people).values({ person_id, name: actorName(person_id) }).onConflictDoNothing().run();
+  for (const person_id of ids) db.insert(people).values({ person_id, name: nameOf(person_id) }).onConflictDoNothing().run();
 }
+
+/** A person's name as live holds it: "nikki.parker" is Nikki Parker, and "dana" is Dana. */
+const nameOf = (id: string) => (/^[a-z]+$/.test(id) ? id.charAt(0).toUpperCase() + id.slice(1) : actorName(id));
 
 /**
  * A principal's sign-in, as live has it: an `accounts` row under its `person_id` (and the person's row when

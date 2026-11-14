@@ -31,7 +31,7 @@ export const MODULE_PREFIXES: ReadonlySet<string> = new Set([
   "decide", "deps", "design", "domain", "draft", "email", "evals", "evidence", "exhibits", "export", "extract", "facts", "feedback",
   "format", "freshness", "go-no-go", "governance", "ingest", "insights", "intake", "keys", "library", "log", "media", "outcomes",
   "people", "policy", "portals", "radar", "retention", "retrieve", "review", "rfp", "settings", "shell", "text", "time", "today",
-  "tour", "tsi", "write", "scripts", "system", "former", "jobs",
+  "tour", "tsi", "write", "confidential", "forms", "measures", "proc", "walk", "scripts", "system", "former", "jobs",
 ]);
 export const startsWithModule = (actor_id: string) => MODULE_PREFIXES.has(actor_id.split(".")[0]) && actor_id.includes(".");
 
