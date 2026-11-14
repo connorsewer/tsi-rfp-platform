@@ -32,6 +32,7 @@ import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
+import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
 import { byExpert, CHECKS, expertKey, GATE_ORIGINS, gateOrigin, isGate, NO_FILE, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateOrigin, type PlanView } from "@/lib/extract/row-filter";
 import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
@@ -664,6 +665,8 @@ export function RequirementsView({
     ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0)).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
     ...VIEWS.filter((v) => v !== "all" && (counts[v] > 0 || v === p.filter)).map((v) => ({ value: v as ShowValue, label: VIEW_WORDS[v], count: counts[v] })),
   ];
+  // The views' row scrolls sideways when narrow: the view chosen scrolls into view, and an edge that hides views fades (Design, 14 Nov).
+  const { navRef: viewsRef, fade: viewsFade } = useTabStrip<HTMLDivElement>(showValue, `${showValue}:${showOptions.length}`, "[data-pressed]");
   const show = (v: ShowValue) => {
     if (!(PLAN_VIEWS as readonly string[]).includes(v)) return void setP({ filter: v as (typeof VIEWS)[number], gate: null, group: null });
     const preset = planPreset(v as PlanView);
@@ -778,7 +781,7 @@ export function RequirementsView({
         {experts && rowsView && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
         {/* Design, 14 Nov: one look for the views at every width. They take their own row, which scrolls sideways when narrow, so they stay segments with their counts. */}
-        <div className="mt-2 -mx-4 flex overflow-x-auto px-4 py-1 [scrollbar-width:none] @xl:-mx-7 @xl:px-7">
+        <div ref={viewsRef} className={cn("mt-2 -mx-4 flex overflow-x-auto px-4 py-1 [scrollbar-width:none] @xl:-mx-7 @xl:px-7", fadeMask(viewsFade))}>
           <Segmented
             label="Show"
             className="shrink-0"
