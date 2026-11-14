@@ -59,7 +59,7 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>Remove {plural(going.length, "question")} from the list</DialogTitle>
+            <DialogTitle>{going.length ? `Remove ${plural(going.length, "question")} from the list` : "These questions stay on the list"}</DialogTitle>
             <DialogDescription>
               {rows.length === 1 ? "It comes" : "They come"} only from {files.map((f) => `“${f}”`).join(" and ")}, which Signet no longer reads.{stake && ` ${stake}`}{held && ` ${held}`}
             </DialogDescription>
@@ -73,37 +73,41 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
               </li>
             ))}
           </ul>
-          <p className="text-meta text-muted-foreground">
-            {told && `${told} `}The drafts and comments stay in the history. Put back on Requirements brings a question back with its draft.
-          </p>
+          {going.length > 0 && (
+            <p className="text-meta text-muted-foreground">
+              {told && `${told} `}The drafts and comments stay in the history. Put back on Requirements brings a question back with its draft.
+            </p>
+          )}
           {error && <FormError>{error}</FormError>}
           <DialogFooter className="sm:flex-wrap sm:items-center">
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {going.length ? "Cancel" : "Close"}
             </Button>
-            <Button
-              type="button"
-              pending={pending}
-              disabled={!going.length}
-              className="max-sm:order-last"
-              onClick={() => {
-                if (pending) return;
-                const fd = new FormData();
-                for (const r of going) fd.append("requirement_id", r.id);
-                setError(null);
-                start(async () => {
-                  const r = await act(rfpId, fd);
-                  if (!r.ok) return setError(r.message);
-                  setOpen(false);
-                  const batch = r.batch;
-                  toast(r.message, batch ? { action: { label: "Undo", onClick: () => void undo(rfpId, batch).then((u) => (toast(u.message), router.refresh())) } } : undefined);
-                  router.refresh();
-                });
-              }}
-            >
-              Remove {going.length} from the list
-            </Button>
-            <RecordsAs actorName={actorName(actorId)} className="basis-full text-meta sm:order-last sm:text-right" />
+            {/* Every row has a gate: Close is the only button, since an act never shows disabled (Design). */}
+            {going.length > 0 && (
+              <Button
+                type="button"
+                pending={pending}
+                className="max-sm:order-last"
+                onClick={() => {
+                  if (pending) return;
+                  const fd = new FormData();
+                  for (const r of going) fd.append("requirement_id", r.id);
+                  setError(null);
+                  start(async () => {
+                    const r = await act(rfpId, fd);
+                    if (!r.ok) return setError(r.message);
+                    setOpen(false);
+                    const batch = r.batch;
+                    toast(r.message, batch ? { action: { label: "Undo", onClick: () => void undo(rfpId, batch).then((u) => (toast(u.message), router.refresh())) } } : undefined);
+                    router.refresh();
+                  });
+                }}
+              >
+                Remove {going.length} from the list
+              </Button>
+            )}
+            {going.length > 0 && <RecordsAs actorName={actorName(actorId)} className="basis-full text-meta sm:order-last sm:text-right" />}
           </DialogFooter>
         </DialogContent>
       </Dialog>
