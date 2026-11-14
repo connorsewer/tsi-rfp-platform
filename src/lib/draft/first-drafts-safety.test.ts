@@ -81,11 +81,13 @@ describe("first drafts are safe to start on their own (D-506)", () => {
     expect(requirementsNeedingDraft(db, rfp.rfp_id).map((r) => r.requirement_id)).toEqual([qs[2].requirement_id, qs[3].requirement_id]);
   });
 
-  it("keeps a guessed row on Read again, so its guess is not left behind", () => {
-    const { db, rfp, qs } = seed(2);
+  it("keeps a row whose guess a person removed on Read again; a waiting guess moves with its row instead (D-521)", () => {
+    const { db, rfp, qs } = seed(3);
     guess(db, rfp.rfp_id, qs[1].requirement_id, "pending", null);
+    guess(db, rfp.rfp_id, qs[2].requirement_id, "rejected", "nikki.parker");
     const kept = touchedRequirementIds(db, rfp.rfp_id);
-    expect(kept.has(qs[1].requirement_id)).toBe(true);
+    expect(kept.has(qs[2].requirement_id)).toBe(true);
+    expect(kept.has(qs[1].requirement_id)).toBe(false);
     expect(kept.has(qs[0].requirement_id)).toBe(false);
   });
 });

@@ -39,7 +39,8 @@ describe("Read again after the PDF reader's version went up", () => {
     await decomposeRequirements(db, gateway, rfp.rfp_id, "c1");
     const worked = db.select().from(requirements).where(eq(requirements.rfp_id, rfp.rfp_id)).all().filter((r) => r.kind === "question");
     expect(worked.length).toBeGreaterThan(0);
-    for (const r of worked) db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: "Draft." }).run();
+    // A person's drafts hold their rows (D-521).
+    for (const r of worked) db.insert(response_items).values({ rfp_id: rfp.rfp_id, requirement_id: r.requirement_id, response_text: "Draft.", edited_by: "joana" }).run();
     const textsBefore = db.select({ t: requirements.requirement_text }).from(requirements).all().map((r) => r.t).sort();
 
     // Read again cuts the file with today's reader (pdfjs-layout@2).
