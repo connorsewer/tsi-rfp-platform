@@ -1,0 +1,93 @@
+{
+ "key": "7fa946c11e81b9d7af0b97984d4d251f",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c5612d5eff0a13b006af6fe809b7487d19f4bac920ea121fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c5612d5eff0a13b006af6fe809b7487d19f4bac920ea121fb",
+     "reasoningEncryptedContent": "gAAAAABq9v6AzeCZcmGQqADBft1-gHyKnA5Yx0VMz0MW1CJ67z4HkKd4LjMOe8Mjfr5D_k4KJrKyO7pjd1xG7NISopiPDJuDwJZ_cqrOiXjslWK1a9IYMn6bV66TdQ7Q8KtKFmNh-SPLXMSu1IXCD9Vyv8v4zRw2l7mAasCdYb05mWT1bEo6oqqSn_Pp3MPx8owe57kGGPTboyJpomvd_C123E5HXsAfyDiNpzG7i_XnX16lOTWcecLml86pxQNp7_1OHDGKqO0ItaKULX50DLnLdV-nrksArq6hLZ3j3zfOY2Kh1PyMQSNpvBBqbHl7zfxyPcD-rz7fkmTT8537EYCW799yuSxq8xm3xe3sy3UzyFRpeVxRmclRHEPdcmVobvecCzx-BX0e6TwX4UA5KHBYlcHWnbtEQf-9M61ybF2q-95MwtZViUW_5joyvdjhH1ReZHUDKfs8egHEcPsQVoQRMl9zwUwlyij5zJB30S4_ZoxAN86Q8iqLw4-azQOlkuIoAp8B2AMHszz6LK-Dv11mV5yTxAeU22latIGaWe67eG2V6j8WRUybGD6EsQCPyajE8MLj9eT2xIND4fhVZCrhWLvqDBAH00omLeR3-MlPjdERgIh0ZTOiicIYJrpaS0eHqlt-d2Z_O0Rfc53y6b2u4unldjLtWmuJ7-BiDXgAzTs-3YkdvVAy0DWc-NSJ4cBSd25bMpt6lnuTg8qU8HoybBvpoUPo74wwUrRKZq0cAdq4veS2c9DNsx_wgSqMuIbFcy3yhAqjTtD3uEpOaKUDqV-pNVGoxgEAHVFEkvr7aKZhNmM2Pg-sQtmPWl0r-7rgk4cTH6AWQZZifJL8zS5jvcBwpAs5o7Yt9BrrbKf3jvJtDDNc9EDwN6sldavUADONQb1PGkEcNamPWCGPyBCl_FS2uQHkswB2nR4ipQ3rStmfmC2WxZoA3GfQYnmcWU3jRc7IZdYioOkohMtVLTXwRXOkQd0XI0U0MUsHRNP4NmOmfnUa3EhUCaukjq8mP0O50x-xrFRIT5Z-q7pbGkVev1j52YWElwGUi1_MUraIAoAvtfb0DxIRj0PK09iQ0JR88txmwj6r6OFkc_4p2dqMnBNhiBijgMwEUEYlAe86I11NVz1Y9xbkV-h8BoEc-WKut3VZVAYPHJwdEeSH2T6HUVX9dOb7KzBgSEsN8f-DkX10k1PPtAXBBJr0Xfu5Yqtp05SZozvBIMvvX6VTRqxmL8rcd6le3oSJ9FxGIOXu_0LW-jhR86HC3Cv5rGS0sSO4xilOl1EuDH1vIJ9Bj3nAl_aV5knMJb_pPbNNMjE3IfnuRT3zJbC6TDE5g9ufdLtBltLTIBMclxpURvgKTT93V5IDOfDwYtd6KRScbUG3mPL-dpC-pcY="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c5612d5eff0a13b006af6fe809b7487d19f4bac920ea121fb:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c5612d5eff0a13b006af6fe809b7487d19f4bac920ea121fb",
+     "reasoningEncryptedContent": "gAAAAABq9v6CmXpQ_q4xnPx2neLR4O19qY3eilIh-hE16V6tLFlaj3i4F0PM4lCPPOTFKilwQoI-MK0JrqaP9qnuM0JWWEC5FFWAzmNz9CufjkRQD4ioR3jrkWV3PcTY4rF2HyoveKTKy6kymXmuKyAn2ewaReSIj5txrhtWL_-3B4cyXolsrmT-Qcxl2pN68dth4SV_hQf9JQvCB3rgDINeB1rK2APlNTEG1KSBXVThI95a4PxJmo1EvmbPuzyx3I66nvcQ3srslzh1scppGV5C2dhazIS7_ovEqZ5icMLFEUnX8vObGXJjf4YdnA5o1aYga-TI3citsi_la8qj5oZS5PiLtgZUk4a51L6jhhQRGmY2lOont4uwBgVLjVHh8Jcp4GZsS7TdoTZQqUQJbk9N-88tefXmxBobkp1CzjZOjvO2CmSWdDiopQQYOcHiIJjMKOi_MtnfOxkd7flBKmn1sxtNukCddfOJ8DcyfnhI6DY94i1ctcix-tvd9IJYSickMW0hZJ8Do4gTEoe62ckEOZOLiuQ9ozRaUfR1eOqsTxKgp7bGJ_3haeHAdZkK3TKoCEMvMzOtTYTHo3vtCT9ZUuthnbpT9XZuAbRwP0uxHXiIGOTIP_qrCogRndGTltCCkS7Q-qCAD6JifIm7m1BPcR-K0f4o3NzH1BH94YiJhDYt4LGDOCKtk-Uf8ES3VneYoOIXkCFPH4gvVBpamUr0RwiXpP5a_7Y3NvI_gf6VVPH-Q2-24af9eBMgO-YP6bvRrd5PpuTbf1EFho4e-OAPtR5F3mPGper4Q3i7Xx2UOa8i5RdSJd--yGmH-jMfiFSf0ubcl1hcte9glG3VjaHuRVnBnU0f8uxQTQ6nW4n5vBRZV06bhcoYQIeJiS_BUv4-D5cJ8GGdnwvMsOgUWvgpfWK7xHYkS1_0fGe0wWnaEybbhrLnHyD2AIsORCQQaUBISBsjnR_EejjI59orgdHnE4CFGTnQewXWi14X1FA6UA7XNvx3_W1xHUofSc7HqHRaKgHNiVbkPvxWHnTWOpgOmLpuuc-0lLR_ctjh-L8fq63zH_HF86UxTUCwbJmWozLW0C_Q0GA6s058pJ-w_KCGmE833RIX-JD_byqOm3XPJEMi4LjwVwy4phmBfIsu3H2Nonh2eZ0eC_HUD4l4NQMMKD3vLZJXMyWYap26s6yc8rliGWP40JyB2yplrW5f6_gRUbIqTwVI5rQC_ogTHidisatg2rr8tVjAqqEUMLrzPObRcRtYub8KjaUA5siTEQ_RXlziJoerpLLhuR3zQFhyW65lCLC5Et2KWe-NrSjyrorhBn-xgY1HEXTtoMnNSwZzjwWpRxZhqVFXLGf4cd2GMyD-mw9Dz2xLSkb6VJkiJy9yF3LX2kfALe0fb2QQJjZu1KuCjC37ORG8p8AbNiwrkEo3HPI_LA2VuC1y9Z9evBra6o0H09M2kW64mUe6WdFfb86eB3cq0PzPinH-4Bo7LTRmPRe81oCkS0JsUvA4i9DsO2vMfGLOw4qkIvifsAbzOrbhxVcwjF5k9AhO1eHuCkd5gqA-Axcs_MA7EiLTGnhm7XEREQxNBfzgG5kglx5L6l1_HkSzm5Gu5mBZO5QuMKy7Zs0i4robpf1Wt8EANfS-4cHNOSu8QfH9OxZTc0f1KDDTNSk_Q5BGvF_VDntObx1APCRm4FAMihNbuZQyyDR-JZ_5M2v0JMheLfTIYpenAXOJrT8Q4UI3CnY_WNqqXJoVFsDPzexKRV6N7iJr5PbuEZhZyMV7El8s9Iu14G3wZR0-ax3D3ur2KhH0g9Aj9WYK3Ee2g--kATWGdka-nCFqCgja4HIRGxca12rnU8WshmeibQSIzE5KKX7xkqCaAhbmzMct15LBnVN8Lj6qL7q8cuAEpkJ7MZXmpBBW_Yd0cRwMfoQurAFbvGi0C-ATdhhA-z4xcfDByNW1Ew_aSZ83Vj7URn-QTlAP-tPtWlno2MYUrPcC4SRVSXnJuK5PLyjukSurRQ75sKFQdsLYynGkRzQvtZVM4jipkXvohBb8OP9USRvvAb-sLew8jqf7vchhmjtQr9BDix7N_JC_2YBhDE2z2c1Y2cCs6ORsGYG2CYgnA2QJl43_SJqaqpYqtGiBQ6liF7dwHl0bYXTJaEdwz4MLpfK8L7ctuAbUPwPqIjToh0eTkOqanA4FoYx-OuRixZkz-BHQKUG5Xww1SI65PrGRsjvTr0ARv0n4lsyWz7GL9GmdhtAD9_ksilsuyJfcEcMPvXQk4x4rmoypbaAXv03mph-jzcjHW5hDxcIv92A9bsOVPUM1l2riS20K0gK9CYi2IXBYMQynisZpyvFlP8mCPv3Wehe8cTe8tEOLKrKN8HO-SdpBIPDGh0DBl9MAdjcpNVfNcImtHIVIMn7kCJrIZJS8gzrALMBuNd4z5e2Ent3hzFCZyUaAPhCyModjU6ctcJ02wb7xMm7TFUIyAO64wbzOrCn9ZOm-LzPvf2dxGVP0bpFeO5lQFjP9ETDt6TlEpnJzEOqHLR-4RvLVxrF3vyG8fPr2ANqqxQodWeDBgALWWKFdIVymfUPD9J6u_FObFEVp05TexwF7T5PXJGEJS4m_qLtepvanLp-3UV_K88K-LgUaV7PIHqqoAFzN84Zku8TbeUDwOjS8bQ2JeNIKCc_z-apQ5Lmfg2ibXj9-XFcxQzPd08F4MO3azTeV4rYjfVz6zrWrjXwsM0kQz96JMpvMr79uzT-3VzsTKlOhfSm_aSM1ig8rZeYKgPDc4aJpD-aDnWG4RvubxHoETFHNhMeRBDZNzaUFs5D8Cho1s-Riv1qWiYrgN6TK2ykkqyxfxcEIQS0Axn2AwC1MuHCCTxM7Ht1AbM8vvmLaDTTsDqheIw_56SwoRkesa0Oc0jIdPFmwlrJPBjYpg0wPjxDElmLGV-JGN353TOmL-hfdHTBmeWWHwBzwRa8J8q6P3_pLKH-W40gL1HnsV8V0BIub-kIFCrVh2MxFkG9xoFiRvf6Mio2KwTXR6eBh1ap_1Xw94rDo2V3ij6a7Q-iH2hkoVbokkJiGm1hd0_cCrgyE55OCGnmzf7TN6DZp8whB8pPNni9Z25-MHEvGUwrw-Gu7bBJGlaWSzErMjOLPpRbJ-1kFJfbo-SeV6_sHf5T5Gqq6ikH8VCK0Xng62PJWz9gvlzNqe02-exiP0PkbHSfWCicaFVZZrR1ZHR0mTaFsTcZAuJAFvKDZxmnSx-mBf9PU81sebcJDmwihsQAjROMLbwl0oWvile1qUHm1HTwSuFf-j9slY6QUSe6c8EeTG7CTWZcuNWKdDLTEnUGUdwtkvOC8sa9H7SUOUMNt8IebxZ-LO-v1g7bqR1KGpC425TasK1CrgNfheNL_KbbE0ATFmL7wzRbrkvxuXlcQCw2VvXjNpcd_ZOWZCjtJj-s2CISLdqNh0uhhMjAn2ibITM15_plD3DdBu7ox1D9kvVLRanC8VbFKDxlKqmdDarwTKVhj7PC9aokRk0lgadnkYMWaB1fHdzUXwznePEfypz03Ql4ZK4AvEgxKYzAk6na0bTWHoc6Pt8xdEoPtcIanuktWVEZMv_XCGNZfUrMhnpdaMXuZoJCT7cb0s5XvfHihiSS6Gs2Dh5tZ7EOe-HVmORkwywICw33_ReMeHkSORnISkiidVMAmfE4pmKfy9oWgZUOnqV7Vx_A-6grbpBOdvWBibSzNIhPB5siBMnmLJqNBMqTXShJW3xNDt7jeONUIhWzS4IiVwtRrmAuGnXnb3Xl8BvjVRrOwSumsAgfhiyxAikgkWsSskEgfJJ66ZLj2Au4gCfRQ3fyAmAB59UrN-LZvXQdBmSFwMDIoN5YSuv8WTMdHgvUL-MwBLTGIgeLXqJT9hWgbGWuNKq3ROkRofWbGhXPhz9XuciISJ0ckRP5o0sL4yx85_5mpHsE73UTFHeC88bPHFvrVMUJDoGkX56QhBu-YmHh39_kcodX6Ed3IwFBXgkOGNBnQoWhchZb1GZP5NeFxMRXLvGKpT7jzGsxKyBaoteEarxM3jY6E6sJqz7vgVtA6dRJx0U7lO81WXGeJpug2ZQfKiz8Ro8e1rL7orWxt3a7Z5eNcvQLankGlHwuwgHz-RH91JsSxxGenMJyiFGANXR29iTUlnJ1Uhl4DHJ4LjeExBCT4AT32m-3vV-x9oGu1ZesdzJN7g00Ity0BtxGoSEBWV-ZC2i59jTGWYDtU-UviFAiBgosudrx2qqz8ZDhuFPkkXVMvBYv2zVCkSqtQTFmOe6vu1DX-O5glVQQizJ3kZgO6Sms0kUCRJYZ2FA4dR7GgYuIk5KWNnXigyqlg1yy3ThG0d_fnhI2zMEAojHTlDDKlGW9KTXekiW02fVbZqY8i07O6fWWsQVLDGX0UeXqRd63SfcZhBXDe0ayoyy_sivUoxZdARKk_RkdmM7K3SUfHR25MFS2y6g7U7URlhrq9pafVdIJMITpHBF8O2yE9UrsZoN9u7l7OxgTj5V6jbxPTRVU0sCOm7xGIIzwM47x_uzYCYyQ1o9OQmihUIMz-9_9ioUlM0KaNLslnOn36c0-L2MEuB1FaBFWjZxkUl_O-mvhZsnK6oYSKf73k_Bhmg__jC9_m_RAxcipYy6aPrsqcyGZS0LDBoKaVpnY0_vfGCEojp6wc4wG89lLaQ1OLpu8rI4V28dTvZ0UyavxdxnSu_JTejdbSTnlVZmK-woqT8zAHKVYwYPnB7t4x9Yhv9LYpVVPugyk6SBxurgPkffRRzfSIBzETa9Op3qbmzhFAP_Mwx1uedHFtEL8QvEFErpiM8W_p2qIBjcbpyXQBFTSj13PutlrWBSjD1jXQF_xU_cIAA23pMeXglqzyOTbevXHX3fPQ0cJccO3fUA=="
+    }
+   }
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c5612d5eff0a13b006af6fe8286d087d1b8bec03b4acc9bbd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5612d5eff0a13b006af6fe8286d087d1b8bec03b4acc9bbd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c5612d5eff0a13b006af6fe8286d087d1b8bec03b4acc9bbd",
+   "delta": "**Today shows 19 items needing you.** Two more are waiting on other people. [[/today]]\n\n**Late**\n- Decide 6 intake items, with the oldest 13 days late. [[classify_intake:queue]]\n- Remind Danielle Smathers about a late request. [[remind_expert:⟨id:3⟩]]\n- Record the pursue decision for Denver Health. The decision is 10 days late and has not been recorded. [[record_decision:⟨id:5⟩]]\n\n**Before the next milestones**\n- For SGI, assign an owner and lead, fill 11 missing fields, and assign writers to 83 questions. The first-drafts milestone is October 9. [[assign_owner:⟨id:4⟩]][[confirm_fields:⟨id:4⟩]][[assign_writers:⟨id:4⟩]]\n- Recheck SGI answer 4.01 before export. It was approved despite flags about the employee count and a HITRUST claim. [[recheck_override:⟨id:6⟩]]\n- Check the two new Riverbend files and what they change. [[addendum_review:⟨id:8⟩]]\n\n**No dated deadline shown**\n- Assign owners and leads for Denver Health, Riverbend and City of Maple Ridge. [[assign_owner:⟨id:5⟩]][[assign_owner:⟨id:8⟩]][[assign_owner:⟨id:9⟩]]\n- Add RFP files for Unity Health and Denver Health. [[attest_package:⟨id:10⟩]][[attest_package:⟨id:5⟩]]\n- Decide two eligibility gates for City of Maple Ridge. [[decide_gates:⟨id:9⟩]]\n- For Cedar Plains, review 11 drafted answers and assign writers to 3 questions. [[review_answers:⟨id:11⟩]][[assign_writers:⟨id:11⟩]]\n- Continue the weekly library review, review 8 suggestions from RFPs, and fill 1 expert-directory gap. [[library_review:top100]][[library_review:from_rfps]][[directory_gaps:sme]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c5612d5eff0a13b006af6fe8286d087d1b8bec03b4acc9bbd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c5612d5eff0a13b006af6fe8286d087d1b8bec03b4acc9bbd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8369,
+     "noCache": 3,
+     "cacheRead": 4804,
+     "cacheWrite": 3562
+    },
+    "outputTokens": {
+     "total": 900,
+     "text": 711,
+     "reasoning": 189
+    },
+    "raw": {
+     "input_tokens": 8369,
+     "input_tokens_details": {
+      "cache_write_tokens": 3562,
+      "cached_tokens": 4804
+     },
+     "output_tokens": 900,
+     "output_tokens_details": {
+      "reasoning_tokens": 189
+     },
+     "total_tokens": 9269
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c5612d5eff0a13b006af6fe8005b087d1972638d6b711d6fe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

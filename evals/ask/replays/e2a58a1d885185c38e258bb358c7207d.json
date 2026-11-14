@@ -1,0 +1,73 @@
+{
+ "key": "e2a58a1d885185c38e258bb358c7207d",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08e3a0cd088ffb0b006af7030806ec87d1b126f1a6bf5d0383",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e3a0cd088ffb0b006af7030806ec87d1b126f1a6bf5d0383",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08e3a0cd088ffb0b006af7030806ec87d1b126f1a6bf5d0383",
+   "delta": "Dani’s MFA answer is ready to record against the question on 4.01. [[⟨id:3⟩]] Please check the wording and press the card to record it. It has **not** been recorded yet, so I cannot confirm it as done."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08e3a0cd088ffb0b006af7030806ec87d1b126f1a6bf5d0383",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08e3a0cd088ffb0b006af7030806ec87d1b126f1a6bf5d0383",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12789,
+     "noCache": 3,
+     "cacheRead": 12511,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12789,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cached_tokens": 12511
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12863
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08e3a0cd088ffb0b006af70307221887d181944e7f373fe820",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

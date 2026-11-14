@@ -24,6 +24,11 @@ export const ACT_PAGE: Record<string, string> = {
   expert_document_send: "/rfps/[rfp_id]/requirements",
   expert_document_new_link: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
+  // D-412: the person chooses the place and the expert on Forms and exhibits.
+  artifact_link: "/rfps/[rfp_id]/requirements",
+  form_send: "/rfps/[rfp_id]/requirements",
+  gate_make_one_choice: "/rfps/[rfp_id]/requirements",
+  gate_make_one_choice_undo: "/rfps/[rfp_id]/requirements",
   use_expert_copy: "/rfps/[rfp_id]/review",
   use_expert_copy_undo: "/rfps/[rfp_id]/review",
   rfp_requirements_confirm: "/rfps/[rfp_id]/requirements",
@@ -63,6 +68,10 @@ export const ACT_PAGE: Record<string, string> = {
   answer_redo: "/rfps/[rfp_id]/drafting/changes",
   answer_write: "/rfps/[rfp_id]/drafting",
   answer_choose_option: "/rfps/[rfp_id]/drafting",
+  // D-451: the spreadsheet's X marks, on the Draft row.
+  sheet_mark: "/rfps/[rfp_id]/drafting",
+  sheet_mark_clear: "/rfps/[rfp_id]/drafting",
+  sheet_cost: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
   comment_add: "/rfps/[rfp_id]/drafting/document",
   comment_reply: "/rfps/[rfp_id]/drafting/document",
@@ -106,6 +115,12 @@ export const ACT_PAGE: Record<string, string> = {
   department_archive: "/people",
   department_member_add: "/people",
   department_member_remove: "/people",
+  // D-409: sent from a gate's Requirements; moved, re-dated, taken back and reminded about on the department's page.
+  department_send: "/rfps/[rfp_id]/requirements",
+  department_ask_move: "/people/departments/[department_id]",
+  department_ask_due: "/people/departments/[department_id]",
+  department_ask_take_back: "/people/departments/[department_id]",
+  department_reminder_copy: "/people/departments/[department_id]",
   // D-273: a person's expert link, from their dialog on People.
   expert_page_new: "/people",
   expert_page_stop: "/people",
@@ -156,6 +171,7 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/decision": "Decision",
   "/intake/[intake_event_id]": "Intake item",
   "/people": "People",
+  "/people/departments/[department_id]": "Department",
   "/rfps/[rfp_id]/review/final-qa": "Final QA",
   "/rfps/[rfp_id]/submission/debrief": "Debrief",
   "/rfps/[rfp_id]/extraction": "Fields",

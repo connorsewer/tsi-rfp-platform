@@ -9,6 +9,7 @@ import { actorName } from "@/lib/shell/people";
 import { lobText, originLabel, topicLabel, trustLabel, typeLabel } from "@/components/library/labels";
 import { plainText } from "@/lib/text/rich";
 import { peopleNames } from "@/lib/people/roster";
+import { teamDay } from "@/lib/time/days";
 
 export const dynamic = "force-dynamic";
 
@@ -71,7 +72,7 @@ export function GET(request: NextRequest) {
     );
   }
 
-  const stamp = now.toISOString().slice(0, 10);
+  const stamp = teamDay(now);
   // BOM so Excel reads UTF-8 (curly quotes, accents in answers).
   return new NextResponse(`﻿${lines.join("\r\n")}\r\n`, {
     headers: {

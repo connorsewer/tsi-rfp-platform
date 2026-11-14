@@ -1,0 +1,73 @@
+{
+ "key": "91f5400a318054088597aa67ac2311ea",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02872f3c35059e2d006af6f9479aa487d18a31410cb2493086",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02872f3c35059e2d006af6f9479aa487d18a31410cb2493086",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02872f3c35059e2d006af6f9479aa487d18a31410cb2493086",
+   "delta": "For the library entry you’re viewing, there are no reviews or proposed changes listed. It is still marked **imported, unreviewed**. [[/content/⟨id:1⟩]]\n\nHelp’s **What is new** lists Library changes, including a date fix and a fix for adding submitted Word proposals. Those changes are dated in November, after the stated date of October 5, so I cannot confirm they are live today. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02872f3c35059e2d006af6f9479aa487d18a31410cb2493086",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02872f3c35059e2d006af6f9479aa487d18a31410cb2493086",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19610,
+     "noCache": 3,
+     "cacheRead": 19321,
+     "cacheWrite": 286
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19610,
+     "input_tokens_details": {
+      "cache_write_tokens": 286,
+      "cached_tokens": 19321
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19723
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02872f3c35059e2d006af6f946a1e887d19c9ab4d1ba780f2b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

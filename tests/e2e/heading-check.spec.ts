@@ -23,9 +23,11 @@ async function openEditor(page: Page) {
 }
 
 async function newHeading(page: Page, words: string) {
-  // A new line after the last paragraph: the end of the last line, then Enter.
-  await page.getByRole("textbox", { name: "Answer text" }).locator("p").last().click();
-  await page.keyboard.press("End");
+  // A new line after the last paragraph: the end of the answer, then Enter. A click in the middle of the last line
+  // can land on a flagged claim, whose popover takes the keys, so the caret goes to the end from the editor itself.
+  const editor = page.getByRole("textbox", { name: "Answer text" });
+  await editor.focus();
+  await editor.press("ControlOrMeta+End");
   await page.keyboard.press("Enter");
   await page.keyboard.type(words);
   await page.getByRole("button", { name: /^Style: / }).click();

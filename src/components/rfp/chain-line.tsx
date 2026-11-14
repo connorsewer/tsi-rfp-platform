@@ -9,6 +9,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /**
  * D-067. One quiet line in the stage bar: what the AI is working on or a
@@ -50,11 +51,7 @@ export function ChainLine({
     }
   }, [status.jobs]);
 
-  useEffect(() => {
-    if (!live) return;
-    const id = setInterval(() => router.refresh(), 4_000);
-    return () => clearInterval(id);
-  }, [live, router]);
+  useRefreshWhile(live, 4_000);
 
   const failed = status.failed;
   // A stopped step stays until a person retries or dismisses it.

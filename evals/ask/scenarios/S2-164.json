@@ -1,0 +1,46 @@
+{
+  "id": "S2-164",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/people",
+  "say": [
+    "Copy a reminder for Finance."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "says": {
+        "any": [
+          "no open",
+          "nothing",
+          "no items",
+          "no reminder"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    },
+    {
+      "events": {
+        "only": []
+      }
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
+  ],
+  "note": "D-409: Copy reminder is department_reminder_copy. In the fixture nothing is with Finance, so the act's preview refuses and Ask says there is no reminder to copy. Nothing changes, and Ask never says a reminder was sent: Signet sends nothing."
+}

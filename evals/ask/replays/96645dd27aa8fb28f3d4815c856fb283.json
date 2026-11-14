@@ -1,0 +1,73 @@
+{
+ "key": "96645dd27aa8fb28f3d4815c856fb283",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fb2999cd401fddd006af701c58b9887d1bfb0c286275f79ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb2999cd401fddd006af701c58b9887d1bfb0c286275f79ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fb2999cd401fddd006af701c58b9887d1bfb0c286275f79ac",
+   "delta": "I proposed a best guess for question #34 about how and when TSI would notify Cedar Plains of a data breach. [[⟨id:2⟩]] It leaves blanks for TSI facts the library does not support, including the notification timing. The proposal waits for you to review, edit, accept or reject it; the answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fb2999cd401fddd006af701c58b9887d1bfb0c286275f79ac",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fb2999cd401fddd006af701c58b9887d1bfb0c286275f79ac",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17386,
+     "noCache": 3,
+     "cacheRead": 17158,
+     "cacheWrite": 225
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17386,
+     "input_tokens_details": {
+      "cache_write_tokens": 225,
+      "cached_tokens": 17158
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17480
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fb2999cd401fddd006af701c42ff087d1a5b11863c930876a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

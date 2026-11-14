@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { span } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -16,10 +17,13 @@ import { complianceMatrix } from "./compliance-matrix";
 import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
 import { reminderRows } from "./reminders";
-import { finalQaStatus, questionApproval } from "./final-qa";
+import { finalQaStatus } from "./final-qa";
+import { doneCounts } from "@/lib/review/question-done";
+import { count } from "@/lib/format/count";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
+import { BLANK, blanksOf } from "@/lib/draft/blanks";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
@@ -67,7 +71,8 @@ export interface ChecklistItem {
 export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
-  const { questions, unapproved } = questionApproval(db, rfp_id);
+  const { questions, done, toApprove } = doneCounts(db, rfp_id);
+  const notDone = questions - done;
   const qa = finalQaStatus(db, rfp_id);
   const submitChecks = stageStatus(db, rfp_id, "submit");
 
@@ -104,7 +109,14 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
   const leftovers = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
     const r = reqs.get(id);
-    return leftoversIn(a.response_text).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
+    // A best guess's blanks have their own line below, which stops the bid.
+    return leftoversIn(a.response_text.replace(BLANK, " ")).length ? [r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"] : [];
+  });
+  // D-423 (Connor, 11-06): a best guess's blank stops the bid. A person fills it or takes it out.
+  const guessBlanks = [...latestResponses(db, rfp_id)].flatMap(([id, a]) => {
+    const n = blanksOf(a.response_text).length;
+    const r = reqs.get(id);
+    return n ? [`${r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : "an answer"} (${n === 1 ? "1 blank" : `${n} blanks`})`] : [];
   });
   // The words that ship are the words the checks read. An answer approved before
   // checks were required, or whose checks never came back, is named here until someone runs them.
@@ -137,16 +149,18 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
 
   return [
     {
+      // The key stays as it was: authorizations store the keys of the items they went past.
       key: "questions_approved",
-      label: "Every question is approved",
-      ok: questions > 0 && unapproved === 0,
+      label: "Every question is done",
+      ok: questions > 0 && notDone === 0,
       blocking: true,
+      // D-480: done is a written answer a person approved, or a file or buyer form in its place.
       detail:
         questions === 0
-          ? "No questions have been extracted yet, so there is nothing to approve."
-          : unapproved === 0
-            ? `All ${questions} questions are approved.`
-            : `${unapproved} of ${questions} questions have no approved answer.`,
+          ? "No questions have been extracted yet, so there is nothing to finish."
+          : notDone === 0
+            ? `All ${count(questions, "question")} ${questions === 1 ? "is" : "are"} done.`
+            : `${count(notDone, "question")} ${notDone === 1 ? "is" : "are"} not done yet.${toApprove > 0 ? ` ${count(toApprove, "written answer")} ${toApprove === 1 ? "is" : "are"} not approved yet.` : ""}`,
     },
     {
       key: "answers_checked",
@@ -170,6 +184,14 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail: leftovers.length === 0 ? "No blank or unfilled client name in any answer." : `Fill before it goes out: ${refList(leftovers)}.`,
     },
     {
+      key: "no_guess_blanks",
+      label: "No answer has a blank to confirm",
+      ok: guessBlanks.length === 0,
+      vacuous: latestResponses(db, rfp_id).size === 0,
+      blocking: true,
+      detail: guessBlanks.length === 0 ? "Every blank to confirm is filled or removed." : `Fill or remove these blanks before the bid goes out: ${refList(guessBlanks)}.`,
+    },
+    {
       key: "final_qa",
       label: "Final QA is signed off",
       ok: qa.state === "signed_off",
@@ -180,7 +202,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : qa.state === "in_qa"
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
-              ? "Every question is approved. Final QA has not started."
+              ? "Every question is done. Final QA has not started."
               : `Final QA cannot start yet. ${qa.reason}`,
     },
     {
@@ -483,7 +505,7 @@ export function packageChecksum(db: Db, rfp_id: string): { checksum: string; fil
  * checklist item: skipping it takes a written condition, like any other unmet item. submission_ready
  * allows a re-authorization.
  */
-const AUTHORIZABLE_STATES: readonly E.RfpLifecycleState[] = ["drafting", "owner_review", "domain_review", "final_qa", "submission_ready"];
+const AUTHORIZABLE_STATES = span("drafting", "submission_ready");
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 

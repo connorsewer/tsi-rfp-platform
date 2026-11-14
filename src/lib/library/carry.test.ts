@@ -434,6 +434,22 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
     expect(carryApprovals(db).added).toHaveLength(0);
   });
 
+  it("never adds a kept best guess, even filled in, nor an answer with a blank left: a person adds those (D-423)", async () => {
+    const db = openDb(":memory:");
+    const s = await fresh(db, { question: "How often do you test disaster recovery?" });
+    const run = db
+      .insert(ai_runs)
+      .values({ correlation_id: "c", task_id: "AI-TASK-047", task_version: "1.0.0", kind: "generate", provider: "openai", model_id: "m", prompt_hash: "h", schema_version: "1", status: "ok" })
+      .returning()
+      .get();
+    db.update(response_items).set({ ai_run_id: run.ai_run_id }).where(eq(response_items.response_item_id, s.a.response_item_id)).run();
+    expect(carryLine(db, s.a.response_item_id)).toBeNull();
+    db.update(response_items).set({ ai_run_id: null, response_text: `${DR} Restore time: [To confirm: How long does a restore take?]` }).where(eq(response_items.response_item_id, s.a.response_item_id)).run();
+    expect(carryLine(db, s.a.response_item_id)).toBeNull();
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).added).toHaveLength(0);
+  });
+
   it("adds an answer Jev read as different from the closest entry", async () => {
     const db = openDb(":memory:");
     person(db, "Connor Admin", "connor.admin", "super_admin");

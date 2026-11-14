@@ -14,16 +14,18 @@
 import { createHash } from "node:crypto";
 import { errorText, log } from "@/lib/log/logger";
 import type Database from "better-sqlite3";
+import { UPLOAD_LIMIT_BYTES } from "@/lib/ingest/upload-limits";
+import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB } from "@/lib/review/expert-file-limits";
 
 export const REQUEST_LIMITS = {
   /** A post that carries no files (every server action called with plain arguments). */
   bodyBytes: 512 * 1024,
   /** Everything posted to an open review link (/r/…), which needs no password. */
   reviewBodyBytes: 256 * 1024,
-  /** D-337: one expert's file posted to a review link's upload route (15 MB), with room for the form around it. */
-  reviewUploadBytes: 16 * 1024 * 1024,
-  /** A post with files. Matches `UPLOAD_LIMIT_MB` and `serverActions.bodySizeLimit`. */
-  uploadBytes: 50 * 1024 * 1024,
+  /** D-337: one expert's file posted to a review link's upload route, with 1 MB of room for the form around it. */
+  reviewUploadBytes: EXPERT_FILE_MAX_BYTES + 1024 * 1024,
+  /** A post with files: `UPLOAD_LIMIT_BYTES`, which `next.config.ts` also sets as `serverActions.bodySizeLimit`. */
+  uploadBytes: UPLOAD_LIMIT_BYTES,
   /** One typed field inside a form post. */
   fieldChars: 250_000,
   files: 200,
@@ -248,7 +250,7 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
   const upload = isReview && multipart && isReviewUpload(pathname);
   const cap = upload ? REQUEST_LIMITS.reviewUploadBytes : isReview ? REQUEST_LIMITS.reviewBodyBytes : multipart ? REQUEST_LIMITS.uploadBytes : REQUEST_LIMITS.bodyBytes;
   if (length <= cap) return null;
-  if (upload) return { status: 413, message: "This file is over 15 MB. Send a smaller file, or write your reply." };
+  if (upload) return { status: 413, message: `This file is over ${EXPERT_FILE_MAX_MB} MB. Send a smaller file, or write your reply.` };
   return { status: 413, message: tooLarge(isReview || !multipart ? "That is more text than one form takes." : `Files in one upload can total ${mb(REQUEST_LIMITS.uploadBytes)} MB.`) };
 }
 

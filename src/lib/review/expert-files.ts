@@ -7,6 +7,7 @@ import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { expert_file_reads, sme_questions } from "@/lib/domain/schema";
 import type { EXPERT_FILE_FAILURE, EXPERT_FILE_VIA } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
+import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY } from "./expert-file-limits";
 import { expertFileReaderTask } from "@/lib/ai-gateway/tasks/expert-file-reader";
 import { checkZip, ROUND_TRIP_LIMITS, XLSX_LIMITS, ZipTooLargeError } from "@/lib/ingest/zip-guard";
 import { extractPdfText } from "@/lib/ingest/text/pdf";
@@ -28,10 +29,8 @@ export type ExpertFileRow = typeof expert_file_reads.$inferSelect;
 export type ExpertFileResult = NonNullable<ExpertFileRow["results"]>[number];
 export type ExpertFileFailure = (typeof EXPERT_FILE_FAILURE)[number];
 
-export const EXPERT_FILE_MAX_MB = 15;
-export const EXPERT_FILE_MAX_BYTES = EXPERT_FILE_MAX_MB * 1024 * 1024;
-/** D-337b1: files one reply may carry, read or kept. */
-export const EXPERT_FILES_PER_REPLY = 5;
+export { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY };
+
 /** Files one expert link may have read in a day; each reading is a model call charged to the person who asked. */
 export const EXPERT_FILE_DAILY = 10;
 /** What a reading may hand the model of a file, in characters. A longer file is read from its start. */

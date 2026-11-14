@@ -38,7 +38,7 @@ describe("joinRows", () => {
 
   it("refuses a gap, a heading, a row with work on it, and a single row, changing nothing", () => {
     const { db, rfp_id, heading, a, b, c, d } = setup();
-    db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years." }).run();
+    db.insert(response_items).values({ rfp_id, requirement_id: d.requirement_id, response_text: "None in five years.", edited_by: "joana" }).run();
     const join = (ids: string[]) => joinRows(db, { rfp_id, requirement_ids: ids, actor_id: "nikki.parker" }).message;
     expect(join([a.requirement_id, c.requirement_id])).toBe("Only rows next to each other in the list join. Choose a run with no gaps.");
     expect(join([heading.requirement_id, a.requirement_id])).toBe("Headings are not joined. Unpick the heading, or edit its words instead.");

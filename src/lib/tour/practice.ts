@@ -5,6 +5,7 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
+import { APPROVED_SQL_LIST } from "@/lib/review/approved";
 
 /**
  * D-132. A practice RFP: made from the app for one person when they ask for it, so the tour can
@@ -88,7 +89,7 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
       })
       .run();
     tx.insert(practice_rfps).values({ rfp_id, actor_id: actorId, created_at: at }).run();
-    // D-151: the Triage checks are on the record, so the practice pursue isn't refused.
+    // D-151: the Triage checks are on the record, so the practice pursue isn't refused even with D-520's switch turned back.
     tx.insert(portal_checklists)
       .values({ rfp_id, portal_name: "Fairview supplier portal", downloadable_files_checked: true, attested_by: actorId, attested_at: at, last_checked_at: at })
       .run();
@@ -186,7 +187,7 @@ export function practiceProgress(db: Db, rfp_id: string): Record<PracticeTask, b
   return {
     decide: has(sql`select 1 from ${bid_decisions} where rfp_id = ${rfp_id} limit 1`),
     lead: has(sql`select 1 from ${rfp_opportunities} where rfp_id = ${rfp_id} and rfp_lead_id is not null`),
-    approve: has(sql`select 1 from ${response_items} where rfp_id = ${rfp_id} and status = 'approved' limit 1`),
+    approve: has(sql`select 1 from ${response_items} where rfp_id = ${rfp_id} and status in ${sql.raw(APPROVED_SQL_LIST)} limit 1`),
     ask: has(sql`select 1 from ${sme_questions} where rfp_id = ${rfp_id} limit 1`),
   };
 }

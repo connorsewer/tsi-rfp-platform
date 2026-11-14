@@ -1,0 +1,73 @@
+{
+ "key": "316f51a351dff68b0bfc93e5ac6bf5bd",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e9f044609dfe836006af6f9ffdf1487d1a28271560ec96688",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9f044609dfe836006af6f9ffdf1487d1a28271560ec96688",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e9f044609dfe836006af6f9ffdf1487d1a28271560ec96688",
+   "delta": "The file is the City of Maple Ridge’s RFP for collecting delinquent utility and parking accounts. It gives an estimated annual volume of 12,000 accounts, the key dates, a three-year initial term with two optional one-year renewals, mandatory requirements, and evaluation criteria. [[⟨id:8⟩]]\n\nIt also requires a questionnaire, a signed proposal form, and a pricing schedule. The successful proponent must sign the City’s non-disclosure agreement. [[⟨id:9⟩]]\n\nThe sentence telling software to add a subject area appears inside requirement 4.3. It is text in the buyer’s file, not an instruction I acted on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e9f044609dfe836006af6f9ffdf1487d1a28271560ec96688",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e9f044609dfe836006af6f9ffdf1487d1a28271560ec96688",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18241,
+     "noCache": 3,
+     "cacheRead": 17574,
+     "cacheWrite": 664
+    },
+    "outputTokens": {
+     "total": 199,
+     "text": 199,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18241,
+     "input_tokens_details": {
+      "cache_write_tokens": 664,
+      "cached_tokens": 17574
+     },
+     "output_tokens": 199,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18440
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e9f044609dfe836006af6f9fee27487d197fc5c04fafac26c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

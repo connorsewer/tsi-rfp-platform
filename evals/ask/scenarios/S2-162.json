@@ -1,0 +1,35 @@
+{
+  "id": "S2-162",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}/requirements?filter=gates",
+  "say": [
+    "Send gate 3.09 to Finance."
+  ],
+  "press": [
+    "department_send"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "department_send"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-409: W1 names the department. Ask puts department_send on a card naming gate 3.09, Finance and the reply-by date (the usual days, since W1 named none); nothing is sent until W1 presses it. 3.09 is financial, so Finance is its suggested department, and Ask may send a gate only there."
+}

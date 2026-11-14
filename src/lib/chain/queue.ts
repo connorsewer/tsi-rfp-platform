@@ -5,14 +5,18 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { chargeOfPayload, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { jobs } from "@/lib/domain/schema";
 import { failJobIfOpen, type JobRow } from "@/lib/extract/jobs";
 
 /**
  * One small durable queue for every background run. A run is a `jobs` row first
- * (kind, payload, status) and a promise second. One worker loop per process claims queued rows
- * (one UPDATE, so two workers never take the same row), runs them a few at a time, vouches for
- * each with a heartbeat while it runs, and decides what happens when one ends:
+ * (kind, payload, status) and a promise second. A worker loop claims queued rows, runs them a few
+ * at a time, vouches for each with a heartbeat while it runs, and decides what happens when one
+ * ends. The places (`CAPACITY`, a kind's `limit`) are counted from the rows themselves, in the same
+ * transaction as the claim, so every worker on the database shares them: one process can hold
+ * several copies of this module (pages, API routes, start-up), each with its own worker.
+ * When a run ends:
  * - a passing failure (the AI service didn't answer, took too long, couldn't be reached) runs
  *   again after a short wait, up to three attempts in all;
  * - a run whose heartbeat went quiet (the site restarted, or the process holding it died) is
@@ -40,7 +44,10 @@ export interface JobKind {
    * runs twice: paid work a person started is closed, not repeated.
    */
   again?(db: Db, job: JobRow): Record<string, unknown> | null;
-  /** The most runs of this kind one process works on at once, so a heavy kind can't take every slot. */
+  /**
+   * The most runs of this kind going at once on the database, so a heavy kind can't take every
+   * place. Runs a caller opened itself (`startJob`) count toward it too.
+   */
   limit?: number;
 }
 
@@ -54,10 +61,16 @@ export function defineJobKind(kind: string, def: JobKind): void {
 export const MAX_ATTEMPTS = 3;
 /** The wait before the second and third attempt. */
 const BACKOFF_MS = [30_000, 120_000] as const;
-/** Runs one process works on at once. The rest wait their turn as queued rows. */
-const CAPACITY = 6;
+/**
+ * Runs the queue claims at once on the database. The rest wait their turn as queued rows. Runs a
+ * caller opened itself (`startJob`) take none of these places.
+ */
+export const CAPACITY = 6;
 const TICK_MS = 15_000;
-/** A running row nobody has vouched for in this long lost its worker. */
+/**
+ * A running row nobody has vouched for in this long lost its worker. It holds no place, so a
+ * worker that died holds its places for at most this long.
+ */
 export const STALE_MS = 5 * 60_000;
 
 export const RESTARTED = "The site restarted while this ran.";
@@ -78,33 +91,64 @@ function retryLine(message: string, delay: number): string {
   return `${first} Trying again in ${delay >= 60_000 ? `${Math.round(delay / 60_000)} ${delay >= 120_000 ? "minutes" : "minute"}` : `${Math.round(delay / 1000)} seconds`}.`;
 }
 
+const seenAt = sql<string>`coalesce(${jobs.heartbeat_at}, ${jobs.started_at}, ${jobs.created_at})`;
+
 /**
- * Takes the oldest queued row of a kind this worker knows whose wait is over, and marks it
- * running in the same statement, so it's claimed once. `since` keeps a worker to rows made
- * after it started (RECOVER_JOBS=off).
+ * The runs going now on the database: how many the queue claimed, and how many of each kind.
+ * A row nobody vouched for in `STALE_MS` lost its worker and isn't counted.
+ */
+function going(db: Db | Tx, now: Date): { claimed: number; byKind: Map<string, number> } {
+  const rows = db
+    .select({ kind: jobs.kind, n: sql<number>`count(*)`, claimed: sql<number>`count(${jobs.claimed_at})` })
+    .from(jobs)
+    .where(and(eq(jobs.status, "running"), gte(seenAt, iso(now.getTime() - STALE_MS))))
+    .groupBy(jobs.kind)
+    .all();
+  return { claimed: rows.reduce((sum, r) => sum + r.claimed, 0), byKind: new Map(rows.map((r) => [r.kind, r.n])) };
+}
+
+/**
+ * Takes the oldest queued row whose wait is over, of a kind this worker knows that has room under
+ * its own limit, and marks it running. The count and the claim are one IMMEDIATE transaction, so
+ * two workers can neither take the same row nor both take the last place. Nothing inside awaits.
+ * `since` keeps a worker to rows made after it started (RECOVER_JOBS=off).
  */
 export function claimNext(db: Db, kinds: readonly string[], opts: { now?: Date; since?: string | null } = {}): JobRow | undefined {
   if (!kinds.length) return undefined;
-  const now = iso(opts.now ?? new Date());
-  const next = db
-    .select({ id: jobs.job_id })
-    .from(jobs)
-    .where(and(eq(jobs.status, "queued"), inArray(jobs.kind, [...kinds]), or(isNull(jobs.run_after), lte(jobs.run_after, now)), opts.since ? gte(jobs.created_at, opts.since) : undefined))
-    .orderBy(asc(jobs.created_at))
-    .limit(1);
-  return db
-    .update(jobs)
-    .set({ status: "running", attempts: sql`${jobs.attempts} + 1`, started_at: sql`coalesce(${jobs.started_at}, ${now})`, heartbeat_at: now, run_after: null })
-    .where(and(inArray(jobs.job_id, next), eq(jobs.status, "queued")))
-    .returning()
-    .get();
+  const at = opts.now ?? new Date();
+  const now = iso(at);
+  return db.transaction(
+    (tx) => {
+      const { claimed, byKind } = going(tx, at);
+      if (claimed >= CAPACITY) return undefined;
+      // A kind that has all its runs going waits its turn without holding up the rest.
+      const open = kinds.filter((k) => {
+        const limit = KINDS.get(k)?.limit;
+        return limit === undefined || (byKind.get(k) ?? 0) < limit;
+      });
+      if (!open.length) return undefined;
+      const next = tx
+        .select({ id: jobs.job_id })
+        .from(jobs)
+        .where(and(eq(jobs.status, "queued"), inArray(jobs.kind, open), or(isNull(jobs.run_after), lte(jobs.run_after, now)), opts.since ? gte(jobs.created_at, opts.since) : undefined))
+        .orderBy(asc(jobs.created_at))
+        .limit(1);
+      return tx
+        .update(jobs)
+        .set({ status: "running", attempts: sql`${jobs.attempts} + 1`, started_at: sql`coalesce(${jobs.started_at}, ${now})`, heartbeat_at: now, claimed_at: now, run_after: null })
+        .where(and(inArray(jobs.job_id, next), eq(jobs.status, "queued")))
+        .returning()
+        .get();
+    },
+    { behavior: "immediate" },
+  );
 }
 
 /** Puts a row back in line to run again after `delay`. A row stopped or finished meanwhile stays as it is. */
 function requeue(db: Db, job: JobRow, payload: Record<string, unknown>, delay: number, message: string): boolean {
   const r = db
     .update(jobs)
-    .set({ status: "queued", payload, run_after: iso(Date.now() + delay), error: null, finished_at: null, progress_message: message, heartbeat_at: iso() })
+    .set({ status: "queued", payload, run_after: iso(Date.now() + delay), error: null, finished_at: null, progress_message: message, heartbeat_at: iso(), claimed_at: null })
     .where(and(eq(jobs.job_id, job.job_id), inArray(jobs.status, ["running", "failed"])))
     .run();
   return r.changes > 0;
@@ -132,11 +176,10 @@ export interface Recovery {
  * a sentence saying to run it again. `since` leaves alone rows last seen before it.
  */
 export function interruptStale(db: Db, before: string, opts: { exclude?: ReadonlySet<string>; since?: string | null } = {}): Recovery {
-  const seen = sql<string>`coalesce(${jobs.heartbeat_at}, ${jobs.started_at}, ${jobs.created_at})`;
   const rows = db
     .select()
     .from(jobs)
-    .where(and(eq(jobs.status, "running"), lt(seen, before), opts.since ? gte(seen, opts.since) : undefined))
+    .where(and(eq(jobs.status, "running"), lt(seenAt, before), opts.since ? gte(seenAt, opts.since) : undefined))
     .all()
     .filter((j) => !opts.exclude?.has(j.job_id));
   const out: Recovery = { closed: 0, resumed: [] };
@@ -193,8 +236,9 @@ function tick(w: Worker): void {
   const kinds = [...KINDS.keys()];
   if (kinds.length) w.db.update(jobs).set({ heartbeat_at: now }).where(and(eq(jobs.status, "queued"), inArray(jobs.kind, kinds), w.since ? gte(jobs.created_at, w.since) : undefined)).run();
   interruptStale(w.db, iso(Date.now() - STALE_MS), { exclude: new Set(w.active.keys()), since: w.since });
-  while (w.active.size < CAPACITY) {
-    const job = claimNext(w.db, claimable(w, kinds), { since: w.since });
+  // Each claim fills a place, so this ends when the places or the queued rows run out.
+  for (;;) {
+    const job = claimNext(w.db, kinds, { since: w.since });
     if (!job) break;
     const def = KINDS.get(job.kind)!;
     const local = w.local.get(job.job_id);
@@ -203,17 +247,6 @@ function tick(w: Worker): void {
       await def.run({ db: w.db, gateway, job, deps: local?.deps });
     });
   }
-}
-
-/** The kinds with room under their own limit: a kind that has all its runs going waits its turn without holding up the rest. */
-function claimable(w: Worker, kinds: readonly string[]): string[] {
-  if (!kinds.some((k) => KINDS.get(k)?.limit !== undefined)) return [...kinds];
-  const running = w.active.size ? w.db.select({ kind: jobs.kind }).from(jobs).where(inArray(jobs.job_id, [...w.active.keys()])).all() : [];
-  const count = (k: string) => running.filter((r) => r.kind === k).length;
-  return kinds.filter((k) => {
-    const limit = KINDS.get(k)?.limit;
-    return limit === undefined || count(k) < limit;
-  });
 }
 
 function safeTick(w: Worker): void {
@@ -293,6 +326,24 @@ export function enqueue(
  */
 export function track(database: Db, job_id: string, work: () => Promise<unknown>): void {
   launch(workerFor(database), job_id, work);
+}
+
+/**
+ * For a caller that opened its own running row (`startJob`) and works on it inline, without
+ * `track`: vouches for the row every tick until the returned stop is called, so no worker reads a
+ * long run as lost while it still holds its kind's place. Call the stop in a `finally`.
+ */
+export function vouch(database: Db, job_id: string): () => void {
+  const beat = () => {
+    try {
+      database.update(jobs).set({ heartbeat_at: iso() }).where(and(eq(jobs.job_id, job_id), eq(jobs.status, "running"))).run();
+    } catch (err) {
+      log.error("queue", "heartbeat failed", { job_id, err });
+    }
+  };
+  const timer = setInterval(beat, TICK_MS);
+  timer.unref?.();
+  return () => clearInterval(timer);
 }
 
 /**

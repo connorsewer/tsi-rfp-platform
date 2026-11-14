@@ -5,6 +5,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { fromWordLine } from "@/lib/comments/word";
 import { count } from "@/lib/format/count";
 import type { UploadResult } from "./upload";
+import type { ExcelBackResult } from "./excel-back";
 import { appWords, readWordExtras } from "./word-extras";
 import { proposalWords } from "./proposal/build";
 
@@ -73,4 +74,38 @@ export async function rfpCopyOutcome(db: Db, rfp_id: string, buffer: Buffer, res
 export function libraryCopyOutcome(r: Uploaded): CopyOutcome {
   const line = [r.changed ? `${r.changed} ${r.changed === 1 ? "entry changed" : "entries changed"}` : "No entry changed", r.unchanged ? `${r.unchanged} unchanged` : null, r.unknown ? `${r.unknown} not recognised, skipped` : null].filter(Boolean).join(", ");
   return { message: [`${line}.`, leftBehind(r.pictures_left, "entry", "entries")].filter(Boolean).join(" "), href: r.changed ? `/content/changes/${r.document_import_id}` : undefined };
+}
+
+type ExcelBack = Extract<ExcelBackResult, { ok: true }>;
+
+/**
+ * D-505. What an Excel working copy's bringing back says, on the page and on Ask's card alike:
+ * "41 answers found: 4 changed, 2 not brought back, 35 unchanged. 3 other cells to read."
+ * Everything listed and not proposed is read on the same review page as the changes.
+ */
+export function excelCopyOutcome(rfp_id: string, r: ExcelBack): CopyOutcome {
+  const { before, notBack, other } = excelGroups(r.excel);
+  const counts = [
+    r.changed ? `${r.changed} changed` : before.length ? null : "none changed",
+    before.length ? `${before.length} brought back before` : null,
+    notBack.length ? `${notBack.length} not brought back` : null,
+    r.unchanged ? `${r.unchanged} unchanged` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  const message = [`${count(r.found, "answer")} found: ${counts}.`, other.length ? `${count(other.length, "other cell")} to read.` : null].filter(Boolean).join(" ");
+  return { message, href: r.changed || before.length || notBack.length || other.length ? `/rfps/${rfp_id}/export/changes/${r.document_import_id}` : undefined };
+}
+
+/**
+ * The three lists an Excel copy's review page shows, counted the same way as the line above them: edits
+ * an earlier bring-back already proposed, answers that did not come back (emptied, not words, or their
+ * row not found), and the other cells to read (typing outside the answers, a short Yes or No that
+ * disagrees, comments).
+ */
+export function excelGroups(e: ExcelBack["excel"]) {
+  const answer = new Set(["cleared", "not_text", "unmatched"]);
+  const before = e.items.filter((i) => i.kind === "brought_before");
+  const rest = e.items.filter((i) => i.kind !== "brought_before");
+  return { before, notBack: rest.filter((i) => answer.has(i.kind)), other: rest.filter((i) => !answer.has(i.kind)) };
 }

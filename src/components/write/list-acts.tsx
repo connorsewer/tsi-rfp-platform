@@ -3,7 +3,7 @@
 import { count } from "@/lib/format/count";
 import { ChevronDown } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -42,6 +42,8 @@ export function ListActs({
   approveClean,
   review = false,
   scope = null,
+  takeBack = null,
+  putBack = null,
 }: {
   rfpId: string;
   actorId: string;
@@ -63,10 +65,15 @@ export function ListActs({
   review?: boolean;
   /** D-202: "Drafts from DebtNext and shared entries." on a DebtNext or VetVantage bid. */
   scope?: string | null;
+  /** D-506 step 2: the newest first-drafts run, while something of it can still be taken back. */
+  takeBack?: { changes: number; run: Run; undo: Run } | null;
+  /** D-506b: what a take back withdrew, while something of it can still be put back. */
+  putBack?: { changes: number; run: Run } | null;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [confirmClean, setConfirmClean] = useState(false);
+  const [confirmTakeBack, setConfirmTakeBack] = useState(false);
   const call = (fn: () => Promise<{ ok: boolean; message: string }>, after?: () => void) =>
     start(async () => {
       const r = await fn();
@@ -89,6 +96,39 @@ export function ListActs({
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <Button pending={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
             Approve {clean}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+
+  const keepFirstDrafts = useRef<HTMLButtonElement>(null);
+  const takeBackDialog = takeBack && (
+    <AlertDialog open={confirmTakeBack} onOpenChange={setConfirmTakeBack}>
+      {/* The way out has the focus: Enter alone never takes the drafts back. */}
+      <AlertDialogContent initialFocus={keepFirstDrafts}>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Take back the first drafts?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Signet withdraws the {count(takeBack.changes, "change")} from its first drafts that nobody touched, and first drafts do not start again until you put them back from More.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel ref={keepFirstDrafts}>Cancel</AlertDialogCancel>
+          <Button
+            pending={pending}
+            onClick={() =>
+              start(async () => {
+                const r = await takeBack.run(rfpId);
+                // The way back sits on the toast too, so a person need not remember More.
+                if (r.ok) toast(r.message, { duration: 10_000, action: { label: "Put back", onClick: () => call(() => takeBack.undo(rfpId)) } });
+                else toast.error(r.message);
+                setConfirmTakeBack(false);
+                router.refresh();
+              })
+            }
+          >
+            Take back {takeBack.changes}
           </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -136,7 +176,7 @@ export function ListActs({
       <div className="flex items-center gap-2">
         {primary}
         {/* Assign owners moved to Plan & assign; More shows only when it holds something. */}
-        {(!!lastTime || (clean > 0 && running)) && (
+        {(!!lastTime || (clean > 0 && running) || ((!!takeBack || !!putBack) && !running)) && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" className="text-muted-foreground" />}>
             More
@@ -153,12 +193,19 @@ export function ListActs({
                 Approve {count(clean, "clean answer")}
               </DropdownMenuItem>
             )}
+            {takeBack && !running && <DropdownMenuItem onClick={() => setConfirmTakeBack(true)}>Take back the first drafts…</DropdownMenuItem>}
+            {putBack && !running && (
+              <DropdownMenuItem onClick={() => !pending && call(() => putBack.run(rfpId))}>
+                Put back {count(putBack.changes, "first-draft change")}
+              </DropdownMenuItem>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
         )}
       </div>
       {scope && !running && remaining > 0 && <p className="text-pretty text-meta text-tertiary">{scope}</p>}
       {cleanDialog}
+      {takeBackDialog}
     </div>
   );
 }

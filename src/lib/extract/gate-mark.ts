@@ -6,7 +6,7 @@ import { closedRefusal } from "@/lib/draft/draft";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { recordEvent, type WorkflowEventRow } from "@/lib/domain/events";
-import { requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import { department_asks, departments, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
 import type { Tx } from "@/lib/domain/tx";
 import { openProposalsByGate } from "@/lib/facts/propose";
 import { lowerLabel } from "@/lib/rfp/labels";
@@ -97,6 +97,14 @@ export function removable(db: Writer, g: Gate): string | null {
     .get();
   if (!made) return "The system suggested this gate. Record it as Not a gate, with your reason, instead.";
   if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so it stays. Record a different decision instead.";
+  // D-409: a gate with a department is that department's to answer first.
+  const withDept = db
+    .select({ name: departments.name })
+    .from(department_asks)
+    .innerJoin(departments, eq(departments.department_id, department_asks.department_id))
+    .where(and(eq(department_asks.requirement_id, g.requirement_id), eq(department_asks.state, "open")))
+    .get();
+  if (withDept) return `It is with ${withDept.name}, so it stays. Take it back from ${withDept.name} first.`;
   if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so it stays until a super admin decides the fact.";
   return null;
 }

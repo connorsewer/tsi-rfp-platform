@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 import { focusWhenReady } from "@/components/shell/focus";
 import { useKeys } from "@/components/shell/keymap";
 
@@ -157,6 +158,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
           duration: 10_000,
           action: { label: "Open", onClick: () => goBack(p.held.back, p.held.key, p.held.data) },
         });
+      clearEvidenceCache();
       router.refresh();
     },
     [store, router, goBack],
@@ -191,6 +193,8 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
 
   const offer = useCallback(
     (r: Reversible) => {
+      // An act that offers Undo has just written.
+      clearEvidenceCache();
       let used = false;
       const undo = () => {
         if (used) return;
@@ -201,6 +205,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
           if (!u.ok) return void toast.error(u.message);
           toast(u.message, { duration: 2_500 });
           goBack(r.back, null, null);
+          clearEvidenceCache();
           router.refresh();
         });
       };

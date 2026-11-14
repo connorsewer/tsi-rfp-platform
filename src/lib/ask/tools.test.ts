@@ -18,7 +18,7 @@ describe("Ask's tools", () => {
   const tools = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t" });
 
   it("are reads, plus open and one question", () => {
-    expect(Object.keys(tools).sort()).toEqual(["app_help", "app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"]);
+    expect(Object.keys(tools).sort()).toEqual(["app_help", "app_search", "ask_clarify", "file_read", "gates_file", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"]);
   });
 
   it("say where something is from the app's own help, with who can do it (D-272)", async () => {

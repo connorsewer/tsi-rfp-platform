@@ -14,6 +14,7 @@ import { COMPANY, TSI_COMPANIES } from "@/lib/rfp/entity";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { chargedToStarter } from "@/lib/domain/charge";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-178. The consistency pass in Draft: one read of every answer together, while
@@ -45,7 +46,7 @@ function answersFor(db: Db, rfp_id: string): Answer[] {
     .flatMap((q) => {
       const a = latest.get(q.id);
       if (!a?.response_text.trim()) return [];
-      return [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text: withoutFigures(a.response_text), settled: a.status === "approved" || a.status === "final" }];
+      return [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text: withoutFigures(a.response_text), settled: isApprovedStatus(a.status) }];
     });
 }
 

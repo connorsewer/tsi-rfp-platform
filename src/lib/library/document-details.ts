@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
 import { inAppOf, type SetInApp } from "./bulk";
+import { tsiDay } from "@/lib/time/days";
 
 /**
  * D-213. A library document's own facts, corrected on its page: the date it is good through, the
@@ -94,7 +95,7 @@ export function planDocumentDetails(db: Db, input: Omit<DocumentDetailsInput, "a
     after.review_due_basis = after.valid_through ? "valid-through date set in the app" : year ? "end of the year in the filename" : null;
     // An expiry the importer set follows the date, as a re-import would; a person's trust decision stands.
     if (MACHINE_TRUST.has(item.trust_status)) {
-      const today = input.today ?? new Date().toISOString().slice(0, 10);
+      const today = input.today ?? tsiDay();
       after.trust_status = after.valid_through && after.valid_through < today ? "stale" : "imported_unreviewed";
     }
   }

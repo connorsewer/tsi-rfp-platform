@@ -229,7 +229,7 @@ describe("Several files in one reply, and a gate's supporting files (D-337b1)", 
     expect(added.row.status).toBe("kept");
     expect(db.select().from(jobs).all()).toEqual([]);
     const ids = [added.row.expert_file_read_id];
-    expect(sendGateFiles(db, { token: link.token, verdict: null, note: "", expert_file_read_ids: ids, now: T0 })).toMatchObject({ ok: false, message: "Choose We meet this or We cannot meet this as written first." });
+    expect(sendGateFiles(db, { token: link.token, verdict: null, note: "", expert_file_read_ids: ids, now: T0 })).toMatchObject({ ok: false, message: "Choose We meet this, We cannot meet this as written, or This is not ours first." });
     expect(sendGateFiles(db, { token: link.token, verdict: "cannot", note: " ", expert_file_read_ids: ids, now: T0 })).toMatchObject({ ok: false });
     expect(db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, who.sme_question_id)).get()!.status).toBe("awaiting_response");
     expect(sendGateFiles(db, { token: link.token, verdict: "meets", note: "", expert_file_read_ids: ids, now: T0 })).toMatchObject({ ok: true });

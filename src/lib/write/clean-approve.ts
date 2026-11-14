@@ -1,3 +1,4 @@
+import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { requirements, response_items } from "@/lib/domain/schema";
@@ -10,6 +11,7 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { approveResponse } from "@/lib/review/states";
 import { storedBinding } from "@/lib/review/binding";
 import { plainText } from "@/lib/text/rich";
+import { questionChangedSince } from "./question-changed";
 
 /**
  * An answer is clean when nothing about it asks for a person's judgement: the checks
@@ -35,15 +37,19 @@ export function cleanAnswerIds(db: Db, rfp_id: string): string[] {
   // bulk. It needs a read of these very words: an edit that added a commitment has no read yet.
   const binding = storedBinding(db, open.map(({ r, requirement }) => ({ key: r.response_item_id, requirement, answer: r.response_text })));
   const commitLine = policy.drafting.binding_accept.value;
+  // D-521: an answer written on words its question no longer has is read on its own.
+  const moved = questionChangedSince(db, open.map(({ r }) => r));
   return open
     .filter(({ r, limit }) => {
-      if (!checked.has(r.response_item_id) || changed.has(r.response_item_id)) return false;
+      if (!checked.has(r.response_item_id) || changed.has(r.response_item_id) || moved.has(r.response_item_id)) return false;
       const commits = binding.get(r.response_item_id);
       if (commits === undefined || commits >= commitLine) return false;
       const v = countVerdicts(r.governance_flags);
       if (v.blocked || v.contradicts || v.unverified || r.claims.length === 0) return false;
       if (!r.confidence_profile || routingFor(r.confidence_profile, policy, { claims: r.claims.length }).required_reviews.length) return false;
       if (r.unsupported_inferences.length || openQuestionsFor(db, r.ai_run_id).length) return false;
+      // D-423: a blank left from a best guess is never approved in bulk.
+      if (leftoversIn(r.response_text).length) return false;
       return limit === null || plainText(r.response_text).length <= limit;
     })
     .map(({ r }) => r.response_item_id);

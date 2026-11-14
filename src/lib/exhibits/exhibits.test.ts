@@ -13,7 +13,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { requirementsNeedingDraft } from "@/lib/draft/batch";
 import { exportPage } from "@/lib/export/export-page";
-import { questionApproval } from "@/lib/export/final-qa";
+import { doneCounts } from "@/lib/review/question-done";
 import { answerRows, filterOf } from "@/lib/write/answers";
 import { exhibitsOf, tiedRequirementIds, versionsOf } from "./read";
 import { exhibitFileProblem, versionBytes } from "./store";
@@ -135,7 +135,8 @@ describe("a File upload row (D-222)", () => {
     const id = add(s, "Audit.pdf", s.audit.requirement_id);
     expect([row().slot, filterOf(row())]).toEqual(["filled", "approved"]);
     expect(exportPage(s.db, s.rfp_id)!.approvedCount).toBe(1);
-    expect(questionApproval(s.db, s.rfp_id).unapproved).toBe(2);
+    const c = doneCounts(s.db, s.rfp_id);
+    expect(c.questions - c.done).toBe(2);
 
     // Taken off the RFP, its tie no longer fills the slot.
     takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal" });

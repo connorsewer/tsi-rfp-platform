@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { RFP_LIFECYCLE_STATE, type RfpLifecycleState } from "@/lib/domain/enums";
 import { intake_events, outcome_records, requirements, response_items, rfp_opportunities, submission_receipts } from "@/lib/domain/schema";
+import { stageLabel, stageOfState, type StageKey } from "@/lib/rfp/stages";
 import { lastQuarters, leadershipInsights, median, STAGE_GROUPS } from "./leadership";
 
 const NOW = new Date("2026-09-23T12:00:00Z");
@@ -36,6 +37,14 @@ describe("STAGE_GROUPS", () => {
     expect(new Set(grouped).size).toBe(grouped.length);
     const open = RFP_LIFECYCLE_STATE.filter((s) => !s.endsWith("_closed"));
     expect([...grouped].sort()).toEqual([...open].sort());
+  });
+
+  // D-482: "Pursue approved" and "Tier assigned" sat under Triage here and under Plan & assign on the stage bar.
+  it("puts each state in the stage the stage bar shows it in", () => {
+    for (const g of STAGE_GROUPS.filter((g) => g.key !== "awaiting")) {
+      for (const s of g.states) expect([s, stageOfState(s)]).toEqual([s, g.key]);
+      expect(g.label).toBe(stageLabel(g.key as StageKey));
+    }
   });
 });
 
@@ -72,7 +81,7 @@ describe("leadershipInsights", () => {
     expect(r.stages.find((s) => s.key === "review")).toMatchObject({ count: 1 });
   });
 
-  it("lists what's due inside 30 days, soonest first, with answer progress from the latest versions", () => {
+  it("lists what's due inside 30 days, soonest first, with questions done from the latest versions", () => {
     const db = openDb(":memory:");
     const soon = rfp(db, "Soon", "package_ready", { submission_deadline: inDays(2) });
     const later = rfp(db, "Later", "drafting", { submission_deadline: inDays(20) });
@@ -84,12 +93,12 @@ describe("leadershipInsights", () => {
     answer(db, later.rfp_id, 3, ["drafted"]);
     const r = leadershipInsights(db, NOW);
     expect(r.due.map((d) => d.rfp_id)).toEqual([late.rfp_id, soon.rfp_id, later.rfp_id]);
-    expect(r.due.find((d) => d.rfp_id === later.rfp_id)).toMatchObject({ approved: 1, answers: 3, days: 20 });
+    expect(r.due.find((d) => d.rfp_id === later.rfp_id)).toMatchObject({ questions: 3, done: 1, approved: 1, written: 3, days: 20 });
     expect(r.due.find((d) => d.rfp_id === soon.rfp_id)?.schedule).toBe("red");
     // Questions nobody has drafted yet still count: 0 of 2, never "no answers" or "1 of 1".
     answer(db, soon.rfp_id, 1, []);
     answer(db, soon.rfp_id, 2, []);
-    expect(leadershipInsights(db, NOW).due.find((d) => d.rfp_id === soon.rfp_id)).toMatchObject({ approved: 0, answers: 2 });
+    expect(leadershipInsights(db, NOW).due.find((d) => d.rfp_id === soon.rfp_id)).toMatchObject({ questions: 2, done: 0, approved: 0, written: 0 });
     // A late RFP is counted as late, never as due or at risk: the tile and its list agree.
     expect(r.due_30).toBe(2);
     expect(r.late_30).toBe(1);

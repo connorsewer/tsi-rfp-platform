@@ -7,7 +7,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { exhibit_ties, requirements, response_items, rfp_exhibits, rfp_opportunities } from "@/lib/domain/schema";
 import { FORM_LINE, setDestination } from "@/lib/extract/destinations";
 import { exportApprovedDocx } from "./docx";
-import { questionApproval } from "./final-qa";
+import { doneCounts } from "@/lib/review/question-done";
 import { exportDir } from "./paths";
 import { exportPlaces, formPointers } from "./places";
 import { buildProposal, proposalBody } from "./proposal/build";
@@ -159,13 +159,14 @@ describe("Final check names the sections that point to the buyer's form (D-426)"
     const item = () => submissionChecklist(db, rfp_id).find((i) => i.key === "form_pointers");
     expect(item()).toMatchObject({ ok: false, blocking: false, unchecked: true, detail: "2 sections point to the buyer's form: 9.0, 10.0. Check each form goes with the bid." });
     // A form question with no answer is not counted as an open question once its form is tied (as a File upload is).
-    const before = questionApproval(db, rfp_id).unapproved;
+    const notDone = () => { const c = doneCounts(db, rfp_id); return c.questions - c.done; };
+    const before = notDone();
     for (const q of [q9, q10b]) {
       const e = db.insert(rfp_exhibits).values({ rfp_id, version_id: `v-${q.source_label}`, added_by: "t" }).returning().get();
       db.insert(exhibit_ties).values({ rfp_id, exhibit_id: e.exhibit_id, requirement_id: q.requirement_id, tied_by: "t" }).run();
     }
     expect(item()).toMatchObject({ ok: true, detail: "All 2 sections that point to the buyer's form have an exhibit tied: 9.0, 10.0." });
-    expect(questionApproval(db, rfp_id).unapproved).toBe(before - 2);
+    expect(notDone()).toBe(before - 2);
   });
 
   it("is not on the list when no question points to the buyer's form", () => {

@@ -10,7 +10,7 @@ import { AddFact } from "@/components/write/add-fact";
 import { FactAsks } from "@/components/write/fact-asks";
 import { shownMe } from "@/lib/shell/me";
 import { proofOf, registryOverlayView } from "@/lib/governance/registry";
-import { disagreeingAnswers, factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
+import { disagreeingAnswers, factLinkCounts } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { monthDay, monthDayYear } from "@/lib/format/date";
@@ -29,7 +29,6 @@ export const dynamic = "force-dynamic";
 export default async function LibraryFactsPage() {
   await showViewerTimes();
   const db = getDb();
-  maybeRefreshFactLinks(db);
   const library = factLinkCounts(db);
   const disagreeing = disagreeingAnswers(db);
   const steward = factStewardship(db);

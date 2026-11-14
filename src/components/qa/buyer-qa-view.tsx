@@ -3,7 +3,7 @@
 import { Copy, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -21,6 +21,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
 
@@ -320,11 +321,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
 function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: SuggestionsState; suggest: BuyerQaActs["suggest"] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  useEffect(() => {
-    if (!state.running) return;
-    const t = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(t);
-  }, [state.running, router]);
+  useRefreshWhile(state.running, 5000);
   if (state.running)
     return (
       <p role="status" className="inline-flex items-center gap-1.5 text-meta text-activity">

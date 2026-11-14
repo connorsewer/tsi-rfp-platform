@@ -12,8 +12,7 @@ import {
   workflow_events,
 } from "@/lib/domain/schema";
 import { writeVersion } from "@/lib/domain/latest-version";
-import { draftingRefusal, turnDrafted } from "@/lib/draft/draft";
-import { turnPerson } from "@/lib/domain/charge";
+import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { recordEvent } from "@/lib/export/paths";
 import { QUESTION_STOP_WORDS } from "@/lib/text/stop-words";
 import { states, WENT_OUT_STATES } from "@/lib/rfp/lifecycle";
@@ -22,6 +21,7 @@ import { duplicateIds } from "@/lib/rfp/duplicates";
 import { heldByList } from "@/lib/extract/list-gate";
 import { refusal as refusal_ } from "@/lib/actions/refusals";
 import { withoutFigures } from "@/lib/exhibits/figures";
+import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-025. Start from last time. Public-sector clients rebid on a cycle. When TSI has submitted
@@ -32,7 +32,6 @@ import { withoutFigures } from "@/lib/exhibits/figures";
  */
 
 const SENT: RfpLifecycleState[] = states(WENT_OUT_STATES);
-const APPROVED = new Set(["approved", "final"]);
 const REUSED_ACTION = "reused_from_last_bid";
 
 const ORG_NOISE = new Set(["the", "of", "and", "for", "inc", "llc", "ltd", "corp", "corporation", "company", "co", "dept", "department"]);
@@ -129,7 +128,7 @@ function lastCancelled(db: Db, rfp_id: string): Dated | null {
     db
       .select({ rfp_id: response_items.rfp_id })
       .from(response_items)
-      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), inArray(response_items.status, ["approved", "final"])))
+      .where(and(inArray(response_items.rfp_id, cancelled.map(({ o }) => o.rfp_id)), inArray(response_items.status, [...APPROVED_STATUSES])))
       .all()
       .map((r) => r.rfp_id),
   );
@@ -269,7 +268,7 @@ function matchBid(db: Db, mine: Array<typeof requirements.$inferSelect>, bid: La
   const sentBy = new Map<string, { response_item_id: string; response_text: string; version: number }>();
   if (priorIds.length) {
     for (const r of db.select().from(response_items).where(inArray(response_items.requirement_id, priorIds)).all()) {
-      if (shipped ? !shipped.has(r.response_item_id) : !APPROVED.has(r.status)) continue;
+      if (shipped ? !shipped.has(r.response_item_id) : !isApprovedStatus(r.status)) continue;
       const had = sentBy.get(r.requirement_id);
       if (!had || had.version < r.version) sentBy.set(r.requirement_id, { response_item_id: r.response_item_id, response_text: r.response_text, version: r.version });
     }
@@ -401,8 +400,8 @@ export function startFromLastTime(db: Db, input: { rfp_id: string; actor_id: str
           from_year: m.from.year,
           ...(m.from.went_out ? {} : { from_cancelled: true }),
           from_response_item_id: prior.response_item_id,
-          // Started on an Ask turn's card, with what Undo this turn checks before it withdraws the draft.
-          ...(turnPerson() ? turnDrafted(db, m.requirement_id, prior.response_text) : {}),
+          // What Undo checks before it withdraws the draft.
+          ...draftedCheck(db, m.requirement_id, prior.response_text),
         },
       });
       db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, m.requirement_id)).run();

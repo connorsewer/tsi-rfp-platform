@@ -31,6 +31,7 @@ import {
 import type { Role } from "@/lib/auth/accounts";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { expertReminders, remindersFor, type ExpertReminder } from "@/lib/review/reminders";
+import { departmentReminders, openItems } from "@/lib/people/department-asks";
 import { hiddenPractice } from "@/lib/tour/practice-scope";
 import { actorName } from "@/lib/shell/people";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -38,7 +39,7 @@ import { label } from "@/lib/rfp/labels";
 import { countVerdicts, encode, encodeFlag } from "@/lib/tsi/governance-map";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
-import { STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage, STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
 import { documentsToRenew } from "@/lib/library/artifact-match";
@@ -54,15 +55,16 @@ import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
-import { AWAITING_STATES, CLOSED_STATES, isAwaiting } from "@/lib/rfp/lifecycle";
+import { AWAITING_STATES, BEFORE_DECISION, CLOSED_STATES, isAwaiting, span } from "@/lib/rfp/lifecycle";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { crmSays, crmSentence, type CrmSays } from "@/lib/rfp/crm-says";
 import { freshnessChecks } from "@/lib/freshness/checks";
 import { openMatchSuggestions } from "@/lib/crm/match";
 import { crmCreateBlocked, rfpsToAddToCrm } from "@/lib/crm/create";
 import { crm } from "@/lib/crm/zoho";
 import { emailOn } from "@/lib/email/setting";
 import { documentStatuses } from "@/lib/review/expert-document-view";
-import { askedByGate } from "@/lib/review/gate-verdicts";
+import { askedByGate, verdictState } from "@/lib/review/gate-verdicts";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { stalledTasks } from "@/lib/shell/background-health";
 import { backupsNotRunning } from "@/lib/backup/backup";
@@ -78,6 +80,7 @@ import { STATUS_WORDS, unseenAnswers } from "@/lib/feedback/notes";
 import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -91,6 +94,7 @@ export const ACT_KINDS = [
   "section_returned", "draft_assigned", "comment_for_you", "recheck_override", "approve_dispatch", "attest_package", "stage_checks", "addendum_review", "send_buyer_questions", "pre_bid_meeting", "buyer_answers_posted", "classify_intake", "routed_intake", "start_final_qa",
   "sign_off_final_qa", "authorize_submission", "record_receipt", "confirm_sent", "library_review", "recheck_library", "source_changed", "expert_verdicts", "renew_documents", "directory_gaps", "check_freshness", "waiting_sme", "waiting_buyer",
   "agent_request", "crm_match", "crm_create", "background_stalled", "sign_in_locked", "feedback_answered", "assign_writers", "remind_expert",
+  "remind_department", "waiting_department", "record_outcome",
 ] as const;
 export type ActKind = (typeof ACT_KINDS)[number];
 
@@ -144,7 +148,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
  * Which form the Today detail pane renders. `stage_form` is the act's own form from its
  * stage page, rendered in place; `link` opens the act in its stage.
  */
-export type ActFormKind = "remind_expert" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
+export type ActFormKind = "remind_expert" | "remind_department" | "past_deadline" | "freshness" | "assign_owner" | "confirm_fields" | "attest_package" | "stage_checks" | "classify_intake" | "decide_gates" | "stage_form" | "library_review" | "review_answers" | "directory_gaps" | "agent_request" | "crm_match" | "unlock_account" | "link" | "readonly";
 
 export interface Act {
   /** Stable across requests: kind plus the object id. */
@@ -200,11 +204,11 @@ export interface DoneAct {
 }
 
 /** Drafting is over once final QA starts. */
-const PAST_DRAFTING = new Set(["final_qa", "submission_ready", "submitted", "awaiting_outcome"]);
+const PAST_DRAFTING = new Set<string>(span("final_qa", "awaiting_outcome"));
 /** Where a final QA act can come from: the states it starts from, and final QA itself. */
-const QA_STATES = new Set(["drafting", "owner_review", "domain_review", "final_qa"]);
-/** Before the bid decision: where the Triage checks are the next thing a pursue waits on (D-151). */
-const TRIAGE_STATES = new Set(["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", "decision_pending", "work_started_decision_pending"]);
+const QA_STATES = new Set<string>(span("drafting", "final_qa"));
+/** Before the bid decision: where the Triage checks are asked (D-151; a pursue waits on them only with D-520's switch turned back). */
+const TRIAGE_STATES = new Set<string>(BEFORE_DECISION);
 
 const hasAuthorization = (db: Db, rfp_id: string) =>
   !!db
@@ -335,23 +339,54 @@ export interface Viewer {
 }
 
 /** What each role can complete. A viewer only sees what waits on others; settling a past deadline is a super admin's. */
-const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered"]);
+const VIEWER_ACTS = new Set<ActKind>(["waiting_sme", "waiting_buyer", "feedback_answered", "waiting_department"]);
 const SUPER_ADMIN_ACTS = new Set<ActKind>(["confirm_sent"]);
 const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
   !role || role === "super_admin" ? true : role === "viewer" ? VIEWER_ACTS.has(kind) : !SUPER_ADMIN_ACTS.has(kind);
 export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
 
-export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
-  const viewer = asViewer(who);
-  const isMe = (id: string | null | undefined) => !!id && viewer.ids.includes(id);
-  const drafts: Draft[] = [];
-  const today = startOfDay(now).getTime();
+/** The open RFPs a viewer's acts come from, and the practice RFPs left out of every act. */
+interface OpenRfps {
+  rfps: Array<typeof rfp_opportunities.$inferSelect>;
+  hidden: Set<string>;
+}
 
+function openRfps(db: Db, viewer: Viewer): OpenRfps {
   // CRM-imported bids with no work here are pipeline, not a to-do list (crm-tracked.ts).
   const tracked = trackedOnlyRfpIds(db);
   // D-132: someone's practice RFP is on their Today only.
   const hidden = hiddenPractice(db, viewer.ids);
   const rfps = db.select().from(rfp_opportunities).all().filter((r) => !CLOSED_STATES.has(r.lifecycle_state) && !tracked.has(r.rfp_id) && !hidden.has(r.rfp_id));
+  return { rfps, hidden };
+}
+
+const isMeFor = (viewer: Viewer) => (id: string | null | undefined) => !!id && viewer.ids.includes(id);
+
+/** The person's open acts: every open RFP's, and the team-wide ones. Today and the rail read these. */
+export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
+  const viewer = asViewer(who);
+  const open = openRfps(db, viewer);
+  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, open.rfps, now), ...teamDrafts(db, viewer, open.rfps, now)], now);
+}
+
+/**
+ * D-469: one RFP's acts, exactly as `openActs` has them, without working out every other open RFP's.
+ * The team-wide acts are still read whole, because some belong to an RFP and the Remind rows take the
+ * place of acts across RFPs; only the per-RFP work is scoped.
+ */
+export function rfpActs(db: Db, who: string | Viewer, rfp_id: string, now: Date = new Date()): Act[] {
+  const viewer = asViewer(who);
+  const open = openRfps(db, viewer);
+  const one = open.rfps.filter((r) => r.rfp_id === rfp_id);
+  const team = teamDrafts(db, viewer, open.rfps, now).filter((d) => d.rfpId === rfp_id);
+  return finishActs(db, viewer, open, [...rfpDrafts(db, viewer, one, now), ...team], now).filter((a) => a.rfpId === rfp_id);
+}
+
+/** The acts that belong to each of these RFPs: their stages, asks and comments. */
+function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+  const isMe = isMeFor(viewer);
+  const drafts: Draft[] = [];
+  const today = startOfDay(now).getTime();
   const rfpIds = rfps.map((r) => r.rfp_id);
   const roster = new Map(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name] as const));
 
@@ -370,39 +405,36 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     return `${j.progress_message ?? `${label(kind)} running`}${j.progress ? `, ${Math.round(j.progress * 100)}%` : ""}`;
   };
 
+
+  const crm = crmSays(db, rfps);
+
   for (const rfp of rfps) {
     const short = rfpShortName(rfp);
     const base = { rfpId: rfp.rfp_id, rfpName: rfp.rfp_name };
     const root = `/rfps/${rfp.rfp_id}`;
     const next = nextMilestone(rfp.rfp_id);
     const blockerDue = next?.planned_at ?? rfp.submission_deadline ?? null;
+    const said = crm.get(rfp.rfp_id);
 
-    // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for.
+    // Sent and waiting to hear: the prep acts are moot. Only the receipt is still asked for, and the
+    // result when the CRM already has one (D-497: the CRM never records it here by itself).
     if (AWAITING_STATES.has(rfp.lifecycle_state)) {
       const receipt = receiptAct(db, rfp, base, short, root);
       if (receipt) drafts.push(receipt);
+      if (said && (said.word === "won" || said.word === "lost")) drafts.push(crmOutcomeAct(rfp, base, short, root, said));
       continue;
     }
 
     // confirm_sent (D-088): the deadline passed with the RFP still open. One question replaces
     // the rest of its acts, so nothing about a bid that's over lingers.
     if (pastDeadline(rfp, now)) {
-      drafts.push({
-        ...base,
-        id: `confirm_sent:${rfp.rfp_id}`,
-        kind: "confirm_sent",
-        title: "Did this go out?",
-        objectLabel: `${short} · due ${shortDate(rfp.submission_deadline!)}`,
-        dueAt: rfp.submission_deadline,
-        dueLabel: null,
-        evidenceSummary: `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${label(rfp.lifecycle_state).toLowerCase()}. Record what happened, and its fields, gates and answers stop asking for work.`,
-        href: `${root}/submission`,
-        stage: "Submit",
-        formKind: "past_deadline",
-        priority: "deadline_risk",
-      });
+      drafts.push(confirmSentAct(rfp, base, short, root, said, true));
       continue;
     }
+
+    // D-497 (B17): before the deadline, the CRM says the bid went out or was passed. The same question
+    // asks a person, and the RFP's other acts stay: the CRM's word alone never takes work off a list.
+    if (said) drafts.push(confirmSentAct(rfp, base, short, root, said, false));
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
@@ -517,6 +549,40 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
           dueLabel: null,
           evidenceSummary: `${names.join(", ")} said TSI cannot meet ${said.length === 1 ? "it" : "them"} as written. ${said.length === 1 ? "The gate stays open" : "The gates stay open"} until a person records a decision; read what they said on Requirements.`,
           href: `${root}/requirements?req=${encodeURIComponent(first.gate.requirement_id)}`,
+          stage: "Triage › Requirements",
+          formKind: "link",
+          priority: "critical_gate",
+          mine: [...senders].some((by) => !!by && isMe(by)),
+        });
+      }
+    }
+
+    // D-455: an expert said a gate is not theirs, and nobody said TSI meets it since. It never passes on its own; it
+    // comes back to the person who sent it, with who the expert named, to send it on or decide it.
+    const redirected = [...askedByGate(db, rfp.rfp_id).entries()].filter(([, a]) => verdictState(a) === "redirected").map(([gate_id, a]) => ({ gate_id, said: a.filter((x) => x.verdict === "not_ours") }));
+    if (redirected.length) {
+      const open = db.select().from(requirement_gates).where(and(inArray(requirement_gates.gate_id, redirected.map((g) => g.gate_id)), eq(requirement_gates.final_disposition, "unresolved"), isNull(requirement_gates.decided_by))).all();
+      const rows = new Map(open.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal }).from(requirements).where(inArray(requirements.requirement_id, open.map((g) => g.requirement_id))).all().map((r) => [r.id, r] as const) : []);
+      const fix = labelFixer(db, rfp.rfp_id);
+      const said = open
+        .map((g) => ({ gate: g, row: rows.get(g.requirement_id), who: redirected.find((c) => c.gate_id === g.gate_id)!.said }))
+        .filter((x) => x.row)
+        .sort((a, b) => a.row!.ordinal - b.row!.ordinal);
+      if (said.length) {
+        const first = said[0];
+        const label = (x: (typeof said)[number]) => fix(x.row!.label) ?? `#${x.row!.ordinal + 1}`;
+        const last = first.who.at(-1)!;
+        const senders = new Set(said.flatMap((x) => x.who.map((w) => db.select({ by: sme_questions.dispatch_approved_by }).from(sme_questions).where(eq(sme_questions.sme_question_id, w.sme_question_id)).get()?.by ?? null)));
+        drafts.push({
+          ...base,
+          id: `gate_not_ours:${rfp.rfp_id}`,
+          kind: "decide_gates",
+          title: said.length === 1 ? `${last.name} says ${label(first)} is not theirs` : `Experts say ${count(said.length, "gate")} are not theirs`,
+          objectLabel: `${short} · ${said.map(label).join(", ")}`,
+          dueAt: blockerDue,
+          dueLabel: null,
+          evidenceSummary: said.length === 1 ? `They said: ${last.note ?? "nobody named"}. Send the gate to that person, or record a decision.` : `${said.map((x) => `${label(x)}: ${x.who.at(-1)!.name} said ${x.who.at(-1)!.note ?? "nobody named"}`).join(". ")}. Send each gate on, or record a decision.`,
+          href: `${root}/requirements?filter=gates&req=${encodeURIComponent(first.gate.requirement_id)}`,
           stage: "Triage › Requirements",
           formKind: "link",
           priority: "critical_gate",
@@ -747,7 +813,7 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       seenReq.add(item.requirement_id);
       if (overridden.length === 0) continue;
       const current = latestAnswer.get(item.requirement_id);
-      if (!current || current.response_item_id !== item.response_item_id || (item.status !== "approved" && item.status !== "final")) continue;
+      if (!current || current.response_item_id !== item.response_item_id || !isApprovedStatus(item.status)) continue;
       // The event is the record of the override; the flags list says what's still on the answer now.
       const hard = item.governance_flags.filter((f) => f.verdict === "blocked" || f.verdict === "red");
       const req = db.select({ source_label: requirements.source_label }).from(requirements).where(eq(requirements.requirement_id, item.requirement_id)).get();
@@ -777,29 +843,34 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
       });
     }
 
-    // attest_package (D-151: the Triage checks). Before the bid decision only: a pursue waits on them.
+    // attest_package (D-151: the Triage checks). Before the bid decision only. A pursue waits on them only with
+    // D-520's switch turned back; by default they are a question to check, below the blockers.
     if (TRIAGE_STATES.has(rfp.lifecycle_state) && !triageAttested(db, rfp.rfp_id)) {
       const triage = stageStatus(db, rfp.rfp_id, "triage");
       const how = triage.methods.map((m) => label(m).toLowerCase()).join(" and ");
       // With no files there is nothing to confirm yet, so the act asks for the files.
       const noFiles = !db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp.rfp_id)).limit(1).get();
+      const waits = pursueWaitsOnTriage(db, rfp.rfp_id);
+      const what = triage.portal ? "portal and downloadable files" : "downloadable files";
+      const after = waits ? " A pursue decision waits on it." : "";
       drafts.push({
         ...base,
         id: `attest_package:${rfp.rfp_id}`,
         kind: "attest_package",
-        title: noFiles ? "Add the RFP's files" : "Confirm the Triage checks",
-        objectLabel: `${short} · ${triage.portal ? "portal and downloadable files" : "downloadable files"}`,
-        dueAt: blockerDue,
+        title: noFiles ? "Add the RFP's files" : waits ? "Confirm the Triage checks" : `Check the ${what}`,
+        objectLabel: `${short} · ${what}`,
+        // A question has no due date of its own; a blocker takes the next milestone's.
+        dueAt: noFiles || waits ? blockerDue : null,
         dueLabel: null,
         evidenceSummary: noFiles
           ? "No files are in yet. Add the RFP's files, or convert the Intake item that carries them; the Triage checks come after."
           : triage.portal
-            ? "Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here. A pursue decision waits on it."
-            : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here. A pursue decision waits on it.`,
+            ? `Record what the portal held when the files were pulled: its name and link, and that every downloadable file is here.${after}`
+            : `The files say this is submitted by ${how}, so there are no portal checks. Record that every file the buyer sent is here.${after}`,
         href: `${root}/package`,
         stage: "Triage › Files and checks",
         formKind: "attest_package",
-        priority: "package_blocker",
+        priority: noFiles || waits ? "package_blocker" : "content",
       });
     }
 
@@ -1137,6 +1208,14 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     }
   }
 
+  return drafts;
+}
+
+/** The acts read once for the whole team: intake, the library, upkeep, the CRM and agent asks. Some name an RFP. */
+function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): Draft[] {
+  const isMe = isMeFor(viewer);
+  const drafts: Draft[] = [];
+
   // classify_intake: one act for the whole intake queue, read or not (I-01), until a person decides.
   const received = db.select().from(intake_events).where(isNull(intake_events.review_outcome)).orderBy(asc(intake_events.received_datetime)).all();
   // Connor 10-21: the unrouted queue is Nikki's and the super admins'; a writer sees an item once it is routed to them (routed_intake).
@@ -1469,12 +1548,23 @@ export function openActs(db: Db, who: string | Viewer, now: Date = new Date()): 
     });
   }
 
+  return drafts;
+}
+
+/** Remind rows in place of the waits they cover, then whose each act is, what the role can do, and the order. */
+function finishActs(db: Db, viewer: Viewer, { rfps, hidden }: OpenRfps, made: Draft[], now: Date): Act[] {
+  const isMe = isMeFor(viewer);
+  const drafts = [...made];
+
   // remind_expert (D-304): the asks this person sent that are late or due within a day, one row per expert across
   // RFPs. An ask in a Remind row leaves this person's "Waiting on others" (one place per ask); everyone else still
   // sees it there. A copied reminder rests the row in Waiting on others for a day, where Remind again still works.
   const remind = reminderActs(db, viewer, now);
   if (remind.covered.size) drafts.splice(0, drafts.length, ...drafts.filter((d) => !remind.covered.has(d.id)));
   drafts.push(...remind.acts);
+  // D-409: the same for departments: a Remind line per department for the person who sent its late items, and one
+  // Waiting on others line per department for the rest.
+  drafts.push(...departmentActs(db, viewer, now));
 
   // "Mine": the RFP's lead, owner or a writer on it, the person's own acts (marked where they're made), or the keeper's upkeep.
   // With sign-in off the viewer is the team queue, which is on every RFP, so its acts there are its own (local and demo runs).
@@ -1556,6 +1646,119 @@ function reminderActs(db: Db, viewer: Viewer, now: Date): { acts: Draft[]; cover
     });
   }
   return { acts, covered };
+}
+
+/**
+ * D-409. "Remind Finance": the open items this person sent a department that are late or due within a day, one line per
+ * department (D-304's owner rule and its one-day rest). Every other open item is in one "Finance" line under Waiting on
+ * others, which everyone who can see its RFPs sees; an item in a person's Remind line is not also in their Waiting line.
+ */
+function departmentActs(db: Db, viewer: Viewer, now: Date): Draft[] {
+  const team = viewer.ids.includes(TEAM_QUEUE);
+  const hiddenFor = team ? null : viewer.ids[viewer.ids.length - 1];
+  // The team queue (sign-in off) holds every sender's line, so it keeps one line per department, the earliest due.
+  const mine = departmentReminders(db, { viewer: hiddenFor, now }).filter((r, k, all) => (team ? all.findIndex((x) => x.department_id === r.department_id) === k : viewer.ids.includes(r.remind)));
+  const covered = new Set(mine.flatMap((r) => r.items.map((i) => i.department_ask_id)));
+  const out: Draft[] = mine.map((r) => {
+    const late = r.items.filter((i) => i.late);
+    // The count is what the reminder covers: every open item with the department, as the pane and Copy reminder list them.
+    const all = openItems(db, { viewer: hiddenFor, department_id: r.department_id, now }).length;
+    const what = all === 1 ? "1 item" : `${all} items`;
+    const when = late.length ? `${late.length} late since ${shortDate(late[0].due_at!)}` : `reply ${dueTextFor(r.items[0].due_at, null, now).dueText.toLowerCase()}`;
+    const one = new Set(r.items.map((i) => i.rfp_id)).size === 1 ? r.items[0] : null;
+    return {
+      id: `remind_department:${r.department_id}`,
+      kind: "remind_department",
+      title: `Remind ${r.name}`,
+      objectLabel: `${what} · ${when}`,
+      rfpId: one?.rfp_id ?? null,
+      rfpName: one?.rfp_name ?? null,
+      dueAt: r.items[0].due_at,
+      dueLabel: null,
+      evidenceSummary: `${r.items.length === 1 ? `An item you sent ${r.name} is ${late.length ? "late" : "due within a day"}` : `Of the ${r.items.length} items you sent ${r.name}, ${late.length === r.items.length ? "all are late" : late.length ? `${late.length} ${late.length === 1 ? "is" : "are"} late` : "all are due within a day"}`}.`,
+      href: `/today?act=remind_department:${r.department_id}`,
+      stage: r.name,
+      formKind: "remind_department",
+      priority: "informational",
+      mine: true,
+      ...(r.copied_at
+        ? {
+            group: "waiting" as const,
+            href: `/today?view=waiting&act=remind_department:${r.department_id}`,
+            objectLabel: `${dayInZone(new Date(r.copied_at), teamZone()) === dayInZone(now, teamZone()) ? `You copied the reminder at ${timeOfDay(r.copied_at)}` : "You copied the reminder yesterday"} · ${what}`,
+            waitingOn: { name: r.name, status: "" },
+          }
+        : {}),
+    };
+  });
+  const rest = Map.groupBy(openItems(db, { viewer: hiddenFor, now }).filter((i) => !covered.has(i.department_ask_id)), (i) => i.department_id);
+  for (const [department_id, items] of rest) {
+    const sorted = items.toSorted((a, b) => (a.due_at ?? "").localeCompare(b.due_at ?? ""));
+    const late = sorted.filter((i) => i.late).length;
+    const one = new Set(sorted.map((i) => i.rfp_id)).size === 1 ? sorted[0] : null;
+    out.push({
+      id: `waiting_department:${department_id}`,
+      kind: "waiting_department",
+      title: sorted[0].department,
+      objectLabel: `${sorted.length === 1 ? "1 item" : `${sorted.length} items`}${late ? ` · ${late} late` : ""}`,
+      rfpId: one?.rfp_id ?? null,
+      rfpName: one?.rfp_name ?? null,
+      dueAt: sorted[0].due_at,
+      dueLabel: null,
+      evidenceSummary: `${sorted.length === 1 ? "One gate waits" : `${sorted.length} gates wait`} for ${sorted[0].department} to answer.`,
+      href: `/people/departments/${department_id}`,
+      stage: sorted[0].department,
+      // Nothing is done here: the line says who it waits on, and its link opens the department's page.
+      formKind: "readonly",
+      priority: "informational",
+      group: "waiting",
+      waitingOn: { name: sorted[0].department, status: late ? "Late" : "Awaiting answer" },
+    });
+  }
+  return out;
+}
+
+/**
+ * confirm_sent: "Did this go out?" (D-088) once the deadline passed, or before it when the CRM says the bid went out
+ * or was passed (D-497). One question, one form, on Today and on Submit.
+ */
+function confirmSentAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, said: CrmSays | undefined, late: boolean): Draft {
+  const at = label(rfp.lifecycle_state).toLowerCase();
+  const crm = said ? `${crmSentence(said.word)}. ` : "";
+  return {
+    ...base,
+    id: `confirm_sent:${rfp.rfp_id}`,
+    kind: "confirm_sent",
+    title: late || !said ? "Did this go out?" : said.word === "passed" ? "The CRM says TSI passed" : "The CRM says this went out",
+    objectLabel: late || !said ? `${short} · due ${shortDate(rfp.submission_deadline!)}` : `${short} · CRM: ${said.said}`,
+    dueAt: rfp.submission_deadline,
+    dueLabel: null,
+    evidenceSummary: late
+      ? `It was due ${shortDate(rfp.submission_deadline!)}, and Signet still has this RFP at ${at}. ${crm}Record what happened, and its fields, gates and answers stop asking for work.`
+      : `${crm}Signet still has this RFP at ${at}, and does not change it until a person says what happened. If the CRM is wrong, keep working and fix the CRM.`,
+    href: `${root}/submission`,
+    stage: "Submit",
+    formKind: "past_deadline",
+    priority: "deadline_risk",
+  };
+}
+
+/** record_outcome (D-497, B17): sent, and the CRM already has the result. A person records it on Debrief. */
+function crmOutcomeAct(rfp: typeof rfp_opportunities.$inferSelect, base: { rfpId: string; rfpName: string }, short: string, root: string, said: CrmSays): Draft {
+  return {
+    ...base,
+    id: `record_outcome:${rfp.rfp_id}`,
+    kind: "record_outcome",
+    title: `The CRM says this was ${said.word}`,
+    objectLabel: `${short} · CRM: ${said.said}`,
+    dueAt: null,
+    dueLabel: null,
+    evidenceSummary: `${crmSentence(said.word)}. Signet records a result only when a person does, so record it on Debrief if it is right.`,
+    href: `${root}/submission/debrief#d-outcome`,
+    stage: "Debrief",
+    formKind: "stage_form",
+    priority: "informational",
+  };
 }
 
 /** record_receipt: marked submitted, and no receipt on the record yet. */
@@ -1905,6 +2108,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "content.owner_assigned": "Named a library item's owner",
   "content.rechecked": "Rechecked a library answer",
   "requirement.owner_assigned": "Assigned a question's writer",
+  "requirement.expert_set": "Chose an expert",
   "requirement_gate.added": "Made a requirement a gate",
   "requirement_gate.removed": "Removed a requirement as a gate",
   "person.away_set": "Marked someone away or back",
@@ -1937,7 +2141,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
   // One owner assignment over many questions is one act, and so are gate passes recorded
   // together: one line per batch (correlation id).
   const batched = (ev: (typeof events)[number]) =>
-    ev.event_type === "requirement.owner_assigned" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
+    ev.event_type === "requirement.owner_assigned" || ev.event_type === "requirement.expert_set" || (ev.event_type === "requirement_gate.disposition_recorded" && ev.correlation_id.startsWith(GATE_BATCH_PREFIX));
   const batchSize = new Map<string, number>();
   for (const ev of events) if (batched(ev)) batchSize.set(ev.correlation_id, (batchSize.get(ev.correlation_id) ?? 0) + 1);
   const seenBatch = new Set<string>();
@@ -1951,6 +2155,7 @@ export function doneToday(db: Db, actorId: string, now: Date = new Date()): Done
     }
     const batch = batchSize.get(ev.correlation_id) ?? 0;
     if (ev.event_type === "requirement.owner_assigned" && batch > 1) title = `Assigned writers to ${batch} questions`;
+    if (ev.event_type === "requirement.expert_set" && batch > 1) title = `Chose the expert for ${batch} requirements`;
     if (ev.event_type === "requirement_gate.disposition_recorded" && batch > 1) title = `Recorded ${batch} gates as pass`;
     if (ev.event_type === "person.away_set") title = `Marked ${ev.metadata.name ?? "someone"} ${ev.new_state ? "away" : "back"}`;
     if (ev.event_type === "domain_owner.named") title = `Named ${ev.metadata.name ?? "someone"} ${ev.metadata.role === "primary" ? "owner" : "backup"} for ${ev.metadata.subject ?? label(String(ev.metadata.domain ?? ""))}`;

@@ -173,6 +173,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-222: the exhibit's row on Exhibits; one taken off is gone, so nothing lights.
   // D-270: the document's line under Sent to experts on Requirements, which stays, marked Closed.
   expert_document_close: { row: "the document sent to an expert", file: "src/components/extract/sent-to-experts.tsx", mark: "data-row={d.id}" },
+  // D-412: a form taken back is a closed send, whose line under Sent to experts stays, marked Closed.
+  form_take_back: { row: "the form's send to an expert", file: "src/components/extract/sent-to-experts.tsx", mark: "data-row={d.id}" },
   exhibit_add_from_library: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_tie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_untie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
@@ -226,6 +228,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   answer_figure_remove: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_figure_move: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign_rows: { row: "the first requirement assigned", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_expert_set: { row: "the first requirement given an expert", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

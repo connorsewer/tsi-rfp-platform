@@ -93,10 +93,13 @@ export type BodyItem =
    */
   | { kind: "heading"; level: number; text: string; inside?: number; id?: string }
   | { kind: "lead_in"; label: string | null; text: string }
-  /** `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints. */
-  | { kind: "question"; label: string | null; text: string; bullet?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
+  /**
+   * `bullet`: the RFP set the question as a bulleted item; it takes TSI Question Bullet. `answer_only`: a writer left the question's words out (D-342), so only its answer prints.
+   * `joined`: a person joined rows into this one (D-452), so each line of its words prints as its own paragraph.
+   */
+  | { kind: "question"; label: string | null; text: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; answer: { tag: string; alias: string; text: string }; id?: string }
   /** D-426: a question a person sent to the buyer's form: its line as a question's, then `line` in body text where the answer would be. No answer box. */
-  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; answer_only?: boolean; id?: string }
+  | { kind: "form"; label: string | null; text: string; line: string; bullet?: boolean; joined?: boolean; answer_only?: boolean; id?: string }
   /** D-298: the compliance matrix, a heading at `level` and its table, where the team placed it. */
   | { kind: "matrix"; level: number; rows: PrintedMatrixRow[] };
 
@@ -220,6 +223,51 @@ interface Tagging {
   rfp_id: string;
   used: Set<WordField>;
   slots: Slot[];
+  ids: WordIds;
+}
+
+/** Word reads these ids as signed 32-bit numbers. */
+const WORD_ID_MAX = 2_147_483_647;
+
+/** A count that passes over every id already used in its space: the template's own and those other counts in the space gave. */
+class IdCount {
+  constructor(
+    private next: number,
+    private readonly used: Set<number>,
+  ) {}
+  take(): number {
+    while (this.used.has(this.next)) this.next++;
+    if (this.next > WORD_ID_MAX) throw new Error("This template holds too many ids for Word to number another.");
+    this.used.add(this.next);
+    return this.next++;
+  }
+}
+
+/**
+ * Word's ids for one document: content controls share one space and bookmarks have their own. Each fill
+ * makes its own, so two exports at once never share a count and one input always numbers the same,
+ * and each count passes over every id the template already uses, so Word never sees one twice.
+ */
+class WordIds {
+  /** The summary, the letter and the cover's lines a person writes. */
+  readonly field: IdCount;
+  /** Each answer's control. */
+  readonly control: IdCount;
+  readonly bookmark: IdCount;
+  constructor(taken: ReadonlySet<number> = new Set()) {
+    // Fields and answers are both content controls: one space, so neither count can reach into the other's.
+    const controls = new Set(taken);
+    this.field = new IdCount(6100, controls);
+    this.control = new IdCount(7100, controls);
+    this.bookmark = new IdCount(9100, new Set(taken));
+  }
+}
+
+/** Every number the pattern's first group matches across the parts. */
+function idsIn(parts: string[], pattern: RegExp): Set<number> {
+  const found = new Set<number>();
+  for (const xml of parts) for (const m of xml.matchAll(pattern)) found.add(Number(m[1]));
+  return found;
 }
 
 /** A tagged line waiting in a paragraph's words for its control: its tag, name and words, and whether they are the template's own placeholder. */
@@ -253,23 +301,21 @@ function fillParagraph(xml: string, f: ProposalFields, word = "RFP", tagging?: T
     if (!value.trim()) continue;
     xml = replaceInParagraph(xml, find, () => xmlChars(value.trim()));
   }
-  if (slotted && tagging) xml = inlineControls(xml, tagging.slots);
+  if (slotted && tagging) xml = inlineControls(xml, tagging.slots, tagging.ids);
   // D-263: no named person, so the To line goes; on the TSI letter it shares a line with the date.
   if (!f.buyer_name.trim()) xml = replaceInParagraph(xml, "[Contact name]", () => "");
   if (word !== "RFP") xml = replaceInParagraph(xml, /RFP No\./, () => xmlChars(`${word} No.`));
   return xml;
 }
 
-let fieldControlId = 6100;
-
 /** D-277. A tagged line's control, as its run: the run's look kept on its words. */
-function inlineControl(slot: Slot, rPr: string): string {
-  const pr = `<w:alias w:val="${esc(slot.alias)}"/><w:tag w:val="${esc(slot.tag)}"/><w:id w:val="${fieldControlId++}"/><w:lock w:val="sdtLocked"/>${slot.showing ? "<w:showingPlcHdr/>" : ""}`;
+function inlineControl(slot: Slot, rPr: string, ids: WordIds): string {
+  const pr = `<w:alias w:val="${esc(slot.alias)}"/><w:tag w:val="${esc(slot.tag)}"/><w:id w:val="${ids.field.take()}"/><w:lock w:val="sdtLocked"/>${slot.showing ? "<w:showingPlcHdr/>" : ""}`;
   return `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent><w:r>${rPr}<w:t xml:space="preserve">${esc(slot.text)}</w:t></w:r></w:sdtContent></w:sdt>`;
 }
 
 /** D-277. Each slot's run split in three: the words before it, its control, the words after it. */
-function inlineControls(xml: string, slots: Slot[]): string {
+function inlineControls(xml: string, slots: Slot[], ids: WordIds): string {
   const split = (run: string): string => {
     const at = SLOT.exec(run);
     if (!at) return run;
@@ -287,14 +333,14 @@ function inlineControls(xml: string, slots: Slot[]): string {
     const after = t[1].slice(m.index + m[0].length);
     const head = pre || before ? `${open}${rPr}${pre}${before ? `<w:t xml:space="preserve">${before}</w:t>` : ""}</w:r>` : "";
     const tail = after || post ? split(`${open}${rPr}${after ? `<w:t xml:space="preserve">${after}</w:t>` : ""}${post}</w:r>`) : "";
-    return head + inlineControl(slots[Number(m[1])], rPr) + tail;
+    return head + inlineControl(slots[Number(m[1])], rPr, ids) + tail;
   };
   return xml.replace(/<w:r\b[^>]*>(?:(?!<\/w:r>)[\s\S])*?<\/w:r>/g, split);
 }
 
 /** D-277. The summary in its tagged control: its paragraphs, or the template's guidance in grey to type over. */
-function summaryControl(rfp_id: string, summary: string, guidance: string, protos: Protos): Block {
-  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.summary)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "summary", hash: wordsHash(summary) }))}"/><w:id w:val="${fieldControlId++}"/><w:lock w:val="sdtLocked"/>`;
+function summaryControl(rfp_id: string, summary: string, guidance: string, protos: Protos, ids: WordIds): Block {
+  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.summary)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "summary", hash: wordsHash(summary) }))}"/><w:id w:val="${ids.field.take()}"/><w:lock w:val="sdtLocked"/>`;
   if (!summary) {
     const grey = protoParagraph({ ...protos.body, rPr: '<w:rPr><w:color w:val="8A94A3"/></w:rPr>' }, [{ text: xmlChars(guidance) }]);
     return { kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>` };
@@ -303,10 +349,10 @@ function summaryControl(rfp_id: string, summary: string, guidance: string, proto
 }
 
 /** D-414. The letter's body in its tagged control, one TSI Body Text paragraph per paragraph. */
-function letterControl(rfp_id: string | undefined, body: string, protos: Protos): Block[] {
+function letterControl(rfp_id: string | undefined, body: string, protos: Protos, ids: WordIds): Block[] {
   const paras = answerParagraphs(body, protos);
   if (!rfp_id) return paras.map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml }));
-  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.letter_body)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "letter_body", hash: wordsHash(body) }))}"/><w:id w:val="${fieldControlId++}"/><w:lock w:val="sdtLocked"/>`;
+  const pr = `<w:alias w:val="${esc(WORD_FIELD_LABEL.letter_body)}"/><w:tag w:val="${esc(formatFieldTag({ rfp_id, field: "letter_body", hash: wordsHash(body) }))}"/><w:id w:val="${ids.field.take()}"/><w:lock w:val="sdtLocked"/>`;
   return [{ kind: "sdt", xml: `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>` }];
 }
 
@@ -417,7 +463,6 @@ export function withHeadingLooks(styles: string): string {
 
 /** Pixels to the EMUs Word sizes a picture in, at 96 pixels an inch. */
 const EMU = 9525;
-let figureDocPr = 9100;
 
 /**
  * D-233. The answers' graphics as the document's own pictures: each picture used gets one media part
@@ -426,7 +471,15 @@ let figureDocPr = 9100;
  */
 export class FigureParts {
   readonly used = new Map<string, { rId: string; f: FigureFile }>();
-  constructor(private readonly files: ReadonlyMap<string, FigureFile> = new Map()) {}
+  /** Each picture's drawing id: above the template's own when there is room, never one it already uses. */
+  private readonly docPr: IdCount;
+  constructor(
+    private readonly files: ReadonlyMap<string, FigureFile> = new Map(),
+    drawingIds: ReadonlySet<number> = new Set(),
+  ) {
+    const above = [...drawingIds].reduce((top, n) => Math.max(top, n), 9100) + 1;
+    this.docPr = new IdCount(above + 100_000 <= WORD_ID_MAX ? above : 9100, new Set(drawingIds));
+  }
 
   /** The paragraph that shows one graphic, or null when there is no picture for it. */
   paragraph(id: string, pPr: string): string | null {
@@ -441,7 +494,7 @@ export class FigureParts {
     const cx = width * EMU;
     const cy = height * EMU;
     const name = esc(xmlChars(f.name));
-    const n = figureDocPr++;
+    const n = this.docPr.take();
     const A = "http://schemas.openxmlformats.org/drawingml/2006/main";
     const PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture";
     return (
@@ -547,26 +600,23 @@ export function answerParagraphs(md: string, protos: Protos = DEFAULT_PROTOS, fi
   return out;
 }
 
-let controlId = 7100;
-let bookmarkId = 9100;
-
 /** D-298: a hidden bookmark (Word's leading "_") on the paragraph a matrix row's page number points at. */
 const anchorName = (id: string) => `_Sig${id.replace(/[^A-Za-z0-9]/g, "")}`.slice(0, 40);
 
-function bookmarked(p: string, name: string): string {
-  const id = bookmarkId++;
+function bookmarked(p: string, name: string, ids: WordIds): string {
+  const id = ids.bookmark.take();
   const at = p.indexOf("</w:pPr>");
   const start = at >= 0 ? at + "</w:pPr>".length : "<w:p>".length;
   return `${p.slice(0, start)}<w:bookmarkStart w:id="${id}" w:name="${name}"/>${p.slice(start, -"</w:p>".length)}<w:bookmarkEnd w:id="${id}"/></w:p>`;
 }
 
 /** D-342: a bookmark at the start of a content control's first paragraph, for an answer printed without its question. */
-function bookmarkedFirst(sdt: string, name: string): string {
+function bookmarkedFirst(sdt: string, name: string, ids: WordIds): string {
   const content = sdt.indexOf("<w:sdtContent>");
   const p = /<w:p(?=[ >])[^>]*>(?:<w:pPr>[\s\S]*?<\/w:pPr>)?/.exec(sdt.slice(content));
   if (content < 0 || !p) return sdt;
   const at = content + p.index + p[0].length;
-  const id = bookmarkId++;
+  const id = ids.bookmark.take();
   return `${sdt.slice(0, at)}<w:bookmarkStart w:id="${id}" w:name="${name}"/><w:bookmarkEnd w:id="${id}"/>${sdt.slice(at)}`;
 }
 
@@ -610,10 +660,10 @@ export function matrixTable(rows: PrintedMatrixRow[], anchored: Set<string>): st
 }
 
 /** One answer in a tagged control (word-tags.ts): its paragraphs, or grey words to type over when it is empty. */
-function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos, figures?: FigureParts): string {
+function answerControl(a: { tag: string; alias: string; text: string }, client: string, protos: Protos, ids: WordIds, figures?: FigureParts): string {
   const words = client.trim() ? a.text.replace(CLIENT_TOKEN, client.trim()) : a.text;
   const paras = words.trim() ? answerParagraphs(words, protos, figures) : [];
-  const pr = `<w:alias w:val="${esc(a.alias)}"/><w:tag w:val="${esc(a.tag)}"/><w:id w:val="${controlId++}"/><w:lock w:val="sdtLocked"/>`;
+  const pr = `<w:alias w:val="${esc(a.alias)}"/><w:tag w:val="${esc(a.tag)}"/><w:id w:val="${ids.control.take()}"/><w:lock w:val="sdtLocked"/>`;
   if (!paras.length) {
     const grey = protoParagraph({ ...protos.body, rPr: '<w:rPr><w:color w:val="8A94A3"/></w:rPr>' }, [{ text: PLACEHOLDER }]);
     return `<w:sdt><w:sdtPr>${pr}<w:showingPlcHdr/></w:sdtPr><w:sdtContent>${grey}</w:sdtContent></w:sdt>`;
@@ -621,13 +671,44 @@ function answerControl(a: { tag: string; alias: string; text: string }, client: 
   return `<w:sdt><w:sdtPr>${pr}</w:sdtPr><w:sdtContent>${paras.join("")}</w:sdtContent></w:sdt>`;
 }
 
+/** A bullet the RFP typed in front of a line ("• ", "▪ "); Word draws its own, so the typed one comes off. */
+const TYPED_BULLET = /^[•▪◦●○■□➢►▶✓]\s+/;
+
+/**
+ * A question's paragraphs. As the UAS sample writes it: the RFP's number, two spaces, the question verbatim,
+ * in TSI Question Bullet when the RFP bulleted it. D-452: a question a person joined from several rows prints
+ * each line as its own paragraph, the label in front of the first; a line with a typed bullet takes TSI Question
+ * Bullet without the typed mark, so Word shows one bullet, not two. Any other question is one paragraph, as before.
+ */
+function questionParagraphs(item: { label: string | null; text: string; bullet?: boolean; joined?: boolean }, protos: Protos): string[] {
+  const look = item.bullet ? protos.questionBullet : protos.question;
+  // A joined row with no line break in its words (a sentence the read cut in two, joined with a space) prints as before.
+  if (!item.joined || !item.text.includes("\n")) return [protoParagraph(look, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }])];
+  const lines = item.text.split("\n").map((l) => l.trim()).filter(Boolean);
+  return lines.map((line, i) => {
+    const typed = TYPED_BULLET.exec(line);
+    const words = typed ? line.slice(typed[0].length) : line;
+    const proto = typed ? protos.questionBullet : look;
+    // The last line stays on the page with the answer box under it (Design).
+    return protoParagraph(i === lines.length - 1 ? keptWithNext(proto) : proto, [{ text: xmlChars([i ? null : item.label, words].filter(Boolean).join("  ")) }]);
+  });
+}
+
+/** A look whose paragraph stays on the same page as the next one: Word's keepNext, after the style as the schema orders it. */
+function keptWithNext(p: Protos["question"]): Protos["question"] {
+  if (p.pPr.includes("<w:keepNext")) return p;
+  if (!p.pPr) return { ...p, pPr: "<w:pPr><w:keepNext/></w:pPr>" };
+  const style = /<w:pStyle [^>]*\/>/.exec(p.pPr);
+  return { ...p, pPr: style ? p.pPr.replace(style[0], `${style[0]}<w:keepNext/>`) : p.pPr.replace("<w:pPr>", "<w:pPr><w:keepNext/>") };
+}
+
 /** The response: the RFP's headings at their own Word levels, questions and answers. */
-function responseBlocks(body: BodyItem[], client: string, protos: Protos, figures?: FigureParts, underNote = false): Block[] {
+function responseBlocks(body: BodyItem[], client: string, protos: Protos, ids: WordIds, figures?: FigureParts, underNote = false): Block[] {
   const blocks: Block[] = [];
   // D-298: the questions and headings a matrix row points at, when they're in this file, carry a bookmark for its page number.
   const wanted = new Set(body.flatMap((i) => (i.kind === "matrix" ? i.rows.flatMap((r) => r.where.map((w) => w.target_id)) : [])));
   const anchored = new Set(body.flatMap((i) => ((i.kind === "heading" || i.kind === "question" || i.kind === "form") && i.id && wanted.has(i.id) ? [i.id] : [])));
-  const mark = (xml: string, id?: string) => (id && anchored.has(id) ? bookmarked(xml, anchorName(id)) : xml);
+  const mark = (xml: string, id?: string) => (id && anchored.has(id) ? bookmarked(xml, anchorName(id), ids) : xml);
   for (const item of body) {
     if (item.kind === "matrix") {
       const look = blocks.length || !underNote ? styleProto(`Heading${Math.min(Math.max(item.level, 1), 9)}`) : { pPr: `<w:pPr><w:pStyle w:val="Heading${Math.min(Math.max(item.level, 1), 9)}"/><w:pageBreakBefore w:val="0"/></w:pPr>`, rPr: "" };
@@ -646,19 +727,18 @@ function responseBlocks(body: BodyItem[], client: string, protos: Protos, figure
     } else if (item.kind === "form") {
       // D-426: the pointer sits where the answer would, in the answer's body text. With the question left out (D-342)
       // the label goes in front ("#134 · See the buyer's form."), so two such lines in one section still say which is which.
-      if (!item.answer_only) blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: xmlChars([item.label, item.text].filter(Boolean).join("  ")) }]), item.id) });
+      if (!item.answer_only) for (const [i, xml] of questionParagraphs(item, protos).entries()) blocks.push({ kind: "p", xml: i ? xml : mark(xml, item.id) });
       const words = item.answer_only && item.label ? `${item.label} · ${item.line}` : item.line;
       const line = protoParagraph(protos.body, [{ text: xmlChars(words) }]);
       blocks.push({ kind: "p", xml: item.answer_only ? mark(line, item.id) : line });
     } else if (item.answer_only) {
       // D-342: the answer alone, in the question's place; a matrix row that points here takes the answer's page.
-      const sdt = answerControl(item.answer, client, protos, figures);
-      blocks.push({ kind: "sdt", xml: item.id && anchored.has(item.id) ? bookmarkedFirst(sdt, anchorName(item.id)) : sdt });
+      const sdt = answerControl(item.answer, client, protos, ids, figures);
+      blocks.push({ kind: "sdt", xml: item.id && anchored.has(item.id) ? bookmarkedFirst(sdt, anchorName(item.id), ids) : sdt });
     } else {
       // As the UAS sample writes it: the RFP's number, two spaces, the question verbatim.
-      const words = xmlChars([item.label, item.text].filter(Boolean).join("  "));
-      blocks.push({ kind: "p", xml: mark(protoParagraph(item.bullet ? protos.questionBullet : protos.question, [{ text: words }]), item.id) });
-      blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos, figures) });
+      for (const [i, xml] of questionParagraphs(item, protos).entries()) blocks.push({ kind: "p", xml: i ? xml : mark(xml, item.id) });
+      blocks.push({ kind: "sdt", xml: answerControl(item.answer, client, protos, ids, figures) });
     }
   }
   return blocks;
@@ -766,7 +846,10 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const parts = splitBody(await docFile.async("string"));
   let blocks = parts.blocks;
   const protos = protosOf(blocks, styles);
-  const figureParts = new FigureParts(input.figures);
+  // Word refuses a file whose drawings or controls share an id, so each count starts above the template's own.
+  const xmlParts = await Promise.all(Object.keys(zip.files).filter((n) => /^word\/[^/]+\.xml$/.test(n)).map((n) => zip.file(n)!.async("string")));
+  const figureParts = new FigureParts(input.figures, idsIn(xmlParts, /<(?:wp:docPr|pic:cNvPr|wps:cNvPr|a:cNvPr)\b[^>]*?\sid="(\d+)"/g));
+  const ids = new WordIds(idsIn(xmlParts, /\bw:id(?:="|\s+w:val=")(\d+)"/g));
 
   // Cover: the first section is the light editorial cover, the second the full-bleed one.
   const breaks = blocks.map((b, i) => (hasSectionBreak(b) && b.kind === "p" ? i : -1)).filter((i) => i >= 0);
@@ -793,7 +876,6 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   }
 
   // Executive summary, response and appendices, found by their Heading 1s.
-  fieldControlId = 6100;
   // The executive summary's grey guidance, when it stays: it is in the file, so it is still to fill (D-263).
   let guidance: string | null = null;
   const exec = indexOrThrow(blocks, (b) => isHeading1(b, "executive summary"), "Executive summary heading");
@@ -809,7 +891,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
       const words = textOf(blocks[instr].xml).trim();
       // D-277: the summary in its control; an empty one shows the template's guidance to type over, still reported as to fill.
       if (input.rfp_id && (summary || /^\[Replace this section/.test(words))) {
-        blocks.splice(instr, 1, summaryControl(input.rfp_id, summary, words, protos));
+        blocks.splice(instr, 1, summaryControl(input.rfp_id, summary, words, protos, ids));
         if (!summary) guidance = words;
       } else if (summary) {
         blocks.splice(instr, 1, ...answerParagraphs(summary, protos).map((xml): Block => ({ kind: xml.startsWith("<w:tbl>") ? "tbl" : "p", xml })));
@@ -823,17 +905,15 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
     const opens = blocks.findIndex((b) => b.kind === "p" && opensLetter(textOf(b.xml).trim()));
     if (opens < 0) throw new Error("This template has no letter paragraph that opens \"On behalf of\", so the letter cannot be filled.");
     const goes = opens + 1 < blocks.length && blocks[opens + 1].kind === "p" && continuesLetter(textOf(blocks[opens + 1].xml)) ? 2 : 1;
-    blocks.splice(opens, goes, ...letterControl(input.rfp_id, body, protos));
+    blocks.splice(opens, goes, ...letterControl(input.rfp_id, body, protos, ids));
   }
 
   const response = indexOrThrow(blocks, (b) => isHeading1(b, "proposal response"), "Proposal response heading");
   const appendices = indexOrThrow(blocks, (b) => isHeading1(b, "appendices"), "Appendices heading", response + 1);
   if (blocks.slice(response + 1, appendices).some(hasSectionBreak)) throw new Error("This template's response section is not where it is expected.");
-  controlId = 7100;
-  bookmarkId = 9100;
   const note: Block[] = input.draft ? [{ kind: "p", xml: protoParagraph(protos.body, [{ text: xmlChars(input.draft), bold: true }]) }] : [];
   // D-265, Nikki: the template's "Proposal response" heading was a placeholder for a person; the RFP's first section takes its place.
-  const made = startsPage([...note, ...responseBlocks(input.body, short, protos, figureParts, note.length > 0)]);
+  const made = startsPage([...note, ...responseBlocks(input.body, short, protos, ids, figureParts, note.length > 0)]);
   blocks.splice(response, appendices - response, ...made);
 
   const appStart = blocks.findIndex((b) => isHeading1(b, "appendices"));
@@ -870,7 +950,7 @@ export async function fillProposal(template: Buffer, input: ProposalInput): Prom
   const intro = tpl.introduces;
   // D-414: a body that names the company has introduced it; the template's next mention stays plain.
   let introduced = !intro || (!!body && body.includes(intro.name));
-  const tagging: Tagging | undefined = input.rfp_id ? { rfp_id: input.rfp_id, used: new Set(), slots: [] } : undefined;
+  const tagging: Tagging | undefined = input.rfp_id ? { rfp_id: input.rfp_id, used: new Set(), slots: [], ids } : undefined;
   for (const b of blocks) {
     if (b.kind !== "p") {
       out.push(b.kind === "tbl" ? { ...b, xml: b.xml.replace(/<w:p\b(?:(?!<\/w:p>)[\s\S])*?<\/w:p>/g, (p) => fillParagraph(p, f, word, tagging)) } : b);

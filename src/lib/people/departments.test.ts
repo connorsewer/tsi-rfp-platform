@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mintCard, press } from "@/lib/actions/cards";
+import { cardViews, mintCard, press } from "@/lib/actions/cards";
 import { runAction, type ActionDef } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
@@ -104,15 +104,24 @@ describe("departments (D-408)", () => {
     expect(db.select().from(S.department_members).where(eq(S.department_members.department_id, proc)).get()).toMatchObject({ removed_by: "nikki.parker" });
   });
 
-  it("puts Ask's member change on a card the person presses", async () => {
+  it("puts Ask's member change on a card where only the person picks the line of business (D-435)", async () => {
     const { db, id } = setup();
     const ask = { ...SARAH, via: "ask" as const };
-    const card = await mintCard(db, def("department_member_add"), ask, { department_id: id("Finance"), person_id: "p-sandy", lob: "all" });
-    expect(card).toMatchObject({ ok: true, says: "Add Sandy Ortiz to Finance (every line of business)" });
-    expect(db.select().from(S.department_members).all()).toHaveLength(0);
+    const base = { department_id: id("Finance"), person_id: "p-sandy" };
+    // Ask cannot fill the line, not even with every line: a call that names it makes no card.
+    expect(await mintCard(db, def("department_member_add"), ask, { ...base, lob: "all" })).toMatchObject({ ok: false });
+    const card = await mintCard(db, def("department_member_add"), ask, base);
+    expect(card).toMatchObject({ ok: true, says: "Add Sandy Ortiz to Finance" });
     if (!card.ok) return;
-    expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: true });
-    expect(db.select().from(S.department_members).all()).toHaveLength(1);
+    const view = (await cardViews(db, SARAH, [ask.correlation_id]))[card.card_id];
+    expect(view.person).toEqual([expect.objectContaining({ name: "lob", label: "Line of business, required", kind: "choice", required: true, suggested: null })]);
+    expect(view.person?.[0].options[0]).toEqual({ value: "all", label: "Every line of business" });
+    // A press with nothing picked, or a line the card did not offer, records nothing.
+    expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted" })).toMatchObject({ ok: false, message: "Nothing was recorded: no line of business is chosen. Choose a line of business, then press the button again." });
+    expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted", edits: { lob: "MARS" } })).toMatchObject({ ok: false });
+    expect(db.select().from(S.department_members).all()).toHaveLength(0);
+    expect(await press(db, SARAH, { card_id: card.card_id, decision: "accepted", edits: { lob: "TSI_CANADA" } })).toMatchObject({ ok: true, message: "Sandy Ortiz is in Finance (Only TSI Canada)." });
+    expect(db.select().from(S.department_members).get()).toMatchObject({ only_for_lob: "TSI_CANADA" });
   });
 
   it("names Download gates' groups by department and waits to erase someone still in one", async () => {
