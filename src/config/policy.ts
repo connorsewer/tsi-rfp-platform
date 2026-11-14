@@ -39,6 +39,8 @@ export const policy = {
     triage_accept: pending(0.8, "Nikki Parker", "Checked on 13 sample notices: clear reads 0.86 to 1.00; a vendor questionnaire read 0.52 fit and was left to the written read."),
   },
   decision: {
+    /** D-520 (Signet Lite stop A3): a pursue waits on the Triage checks (D-151). Off by Connor's approval; env TRIAGE_CHECKS_BLOCK=on turns it back. */
+    triage_checks_block_pursue: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blockers A3, approved on 11 Nov with the Lite stops: the Triage checks become questions and nothing waits on them. Nikki: a missing file or certification never stops TSI from bidding. Confirmed with the Lite order on 13 Nov."),
     /** D-040. Jev's yes/no read that a loss was about a theme (price, incumbent, experience, compliance, approach) counts at or above this. */
     loss_theme_accept: pending(0.7, "Nikki Parker", "Checked on 12 loss reasons: right themes read 0.87 to 0.98, wrong ones at most 0.60."),
     /** D-038. Jev's read of a mandatory gate against the registered facts counts at or above this. */

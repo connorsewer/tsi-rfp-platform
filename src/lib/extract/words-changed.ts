@@ -28,6 +28,9 @@ export interface WordsChange {
   parts: DiffPart[];
 }
 
+/** D-521: whether a `requirement.edited` is a re-read's own, written when it moved Signet's draft onto a row with other words (`carried_from`). Not a person's change. */
+export const byReread = (metadata: unknown): boolean => typeof (metadata as { carried_from?: unknown } | null)?.carried_from === "string";
+
 type Meta = { changed?: unknown; split_into?: unknown; joined?: unknown; via?: unknown; before?: { requirement_text?: unknown }; after?: { requirement_text?: unknown } };
 
 /** Each row's word changes, by row id, for the rows whose words differ from the file's now. */
@@ -44,6 +47,8 @@ export function wordsChanged(db: Db, rfp_id: string, current: ReadonlyMap<string
   for (const e of events) {
     const m = (e.metadata ?? {}) as Meta;
     if (!e.id || !Array.isArray(m.changed) || !m.changed.includes("requirement_text")) continue;
+    // D-521: a re-read that carried Signet's draft onto the reader's new words is not a person's change.
+    if (byReread(m)) continue;
     // A Split or Join keeps the file's words, so it is not a change; after a person's change it cuts or joins their words
     // with other rows', so the words before are no longer this row's file words and the row loses its Before.
     if (m.split_into || m.joined) {

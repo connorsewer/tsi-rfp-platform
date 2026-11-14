@@ -162,7 +162,8 @@ export function stageLabel(key: StageKey): string {
 export interface StageFacts {
   /** The RFP's lifecycle state: what says which stage it is in. */
   state: RfpLifecycleState | string;
-  attested: boolean;
+  /** D-520: a pursue waits on the Triage checks (`pursueWaitsOnTriage`): only with the switch turned back and the checks not on the record. */
+  triageWaits: boolean;
   extracted: boolean;
   hasDecision: boolean;
   hasTier: boolean;
@@ -227,8 +228,8 @@ export function nextStagePath(f: StageFacts): string {
   switch (currentStage(f)) {
     case "triage":
       if (f.state === "no_pursue_closed") return "decision";
-      // D-151: the files are read before anyone attests; the Triage checks wait on Files until a decision.
-      return !f.extracted || (!f.attested && !f.hasDecision) ? "package" : "decision";
+      // Unread files land on Files. D-151 with D-520: the Triage checks hold the landing there until a decision only while a pursue waits on them.
+      return !f.extracted || (f.triageWaits && !f.hasDecision) ? "package" : "decision";
     case "plan":
       return "plan";
     case "draft":
