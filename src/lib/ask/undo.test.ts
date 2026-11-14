@@ -424,6 +424,15 @@ const CASES: Record<
     pages: PACKAGE_PAGE,
   },
   package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
+  // D-524: a person says the RFP's new copy replaces the first one, of another name.
+  package_file_replaces: {
+    before: async (s) => {
+      packageFiles(s);
+      s.db.insert(S.package_items).values({ package_item_id: "pi-rfp-v2", rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "RFP v2.pdf", normalized_display_name: "RFP v2.pdf", captured_by: "joanna.neal", document_type: "solicitation", version_status: "current", storage_reference: "x/RFP v2.pdf" }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp-v2", replaces: "pi-rfp" }),
+    pages: PACKAGE_PAGE,
+  },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
   // The Library: an entry's own acts, the bulk ones over two entries, and the expert map's owners.

@@ -267,6 +267,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     inventory: ["writer"],
     readFileAction: ["writer"],
     reopenMissingAction: ["writer"],
+    replacesFileAction: ["writer"],
     setMethodAction: ["writer"],
   },
   "app/rfps/[rfp_id]/plan/actions.ts": {
