@@ -777,18 +777,20 @@ export function RequirementsView({
         />
         {experts && rowsView && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
+        {/* Design, 14 Nov: one look for the views at every width. They take their own row, which scrolls sideways when narrow, so they stay segments with their counts. */}
+        <div className="mt-2 -mx-4 flex overflow-x-auto px-4 py-1 [scrollbar-width:none] @xl:-mx-7 @xl:px-7">
+          <Segmented
+            label="Show"
+            className="shrink-0"
+            value={showValue}
+            // D-297: the Gate filter and the Gates view choose on one axis, so a view puts the filter back to Any.
+            onValueChange={show}
+            options={showOptions}
+          />
+        </div>
         <ListToolbar
-          className="mt-2"
           filters={
             <>
-                <Segmented
-                  label="Show"
-                  className="shrink-0"
-                  value={showValue}
-                  // D-297: the Gate filter and the Gates view choose on one axis, so a view puts the filter back to Any.
-                  onValueChange={show}
-                  options={showOptions}
-                />
                 {rowsView && (
                   <>
                     {/* D-376: one file's rows at a time (Nikki, 11-04: a revised RFP and a sample agreement added to the list). Rows typed by hand have no file. */}
@@ -956,9 +958,7 @@ export function RequirementsView({
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
               {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
               {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
-              <TableHead className={cn("w-[52px]", !edit && "@xl:w-[68px]")}>
-                <span className="sr-only">Ticked</span>
-              </TableHead>
+              <TableHead className={cn("w-[76px]", !edit && "@xl:w-[92px]")}>Checked</TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
                 <TableHead hide="xl" className="w-10 @xl:w-[68px]">

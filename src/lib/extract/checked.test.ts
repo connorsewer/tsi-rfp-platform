@@ -50,11 +50,11 @@ function turnOf(s: Setup): Principal & { turn_id: string } {
 describe("requirement_check", () => {
   it("ticks rows for everyone, says who ticked, and takes a tick off", async () => {
     const s = setup();
-    expect(await tick(s, at(NIKKI, "b-1"), [s.qs[0].requirement_id, s.qs[1].requirement_id])).toMatchObject({ ok: true, message: "Ticked 2 rows." });
+    expect(await tick(s, at(NIKKI, "b-1"), [s.qs[0].requirement_id, s.qs[1].requirement_id])).toMatchObject({ ok: true, message: "Checked 2 rows." });
     const ticked = checkedRows(s.db, s.rfp_id);
     expect([...ticked.keys()].sort()).toEqual([s.qs[0].requirement_id, s.qs[1].requirement_id].sort());
     expect(ticked.get(s.qs[0].requirement_id)?.by).toBe("nikki.parker");
-    expect(await tick(s, at(JOANA, "b-2"), [s.qs[0].requirement_id], false)).toMatchObject({ ok: true, message: "Took the tick off 1 row." });
+    expect(await tick(s, at(JOANA, "b-2"), [s.qs[0].requirement_id], false)).toMatchObject({ ok: true, message: "Took the check off 1 row." });
     expect([...checkedRows(s.db, s.rfp_id).keys()]).toEqual([s.qs[1].requirement_id]);
   });
 

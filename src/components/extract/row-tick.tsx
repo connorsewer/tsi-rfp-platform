@@ -1,6 +1,7 @@
 "use client";
 
 import { Circle, CircleCheck } from "lucide-react";
+import { Tip } from "@/components/tsi/tip";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
 
-/** D-523: tick a row as worked through, or take the tick off. The toast's Undo does the opposite. */
+/** D-523: check a row as worked through, or take the check off. The toast's Undo does the opposite. */
 async function tickRow(rfpId: string, id: string, checked: boolean, set: Act, refresh: () => void, undoing = false): Promise<void> {
   const fd = new FormData();
   fd.set("requirement_ids", id);
@@ -30,24 +31,29 @@ export function RowTick({ rfpId, row, set }: { rfpId: string; row: Pick<Requirem
   const router = useRouter();
   const [pending, start] = useTransition();
   const on = !!row.checked;
-  const who = row.checked ? `Ticked by ${row.checked.by}, ${monthDay(row.checked.at, zone)}` : null;
+  const who = row.checked ? `Checked by ${row.checked.by}, ${monthDay(row.checked.at, zone)}` : null;
   const Icon = on ? CircleCheck : Circle;
-  if (!set) return on ? <Icon aria-label={who ?? undefined} className="size-4 text-muted-foreground" /> : null;
+  // A checked row shows a filled check, so it never reads as the bulk-select box at the row's start (Design, 14 Nov).
+  const mark = on ? "size-4 fill-muted-foreground text-background" : "size-4";
+  if (!set) return on ? <Icon aria-label={who ?? undefined} className={mark} /> : null;
   return (
+    <Tip text={on ? `${who}. Press to take the check off.` : "Mark as checked"}>
     <Button
       type="button"
       size="icon-sm"
       variant="ghost"
       aria-pressed={on}
       aria-busy={pending || undefined}
-      aria-label={on ? `${row.label} ticked. ${who}. Take the tick off` : `Tick ${row.label}`}
+      aria-label={on ? `${row.label} checked. ${who}. Take the check off` : `Mark ${row.label} as checked`}
       onClick={(e) => {
         e.stopPropagation();
         if (!pending) start(() => tickRow(rfpId, row.id, !on, set, router.refresh));
       }}
-      className={cn(on ? "text-muted-foreground" : "text-tertiary opacity-60 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100")}
+      // The circle stays small; the press is 44 px on touch.
+      className={cn("pointer-coarse:size-11", on ? "text-muted-foreground" : "text-tertiary opacity-60 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100")}
     >
-      <Icon aria-hidden className="size-4" />
+      <Icon aria-hidden className={mark} />
     </Button>
+    </Tip>
   );
 }

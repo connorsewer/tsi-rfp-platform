@@ -29,7 +29,7 @@ const EVENT_LABEL: Record<string, string> = {
   "exhibit.put_back": "Exhibit put back on this RFP",
   "requirement.owner_assigned": "Writer assigned",
   "requirement.expert_set": "Expert chosen",
-  "requirement.checked": "Row ticked",
+  "requirement.checked": "Row checked",
   "requirement_gate.added": "Made a gate",
   "requirement_gate.removed": "Removed as a gate",
   "requirement_gate.category_changed": "Gate category changed",

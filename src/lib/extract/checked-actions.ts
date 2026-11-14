@@ -48,10 +48,10 @@ export const CHECKED_ACTIONS = {
       if (rows.length !== new Set(i.requirement_ids).size) return refuse("invalid_input", "Those rows are not on this RFP's list. Read the Requirements page again for their ids.");
       const ticked = checkedRows(db, i.rfp_id);
       const changing = rows.filter((r) => ticked.has(r.requirement_id) !== i.checked);
-      if (!changing.length) return refuse("invalid_input", i.checked ? "Those rows are already ticked." : "Those rows have no tick.");
+      if (!changing.length) return refuse("invalid_input", i.checked ? "Those rows are already checked." : "Those rows are not checked.");
       const what = changing.length === 1 ? label(changing[0]) : count(changing.length, "row");
       return {
-        says: i.checked ? `Tick ${what}` : `Take the tick off ${what}`,
+        says: i.checked ? `Check ${what}` : `Take the check off ${what}`,
         shows: { rows: changing.length, already: rows.length - changing.length },
         versions: { [`checked:${i.rfp_id}`]: digest(changing.map((r) => [r.requirement_id, ticked.has(r.requirement_id)])) },
       };
@@ -66,9 +66,9 @@ export const CHECKED_ACTIONS = {
         for (const r of changing) setChecked(t, principal, r, i.checked);
         return changing.length;
       });
-      if (!changed) return { ok: false, message: i.checked ? "Those rows are already ticked." : "Those rows have no tick." };
+      if (!changed) return { ok: false, message: i.checked ? "Those rows are already checked." : "Those rows are not checked." };
       const what = count(changed, "row");
-      return { ok: true, message: i.checked ? `Ticked ${what}.` : `Took the tick off ${what}.` };
+      return { ok: true, message: i.checked ? `Checked ${what}.` : `Took the check off ${what}.` };
     },
   }),
 };

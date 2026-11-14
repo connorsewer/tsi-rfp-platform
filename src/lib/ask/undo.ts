@@ -108,7 +108,7 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "requirement.owner_assigned":
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
     case "requirement.checked":
-      return e.new_state === "checked" ? `Ticked ${row}` : `Took the tick off ${row}`;
+      return e.new_state === "checked" ? `Checked ${row}` : `Took the check off ${row}`;
     case "requirement.expert_set":
       return e.new_state === "none" ? `Said ${row} needs no expert` : e.new_state ? `Chose the expert for ${row}` : `Cleared the expert of ${row}`;
     case "comment.added":
