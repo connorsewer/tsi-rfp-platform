@@ -16,7 +16,6 @@ import { fileRequest, requestsFor } from "./requests";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { chargeFields, currentCharge } from "@/lib/domain/charge";
 import { listHold } from "@/lib/extract/list-gate";
-import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * Work and propose ops. Each wraps the same library function the app's own
