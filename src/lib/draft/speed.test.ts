@@ -1,9 +1,9 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks/content-retrieval-and-response-draft";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { otherSpeed, setDraftingSpeed, SPEED_NOTE, SPEED_SAME, speedOf } from "./speed";
+import { otherSpeed, setDraftingSpeed, SPEED_NOTE, SPEED_SAME, speedOf, speedSetAt } from "./speed";
 
 /** D-515: an RFP drafts at its own speed, else its deal owner's, else Standard. */
 
@@ -50,6 +50,31 @@ describe("setDraftingSpeed", () => {
     expect(setDraftingSpeed(db, { rfp_id, speed: "full", actor_id: "nikki.parker" })).toEqual({ ok: false, message: SPEED_SAME("full") });
     db.update(S.rfp_opportunities).set({ lifecycle_state: "won_closed" }).run();
     expect(setDraftingSpeed(db, { rfp_id, speed: "standard", actor_id: "nikki.parker" })).toEqual({ ok: false, message: "This RFP is closed." });
+  });
+});
+
+describe("speedSetAt", () => {
+  it("after an Undo, is the time of the set it brought back, not of the Undo", async () => {
+    const { recordEvent } = await import("@/lib/domain/events");
+    const { db, rfp_id } = seed();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      vi.setSystemTime(new Date("2026-11-01T00:00:00.000Z"));
+      setDraftingSpeed(db, { rfp_id, speed: "full", actor_id: "nikki.parker" });
+      const first = speedSetAt(db, rfp_id);
+      vi.setSystemTime(new Date("2026-11-02T00:00:00.000Z"));
+      setDraftingSpeed(db, { rfp_id, speed: "standard", actor_id: "nikki.parker" });
+      const second = db.select().from(S.workflow_events).where(eq(S.workflow_events.new_state, "standard")).get()!;
+      expect(speedSetAt(db, rfp_id)).toBe(second.event_at);
+      // Undo the second set: Full is back, and so is the first set's time.
+      vi.setSystemTime(new Date("2026-11-03T00:00:00.000Z"));
+      db.update(S.rfp_opportunities).set({ drafting_speed: "full" }).run();
+      recordEvent(db, { correlation_id: "u", rfp_id, event_type: "drafting.speed_set", actor_type: "user", actor_id: "nikki.parker", previous_state: "standard", new_state: "full", metadata: { reverses: second.event_id, reverses_type: "drafting.speed_set" } });
+      expect(speedSetAt(db, rfp_id)).toBe(first);
+      expect(first).not.toBe(second.event_at);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

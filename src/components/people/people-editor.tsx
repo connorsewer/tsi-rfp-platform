@@ -53,6 +53,8 @@ export interface PersonDraft {
   rfp_responsibility: string | null;
   /** D-515. How fully RFPs they are deal owner on draft, unless an RFP says otherwise. Null: Standard. */
   drafting_speed?: DraftingSpeed | null;
+  /** RFPs they are deal owner on. The speed field shows only for a deal owner, or someone who already has Full. */
+  deals?: number;
   left: boolean;
   covers: number;
   /** D-097: their resumes and bios on the People shelf, newest first. */
@@ -358,6 +360,7 @@ export function PersonDialog({
   const [confirmErase, setConfirmErase] = useState(false);
   const erased = isErased(p);
   const [v, setV] = useState(p);
+  const dealOwner = !!p.deals || !!p.drafting_speed;
   const { pending, busy, run } = useAct();
   const text = (k: keyof PersonDraft) => ({ value: (v[k] as string | null) ?? "", onChange: (e: React.ChangeEvent<HTMLInputElement>) => setV((s) => ({ ...s, [k]: e.target.value })) });
   const show = () => {
@@ -383,7 +386,8 @@ export function PersonDialog({
             onSubmit={(e) => {
               e.preventDefault();
               if (!v.name.trim() || pending) return;
-              run(save, form({ person_id: p.person_id, name: v.name, title: v.title, department: v.department, email: v.email, phone: v.phone, rfp_responsibility: v.rfp_responsibility, drafting_speed: v.drafting_speed ?? "standard" }), () => setOpen(false), "save");
+              // A person who is no deal owner has no speed field, so the form leaves their setting as it is.
+              run(save, form({ person_id: p.person_id, name: v.name, title: v.title, department: v.department, email: v.email, phone: v.phone, rfp_responsibility: v.rfp_responsibility, ...(dealOwner ? { drafting_speed: v.drafting_speed ?? "standard" } : {}) }), () => setOpen(false), "save");
             }}
           >
             <DialogHeader>
@@ -409,13 +413,13 @@ export function PersonDialog({
             <FormField label="Answers for">
               <Input {...text("rfp_responsibility")} autoComplete="off" />
             </FormField>
-            <FormField label="Drafts on their RFPs">
+            {dealOwner && <FormField label="Answer length on their RFPs">
               <ChoiceSelect
                 value={v.drafting_speed ?? "standard"}
                 onValueChange={(x) => setV((s) => ({ ...s, drafting_speed: x as DraftingSpeed }))}
                 options={DRAFTING_SPEED.map((d) => ({ value: d, label: `${SPEED_WORDS[d]}: ${SPEED_MEANS[d].toLowerCase().replace(/\.$/, "")}` }))}
               />
-            </FormField>
+            </FormField>}
             {p.person_id && addFile && !p.left && (
               <div className="grid gap-1.5 text-table">
                 <div className="flex items-center justify-between gap-2">

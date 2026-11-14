@@ -1,4 +1,5 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
+import { withoutReversed } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { DraftingSpeed } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
@@ -43,11 +44,20 @@ export function speedOf(db: Db, rfp_id: string): SpeedRead | null {
 /**
  * When a person last set the RFP's own speed, or null when it follows the deal owner. Answers
  * drafted before then were written at the other speed; Apply brings those, and only those, to it.
+ * A speed that comes from the deal owner is never applied: when the owner's setting or the owner
+ * changes, new drafts follow and answers already drafted stay as they are (D-515).
  */
 export function speedSetAt(db: Db, rfp_id: string): string | null {
   const rfp = db.select({ speed: rfp_opportunities.drafting_speed }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp?.speed) return null;
-  return db.select({ at: workflow_events.event_at }).from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "drafting.speed_set"))).orderBy(desc(workflow_events.sequence)).get()?.at ?? null;
+  // A set that Undo took back reads as never made, so after an Undo the time is that of the set it brought back.
+  const sets = db
+    .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata, at: workflow_events.event_at })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "drafting.speed_set")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  return withoutReversed(sets).at(-1)?.at ?? null;
 }
 
 export type SpeedResult = { ok: true; message: string } | { ok: false; message: string };

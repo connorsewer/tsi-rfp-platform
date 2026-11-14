@@ -103,8 +103,8 @@ export function RevisionNotes({
 
 /** D-115. With nothing on the answer asking for a change, the writer says what should change. */
 /**
- * D-515: `other` is this answer at the other speed, one press: "Write it fuller" on a Standard
- * RFP, "Write it shorter" on a Full one. It is a revision with a set note, so edits and Undo hold.
+ * D-515: `other` is this answer at the other speed: "Write it fuller" on a Standard RFP, "Write it
+ * shorter" on a Full one. It puts that note in the box; the writer can add to it and presses Revise.
  */
 export function ReviseButton({ rfpId, requirementId, cost, revise, other }: { rfpId: string; requirementId: string; cost: string | null; revise: (rfp_id: string, fd: FormData) => Promise<Result>; other?: { label: string; note: string } }) {
   const [open, setOpen] = useState(false);
@@ -129,14 +129,9 @@ export function ReviseButton({ rfpId, requirementId, cost, revise, other }: { rf
                 type="button"
                 size="sm"
                 variant="outline"
-                disabled={pending}
+                disabled={pending || note.includes(other.note)}
                 className="mr-auto"
-                onClick={() => {
-                  const fd = new FormData();
-                  fd.set("requirement_id", requirementId);
-                  fd.set("note", other.note);
-                  run(fd);
-                }}
+                onClick={() => setNote((n) => (n.trim() ? `${other.note} ${n.trim()}` : other.note))}
               >
                 {other.label}
               </Button>

@@ -529,6 +529,8 @@ export interface DirectoryPerson extends Contact {
   rfp_responsibility: string | null;
   /** D-515. Null: Standard. */
   drafting_speed: DraftingSpeed | null;
+  /** D-515. RFPs they are deal owner on; their drafting speed only matters when this is above 0. */
+  deals: number;
   /** Subject areas they own or back up now. */
   owns: number;
   backs: number;
@@ -560,6 +562,7 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     if (r.role_type === "backup") o.backs++;
     owns.set(p.person_id, o);
   }
+  const deals = new Map(db.select({ id: rfp_opportunities.opportunity_owner_id, n: sql<number>`count(*)` }).from(rfp_opportunities).groupBy(rfp_opportunities.opportunity_owner_id).all().map((r) => [r.id, r.n] as const));
   const current = new Set(rows.map((r) => r.person_id));
   const gone = new Set(whoLeft(all));
   // An area whose people left stays on the page, empty, so it can be filled where it's seen.
@@ -575,7 +578,7 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     areas: [...areas.values()]
       .sort((a, b) => a.domain.localeCompare(b.domain) || (a.subject ?? "").localeCompare(b.subject ?? "") || (a.line_of_business ?? "").localeCompare(b.line_of_business ?? "")),
     people: [...roster.values()]
-      .map((p) => ({ ...contact(p), rfp_responsibility: p.rfp_responsibility, drafting_speed: p.drafting_speed ?? null, owns: 0, backs: 0, ...owns.get(p.person_id), left: gone.has(p.person_id) }))
+      .map((p) => ({ ...contact(p), rfp_responsibility: p.rfp_responsibility, drafting_speed: p.drafting_speed ?? null, deals: deals.get(p.person_id) ?? 0, owns: 0, backs: 0, ...owns.get(p.person_id), left: gone.has(p.person_id) }))
       .sort((a, b) => Number(a.left) - Number(b.left) || a.name.localeCompare(b.name)),
     domains: Object.keys(CONTENT_DOMAIN_KEYWORDS).sort(),
   };

@@ -54,7 +54,7 @@ export function DraftingNotes({
   setSpeed,
   quiet = false,
 }: {
-  /** D-5: with no notes and nothing to apply, check or review, the line shows only the speed and Change (D-515). */
+  /** D-5: with no notes and nothing to apply, check or review, the line hides; at Full it shows only the speed and Change (D-515). */
   quiet?: boolean;
   rfpId: string;
   view: DraftingNotesView;
@@ -88,19 +88,21 @@ export function DraftingNotes({
   const firstLine = view.notes.split("\n")[0];
 
   const idle = quiet && !view.notes && !view.waiting && !view.running && !view.consistency.running && view.consistency.editable <= 1;
+  // D-515: Standard is what everyone expects, so the line names the speed only at Full.
+  const full = view.speed.speed === "full";
   const speedLine = `${SPEED_WORDS[view.speed.speed]} answers${view.speed.owner ? `, from ${view.speed.owner}'s setting` : ""}`;
   const applies = !!view.notes || !!view.speedToApply;
   return (
     <>
-      <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-meta text-tertiary">
-        <span>{speedLine}</span>
+      {(full || !idle) && <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-meta text-tertiary">
+        {full && <span>{speedLine}</span>}
         {idle ? (
           <button type="button" className={LINK} onClick={() => setOpen(true)}>
             Change
           </button>
         ) : (
           <>
-        <span aria-hidden>·</span>
+        {full && <span aria-hidden>·</span>}
         {view.notes ? (
           <span className="min-w-0 truncate">Notes: {firstLine}</span>
         ) : (
@@ -127,7 +129,7 @@ export function DraftingNotes({
         )}
           </>
         )}
-      </p>
+      </p>}
       <Sheet
         open={open}
         onOpenChange={(next) => {
@@ -155,7 +157,7 @@ export function DraftingNotes({
                 <Radio.Root
                   key={d}
                   value={d}
-                  className="flex min-h-10 items-center justify-center border-r border-border bg-surface text-body outline-none transition-colors duration-(--dur-1) last:border-r-0 hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 data-checked:bg-surface-selected data-checked:text-foreground data-checked:shadow-[inset_0_0_0_2px_var(--color-primary)] pointer-coarse:min-h-11"
+                  className="flex min-h-10 items-center justify-center border-r border-border bg-surface text-body outline-none transition-colors duration-(--dur-1) last:border-r-0 hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2 data-checked:bg-surface-selected data-checked:font-semibold data-checked:text-foreground pointer-coarse:min-h-11"
                 >
                   {SPEED_WORDS[d]}
                 </Radio.Root>
