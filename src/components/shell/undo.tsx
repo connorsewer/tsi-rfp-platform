@@ -235,6 +235,33 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     };
   }, [store, flush]);
 
+  // A press on any other act writes the held one first (D-522). Next sends server actions one at a time, in the order they
+  // start, so the held act lands before the act pressed: an Accept, then a Save on the same answer, or a Reject, then
+  // Accept all, land in that order. The toast's own Undo is not a press elsewhere, nor is ⌘Z.
+  useEffect(() => {
+    const ACTS = "button, a[href], [role=button], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=tab], [role=switch], [role=checkbox], input[type=submit], input[type=checkbox], input[type=radio], select";
+    const elsewhere = (t: EventTarget | null): t is Element => t instanceof Element && !t.closest("[data-sonner-toaster]");
+    const typing = (t: Element) => t.closest("input, textarea, select, [contenteditable=true]") !== null;
+    const press = (e: Event) => {
+      if (store.pending.size && elsewhere(e.target) && (e.type === "submit" || e.target.closest(ACTS))) void flush();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (!store.pending.size || !elsewhere(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+      // Enter or Space on a control, or a one-key shortcut outside a field.
+      const onControl = (e.key === "Enter" || e.key === " ") && e.target.closest(ACTS);
+      const shortcut = e.key.length === 1 && e.key !== " " && !typing(e.target);
+      if (onControl || shortcut) void flush();
+    };
+    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("submit", press, true);
+    document.addEventListener("keydown", key, true);
+    return () => {
+      document.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("submit", press, true);
+      document.removeEventListener("keydown", key, true);
+    };
+  }, [store, flush]);
+
   useKeys(
     [
       {
