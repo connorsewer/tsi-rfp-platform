@@ -1,0 +1,74 @@
+import { expect, test, type Page } from "@playwright/test";
+import { open } from "./every-page";
+
+/**
+ * D-522 (D-100, D-204): Accept, Reject and Keep wait six seconds with Undo before they are written. A move keeps
+ * Undo; a press that can write writes the held act first, so the two land in the order pressed. seed-held.ts gives
+ * the RFP two answer changes and one best guess.
+ */
+async function document(page: Page) {
+  await open(page, "/rfps");
+  await page.getByRole("link", { name: /Held Undo Water District/ }).first().click();
+  await page.waitForURL(/\/rfps\/[^/]+/);
+  const rfp = new URL(page.url()).pathname.split("/")[2];
+  await open(page, `/rfps/${rfp}/drafting/document`);
+  return rfp;
+}
+const toast = (page: Page) => page.locator("[data-sonner-toast]");
+
+for (const width of [1280, 400]) {
+  test(`at ${width} px: Accept waits with Undo, a move keeps it, and Undo leaves the change waiting`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await document(page);
+    const accept = page.getByRole("button", { name: "Accept", exact: true }).first();
+    await accept.scrollIntoViewIfNeeded();
+    const before = await page.getByRole("button", { name: "Accept", exact: true }).count();
+    await accept.click();
+    await expect(toast(page)).toContainText("Change accepted");
+    await expect(page.getByText("Accepting. Undo keeps the answer as it is.")).toBeVisible();
+    // J only moves: Undo stays.
+    await page.locator("body").press("j");
+    await expect(toast(page).getByRole("button", { name: "Undo" })).toBeVisible();
+    await toast(page).getByRole("button", { name: "Undo" }).click();
+    await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(before);
+    // Nothing was written: the change still waits after a fresh read.
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(before);
+  });
+}
+
+test("Keep on a best guess waits with Undo, and Undo keeps the guess waiting", async ({ page }) => {
+  await document(page);
+  const keep = page.getByRole("button", { name: "Keep", exact: true }).first();
+  await keep.scrollIntoViewIfNeeded();
+  await keep.click();
+  await expect(toast(page)).toContainText("Kept as your edit");
+  await toast(page).getByRole("button", { name: "Undo" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Keep", exact: true })).toHaveCount(1);
+});
+
+test("Reject, then Accept on another change at once: the Reject is written first, then the Accept", async ({ page }) => {
+  await document(page);
+  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(2);
+  const rejectFirst = page.getByRole("button", { name: "Reject", exact: true }).first();
+  await rejectFirst.scrollIntoViewIfNeeded();
+  await rejectFirst.click();
+  await expect(toast(page)).toContainText("Change rejected");
+  // A press that writes writes the held Reject now, well before its six seconds.
+  const started = Date.now();
+  await page.getByRole("button", { name: "Accept", exact: true }).first().click();
+  await expect(toast(page)).toContainText("Change accepted");
+  await page.waitForTimeout(1_500);
+  // Read from a second page, so this page's held Accept stays held: the Reject is already on the record.
+  const other = await page.context().newPage();
+  await open(other, page.url());
+  await expect(other.getByRole("button", { name: "Accept", exact: true })).toHaveCount(1);
+  expect(Date.now() - started).toBeLessThan(6_000);
+  // The Accept is written when its six seconds end.
+  await expect(async () => {
+    await other.reload();
+    await expect(other.getByRole("button", { name: "Accept", exact: true })).toHaveCount(0, { timeout: 1_000 });
+  }).toPass({ timeout: 15_000 });
+  await other.close();
+});
