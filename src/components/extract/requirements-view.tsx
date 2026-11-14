@@ -4,7 +4,7 @@ import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { memo, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -32,8 +32,8 @@ import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
-import { CHECKS, expertKey, GATE_ORIGINS, gateOrigin, isGate, NO_FILE, NO_OWNER, rowMatches, type GateOrigin } from "@/lib/extract/row-filter";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
+import { byExpert, CHECKS, expertKey, GATE_ORIGINS, gateOrigin, isGate, NO_FILE, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateOrigin, type PlanView } from "@/lib/extract/row-filter";
+import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { ROLE } from "@/lib/design/roles";
@@ -82,6 +82,8 @@ const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as c
 /** D-376: the views' names; the two views off the list were folds under each file. */
 const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", twice: "Listed twice", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
 const NO_DEPARTMENTS: ExpertDepartment[] = [];
+/** D-523: what Show can hold: a Plan view, or one of the views off the rows (Gates, Forms and exhibits, Removed rows, Left off). */
+type ShowValue = PlanView | Exclude<(typeof VIEWS)[number], "all">;
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
 type Act = (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
@@ -192,6 +194,8 @@ const PARAMS = {
   act: parseAsStringLiteral(["split", "join", "expert"] as const),
   /** D-509: one expert's rows: "person:<id>", "department:<id>", "none", or "suggested" for rows nobody chose yet. */
   expert: parseAsString,
+  /** D-523: "expert" draws the rows in groups by who each goes to (the Plan page's By expert). */
+  group: parseAsStringLiteral(["expert"] as const),
 };
 
 /** D-270: what the Send to an expert dialog shows and does. Left out for a viewer, who sees only the list. */
@@ -466,6 +470,15 @@ export function RequirementsView({
   }, [data.rows, twice, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
     return data.rows.filter((r) => rowMatches(r, { gates: p.filter === "gates", kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }, label));
   }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  // The filters as the URL holds them now, for the list and for which Show view is lit.
+  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  // D-523: By expert draws the same rows in groups; each row keeps its place in the list inside its group.
+  const groups = useMemo(() => {
+    const shown = data.rows.filter((r) => rowMatches(r, { ...facets, gates: p.filter === "gates" }, label));
+    return p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
+  }, [data.rows, facets, p.filter, p.group]);
+  const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
+  const groupStart = useMemo(() => new Map(groups.length > 1 ? groups.map((g) => [g.rows[0].id, g] as const) : []), [groups]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -642,6 +655,21 @@ export function RequirementsView({
     return n;
   }, [data.rows]);
   const counts = { all: f.requirements, gates: gateCount, twice: data.rows.filter((r) => r.twin_of).length, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
+  const counts = { all: f.requirements, gates: gateCount, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
+  // D-523: the Plan page's views lead Show; each is the filters it sets, so the view lit is the one the filters make.
+  const planCount = useMemo(() => planCounts(data.rows), [data.rows]);
+  const planNow = p.filter === "all" ? (planViewOf(facets, p.group) ?? "document") : null;
+  const showValue: ShowValue = planNow ?? (p.filter as Exclude<(typeof VIEWS)[number], "all">);
+  const showOptions = [
+    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0)).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
+    ...VIEWS.filter((v) => v !== "all" && (counts[v] > 0 || v === p.filter)).map((v) => ({ value: v as ShowValue, label: VIEW_WORDS[v], count: counts[v] })),
+  ];
+  const show = (v: ShowValue) => {
+    if (!(PLAN_VIEWS as readonly string[]).includes(v)) return void setP({ filter: v as (typeof VIEWS)[number], gate: null, group: null });
+    const preset = planPreset(v as PlanView);
+    // A view sets its own filters and puts every other one back to Any.
+    void setP({ filter: null, mandatory: null, library: null, file: null, expert: null, words: null, gate: null, q: null, group: preset.group, check: preset.facets.check ?? null, kind: preset.facets.kind ?? null, owner: preset.facets.owner ?? null });
+  };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
   const usualGate = useMemo(() => {
@@ -756,10 +784,10 @@ export function RequirementsView({
                 <Segmented
                   label="Show"
                   className="shrink-0"
-                  value={p.filter}
+                  value={showValue}
                   // D-297: the Gate filter and the Gates view choose on one axis, so a view puts the filter back to Any.
-                  onValueChange={(v) => void setP({ filter: v === "all" ? null : v, gate: null })}
-                  options={VIEWS.filter((v) => v === "all" || counts[v] > 0 || v === p.filter).map((v) => ({ value: v, label: VIEW_WORDS[v], count: counts[v] }))}
+                  onValueChange={show}
+                  options={showOptions}
                 />
                 {rowsView && (
                   <>
@@ -939,9 +967,19 @@ export function RequirementsView({
             </TableRow>
           </TableHeader>
           <TableBody>
-            {matches.map((r) => (
-              <RequirementRow key={r.id} row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
-            ))}
+            {matches.map((r) => {
+              const starts = groupStart.get(r.id);
+              return (
+                <Fragment key={r.id}>
+                  {starts && (
+                    <TableGroupRow colSpan={12}>
+                      {starts.label} <span className="font-normal text-muted-foreground">{starts.rows.length}</span>
+                    </TableGroupRow>
+                  )}
+                  <RequirementRow row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
+                </Fragment>
+              );
+            })}
           </TableBody>
         </Table>
       )}
