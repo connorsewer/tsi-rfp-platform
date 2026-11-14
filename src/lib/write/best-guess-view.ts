@@ -1,8 +1,8 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { ai_runs, content_items } from "@/lib/domain/schema";
+import { ai_runs, content_items, requirements } from "@/lib/domain/schema";
 import { blanksOf, blankQuestion } from "@/lib/draft/blanks";
-import { guessBlanks, waitingGuess } from "@/lib/draft/best-guess";
+import { guessBlanks, strictGuess, waitingGuess } from "@/lib/draft/best-guess";
 import { isOneClient } from "@/lib/library/one-client-read";
 
 /**
@@ -41,7 +41,8 @@ export function guessView(db: Db, requirement_id: string, latestVersion: number 
   if (!g) return null;
   const words = addedWords(g.base_text, g.proposed_text);
   const run = g.ai_run_id ? db.select({ output: ai_runs.output }).from(ai_runs).where(eq(ai_runs.ai_run_id, g.ai_run_id)).get() : undefined;
-  const fromRun = guessBlanks(run?.output);
+  const question = db.select({ category: requirements.category, requirement_text: requirements.requirement_text }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get();
+  const fromRun = guessBlanks(run?.output, !question || strictGuess(question));
   const ids = [...new Set(fromRun.flatMap((b) => (b.likely ? [b.likely.source_id] : [])))];
   const entries = new Map(
     (ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : []).map((e) => [e.content_item_id, e] as const),
