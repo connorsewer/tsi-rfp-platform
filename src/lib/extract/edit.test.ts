@@ -243,6 +243,15 @@ describe("removeRequirement", () => {
     expect(db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, guess.proposed_change_id)).get()).toMatchObject({ decision: "pending" });
   });
 
+  it("refuses to remove a question whose draft Signet rewrote from a person's note: that version is theirs (D-521)", () => {
+    const { db, rfp_id } = setup();
+    const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
+    const v = db.insert(response_items).values({ rfp_id, requirement_id: requirement_id!, response_text: "Rewritten from the note.", version: 2 }).returning().get();
+    db.insert(workflow_events).values({ rfp_id, correlation_id: "rev", event_type: "response_item.drafted", actor_type: "system", actor_id: "draft.draftResponse", related_object_type: "response_item", related_object_id: v.response_item_id, metadata: { requirement_id, version: 2, revised_from: 1 } }).run();
+    expect(removeRequirement(db, { rfp_id, requirement_id: requirement_id!, actor_id: "a.b" })).toMatchObject({ ok: false });
+    expect(db.select().from(response_items).all()).toHaveLength(1);
+  });
+
   it("retypes a question whose only work is Signet's draft, and Undo makes it a question with its draft again (D-521)", () => {
     const { db, rfp_id } = setup();
     const { requirement_id } = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" });
