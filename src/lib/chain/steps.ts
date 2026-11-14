@@ -1,4 +1,5 @@
 import { log } from "@/lib/log/logger";
+import { VIA, type Via } from "@/lib/domain/enums";
 import { count } from "@/lib/format/count";
 import { span } from "@/lib/rfp/lifecycle";
 import { and, desc, eq, ne } from "drizzle-orm";
@@ -233,6 +234,7 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
   const fields = await extractMetadata(db, gateway, rfp_id, job.correlation_id);
   say(0.5, "Reading the requirements again");
   const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"), {
+    via: viaOf(job.payload.via),
     onProgress: (done, total) => say(0.5 + 0.4 * (done / total), requirementsLine(done, total, true)),
   });
   if (unsortedForms(db, rfp_id).length) {
@@ -341,4 +343,9 @@ export function dismissStep(db: Db, rfp_id: string, job_id: string, actor_id: st
     .where(eq(jobs.job_id, job_id))
     .run();
   return { ok: true, message: `${STEP_NAME[job.kind as StepKind]} is off the status line.` };
+}
+
+/** How the person who started the job acted, when the job says; a job with none ran as a task. */
+function viaOf(v: unknown): Via {
+  return typeof v === "string" && (VIA as readonly string[]).includes(v) ? (v as Via) : "task";
 }

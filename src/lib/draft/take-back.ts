@@ -4,12 +4,13 @@ import { reverserOf } from "@/lib/actions/reversers";
 import { changeOf, reverseChanges, type Kept } from "@/lib/actions/undo-core";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { jobs, proposed_changes, requirements, response_items, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { jobs, proposed_changes, response_items, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { appendEvent } from "@/lib/actions/events";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
 import { drafterLive } from "@/lib/extract/jobs";
 import { answerName } from "@/lib/write/answer-name";
+import { restoreVersion, type KeptDraft } from "./draft-undo";
 
 /**
  * D-506: Take back this run. A drafting run that started on its own (first drafts) wrote its drafts
@@ -165,7 +166,7 @@ export function takeBackRun(db: Db, principal: Principal, input: { rfp_id: strin
 
 type Withdrawn = {
   event: WorkflowEventRow;
-  kept: { row: typeof response_items.$inferInsert & { response_item_id: string; requirement_id: string }; sources: Array<typeof source_references.$inferInsert> };
+  kept: KeptDraft;
   status_at: string | null;
   status_after: string | null;
 };
@@ -239,28 +240,7 @@ export function putBackRun(db: Db, principal: Principal, input: { rfp_id: string
         kept.push({ what, why: "The question has an answer now, so the draft stays out." });
         continue;
       }
-      const have = new Set(
-        w.kept.sources.length
-          ? tx.select({ id: source_references.source_reference_id }).from(source_references).where(inArray(source_references.source_reference_id, w.kept.sources.map((x) => x.source_reference_id!))).all().map((r) => r.id)
-          : [],
-      );
-      const missing = w.kept.sources.filter((x) => !have.has(x.source_reference_id!));
-      if (missing.length) tx.insert(source_references).values(missing).run();
-      tx.insert(response_items).values(w.kept.row).run();
-      // Its question goes back to the status it had, unless someone moved it since.
-      const now = tx.select({ s: requirements.status }).from(requirements).where(eq(requirements.requirement_id, w.kept.row.requirement_id)).get()?.s;
-      if (w.status_at && w.status_after && now === w.status_after)
-        tx.update(requirements).set({ status: w.status_at as typeof requirements.$inferSelect.status }).where(eq(requirements.requirement_id, w.kept.row.requirement_id)).run();
-      appendEvent(tx, by, {
-        rfp_id: input.rfp_id,
-        event_type: "response_item.draft_put_back",
-        previous_state: null,
-        new_state: w.kept.row.status ?? "drafted",
-        reason: PUT_BACK,
-        related_object_type: "response_item",
-        related_object_id: w.kept.row.response_item_id,
-        metadata: { requirement_id: w.kept.row.requirement_id, version: w.kept.row.version, puts_back: w.event.event_id, puts_back_run: correlation_id },
-      });
+      restoreVersion(tx, w, { principal: by, reason: PUT_BACK, link: { puts_back: w.event.event_id, puts_back_run: correlation_id } });
       reversed.push(what);
     }
     for (const e of withdrawnQuestions(tx, input.rfp_id, correlation_id)) {

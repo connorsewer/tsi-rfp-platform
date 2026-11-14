@@ -10,6 +10,7 @@ import { ReadThisFile } from "@/components/package/read-this-file";
 import { fileReadOf } from "@/lib/extract/sources";
 import { fileReads } from "@/lib/extract/requirements-view";
 import { scanSummary } from "@/lib/ingest/passages/scan-bands";
+import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { count } from "@/lib/format/count";
 import { latestStepJob } from "@/lib/chain/steps";
 import { isJobLive } from "@/lib/extract/jobs";
@@ -320,7 +321,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
               </div>
             ) : (
               <p className="text-table text-pretty text-muted-foreground">
-                Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled; a pursue decision waits on it.
+                Not confirmed yet. Record what {defaults.portal ? "the portal held" : "the buyer sent"} when the files were pulled{pursueWaitsOnTriage(db, rfp_id) ? "; a pursue decision waits on it" : ""}.
               </p>
             )}
             {!canEdit ? (
