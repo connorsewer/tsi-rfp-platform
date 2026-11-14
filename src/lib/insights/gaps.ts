@@ -6,6 +6,7 @@ import { domainTagsFor } from "@/lib/retrieve/domains";
 import { latestCoverage } from "@/lib/library/coverage";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { isClosed, wentOut } from "@/lib/rfp/lifecycle";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-028. Questions the library could not answer: drafting found no usable source (its latest
@@ -70,7 +71,7 @@ export function libraryGaps(db: Db, now: Date = new Date()): GapGroup[] {
     // D-145: a bid that closed without going out (passed, cancelled, withdrawn, a duplicate) asks nothing of the library.
     if (isClosed(state) && !wentOut(state)) continue;
     const answer = latestAnswer.get(q.requirement_id);
-    if (answer === "approved" || answer === "final") continue;
+    if (isApprovedStatus(answer)) continue;
     const snap = latestSnapshot.get(q.requirement_id);
     const why = answer === "needs_source" ? "sent_back" : snap === 0 ? "no_source" : snap === undefined && missing.has(q.requirement_id) ? "not_in_library" : null;
     if (!why) continue;

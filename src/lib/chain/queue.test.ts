@@ -1,10 +1,14 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { eq } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { draftsLeft } from "@/lib/draft/batch";
-import { claimNext, defineJobKind, drain, enqueue, interruptStale, isPassingFailure, MAX_ATTEMPTS, RESTARTED, startWorker, STALE_MS } from "./queue";
+import { startJob } from "@/lib/extract/jobs";
+import { CAPACITY, claimNext, defineJobKind, drain, enqueue, interruptStale, isPassingFailure, MAX_ATTEMPTS, RESTARTED, startWorker, STALE_MS, vouch } from "./queue";
 
 const offline = { generate: async () => { throw new Error("offline"); }, judge: async () => { throw new Error("offline"); } } as unknown as AiGateway;
 
@@ -19,6 +23,7 @@ defineJobKind("t_broken", { run: async () => { throw new Error("The package has 
 defineJobKind("t_once", { run: async () => {} });
 let heldRuns: Array<() => void> = [];
 defineJobKind("t_limited", { limit: 2, run: () => new Promise<void>((resolve) => { heldRuns.push(resolve); }) });
+defineJobKind("t_one", { limit: 1, run: async () => {} });
 
 const row = (db: Db, id: string) => db.select().from(S.jobs).where(eq(S.jobs.job_id, id)).get()!;
 const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
@@ -174,5 +179,85 @@ describe("the job queue", () => {
     await drain(db);
     // Same row, second attempt, capped at the two it had left. The offline gateway then stops it.
     expect(row(db, old.job_id)).toMatchObject({ attempts: 2, payload: { autopilot: true, limit: 2, queued: 2 } });
+  });
+});
+
+describe("the places, counted from the rows", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const queued = (db: Db, kind: string, n = 1) => {
+    for (let i = 0; i < n; i++) db.insert(S.jobs).values({ kind, correlation_id: `q${i}`, status: "queued", created_at: ago(10_000 - i) }).run();
+  };
+  const opened = (db: Db, kind: string) => startJob(db, { kind, rfp_id: null, correlation_id: "caller", progress_message: "Working" });
+
+  /** Two connections to one file, as two copies of the app hold them, in WAL mode as the site runs. */
+  function twoConnections(): [Db, Db] {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "queue-places-")), "rfp.sqlite");
+    const a = openDb(file);
+    const b = openDb(file);
+    expect((a.$client.pragma("journal_mode", { simple: true }) as string).toLowerCase()).toBe("wal");
+    return [a, b];
+  }
+
+  it("gives a kind with a limit of one to one claimer, whichever connection asks", () => {
+    const [a, b] = twoConnections();
+    queued(a, "t_one", 2);
+    expect(claimNext(a, ["t_one"])).toBeDefined();
+    expect(claimNext(b, ["t_one"])).toBeUndefined();
+    expect(claimNext(a, ["t_one"])).toBeUndefined();
+  });
+
+  it("holds the queue's places across workers", () => {
+    const [a, b] = twoConnections();
+    queued(a, "t_once", CAPACITY + 1);
+    const half = Math.floor(CAPACITY / 2);
+    for (let i = 0; i < half; i++) expect(claimNext(a, ["t_once"])).toBeDefined();
+    for (let i = half; i < CAPACITY; i++) expect(claimNext(b, ["t_once"])).toBeDefined();
+    expect(claimNext(a, ["t_once"])).toBeUndefined();
+    expect(claimNext(b, ["t_once"])).toBeUndefined();
+  });
+
+  it("lets a row whose worker went quiet hold no place", () => {
+    const { db } = seed();
+    db.insert(S.jobs).values({ kind: "t_one", correlation_id: "gone", status: "running", attempts: 1, claimed_at: ago(STALE_MS + 60_000), heartbeat_at: ago(STALE_MS + 1_000) }).run();
+    queued(db, "t_one");
+    expect(claimNext(db, ["t_one"])).toBeDefined();
+  });
+
+  it("counts a run a caller opened toward its kind's limit, and not toward the queue's places", () => {
+    const { db } = seed();
+    opened(db, "t_one");
+    queued(db, "t_one");
+    expect(claimNext(db, ["t_one"])).toBeUndefined();
+    for (let i = 0; i < CAPACITY; i++) opened(db, "t_once");
+    queued(db, "t_once");
+    const claimed = claimNext(db, ["t_once"])!;
+    expect(claimed.claimed_at).toBeTruthy();
+    expect(row(db, opened(db, "t_once").job_id).claimed_at).toBeNull();
+  });
+
+  it("keeps a long run a caller works on inline counted and running while it vouches for it", () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
+    const { db } = seed();
+    const job = opened(db, "t_one");
+    const stop = vouch(db, job.job_id);
+    queued(db, "t_one");
+    vi.advanceTimersByTime(STALE_MS * 2);
+    expect(interruptStale(db, ago(STALE_MS))).toEqual({ closed: 0, resumed: [] });
+    expect(row(db, job.job_id).status).toBe("running");
+    expect(claimNext(db, ["t_one"])).toBeUndefined();
+    // Once nobody vouches for it, it stops holding the place.
+    stop();
+    vi.advanceTimersByTime(STALE_MS + 1_000);
+    expect(claimNext(db, ["t_one"])).toBeDefined();
+  });
+
+  it("frees the place when a passing failure puts the run back in line", async () => {
+    const { db } = seed();
+    const job = enqueue(db, { kind: "t_flaky", rfp_id: null, correlation_id: "f", progress_message: "Working" });
+    await drain(db);
+    expect(row(db, job.job_id)).toMatchObject({ status: "queued", claimed_at: null });
   });
 });

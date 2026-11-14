@@ -8,6 +8,7 @@ import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
 import { fileOfRows } from "./list-confirm";
+import { outRefusal, personName } from "@/lib/forms/form-place";
 
 /**
  * A person adds the question extraction missed, corrects
@@ -584,6 +585,9 @@ export function removeRequiredArtifact(db: Db, input: { rfp_id: string; required
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, input.required_artifact_id)).get();
   if (!a || a.rfp_id !== input.rfp_id) return { ok: false, message: "That one is already gone. Reload to see the list." };
   if (a.provided) return { ok: false, message: `${a.name} is marked provided. Remove the file or the mark first, then take it off the list.` };
+  // D-412: a form out with an expert is taken back first.
+  const out = outRefusal(db, input.rfp_id, a.required_artifact_id, personName(db));
+  if (out) return out;
   db.delete(required_artifacts).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,

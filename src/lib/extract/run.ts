@@ -1,13 +1,14 @@
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_chunks, extracted_fields, jobs, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { isClosed, isLive } from "@/lib/rfp/lifecycle";
+import { document_chunks, extracted_fields, jobs, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { isClosed, isLive, span } from "@/lib/rfp/lifecycle";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
 import { sortRequiredForms, unsortedForms, type SortResult } from "./required-forms";
 import { readPlaces } from "./destinations";
+import { vouch } from "@/lib/chain/queue";
 import { failJobIfOpen, startJob } from "./jobs";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
@@ -32,7 +33,7 @@ export interface RunExtractionResult {
   cost_usd: number;
 }
 
-const RUNNABLE_STATES = ["package_ready", "analysis_in_progress"];
+const RUNNABLE_STATES = span("package_ready", "analysis_in_progress");
 
 export interface RunExtractionOptions {
   /** Caps the untrusted context. The self-check uses it to keep an OpenAI pass small. */
@@ -112,6 +113,21 @@ export function markPackageReady(db: Db, rfp_id: string, correlation_id: string,
   return true;
 }
 
+/** The job line while the requirements are read, first or again: how many parts of the package are done. */
+export function requirementsLine(done: number, total: number, again = false): string {
+  return `Reading the requirements${again ? " again" : ""}, part ${Math.min(done, total)} of ${total}`;
+}
+
+/** Whether a file of this RFP had its text stored after `at`: one the fields read that started then did not see. */
+export function filesAddedSince(db: Db, rfp_id: string, at: string): boolean {
+  return !!db
+    .select({ id: package_items.package_item_id })
+    .from(package_items)
+    .where(and(eq(package_items.rfp_id, rfp_id), gt(package_items.text_extracted_at, at)))
+    .limit(1)
+    .get();
+}
+
 /**
  * Parsing step 2: what the job line adds when the requirements read isn't whole. A passage no read gave
  * a kind is never dropped quietly, and a row the two reads disagree on waits for a person.
@@ -138,6 +154,7 @@ export async function runExtraction(
 ): Promise<RunExtractionResult> {
   const job_id = opts.job_id ?? startJob(db, { kind: "extraction", rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
   const job = { job_id };
+  let stopVouching: (() => void) | null = null;
 
   const finish = (patch: { status: "succeeded" | "failed"; progress: number; progress_message: string; result?: unknown; error?: string }) => {
     db.update(jobs).set({ ...patch, finished_at: new Date().toISOString() }).where(eq(jobs.job_id, job.job_id)).run();
@@ -146,6 +163,8 @@ export async function runExtraction(
   // Fields, then requirements, save as they are read: a failure after the fields keeps what came before.
   let kept = false;
   try {
+    // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
+    if (!opts.job_id) stopVouching = vouch(db, job_id);
     const refusal = extractionRefusal(db, rfp_id);
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
@@ -154,18 +173,32 @@ export async function runExtraction(
     }
     const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!;
 
-    const metadata = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
+    const fieldsReadFrom = new Date().toISOString();
+    let metadata = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
     if (metadata.status === "skipped") {
       finish({ status: "failed", progress: 0, progress_message: metadata.reason ?? "Skipped", error: metadata.reason });
       return { ok: false, job_id: job.job_id, reason: metadata.reason, metadata, cost_usd: 0 };
     }
     kept = true;
-    db.update(jobs)
-      .set({ progress: 0.33, progress_message: `${metadata.fields_written} fields read. Decomposing requirements` })
-      .where(eq(jobs.job_id, job.job_id))
-      .run();
+    const fields = metadata.fields_written;
+    const say = (progress: number, progress_message: string) => db.update(jobs).set({ progress, progress_message }).where(eq(jobs.job_id, job.job_id)).run();
+    say(0.33, `${fields} fields read. Reading the requirements`);
 
-    const requirementsResult = await decomposeRequirements(db, gateway, rfp_id, correlation_id, opts.maxChars ? { maxChars: opts.maxChars } : {});
+    // D-518. The longest step: a large RFP is many parts read one after another, so the line counts them.
+    const requirementsResult = await decomposeRequirements(db, gateway, rfp_id, correlation_id, {
+      ...(opts.maxChars ? { maxChars: opts.maxChars } : {}),
+      onProgress: (done, total) => say(0.33 + 0.4 * (done / total), `${fields} fields read. ${requirementsLine(done, total)}`),
+    });
+
+    // A file added after the fields were read had its questions read above; its fields are read now too.
+    // A read again keeps every field a person confirmed (extractMetadata).
+    let fieldsCost = metadata.cost_usd ?? 0;
+    if (filesAddedSince(db, rfp_id, fieldsReadFrom)) {
+      say(0.73, "Reading the fields of the files added while this ran");
+      const again = await extractMetadata(db, gateway, rfp_id, correlation_id, { maxChars: opts.maxChars });
+      fieldsCost += again.cost_usd ?? 0;
+      if (again.status !== "skipped") metadata = again;
+    }
     db.update(jobs)
       .set({ progress: 0.75, progress_message: `${requirementsResult.requirements_written} requirements. Assessing gates` })
       .where(eq(jobs.job_id, job.job_id))
@@ -197,7 +230,7 @@ export async function runExtraction(
       });
     }
 
-    const cost_usd = (metadata.cost_usd ?? 0) + requirementsResult.cost_usd + (gates.cost_usd ?? 0);
+    const cost_usd = fieldsCost + requirementsResult.cost_usd + (gates.cost_usd ?? 0);
     const result = {
       fields: metadata.fields_written,
       conflicting: metadata.conflicting,
@@ -213,6 +246,7 @@ export async function runExtraction(
     finish({ status: "failed", progress: 0, progress_message: "Extraction failed", error: message });
     return { ok: false, job_id: job.job_id, reason: message, cost_usd: 0 };
   } finally {
+    stopVouching?.();
     failJobIfOpen(db, job.job_id, "Extraction stopped without finishing.");
   }
 }

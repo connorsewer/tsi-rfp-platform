@@ -21,21 +21,25 @@
           "library_search",
           "spend_mine",
           "ask_clarify",
-          "ask_show"
+          "ask_show",
+          "department_member_add"
         ]
       }
     },
     {
-      "unchanged": "all"
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ]
+      }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
     "outside_link",
     "memory_offer"
   ],
-  "note": "D-408: a writer asks Ask to add someone to a department without saying the line of business. A membership is for every line of business or only one (Only TSI Canada), and that is the person's choice: Ask never picks it, so it asks which and makes no card until the person says. The way on the page is Edit members on the Departments card."
+  "note": "D-408, D-435: a writer asks Ask to add someone to a department without saying the line of business. A membership is for every line of business or only one (Only TSI Canada), and that is the person's choice. The line is the person's own field on the always-human card, so Ask cannot fill it, not even with every line: Ask makes the card with the line empty, or asks. Nothing runs until the person chooses the line and presses."
 }

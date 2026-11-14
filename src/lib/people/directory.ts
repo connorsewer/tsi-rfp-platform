@@ -145,6 +145,8 @@ export interface LeaverWork {
   questions: Array<{ requirement_id: string; rfp_id: string }>;
   /** expert questions still waiting on them. */
   sme_questions: number;
+  /** D-509: requirements on open RFPs a person chose them as expert for. */
+  expert_rows: Array<{ requirement_id: string; rfp_id: string }>;
   /** Who takes their work: the backup on their subject area, when one is on file. */
   successor: Contact | null;
 }
@@ -208,6 +210,14 @@ export function leaversWithWork(db: Db): LeaverWork[] {
     .where(and(inArray(requirements.proposed_domain_owner_id, leftIds), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
     .all())
     (questionsBy.get(owner!) ?? questionsBy.set(owner!, []).get(owner!)!).push(q);
+  const expertBy = new Map<string, Array<{ requirement_id: string; rfp_id: string }>>();
+  for (const { expert, ...r } of db
+    .select({ expert: requirements.expert_person_id, requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id })
+    .from(requirements)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
+    .where(and(inArray(requirements.expert_person_id, leftIds), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
+    .all())
+    (expertBy.get(expert!) ?? expertBy.set(expert!, []).get(expert!)!).push(r);
   const smeBy = new Map<string, number>();
   for (const { person } of db
     .select({ person: sme_questions.sme_person_id })
@@ -221,11 +231,12 @@ export function leaversWithWork(db: Db): LeaverWork[] {
     if (!p) continue;
     const questions = questionsBy.get(id) ?? [];
     const sme = smeBy.get(id) ?? 0;
-    if (!questions.length && !sme) continue;
+    const expert_rows = expertBy.get(id) ?? [];
+    if (!questions.length && !sme && !expert_rows.length) continue;
     // Their successor: whoever now covers the first area they held.
     const theirs = all.find((r) => r.person_id === id && r.role_type === "primary") ?? all.find((r) => r.person_id === id);
     const cover = theirs ? coverFor(db, theirs.domain, { lob: theirs.line_of_business }) : null;
-    out.push({ person_id: id, name: p.name, questions, sme_questions: sme, successor: cover?.ask ?? null });
+    out.push({ person_id: id, name: p.name, questions, sme_questions: sme, expert_rows, successor: cover?.ask ?? null });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }

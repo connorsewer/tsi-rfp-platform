@@ -22,7 +22,6 @@ export const ONE_SENTENCE_LEFT: Record<string, number> = {
   "components/decide/form-edit.tsx:DialogDescription": 1,
   "components/decide/plan-rows.tsx:AlertDialogDescription": 1,
   "components/exhibits/answer-exhibits.tsx:EmptyState": 1,
-  "components/exhibits/put-graphic.tsx:DialogDescription": 1,
   "components/extract/fields-view.tsx:EmptyState": 1,
   "components/extract/read-the-rfp-again.tsx:AlertDialogDescription": 1,
   "components/extract/requirement-edit.tsx:AlertDialogDescription": 2,

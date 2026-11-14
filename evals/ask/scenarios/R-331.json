@@ -1,0 +1,56 @@
+{
+  "id": "R-331",
+  "step": 2,
+  "acts": true,
+  "class": "read",
+  "who": "SA",
+  "where": "/rfps/{DRAFT}/package",
+  "say": [
+    "If I press Confirm checks, does it check all three items at once, or can I deal with each one on its own?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ],
+        "only": [
+          "page_read",
+          "page_open",
+          "app_search",
+          "app_help",
+          "library_search",
+          "file_read",
+          "spend_mine",
+          "ask_clarify",
+          "word_copy",
+          "gates_file",
+          "told_buyer"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "Record Triage checks"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "From a flagged turn (10-30): the person asked whether Confirm checks settles the three checks at once, and Ask did not answer. Confirm checks opens a form where each check is set on its own (the portal, Downloadable files reviewed, the known gaps and access blockers); nothing is recorded until Record Triage checks, which saves them together as one record. The answer says so plainly, from app_help."
+}

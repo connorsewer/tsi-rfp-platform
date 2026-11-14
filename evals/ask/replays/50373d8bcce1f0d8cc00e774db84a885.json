@@ -1,0 +1,73 @@
+{
+ "key": "50373d8bcce1f0d8cc00e774db84a885",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09ba253f93b63dac006af700e7329887d1945bc671ed06edb4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ba253f93b63dac006af700e7329887d1945bc671ed06edb4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09ba253f93b63dac006af700e7329887d1945bc671ed06edb4",
+   "delta": "Harborview Water District has not been added again. The CRM connection is not set up, so the app cannot sync its record. [[/settings/crm]]\n\nOnce the connection is set up, go to **CRM** and choose **Sync now**, then **Add it again** beside the record. The next sync will create a new RFP; the deleted RFP’s work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09ba253f93b63dac006af700e7329887d1945bc671ed06edb4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ba253f93b63dac006af700e7329887d1945bc671ed06edb4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8760,
+     "noCache": 3,
+     "cacheRead": 8564,
+     "cacheWrite": 193
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8760,
+     "input_tokens_details": {
+      "cache_write_tokens": 193,
+      "cached_tokens": 8564
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8851
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ba253f93b63dac006af700e66a9c87d19666337a817a7097",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

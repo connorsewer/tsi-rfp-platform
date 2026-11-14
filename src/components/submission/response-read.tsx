@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useTransition } from "react";
 import { toast } from "sonner";
 import { Spinner } from "@/components/ui/spinner";
 import { count } from "@/lib/format/count";
@@ -9,6 +9,7 @@ import type { FindingKind, ResponseRead } from "@/lib/export/response-read";
 import { FormError } from "@/components/tsi/form-error";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 const KIND: Record<FindingKind, string> = {
   conflict: "Answers disagree",
@@ -28,11 +29,7 @@ export function ResponseReadPanel({ rfpId, read, when, readAgain }: { rfpId: str
   const [pending, start] = useTransition();
 
   // While the read runs, read the page again now and then so the result appears.
-  useEffect(() => {
-    if (!read.reading) return;
-    const t = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(t);
-  }, [read.reading, router]);
+  useRefreshWhile(read.reading, 5000);
 
   const again = (label: string) => (
     <button

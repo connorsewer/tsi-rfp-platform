@@ -150,7 +150,7 @@ describe("response states", () => {
     const first = editResponse(db, { response_item_id: open.response_item_id, response_text: "Dana's edit.", actor_id: "dana" });
     expect(first.ok).toBe(true);
     const second = editResponse(db, { response_item_id: open.response_item_id, response_text: "Sam's edit.", actor_id: "sam" });
-    expect(second).toEqual({ ok: false, error: "Version 2 was saved by dana after the one you have open (version 1). Reload to see it, then try again." });
+    expect(second).toMatchObject({ ok: false, error: expect.stringMatching(/^Dana saved version 2 on .+, after version 1 was opened\. Read version 2 first, then try again\.$/), saved_first: { version: 2, by: "Dana", drafted: false } });
     expect(approveResponse(db, { response_item_id: open.response_item_id, actor_id: "sam" }).ok).toBe(false);
     expect(db.select().from(response_items).all()).toHaveLength(2);
   });

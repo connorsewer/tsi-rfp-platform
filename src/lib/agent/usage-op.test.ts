@@ -69,6 +69,8 @@ describe("usage_summary (D-231)", () => {
     expect(first.stub?.stub).toBeTruthy();
     const ids = r.open_flags.map((f: { stub: { id: string } }) => f.stub.id);
     expect(new Set(ids).size).toBe(2);
+    // R- numbers are the coordinator's: a stub's label never looks like one.
+    expect(ids.every((id: string) => /^FLAG-\d+$/.test(id))).toBe(true);
     expect(JSON.stringify(r)).not.toContain("secret answer text");
     expect(JSON.stringify(r)).not.toContain("Joanna");
   });

@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
-import { ACT_KINDS, compareActs, doneToday, openActs, type Act } from "./acts";
+import { ACT_KINDS, compareActs, doneToday, openActs, REMIND_ROWS, rfpActs, type Act, type Viewer } from "./acts";
+import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { confirmFieldsDetail, intakeQueue } from "./detail";
 import { reviewIntake } from "@/lib/intake/intake";
 import { handClose } from "@/lib/rfp/close";
@@ -201,6 +202,17 @@ describe("openActs", () => {
     // feedback_answered needs an answer on a note Nikki sent that she hasn't opened (D-239).
     const note = db.insert(S.feedback_notes).values({ actor_id: NIKKI, kind: "bug", body: "The gate toggle is missing", via: "button" }).returning().get();
     db.insert(S.feedback_replies).values({ note_id: note.note_id, author_id: "agent.triage", body: "Fixed." }).run();
+    // remind_department needs an item Nikki sent a department that is late; waiting_department another not yet due (D-409).
+    const dept = (name: string) => db.select().from(S.departments).where(eq(S.departments.name, name)).get()!.department_id;
+    const gateRow = (label: string) => db.select().from(S.requirements).where(eq(S.requirements.source_label, label)).get()!.requirement_id;
+    db.insert(S.department_asks).values([
+      { send_id: "s1", department_id: dept("Finance"), rfp_id: sgiId, requirement_id: gateRow("4.01"), sent_by: NIKKI, due_at: at(-1) },
+      { send_id: "s2", department_id: dept("HR"), rfp_id: sgiId, requirement_id: gateRow("4.02"), sent_by: "neil.carter", due_at: at(5) },
+    ]).run();
+    // record_outcome needs a sent RFP the team worked on whose CRM record already has the result (D-497).
+    const sent = db.insert(S.rfp_opportunities).values({ rfp_name: "Sent and won in the CRM", issuer_name: "Prairie Insurance", lifecycle_state: "awaiting_outcome", submission_deadline: at(-3) }).returning().get();
+    db.insert(S.package_items).values({ rfp_id: sent.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: NIKKI, storage_reference: "x" }).run();
+    db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-won", rfp_id: sent.rfp_id, status: "Submitted", disposition: "Won" }).run();
     const keys = ["CRM_CLIENT_ID", "CRM_CLIENT_SECRET", "CRM_REFRESH_TOKEN"] as const;
     for (const k of keys) process.env[k] = "x";
     const kinds = new Set(openActs(db, NIKKI, NOW).map((a) => a.kind));
@@ -497,9 +509,19 @@ describe("owners and final QA", () => {
     // With no files the act asks for them first.
     expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
     db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
+    // D-520: by default the checks are a question to check, below the blockers, and nothing waits on them.
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
-    expect(act).toMatchObject({ title: "Confirm the Triage checks", objectLabel: "By email · downloadable files" });
+    expect(act).toMatchObject({ title: "Check the downloadable files", objectLabel: "By email · downloadable files", priority: "content" });
     expect(act.evidenceSummary).toMatch(/submitted by email, so there are no portal checks/);
+    expect(act.evidenceSummary).not.toMatch(/waits/);
+    // With the switch turned back, a pursue waits on them as before.
+    vi.stubEnv("TRIAGE_CHECKS_BLOCK", "on");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const blocking = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
+    expect(blocking).toMatchObject({ title: "Confirm the Triage checks", priority: "package_blocker" });
+    expect(blocking.evidenceSummary).toMatch(/A pursue decision waits on it\./);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, fresh.rfp_id)).run();
     expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)).toBe(false);
   });
@@ -607,4 +629,72 @@ describe("doneToday", () => {
     expect(openActs(db, viewer, NOW).some((a) => a.kind === "routed_intake")).toBe(false);
   });
 
+});
+
+/**
+ * D-469: an RFP page works out its own RFP's acts, not every open RFP's. The acts must be exactly the ones
+ * Today has for that RFP, for every viewer: the same rows, the same words, the same order.
+ */
+function seedWide() {
+  const s = seed();
+  const { db, sgi, qaReady } = s;
+  const rfp = (values: Partial<typeof S.rfp_opportunities.$inferInsert>) =>
+    db.insert(S.rfp_opportunities).values({ rfp_name: "Other RFP", issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: at(20), ...values }).returning().get();
+  // Left out by the gate: a closed RFP, one tracked only in the CRM, and someone else's practice RFP.
+  const closed = rfp({ rfp_name: "Closed RFP", lifecycle_state: "lost_closed" });
+  const tracked = rfp({ rfp_name: "CRM only RFP" });
+  db.insert(S.zoho_rfp_records).values({ zoho_record_id: "z-1", rfp_id: tracked.rfp_id }).run();
+  const practice = rfp({ rfp_name: "Practice RFP" });
+  db.insert(S.practice_rfps).values({ rfp_id: practice.rfp_id, actor_id: "someone.else" }).run();
+  // Seven experts with late asks from Nikki, more than the Remind rows hold; the first has asks on two RFPs.
+  const experts = Array.from({ length: REMIND_ROWS + 2 }, (_, i) => db.insert(S.people).values({ name: `Expert ${i + 1}` }).returning().get());
+  for (const [i, e] of experts.entries()) {
+    for (const on of i === 0 ? [sgi, qaReady] : [sgi]) {
+      db.insert(S.sme_questions).values({ rfp_id: on.rfp_id, domain: "security", sme_person_id: e.person_id, subject: `Ask ${i + 1}`, body: "Please answer.", status: "awaiting_response", dispatch_approved_by: NIKKI, due_at: at(-2) }).run();
+    }
+  }
+  return { ...s, closed, tracked, practice };
+}
+
+describe("rfpActs (D-469)", () => {
+  it("gives each RFP exactly the acts Today has for it, for every viewer", () => {
+    const { db } = seedWide();
+    const ids = db.select({ id: S.rfp_opportunities.rfp_id }).from(S.rfp_opportunities).all().map((r) => r.id);
+    const viewers: Array<string | Viewer> = [TEAM_QUEUE, NIKKI, "someone", "someone.else", { ids: [NIKKI], keeper: false, role: "writer" }, { ids: [NIKKI], keeper: false, role: "viewer" }];
+    let compared = 0;
+    for (const v of viewers) {
+      const all = openActs(db, v, NOW);
+      for (const id of ids) {
+        const want = all.filter((a) => a.rfpId === id);
+        expect(rfpActs(db, v, id, NOW)).toEqual(want);
+        compared += want.length;
+      }
+    }
+    // The seed must reach the hard cases, or the equality above proves little.
+    const team = openActs(db, TEAM_QUEUE, NOW);
+    expect(team.some((a) => a.id === "remind_expert:more")).toBe(true);
+    expect(compared).toBeGreaterThan(20);
+  });
+
+  it("reads the same number of statements for one RFP with 1 open RFP and with 10", () => {
+    const { db, sgi } = seedWide();
+    const client = (db as unknown as { $client: { prepare: (q: string) => unknown } }).$client;
+    const count = () => {
+      const prepare = client.prepare.bind(client);
+      let n = 0;
+      client.prepare = (q: string) => (n++, prepare(q));
+      rfpActs(db, TEAM_QUEUE, sgi.rfp_id, NOW);
+      client.prepare = prepare;
+      return n;
+    };
+    // The first reads fill memos that later reads skip (the library's is keyed on the connection's
+    // change count); measure settled reads only.
+    const settled = () => (count(), count(), count());
+    const before = settled();
+    for (let i = 0; i < 9; i++) {
+      const more = db.insert(S.rfp_opportunities).values({ rfp_name: `More ${i}`, issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: at(25) }).returning().get();
+      db.insert(S.requirements).values({ rfp_id: more.rfp_id, ordinal: 0, requirement_text: "q", normalized_requirement: "q", category: "security", source_label: "1" }).run();
+    }
+    expect(settled()).toBe(before);
+  });
 });

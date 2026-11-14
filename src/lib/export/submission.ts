@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { span } from "@/lib/rfp/lifecycle";
 import fs from "node:fs";
 import path from "node:path";
 import { and, desc, eq, inArray } from "drizzle-orm";
@@ -16,7 +17,9 @@ import { complianceMatrix } from "./compliance-matrix";
 import { buyerMatrix } from "./matrix";
 import { asksChecklistRow } from "./proposal/asks";
 import { reminderRows } from "./reminders";
-import { finalQaStatus, questionApproval } from "./final-qa";
+import { finalQaStatus } from "./final-qa";
+import { doneCounts } from "@/lib/review/question-done";
+import { count } from "@/lib/format/count";
 import { latestResponses } from "@/lib/domain/latest-version";
 import { checkedVersions } from "@/lib/governance/run";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
@@ -68,7 +71,8 @@ export interface ChecklistItem {
 export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
-  const { questions, unapproved } = questionApproval(db, rfp_id);
+  const { questions, done, toApprove } = doneCounts(db, rfp_id);
+  const notDone = questions - done;
   const qa = finalQaStatus(db, rfp_id);
   const submitChecks = stageStatus(db, rfp_id, "submit");
 
@@ -145,16 +149,18 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
 
   return [
     {
+      // The key stays as it was: authorizations store the keys of the items they went past.
       key: "questions_approved",
-      label: "Every question is approved",
-      ok: questions > 0 && unapproved === 0,
+      label: "Every question is done",
+      ok: questions > 0 && notDone === 0,
       blocking: true,
+      // D-480: done is a written answer a person approved, or a file or buyer form in its place.
       detail:
         questions === 0
-          ? "No questions have been extracted yet, so there is nothing to approve."
-          : unapproved === 0
-            ? `All ${questions} questions are approved.`
-            : `${unapproved} of ${questions} questions have no approved answer.`,
+          ? "No questions have been extracted yet, so there is nothing to finish."
+          : notDone === 0
+            ? `All ${count(questions, "question")} ${questions === 1 ? "is" : "are"} done.`
+            : `${count(notDone, "question")} ${notDone === 1 ? "is" : "are"} not done yet.${toApprove > 0 ? ` ${count(toApprove, "written answer")} ${toApprove === 1 ? "is" : "are"} not approved yet.` : ""}`,
     },
     {
       key: "answers_checked",
@@ -196,7 +202,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : qa.state === "in_qa"
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
-              ? "Every question is approved. Final QA has not started."
+              ? "Every question is done. Final QA has not started."
               : `Final QA cannot start yet. ${qa.reason}`,
     },
     {
@@ -499,7 +505,7 @@ export function packageChecksum(db: Db, rfp_id: string): { checksum: string; fil
  * checklist item: skipping it takes a written condition, like any other unmet item. submission_ready
  * allows a re-authorization.
  */
-const AUTHORIZABLE_STATES: readonly E.RfpLifecycleState[] = ["drafting", "owner_review", "domain_review", "final_qa", "submission_ready"];
+const AUTHORIZABLE_STATES = span("drafting", "submission_ready");
 
 export type Result<T> = { ok: true; value: T } | { ok: false; error: string };
 

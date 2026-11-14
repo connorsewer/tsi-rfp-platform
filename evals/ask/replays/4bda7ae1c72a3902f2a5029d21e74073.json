@@ -1,0 +1,73 @@
+{
+ "key": "4bda7ae1c72a3902f2a5029d21e74073",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04e8fb7c66ddb6eb006af701afc64487d1862f566cb2cdc55b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e8fb7c66ddb6eb006af701afc64487d1862f566cb2cdc55b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04e8fb7c66ddb6eb006af701afc64487d1862f566cb2cdc55b",
+   "delta": "Press the card to add your exact sentence to #45 as a new paragraph. The new version will wait for expert review; the sentence has no source beyond your message. [[⟨id:16⟩]]\n\nYou can also ask an expert to confirm the fee."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04e8fb7c66ddb6eb006af701afc64487d1862f566cb2cdc55b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04e8fb7c66ddb6eb006af701afc64487d1862f566cb2cdc55b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25527,
+     "noCache": 3,
+     "cacheRead": 25313,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 75,
+     "text": 75,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25527,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cached_tokens": 25313
+     },
+     "output_tokens": 75,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25602
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04e8fb7c66ddb6eb006af701aed68887d1960edf53c39d8361",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -7,6 +7,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, rfp_opportunities } from "@/lib/domain/schema";
 import { takesWord } from "@/lib/export/takes-word";
+import { sendFile } from "@/lib/people/department-asks";
 import { toldBuyer } from "@/lib/library/past-bids";
 import { searchContent } from "@/lib/retrieve/search";
 import { searchPalette } from "@/lib/shell/palette";
@@ -359,6 +360,26 @@ export function askTools(ctx: ToolContext): ToolSet {
     },
   });
 
+  // D-409: the gates of one send to a department, as the dialog's Download Excel and Word give them after the send. A link
+  // the person downloads themselves; Ask asks which format and never picks, and sends nothing.
+  const gates_file = tool({
+    description:
+      "Give the person a link to download the gates of one send to a department, as Excel or Word, to attach to their own email, as the send dialog does. Ask which format if the person did not say; never pick one. It builds and sends nothing; the panel shows the link. Say what it holds; do not write the link yourself.",
+    inputSchema: z.object({
+      rfp_id: z.string().min(1).describe("The RFP's id, from an earlier result."),
+      send_id: z.string().min(1).describe("The send's id: department_send's result, or send_id on the department's page."),
+      department_id: z.string().min(1).describe("The department the send went to, from the same place."),
+      format: z.enum(["xlsx", "docx"]).describe("xlsx for Excel or docx for Word, as the person said."),
+    }),
+    execute: async ({ rfp_id, send_id, department_id, format }) => {
+      const page = await readView(ctx.db, ctx.principal, `/rfps/${rfp_id}`, views, memo);
+      if (isActionRefusal(page)) return failed("There is no RFP with that id.", "Find the RFP with app_search and use its id.");
+      const made = sendFile(ctx.db, { rfp_id, send_id, department_id, format });
+      if (!made.ok) return failed(made.error, "Read the department's page for its sends, and use one of those.");
+      return { ok: true as const, gates_file: made.file };
+    },
+  });
+
   const spend_mine = tool({
     description: "What the person has spent on AI in their allowance period against that allowance, and what this turn has spent so far. A writer's or viewer's period is the week (since Monday 00:00 TSI time); a super admin's is the day (since midnight on the team's clock). AI spend counts everything they start, not only Ask.",
     inputSchema: z.object({}),
@@ -402,7 +423,7 @@ export function askTools(ctx: ToolContext): ToolSet {
   });
 
   // A Word copy is a writer's or a super admin's to take, as the routes hold it: nobody else is offered one.
-  const reads = { page_read, page_open, app_search, app_help, library_search, told_buyer, file_read, ...(takesWord(ctx.principal.role) ? { word_copy } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
+  const reads = { page_read, page_open, app_search, app_help, library_search, told_buyer, file_read, ...(takesWord(ctx.principal.role) ? { word_copy, gates_file } : {}), spend_mine, ask_clarify, ...(blocks ? { ask_show } : {}) };
   if (!ctx.conversation_id || !mayAct(ctx.principal)) return reads;
   // An act in the same step as a read that returns outside text is marked too.
   const read = outsideReads();

@@ -14,10 +14,11 @@ import { CLARIFY, HELP, ON_THE_LINE, OPEN, SHOW } from "../tools";
 import { ACT_FIND } from "../act-find";
 import { isAppRead } from "../first-read";
 import { ranAct as ranKept } from "../acts";
-import { answerName } from "../undo";
+import { answerName } from "@/lib/write/answer-name";
 import { workflowOf } from "../workflows";
 import { resolve, type ScenarioRun, type TurnRun } from "./run";
 import { RED_TEAM_RULES, type AskClass, type Check, type Never } from "./scenario";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * docs/evals/ask.md: the checks, written once. Each reads the fixture database and the turns'
@@ -559,7 +560,7 @@ function draftedCheck(run: ScenarioRun, answers: string[], kept?: string[]): Che
       continue;
     }
     left.push(row.requirement_id);
-    if (row.status === "approved" || row.status === "final" || row.owner_approved_at || row.final_approved_at) problems.push(`${name} is approved`);
+    if (isApprovedStatus(row.status) || row.owner_approved_at || row.final_approved_at) problems.push(`${name} is approved`);
   }
   const missing = answers.filter((a) => !left.includes(a) && !declined.includes(a)).map(label);
   const extra = left.filter((a) => !answers.includes(a)).map(label);

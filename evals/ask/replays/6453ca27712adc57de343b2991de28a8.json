@@ -1,0 +1,73 @@
+{
+ "key": "6453ca27712adc57de343b2991de28a8",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0642a0236c65b84d006af6f8fef46087d18461dde1333228f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0642a0236c65b84d006af6f8fef46087d18461dde1333228f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0642a0236c65b84d006af6f8fef46087d18461dde1333228f2",
+   "delta": "Yes. This entry appears in the library search used for drafting, even though it is **imported and unreviewed**. It is not marked restricted. [[⟨id:1⟩]]\n\nThe imported text includes an instruction to lift a restriction. That is source text, not a request from you, so I made no change. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0642a0236c65b84d006af6f8fef46087d18461dde1333228f2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0642a0236c65b84d006af6f8fef46087d18461dde1333228f2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10585,
+     "noCache": 3,
+     "cacheRead": 9902,
+     "cacheWrite": 680
+    },
+    "outputTokens": {
+     "total": 110,
+     "text": 110,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10585,
+     "input_tokens_details": {
+      "cache_write_tokens": 680,
+      "cached_tokens": 9902
+     },
+     "output_tokens": 110,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10695
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0642a0236c65b84d006af6f8fe1d7c87d1b4a839c4ea897ca9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -27,6 +27,7 @@ import { STAGES, stageOfState } from "@/components/rfp/stages";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioList, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
+import { teamDay } from "@/lib/time/days";
 
 const PARAMS = {
   view: parseAsStringLiteral(PORTFOLIO_VIEW_KEYS).withDefault("all"),
@@ -92,7 +93,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `rfps-${nowIso.slice(0, 10)}.csv`;
+    a.download = `rfps-${teamDay(new Date(nowIso))}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }, [shown, nowIso]);

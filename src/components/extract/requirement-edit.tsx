@@ -710,7 +710,7 @@ export function AssignPickedTo({ rfpId, ids, people, assign, onDone }: { rfpId: 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
-        Assign {ids.length} to
+        Writer for {ids.length}
         <ChevronDown aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-h-80 w-auto min-w-48 overflow-y-auto">
