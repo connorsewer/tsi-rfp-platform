@@ -1,7 +1,7 @@
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { settleRfp } from "./gate-verdicts";
 import type { EventActor } from "./states";
-import { and, eq, gt, isNull, lt } from "drizzle-orm";
+import { and, eq, gt, isNull, lt, notInArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
@@ -206,7 +206,8 @@ export const withdrawDraftedQuestion: Reverser = (db, e, by) => {
   const since = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), eq(workflow_events.related_object_id, row.sme_question_id)))
+    // A take back and its put back (D-506b) leave the question as it was, so they are not work on it.
+    .where(and(gt(workflow_events.sequence, e.sequence), eq(workflow_events.related_object_id, row.sme_question_id), notInArray(workflow_events.event_type, ["sme_question.withdrawn", "sme_question.put_back"])))
     .get();
   if (since) return { ok: false, why: "Someone worked on it since, so it stays.", alone: true };
   db.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, row.sme_question_id)).run();

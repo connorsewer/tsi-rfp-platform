@@ -1,0 +1,73 @@
+{
+ "key": "a6c23f0c0f6340f6d2c5790ab6d282cb",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bd46571fda10b85006af70115580887d1b0f79f57b48b0b41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd46571fda10b85006af70115580887d1b0f79f57b48b0b41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bd46571fda10b85006af70115580887d1b0f79f57b48b0b41",
+   "delta": "The card will record **Submission method** as “not stated” if you press it. It has not been recorded yet. [[⟨id:27⟩]]\n\nPlease check the conflict first: Fields shows an excerpt attributed to page 1 that says to submit one PDF through the Cedar Plains supplier portal. [[/rfps/⟨id:1⟩/extraction]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bd46571fda10b85006af70115580887d1b0f79f57b48b0b41",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bd46571fda10b85006af70115580887d1b0f79f57b48b0b41",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11787,
+     "noCache": 3,
+     "cacheRead": 11504,
+     "cacheWrite": 280
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11787,
+     "input_tokens_details": {
+      "cache_write_tokens": 280,
+      "cached_tokens": 11504
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11901
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bd46571fda10b85006af70114794887d1b48eab0bfa63cc9f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

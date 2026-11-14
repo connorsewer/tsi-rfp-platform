@@ -1,0 +1,93 @@
+{
+ "key": "45bc3e29bed6174038db7ed4e51411c3",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_00ad3f8e8547e03a006af6fbea599c87d18dad93aa35917284:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00ad3f8e8547e03a006af6fbea599c87d18dad93aa35917284",
+     "reasoningEncryptedContent": "gAAAAABq9vvqdGPZLneArSLXPgcjYZN2DpkLxtGH5N4nU9KdUknCOhXEj3TTPYrA7S9V7Zb4eIB9bMVNxhmpvueGU9tSfp89YRPTZ8iLtCDC0T8voskknS46tQMCAu7bW09fm6wlENwpqQ4hJtrOWV0j4y_imtzGRy6FGyfsT4US28OuxIfaoEUaAv1a2kicFGMvSvGlNMgoeD4LVXpFJa6EYo4bIqsB8f74W813c23oem3txIsc2Zw7h3NfKIASIesCLCbsuQ9TvFuMma94flHhTW0DpUygE8on9izqURDh6axgE3hBudxLJRabCWavLk4IVdcghloSNqIo4Wd3TXi_79CW-ZpwtTnBZwt7RZCUj5qjGXZtO7bHpw6RJNdDO9V6_14ZCf7gIC4FQnADp-b4NH0GbKztszsD376B0_Uw00f_CFi_zliBQK76koK7CpRYTHZESjuCrpPEVi1CzMF-yqN8Lj9hRAJkV_IqY-dmZY7VpL6e9qkm1wwoTurYhhzB7criWQ2pRv4PxJ2Y36M-jN0Rk45-XN48aDXcSKTIjW-ub3cG-Ah-_zxXAoHlAwzOGFvNAAFSKhNXGbzR8dtgNZTFJkElz9LqC50yjvl8mPJjucplPjHhtOhzYqDH7c7EUDulGBndxdTZ0z1wTqmSCzWiklAOiJVR0PYArGdr50-LKTan2Fw6dVqu26RNN3mz5jwPuF40nSAgbokl6EAznTamJvgbuKofj2c83Dbc_3zBLdeuCLrGrSgZtOnFzWpgJUV-saGgTJUQSIZ-emvJ5kC3XssLMEXMstQjWxhkvXP03YJGv_51bdgFC-mE_9P4dxNzbTie8kZYlbbFV0mJxSkLKOl9dzj13IS1psQLFctCNp3XQYYEZYts2iBs9FHmYL1TXHBHhd7ylyEDGkIBV7FeNWeZ3sJfSZ2ispSi-3_v5gFzFbH-bruIo2fuFThNKhQF8M3yo4O6FGnegt7QpQe6uYuYIoE0gPEz4dZsfaibeIJcTF7IoEunrfQhbmDIbZostL2yk9fXfkpD40RtNnxaRWwhnoZJ6U1zK-6AuwvnS4oztxkUsep_c7xQuht8DA75AYnPJF0oz-WjpGX7CUHpfVYxY52665YiGJqDzz8_pmBPK8jvqrDiijsxhpnqAjR-ijIB_VglmRsYKOhX1I-dEkXIaU3TW4cCis5h5bPnhxJoR7VVROlwFTT8rGY20CYdjCjxcKhSfnDuM6rBs1GMVodQxla0-UiAQMVly7MEP3C2Gb1qp2X4nB50OwDOsWPlotc4K7Ua-yXUc7QU5tQWB_jk0vOcqQIh9PzACbTbzngu5TGW4xk7LfuT25mS2VTon3UkWGI2JpGHZ-XLGOfj0A2wzpNRKgynnC3mIPX_1BznAhXiv8qfvyRGlpPmtS8qHzU2bv23AjPvOyl3XBdYyK9ZfKCjsPj185PL7mKxWMS36LL0NTGTgQegwPDDF7Q_918e4XKGodhZnUYGXASZtKbhS3ispsd2QTD03HCw375jN4c54v3IXjqOxVVxIIidzXk8tk8uRdFhRbXHM9h-GNy73337S8n07l5ZI9gQrb_9oxq-PGASdMrSJSctIjxnNfs0R7WvEy2tbF6npH9pb2ji7cCAfStE0tTy5yAV1EbzSNYM4egO2cNByL-Zgg_qWDLeD-5cAMf7gFaguRBLfQRmcWuUJW2pjYrygzYLMZq5UT1xfQCkY9S3v8CSACCCavMt9OjoWA4M1XT2dYy31p8fTqTdLK6lSmaC9uRV7jIOc8IB3NKxeGSqVbLu0vLdmbxFupfs6a_rPXkStF6_mpGUPQ=="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_00ad3f8e8547e03a006af6fbea599c87d18dad93aa35917284:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_00ad3f8e8547e03a006af6fbea599c87d18dad93aa35917284",
+     "reasoningEncryptedContent": "gAAAAABq9vvqOu5kVZDJ8ko-1Z7o8scYGbjGw8bHGa4J8tcY7rDf8uCU-q7EnZEQcMFJLahXSj1by_nGtp3mE7VKA0EObG1Q_xDyqkn73baBgJDGZQmk7bhiKjFQ3QnQgZjUgDQR7FH0VDMkUW6j9KCvStnCUlMkpySGA7cVGQzWq2bSnIZFQBoDYM7w4czv2cfYMSG78akFYExYEZxI0zt7Zk80Vf5mwBEp2x1YHb8wIdDjDrtgrPLO1iGr_KUTrXYnaXewr9IRexglqVcXeS4WtosEtZbh_60O8GwV8UWPV2tKwTKPGzeNPmBoRZvMWzMxK6AZVUfDzkBN-DjktLObzHbtFcde7rlYn3y1R4tD3O1j5ueDm6Q2ByStnptTYL1Q1ayYD6BiwvJhkX4vhPSUuWrQ--2PkZIUMkVQRjtBuJL2HAzZicDl0FtnEoA92ggF-TRsusGUSOCuKL8HFf2wq2h2DO_a2XPCqMgyeq_6N5wzw8CBFh-97beNRogTW6Oke0ct938YQEU7uN8bObHaMo3zcqCgfbRk3uznNwGMHZ_Io-kuJFbbkYi1E0U_HXR7FvgcgUbYkiqL32TAVosB7-y1rpEjhFZNB3BLQXjqLXMngFscidzC2DCASPVfsLJmQHqdXFCXNphPIUkB4cx6Zrs0L90aliY_aE1C6z3SbFqMbE5y-ARfjljy7q9PFyhw1VBOpNgT2ihtfgXiw5g3RlTgvXsfHkWdoK6WCZJhfi7sIHKeXIT8tkokpAn6U6xYcw0RoTd3oPTfPrhFK-ZucZLZWCKiPdNQ-AMT_dHfb5c2i9rniL303WmxK9YdlEvargCXXEDWV1quz0NbzI6YK8HYzGq8tWNxCgd3rPFFiHMAKKeiOJHVEe7w4MKHL5p1oaQqXZYnBy2uYEiz__AY5Hx9OFLgLFsnYlLuz0QxUrxD4qMVdMfGOris77S_mMVfsgd6EODnBEIRpAu7Ffr0E9m2Fa0EschVGrQFxEEGBVTAIOgdIQqneQPNKgH3jcctTCwCg1h6Q4i1Ngekkx6fH5t93f2hMzn3j-l9RpREhTlZFp1vGEDZc7CWdi1darCOP7EIHQ309TH-DepA9FteyeE3tYfj-imw5ayPOM5O_RUWjtim1idw8uWGqdkAuze-u3jWgdLLUtvscBUAadWKJuzQdTqJkylUcrIh0eyTQZ0B_P05ThxqO_n5t0jD_l7C4wd9bOAkhPPrVF-mrg2iUy81ziTC32eTJO1FlFlaYyA2fLyWDeAzIW6wYgrEaVwL49a6-_cAkEKCTPLtz4pEqrI1fqhGAEcXOZoTJu_DFsHl2dSqR4lqEvVojDXWpUpuJgpMxFaJtV9G5dOL_gfFeVNJVkKeNyJhYS58E_Xh9GeAGsvtkaaNXd3MDFFMMTahIXEASVvrQy65Fk8OeUepX_aTg7mk6qO8jiIVr8pHLjaNBLfcV_BwPRSNTO2A_1Th15u1jjVqTno10KlcNhFoXfMba6ZQcVV9GoxOqYu2ekSqb_x8HsqdK1UBmDqceKFgN_RpQgYr--O16bBxLd_fqTw2QI2x-p2TFc_LGuUK24rTt2NcN3O0AmYdVofEViIyWRCLBdVaLog46j4XBXUtjwGTTHdizlc7lWmDCG0YF7zTl9llS_f9v_e3y7Hv8mvy4mxE4g4iHDimKgRRj0qiX0eFq61KzcxI7EO8iNUnrheIeXgrWw6wdHj_Tg23lEIP0vZkCqwUS4R2Z-w32wxZDL2Hpqh5SAajUj6k6idwOV-WPxOtFJYM3szUb8S9ustdQcEVecVTYDkEbQ2K94kdxokH-31CR4ZJSZ90jWwvo9UMzhdKlxBmC690TSAAC3U1uL-VJVfgvpKXz4LNqoLeNmmR-4YERpVzS_UZM_CqL0ls4di2zsVY9wKdX0H371bbpO5x2kH4IiVOykQqLiMnt_Ge-7RnCO_qm98tu67Ou4jArUY9ejE7VUjnj0IU5sR1u15icBsS21DWkvXdDs_tm7KNRnARDT_019KG8bDROYl53jjDPwuQpDRHIlEO47l-I73L2i5WCXn0FGDTLIYMmeEq2F_diKRnBqQEqnttNy70Y3ohOacDZ1B6xVdmk14w6Dq_Y-bMKEcGPPznP5KptNpTpNqkp9cnUEiCmqv7PQV1bzAlwmo8J_mS6zKnT5pNr-h6KTBWugfPoPKVyD2O7U_Et_q-CFx4S9ww4lTwox5xI0vs4qeCRgEHsrYqmi6cXvBjZFAQYbb321JZBENPb1o2vnfNHfP-qNAhVU1_rhLftSoJ7DH9dorDEVw7hYRV2RNpOx0SVlQt6-AFd6jxH6oZ2Shq1cHAnU2iZqWAFq5FHUKVHcfltr1V-TVUHly9r4IVX1_NgsZOIQ6h7Je1Eadm-DobAdwPCo3-L8qtRzA2wmIvkt_FqA2k1Wst-a7ggA64-eHLfQuA9o89AVWCEqe-vkTalKnUTPJq9vpUCagU6PkwVFziVpLXXbJPsSmwjnl0AkbMiB9ZJr1A5KKVin2wNx_uhunMCJnUUsrmlSA5tXEhWylwOqRHCEm3_nDGUwD1XCsOammnTJit24s8Uk9vX3-A7BOVA2SDVbqS8eel-h6A_we3uuexpBjcDAhsKd-MOYLMhdz1fwMxI0sGd_fejbZDrRS8x6DV_QTeGG4p6zGfWOD787ULPR-TUphPJesWlDjlaGNGvwnhusxTovFmsrYII27xnIkUnr_uLVZ3EcugXdfkStuOK5yWuXyCMjM9G5nllyiUytlK3zS7-UcV-tRDK1aVvfzy4xzXPj1ayS1h2mhtrtPKPbvHNe07BE3FUg9QAexf9lVy7gsb57kUXmaifWo9dN5uuZCI5tCczm5AXUb-Z3jna7esEQ17MrFpSGN8kwwkw009mDNXRxEz6xxiFp-8JqXQDvbGIqCZB3DtCuPbdBlYg2ZYP0f74_F3I5J0Hcxx-6h6_GqduLzxGZk9eSeUBvMs9jkmqQVf_HowfAbX93LEhP36M0TxjDQgdSLqpEfFUSNluqxlvVhB6BPtYFCurPGa995pSc13OytJbLfRltf0p0LX5q18KiRpJ1gpWzJnnze9wnd046FemMT8y9995qwrJEyWId0p342WoM72BHWxWuiRsMgrIYh3kBefkCCetE9yRSclVs2CikKeKFk4GNGIL7y61ba1M1Hp4umZkua6dKaGt0l4YhU1mQ61gtZ6FKYiGs4Guc-yN5P-Vb1raATV0_-dpTSxman0CsnTNsU50XSuYLLmqsHZypdl2jJ7gobbTAVEgMyNcPHE1Q=="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_126dc040736441038ab068ce03ceebb6",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_126dc040736441038ab068ce03ceebb6",
+   "delta": "{\"words\":\"kick-off questions plan what to know for kick-off\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_126dc040736441038ab068ce03ceebb6"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_126dc040736441038ab068ce03ceebb6",
+   "toolName": "app_help",
+   "input": "{\"words\":\"kick-off questions plan what to know for kick-off\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_00ad3f8e8547e03a006af6fbea7da087d18475a62a8bc356f6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15828,
+     "noCache": 3,
+     "cacheRead": 14853,
+     "cacheWrite": 972
+    },
+    "outputTokens": {
+     "total": 45,
+     "text": 29,
+     "reasoning": 16
+    },
+    "raw": {
+     "input_tokens": 15828,
+     "input_tokens_details": {
+      "cached_tokens": 14853,
+      "cache_write_tokens": 972
+     },
+     "output_tokens": 45,
+     "output_tokens_details": {
+      "reasoning_tokens": 16
+     },
+     "total_tokens": 15873
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00ad3f8e8547e03a006af6fbe99af487d18df73a296db986e5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

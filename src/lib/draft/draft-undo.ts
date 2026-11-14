@@ -1,4 +1,4 @@
-import { and, eq, gt, gte, inArray, like, max, ne, or, sql } from "drizzle-orm";
+import { and, eq, gt, gte, inArray, like, max, ne, notInArray, or, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
@@ -49,10 +49,18 @@ function touched(db: Db, e: WorkflowEventRow, row: typeof response_items.$inferS
   if (sha256Hex(row.response_text) !== m.text_sha256) return "Its words changed since, so it stays.";
   if (isApprovedStatus(row.status) || row.owner_approved_at || row.final_approved_at) return "It was approved since, so it stays.";
   // Anything a person or an agent did on the answer or its question after the draft: an edit, a send-back, a review link, a check decision.
+  // A take back and its put back (D-506b) leave the draft exactly as it was, so they are not work on it.
   const since = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), ne(workflow_events.actor_type, "system"), inArray(workflow_events.related_object_id, [row.response_item_id, requirement_id])))
+    .where(
+      and(
+        gt(workflow_events.sequence, e.sequence),
+        ne(workflow_events.actor_type, "system"),
+        inArray(workflow_events.related_object_id, [row.response_item_id, requirement_id]),
+        notInArray(workflow_events.event_type, ["response_item.draft_withdrawn", "response_item.draft_put_back"]),
+      ),
+    )
     .get();
   if (since) return "Someone worked on it since, so it stays.";
   // A section marked ready with this very version, and words proposed against it: both came after it.
@@ -99,6 +107,9 @@ export const withdrawDraft: Reverser = (db, e, by) => {
   if (why) return stays(why);
 
   const sources = ownSources(db, row, m);
+  // D-506b: the version and the sources only it made, kept on the event, so Put back the first drafts can bring them back as they were.
+  const kept = { row, sources: sources.length ? db.select().from(source_references).where(inArray(source_references.source_reference_id, sources)).all() : [] };
+  const status_at = db.select({ s: requirements.status }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get()?.s ?? null;
   db.delete(response_items).where(eq(response_items.response_item_id, row.response_item_id)).run();
   if (sources.length) db.delete(source_references).where(inArray(source_references.source_reference_id, sources)).run();
   const before = typeof m.requirement_status_before === "string" ? m.requirement_status_before : null;
@@ -111,7 +122,7 @@ export const withdrawDraft: Reverser = (db, e, by) => {
     reason: by.reason ?? UNDID,
     related_object_type: "response_item",
     related_object_id: row.response_item_id,
-    metadata: { requirement_id: row.requirement_id, version: row.version, requirement_status: before, sources_removed: sources.length, ...reverses(e, by) },
+    metadata: { requirement_id: row.requirement_id, version: row.version, requirement_status: before, requirement_status_at: status_at, sources_removed: sources.length, kept, ...reverses(e, by) },
   });
   return { ok: true };
 };

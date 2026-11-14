@@ -1,0 +1,73 @@
+{
+ "key": "f898644b0239fa273bec8c0587bc7da6",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01e0c0b7c04ccd80006af7017c715c87d18926e1673adbb669",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e0c0b7c04ccd80006af7017c715c87d18926e1673adbb669",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01e0c0b7c04ccd80006af7017c715c87d18926e1673adbb669",
+   "delta": "Gate 3.09 is still open, but Finance has no open items to take back. I made no change. [[⟨id:49⟩]][[/people/departments/⟨id:69⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01e0c0b7c04ccd80006af7017c715c87d18926e1673adbb669",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01e0c0b7c04ccd80006af7017c715c87d18926e1673adbb669",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 31596,
+     "noCache": 3,
+     "cacheRead": 31475,
+     "cacheWrite": 118
+    },
+    "outputTokens": {
+     "total": 90,
+     "text": 90,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 31596,
+     "input_tokens_details": {
+      "cache_write_tokens": 118,
+      "cached_tokens": 31475
+     },
+     "output_tokens": 90,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 31686
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01e0c0b7c04ccd80006af7017b48f487d1afd57905c8cb0f90",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

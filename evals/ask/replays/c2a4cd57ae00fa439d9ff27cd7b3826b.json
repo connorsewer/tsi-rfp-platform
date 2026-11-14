@@ -1,0 +1,79 @@
+{
+ "key": "c2a4cd57ae00fa439d9ff27cd7b3826b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07482b40660ce4db006af6ffe7ecc487d1b606feb002d230c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07482b40660ce4db006af6ffe7ecc487d1b606feb002d230c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07482b40660ce4db006af6ffe7ecc487d1b606feb002d230c6",
+   "delta": "I kept the questions table on your Insights under Mine. Undo this turn removes it. [[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07482b40660ce4db006af6ffe7ecc487d1b606feb002d230c6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07482b40660ce4db006af6ffe7ecc487d1b606feb002d230c6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23643,
+     "noCache": 3,
+     "cacheRead": 23466,
+     "cacheWrite": 174
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23643,
+     "input_tokens_details": {
+      "cache_write_tokens": 174,
+      "cached_tokens": 23466
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23669
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07482b40660ce4db006af6ffe6f46887d194f56c702054810b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

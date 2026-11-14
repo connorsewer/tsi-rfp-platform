@@ -672,6 +672,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
   matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
+  take_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
+  put_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
   requirement_unlink_same: (r) => r && `/rfps/${r}/drafting`,
