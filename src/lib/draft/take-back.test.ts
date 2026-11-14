@@ -5,6 +5,8 @@ import { openDb } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { draftedCheck } from "./draft";
+import { heldByGuess } from "./guess-hold";
+import { setAsideSignetWork } from "./untouched";
 import { firstDraftsTakenBack, PUT_BACK, putBackPreview, putBackRun, TAKEN_BACK, takeBackPreview, takeBackRun } from "./take-back";
 
 /** D-506: Take back this run withdraws what a first-drafts run wrote, and only what nobody changed since. */
@@ -123,6 +125,25 @@ describe("Take back this run (D-506)", () => {
     expect(takeBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: true, reversed: ["The draft of 1.00", "The best guess for 1.02"] });
     expect(firstDraftsTakenBack(db, rfp.rfp_id)).toBe(true);
     expect(putBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: true, reversed: ["The draft of 1.00", "The best guess for 1.02"] });
+  });
+
+  it("never counts what an edit set aside as taken back, held, or there to put back (D-521)", () => {
+    const { db, rfp, qs } = seed(3);
+    const c = `autopilot-${rfp.rfp_id}-3`;
+    run(db, rfp.rfp_id, c, { autopilot: true });
+    qs.slice(0, 2).forEach((q) => drafted(db, rfp.rfp_id, q.requirement_id, c));
+    db.insert(S.proposed_changes).values({ rfp_id: rfp.rfp_id, source: "best_guess", batch_id: c, target_type: "response_item", target_id: qs[2].requirement_id, base_version: 0, base_text: "", current_version: 0, proposed_text: "[To confirm: x]", decision: "pending", created_by: "signet" }).run();
+    // A person removes the second and third questions: Signet's draft and guess on them are set aside under the edit.
+    const edit = { principal: { actor_id: "nikki.parker", correlation_id: "edit-1", via: "button" as const }, correlation_id: "edit-1" };
+    expect(setAsideSignetWork(db, qs[1].requirement_id, edit)).toBe(1);
+    expect(setAsideSignetWork(db, qs[2].requirement_id, edit)).toBe(1);
+    expect(heldByGuess(db, rfp.rfp_id).has(qs[2].requirement_id)).toBe(false);
+    expect(firstDraftsTakenBack(db, rfp.rfp_id)).toBe(false);
+    expect(putBackPreview(db, rfp.rfp_id)).toMatchObject({ ok: false });
+
+    // Take back withdraws only what the run still has, and Put back offers only that.
+    expect(takeBackRun(db, NIKKI, { rfp_id: rfp.rfp_id })).toMatchObject({ ok: true, reversed: ["The draft of 1.00"] });
+    expect(putBackPreview(db, rfp.rfp_id)).toMatchObject({ ok: true, drafts: 1, guesses: 0 });
   });
 
   it("puts back an expert question a plan-mode run asked, and its draft", () => {

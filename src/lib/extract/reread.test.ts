@@ -79,7 +79,7 @@ describe("changeRequirementKinds", () => {
     const { db, rfp_id } = setup();
     const a = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q one.", mandatory_level: "mandatory", kind: "question" }).requirement_id!;
     const b = addRequirement(db, { rfp_id, actor_id: "a.b", text: "Q two.", mandatory_level: "mandatory", kind: "question" }).requirement_id!;
-    db.insert(response_items).values({ rfp_id, requirement_id: a, response_text: "Draft." }).run();
+    db.insert(response_items).values({ rfp_id, requirement_id: a, response_text: "Draft.", edited_by: "a.b" }).run();
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [a, b], kind: "instruction", actor_id: "a.b" }).message).toBe(
       "1 marked Instruction. 1 stays a question: it has a draft or an expert question.",
     );
