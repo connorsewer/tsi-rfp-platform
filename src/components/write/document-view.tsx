@@ -74,6 +74,9 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
  * or notes, so the writer sees what the buyer will. While the right dock is open the notes
  * fold into a dot beside the answer; the dot opens the answer's sources in Evidence.
  */
+/** A Show menu value that goes to a section instead of filtering. */
+const GO_TO = "section:";
+
 export function DocumentView({
   rfpId,
   sections,
@@ -176,6 +179,13 @@ export function DocumentView({
       {!print && draftAll?.running && " · drafting the rest now"}
     </>
   );
+  const showOptions = [
+    { value: "all", label: `All ${counts.all}` },
+    ...(counts.best_guess ? [{ value: "best_guess", label: `Best guess ${counts.best_guess}` }] : []),
+    ...(counts.to_confirm ? [{ value: "to_confirm", label: `To confirm ${counts.to_confirm}` }] : []),
+    ...(counts.not_approved && counts.not_approved < counts.all ? [{ value: "not_approved", label: `Not approved ${counts.not_approved}` }] : []),
+    ...(someMine ? [{ value: "mine", label: "Only mine" }] : []),
+  ];
   return (
     <div className="@container flex w-full min-w-0 flex-col gap-4">
       {/* D-3, D-7: the count line says the norm once ("82 not drafted"); the stage bar owns the drafted count, so no "x of y". Rows that are not drafted say nothing of it. */}
@@ -199,30 +209,20 @@ export function DocumentView({
           ]}
         />
         {!print && marks && (
-          <ChoiceSelect
-            aria-label="Show"
-            className="w-auto"
-            value={show}
-            onValueChange={(v) => setShow(v as ShowFilter)}
-            options={[
-              { value: "all", label: `All ${counts.all}` },
-              ...(counts.best_guess ? [{ value: "best_guess", label: `Best guess ${counts.best_guess}` }] : []),
-              ...(counts.to_confirm ? [{ value: "to_confirm", label: `To confirm ${counts.to_confirm}` }] : []),
-              ...(counts.not_approved && counts.not_approved < counts.all ? [{ value: "not_approved", label: `Not approved ${counts.not_approved}` }] : []),
-              ...(someMine ? [{ value: "mine", label: "Only mine" }] : []),
-            ]}
-          />
-        )}
-        {!print && marks && outline && (
-          // At a phone's width the section list is gone: a menu goes to a section and says how many are approved.
-          <ChoiceSelect
-            aria-label="Go to section"
-            className="w-auto @4xl:hidden"
-            value=""
-            placeholder="Sections"
-            onValueChange={(v) => document.getElementById(v)?.scrollIntoView({ block: "start" })}
-            options={listed.map((x) => ({ value: anchor(x), label: `${x.title ?? "Opening questions"} · ${approvedIn(x)} of ${x.total} approved` }))}
-          />
+          // At a phone's width the section list is gone, so the one Show menu also goes to a section and says how many are approved (Design, 14 Nov).
+          <>
+            <ChoiceSelect aria-label="Show" className={cn("w-auto", outline && "hidden @4xl:flex")} value={show} onValueChange={(v) => setShow(v as ShowFilter)} options={showOptions} />
+            {outline && (
+              <ChoiceSelect
+                aria-label="Show, or go to a section"
+                className="w-auto @4xl:hidden"
+                value={show}
+                onValueChange={(v) => (v.startsWith(GO_TO) ? document.getElementById(v.slice(GO_TO.length))?.scrollIntoView({ block: "start" }) : setShow(v as ShowFilter))}
+                options={showOptions}
+                more={{ label: "Go to section", options: listed.map((x) => ({ value: GO_TO + anchor(x), label: `${x.title ?? "Opening questions"} · ${approvedIn(x)} of ${x.total} approved` })) }}
+              />
+            )}
+          </>
         )}
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
           <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} />
