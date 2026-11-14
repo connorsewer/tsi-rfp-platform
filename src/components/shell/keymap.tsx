@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useSyncExternalStore, type RefObject } from "react";
 import { isSingleKey, parseKeys, type Chord } from "@/lib/keys/chord";
 import { candidates, type Layer } from "@/lib/keys/resolve";
+import { onlyMoves } from "@/lib/keys/moves";
 import { PREF_COOKIES, readPref, setPref } from "./prefs";
 
 /**
@@ -43,6 +44,13 @@ export interface Entry {
 }
 
 const SEQUENCE_MS = 1200;
+
+/** D-522: told just before a shortcut that may write runs, so a held act (D-100) is written first and the two land in order. */
+const keyActListeners = new Set<() => void>();
+export function onKeyAct(fn: () => void): () => void {
+  keyActListeners.add(fn);
+  return () => void keyActListeners.delete(fn);
+}
 
 class Registry {
   private entries = new Map<number, Entry>();
@@ -134,6 +142,7 @@ export function KeymapProvider({ children }: { children: React.ReactNode }) {
       });
       for (const { binding, full } of found) {
         if (!full) continue;
+        if (!onlyMoves(binding.keys)) for (const fn of keyActListeners) fn();
         if (binding.entry.run(e) === false) continue;
         e.preventDefault();
         prefix = [];

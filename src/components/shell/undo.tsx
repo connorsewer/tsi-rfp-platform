@@ -5,7 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { toast } from "sonner";
 import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 import { focusWhenReady } from "@/components/shell/focus";
-import { useKeys } from "@/components/shell/keymap";
+import { onKeyAct, useKeys } from "@/components/shell/keymap";
 
 /**
  * D-100, docs/ui/interaction.md "Undo". One Undo for the whole app, two ways to keep it:
@@ -235,27 +235,29 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     };
   }, [store, flush]);
 
-  // A press on any other act writes the held one first (D-522). Next sends server actions one at a time, in the order they
+  // A press that can write writes the held act first (D-522). Next sends server actions one at a time, in the order they
   // start, so the held act lands before the act pressed: an Accept, then a Save on the same answer, or a Reject, then
-  // Accept all, land in that order. The toast's own Undo is not a press elsewhere, nor is ⌘Z.
+  // Accept all, land in that order. A press that only moves or opens keeps Undo: a link (the provider lives in the shell,
+  // and leaving the page writes it), a tab, a control that opens a menu or a fold, and a shortcut that only moves
+  // (`onlyMoves`). The toast's own Undo is not a press elsewhere, nor is Cmd+Z.
   useEffect(() => {
-    const ACTS = "button, a[href], [role=button], [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=tab], [role=switch], [role=checkbox], input[type=submit], input[type=checkbox], input[type=radio], select";
-    const elsewhere = (t: EventTarget | null): t is Element => t instanceof Element && !t.closest("[data-sonner-toaster]");
-    const typing = (t: Element) => t.closest("input, textarea, select, [contenteditable=true]") !== null;
+    const WRITES =
+      "button:not([aria-expanded]):not([aria-haspopup]):not([role=tab]), [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=switch], [role=checkbox], input[type=submit], input[type=checkbox], input[type=radio]";
+    const writes = (t: EventTarget | null) => t instanceof Element && !t.closest("[data-sonner-toaster]") && t.closest(WRITES) !== null;
     const press = (e: Event) => {
-      if (store.pending.size && elsewhere(e.target) && (e.type === "submit" || e.target.closest(ACTS))) void flush();
+      if (store.pending.size && (e.type === "submit" ? !(e.target instanceof Element && e.target.closest("[data-sonner-toaster]")) : writes(e.target))) void flush();
     };
     const key = (e: KeyboardEvent) => {
-      if (!store.pending.size || !elsewhere(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
-      // Enter or Space on a control, or a one-key shortcut outside a field.
-      const onControl = (e.key === "Enter" || e.key === " ") && e.target.closest(ACTS);
-      const shortcut = e.key.length === 1 && e.key !== " " && !typing(e.target);
-      if (onControl || shortcut) void flush();
+      if (store.pending.size && (e.key === "Enter" || e.key === " ") && !e.metaKey && !e.ctrlKey && !e.altKey && writes(e.target)) void flush();
     };
+    const off = onKeyAct(() => {
+      if (store.pending.size) void flush();
+    });
     document.addEventListener("pointerdown", press, true);
     document.addEventListener("submit", press, true);
     document.addEventListener("keydown", key, true);
     return () => {
+      off();
       document.removeEventListener("pointerdown", press, true);
       document.removeEventListener("submit", press, true);
       document.removeEventListener("keydown", key, true);
