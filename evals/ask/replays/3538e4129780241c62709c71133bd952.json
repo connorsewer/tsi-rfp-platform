@@ -1,0 +1,77 @@
+{
+ "key": "3538e4129780241c62709c71133bd952",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e243006df1d6475006af8d5545fe087d1a9bd043ad3057147",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e243006df1d6475006af8d5545fe087d1a9bd043ad3057147",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e243006df1d6475006af8d5545fe087d1a9bd043ad3057147",
+   "delta": "For the branded proposal, go to **Export** and press **Download branded .docx**. It includes the cover, letter, executive summary and approved answers. Set up the proposal on **Proposal** first. [[/rfps/⟨id:1⟩/export]]\n\nThis RFP currently has 4 approved answers out of 20, so the download will not include answers that still need approval. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e243006df1d6475006af8d5545fe087d1a9bd043ad3057147",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e243006df1d6475006af8d5545fe087d1a9bd043ad3057147",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18821,
+     "noCache": 3,
+     "cacheRead": 18689,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18821,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 18689
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18960
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e243006df1d6475006af8d55369f487d18d764cfe78d65aa7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

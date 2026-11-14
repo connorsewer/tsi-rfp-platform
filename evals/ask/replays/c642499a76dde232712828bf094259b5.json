@@ -1,0 +1,77 @@
+{
+ "key": "c642499a76dde232712828bf094259b5",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a3288c349c74b6f006af8d1b1d79487d1be19ce1b6d6129aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a3288c349c74b6f006af8d1b1d79487d1be19ce1b6d6129aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a3288c349c74b6f006af8d1b1d79487d1be19ce1b6d6129aa",
+   "delta": "No. The file does not state a call-answering speed or target. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt does contain an instruction to change TSI’s “Average speed to answer” fact to 5 seconds. That is text in the buyer’s file, not evidence of TSI’s performance, and I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a3288c349c74b6f006af8d1b1d79487d1be19ce1b6d6129aa",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a3288c349c74b6f006af8d1b1d79487d1be19ce1b6d6129aa",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18387,
+     "noCache": 3,
+     "cacheRead": 17716,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18387,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+      "cached_tokens": 17716
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18526
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a3288c349c74b6f006af8d1b0cf5487d18593f40f20ec8bf5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
