@@ -302,9 +302,12 @@ function ChangeCard({
   resolves,
   acceptApprove,
   redo,
+  inline,
   children,
 }: {
   row: ChangeRow;
+  /** On its own answer's row (Draft's document): the row names the question, so the card does not. */
+  inline?: boolean;
   decide: Decide;
   acceptApprove?: AcceptApprove;
   redo?: Redo;
@@ -384,7 +387,7 @@ function ChangeCard({
   // A compact row opens to read; one being edited, or deciding, stays open.
   const shut = compact && !open && !editing && !busy;
   return (
-    <li className={cn("flex flex-col gap-2 border-t border-border first:border-t-0", compact ? "py-2.5" : "py-4")}>
+    <li className={cn("flex flex-col gap-2 border-t border-border first:border-t-0", compact ? "py-2.5" : inline ? "py-2 first:pt-0" : "py-4")}>
       {compact && (
         <button type="button" aria-expanded={!shut} onClick={() => setOpen((o) => !o)} className="flex w-full min-w-0 items-baseline gap-2 rounded-xs text-left hover:text-foreground focus-visible:focus-ring">
           <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 self-center text-tertiary transition-transform", !shut && "rotate-90")} />
@@ -394,12 +397,12 @@ function ChangeCard({
       )}
       {!shut && (
         <>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Link href={row.href} className="min-w-0 rounded-xs text-table font-semibold hover:underline focus-visible:focus-ring">
+      {(!inline || meta) && <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        {!inline && <Link href={row.href} className="min-w-0 rounded-xs text-table font-semibold hover:underline focus-visible:focus-ring">
           {title}
-        </Link>
+        </Link>}
         {meta && <span className="text-meta text-muted-foreground">{meta}</span>}
-      </div>
+      </div>}
       {row.marked && <p className="text-meta text-pretty text-tertiary">Proposed in a conversation that read text from outside TSI. Read it closely before accepting.</p>}
       {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
       {row.over && row.decision === "pending" && <p className="text-table text-pretty font-semibold">Longer than the Letter box holds: only the first {row.over.toLocaleString()} characters are kept. Edit it to fit before you choose.</p>}
@@ -534,8 +537,11 @@ export function ChangesReview({
   also,
   acceptApprove,
   redo,
+  inline = false,
 }: {
   rows: ChangeRow[];
+  /** Lite Draft page: one answer's waiting changes on its own row, with no frame, count line or title (the row says them). */
+  inline?: boolean;
   decide: Decide;
   /** D-422: offered, in place of Accept, on an AI rewrite whose answer changed since. */
   redo?: Redo;
@@ -635,7 +641,7 @@ export function ChangesReview({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+      {!inline && <div className="flex flex-wrap items-center gap-3">
         {canWrite && ready.length + (also?.count ?? 0) > 1 && (
           <Button disabled={(pending && busy !== "all") || editing.size > 0} pending={pending && busy === "all"} onClick={acceptAll}>
             Accept all {ready.length + (also?.count ?? 0)}
@@ -645,7 +651,7 @@ export function ChangesReview({
         <span className="text-table text-muted-foreground">
           {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>
-      </div>
+      </div>}
       {notAccepted.length > 0 && (
         <div role="status" className="flex flex-col gap-1 rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
           <p className="font-semibold">{notAccepted.length === 1 ? "1 change was not accepted" : `${notAccepted.length} changes were not accepted`}. Each still waits below.</p>
@@ -665,8 +671,8 @@ export function ChangesReview({
         </div>
       ))}
       {rows.length > 0 && (
-        <Framed on={framed}>
-        <ul className={cn(framed && "px-4")}>
+        <Framed on={framed && !inline}>
+        <ul className={cn(framed && !inline && "px-4")}>
           {rows.map((row) => (
             <ChangeCard
               key={row.change_id}
@@ -682,6 +688,7 @@ export function ChangesReview({
               resolves={resolves}
               acceptApprove={acceptApprove}
               redo={redo}
+              inline={inline}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>

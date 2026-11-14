@@ -15,6 +15,8 @@ import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
 import { BestGuessBlock, type Decide, type Write } from "./best-guess";
+import { ChangesReview, RecordsAsProvider, type AcceptApprove, type Decide as DecideChange, type Place, type PlaceFact, type Redo } from "@/components/export/changes-review";
+import type { ChangeRow } from "@/lib/export/changes-view";
 import type { GuessView } from "@/lib/write/best-guess-view";
 import { citedIds, stripMarkersKeepLines } from "@/lib/write/citations";
 import type { AboutNote, DocumentAnswer, DocumentHeading, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
@@ -90,6 +92,7 @@ export function DocumentView({
   people = [],
   marks,
   guesses,
+  changes,
   approve = null,
 }: {
   rfpId: string;
@@ -121,6 +124,8 @@ export function DocumentView({
   marks?: Record<string, AnswerMark>;
   /** Design, 14 Nov: Signet's best guess on each row marked Best guess, to read, edit and keep in place; null for a viewer. */
   guesses?: { views: Record<string, GuessView>; me: string; cost: string | null; decide: Decide; write: Write } | null;
+  /** Design, 14 Nov: each row marked Change waiting shows its old and new words, decided in place with the changes page's own acts; null for a viewer. */
+  changes?: { rows: Record<string, ChangeRow[]>; decide: DecideChange; acceptApprove: AcceptApprove; redo: Redo; place: Place; placeFact: PlaceFact } | null;
   /** Approve N clean answers, on the page's top row (the same dialog and act as Answers). */
   approve?: { clean: number; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
 }) {
@@ -312,8 +317,12 @@ export function DocumentView({
                       rfpId={rfpId}
                       a={b}
                       mark={markMap.get(b.requirement_id)}
-                      guess={!print && guesses?.views[b.requirement_id] ? (
+                      waiting={print ? null : guesses?.views[b.requirement_id] ? (
                         <BestGuessBlock rfpId={rfpId} requirementId={b.requirement_id} guess={guesses.views[b.requirement_id]} me={guesses.me} cost={guesses.cost} canWrite={canWrite} decide={guesses.decide} write={guesses.write} quiet={!b.item} />
+                      ) : changes?.rows[b.requirement_id]?.length ? (
+                        <RecordsAsProvider name={me}>
+                          <ChangesReview inline rows={changes.rows[b.requirement_id]} decide={changes.decide} acceptApprove={changes.acceptApprove} redo={changes.redo} place={changes.place} placeFact={changes.placeFact} resolves />
+                        </RecordsAsProvider>
                       ) : null}
                       threads={threads[b.requirement_id] ?? []}
                       me={me}
@@ -357,7 +366,7 @@ function Answer({
   rfpId,
   a,
   mark,
-  guess,
+  waiting,
   threads,
   me,
   people,
@@ -374,8 +383,8 @@ function Answer({
   a: DocumentAnswer;
   /** Lite Draft page: the answer's one mark, and its one act on the row. */
   mark?: AnswerMark;
-  /** Design, 14 Nov: Signet's best guess, shown on the row to read and keep, so the row never asks to accept words it does not show. */
-  guess?: React.ReactNode;
+  /** Design, 14 Nov: what waits on the row (Signet's best guess, or a change's old and new words), shown to read and decide in place, so the row never asks to accept words it does not show. */
+  waiting?: React.ReactNode;
   threads: ThreadView[];
   me: string;
   people: CommentPerson[];
@@ -409,7 +418,7 @@ function Answer({
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           {/* The mark leads: it is what to read first, with its one act beside it (Design, 14 Nov). */}
           {!print && mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
-          {!print && mark && MARK_WORDS[mark].act && canWrite && !editor && !guess && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
+          {!print && mark && MARK_WORDS[mark].act && canWrite && !editor && !waiting && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
           {/* On a narrow page the question takes its own full line under the number and mark. */}
           <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full")}>{a.question}</span>
           {!print && (
@@ -451,7 +460,8 @@ function Answer({
           )}
         </p>}
         {!print && a.answer_only && <p className="text-meta text-muted-foreground">{ANSWER_ONLY_LINE}</p>}
-        {editor ?? (a.item ? (
+        {/* A waiting change shows its old and new words, and its words now when they moved on, so the answer is not shown twice. */}
+        {editor ?? (a.item && !(waiting && mark === "proposed_change") ? (
           // The selection bar acts on one answer's words, and finds the answer by these marks.
           <div data-answer={print ? undefined : a.requirement_id} data-item={print ? undefined : a.item.response_item_id}>
             <AnswerFigures requirementId={a.requirement_id} text={a.item.text} canWrite={canWrite && !print}>
@@ -467,9 +477,9 @@ function Answer({
             </AnswerFigures>
           </div>
         ) : (
-          (guess ? null : (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>))
+          (waiting ? null : (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>))
         ))}
-        {!editor && guess}
+        {!editor && waiting}
       </div>
       {(showMargin || showThreads) && (
         <div className="flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6">
