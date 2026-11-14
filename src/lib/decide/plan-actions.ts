@@ -5,7 +5,9 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { startStep } from "@/lib/chain/steps";
 import { EXHIBIT_PLACE, MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums";
 import { setExhibitPlace } from "@/lib/exhibits/exhibit-place";
-import { startAutopilot } from "@/lib/draft/autopilot";
+import { firstDraftsLine, startFirstDrafts } from "@/lib/draft/autopilot";
+import { latestDraftingJob } from "@/lib/draft/batch";
+import { drafterLive } from "@/lib/extract/jobs";
 import { editForm, FORM_CONDITION_MAX, FORM_NAME_MAX, unmergeForm } from "@/lib/extract/form-edit";
 import { setFormKind, sortRequiredForms } from "@/lib/extract/required-forms";
 import { label } from "@/lib/rfp/labels";
@@ -174,9 +176,9 @@ export const PLAN_ACTIONS = {
           const redraw = startStep(db, gateway, i.rfp_id, "plan", { after: "tier_assigned", actor_id: principal.actor_id });
           return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it is back." : redraw.message}` };
         }
-        // First drafts of what the library covers start now, checked as they land.
-        const auto = await startAutopilot(db, gateway, i.rfp_id).catch(() => null);
-        const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";
+        // D-506: first drafts start now if they are not already going, each checked as it lands.
+        const auto = await startFirstDrafts(db, gateway, i.rfp_id, "plan").catch(() => null);
+        const drafts = auto?.started ? ` ${firstDraftsLine(auto)}` : drafterLive(latestDraftingJob(db, i.rfp_id)) ? " Drafting is already underway." : "";
         const kickoff = result.plan.kickoff_waived ? " The missing kick-off is on the record." : "";
         return { ok: true, message: `${result.tier ? `${recorded} and the plan approved` : "Plan approved"}. The RFP moves to drafting.${kickoff}${drafts}` };
       } catch (err) {

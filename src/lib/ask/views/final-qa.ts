@@ -27,8 +27,8 @@ export const finalQaView = defineView({
     const whole = started ? responseRead(db, rfp_id) : null;
     return {
       state: qa.state,
-      not_ready: qa.state === "not_ready" ? { reason: qa.reason, questions: qa.questions, unapproved: qa.unapproved } : null,
-      questions_approved: qa.state === "ready" ? qa.questions : null,
+      not_ready: qa.state === "not_ready" ? { reason: qa.reason, questions: qa.questions, not_done: qa.notDone } : null,
+      questions_done: qa.state === "ready" ? qa.questions : null,
       checks_first: card ? { stage: card.stage, title: card.title, ask_how_submitted: card.ask_method, checks: card.checks.map((c) => ({ key: c.key, label: c.label, done: c.done, not_applicable: c.not_applicable, by: c.who, note: c.note })) } : null,
       started: started ? { by: who(qa.started_by), at: qa.started_at } : null,
       signed_off: qa.state === "signed_off" ? { by: who(qa.signed_off_by), at: qa.signed_off_at, what_was_checked: qa.note } : null,
@@ -43,7 +43,7 @@ export const finalQaView = defineView({
         : null,
       next:
         qa.state === "not_ready"
-          ? qa.unapproved > 0
+          ? qa.notDone > 0
             ? "approve_every_question"
             : null
           : qa.state === "ready"

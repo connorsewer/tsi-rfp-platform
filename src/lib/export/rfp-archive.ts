@@ -6,6 +6,7 @@ import JSZip from "jszip";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs, rfp_opportunities } from "@/lib/domain/schema";
 import { rfpTables } from "@/lib/rfp/delete";
+import { teamDay } from "@/lib/time/days";
 
 /**
  * Everything the app holds for one RFP, as a zip a super admin downloads before deleting it
@@ -125,7 +126,7 @@ export function rfpArchive(
   return {
     // JSZip hands back its own bundled Readable; wrapping it gives a Node one the web stream can take.
     stream: Readable.toWeb(new Readable().wrap(node)) as ReadableStream<Uint8Array>,
-    file_name: `${slug(rfp.rfp_name)}-archive-${now.toISOString().slice(0, 10)}.zip`,
+    file_name: `${slug(rfp.rfp_name)}-archive-${teamDay(now)}.zip`,
     counts: { files, rows: rowCount, ai_outputs },
   };
 }

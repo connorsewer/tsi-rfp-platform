@@ -4,12 +4,14 @@ import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { REQUIREMENT_ACTIONS } from "@/lib/extract/requirement-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { MATRIX_ACTIONS } from "@/lib/export/matrix-actions";
+import { SHEET_MARK_ACTIONS } from "@/lib/export/sheet-mark-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
 import { CHECKBOX_ACTIONS } from "@/lib/write/checkbox-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
 import { DRAFTING_ACTIONS } from "@/lib/draft/drafting-actions";
 import { OWNER_ACTIONS } from "@/lib/write/owner-actions";
+import { EXPERT_ACTIONS } from "@/lib/write/expert-actions";
 import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
@@ -25,6 +27,7 @@ import { STEP_ACTIONS } from "@/lib/chain/step-actions";
 import { INTAKE_ACTIONS } from "@/lib/intake/intake-actions";
 import { AREA_ACTIONS } from "@/lib/people/area-actions";
 import { DEPARTMENT_ACTIONS } from "@/lib/people/department-actions";
+import { DEPARTMENT_ASK_ACTIONS } from "@/lib/people/department-ask-actions";
 import { CRM_ACTIONS } from "@/lib/crm/crm-actions";
 import { PORTAL_ACTIONS } from "@/lib/portals/portal-actions";
 import { DEBRIEF_ACTIONS } from "@/lib/outcomes/debrief-actions";
@@ -40,6 +43,7 @@ import { EXPERT_DOCUMENT_ACTIONS } from "@/lib/review/expert-document-actions";
 import { EXPERT_PAGE_ACTIONS } from "@/lib/review/expert-page-actions";
 import { REMINDER_ACTIONS } from "@/lib/review/reminder-actions";
 import { GATES_EXPORT_ACTIONS } from "@/lib/extract/gates-export-actions";
+import { FORM_ACTIONS } from "@/lib/forms/form-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -54,6 +58,7 @@ export const REGISTRY = {
   ...REQUIREMENT_ACTIONS,
   ...SUBMISSION_ACTIONS,
   ...MATRIX_ACTIONS,
+  ...SHEET_MARK_ACTIONS,
   ...SECTION_ACTIONS,
   ...CHANGE_HOME_ACTIONS,
   ...FACT_HOME_ACTIONS,
@@ -62,6 +67,7 @@ export const REGISTRY = {
   ...DRAFT_ACTIONS,
   ...DRAFTING_ACTIONS,
   ...OWNER_ACTIONS,
+  ...EXPERT_ACTIONS,
   ...GO_NO_GO_ACTIONS,
   ...SME_ACTIONS,
   ...LINK_ACTIONS,
@@ -77,6 +83,7 @@ export const REGISTRY = {
   ...INTAKE_ACTIONS,
   ...AREA_ACTIONS,
   ...DEPARTMENT_ACTIONS,
+  ...DEPARTMENT_ASK_ACTIONS,
   ...CRM_ACTIONS,
   ...PORTAL_ACTIONS,
   ...DEBRIEF_ACTIONS,
@@ -92,6 +99,7 @@ export const REGISTRY = {
   ...EXPERT_PAGE_ACTIONS,
   ...REMINDER_ACTIONS,
   ...GATES_EXPORT_ACTIONS,
+  ...FORM_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

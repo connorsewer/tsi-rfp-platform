@@ -82,6 +82,7 @@ export const EXPERT_PAGE_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "expert_page_new" },
     input: z.object({ person_id }),
     person: [],
     preview: (i, { db }) => {

@@ -8,6 +8,7 @@ import type { CleanupStatus } from "@/lib/library/cleanup-run";
 import { countGrouped } from "@/lib/format/count";
 import { fmt, shortDate } from "./labels";
 import { FormError } from "@/components/tsi/form-error";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /** The Add menu sends this to open the cleanup confirm (its estimate shows first). */
 export const CLEANUP_EVENT = "library:cleanup-confirm";
@@ -24,11 +25,7 @@ export function CleanupLine({ status: s, run }: { status: CleanupStatus; run?: (
   const running = s.job?.status === "running";
 
   // While a run goes on, read the page again now and then so the line moves.
-  useEffect(() => {
-    if (!running) return;
-    const t = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(t);
-  }, [running, router]);
+  useRefreshWhile(running, 5000);
 
   const waiting = s.changed + s.untagged;
   // L-5: the act is the Add menu's "Tag N entries" (it sends CLEANUP_EVENT); this line shows only a run going, its confirm, and the last result.

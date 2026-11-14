@@ -13,6 +13,7 @@ import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import { markSearch } from "@/components/tsi/search-marks";
 import { searchPattern, searchWords } from "@/lib/text/search-words";
 import { passageLeaf, useCitedPassage, useScrollToPassage } from "./cited-passage";
+import { clearEvidenceCache, dropKept, EVIDENCE_NOT_LOADED, evidenceGeneration, freshEvidence, keptEvidence, storeEvidence, subscribeEvidence } from "./evidence-cache";
 import { Tag } from "@/components/tsi/state-pill";
 import { label } from "@/components/rfp/labels";
 import { lobLabel } from "@/lib/library/labels";
@@ -34,19 +35,15 @@ import { PageEvidenceView } from "@/components/extract/source-pane";
 import { ExhibitPreview } from "@/components/exhibits/exhibit-preview";
 import { countGrouped } from "@/lib/format/count";
 
-const cache = new Map<string, Evidence>();
-// Bumped by clearEvidenceCache so an open panel refetches after a write.
-let generation = 0;
-const listeners = new Set<() => void>();
-const subscribe = (fn: () => void) => (listeners.add(fn), () => void listeners.delete(fn));
+export { clearEvidenceCache };
 
 function useEvidence(ev: string | null) {
-  const gen = useSyncExternalStore(subscribe, () => generation, () => 0);
+  const gen = useSyncExternalStore(subscribeEvidence, evidenceGeneration, () => 0);
   const [state, setState] = useState<{ ev: string | null; gen: number; data: Evidence | null; error: string | null }>({ ev: null, gen: 0, data: null, error: null });
   // Retry bumps this so the same ref fetches again.
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!ev || cache.has(ev)) return;
+    if (!ev || freshEvidence(ev)) return;
     const ctrl = new AbortController();
     fetch(`/api/evidence?ev=${encodeURIComponent(ev)}`, { signal: ctrl.signal })
       .then((r) => {
@@ -55,11 +52,13 @@ function useEvidence(ev: string | null) {
         return r.json() as Promise<Evidence>;
       })
       .then((data) => {
-        cache.set(ev, data);
+        storeEvidence(ev, data);
         setState({ ev, gen, data, error: null });
       })
       .catch((e: unknown) => {
-        if ((e as Error).name !== "AbortError") setState({ ev, gen, data: null, error: "The evidence did not load." });
+        if ((e as Error).name === "AbortError") return;
+        dropKept(ev);
+        setState({ ev, gen, data: null, error: EVIDENCE_NOT_LOADED });
       });
     return () => ctrl.abort();
   }, [ev, gen, attempt]);
@@ -67,18 +66,13 @@ function useEvidence(ev: string | null) {
     setState({ ev: null, gen: 0, data: null, error: null });
     setAttempt((n) => n + 1);
   };
-  // A cached ref renders straight from the cache; only a miss waits on the fetch.
-  const hit = ev ? cache.get(ev) : undefined;
-  if (hit) return { data: hit, error: null, loading: false, retry };
   const current = state.ev === ev && state.gen === gen;
+  // A read again that failed shows its failure and Retry, never the evidence from before the write.
+  if (current && state.error) return { data: null, error: state.error, loading: false, retry };
+  // A ref read since the last write renders straight from the cache; one read before it stays on screen while it is read again.
+  const hit = ev ? (freshEvidence(ev) ?? keptEvidence(ev)) : undefined;
+  if (hit) return { data: hit, error: null, loading: false, retry };
   return { data: current ? state.data : null, error: current ? state.error : null, loading: !!ev && !current, retry };
-}
-
-/** Called after a write so the panel doesn't show a stale trust status. */
-export function clearEvidenceCache() {
-  cache.clear();
-  generation += 1;
-  for (const fn of listeners) fn();
 }
 
 // One sentence, one act (DESIGN.md empty states): on an RFP the citations live in Answers;

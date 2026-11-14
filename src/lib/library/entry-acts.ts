@@ -12,6 +12,8 @@ import { conditionsFromNote } from "./trust-decision";
 import { recordTrustDecisionCore } from "./trust-decision-record";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * D-068. One entry's own acts beside its words: correct its topics, line of
@@ -55,6 +57,8 @@ export function setEntryType(db: Db, input: { content_item_id: string; content_t
       .set({ content_type: input.content_type as (typeof CONTENT_TYPE)[number], metadata: { ...item.metadata, set_in_app } })
       .where(eq(content_items.content_item_id, item.content_item_id))
       .run();
+    // The type decides whether the entry is an answer the Facts registry counts.
+    refreshAnswerLinks(txDb(tx), [item.content_item_id]);
     recordEvent(tx, {
       correlation_id: `content-retag-${item.content_item_id}`,
       event_type: "content.retagged",

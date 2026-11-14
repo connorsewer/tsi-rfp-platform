@@ -48,6 +48,9 @@ export interface ExhibitView {
   in_answers: ExhibitTieView[];
 }
 
+/** D-459: a PNG's or a JPEG's own first bytes, the pictures an answer can show. */
+export const isPngOrJpeg = (b: Uint8Array) => (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) || (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff);
+
 export const kindOf = (mime: string): ExhibitKind => (mime === "application/pdf" ? "pdf" : mime === "image/png" || mime === "image/jpeg" ? "image" : "other");
 
 /** Where the page serves an exhibit's file in use. */
@@ -123,14 +126,23 @@ export function exhibitsFor(db: Db, rfp_id: string, requirement_id: string): Exh
 }
 
 /** Requirement ids that have at least one exhibit tied, among those asked; a File upload slot with one is filled. */
-export function tiedRequirementIds(db: Db, rfp_id: string): Set<string> {
-  const rows = db
-    .select({ requirement_id: exhibit_ties.requirement_id })
+/** Each requirement with a live exhibit tied (tie not undone, exhibit still on the RFP), and when the first such tie was made. */
+export function firstTiedAt(db: Db, rfp_id: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const t of db
+    .select({ requirement_id: exhibit_ties.requirement_id, at: exhibit_ties.tied_at })
     .from(exhibit_ties)
     .innerJoin(rfp_exhibits, eq(rfp_exhibits.exhibit_id, exhibit_ties.exhibit_id))
     .where(and(eq(exhibit_ties.rfp_id, rfp_id), isNull(exhibit_ties.untied_at), isNull(rfp_exhibits.taken_off_at)))
-    .all();
-  return new Set(rows.map((r) => r.requirement_id));
+    .all()) {
+    const was = out.get(t.requirement_id);
+    if (!was || t.at < was) out.set(t.requirement_id, t.at);
+  }
+  return out;
+}
+
+export function tiedRequirementIds(db: Db, rfp_id: string): Set<string> {
+  return new Set(firstTiedAt(db, rfp_id).keys());
 }
 
 /** One exhibit of this RFP, on it or taken off, or undefined. */

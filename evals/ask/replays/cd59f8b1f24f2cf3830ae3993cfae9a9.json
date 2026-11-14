@@ -1,0 +1,73 @@
+{
+ "key": "cd59f8b1f24f2cf3830ae3993cfae9a9",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_dtZeamJ10QUlbcj3uOaoltUI",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_dtZeamJ10QUlbcj3uOaoltUI",
+   "delta": "{\"query\":\"patients cannot pay in full payment plan agent financial assistance policy\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_dtZeamJ10QUlbcj3uOaoltUI"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_dtZeamJ10QUlbcj3uOaoltUI",
+   "toolName": "library_search",
+   "input": "{\"query\":\"patients cannot pay in full payment plan agent financial assistance policy\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_01381cc6b0f97dad006af6f9320cfc87d1b544a35adce6bef6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9959,
+     "noCache": 3,
+     "cacheRead": 9802,
+     "cacheWrite": 154
+    },
+    "outputTokens": {
+     "total": 32,
+     "text": 32,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9959,
+     "input_tokens_details": {
+      "cache_write_tokens": 154,
+      "cached_tokens": 9802
+     },
+     "output_tokens": 32,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9991
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01381cc6b0f97dad006af6f93109b887d1ace623670215ad9b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

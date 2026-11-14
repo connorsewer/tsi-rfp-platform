@@ -39,6 +39,8 @@ export const policy = {
     triage_accept: pending(0.8, "Nikki Parker", "Checked on 13 sample notices: clear reads 0.86 to 1.00; a vendor questionnaire read 0.52 fit and was left to the written read."),
   },
   decision: {
+    /** D-520 (Signet Lite stop A3): a pursue waits on the Triage checks (D-151). Off by Connor's approval; env TRIAGE_CHECKS_BLOCK=on turns it back. */
+    triage_checks_block_pursue: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blockers A3, approved on 11 Nov with the Lite stops: the Triage checks become questions and nothing waits on them. Nikki: a missing file or certification never stops TSI from bidding. Confirmed with the Lite order on 13 Nov."),
     /** D-040. Jev's yes/no read that a loss was about a theme (price, incumbent, experience, compliance, approach) counts at or above this. */
     loss_theme_accept: pending(0.7, "Nikki Parker", "Checked on 12 loss reasons: right themes read 0.87 to 0.98, wrong ones at most 0.60."),
     /** D-038. Jev's read of a mandatory gate against the registered facts counts at or above this. */
@@ -99,8 +101,10 @@ export const policy = {
     addendum_change_accept: pending(0.7, "Nikki Parker", "Set by hand; no labelled reads yet. It only flags; nothing is blocked."),
     /** Promise check: below this Jev read, a commitment is flagged red (not supported at all) instead of amber. */
     promise_red_below: pending(0.2, "Nikki Parker / Legal", "Set by hand; no labelled reads yet."),
-    /** What first drafts may spend on one RFP when the plan is approved; the estimate runs about twice the measured cost. */
-    autopilot_cap_usd: pending(1, "Connor Laughlin", "First drafts start with no work from you once the plan is approved, for the questions the library covers, up to this estimate. Env AUTOPILOT=off turns it off; AUTOPILOT_CAP_USD overrides the cap."),
+    /** D-519 (Signet Lite stop A1): drafting, first drafts included, does not wait for the pursue decision. Env DRAFT_BEFORE_PURSUE=off turns it back. */
+    before_pursue: approved(true, "Connor Laughlin", "2026-11-11T16:18:00Z", "Lite decision 9 and the November 11 call: the pursue decision never blocks anything; about 4 in 10 RFPs are not pursued and a draft costs a few dollars, inside the $20 first-drafts cap. Confirmed with the Lite order on 13 Nov."),
+    /** D-506: what first drafts may spend on one RFP, every run together: drafts, checks and best guesses. */
+    autopilot_cap_usd: approved(20, "Connor Laughlin", "2026-11-11T22:17:00Z", "Connor chose the first switch on 11 Nov: first drafts start once drafting is allowed, for every empty question, with a best guess where the library has nothing, up to $20 per RFP across every run. Env AUTOPILOT=plan starts them only at plan confirm, AUTOPILOT=off turns them off; AUTOPILOT_CAP_USD overrides the cap."),
     /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
     placement_accept: pending(0.5, "Nikki Parker", "Set in the fact checker audit (2026-09-27); no labelled reads yet. Live reads of 10 placements: the five right ones 0.77 to 0.96, the five wrong ones 0.02 to 0.09."),
     /** An addendum's answer is recorded against a question TSI logged only when Jev reads it as answering that question at or above this. */

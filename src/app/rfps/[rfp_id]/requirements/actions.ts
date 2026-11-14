@@ -76,7 +76,19 @@ export const askGateExpertsAction = serverAction("gate_ask_experts", (rfp_id: st
   due: field(formData, "due") || null,
 }));
 
+/** D-409: open gates to one department as a whole. The ids come comma-separated in `requirement_ids`. */
+export const sendToDepartmentAction = serverAction("department_send", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
+  department_id: field(formData, "department_id"),
+  due: field(formData, "due") || null,
+}));
+
 /** D-209: a gate a person made, taken off while nobody has decided it. */
+/** D-402: the picked "Select one" rows made one gate; the toast's Undo and the gate's own "Undo: make 4 gates again" take it back. */
+export const makeOneGateAction = serverAction("gate_make_one_choice", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
+export const separateGatesAction = serverAction("gate_make_one_choice_undo", (rfp_id: string, gate_id: string) => ({ rfp_id, gate_id }));
+
 export const unmarkGateAction = serverAction("gate_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id") }));
 
 /** D-209: a gate's category. */
@@ -96,6 +108,25 @@ export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: 
   owner_id: field(formData, "owner_id").trim() || null,
   reason: field(formData, "reason") || null,
 }));
+
+/**
+ * D-509: the expert for the rows picked, or the open row. `expert` is "person:<id>", "department:<id>" or "none". The ids
+ * come comma-separated in `requirement_ids`.
+ */
+export const setRowExpertsAction = serverAction("requirement_expert_set", (rfp_id: string, formData: FormData) => {
+  const [kind, id] = (() => {
+    const v = field(formData, "expert");
+    const at = v.indexOf(":");
+    return at < 0 ? [v, ""] : [v.slice(0, at), v.slice(at + 1)];
+  })();
+  return {
+    rfp_id,
+    requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean),
+    person_id: kind === "person" ? id : null,
+    department_id: kind === "department" ? id : null,
+    none: kind === "none" ? true : null,
+  };
+});
 
 /** A soft remove, refused while a draft, an expert question or a gate depends on it. */
 export const removeRequirementAction = serverAction("requirement_remove", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id") }));
@@ -195,3 +226,24 @@ export const addExpertCopyAction = serverAction("use_expert_copy", (rfp_id: stri
 
 /** D-401: that taken back from its own Undo. */
 export const undoExpertCopyAction = serverAction("use_expert_copy_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
+/** D-412: a form linked to its place in the RFP, with the pages the person set. */
+export const linkFormAction = serverAction("artifact_link", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  required_artifact_id: field(formData, "required_artifact_id"),
+  package_item_id: field(formData, "package_item_id"),
+  heading_requirement_id: field(formData, "heading_requirement_id") || null,
+  from_page: Number(field(formData, "from_page")),
+  to_page: Number(field(formData, "to_page")),
+}));
+
+/** D-412: a form sent to one expert to fill in and send back. */
+export const sendFormAction = serverAction("form_send", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  required_artifact_id: field(formData, "required_artifact_id"),
+  sme_person_id: field(formData, "sme_person_id"),
+  due: field(formData, "due") || null,
+}));
+
+/** D-412: a form taken back from the expert who has it. */
+export const takeBackFormAction = serverAction("form_take_back", (rfp_id: string, formData: FormData) => ({ rfp_id, required_artifact_id: field(formData, "required_artifact_id") }));

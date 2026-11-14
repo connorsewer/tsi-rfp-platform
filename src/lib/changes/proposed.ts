@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { questionName } from "@/lib/rfp/source-label";
-import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
 import type { Role } from "@/lib/auth/accounts";
@@ -31,6 +31,12 @@ import { headingOf, unreadableHeading } from "@/lib/text/rich";
  */
 
 export type ChangeSource = (typeof PROPOSED_CHANGE_SOURCE)[number];
+
+/**
+ * D-505: a change read from a copy a person uploaded, from Word or from Excel. The person who
+ * uploaded it is its actor, and Ask reads its words as outside text (AGENTS.md rule 6).
+ */
+export const fromUpload = (source: ChangeSource): boolean => source === "word" || source === "excel";
 export type ProposedChange = typeof proposed_changes.$inferSelect;
 export type TextChange = ProposedChange & { target_type: "response_item" | "content_item" | "proposal_field"; action: null };
 
@@ -71,10 +77,10 @@ export function propose(
         .run();
     // One event per call: a notes run proposes answer by answer, a Word upload or consistency pass all at once.
     recordEvent(tx, {
-      correlation_id: input.source === "word" ? `import-${batch_id}` : batch_id,
+      correlation_id: fromUpload(input.source) ? `import-${batch_id}` : batch_id,
       rfp_id: input.rfp_id,
       event_type: "proposed_change.proposed",
-      actor_type: input.source === "word" ? "user" : "system",
+      actor_type: fromUpload(input.source) ? "user" : "system",
       actor_id: input.actor_id,
       new_state: "pending",
       related_object_type: input.proposals.length === 1 ? input.proposals[0].target_type : null,
@@ -85,13 +91,21 @@ export function propose(
   return batch_id;
 }
 
+/** The proposal of these words for this item, decided or not: one still waiting first, else the newest. Where a file brought back twice says its edit already waits. */
+export function earlierProposal(db: Db, target_id: string, text: string): Pick<ProposedChange, "proposed_change_id" | "batch_id" | "decision"> | null {
+  return (
+    db
+      .select({ proposed_change_id: proposed_changes.proposed_change_id, batch_id: proposed_changes.batch_id, decision: proposed_changes.decision })
+      .from(proposed_changes)
+      .where(and(eq(proposed_changes.target_id, target_id), eq(proposed_changes.proposed_text, text)))
+      .orderBy(sql`${proposed_changes.decision} = 'pending' desc`, desc(proposed_changes.created_at), desc(proposed_changes.proposed_change_id))
+      .get() ?? null
+  );
+}
+
 /** True when these words were already proposed for this item, decided or not: the same proposal never lists twice. */
 export function proposedBefore(db: Db, target_id: string, text: string): boolean {
-  return !!db
-    .select({ id: proposed_changes.proposed_change_id })
-    .from(proposed_changes)
-    .where(and(eq(proposed_changes.target_id, target_id), eq(proposed_changes.proposed_text, text)))
-    .get();
+  return earlierProposal(db, target_id, text) !== null;
 }
 
 /** D-422: the passes that rewrite an answer from its sources, so a rewrite that moved on can be drawn again. */
@@ -339,8 +353,8 @@ export function decideProposed(
     const heading = addedUnreadableHeading(change.base_text, words);
     if (heading) return { ok: false, message: heading, code: "invalid_input" };
   }
-  // A Word batch reads on the timeline with its upload.
-  const correlation_id = change.source === "word" ? `import-${change.batch_id}` : change.batch_id;
+  // An uploaded copy's batch reads on the timeline with its upload.
+  const correlation_id = fromUpload(change.source) ? `import-${change.batch_id}` : change.batch_id;
 
   // The version, the decision and its event land together; a second press finds it decided and changes nothing.
   let outcome: { version: number | null; already: boolean };
@@ -407,8 +421,8 @@ export function decideProposed(
               content_item_id: change.target_id,
               body: words,
               actor_id: input.actor_id,
-              via: change.source === "word" ? "document_import" : "app",
-              note: [change.source === "word" ? "From an uploaded copy" : change.reason, change.authors.length ? `tracked by ${change.authors.join(", ")}` : null].filter(Boolean).join(", ") || undefined,
+              via: fromUpload(change.source) ? "document_import" : "app",
+              note: [fromUpload(change.source) ? "From an uploaded copy" : change.reason, change.authors.length ? `tracked by ${change.authors.join(", ")}` : null].filter(Boolean).join(", ") || undefined,
               related_object_id: change.batch_id,
             });
             if (!r.ok) throw new Refusal(r.message);

@@ -33,11 +33,11 @@ const EMPTY_FILTER: Record<ListFilter, string> = {
   todraft: "Every question has a draft.",
   review: "Nothing waiting for approval.",
   flagged: "No flagged answers.",
-  approved: "No approved answers yet.",
+  approved: "No questions done yet.",
   comments: "No open comments.",
 };
 
-const FILTER_LABEL: Record<ListFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To approve", flagged: "Flagged", approved: "Approved", comments: "Comments" };
+const FILTER_LABEL: Record<ListFilter, string> = { all: "All", mine: "Needs me", todraft: "To draft", review: "To approve", flagged: "Flagged", approved: "Done", comments: "Comments" };
 /** A narrow list (the evidence panel open) sets the filters in two rows of three, with shorter words. */
 const FILTER_SHORT: Partial<Record<ListFilter, string>> = { mine: "Mine", todraft: "Draft", review: "Approve" };
 const VIRTUAL_AFTER = 200;
@@ -384,7 +384,7 @@ function ListRow({ row, href, selected, tabStop, onGo }: { row: AnswerRow; href:
         ) : row.status === "needs_source" ? (
           <span className="text-meta text-attention">Sent back</span>
         ) : state === "approved" ? (
-          <Check aria-label="Approved" className="size-3.5 text-muted-foreground" />
+          <Check aria-label={row.slot === "filled" ? "Done" : "Approved"} className="size-3.5 text-muted-foreground" />
           ) : null}
         </span>
       </span>

@@ -16,6 +16,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { openDb } from "@/lib/domain/db";
 import { seedUiFixture } from "@/lib/evals/ui-fixture";
+import { refreshFactLinks } from "@/lib/library/fact-links";
 
 const target = process.env.DATABASE_PATH;
 if (!target || path.resolve(target) === path.resolve("./data/rfp.sqlite")) {
@@ -25,6 +26,10 @@ if (!target || path.resolve(target) === path.resolve("./data/rfp.sqlite")) {
 fs.mkdirSync(path.dirname(path.resolve(target)), { recursive: true });
 for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(path.resolve(target) + suffix, { force: true });
 
-const seeded = seedUiFixture(openDb(target));
+const db = openDb(target);
+const seeded = seedUiFixture(db);
+// The seed writes its rows directly, so the answers' fact links are brought up to date once here,
+// as the app's own writes keep them.
+refreshFactLinks(db);
 
 console.log(`Seeded ${target}: ${seeded.library_items} library items, ${seeded.requirements} requirements, ${seeded.gates} gates, answer 4.01 v1 and v2.`);

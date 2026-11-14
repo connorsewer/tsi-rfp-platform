@@ -12,6 +12,8 @@ import { READING_NOTE, ReadingList, SendAFile, uploadTo, useFilePick, YourFiles 
 import type { FileReading } from "@/lib/review/expert-file-link";
 import { missingChoice, type ExpertStatement, type StatementChoice } from "@/lib/review/statement-words";
 import { StatementChecks } from "./statement-checks";
+import { allChosen, GateChoices } from "./gate-choices";
+import type { ChoiceList as ChoiceLists } from "@/lib/review/gate-choice-ask";
 
 /**
  * D-337: a question's own link can send files beside the reply box (up to five, D-337b1). On a gate
@@ -29,11 +31,11 @@ export type AnswerFile =
       gate: true;
       reading: FileReading | null;
       upload: string;
-      send: (expert_file_read_ids: string[], note: string, verdict?: VerdictWord) => Promise<{ ok: boolean; message: string }>;
+      send: (expert_file_read_ids: string[], note: string, verdict?: VerdictWord, gate_choices?: Record<string, string>) => Promise<{ ok: boolean; message: string }>;
     };
 
 /** Said on a gate when the expert sends without a verdict, with the buttons' own names. */
-const CHOOSE_FIRST = "Choose We meet this or We cannot meet this as written first.";
+const CHOOSE_FIRST = "Choose We meet this, We cannot meet this as written, or This is not ours first.";
 
 /**
  * The expert's answer, in their own words, recorded under their name. One field and
@@ -45,19 +47,25 @@ export function ExpertAnswerForm({
   gate = false,
   record,
   file,
+  lists = [],
   statements = [],
 }: {
   firstName: string;
   gate?: boolean;
-  record: (answer: string, verdict?: VerdictWord, statements?: StatementChoice[]) => Promise<{ ok: boolean; message: string }>;
+  record: (answer: string, verdict?: VerdictWord, statements?: StatementChoice[], gate_choices?: Record<string, string>) => Promise<{ ok: boolean; message: string }>;
   file?: AnswerFile;
   /** D-338: short statements to check with Yes, No or Change; never on a gate. */
   statements?: readonly ExpertStatement[];
+  /** D-402: on a one-choice gate, the choices; the expert names one with "We meet this". */
+  lists?: ChoiceLists[];
 }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [verdict, setVerdict] = useState<VerdictWord | null>(null);
   const [choices, setChoices] = useState<Record<string, StatementChoice>>({});
+  // D-402: nothing is chosen until the expert chooses.
+  const [picks, setPicks] = useState<Record<string, string>>({});
+  const named = gate && verdict === "meets" && lists.length ? picks : undefined;
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const id = useId();
@@ -73,7 +81,11 @@ export function ExpertAnswerForm({
         : "Say whether TSI can meet it first."
       : verdict === "cannot" && !text.trim()
         ? "Say in a line why TSI cannot meet it."
-        : null
+        : verdict === "not_ours" && !text.trim()
+          ? "Say who should answer: a name or a team."
+        : verdict === "meets" && !allChosen(lists, picks)
+          ? "Choose which one is true for TSI first."
+          : null
     : checks.length
       ? missingChoice(checks, Object.values(choices), text)
       : attached || text.trim()
@@ -87,10 +99,10 @@ export function ExpertAnswerForm({
       const qid = attached?.rows[0]?.sme_question_id;
       const r =
         attached && file?.gate
-          ? await file.send(ids, text, verdict ?? undefined)
+          ? await file.send(ids, text, verdict ?? undefined, named)
           : attached && file && !file.gate && qid
             ? await file.send(ids, { [qid]: text })
-            : await record(text, verdict ?? undefined, checks.length ? Object.values(choices) : undefined);
+            : await record(text, verdict ?? undefined, checks.length ? Object.values(choices) : undefined, named);
       if (!r.ok) return setError(r.message);
       window.scrollTo({ top: 0, behavior: scrollBehavior() });
       router.refresh();
@@ -106,6 +118,7 @@ export function ExpertAnswerForm({
     >
       {gate && (
         <>
+          <GateChoices lists={lists} value={picks} onChange={(row, c) => setPicks((m) => ({ ...m, [row]: c }))} name={firstName} readOnly={pending} />
           <p id={`${id}-v`} className="text-title-sm font-semibold">
             Can TSI meet this, {firstName}?
           </p>
@@ -126,6 +139,8 @@ export function ExpertAnswerForm({
         {gate ? (
           verdict === "cannot" ? (
             "Why not, and what would it take?"
+          ) : verdict === "not_ours" ? (
+            "Who should answer?"
           ) : (
             <>
               Anything to add? <span className="font-normal text-muted-foreground">Optional</span>
@@ -150,7 +165,7 @@ export function ExpertAnswerForm({
           }
         }}
         className={gate || checks.length ? "min-h-24 font-reading text-base pointer-fine:text-reading" : "min-h-40 font-reading text-base pointer-fine:text-reading"}
-        placeholder={gate ? (verdict === "cannot" ? "For example: 72 hours is too short; we can commit to 5 business days." : "For example: we hold SOC 2 Type II.") : checks.length ? "You can write a short note." : "Answer in your own words. Plain notes are fine."}
+        placeholder={gate ? (verdict === "cannot" ? "For example: 72 hours is too short; we can commit to 5 business days." : verdict === "not_ours" ? "A name or a team. For example: Compliance, Lisa." : "For example: we hold SOC 2 Type II.") : checks.length ? "You can write a short note." : "Answer in your own words. Plain notes are fine."}
       />
       {file?.gate ? (
         <>

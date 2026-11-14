@@ -31,6 +31,12 @@ export async function register() {
       log.error("queue", "worker did not start", { err });
     }
   }
+  // The answers' fact links are kept on every write; this check, at start and every fifteen
+  // minutes, records a failure naming any it had to bring up to date. FACT_LINKS_CHECK=off stops it.
+  if (process.env.FACT_LINKS_CHECK !== "off") {
+    const { checkFactLinks } = await import("@/lib/library/fact-links");
+    every("fact-links", 0, 15 * 60_000, () => checkFactLinks(getDb()));
+  }
   // D-103: agent routines tick once a minute, and only while AGENT_ACCESS is on.
   if (process.env.AGENT_ROUTINES !== "off") (await import("@/lib/agent/ticker")).startAgentTicker(getDb);
   // D-136: the CRM sync, every five minutes once a person has run the first one.

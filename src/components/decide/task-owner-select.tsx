@@ -51,7 +51,7 @@ export function TaskOwnerSelect({
           router.refresh();
         })
       }
-      className={cn("h-7 max-w-[200px] min-w-0 border-transparent bg-transparent px-1 text-table shadow-none hover:border-border", pending && "opacity-60")}
+      className={cn("h-7 max-w-[200px] min-w-0 border-transparent bg-transparent px-1 dark:bg-transparent text-table shadow-none hover:border-border", pending && "opacity-60")}
     />
   );
 }

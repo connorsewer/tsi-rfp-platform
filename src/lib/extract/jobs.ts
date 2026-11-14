@@ -26,6 +26,14 @@ export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | 
 export const isJobLive = (job: JobRow | undefined): boolean => job?.status === "running" || job?.status === "queued";
 
 /**
+ * Whether a job may still write. Stop ends a drafting run between drafts, so a cancelled drafting run
+ * still finishes the draft it is on: it counts as live until its writer sets finished_at. A row whose
+ * worker went quiet reads as stopped.
+ */
+export const drafterLive = (job: JobRow | undefined): boolean =>
+  !!job && !job.finished_at && isJobLive(withExpiry(job.kind === "drafting" && job.status === "cancelled" ? { ...job, status: "running" } : job));
+
+/**
  * Opens a running row for work the caller runs itself or hands to `runDetached`. The app's own
  * background runs go through `enqueue` (src/lib/chain/queue.ts) instead.
  */

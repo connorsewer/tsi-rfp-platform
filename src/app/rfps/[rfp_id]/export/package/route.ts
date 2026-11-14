@@ -5,6 +5,7 @@ import { fileResponse } from "@/lib/export/download";
 import { packageZip } from "@/lib/export/package-zip";
 import { wordRefused } from "@/lib/export/takes-word";
 import { writer } from "@/lib/shell/me";
+import { teamDay } from "@/lib/time/days";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,6 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return new Response("No such RFP.", { status: 404 });
   const buffer = await packageZip(db, rfp_id, gate.me.actorId);
-  const name = `${(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80)} - package - ${new Date().toLocaleDateString("en-CA")}.zip`;
+  const name = `${(rfp.solicitation_number ? `RFP ${rfp.solicitation_number}` : rfp.rfp_name).replace(/[\\/:*?"<>|]+/g, " ").trim().slice(0, 80)} - package - ${teamDay()}.zip`;
   return fileResponse(buffer, name, "application/zip");
 }

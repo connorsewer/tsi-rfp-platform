@@ -286,6 +286,7 @@ export const REGISTRY_ACTIONS = {
     class: "confirm",
     who: "super_admin",
     undo: "none",
+    back: { act: "fact_wording_undo" },
     input: z.object({
       content_item_ids: z.array(z.string().min(1)).min(1, { error: "Select at least one answer." }).describe("The answers to change, from the Facts list wording preview (fact_wording)."),
       reason: z.string().nullish().describe("Why, in the person's words, or null for none."),

@@ -162,14 +162,20 @@ export function stageLabel(key: StageKey): string {
 export interface StageFacts {
   /** The RFP's lifecycle state: what says which stage it is in. */
   state: RfpLifecycleState | string;
-  attested: boolean;
+  /** D-520: a pursue waits on the Triage checks (`pursueWaitsOnTriage`): only with the switch turned back and the checks not on the record. */
+  triageWaits: boolean;
   extracted: boolean;
   hasDecision: boolean;
   hasTier: boolean;
   questions: number;
-  /** Questions with any draft, latest version not withdrawn. */
+  /** Questions with any draft, or with their slot filled. */
   drafted: number;
+  /** D-480: questions done, a written answer a person approved or a slot filled (lib/review/question-done.ts). */
+  done: number;
+  /** Written answers a person approved. */
   approved: number;
+  /** Written answers drafted and waiting for a person's approval. */
+  toApprove: number;
   /** A receipt is on the record. */
   submitted: boolean;
   /** An outcome is on the record. */
@@ -208,7 +214,7 @@ export function stageProgress(key: StageKey, f: StageFacts): { done: boolean; te
       return { done, text: f.questions > 0 && f.drafted < f.questions ? `${f.drafted} of ${f.questions}` : null };
     case "review":
       // The count is what To approve shows: drafts still waiting on approval.
-      return { done, text: f.drafted > f.approved ? `${f.drafted - f.approved} to approve` : null };
+      return { done, text: f.toApprove > 0 ? `${f.toApprove} to approve` : null };
     default:
       return { done, text: null };
   }
@@ -222,14 +228,14 @@ export function nextStagePath(f: StageFacts): string {
   switch (currentStage(f)) {
     case "triage":
       if (f.state === "no_pursue_closed") return "decision";
-      // D-151: the files are read before anyone attests; the Triage checks wait on Files until a decision.
-      return !f.extracted || (!f.attested && !f.hasDecision) ? "package" : "decision";
+      // Unread files land on Files. D-151 with D-520: the Triage checks hold the landing there until a decision only while a pursue waits on them.
+      return !f.extracted || (f.triageWaits && !f.hasDecision) ? "package" : "decision";
     case "plan":
       return "plan";
     case "draft":
       return "drafting";
     case "review":
-      return f.approved < f.questions ? "review/approve" : "review/final-qa";
+      return f.done < f.questions ? "review/approve" : "review/final-qa";
     case "submit":
       return "submission";
     case "debrief":

@@ -1,0 +1,73 @@
+{
+ "key": "0834dc9e1a8ed7baef4b66c208202423",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c6326e9cd2dc550006af6fd9a7fa487d1b2385749e08631f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6326e9cd2dc550006af6fd9a7fa487d1b2385749e08631f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c6326e9cd2dc550006af6fd9a7fa487d1b2385749e08631f8",
+   "delta": "I drafted a question asking Xena Patel to confirm the reporting period, calculation, and exclusions used to measure hosted-system availability. It waits on Expert questions for a person to approve sending it. Undo this turn reverses the draft. [[⟨id:28⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c6326e9cd2dc550006af6fd9a7fa487d1b2385749e08631f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c6326e9cd2dc550006af6fd9a7fa487d1b2385749e08631f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18345,
+     "noCache": 3,
+     "cacheRead": 17970,
+     "cacheWrite": 372
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18345,
+     "input_tokens_details": {
+      "cache_write_tokens": 372,
+      "cached_tokens": 17970
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18419
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c6326e9cd2dc550006af6fd98771087d1a354c69427ca88d8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

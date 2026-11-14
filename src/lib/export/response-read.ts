@@ -13,6 +13,7 @@ import { labelFixer } from "@/lib/rfp/source-label";
 import { proseText } from "@/lib/text/rich";
 import { withoutMarkers } from "./word-tags";
 import { recordEvent } from "./paths";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-119. The whole response, read once at final QA. The checks read one answer at a time, so
@@ -65,7 +66,7 @@ function answersOf(db: Db, rfp_id: string, approvedOnly: boolean): Answer[] {
     .flatMap((q) => {
       const a = latest.get(q.id);
       const text = a ? proseText(withoutMarkers(a.response_text)) : "";
-      return a && (approvedOnly || (a.status !== "not_started" && text.trim())) ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text, approved: a.status === "approved" }] : [];
+      return a && (approvedOnly || (a.status !== "not_started" && text.trim())) ? [{ requirement_id: q.id, label: fix(q.label) ?? `#${q.ordinal + 1}`, version: a.version, text, approved: isApprovedStatus(a.status) }] : [];
     });
 }
 

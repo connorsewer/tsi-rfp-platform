@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
-import { extractionRefusal, extractionUnfinished } from "./run";
+import { extractionRefusal, extractionUnfinished, filesAddedSince, requirementsLine } from "./run";
 
 describe("extractionRefusal", () => {
   it("lets extraction run from package ready and during analysis, and says why not otherwise", () => {
@@ -63,5 +63,27 @@ describe("extractionRefusal", () => {
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", lifecycle_state: "drafting" }).returning().get().rfp_id;
     db.insert(S.requirements).values({ rfp_id, requirement_text: "Describe your approach.", normalized_requirement: "describe your approach", category: "technical" }).run();
     expect(extractionRefusal(db, rfp_id)).toMatch(/already ran/);
+  });
+});
+
+describe("the requirements read's line and the files added during a read", () => {
+  it("counts the parts read, never past the total", () => {
+    expect(requirementsLine(12, 30)).toBe("Reading the requirements, part 12 of 30");
+    expect(requirementsLine(31, 30)).toBe("Reading the requirements, part 30 of 30");
+    expect(requirementsLine(3, 8, true)).toBe("Reading the requirements again, part 3 of 8");
+  });
+
+  it("finds a file whose text came in after the fields read started, and only then", () => {
+    const db = openDb(":memory:");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "R", issuer_name: "I", lifecycle_state: "package_ready" }).returning().get().rfp_id;
+    const file = (text_extracted_at: string | null) =>
+      db.insert(S.package_items).values({ rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x", text_extracted_at }).run();
+    file("2026-11-13T17:21:15.000Z");
+    expect(filesAddedSince(db, rfp_id, "2026-11-13T17:26:38.000Z")).toBe(false);
+    // A file still waiting for its text is not one the fields could read yet.
+    file(null);
+    expect(filesAddedSince(db, rfp_id, "2026-11-13T17:26:38.000Z")).toBe(false);
+    file("2026-11-13T17:29:02.000Z");
+    expect(filesAddedSince(db, rfp_id, "2026-11-13T17:26:38.000Z")).toBe(true);
   });
 });

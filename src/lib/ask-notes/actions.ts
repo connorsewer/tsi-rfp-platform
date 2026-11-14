@@ -42,6 +42,7 @@ export const NOTE_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "ask_note_remove" },
     lasting: "The note is read in every conversation until someone removes it in Settings.",
     input: z.object({
       scope: z.enum(NOTE_SCOPES).describe("mine: read only in this person's conversations. team: read in everyone's, only when the person says it is for the team."),
@@ -105,6 +106,7 @@ export const NOTE_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "ask_note_add" },
     lasting: "The note is no longer read; to have it again, add it again in Settings.",
     input: z.object({ note_id: ID.describe("The note's id, from /settings.") }),
     refresh: settings,

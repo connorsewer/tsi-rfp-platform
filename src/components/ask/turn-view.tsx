@@ -16,7 +16,7 @@ import type { Source } from "@/lib/ask/sources";
 import type { MySpend } from "@/lib/ask/spend";
 import type { TurnFlag } from "@/lib/ask/flag-shape";
 import type { TurnUndo } from "@/lib/ask/undo";
-import { wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
+import { DOWNLOAD_TOOLS, wordCopyOf, type WordCopy } from "@/lib/ask/word-link";
 import type { ChangeRow } from "@/lib/export/changes-view";
 import { cn } from "@/lib/utils";
 import { ActCard } from "./act-card";
@@ -140,7 +140,7 @@ export function pieces(parts: Part[], live: boolean): Piece[] {
         if (block) push({ kind: "block", block, call: t.toolCallId });
         else if (says) push({ kind: "block-says", says });
       }
-    } else if (isTool(p) && toolName(p as ToolPart) === "word_copy") {
+    } else if (isTool(p) && DOWNLOAD_TOOLS.has(toolName(p as ToolPart))) {
       const link = wordCopyOf((p as ToolPart).output);
       if (link) push({ kind: "download", ...link });
     } else if (isTool(p) && toolName(p as ToolPart) === "page_open") {

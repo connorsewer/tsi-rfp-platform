@@ -19,6 +19,7 @@ import { fileRequest, requestsFor } from "./requests";
 import { AGENT_REQUEST_KIND, type SME_QUESTION_STATUS } from "@/lib/domain/enums";
 import { chargeFields, currentCharge } from "@/lib/domain/charge";
 import { listHold } from "@/lib/extract/list-gate";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * Work and propose ops. Each wraps the same library function the app's own
@@ -211,7 +212,7 @@ export const PROPOSE_OPS: Op[] = [
       if (base_version !== undefined && latest && latest.version !== base_version) {
         return { error: `The answer is at version ${latest.version} now, not ${base_version}. Read it again with get_answer.` };
       }
-      if (dry_run) return { would: "edit", from_version: item.version, status_after: item.status === "approved" ? "back to review" : item.status };
+      if (dry_run) return { would: "edit", from_version: item.version, status_after: isApprovedStatus(item.status) ? "back to review" : item.status };
       const r = editResponse(db, { response_item_id, response_text: text, actor_id: agent.actor_id, ...asAgent(correlation_id) });
       // An agent's words are checked like a person's, in the background.
       if (r.ok) checkInBackground(db, gateway, r.response_item.response_item_id);

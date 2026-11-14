@@ -11,6 +11,7 @@ import { sourceChanges } from "@/lib/library/source-changes";
 import { approveResponse } from "@/lib/review/states";
 import { storedBinding } from "@/lib/review/binding";
 import { plainText } from "@/lib/text/rich";
+import { questionChangedSince } from "./question-changed";
 
 /**
  * An answer is clean when nothing about it asks for a person's judgement: the checks
@@ -36,9 +37,11 @@ export function cleanAnswerIds(db: Db, rfp_id: string): string[] {
   // bulk. It needs a read of these very words: an edit that added a commitment has no read yet.
   const binding = storedBinding(db, open.map(({ r, requirement }) => ({ key: r.response_item_id, requirement, answer: r.response_text })));
   const commitLine = policy.drafting.binding_accept.value;
+  // D-521: an answer written on words its question no longer has is read on its own.
+  const moved = questionChangedSince(db, open.map(({ r }) => r));
   return open
     .filter(({ r, limit }) => {
-      if (!checked.has(r.response_item_id) || changed.has(r.response_item_id)) return false;
+      if (!checked.has(r.response_item_id) || changed.has(r.response_item_id) || moved.has(r.response_item_id)) return false;
       const commits = binding.get(r.response_item_id);
       if (commits === undefined || commits >= commitLine) return false;
       const v = countVerdicts(r.governance_flags);

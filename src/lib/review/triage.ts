@@ -8,6 +8,7 @@ import { policy } from "@/config/policy";
 import { storedBinding } from "./binding";
 import { byRisk } from "./risk-order";
 import { byWeight, scoringWeights } from "@/lib/draft/bid-context";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * WO-review item 2. What a reviewer reads first, and why. The order is the whole
@@ -125,7 +126,7 @@ export function triageQueue(db: Db, rfp_id: string): TriageRow[] {
 export function reviewRanks(db: Db, rfp_id: string): Map<string, number> {
   return new Map(
     triageQueue(db, rfp_id)
-      .filter((r) => !["approved", "final", "not_started"].includes(r.response_item.status))
+      .filter((r) => !isApprovedStatus(r.response_item.status) && r.response_item.status !== "not_started")
       .map((r, i) => [r.response_item.response_item_id, i] as const),
   );
 }

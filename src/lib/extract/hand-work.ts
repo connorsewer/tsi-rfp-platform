@@ -24,6 +24,7 @@ export const HAND_WORK_TYPES = [
   "requirement.added",
   "requirement.moved",
   "requirement.owner_assigned",
+  "requirement.expert_set",
   "requirement.heading_print_set",
   "requirement_gate.added",
   "requirement_gate.removed",
@@ -91,6 +92,8 @@ export interface HandWorkTotals {
   added: Record<string, number>;
   moved: number;
   owners_set: number;
+  /** D-509: experts a person chose for rows. */
+  experts_set: number;
   /** Heading print set, by what it was set to. */
   heading_print: Record<string, number>;
   gates: Record<string, number>;
@@ -115,6 +118,7 @@ const empty = (): HandWorkTotals => ({
   added: {},
   moved: 0,
   owners_set: 0,
+  experts_set: 0,
   heading_print: {},
   gates: {},
   lists_confirmed: 0,
@@ -200,6 +204,9 @@ function add(t: HandWorkTotals, e: Ev, batched: boolean) {
       break;
     case "requirement.owner_assigned":
       t.owners_set++;
+      break;
+    case "requirement.expert_set":
+      t.experts_set++;
       break;
     case "requirement.heading_print_set":
       bump(t.heading_print, str(m.after) ?? "cleared");

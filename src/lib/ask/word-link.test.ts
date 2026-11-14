@@ -10,6 +10,13 @@ describe("a Word copy's link in the panel", () => {
       expect(wordCopyOf(copy(href))).toEqual({ href, label: "Word copy of the draft", holds: "All 3 questions." });
   });
 
+  it("is drawn for one send's gates to a department, as Excel or Word (D-409)", () => {
+    const href = "/rfps/7f6b8bda/requirements/gates-export?send=5d1f-01&department=5d1f-02&format=docx";
+    expect(wordCopyOf({ ok: true, gates_file: { href, label: "Gates sent to Finance, in Word", holds: "The 1 gate." } })?.href).toBe(href);
+    for (const bad of ["/rfps/x/requirements/gates-export?send=a&department=b&format=csv", "/rfps/x/requirements/gates-export?send=a&department=b&format=xlsx&x=1", "/rfps/x/requirements/gates-export"])
+      expect(wordCopyOf({ ok: true, gates_file: { href: bad, label: "x", holds: "x" } })).toBeNull();
+  });
+
   it("is never drawn to anywhere else, or from a result that isn't one", () => {
     for (const href of ["https://example.net/export/word", "//example.net/rfps/x/export/word", "/rfps/x/export/word?requirement=1", "/rfps/x/plan", "/rfps/../admin/export/word", "javascript:alert(1)"])
       expect(wordCopyOf(copy(href))).toBeNull();

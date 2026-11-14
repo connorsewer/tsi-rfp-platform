@@ -7,7 +7,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { expertQuestionFor } from "./review-packet";
 import { setQuestionWords } from "./sme";
-import { createReviewRequest, hashToken, recordExpertAnswer, recordReview, resolveReviewLink, reviewRequestsFor, revokeReviewRequest } from "./review-links";
+import { createReviewRequest, EXPERT_SAVED_FIRST, hashToken, recordExpertAnswer, recordReview, resolveReviewLink, reviewRequestsFor, revokeReviewRequest } from "./review-links";
 
 const T0 = new Date("2026-09-23T12:00:00.000Z");
 const days = (n: number) => new Date(T0.getTime() + n * 24 * 60 * 60 * 1000);
@@ -106,6 +106,15 @@ describe("review links (D-018)", () => {
     db.update(response_items).set({ governance_flags: [{ kind: "citation_check", verdict: "red", claim_text: "We use MFA.", detail: "A source says otherwise." }] }).where(eq(response_items.response_item_id, answer.response_item_id)).run();
     const { token } = make();
     expect(recordReview(db, { token, action: "approve_accurate", now: days(1) }).ok).toBe(true);
+  });
+
+  it("an expert's edit of an answer changed at TSI since the link was made keeps their words and asks for a new link (D-430)", () => {
+    const { db, answer, make } = seed();
+    const { token } = make();
+    db.insert(response_items).values({ ...answer, response_item_id: "newer", version: answer.version + 1, response_text: "Neil's newer words.", edited_by: "neil.writer" }).run();
+    const r = recordReview(db, { token, action: "edit_and_approve", reason: "Tightened.", edited_text: "My words.", now: days(1) });
+    expect(r).toEqual({ ok: false, message: EXPERT_SAVED_FIRST });
+    expect(r.ok === false && r.message).not.toMatch(/reload/i);
   });
 
   it("edit and approve writes a new answer version as the reviewer, never an approval", () => {

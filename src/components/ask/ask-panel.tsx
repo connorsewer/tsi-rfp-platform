@@ -40,6 +40,7 @@ import { markersBefore } from "./markers";
 import { askedBefore } from "./recall";
 import { AgentMark } from "./agent-mark";
 import { Suggestion, Suggestions } from "./suggestion";
+import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 import { useAsk, type ConversationRow, type ShownTurn } from "./use-ask";
 import { WideBlock, type Wide } from "./wide-block";
 
@@ -414,7 +415,10 @@ export function AskPanel({
       // An always-human card's press carries the person's own fields and the records they kept.
       const pressed = await press(card_id, decision, edits);
       // A fresh card changes nothing on the page.
-      if (pressed.ok && decision !== "fresh") router.refresh();
+      if (pressed.ok && decision !== "fresh") {
+        clearEvidenceCache();
+        router.refresh();
+      }
       return pressed;
     },
     [press, router],
@@ -423,7 +427,10 @@ export function AskPanel({
   const takeBack = useCallback(
     async (turn_id: string) => {
       const undid = await undoTurn(turn_id);
-      if (undid.reversed.length || undid.ok) router.refresh();
+      if (undid.reversed.length || undid.ok) {
+        clearEvidenceCache();
+        router.refresh();
+      }
       return undid;
     },
     [undoTurn, router],

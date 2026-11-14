@@ -119,13 +119,18 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["requirement_links", "removed_by"],
   ["requirement_gates", "decided_by"],
   ["requirements", "proposed_domain_owner_id"],
+  ["requirements", "expert_set_by"],
   ["requirements", "destination_by"],
+  ["requirements", "sheet_mark_by"],
+  ["requirements", "sheet_cost_by"],
   ["response_items", "edited_by"],
   ["response_items", "owner_approved_by"],
   ["review_requests", "requested_by"],
   ["review_requests", "revoked_by"],
   ["department_members", "added_by"],
   ["department_members", "removed_by"],
+  ["department_asks", "sent_by"],
+  ["department_asks", "closed_by"],
   ["expert_desks", "created_by"],
   ["expert_desks", "revoked_by"],
   ["expert_pages", "created_by"],
@@ -242,6 +247,15 @@ export function eraseBlockers(db: Db, person_id: string, now: Date = new Date())
     .where(and(inArray(requirements.proposed_domain_owner_id, ids), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE)))
     .all();
   for (const [rfp, n] of byRfp(questions)) out.push({ text: `${plural(n, "question")} they own on ${nameOf.get(rfp)}`, href: `/rfps/${rfp}/drafting` });
+
+  // D-509: rows a person chose them as expert for, on open RFPs.
+  const expertOn = db
+    .select({ rfp: requirements.rfp_id })
+    .from(requirements)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
+    .where(and(eq(requirements.expert_person_id, person_id), notInArray(rfp_opportunities.lifecycle_state, DONE)))
+    .all();
+  for (const [rfp, n] of byRfp(expertOn)) out.push({ text: `${plural(n, "requirement")} they are the expert for on ${nameOf.get(rfp)}`, href: `/rfps/${rfp}/requirements` });
 
   const sme = db
     .select({ rfp: sme_questions.rfp_id })

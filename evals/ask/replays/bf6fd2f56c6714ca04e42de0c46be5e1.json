@@ -1,0 +1,73 @@
+{
+ "key": "bf6fd2f56c6714ca04e42de0c46be5e1",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_gXHVGOB5S27B70QuT8l1S4Gw",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_gXHVGOB5S27B70QuT8l1S4Gw",
+   "delta": "{\"question\":\"Which format do you want for the gate file to email Finance?\",\"choices\":[\"Excel\",\"Word\",\"Text to copy into an email\"],\"skip\":\"I will wait for your format choice before making the file.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_gXHVGOB5S27B70QuT8l1S4Gw"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_gXHVGOB5S27B70QuT8l1S4Gw",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which format do you want for the gate file to email Finance?\",\"choices\":[\"Excel\",\"Word\",\"Text to copy into an email\"],\"skip\":\"I will wait for your format choice before making the file.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02e7eb85a3aaad7a006af70186b10887d1960b1e5dc4c6eb0d"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23308,
+     "noCache": 3,
+     "cacheRead": 22951,
+     "cacheWrite": 354
+    },
+    "outputTokens": {
+     "total": 61,
+     "text": 61,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23308,
+     "input_tokens_details": {
+      "cache_write_tokens": 354,
+      "cached_tokens": 22951
+     },
+     "output_tokens": 61,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23369
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02e7eb85a3aaad7a006af70184b7e087d19792441121d0c964",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

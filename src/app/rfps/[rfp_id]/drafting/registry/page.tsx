@@ -7,7 +7,7 @@ import { factValues, openFactRequests } from "@/lib/facts/fact-home";
 import { FactAsks } from "@/components/write/fact-asks";
 import { shownMe } from "@/lib/shell/me";
 import { factUsage, proofOf, registryOverlayView } from "@/lib/governance/registry";
-import { disagreeingAnswers, factLinkCounts, maybeRefreshFactLinks } from "@/lib/library/fact-links";
+import { disagreeingAnswers, factLinkCounts } from "@/lib/library/fact-links";
 import { peopleWhoLeft } from "@/lib/people/directory";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
@@ -25,7 +25,6 @@ export default async function FactsRegistryPage({ params }: PageProps<"/rfps/[rf
   const db = getDb();
   const used = factUsage(db, rfp_id);
   // D-085: which library answers state each fact. The links follow edits here, without a model call.
-  maybeRefreshFactLinks(db);
   const library = factLinkCounts(db);
   const disagreeing = disagreeingAnswers(db);
   const steward = factStewardship(db);

@@ -64,6 +64,7 @@ export const GO_NO_GO_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "go_no_go_unlink" },
     closedOk: true,
     input: z.object({ rfp_id, person_id: z.string().min(1, { error: "Choose a person." }).describe("The person's id, from the People list."), sequence: z.number().int().positive().nullish().describe("The summary version, or null for the newest.") }),
     rfp: onRfp,
