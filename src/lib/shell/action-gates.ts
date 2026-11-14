@@ -268,6 +268,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     reopenMissingAction: ["writer"],
     replacesFileAction: ["writer"],
     setMethodAction: ["writer"],
+    takeOffDroppedAction: ["writer"],
+    undoTakeOffAction: ["writer"],
   },
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],

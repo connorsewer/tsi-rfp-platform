@@ -32,7 +32,7 @@ import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction, replacesFileAction } from "./actions";
+import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction, replacesFileAction, takeOffDroppedAction, undoTakeOffAction } from "./actions";
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -41,6 +41,8 @@ import { Tip } from "@/components/tsi/tip";
 import { backgroundKind, isBackground, KEEP_UNREAD, kindLine } from "@/lib/ingest/file-roles";
 import { isReplaced, replacedIds } from "@/lib/ingest/replaces-names";
 import type { ReplaceCandidate } from "@/components/package/replaces-select";
+import { TakeOffDropped } from "@/components/package/take-off-dropped";
+import { droppedRows } from "@/lib/extract/not-in-new-version";
 
 export const metadata = { title: "Files and checks · Signet" };
 export const dynamic = "force-dynamic";
@@ -83,6 +85,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const candidate = (i: (typeof items)[number]): ReplaceCandidate => ({ id: i.package_item_id, name: nameOf.get(i.package_item_id)!, background: isBackground(i) });
   const earlier = items.filter((i) => !isReplaced(i, replaced)).map(candidate);
   const addProps = { hasRequirements: !unread, reread: rereadAction, earlier, replace: replacesFileAction };
+  // D-524 PR 2: the questions that came only from files no longer read, for one act that takes them off the list.
+  const dropped = canEdit && fromUnread.size > 0 ? droppedRows(db, rfp_id) : [];
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;
   // Columns with nothing to say are left out.
@@ -117,7 +121,15 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           {/* Nikki, 9 Oct: the requirements on file don't match which files are read for them. A hint beside Read the RFP again, not an alert. */}
           {(fromUnread.size > 0 || markedSinceRead.length > 0) && (
             <div className="grid gap-0.5 text-meta text-pretty text-muted-foreground">
-              {[...fromUnread].map(([id, n]) => (
+              {/* D-524 PR 2: after a read, what is left from those files has someone's work on it, so the line names the questions and offers the act. */}
+              {dropped.length > 0 ? (
+                <div className="grid justify-items-start gap-1.5">
+                  <p>
+                    {dropped.length === 1 ? "1 question" : `${dropped.length} questions`} on <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> {dropped.length === 1 ? "comes" : "come"} only from files that Signet no longer reads.
+                  </p>
+                  <TakeOffDropped rfpId={rfp_id} actorId={signed.actorId} rows={dropped} act={takeOffDroppedAction} undo={undoTakeOffAction} />
+                </div>
+              ) : [...fromUnread].map(([id, n]) => (
                 <p key={id}>
                   {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
                   {canEdit ? "Read the RFP again to take out the ones nobody has worked on." : "A writer can read the RFP again to take them out."}

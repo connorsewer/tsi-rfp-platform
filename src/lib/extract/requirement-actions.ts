@@ -14,6 +14,7 @@ import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
+import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
@@ -675,6 +676,41 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => putBackRow(db, principal, i),
+  }),
+
+  /**
+   * D-524 PR 2: the questions the buyer's new version dropped (every citation on a file Signet no longer reads) come off
+   * the list in one act, with their open expert questions and department asks. Drafts stay; Put back brings each back.
+   */
+  requirement_take_off_dropped: defineAction({
+    name: "requirement_take_off_dropped",
+    title: "Remove questions the new version dropped",
+    describe: "Takes the questions that come only from replaced or unread files off the list, with their open asks; their drafts stay.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(requirement_id).min(1).max(1000).describe("The rows to take off, from `dropped` on Files and checks: each must come only from a file Signet no longer reads."),
+    }),
+    preview: (i, { db }) => P.takeOffDroppedPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => takeOffList(db, principal, i),
+  }),
+
+  /** D-524 PR 2: Take off the list taken back from its toast: the rows and their asks come back. */
+  requirement_take_off_dropped_undo: defineAction({
+    name: "requirement_take_off_dropped_undo",
+    title: "Undo removing the questions the new version dropped",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => undoTakeOff(db, principal, i),
   }),
 
   /** D-174: one question the extraction split in two, joined back into the row above. */

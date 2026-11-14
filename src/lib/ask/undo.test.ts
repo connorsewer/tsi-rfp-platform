@@ -432,6 +432,16 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp-v2", replaces: "pi-rfp" }),
     pages: PACKAGE_PAGE,
   },
+  // D-524 PR 2: a question that came only from a background file goes off the list, and Undo puts it back.
+  requirement_take_off_dropped: {
+    before: async (s) => {
+      s.db.insert(S.package_items).values({ package_item_id: "pi-old", rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "Old questions.xlsx", normalized_display_name: "Old questions.xlsx", captured_by: "joanna.neal", document_type: "questionnaire", version_status: "reference", storage_reference: "x/Old questions.xlsx" }).run();
+      const ref = s.db.insert(S.source_references).values({ source_object_type: "package_item", source_object_id: "pi-old", locator_type: "page", locator_value: "Sheet 1", captured_by: "joanna.neal" }).returning().get().source_reference_id;
+      s.db.update(S.requirements).set({ source_reference_ids: [ref] }).where(eq(S.requirements.requirement_id, s.phones.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.phones.requirement_id] }),
+    pages: PACKAGE_PAGE,
+  },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
   // The Library: an entry's own acts, the bulk ones over two entries, and the expert map's owners.

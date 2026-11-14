@@ -1,3 +1,4 @@
+import { putBackAsks } from "./not-in-new-version";
 import { and, desc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { putBackSetAside } from "@/lib/draft/untouched";
 import { appendEvent } from "@/lib/actions/events";
@@ -404,6 +405,8 @@ export function putBackRow(db: Db, principal: Principal, input: { rfp_id: string
   const { row, removal } = c;
   const done = bringBack(db, removal, { principal, reason: PUT_BACK }, { put_back_of: removal.event_id });
   if (!done.ok) return { ok: false, message: done.why };
+  // D-524: a row Take off the list took off comes back with the asks it withdrew.
+  putBackAsks(db, { principal, reason: PUT_BACK }, removal);
   const words = row.requirement_text.length > 60 ? `${row.requirement_text.slice(0, 60).replace(/\s+\S*$/, "")}…` : row.requirement_text;
   return { ok: true, message: `Put back: ${words}`, requirement_id: row.requirement_id };
 }
