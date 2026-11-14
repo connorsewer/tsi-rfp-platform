@@ -1,6 +1,8 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import { Ellipsis, FileText } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { openCommentForm } from "@/components/write/comment-store";
 import { AnswerFigures } from "@/components/exhibits/figure-slot";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
@@ -27,7 +29,7 @@ import { Sheet } from "@/components/tsi/sheet";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
-import { CommentOnAnswer, CommentThreads, type CommentPerson } from "@/components/write/comment-threads";
+import { CommentThreads, type CommentPerson } from "@/components/write/comment-threads";
 import { useCommentDraft } from "@/components/write/comment-store";
 import type { ThreadView } from "@/lib/comments/comments";
 import { count as counted } from "@/lib/format/count";
@@ -408,6 +410,10 @@ function Answer({
   // The margin holds the notes when there is room for them, and the comments always, out of As it prints.
   const showThreads = !print && (threads.length > 0 || drafting);
   const marked = useMemo(() => threads.flatMap((t) => (!t.resolved && t.words ? [{ phrase: t.words, thread: t.thread_id }] : [])), [threads]);
+  // The row's one act when its mark asks for one; what waits on the row has its own buttons instead.
+  const markAct = !!mark && !!MARK_WORDS[mark].act && canWrite && !editor && !waiting;
+  // While the row decides what waits on it, Edit lives in More too.
+  const quietAct = markAct || !!waiting;
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
     <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
@@ -418,7 +424,7 @@ function Answer({
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
           {/* The mark leads: it is what to read first, with its one act beside it (Design, 14 Nov). */}
           {!print && mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
-          {!print && mark && MARK_WORDS[mark].act && canWrite && !editor && !waiting && <TextLink href={edit}>{MARK_WORDS[mark].act}</TextLink>}
+          {!print && markAct && <TextLink href={edit}>{MARK_WORDS[mark!].act}</TextLink>}
           {/* On a narrow page the question takes its own full line under the number and mark. */}
           <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full")}>{a.question}</span>
           {!print && (
@@ -441,20 +447,24 @@ function Answer({
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
                   </Link></Tip>
                 ))}
-              {canWrite && !editor && a.item && <CommentOnAnswer requirementId={a.requirement_id} responseItemId={a.item.response_item_id} />}
-              {a.item && onEdit && !editor ? (
+              {/* One act on a row, the rest in More (Design, 14 Nov): the mark's act leads, else Edit or Draft. */}
+              {canWrite && !editor && !quietAct && (a.item && onEdit ? (
                 <button type="button" onClick={onEdit} className={LINK_ALONE}>
                   Edit
                 </button>
               ) : (
-                // A viewer reads the page; there is nothing for them to open.
-                canWrite &&
-                !editor &&
-                (a.item || !start) && (
-                  <TextLink href={edit}>
-                    {a.item ? "Edit" : "Draft"}
-                  </TextLink>
-                )
+                (a.item || !start) && <TextLink href={edit}>{a.item ? "Edit" : "Draft"}</TextLink>
+              ))}
+              {canWrite && !editor && a.item && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger aria-label={`More for ${a.label}`} render={<Button variant="ghost" size="icon-sm" className="self-center text-muted-foreground data-popup-open:bg-surface-hover" />}>
+                    <Ellipsis aria-hidden />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-auto min-w-44">
+                    {quietAct && (onEdit ? <DropdownMenuItem onClick={onEdit}>Edit</DropdownMenuItem> : <DropdownMenuItem render={<Link href={edit} />}>Edit</DropdownMenuItem>)}
+                    <DropdownMenuItem onClick={() => openCommentForm({ requirementId: a.requirement_id, responseItemId: a.item!.response_item_id, quote: "" })}>Comment</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </span>
           )}
