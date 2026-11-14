@@ -4,6 +4,7 @@ import { accounts, people, workflow_events } from "./schema";
 import type { Db } from "./db";
 import type { Tx } from "./tx";
 import { log } from "../log/logger";
+import { DEMO_ACTOR_ID, signInOn } from "../shell/actor";
 
 /**
  * D-447. Who acted, worked out from the actor id and never from the label a caller wrote. A person is an
@@ -112,3 +113,16 @@ export const typeByRule = (actor_id: SQL | typeof workflow_events.actor_id = wor
       or exists (select 1 from people where people.person_id = ${actor_id}) then 'user'
     when substr(${actor_id}, 1, 4) = 'crm.' then 'integration'
     else 'system' end)`;
+
+/**
+ * With sign-in off every press is written as DEMO_ACTOR_ID. She is a person only when an account or People row
+ * says so; without one her presses would be stored as Signet's and the Undo checks would skip her work. So a file
+ * database opened with sign-in off always has her People row, unless an account or row already names her.
+ * Never widens LEGACY_PERSON_IDS. Returns true when it added the row.
+ */
+export function ensureDemoActor(db: Db, signIn = process.env.SIGN_IN): boolean {
+  if (signInOn(signIn) || kindAtWrite(db, DEMO_ACTOR_ID) === "person") return false;
+  db.insert(people).values({ person_id: DEMO_ACTOR_ID, name: "Nikki Parker" }).onConflictDoNothing().run();
+  log.info("event_actor", "added the sign-in-off actor's People row, so her presses are stored as a person's", { actor_id: DEMO_ACTOR_ID });
+  return true;
+}

@@ -1,12 +1,14 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
-import { sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { describe, expect, it, vi } from "vitest";
 import { openDb } from "./db";
 import { recordEvent } from "./events";
 import * as S from "./schema";
-import { actorKinds, KIND_TYPE, kindAtWrite, kindOf, LEGACY_PERSON_IDS, MODULE_PREFIXES, startsWithModule, typeByRule } from "./actor-kind";
+import { actorKinds, ensureDemoActor, KIND_TYPE, notSignetsOwn, kindAtWrite, kindOf, LEGACY_PERSON_IDS, MODULE_PREFIXES, startsWithModule, typeByRule } from "./actor-kind";
 import { actorIdFor } from "@/lib/auth/accounts";
+import { DEMO_ACTOR_ID } from "@/lib/shell/actor";
 import { FIXTURE_PEOPLE } from "@/test/fixture-people";
 import { clearFixturePeople } from "@/test/people";
 
@@ -98,5 +100,36 @@ describe("who acted, from the actor id (D-447)", () => {
     const write = (actor_id: string) => recordEvent(db, { correlation_id: "c", event_type: "rfp.created", actor_id, rfp_id: null }).actor_type;
     expect(write(expert.person_id)).toBe("user");
     expect(write("intake.classifyIntake")).toBe("system");
+  });
+
+  it("with sign-in off, a file database always has the press actor on People, so Undo counts her work", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "d447-")), "rfp.sqlite");
+    const prev = process.env.SIGN_IN;
+    delete process.env.SIGN_IN;
+    try {
+      const db = openDb(file);
+      expect(db.select().from(S.people).where(eq(S.people.person_id, DEMO_ACTOR_ID)).get()?.name).toBe("Nikki Parker");
+      const press = recordEvent(db, { correlation_id: "c", rfp_id: null, event_type: "response_item.edited", actor_id: DEMO_ACTOR_ID, related_object_id: "answer-1" });
+      expect(press.actor_type).toBe("user");
+      // The Undo checks (draft, library, expert question) see her edit, so an Undo refuses over it.
+      expect(db.select().from(S.workflow_events).where(and(eq(S.workflow_events.related_object_id, "answer-1"), notSignetsOwn())).all()).toHaveLength(1);
+      // Opening again adds nothing.
+      expect(ensureDemoActor(openDb(file))).toBe(false);
+      expect(db.select().from(S.people).where(eq(S.people.name, "Nikki Parker")).all()).toHaveLength(1);
+    } finally {
+      if (prev === undefined) delete process.env.SIGN_IN;
+      else process.env.SIGN_IN = prev;
+    }
+  });
+
+  it("adds no row with sign-in on, or when an account already names the press actor", () => {
+    const db = openDb(":memory:");
+    clearFixturePeople(db);
+    expect(ensureDemoActor(db, "on")).toBe(false);
+    expect(db.select().from(S.people).all()).toEqual([]);
+    const p = db.insert(S.people).values({ name: "Nikki Parker" }).returning().get();
+    db.insert(S.accounts).values({ person_id: p.person_id, actor_id: DEMO_ACTOR_ID, role: "writer" }).run();
+    expect(ensureDemoActor(db, undefined)).toBe(false);
+    expect(db.select().from(S.people).all()).toHaveLength(1);
   });
 });

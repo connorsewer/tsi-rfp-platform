@@ -10,6 +10,7 @@ import { clearLeftoverFlag, fillChain } from "./event-chain";
 import { log } from "../log/logger";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
+import { ensureDemoActor } from "./actor-kind";
 
 /** The hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
 export const ROOT_ON_LIVE_DB =
@@ -43,6 +44,8 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   if (leftover.length) log.warn("event_chain", "cleared a declared-change flag left set", { reasons: leftover });
   // Events written before the chain get their hashes once, oldest first (new columns only).
   fillChain(db as unknown as Parameters<typeof fillChain>[0]);
+  // D-447: with sign-in off, the one actor every press is written as is a person on People.
+  if (file !== ":memory:") ensureDemoActor(db);
   if (file === ":memory:" && !snapshot) migratedMemory = sqlite.serialize();
   if (file === ":memory:") memoryDb.opened?.(db);
   return db;
