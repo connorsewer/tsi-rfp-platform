@@ -18,6 +18,7 @@ export function RfpViewForm({ mine }: { mine: RfpView }) {
         <Segmented
           label="How RFPs open"
           value={mine}
+          className="pointer-coarse:h-12"
           options={[
             { value: "full", label: "Full" },
             { value: "lite", label: "Lite" },
