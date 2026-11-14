@@ -63,4 +63,13 @@ describe("an answer whose question changed after it was written (D-521)", () => 
     edit("Describe your 4 hour support.");
     expect(notes()).toContain("question_changed");
   });
+
+  it("links to the question's row, and says so plainly when the answer was approved", () => {
+    const { db, rfp_id, q, edit, answer } = seed();
+    const a = answer("2000-01-01T00:00:00.000Z");
+    edit("Describe your 4 hour support.");
+    const note = (status: string) => answerNotes(db, notesContext(db, rfp_id, new Map()), { requirement_id: q.requirement_id, item: { response_item_id: a.response_item_id, status, source_content_item_ids: [] } }).find((n) => n.type === "question_changed");
+    expect(note(a.status)).toMatchObject({ approved: false, href: `/rfps/${rfp_id}/requirements?req=${q.requirement_id}` });
+    expect(note("approved")).toMatchObject({ approved: true, text: expect.stringMatching(/^This was approved/) });
+  });
 });

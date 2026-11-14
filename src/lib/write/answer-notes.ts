@@ -36,7 +36,7 @@ export type AnswerNote = NoteBase &
     | { type: "buyer"; question: BuyerQuestionRow }
     | { type: "restricted"; entries: Array<{ id: string; title: string; words: string }> }
     | { type: "same"; same: SameQuestionNote }
-    | { type: "question_changed" }
+    | { type: "question_changed"; approved: boolean }
   );
 
 /** What the notes read once per RFP, so the Document doesn't ask again for every question. */
@@ -85,11 +85,14 @@ export function answerNotes(
   if (q.item && ctx.moved.has(q.item.response_item_id)) {
     notes.push({
       type: "question_changed",
+      approved,
       key: "question_changed",
       kind: "its question changed since this was written",
       urgent: true,
-      text: "Read the answer against the question's words now, or redraft it. It is not approved with the clean answers until then.",
-      href: `${root}/requirements`,
+      text: approved
+        ? "This was approved, but its question's words changed after it was written. Read it again against them."
+        : "Read the answer against the question's words now, or redraft it. It is not approved with the clean answers until then.",
+      href: `${root}/requirements?req=${q.requirement_id}`,
     });
   }
 
