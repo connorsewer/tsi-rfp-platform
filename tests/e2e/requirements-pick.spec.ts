@@ -35,3 +35,44 @@ test("a press on a row's box changes that row and the one the cursor leaves, no 
   // The row pressed before loses the cursor, which follows the press (J and K walk from it).
   expect(touched.sort()).toEqual([before, pressed].sort());
 });
+
+/**
+ * After an act the server sends the whole list again, every row a new object. A row whose content did not change keeps
+ * its object (`useSteadyRows`), so a join changes the rows it joined and the row above them, nothing else: a redraw of every row cost about
+ * 1.5 s at PECO's size.
+ */
+test("Join rows changes the rows it joins and the row above, no other", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/rfps");
+  // The RFP and rows the join test in requirements-pages.spec.ts joins: two rows with no gate, next to each other.
+  const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
+  await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/requirements`);
+  const rows = page.locator("tbody tr[data-row]");
+  await expect(rows.nth(3)).toBeVisible();
+  const count = await rows.count();
+  const at = 1;
+  await rows.nth(at).getByRole("checkbox").click();
+  await rows.nth(at + 1).getByRole("checkbox").click();
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await expect(bar).toContainText("2 selected");
+  const [above, kept, gone] = await Promise.all([at - 1, at, at + 1].map(async (i) => (await rows.nth(i).getAttribute("data-row"))!));
+  await page.evaluate(() => {
+    const w = window as unknown as { e2eTouched: Set<string> };
+    w.e2eTouched = new Set();
+    new MutationObserver((list) => {
+      for (const m of list) {
+        const row = (m.target instanceof Element ? m.target : m.target.parentElement)?.closest("tbody tr[data-row]");
+        if (row) w.e2eTouched.add((row as HTMLElement).dataset.row!);
+      }
+    }).observe(document.querySelector("tbody")!, { subtree: true, attributes: true, childList: true, characterData: true });
+  });
+  await bar.getByRole("button", { name: "Join rows" }).click();
+  await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
+  await expect(rows).toHaveCount(count - 1);
+  const touched = await page.evaluate(() => [...(window as unknown as { e2eTouched: Set<string> }).e2eTouched]);
+  // The picked rows lose their ticks, the kept row takes the joined words, and the row above it offers to join a
+  // different next row now. No other row changes.
+  expect(touched.sort()).toEqual([above, kept, gone].sort());
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(count);
+});
