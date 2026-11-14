@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import type { Via } from "@/lib/domain/enums";
 import { personDraftWork, untouchedSignetWork } from "@/lib/draft/untouched";
 import { answer_comments, department_asks, answer_outcome_marks, buyer_questions, expert_documents, matrix_notes, package_items, proposed_changes, requirement_gates, requirement_links, requirement_reads, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { GUESS_SET_ASIDE_BY } from "@/lib/draft/guess-hold";
@@ -150,7 +151,7 @@ export function touchedRequirementIds(db: Db, rfp_id: string): Set<string> {
  * `file`: Read this file. Only that file is read, and only the untouched rows that came only from it
  * are replaced; every other row, from other files or worked on, stays as it is.
  */
-export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string; onProgress?: (done: number, total: number) => void } = {}): Promise<RereadResult> {
+export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, actor_id: string, opts: { file?: string; via?: Via; onProgress?: (done: number, total: number) => void } = {}): Promise<RereadResult> {
   const refusal = rereadRefusal(db, rfp_id, opts.file);
   if (refusal) throw new Error(refusal);
 
@@ -194,7 +195,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   }
 
   const gone = [...replacing];
-  const work = carryUntouched(db, rfp_id, correlation_id, actor_id, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
+  const work = carryUntouched(db, rfp_id, correlation_id, { actor_id, correlation_id, via: opts.via ?? "task" }, old.filter((r) => replacing.has(r.requirement_id)), new Set(before));
   if (gone.length) {
     // A suggested question for the buyer keeps its words; it just stops pointing at the old row.
     db.update(buyer_questions).set({ requirement_id: null }).where(inArray(buyer_questions.requirement_id, gone)).run();
@@ -246,7 +247,7 @@ const passagesKey = (ids: readonly string[] | null) => (ids?.length ? [...ids].s
  * (`carried_from`) records them, so the answer is marked as written on words its question no longer has. A replaced row the reader did
  * not meet again loses its untouched draft, and its waiting guess is set aside, as the question is gone.
  */
-function carryUntouched(db: Db, rfp_id: string, correlation_id: string, actor_id: string, replaced: readonly (typeof requirements.$inferSelect)[], had: ReadonlySet<string>): { carried: number; dropped: number } {
+function carryUntouched(db: Db, rfp_id: string, correlation_id: string, principal: { actor_id: string; correlation_id: string; via: Via }, replaced: readonly (typeof requirements.$inferSelect)[], had: ReadonlySet<string>): { carried: number; dropped: number } {
   const signet = untouchedSignetWork(db, rfp_id);
   const leaving = replaced.filter((r) => signet.has(r.requirement_id));
   if (!leaving.length) return { carried: 0, dropped: 0 };
@@ -273,7 +274,7 @@ function carryUntouched(db: Db, rfp_id: string, correlation_id: string, actor_id
     if (!to) {
       // Withdrawn and kept on the event, as Undo this turn withdraws (Code, 14 Nov): the version's own sources go with it, and it is never a take back.
       for (const v of db.select().from(response_items).where(eq(response_items.requirement_id, r.requirement_id)).orderBy(desc(response_items.version)).all())
-        withdrawVersion(db, v, { principal: { actor_id, correlation_id, via: "button" }, reason: REREAD_DROPPED, status_before: null, link: { dropped_by_reread: correlation_id } });
+        withdrawVersion(db, v, { principal, reason: REREAD_DROPPED, status_before: null, link: { dropped_by_reread: correlation_id } });
       db.update(proposed_changes).set({ decision: "rejected", decided_by: GUESS_SET_ASIDE_BY, decided_at: new Date().toISOString() }).where(guesses).run();
       dropped++;
       continue;
