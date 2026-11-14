@@ -521,7 +521,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.editPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => editRequirement(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => editRequirement(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   requirement_set_kinds: defineAction({
@@ -540,7 +540,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.kindsPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => changeRequirementKinds(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => changeRequirementKinds(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /**
@@ -659,7 +659,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.removePreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => removeRequirement(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => removeRequirement(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /** D-352: a row taken off the list goes back as it was. */
@@ -689,7 +689,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.joinPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /** D-282: a run of rows picked on the page, next to each other in one file, made one row. */
@@ -707,7 +707,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.joinRowsPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /** D-282: a join taken back from its toast on the page: the rows are separate again. */

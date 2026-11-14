@@ -105,27 +105,76 @@ export const withdrawDraft: Reverser = (db, e, by) => {
   if (!row) return stays("It is not there any more.");
   const why = touched(db, e, row, m);
   if (why) return stays(why);
+  const before = typeof m.requirement_status_before === "string" ? m.requirement_status_before : null;
+  withdrawVersion(db, row, { principal: by.principal, reason: by.reason ?? UNDID, status_before: before, copied: typeof m.from_response_item_id === "string", link: reverses(e, by) });
+  return { ok: true };
+};
 
-  const sources = ownSources(db, row, m);
+/**
+ * Takes one answer version out, keeping it and the sources only it made on its `response_item.draft_withdrawn` event,
+ * so Put back can bring it back as it was (D-506b). Undo this turn uses it after its own checks; D-521 uses it when a
+ * person removes, retypes or joins away a question whose only drafting work is Signet's (`setAsideSignetWork`).
+ */
+export function withdrawVersion(
+  db: Db,
+  row: typeof response_items.$inferSelect,
+  o: { principal: Parameters<typeof appendEvent>[1]; reason: string; status_before: string | null; copied?: boolean; link: Record<string, unknown> },
+): void {
+  const sources = ownSources(db, row, { from_response_item_id: o.copied ? "copy" : undefined });
   // D-506b: the version and the sources only it made, kept on the event, so Put back the first drafts can bring them back as they were.
   const kept = { row, sources: sources.length ? db.select().from(source_references).where(inArray(source_references.source_reference_id, sources)).all() : [] };
   const status_at = db.select({ s: requirements.status }).from(requirements).where(eq(requirements.requirement_id, row.requirement_id)).get()?.s ?? null;
   db.delete(response_items).where(eq(response_items.response_item_id, row.response_item_id)).run();
   if (sources.length) db.delete(source_references).where(inArray(source_references.source_reference_id, sources)).run();
-  const before = typeof m.requirement_status_before === "string" ? m.requirement_status_before : null;
+  const before = o.status_before;
   if (before) db.update(requirements).set({ status: before as typeof requirements.$inferSelect.status }).where(eq(requirements.requirement_id, row.requirement_id)).run();
-  appendEvent(db, by.principal, {
+  appendEvent(db, o.principal, {
     rfp_id: row.rfp_id,
     event_type: "response_item.draft_withdrawn",
     previous_state: row.status,
     new_state: null,
-    reason: by.reason ?? UNDID,
+    reason: o.reason,
     related_object_type: "response_item",
     related_object_id: row.response_item_id,
-    metadata: { requirement_id: row.requirement_id, version: row.version, requirement_status: before, requirement_status_at: status_at, sources_removed: sources.length, kept, ...reverses(e, by) },
+    metadata: { requirement_id: row.requirement_id, version: row.version, requirement_status: before, requirement_status_at: status_at, sources_removed: sources.length, kept, ...o.link },
   });
-  return { ok: true };
-};
+}
+
+/** What a `response_item.draft_withdrawn` event kept: the version and the sources only it made. */
+export type KeptDraft = { row: typeof response_items.$inferInsert & { response_item_id: string; requirement_id: string }; sources: Array<typeof source_references.$inferInsert> };
+
+/**
+ * Brings a withdrawn version back as it was kept, with its missing sources, and its question's status when nobody moved it
+ * since; appends `response_item.draft_put_back` with `link`. Put back the first drafts (D-506b) and D-521's Undo of a row
+ * edit both use it; each decides first whether the question still has room for the version.
+ */
+export function restoreVersion(
+  db: Db,
+  w: { kept: KeptDraft; status_at: string | null; status_after: string | null },
+  o: { principal: Parameters<typeof appendEvent>[1]; reason: string; link: Record<string, unknown> },
+): void {
+  const have = new Set(
+    w.kept.sources.length
+      ? db.select({ id: source_references.source_reference_id }).from(source_references).where(inArray(source_references.source_reference_id, w.kept.sources.map((x) => x.source_reference_id!))).all().map((r) => r.id)
+      : [],
+  );
+  const missing = w.kept.sources.filter((x) => !have.has(x.source_reference_id!));
+  if (missing.length) db.insert(source_references).values(missing).run();
+  db.insert(response_items).values(w.kept.row).run();
+  // Its question goes back to the status it had, unless someone moved it since.
+  const now = db.select({ s: requirements.status }).from(requirements).where(eq(requirements.requirement_id, w.kept.row.requirement_id)).get()?.s;
+  if (w.status_at && w.status_after && now === w.status_after) db.update(requirements).set({ status: w.status_at as typeof requirements.$inferSelect.status }).where(eq(requirements.requirement_id, w.kept.row.requirement_id)).run();
+  appendEvent(db, o.principal, {
+    rfp_id: w.kept.row.rfp_id,
+    event_type: "response_item.draft_put_back",
+    previous_state: null,
+    new_state: w.kept.row.status ?? "drafted",
+    reason: o.reason,
+    related_object_type: "response_item",
+    related_object_id: w.kept.row.response_item_id,
+    metadata: { requirement_id: w.kept.row.requirement_id, version: w.kept.row.version, ...o.link },
+  });
+}
 
 /**
  * Older words a turn brought back come off the same way, and so does a graphic it put in, took out

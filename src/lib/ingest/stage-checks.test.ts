@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { setSubmissionMethod, stageCard } from "./stage-checks";
+import { pursueWaitsOnTriage, setSubmissionMethod, stageCard } from "./stage-checks";
 
 function setup() {
   const db = openDb(":memory:");
@@ -28,5 +28,17 @@ describe("saying how an RFP is submitted (Nikki, 8 Oct)", () => {
   it("refuses a method that is not one", () => {
     const { db, rfp_id } = setup();
     expect(setSubmissionMethod(db, { rfp_id, method: "pigeon", actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+});
+
+describe("whether a pursue waits on the Triage checks (D-520)", () => {
+  it("never waits at the switch's default, and waits until the checks are on the record with it turned back", () => {
+    const { db, rfp_id } = setup();
+    expect(pursueWaitsOnTriage(db, rfp_id)).toBe(false);
+    vi.stubEnv("TRIAGE_CHECKS_BLOCK", "on");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    expect(pursueWaitsOnTriage(db, rfp_id)).toBe(true);
   });
 });

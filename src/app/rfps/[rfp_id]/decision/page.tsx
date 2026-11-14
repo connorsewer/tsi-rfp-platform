@@ -43,7 +43,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
 import { packageDaysLeft } from "@/lib/decide/package-words";
 import { actorName } from "@/lib/shell/people";
-import { triageAttested } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { submitTier } from "../plan/actions";
 import { addPackageNote, runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
 import { AddPackageNote } from "@/components/decide/add-package-note";
@@ -312,7 +312,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <h2 id="pursue-h" className="text-title-sm font-semibold">
             Record pursue decision
           </h2>
-          {!triageAttested(db, rfp_id) && (
+          {pursueWaitsOnTriage(db, rfp_id) && (
             <Quiet>
               A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue does not.
             </Quiet>
