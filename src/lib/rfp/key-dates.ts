@@ -1,9 +1,8 @@
 import type { Db } from "@/lib/domain/db";
 import type { rfp_opportunities } from "@/lib/domain/schema";
 import { foundField } from "@/lib/decide/kickoff";
-import { and, desc, eq } from "drizzle-orm";
-import { extracted_fields } from "@/lib/domain/schema";
 import { isoOrNull } from "@/lib/extract/iso";
+import { fieldRow, isSettledField } from "@/lib/extract/field-value";
 import { AWARD_FIELD, awardValue } from "./award-date";
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
@@ -45,13 +44,8 @@ export function keyDates(db: Db, rfp: Rfp): KeyDate[] {
  * read's form, so Plan says what Fields says. Only while the field's latest row is still the read's.
  */
 function foundAward(db: Db, rfp_id: string): string | null {
-  const row = db
-    .select()
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, AWARD_FIELD)))
-    .orderBy(desc(extracted_fields.created_at))
-    .get();
-  if (!row || (row.status !== "found" && row.status !== "human_confirmed")) return null;
+  const row = fieldRow(db, rfp_id, AWARD_FIELD);
+  if (!row || !isSettledField(row.status)) return null;
   const words = row.human_value ?? (row.extracted_value && awardValue(row.extracted_value) ? row.extracted_value : row.normalized_value) ?? row.extracted_value;
   return words?.trim() || null;
 }

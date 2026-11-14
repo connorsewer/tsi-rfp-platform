@@ -101,10 +101,11 @@ export function LeaveConfirmHost() {
           <AlertDialogDescription>What you changed is not saved yet.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep editing</AlertDialogCancel>
+          {/* As in useDiscardConfirm: keeping the words is the primary act, and Discard is the quiet one (D-430). */}
           <Button variant="destructive" onClick={() => answer(true)}>
             Discard
           </Button>
+          <AlertDialogCancel variant="default">Keep editing</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

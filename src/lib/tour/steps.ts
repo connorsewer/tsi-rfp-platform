@@ -121,7 +121,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/package",
     title: "Triage: files and checks",
-    body: "The AI reads every file when the package arrives. Check the portal and the files against the list, and mark anything that looks missing. A pursue waits on these checks.",
+    body: "The AI reads every file when the package arrives. Check the portal and the files against the list, and mark anything that looks missing.",
     anchor: "#complete-h",
     next: "Confirm Triage checks",
     names: ["Confirm Triage checks"],
@@ -172,7 +172,7 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/review/final-qa",
     title: "Final QA",
-    body: "The last read of the whole response, once every answer is approved and the Q&A, addenda and portal are checked.",
+    body: "The last read of the whole response, once every question is done and the Q&A, addenda and portal are checked.",
     anchor: "#s-final-qa",
     next: "Start final QA, then Sign off final QA",
     names: ["Start final QA", "Sign off final QA"],

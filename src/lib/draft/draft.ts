@@ -112,8 +112,35 @@ export function closedRefusal(db: Db, rfp_id: string, done = "drafted"): string 
 }
 
 /**
- * Drafting spends reasoning-tier money, so it waits for the pursue decision
- * unless a person authorized drafting before it (vault BR-006). Null means go.
+ * D-506b. Whether the RFP is at or past the pursue decision, with no authorization counted. First drafts start on their
+ * own only then: a pre-decision authorization lets a person draft, and does not start a run.
+ */
+export function pastPursueDecision(db: Db, rfp_id: string): boolean {
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  return !!rfp && RFP_LIFECYCLE_STATE.indexOf(rfp.state) >= DRAFTABLE_FROM;
+}
+
+/**
+ * D-519 (Signet Lite stop A1): whether drafting waits for the pursue decision at all. On by Connor's approval; env
+ * DRAFT_BEFORE_PURSUE=off turns it back to the vault rule (BR-006), as each Lite switch can be.
+ */
+export function draftsBeforePursue(): boolean {
+  return process.env.DRAFT_BEFORE_PURSUE?.trim() !== "off" && policy.drafting.before_pursue.value;
+}
+
+/**
+ * D-519. The one rule for "may this RFP draft now, with no press": people's drafting acts read it through
+ * `draftingRefusal`, and first drafts read it before they start, so the two can never disagree. With the switch on,
+ * any open RFP may; with it off, only one at or past the pursue decision (a pre-decision authorization lets a person
+ * draft, but never starts first drafts, D-506b).
+ */
+export function firstDraftsMayStart(db: Db, rfp_id: string): boolean {
+  return closedRefusal(db, rfp_id) === null && (draftsBeforePursue() || pastPursueDecision(db, rfp_id));
+}
+
+/**
+ * Drafting spends reasoning-tier money. With D-519's switch on it never waits for the pursue decision; with it off it
+ * waits unless a person authorized drafting before it (vault BR-006). Null means go.
  */
 export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -121,7 +148,7 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
   const state = rfpIs(rfp.lifecycle_state);
   const closed = closedRefusal(db, rfp_id);
   if (closed) return closed;
-  if (RFP_LIFECYCLE_STATE.indexOf(rfp.lifecycle_state) >= DRAFTABLE_FROM) return null;
+  if (draftsBeforePursue() || pastPursueDecision(db, rfp_id)) return null;
   const authorized = db
     .select()
     .from(pre_decision_work_authorizations)
@@ -514,7 +541,7 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         required_reviews: routing.required_reviews,
         ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
-        ...(by ? turnDrafted(db, input.requirement_id, response_text) : {}),
+        ...draftedCheck(db, input.requirement_id, response_text),
       },
     });
 
@@ -530,10 +557,11 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 }
 
 /**
- * What a draft written in an Ask turn records for its withdrawal: the text it left, and
- * the question's status before it, which Undo this turn puts back. Read before the question is marked drafted.
+ * What every draft records for its withdrawal: the text it left, and the question's status before
+ * it, which Undo this turn or Take back this run (D-506) checks and puts back. Read before the
+ * question is marked drafted.
  */
-export function turnDrafted(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
+export function draftedCheck(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
   const before = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.status;
   return { text_sha256: sha256Hex(text), requirement_status_before: before ?? null };
 }

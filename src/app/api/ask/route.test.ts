@@ -198,6 +198,7 @@ describe("/api/ask", () => {
       says: "Draw the plan for Quarry again, replacing its 1 task and 0 milestones",
       undo: "none",
       lasting: "Drafting runs a model, charged to you, and replaces the tasks and milestones already on the plan, with their owners and dates.",
+      changeable: null,
       source: null,
       decision: "pending",
       held: null,

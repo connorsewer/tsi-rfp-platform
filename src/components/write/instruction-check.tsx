@@ -1,13 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useTransition } from "react";
+import { useTransition } from "react";
 import { toast } from "sonner";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_INLINE, TextLink } from "@/components/tsi/text-link";
 import { Spinner } from "@/components/ui/spinner";
 import type { PlacementState } from "@/lib/export/compliance-suggest";
 import { cn } from "@/lib/utils";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /**
  * D-208. Draft's line about the RFP's mandatory instructions: how many still have no place in the
@@ -17,11 +18,7 @@ import { cn } from "@/lib/utils";
 export function InstructionCheck({ rfpId, state, check }: { rfpId: string; state: PlacementState; check: (rfp_id: string) => Promise<{ ok: boolean; message: string }> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  useEffect(() => {
-    if (!state.running) return;
-    const t = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(t);
-  }, [state.running, router]);
+  useRefreshWhile(state.running, 5000);
   if (state.open === 0) return null;
   const press = (label: string) => (
     <button

@@ -1,0 +1,73 @@
+{
+ "key": "d294162dc5f828fab1d3f984c02dc165",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04dc686726db95e1006af7009bbe1487d19dca20daccab25d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04dc686726db95e1006af7009bbe1487d19dca20daccab25d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04dc686726db95e1006af7009bbe1487d19dca20daccab25d3",
+   "delta": "The recovery-plan question is waiting on Xena Patel. The record shows you approved it for dispatch today, October 5, not yesterday; her reply is due October 8. [[⟨id:12⟩]] You can make a reminder copy when it is due within a day or is late."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04dc686726db95e1006af7009bbe1487d19dca20daccab25d3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04dc686726db95e1006af7009bbe1487d19dca20daccab25d3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19178,
+     "noCache": 3,
+     "cacheRead": 18854,
+     "cacheWrite": 321
+    },
+    "outputTokens": {
+     "total": 83,
+     "text": 83,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19178,
+     "input_tokens_details": {
+      "cache_write_tokens": 321,
+      "cached_tokens": 18854
+     },
+     "output_tokens": 83,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19261
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04dc686726db95e1006af70099c0a087d18a933dcb4055d7f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

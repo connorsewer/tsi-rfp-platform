@@ -1,5 +1,6 @@
 import { dayInZone, timeInZone, zoneOr } from "@/lib/time/zone";
 import { and, desc, eq, sql } from "drizzle-orm";
+import { valueOf } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import {
@@ -189,7 +190,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     .map((f) => ({
       field_name: f.field_name,
       source_reference_ids: f.source_reference_ids as string[],
-      value: onRfpClock(f.human_value ?? f.normalized_value ?? f.extracted_value, rfp.submission_timezone),
+      value: onRfpClock(valueOf(f), rfp.submission_timezone),
       status: f.confirmed_at ? "confirmed" : f.status,
       confidence: f.confidence,
       confirmed_by: f.confirmed_by,

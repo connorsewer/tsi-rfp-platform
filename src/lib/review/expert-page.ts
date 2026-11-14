@@ -268,6 +268,19 @@ export function copyPageLink(db: Db, input: { person_id: string; actor_id: strin
 }
 
 /**
+ * D-470. A send that puts work on a link the expert already has makes no new link, so the sender used to be told to go to
+ * People for it. Now the send hands that kept link back, as Copy link does (D-341, recorded as a copy). Only for someone who
+ * sees the link: `sees` is `seesLink(ctx)`, the one rule `runAction` also uses to take tokens out of a result (the act's own
+ * button, or the maker of an Ask card pressing it). It is checked before the copy, so a copy is recorded only when shown.
+ * Null when the link cannot be shown (not kept, stopped, ended), and the send's words then point to People › Expert links.
+ */
+export function linkAgain(db: Db, input: { person_id: string; actor_id: string; sees: boolean; now?: Date }): { path: string; expires_at: string; again: true } | null {
+  if (!input.sees) return null;
+  const r = copyPageLink(db, { person_id: input.person_id, actor_id: input.actor_id, now: input.now });
+  return r.ok ? { path: r.path, expires_at: r.expires_at, again: true } : null;
+}
+
+/**
  * D-341. Link previews (Teams, Outlook, Slack and the like) fetch a link when it is pasted: that is not the
  * expert opening it, so People does not count it.
  */

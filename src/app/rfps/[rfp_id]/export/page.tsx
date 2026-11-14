@@ -15,10 +15,14 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { getDb } from "@/lib/domain/db";
 import { exportPage } from "@/lib/export/export-page";
+import { cookies } from "next/headers";
+import { EXPORT_NOTICES, exportNotice, REFUSAL_COOKIE, refusalWords, WORKBOOK_MISSING } from "@/lib/export/source-stored";
+import { ExportNotice } from "@/components/export/export-notice";
 import { whereItGoes } from "@/lib/exhibits/separate-files";
 import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
-import { uploadEditedCopy } from "./actions";
+import { bringBackFromExcel, uploadEditedCopy } from "./actions";
+import { ExcelWork } from "@/components/export/excel-work";
 import { me, seesSuperAdminEdits } from "@/lib/shell/me";
 import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -83,9 +87,12 @@ const n = (v: unknown) => Number(v ?? 0);
  * back from Word, and the CRM CSV. Every export is a new file, reused while its inputs are
  * unchanged; nothing is written to the CRM (rule 8).
  */
-export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/export">) {
+export default async function ExportPage({ params, searchParams }: PageProps<"/rfps/[rfp_id]/export">) {
   await showViewerTimes();
   const { rfp_id } = await params;
+  // D-431: a download that could not be made came back here to say why.
+  const notice = exportNotice((await searchParams).notice);
+  const refusal = notice === "workbook_refused" ? refusalWords((await cookies()).get(REFUSAL_COOKIE)?.value) : undefined;
   const db = getDb();
   // Dates in the CRM preview read on the RFP header's clock, zone named.
   const frame = rfpFrameForPage(db, rfp_id);
@@ -93,7 +100,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, undrafted, emptySlots, docx, filled, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, open, undrafted, emptySlots, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
@@ -129,6 +136,17 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                 <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
               </p>
             )}
+            {/* D-451: the buyer's X columns. Neither line blocks the download. */}
+            {!closed && marks.unmarked > 0 && (
+              <p className="text-table text-pretty text-muted-foreground">
+                {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark. A row with no mark goes out with its mark cells empty.
+              </p>
+            )}
+            {!closed && marks.no_cost > 0 && (
+              <p className="text-table text-pretty text-muted-foreground">
+                {countLocale(marks.no_cost, "row")} {marks.no_cost === 1 ? "has" : "have"} a mark but no additional cost answer. An empty answer leaves that cell empty.
+              </p>
+            )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
             {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Show the ${notDrafted(undrafted)}` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
           </>
@@ -141,6 +159,7 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
 
   return (
     <PageFrame width="full">
+      {notice && <ExportNotice text={refusal ?? EXPORT_NOTICES[notice]} />}
       <SectionKeys
         acts={
           word
@@ -287,8 +306,9 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                     key={q.package_item_id}
                     name={q.original_filename ?? q.normalized_display_name}
                     tip="The buyer’s formatting is kept."
+                    what={q.stored ? undefined : WORKBOOK_MISSING}
                     line={
-                      f && (
+                      q.stored && f && (
                         <FileLine
                           event={f}
                           counts={[
@@ -301,10 +321,13 @@ export default async function ExportPage({ params }: PageProps<"/rfps/[rfp_id]/e
                       )
                     }
                   >
-                    {word && (
-                      <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                        Download .xlsx
-                      </a>
+                    {word && q.stored && (
+                      <>
+                        {!closed && <ExcelWork href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}?copy=working`} upload={bringBackFromExcel.bind(null, rfp_id, q.package_item_id)} copyOut={copyOut.has(q.package_item_id)} />}
+                        <a href={`/rfps/${rfp_id}/export/questionnaire/${q.package_item_id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                          Download .xlsx
+                        </a>
+                      </>
                     )}
                   </FileRow>
                 );

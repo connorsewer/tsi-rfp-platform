@@ -2,6 +2,7 @@ import { expertQuestionText } from "@/lib/governance/expert-text";
 import { expertStatementsFor } from "./statements";
 import { withCurrentProof } from "@/lib/governance/registry";
 import { asksAboutGate } from "./gate-verdicts";
+import { choiceLists } from "./gate-choice-ask";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
@@ -88,6 +89,9 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
       // D-271: a gate asks "Can TSI meet this?", and the expert says so for themselves.
       gate: asksAboutGate(db, question),
       verdict: question.verdict ?? null,
+      // D-402: on a one-choice gate, the choices to name one of, and the one named.
+      choices: asksAboutGate(db, question) ? choiceLists(db, question) : [],
+      gate_choices: question.gate_choices ?? null,
       // D-338: the statements to check, with no source words; a gate has none.
       statements: expertStatementsFor(db, question.sme_question_id),
     },

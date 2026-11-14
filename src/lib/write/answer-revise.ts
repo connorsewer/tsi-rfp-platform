@@ -14,6 +14,7 @@ import { ask_turns, proposed_changes, requirements } from "@/lib/domain/schema";
 import { draftingRefusal, openQuestionsFor, type DraftInput, type DraftResult } from "@/lib/draft/draft";
 import { NOTE_CHARS, personNote, revisionNotes, type RevisionNote } from "@/lib/draft/revise";
 import { clip } from "@/lib/text/clip";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * Ask proposes new words for an answer; it never writes them. The drafter
@@ -89,7 +90,7 @@ export async function reviseAnswer(db: Db, principal: Principal, input: ReviseIn
   if (refusal) return refuse("not_allowed", refusal);
   const current = currentResponse(db, input.requirement_id);
   if (!current?.response_text.trim()) return left(LEFT.empty);
-  if (current.status === "approved" || current.status === "final") return left(LEFT[current.status]);
+  if (isApprovedStatus(current.status)) return left(LEFT[current.status]);
   // D-422: a rewrite still waiting from an older version can no longer be accepted, so a new one takes its place.
   const waiting = waitingOn(db, input.requirement_id);
   if (waiting.fresh.length) return left(LEFT.waiting);

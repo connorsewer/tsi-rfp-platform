@@ -2,7 +2,7 @@
 
 import { ChevronRight, Paperclip } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { FileReading, ReadingRow, ReplyFile } from "@/lib/review/expert-file-link";
 import { lineWhere } from "@/lib/review/file-reply";
 import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY } from "@/lib/review/expert-file-limits";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /** The types Signet reads, for the file chooser. The server checks the bytes again. */
 export const FILE_ACCEPT = ".pdf,.docx,.xlsx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain";
@@ -88,15 +89,7 @@ export function useFilePick(add: Add, current: FileReading | null, rfp_id: strin
 
   // While Signet reads, the page asks again every few seconds. A page read is not a post, so it never counts against the link.
   const reading = current?.status === "reading";
-  useEffect(() => {
-    if (!reading) return;
-    const began = Date.now();
-    const t = setInterval(() => {
-      if (Date.now() - began > POLL_FOR_MS) return clearInterval(t);
-      router.refresh();
-    }, POLL_MS);
-    return () => clearInterval(t);
-  }, [reading, router]);
+  useRefreshWhile(reading, POLL_MS, { forMs: POLL_FOR_MS });
 
   const input = <input ref={ref} type="file" accept={FILE_ACCEPT} className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => upload(e.target.files?.[0])} />;
   return { input, choose, remove, pending, error, limited: limited && full, ids: live };

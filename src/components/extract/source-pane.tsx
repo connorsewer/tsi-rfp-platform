@@ -133,6 +133,36 @@ function TextPassages({ src, overlays, active, onPick, picked, onPaint }: { src:
 }
 
 /** Wide pages only (the page panel at 64rem and over): the file's page beside the list. */
+/** D-412: a form linked to its pages in one of the RFP's PDFs, with the words of its state. */
+export interface PagedForm {
+  id: string;
+  name: string;
+  words: string;
+  package_item_id: string;
+  from_page: number;
+  to_page: number;
+}
+
+/** The band over a page that holds a form: what it is, where it stands, and the way to its row. */
+function FormBand({ form, onForm }: { form: PagedForm; onForm?: (id: string) => void }) {
+  return (
+    <div role="note" className="flex min-h-11 shrink-0 items-center gap-2 border-b border-border bg-blue-soft px-3 py-1.5 text-table text-blue-text">
+      <p className="flex min-w-0 flex-1 gap-1 whitespace-nowrap">
+        <span className="shrink-0 font-semibold">This is a form</span>
+        <span aria-hidden>·</span>
+        <span className="min-w-0 truncate">{form.name}</span>
+        <span aria-hidden>·</span>
+        <span className="shrink-0">{form.words}</span>
+      </p>
+      {onForm && (
+        <Button size="sm" variant="ghost" className="shrink-0" onClick={() => onForm(form.id)}>
+          Show the form
+        </Button>
+      )}
+    </div>
+  );
+}
+
 export function SourcePane({
   rfpId,
   files,
@@ -143,6 +173,8 @@ export function SourcePane({
   onFile,
   picked,
   onPaint,
+  forms,
+  onForm,
 }: {
   rfpId: string;
   files: FileReadView[];
@@ -157,6 +189,10 @@ export function SourcePane({
   only?: string | null;
   /** A file picked here; the list follows it while it is narrowed to one file. */
   onFile?: (file: string) => void;
+  /** D-412: the forms linked to their pages, so a page that holds one says so. */
+  forms?: PagedForm[];
+  /** Show the form on Forms and exhibits. */
+  onForm?: (id: string) => void;
 }) {
   const [frame, width] = useWidth<HTMLDivElement>();
   const scroller = useRef<HTMLDivElement>(null);
@@ -177,6 +213,7 @@ export function SourcePane({
   const lit = useMemo(() => new Set(active?.passages ?? []), [active]);
   const pickedPassages = useMemo(() => new Set(rows.filter((r) => picked?.has(r.id)).flatMap((r) => r.passages)), [rows, picked]);
   const [drawn, setDrawn] = useState(0);
+  const form = src?.shape === "pdf" ? forms?.find((f) => f.package_item_id === fileId && page >= f.from_page && page <= f.to_page) : undefined;
 
   // The selected row's words come into view once the page is drawn.
   const first = active?.passages[0];
@@ -219,6 +256,7 @@ export function SourcePane({
           {src?.shape === "pdf" ? "Drag a box over passages, Ctrl-click one, or Shift-click to select a run. Selected rows show in the list." : "Ctrl-click a passage, or Shift-click to select a run. Selected rows show in the list."}
         </p>
       )}
+      {form && <FormBand form={form} onForm={onForm} />}
       <div ref={scroller} className="min-h-0 flex-1 overflow-auto p-3">
         <div ref={frame} className="w-full">
           {pdf.error ? (

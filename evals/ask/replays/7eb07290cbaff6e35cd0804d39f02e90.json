@@ -1,0 +1,73 @@
+{
+ "key": "7eb07290cbaff6e35cd0804d39f02e90",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_008d0d0f28585b86006af7019e28e487d1aa6303f159cf29ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_008d0d0f28585b86006af7019e28e487d1aa6303f159cf29ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_008d0d0f28585b86006af7019e28e487d1aa6303f159cf29ca",
+   "delta": "The card will add your exact sentence to #12 as a new version when you press it. You can place it at the end there. The sentence has no source in the current answer, so the new version will wait for expert review. [[⟨id:5⟩]]\n\nYou can also ask an expert to confirm the six-year, no-cost commitment before it is used."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_008d0d0f28585b86006af7019e28e487d1aa6303f159cf29ca",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_008d0d0f28585b86006af7019e28e487d1aa6303f159cf29ca",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20264,
+     "noCache": 3,
+     "cacheRead": 20024,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20264,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cached_tokens": 20024
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20365
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_008d0d0f28585b86006af7019ca1fc87d184bf092954e0b54b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

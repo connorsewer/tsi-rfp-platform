@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -9,6 +9,14 @@ import { agentForKey, createAgentKey } from "./keys";
 import { MAX_OPEN_REQUESTS_PER_AGENT } from "./requests";
 import { localAgent, runOp } from "./registry";
 import { assignQuestionOwners } from "@/lib/write/owners";
+
+/** D-519: drafting waits for the pursue decision again, for this test only. */
+const offBeforePursue = () => {
+  vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 
 /**
  * The agent ops that change data (ask_person) or spend money (draft_all). No model is ever called
@@ -190,6 +198,7 @@ describe("draft_all: spends money, so it queues a job and calls no model", () =>
   });
 
   it("refuses an unknown RFP, a closed one, one before the pursue decision, and a practice RFP", async () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, ctx, question } = seed();
     expect(await runOp(ctx, "draft_all", { rfp_id: "nope" })).toEqual({ error: "No such RFP." });
 

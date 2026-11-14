@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
+import { guessWaits, personWorkedOn, setAsideSignetWork, type Actor } from "@/lib/draft/untouched";
 import { and, eq, gte, inArray, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import { txDb } from "@/lib/domain/tx";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
 import { document_passages, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
@@ -8,6 +10,7 @@ import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
 import { fileOfRows } from "./list-confirm";
+import { outRefusal, personName } from "@/lib/forms/form-place";
 
 /**
  * A person adds the question extraction missed, corrects
@@ -152,16 +155,28 @@ export function addRequirement(db: Db, input: RequirementInput & { rfp_id: strin
   return { ok: true, message: row.source_label ? `${row.source_label} added.` : `${itemWord(row.kind, heading_level)} added.`, requirement_id: row.requirement_id };
 }
 
-/** What still hangs off a question: drafts and expert questions. Plain words for a refusal. */
-export function requirementDependents(db: Db, requirement_id: string): { drafts: number; sme_questions: number; gate: string | null } {
-  const drafts = db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).all().length;
+/**
+ * What still hangs off a question: drafts and expert questions. Plain words for a refusal. D-521: a draft or a waiting
+ * best guess that is Signet's alone (`untouchedSignetWork`) does not hold the row; it is `signet`, and the edit that
+ * removes, retypes or joins the row away sets it aside under its own correlation (`setAsideSignetWork`), for Undo.
+ */
+/** A person's edit, as the events of a set aside name it (D-521). */
+const asActor = (actor_id: string, correlation_id: string, via: Actor["via"] = "button"): { principal: Actor; correlation_id: string } => ({ principal: { actor_id, correlation_id, via }, correlation_id });
+/** How the person made the edit: a press, or a turn in Ask. The set aside records it (D-521). */
+type Via = { via?: Actor["via"] };
+
+export function requirementDependents(db: Db, requirement_id: string): { drafts: number; sme_questions: number; gate: string | null; signet: boolean } {
+  const person = personWorkedOn(db, requirement_id);
+  const all = db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, requirement_id)).all().length;
+  const drafts = person ? all : 0;
+  const signet = !person && (all > 0 || guessWaits(db, requirement_id));
   const sme = db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, requirement_id)).all().length;
   const gate = db
     .select({ d: requirement_gates.final_disposition })
     .from(requirement_gates)
     .where(and(eq(requirement_gates.requirement_id, requirement_id), ne(requirement_gates.final_disposition, "not_a_gate")))
     .get();
-  return { drafts, sme_questions: sme, gate: gate?.d ?? null };
+  return { drafts, sme_questions: sme, gate: gate?.d ?? null, signet };
 }
 
 /** "It has a draft answer and an expert question", or null when nothing needs it. */
@@ -173,7 +188,7 @@ export function hangsOff(d: ReturnType<typeof requirementDependents>): string | 
 }
 
 /** D-209: a correction may also set the row's details (`./details`); each one left out stays as it is. */
-export function editRequirement(db: Db, input: RequirementInput & RequirementDetails & { rfp_id: string; requirement_id: string; actor_id: string }): EditResult {
+export function editRequirement(db: Db, input: RequirementInput & RequirementDetails & Via & { rfp_id: string; requirement_id: string; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Correcting a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That question is gone. Reload and try again." };
@@ -192,26 +207,34 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
   // Parsing step 2: the two reads differed on this row; a person saving it decides, even unchanged.
   if (r.second_read_kind) changed.push("second_read_kind");
   if (changed.length === 0) return { ok: false, message: "Nothing changed: it already reads that way." };
+  const correlation_id = randomUUID();
+  let aside = false;
   if (r.kind === "question" && next.kind !== "question") {
-    const why = hangsOff(requirementDependents(db, r.requirement_id));
+    const d = requirementDependents(db, r.requirement_id);
+    const why = hangsOff(d);
     if (why) return { ok: false, message: `${why}, so it has to stay a question.` };
+    aside = d.signet;
   }
   const normalized_requirement = next.requirement_text !== r.requirement_text ? text : r.normalized_requirement;
-  db.update(requirements).set({ ...next, ...detailNext, normalized_requirement, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "requirement.edited",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    correlation_id: randomUUID(),
-    related_object_type: "requirement",
-    related_object_id: r.requirement_id,
-    // The earlier wording stays on the record, and a re-run of extraction reads it as already seen.
-    metadata: {
-      changed,
-      before: { ...before, ...detailBefore, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
-      after: { ...next, ...detailNext, normalized_requirement, second_read_kind: null },
-    },
+  // One transaction: Signet's work is never set aside on a row that did not change.
+  db.transaction((tx) => {
+    if (aside) setAsideSignetWork(txDb(tx), r.requirement_id, asActor(input.actor_id, correlation_id, input.via));
+    tx.update(requirements).set({ ...next, ...detailNext, normalized_requirement, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    recordEvent(tx, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.edited",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      related_object_type: "requirement",
+      related_object_id: r.requirement_id,
+      // The earlier wording stays on the record, and a re-run of extraction reads it as already seen.
+      metadata: {
+        changed,
+        before: { ...before, ...detailBefore, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
+        after: { ...next, ...detailNext, normalized_requirement, second_read_kind: null },
+      },
+    });
   });
   return { ok: true, message: `${label ?? itemWord(next.kind, next.heading_level)} saved.`, requirement_id: r.requirement_id };
 }
@@ -223,7 +246,7 @@ export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question
  * would make, so a re-read keeps them. A question with a draft or an expert question stays a
  * question, and the message says how many.
  */
-export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string }): EditResult {
+export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
   if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Choose what kind of item they are." };
   const kind = input.kind as RequirementKind;
@@ -243,25 +266,34 @@ export function changeRequirementKinds(db: Db, input: { rfp_id: string; requirem
     }
     // A row the two reads differed on is settled by a person marking it, even as what it already is.
     if (r.kind === kind && r.heading_level === heading_level && !r.second_read_kind) continue;
-    if (r.kind === "question" && kind !== "question" && hangsOff(requirementDependents(db, r.requirement_id))) {
-      held++;
-      continue;
+    let aside = false;
+    if (r.kind === "question" && kind !== "question") {
+      const d = requirementDependents(db, r.requirement_id);
+      if (hangsOff(d)) {
+        held++;
+        continue;
+      }
+      aside = d.signet;
     }
-    db.update(requirements).set({ kind, heading_level, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
-    recordEvent(db, {
-      rfp_id: input.rfp_id,
-      event_type: "requirement.edited",
-      actor_type: "user",
-      actor_id: input.actor_id,
-      correlation_id,
-      related_object_type: "requirement",
-      related_object_id: r.requirement_id,
-      metadata: {
-        changed: r.second_read_kind ? ["kind", "second_read_kind"] : ["kind"],
-        before: { ...before, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
-        after: { ...before, kind, heading_level, normalized_requirement: r.normalized_requirement, second_read_kind: null },
-      },
+    // One transaction per row: Signet's work is never set aside on a row that did not change.
+    db.transaction((tx) => {
+      if (aside) setAsideSignetWork(txDb(tx), r.requirement_id, asActor(input.actor_id, correlation_id, input.via));
+      tx.update(requirements).set({ kind, heading_level, second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+      recordEvent(tx, {
+        rfp_id: input.rfp_id,
+        event_type: "requirement.edited",
+        actor_type: "user",
+        actor_id: input.actor_id,
+        correlation_id,
+        related_object_type: "requirement",
+        related_object_id: r.requirement_id,
+        metadata: {
+          changed: r.second_read_kind ? ["kind", "second_read_kind"] : ["kind"],
+          before: { ...before, normalized_requirement: r.normalized_requirement, second_read_kind: r.second_read_kind },
+          after: { ...before, kind, heading_level, normalized_requirement: r.normalized_requirement, second_read_kind: null },
+        },
+      });
     });
     changed++;
   }
@@ -331,7 +363,7 @@ export function changeRequirementLevels(db: Db, input: { rfp_id: string; require
   return { ok: true, message: [`Set ${rows(changed)} to ${named}.`, already, skipped, removed].filter(Boolean).join(" ") };
 }
 
-export function removeRequirement(db: Db, input: { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {
+export function removeRequirement(db: Db, input: Via & { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Removing a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That question is already gone. Reload to see the list." };
@@ -339,19 +371,24 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
   const why = hangsOff(d);
   if (why) return { ok: false, message: `${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.` };
   if (d.gate) return { ok: false, message: "It has a gate. Record the gate as not a gate first, then remove the question." };
-  db.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, r.requirement_id)).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "requirement.removed",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    correlation_id: randomUUID(),
-    previous_state: r.kind,
-    new_state: REMOVED_STATUS,
-    reason: input.reason?.trim() || null,
-    related_object_type: "requirement",
-    related_object_id: r.requirement_id,
-    metadata: { text: r.requirement_text, label: r.source_label, kind: r.kind, heading_level: r.heading_level, status: r.status },
+  const correlation_id = randomUUID();
+  // One transaction: Signet's work is never set aside on a row that stays.
+  db.transaction((tx) => {
+    if (d.signet) setAsideSignetWork(txDb(tx), r.requirement_id, asActor(input.actor_id, correlation_id, input.via));
+    tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    recordEvent(tx, {
+      rfp_id: input.rfp_id,
+      event_type: "requirement.removed",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      previous_state: r.kind,
+      new_state: REMOVED_STATUS,
+      reason: input.reason?.trim() || null,
+      related_object_type: "requirement",
+      related_object_id: r.requirement_id,
+      metadata: { text: r.requirement_text, label: r.source_label, kind: r.kind, heading_level: r.heading_level, status: r.status },
+    });
   });
   return { ok: true, message: `${r.source_label ?? "Question"} removed.` };
 }
@@ -363,7 +400,7 @@ export function removeRequirement(db: Db, input: { rfp_id: string; requirement_i
  * they confirmed. Refused for a heading, or when a draft, an expert question or a gate hangs
  * off the row below.
  */
-export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: string; next_id: string; actor_id: string }): EditResult {
+export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_id: string; next_id: string; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Joining needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
@@ -381,6 +418,8 @@ export function joinWithNext(db: Db, input: { rfp_id: string; requirement_id: st
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
   const passage_ids = [...new Set([...r.passage_ids, ...next.passage_ids])];
   db.transaction((tx) => {
+    // D-521: the row joined in goes, and Signet's draft on it with it; Undo of the join puts both back.
+    if (d.signet) setAsideSignetWork(txDb(tx), next.requirement_id, asActor(input.actor_id, correlation_id, input.via));
     tx.update(requirements)
       .set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids })
       .where(eq(requirements.requirement_id, r.requirement_id))
@@ -501,7 +540,7 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
  * citations and they come off the list, as Join with next does a pair at a time (`joinWithNext`),
  * under one correlation id so the page's Undo takes the whole join back (`unjoinRows`).
  */
-export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: readonly string[]; actor_id: string }): EditResult {
+export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids: readonly string[]; actor_id: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Joining needs a named person." };
   const plan = planJoin(db, input);
   if (typeof plan === "string") return { ok: false, message: plan };
@@ -513,7 +552,11 @@ export function joinRows(db: Db, input: { rfp_id: string; requirement_ids: reado
   const passage_ids = [...new Set([r, ...joined].flatMap((x) => x.passage_ids))];
   db.transaction((tx) => {
     tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
-    for (const j of joined) tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
+    for (const j of joined) {
+      // D-521: a row joined in goes, and Signet's draft on it with it; Undo of the join puts both back.
+      if (requirementDependents(txDb(tx), j.requirement_id).signet) setAsideSignetWork(txDb(tx), j.requirement_id, asActor(input.actor_id, correlation_id, input.via));
+      tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
+    }
     recordEvent(tx, {
       rfp_id: input.rfp_id,
       event_type: "requirement.edited",
@@ -584,6 +627,9 @@ export function removeRequiredArtifact(db: Db, input: { rfp_id: string; required
   const a = db.select().from(required_artifacts).where(eq(required_artifacts.required_artifact_id, input.required_artifact_id)).get();
   if (!a || a.rfp_id !== input.rfp_id) return { ok: false, message: "That one is already gone. Reload to see the list." };
   if (a.provided) return { ok: false, message: `${a.name} is marked provided. Remove the file or the mark first, then take it off the list.` };
+  // D-412: a form out with an expert is taken back first.
+  const out = outRefusal(db, input.rfp_id, a.required_artifact_id, personName(db));
+  if (out) return out;
   db.delete(required_artifacts).where(eq(required_artifacts.required_artifact_id, a.required_artifact_id)).run();
   recordEvent(db, {
     rfp_id: input.rfp_id,
@@ -667,7 +713,8 @@ export function planSplit(db: Db, input: SplitInput): SplitPlan | string {
   const dependents = requirementDependents(db, r.requirement_id);
   const kept = keeps === "first" ? first : second;
   if (r.kind === "question" && kept.kind !== "question") {
-    const why = hangsOff(dependents);
+    // D-521: Signet's own draft holds here too: a split is undone as one act, and its kept row's draft goes with the row.
+    const why = hangsOff(dependents) ?? (dependents.signet ? "It has a draft answer" : null);
     if (why) return `${why}, so one part has to stay a question.`;
   }
   return { row: r, first, second, keeps, dependents };

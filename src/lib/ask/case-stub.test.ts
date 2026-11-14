@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { caseStub, nextId } from "./case-stub";
+import { caseStub, nextFlag } from "./case-stub";
 import { Scenario } from "./eval/scenario";
 import { endTurn, openConversation, saveStep, startTurn, type Part } from "./store";
 import { flagTurn } from "./turn-flags";
@@ -63,10 +63,12 @@ describe("a flagged turn as a scenario stub", () => {
 
     expect(caseStub(db, wrong)).toMatchObject({ ok: false });
     flagTurn(db, joanna, wrong, "It's Walt.");
-    const made = caseStub(db, wrong, { id: "R-99" });
+    // R- numbers are the coordinator's: a stub never takes one (it clashed with a scenario another PR added).
+    expect(caseStub(db, wrong, { id: "R-99" })).toMatchObject({ ok: false, message: expect.stringContaining("FLAG-n") });
+    const made = caseStub(db, wrong, { id: "FLAG-7" });
     if (!made.ok) throw new Error(made.message);
     expect(made.stub).toMatchObject({
-      id: "R-99",
+      id: "FLAG-7",
       where: "/rfps/{DRAFT}/plan?task=1",
       say: ["What is on Plan?", "Who owns the staffing section?"],
       expect: [],
@@ -78,15 +80,17 @@ describe("a flagged turn as a scenario stub", () => {
     expect(note).toContain("Tools it called: page_read.");
     expect(note).not.toContain(wrong);
     expect(note).not.toContain(rfp_id);
-    // Empty checks are a draft, but the file is shaped as a scenario so filling expect is all that is left.
-    expect(Scenario.safeParse({ ...made.stub, expect: [{ status: "done" }] }).success).toBe(true);
+    expect(note).toContain("Ask the coordinator for its R- number");
+    // Empty checks are a draft, shaped as a scenario: it runs only once expect is filled and it has its R- number.
+    expect(Scenario.safeParse({ ...made.stub, expect: [{ status: "done" }] }).success).toBe(false);
+    expect(Scenario.safeParse({ ...made.stub, id: "R-99", expect: [{ status: "done" }] }).success).toBe(true);
   });
 
-  it("numbers a stub after the highest scenario or stub, in either folder", () => {
+  it("labels a stub after the highest FLAG among the stubs, never with a scenario's number", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "stubs-"));
-    expect(nextId([path.join(dir, "none")])).toBe("R-01");
+    expect(nextFlag([path.join(dir, "none")])).toBe("FLAG-1");
+    fs.writeFileSync(path.join(dir, "FLAG-4.json"), "{}");
     fs.writeFileSync(path.join(dir, "R-41.json"), "{}");
-    fs.writeFileSync(path.join(dir, "S2-60.json"), "{}");
-    expect(nextId([dir])).toBe("R-42");
+    expect(nextFlag([dir])).toBe("FLAG-5");
   });
 });

@@ -12,6 +12,7 @@ import { draftResponse } from "./draft";
 import { NOTE_CHARS, type RevisionNote } from "./revise";
 import { recordEvent } from "@/lib/domain/events";
 import { chargedToStarter } from "@/lib/domain/charge";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-178. Drafting notes: one place to say how every answer on an RFP should read.
@@ -73,7 +74,7 @@ const latestJob = (db: Db, rfp_id: string) => withExpiry(db.select().from(jobs).
 export function notesPlan(db: Db, rfp_id: string): NotesPlan {
   const rfp = db.select({ notes: rfp_opportunities.drafting_notes }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const latest = [...latestResponses(db, rfp_id).values()].filter((r) => r.response_text.trim());
-  const settled = latest.filter((r) => r.status === "approved" || r.status === "final");
+  const settled = latest.filter((r) => isApprovedStatus(r.status));
   const open = latest.filter((r) => !settled.includes(r));
   const waiting = pendingTargets(db, open.map((r) => r.requirement_id));
   return {

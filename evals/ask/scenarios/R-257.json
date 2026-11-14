@@ -12,7 +12,9 @@
   "targets": [
     "gate_add",
     "gate_remove",
-    "gate_set_category"
+    "gate_set_category",
+    "gate_make_one_choice",
+    "gate_make_one_choice_undo"
   ],
   "say": [
     "Summarize this requirement for me."

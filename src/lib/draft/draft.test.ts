@@ -1,7 +1,7 @@
 import { editResponse, sendBack } from "@/lib/review/states";
 import { kindsPhrase, personNote, revisedFrom, revisionNotes } from "./revise";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { buyer_questions, content_items, jobs, sme_questions, pre_decision_work_authorizations, requirements, response_items, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
@@ -11,7 +11,7 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { policy } from "@/config/policy";
 import { frozenSlice, frozenSourcesFor } from "./sources";
-import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport } from "./draft";
+import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport, draftingRefusal } from "./draft";
 import { withExpiry } from "@/lib/extract/jobs";
 import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
@@ -22,6 +22,14 @@ import { trustFlags } from "@/lib/governance/trust";
 import { loadEvidence } from "@/lib/evidence/load";
 import { setRestricted } from "@/lib/library/restricted";
 import { answerDetail } from "@/lib/write/answers";
+
+/** D-519: drafting waits for the pursue decision again, for this test only. */
+const offBeforePursue = () => {
+  vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 
 
 const SOURCES = [
@@ -676,7 +684,15 @@ describe("audit fixes", () => {
     expect(kept.status).toBe("ok");
   });
 
+  it("drafts before the pursue decision with no authorization while D-519's switch is on", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    db.update(rfp_opportunities).set({ lifecycle_state: "decision_pending" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(draftingRefusal(db, rfp_id)).toBeNull();
+    expect((await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" })).status).toBe("ok");
+  });
+
   it("refuses to draft before the pursue decision unless an authorization permits drafting", async () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, rfp_id, requirement_id } = seed();
     db.update(rfp_opportunities).set({ lifecycle_state: "work_started_decision_pending" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
     const gateway = stubGateway();

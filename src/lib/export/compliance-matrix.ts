@@ -15,6 +15,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { headingPaths, inDocumentOrder } from "@/lib/extract/outline";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { sectionGates } from "@/lib/review/section-gate";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -81,7 +82,7 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
       const a = latest.get(r.requirement_id);
       const where = r.answer_slot ? `${r.answer_slot.sheet}, cell ${r.answer_slot.cell}` : `Answer ${ref}`;
       if (!a) return { ...base, type: "Question", where, state: "open", note: "Not drafted" };
-      if (a.status !== "approved" && a.status !== "final") return { ...base, type: "Question", where, state: "open", note: "Not approved yet" };
+      if (!isApprovedStatus(a.status)) return { ...base, type: "Question", where, state: "open", note: "Not approved yet" };
       // D-060: counted as the buyer reads it, without formatting marks or citation markers.
       const shipped = textForMode(plainText(a.response_text), "s").length;
       if (r.character_limit && shipped > r.character_limit) {

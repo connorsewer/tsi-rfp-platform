@@ -19,9 +19,9 @@ import type { PictureView } from "@/lib/exhibits/word-pictures";
  */
 
 const TITLE: Record<PictureView["kind"], (p: PictureView) => string> = {
-  new_version: (p) => `New version of ${p.exhibit?.name ?? "a graphic"}`,
-  new_graphic: () => "New graphic in the answer",
-  taken_out: (p) => `Graphic taken out${p.exhibit ? `: ${p.exhibit.name}` : ""}`,
+  new_version: (p) => `New version of ${p.exhibit?.name ?? "a picture"}`,
+  new_graphic: () => "New picture in the answer",
+  taken_out: (p) => `Picture taken out${p.exhibit ? `: ${p.exhibit.name}` : ""}`,
 };
 
 /** The two buttons each kind takes: Accept, and the one that leaves things as they are. */

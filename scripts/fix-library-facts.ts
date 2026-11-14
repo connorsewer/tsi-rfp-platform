@@ -16,6 +16,7 @@ import { certificationCheck } from "@/lib/governance/certifications";
 import { RETIRED_TRUST } from "@/lib/library/cleanup";
 import { editContentItem } from "@/lib/library/edit";
 import { fixFacts } from "@/lib/library/fact-fix";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
 import { certificationsRow, FACTS_CHECK_RULES, keptFlags, textHash, type FactsCheckMark } from "@/lib/library/facts-check";
 
@@ -77,6 +78,8 @@ function main() {
         const figures = prev.flags.filter((f) => f.kind === "number_check" && body.includes(/^"([^"]+)"/.exec(f.detail)?.[1] ?? "\u0000"));
         const mark: FactsCheckMark = { ...prev, text_hash: textHash(body), at: new Date().toISOString(), flags: keptFlags([...certificationCheck(body, row), ...figures]), rules: FACTS_CHECK_RULES };
         db.update(content_items).set({ metadata: { ...meta, facts_check: mark } }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+        // The links follow the facts read.
+        refreshAnswerLinks(db, [item.content_item_id]);
       }
     }
     out.push(`Applied ${applied} of ${changing.length}.${failed.length ? ` Not applied:\n${failed.map((f) => `- ${f}`).join("\n")}` : ""}`);

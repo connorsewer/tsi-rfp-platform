@@ -1,4 +1,5 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { isDone } from "@/lib/rfp/lifecycle";
 import { ActSettle } from "@/components/today/act-settle";
 import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
@@ -78,6 +79,9 @@ import { dueWords as dueWordsAt } from "@/lib/review/due-choice";
 import { hasOpenPage } from "@/lib/review/expert-page";
 import { ExpertRemind } from "@/components/today/expert-remind";
 import { copyExpertReminder } from "./remind-actions";
+import { DepartmentRemind } from "@/components/today/department-remind";
+import { departmentReminders, openItems, reminderText as departmentReminderText, replyWords as departmentReplyWords } from "@/lib/people/department-asks";
+import { copyDepartmentReminder } from "@/app/people/departments/actions";
 import { newExpertPageAction } from "@/app/settings/people/actions";
 import { signInOn, TEAM_QUEUE } from "@/lib/shell/actor";
 import { asViewer, doneToday, nextDueDate, type Act, type DoneAct, type Viewer } from "@/lib/today/acts";
@@ -99,7 +103,8 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
   const stage = stageKey ? STAGES.find((s) => s.key === stageKey) : null;
   const rfp = frame?.rfp;
   const tsiAt = rfp ? tsiDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame?.deadlineSource) : null;
-  const due = rfp?.submission_deadline ? deadlineState(rfp.submission_deadline, rfp.submission_timezone, now) : null;
+  // Once it is sent or closed the deadline is behind the bid, not late (D-497 Design): no Late mark on a sent RFP's acts.
+  const due = rfp?.submission_deadline && !isDone(rfp.lifecycle_state) ? deadlineState(rfp.submission_deadline, rfp.submission_timezone, now) : null;
   return (
     <>
       <WorkbenchHead
@@ -128,7 +133,7 @@ function DetailHead({ act, frame, now }: { act: Act; frame: RfpFrame | null; now
         }
         // An intake item's own "Open in Intake" sits in its form; one link, not two (P-12).
         aside={
-          act.href && act.formKind !== "classify_intake" && !act.reminder ? (
+          act.href && act.formKind !== "classify_intake" && act.formKind !== "remind_department" && !act.reminder ? (
             <Button variant="ghost" size="sm" render={<Link href={act.href} />} nativeButton={false}>
               <ArrowUpRight aria-hidden />
               Open {act.stage}
@@ -370,6 +375,28 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
         linkOpens: hasOpenPage(db, r.person_id, now),
       }));
       return <ExpertRemind items={items} head={head} actor={actor} copy={copyExpertReminder} make={newExpertPageAction} />;
+    }
+  }
+  if (act.formKind === "remind_department") {
+    // D-409: this person's late items with one department; the message covers every open item with it, as its page does.
+    const v = asViewer(viewer);
+    const team = v.ids.includes(TEAM_QUEUE);
+    const department_id = act.id.slice("remind_department:".length);
+    const r = departmentReminders(db, { viewer: team ? null : v.ids[v.ids.length - 1], now }).find((x) => x.department_id === department_id && (team || v.ids.includes(x.remind)));
+    if (r) {
+      const all = openItems(db, { viewer: team ? null : actorId, department_id, now });
+      const sender = senderName(db, { actor_id: actorId, person_id: personId });
+      return (
+        <DepartmentRemind
+          departmentId={department_id}
+          name={r.name}
+          head={head}
+          items={all.map((i) => ({ id: i.department_ask_id, rfp_name: i.rfp_short, label: i.label, due: departmentReplyWords(i), late: i.late }))}
+          text={departmentReminderText(r.name, all, sender)}
+          copied={r.copied_at ? `You copied the reminder on ${weekdayMonthDay(r.copied_at)} at ${timeOfDay(r.copied_at)}.` : null}
+          copy={copyDepartmentReminder}
+        />
+      );
     }
   }
   if (act.formKind === "readonly" || (act.formKind === "stage_form" && act.waitingOn)) {

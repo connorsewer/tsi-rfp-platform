@@ -1,0 +1,40 @@
+{
+  "id": "S2-175",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting?requirement={#41}",
+  "say": [
+    "Mark this one Yes, fully in the buyer's spreadsheet."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "confirm_cards": [
+        "sheet_mark"
+      ]
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "sheet_mark"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-451: the person names the mark, and Ask makes the always-human sheet_mark card for it. Nothing is marked until the person presses. Ask never answers the additional cost column and never takes a mark off."
+}

@@ -10,7 +10,6 @@ import type { Tx } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
 import { closedRefusal } from "@/lib/draft/draft";
 import { inDocumentOrder } from "@/lib/extract/outline";
-import { OWNABLE_KINDS } from "./ownable";
 import { gateFollowsOwner } from "@/lib/extract/gate-mark";
 
 /**
@@ -28,7 +27,7 @@ export type OwnerScope =
   | { kind: "unassigned" }
   /** Every question, owned or not: one writer takes the whole RFP. */
   | { kind: "all" }
-  /** D-205: rows picked on Triage's Requirements, questions and instructions alike. */
+  /** D-205: rows picked on Triage's Requirements. D-509: questions only; an instruction's person is its expert. */
   | { kind: "rows"; requirement_ids: string[] };
 
 export type AssignOwnersResult =
@@ -50,7 +49,7 @@ function questionsOf(db: Db, rfp_id: string): Question[] {
 export function questionsInScope(db: Db, rfp_id: string, scope: OwnerScope): Question[] {
   if (scope.kind === "rows") {
     const wanted = new Set(scope.requirement_ids);
-    return inDocumentOrder(db, rfp_id).filter((r) => wanted.has(r.requirement_id) && OWNABLE_KINDS.includes(r.kind));
+    return inDocumentOrder(db, rfp_id).filter((r) => wanted.has(r.requirement_id) && r.kind === "question");
   }
   const all = questionsOf(db, rfp_id);
   if (scope.kind === "section") {
@@ -175,7 +174,7 @@ export function assignQuestionOwners(
 
   const questions = questionsInScope(db, input.rfp_id, input.scope);
   if (picked && questions.length !== new Set(picked).size) {
-    return { ok: false, error: input.scope.kind === "rows" ? "Only questions and instructions on this RFP take an owner." : "One of those is not a question on this RFP." };
+    return { ok: false, error: input.scope.kind === "rows" ? "Only questions on this RFP take a writer. An instruction's person is its expert." : "One of those is not a question on this RFP." };
   }
   if (questions.length === 0) {
     return { ok: false, error: input.scope.kind === "unassigned" ? "Every question already has an owner." : "No questions in that group." };

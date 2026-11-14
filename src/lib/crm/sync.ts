@@ -10,7 +10,7 @@ import { crmOwnedWrites, crmWriteSwitchedOff } from "./write-switch";
 /**
  * D-136 phase 1: the CRM feeds the app. A sync reads every RFP record from the CRM and runs
  * them through the import's own plan and apply (D-082, D-087), so it follows the Excel import's
- * rules exactly: the app's work wins, and a stage only moves forward.
+ * rules exactly: the app's work wins, and the CRM never moves an RFP the team works on (D-497).
  *
  * A person runs the first sync from Settings › CRM, after seeing its preview, because it changes
  * live data. From then on the site syncs every five minutes on its own and writes only when the

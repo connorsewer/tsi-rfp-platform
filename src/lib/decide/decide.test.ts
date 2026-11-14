@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import {
   bid_decisions,
@@ -18,6 +18,14 @@ import {
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { policy } from "@/config/policy";
 import { generateDecisionPackage } from "./package";
+
+/** D-520: the Triage checks block a pursue again, for this test only. */
+const triageBlocks = () => {
+  vi.stubEnv("TRIAGE_CHECKS_BLOCK", "on");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 import { recordBidDecision } from "./decision";
 import { authorizePreDecisionWork } from "./predecision";
 import { assignTier, recommendTier } from "./tier";
@@ -143,7 +151,16 @@ describe("recordBidDecision", () => {
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.lifecycle_state).toBe("decision_pending");
   });
 
-  it("refuses a pursue until the Triage checks are on the record; a no-pursue does not wait (D-151)", async () => {
+  it("records a pursue with the Triage checks not on the record while D-520's switch is at its default", async () => {
+    const { db, rfp_id } = setup("analysis_in_progress", { triage: false });
+    const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() }, scores: { eligibility: 4, attractiveness: 4, delivery_feasibility: 4 } });
+    await generateDecisionPackage(db, gateway, rfp_id, "c1");
+    const r = recordBidDecision(db, { rfp_id, decision: "pursue", decision_source: "standard_owner_decision", decision_owner_id: "nikki.parker", rationale: "Strong fit." });
+    expect(r.bid_decision.decision).toBe("pursue");
+  });
+
+  it("refuses a pursue until the Triage checks are on the record with D-520's switch on; a no-pursue does not wait (D-151)", async () => {
+    triageBlocks();
     const { db, rfp_id } = setup("analysis_in_progress", { triage: false });
     const gateway = createDecideStubGateway({ outputs: { "AI-TASK-006": pursuePackage() }, scores: { eligibility: 4, attractiveness: 4, delivery_feasibility: 4 } });
     await generateDecisionPackage(db, gateway, rfp_id, "c1");
