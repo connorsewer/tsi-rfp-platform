@@ -248,6 +248,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
+  // D-515: the speed is the RFP's too; the line under the answers shows it.
+  drafting_speed_set: null,
   // D-217: Insights marks no row for a kept table yet, so nothing lights; Insights, Mine, shows the change.
   insights_keep_table: null,
   insights_remove_table: null,
