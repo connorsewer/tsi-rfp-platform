@@ -8,6 +8,7 @@ import { package_items } from "@/lib/domain/schema";
 import { priorityOf } from "@/lib/extract/context";
 import { parts, renderPassage, shortId, type PassageRow } from "@/lib/extract/passage-read";
 import { ensurePassages, passagesOf } from "@/lib/ingest/passages/store";
+import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
 
 /**
  * D-397. Questions for the buyer from every file that is part of the RFP, not only from the rows on
@@ -56,9 +57,9 @@ export interface FileSpotsRead {
 /** The files a run reads: part of the RFP (not background, not kept without reading) and not replaced by a later copy, in reading order. */
 export function spotFiles(db: Db, rfp_id: string) {
   const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
-  const replaced = new Set(rows.map((r) => r.supersedes_package_item_id).filter((x): x is string => !!x));
+  const replaced = replacedIds(rows);
   return rows
-    .filter((r) => r.version_status !== "reference" && r.version_status !== "superseded" && !replaced.has(r.package_item_id))
+    .filter((r) => r.version_status !== "reference" && !isReplaced(r, replaced))
     .sort((a, b) => priorityOf(a.document_type, a.original_filename) - priorityOf(b.document_type, b.original_filename) || a.normalized_display_name.localeCompare(b.normalized_display_name));
 }
 

@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { jobs, package_items, requirements, source_references, workflow_events } from "@/lib/domain/schema";
 import { isSpreadsheet } from "./context";
 import { REMOVED_STATUS } from "./outline";
+import { replacedIds } from "@/lib/ingest/replaces";
 
 /**
  * Which files requirements are read from.
@@ -36,7 +37,7 @@ function readsByType(row: Pick<FileRow, "document_type" | "original_filename" | 
 
 /** Which of an RFP's files requirements are read from. */
 export function requirementFilesOf(rows: FileRow[]): RequirementFiles {
-  const replaced = new Set(rows.map((r) => r.supersedes_package_item_id).filter((x): x is string => !!x));
+  const replaced = replacedIds(rows);
   const live = rows.filter((r) => !replaced.has(r.package_item_id) && r.version_status !== "reference");
   const chosen = live.filter((r) => r.requirements_source === true || (r.requirements_source === null && readsByType(r))).map((r) => r.package_item_id);
   const fallback = live.filter((r) => r.requirements_source === null).map((r) => r.package_item_id);
@@ -111,7 +112,7 @@ export function fileReadOf(db: Db, rfp_id: string, package_item_id: string, load
   const rows = loaded ?? db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const item = rows.find((r) => r.package_item_id === package_item_id);
   if (!item) return { refusal: "No such file on this RFP." };
-  if (rows.some((r) => r.supersedes_package_item_id === package_item_id)) return { refusal: "A later file with the same name replaces this one, so it is not read." };
+  if (rows.some((r) => r.supersedes_package_item_id === package_item_id)) return { refusal: "A later file replaces this one, so it is not read." };
   if (item.version_status === "reference") return { refusal: "A reference file is not read for anything." };
   if (!item.text_extracted_at) return { refusal: "This file has no text yet. Read the files first." };
   if (item.document_type === "addendum") return { kind: "addendum" };
