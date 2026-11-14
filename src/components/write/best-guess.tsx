@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Textarea } from "@/components/ui/textarea";
 import { MoreMenu } from "@/components/tsi/more-menu";
 import { RichBlocks } from "@/components/tsi/rich-text";
-import { useActs } from "@/components/write/answer-acts";
+import { useActsIfAny } from "@/components/write/answer-acts";
 import type { GuessView } from "@/lib/write/best-guess-view";
 import { cn } from "@/lib/utils";
 
@@ -177,7 +177,8 @@ export function BestGuessBlock({
   quiet?: boolean;
 }) {
   const router = useRouter();
-  const { ask } = useActs();
+  // On the Document page there is no Ask an expert sheet: Edit in the row's More opens the answer, where it is.
+  const ask = useActsIfAny()?.ask ?? null;
   const [words, setWords] = useState(guess.words);
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
@@ -235,7 +236,7 @@ export function BestGuessBlock({
             </Button>
           )}
           <MoreMenu>
-            {left.length > 0 && <DropdownMenuItem onClick={() => ask({ question: left.map(questionOf).join(" ") })}>Ask an expert about the blanks</DropdownMenuItem>}
+            {left.length > 0 && ask && <DropdownMenuItem onClick={() => ask({ question: left.map(questionOf).join(" ") })}>Ask an expert about the blanks</DropdownMenuItem>}
             <DropdownMenuItem onClick={() => run("rejected")}>Remove the best guess</DropdownMenuItem>
           </MoreMenu>
         </div>

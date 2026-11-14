@@ -127,6 +127,8 @@ export const useActs = () => {
   if (!ctx) throw new Error("Write acts need an ActsProvider.");
   return ctx;
 };
+/** The acts where an answer page holds them, else null: a block shown on the Document page too reads this. */
+export const useActsIfAny = () => useContext(ActsContext);
 
 /** Leaving this answer means another question, another version, or another page. */
 function leavesAnswer(to: URL) {
