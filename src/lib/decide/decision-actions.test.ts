@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { policy } from "@/config/policy";
 import { cardViews, mintCard, press } from "@/lib/actions/cards";
 import { runAction, type ActionDef, type ActionPreview } from "@/lib/actions/define";
@@ -143,7 +143,19 @@ describe("the pursue decision's card is drawn from the RFP alone", () => {
     expect(p.form).toMatchObject({ systemRecommendation: null, decisionPackageId: null, decisions: ["no_pursue"], evidence: [] });
   });
 
-  it("says above the page's form that a pursue waits on the Triage checks, as the page does, until they are confirmed (D-151)", async () => {
+  it("says nothing about the Triage checks while D-520's switch is at its default", async () => {
+    const { db, rfp_id, pkg_id } = setup();
+    db.delete(S.portal_checklists).where(eq(S.portal_checklists.rfp_id, rfp_id)).run();
+    const p = await drawn(RECORD, db, { rfp_id, decision_package_id: pkg_id });
+    expect(p.form).toEqual(pursueForm(decisionView(db, rfp_id)!));
+    expect(p.shows).not.toHaveProperty("waits");
+  });
+
+  it("says above the page's form that a pursue waits on the Triage checks with D-520's switch on, as the page does, until they are confirmed (D-151)", async () => {
+    vi.stubEnv("TRIAGE_CHECKS_BLOCK", "on");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
     const { db, rfp_id, pkg_id } = setup();
     db.delete(S.portal_checklists).where(eq(S.portal_checklists.rfp_id, rfp_id)).run();
     const p = await drawn(RECORD, db, { rfp_id, decision_package_id: pkg_id });

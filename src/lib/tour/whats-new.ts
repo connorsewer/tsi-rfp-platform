@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-13", place: "Decision", text: "A pursue decision no longer waits on the Triage checks. The checks stay on Files and checks, and Today asks you to check the portal and files.", topic: "package", ...writers },
   { date: "2026-11-13", place: "Requirements", text: "While Signet reads a large RFP, the status line now counts the parts it has read. A file you add while a read runs is now read before that read ends.", topic: "requirements", ...writers },
   { date: "2026-11-13", place: "Answers", text: "Signet now writes first drafts as soon as it has read the files, before anyone decides to pursue. The decision is still yours to record; drafting no longer waits for it.", topic: "first-drafts", ...writers },
   { date: "2026-11-13", place: "Requirements", text: "Rows of one spreadsheet question with several fields, such as a contact's name and title, now show the field first. The Listed twice view shows each question listed twice for one answer cell, so you can remove the copy.", ...writers },
