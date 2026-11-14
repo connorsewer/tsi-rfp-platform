@@ -44,7 +44,7 @@ describe("answerMark", () => {
 describe("answerMarks", () => {
   it("shows Library clean exactly when Approve N clean would approve the answer", () => {
     const { db, fx } = seeded();
-    const marks = answerMarks(db, fx.rfps.DRAFT);
+    const marks = answerMarks(db, fx.rfps.DRAFT).marks;
     const clean = new Set(cleanAnswerIds(db, fx.rfps.DRAFT));
     for (const q of Object.values(fx.questions)) expect(marks.get(q.requirement_id) === "clean", q.requirement_id).toBe(!!q.answer_id && clean.has(q.answer_id));
     expect([...marks.values()].filter((m) => m === "clean")).toHaveLength(clean.size);
@@ -53,15 +53,30 @@ describe("answerMarks", () => {
   it("marks #32 by its waiting change, and leaves it out of the clean list", () => {
     const { db, fx } = seeded();
     const q = fx.questions["#32"];
-    expect(answerMarks(db, fx.rfps.DRAFT).get(q.requirement_id)).toBe("proposed_change");
+    expect(answerMarks(db, fx.rfps.DRAFT).marks.get(q.requirement_id)).toBe("proposed_change");
     expect(cleanAnswerIds(db, fx.rfps.DRAFT)).not.toContain(q.answer_id);
+  });
+
+  it("leaves out of the clean list an answer with a Word change waiting, and one with a best guess waiting, both keyed by the question (as upload.ts and guess-hold.ts write them)", () => {
+    const { db, fx } = seeded();
+    const [a, b] = Object.values(fx.questions).filter((x) => x.state === "clean" && x !== fx.questions["#32"]);
+    expect(cleanAnswerIds(db, fx.rfps.DRAFT)).toEqual(expect.arrayContaining([a.answer_id, b.answer_id]));
+    const wait = (target_id: string, source: string) =>
+      db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source, batch_id: "t", target_type: "response_item", target_id, base_version: 1, base_text: "x", current_version: 1, proposed_text: "y", decision: "pending", created_by: "joana" }).run();
+    wait(a.requirement_id, "word");
+    wait(b.requirement_id, "best_guess");
+    const clean = cleanAnswerIds(db, fx.rfps.DRAFT);
+    expect(clean).not.toContain(a.answer_id);
+    expect(clean).not.toContain(b.answer_id);
+    const { marks } = answerMarks(db, fx.rfps.DRAFT);
+    expect([marks.get(a.requirement_id), marks.get(b.requirement_id)]).toEqual(["proposed_change", "best_guess"]);
   });
 
   it("marks a blank To confirm, and the counts read the same marks", () => {
     const { db, fx } = seeded();
     const q = Object.values(fx.questions).find((x) => x.state === "clean" && x !== fx.questions["#32"])!;
     db.update(S.response_items).set({ response_text: "TSI was founded in [To confirm: founding year]." }).where(eq(S.response_items.response_item_id, q.answer_id!)).run();
-    const marks = answerMarks(db, fx.rfps.DRAFT);
+    const marks = answerMarks(db, fx.rfps.DRAFT).marks;
     expect(marks.get(q.requirement_id)).toBe("to_confirm");
     const counts = markCounts(marks);
     expect(counts.all).toBe(20);

@@ -21,7 +21,6 @@ import { rfpLob } from "@/lib/people/directory";
 import { ownedDomains, routeToOwner } from "@/lib/review/sme";
 import { approveCleanAnswersAction, draftRemainingAnswers, reviseAnswer, undoRevision } from "../actions";
 import { answerMarks } from "@/lib/write/answer-marks";
-import { cleanAnswerIds } from "@/lib/write/clean-approve";
 import { uploadEditedCopy } from "../../export/actions";
 import { WordDesk, type WordScopeOption } from "@/components/write/word-desk";
 import type { SectionOut } from "@/components/write/document-view";
@@ -62,6 +61,8 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   // D-204: the threads on each answer, for the margin.
   const threads = Object.fromEntries(threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId]));
   const remaining = canWrite ? requirementsNeedingDraft(db, rfp_id).length : 0;
+  // D-522: one read gives each answer's mark and the clean count.
+  const marked = answerMarks(db, rfp_id);
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
     <div className={poppins.variable}>
@@ -77,8 +78,8 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         threads={threads}
         me={signed.name}
         people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []}
-        marks={Object.fromEntries(answerMarks(db, rfp_id))}
-        approve={canWrite ? { clean: cleanAnswerIds(db, rfp_id).length, run: approveCleanAnswersAction } : null}
+        marks={Object.fromEntries(marked.marks)}
+        approve={canWrite ? { clean: marked.clean, run: approveCleanAnswersAction } : null}
         instructions={canWrite ? { state: placementState(db, rfp_id), check: suggestPlacementsAction } : null}
         draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers, scope: libraryScopeLine(db, rfp_id) } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}

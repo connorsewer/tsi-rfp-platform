@@ -1,6 +1,6 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
 import { checkboxOptions, chosenIn } from "@/lib/write/checkbox-options";
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { keepFigures, withoutFigures } from "@/lib/exhibits/figures";
 import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
@@ -573,9 +573,21 @@ export function draftedCheck(db: Db, requirement_id: string, text: string): { te
  */
 export function openQuestionsFor(db: Db, ai_run_id: string | null): string[] {
   if (!ai_run_id) return [];
-  const run = db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get();
+  return openQuestionsIn(db.select({ output: ai_runs.output }).from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get()?.output);
+}
+
+/** The same, for many runs in one read (the Draft page and the clean list read every answer): run id → its open questions. */
+export function openQuestionsByRun(db: Db, ai_run_ids: ReadonlyArray<string | null>): Map<string, string[]> {
+  const ids = [...new Set(ai_run_ids.filter((x): x is string => !!x))];
+  const out = new Map<string, string[]>();
+  for (let i = 0; i < ids.length; i += 500)
+    for (const r of db.select({ id: ai_runs.ai_run_id, output: ai_runs.output }).from(ai_runs).where(inArray(ai_runs.ai_run_id, ids.slice(i, i + 500))).all()) out.set(r.id, openQuestionsIn(r.output));
+  return out;
+}
+
+function openQuestionsIn(stored: unknown): string[] {
   // The gateway wraps the task output: ai_runs.output = { result: <task output>, injection_hints }.
-  const output = run?.output as { result?: { result?: { open_questions?: string[]; gaps?: Array<{ blanks: Array<{ question: string }> }> } } } | null;
+  const output = stored as { result?: { result?: { open_questions?: string[]; gaps?: Array<{ blanks: Array<{ question: string }> }> } } } | null | undefined;
   const result = output?.result?.result;
   // D-423: a kept best guess carries its run; what it leaves open is its blanks.
   return result?.open_questions ?? result?.gaps?.flatMap((g) => g.blanks.map((b) => b.question)) ?? [];

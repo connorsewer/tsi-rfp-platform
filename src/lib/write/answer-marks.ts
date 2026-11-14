@@ -1,15 +1,15 @@
 import { and, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { proposed_changes, requirements, response_items } from "@/lib/domain/schema";
-import { openQuestionsFor } from "@/lib/draft/draft";
+import { openQuestionsByRun } from "@/lib/draft/draft";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { isApprovedStatus } from "@/lib/review/approved";
 import { answerMark, type AnswerMark } from "./answer-mark";
 import { cleanAnswerIds } from "./clean-approve";
 import { questionChangedSince } from "./question-changed";
 
-/** Each question's mark on this RFP, by requirement id. */
-export function answerMarks(db: Db, rfp_id: string): Map<string, AnswerMark> {
+/** Each question's mark on this RFP, by requirement id, and how many Approve N clean would approve: one read for both. */
+export function answerMarks(db: Db, rfp_id: string): { marks: Map<string, AnswerMark>; clean: number } {
   const rows = db
     .select({ r: response_items })
     .from(response_items)
@@ -19,6 +19,7 @@ export function answerMarks(db: Db, rfp_id: string): Map<string, AnswerMark> {
   const latest = new Map<string, (typeof rows)[number]["r"]>();
   for (const { r } of rows) if ((latest.get(r.requirement_id)?.version ?? 0) < r.version) latest.set(r.requirement_id, r);
   const clean = new Set(cleanAnswerIds(db, rfp_id));
+  const asked = openQuestionsByRun(db, [...latest.values()].map((r) => r.ai_run_id));
   const moved = questionChangedSince(db, [...latest.values()]);
   const waiting = db
     .select({ id: proposed_changes.target_id, source: proposed_changes.source })
@@ -36,7 +37,7 @@ export function answerMarks(db: Db, rfp_id: string): Map<string, AnswerMark> {
       answerMark({
         drafted: !!r,
         approved: isApprovedStatus(r?.status),
-        blanks: !!r && (leftoversIn(r.response_text).length > 0 || openQuestionsFor(db, r.ai_run_id).length > 0),
+        blanks: !!r && (leftoversIn(r.response_text).length > 0 || (r.ai_run_id ? (asked.get(r.ai_run_id)?.length ?? 0) : 0) > 0),
         question_changed: !!r && moved.has(r.response_item_id),
         proposed_change: change.has(id),
         best_guess: guess.has(id),
@@ -44,7 +45,7 @@ export function answerMarks(db: Db, rfp_id: string): Map<string, AnswerMark> {
       }),
     );
   }
-  return out;
+  return { marks: out, clean: clean.size };
 }
 
 export { answerMark, markCounts, type AnswerMark, type MarkFacts } from "./answer-mark";
