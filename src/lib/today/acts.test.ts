@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
@@ -509,9 +509,19 @@ describe("owners and final QA", () => {
     // With no files the act asks for them first.
     expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
     db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
+    // D-520: by default the checks are a question to check, below the blockers, and nothing waits on them.
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
-    expect(act).toMatchObject({ title: "Confirm the Triage checks", objectLabel: "By email · downloadable files" });
+    expect(act).toMatchObject({ title: "Check the downloadable files", objectLabel: "By email · downloadable files", priority: "content" });
     expect(act.evidenceSummary).toMatch(/submitted by email, so there are no portal checks/);
+    expect(act.evidenceSummary).not.toMatch(/waits/);
+    // With the switch turned back, a pursue waits on them as before.
+    vi.stubEnv("TRIAGE_CHECKS_BLOCK", "on");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const blocking = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
+    expect(blocking).toMatchObject({ title: "Confirm the Triage checks", priority: "package_blocker" });
+    expect(blocking.evidenceSummary).toMatch(/A pursue decision waits on it\./);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, fresh.rfp_id)).run();
     expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)).toBe(false);
   });
