@@ -33,7 +33,7 @@ import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar"
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
 import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
-import { byExpert, CHECKS, expertKey, GATE_ORIGINS, gateOrigin, isGate, NO_FILE, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateOrigin, type PlanView } from "@/lib/extract/row-filter";
+import { byExpert, CHECKS, expertKey, GATE_ORIGINS, gateOrigin, NO_FILE, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateOrigin, type PlanView } from "@/lib/extract/row-filter";
 import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -451,33 +451,13 @@ export function RequirementsView({
 
   // A question a read listed twice for one answer cell: the view shows each copy beside the row it repeats, so a person can remove it.
   const twice = useMemo(() => new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : []))), [data.rows]);
-  const matches = useMemo(() => {
-    const words = p.q.toLowerCase().split(/\s+/).filter(Boolean);
-    return data.rows.filter(
-      (r) =>
-        (p.filter !== "gates" || isGate(r)) &&
-        (p.filter !== "twice" || twice.has(r.id)) &&
-        (!p.kind || r.kind === p.kind) &&
-        (!p.mandatory || r.mandatory === p.mandatory) &&
-        (!p.library || r.library?.level === p.library) &&
-        (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
-        (!p.file || (p.file === NO_FILE ? !r.file : r.file === p.file)) &&
-        (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
-        (!p.expert || expertKey(r) === p.expert) &&
-        (!p.words || (p.words === "changed") === !!r.words) &&
-        (!p.gate || gateOrigin(r) === p.gate) &&
-        words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
-    );
-  }, [data.rows, twice, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
-    return data.rows.filter((r) => rowMatches(r, { gates: p.filter === "gates", kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }, label));
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
   // The filters as the URL holds them now, for the list and for which Show view is lit.
   const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
   // D-523: By expert draws the same rows in groups; each row keeps its place in the list inside its group.
   const groups = useMemo(() => {
-    const shown = data.rows.filter((r) => rowMatches(r, { ...facets, gates: p.filter === "gates" }, label));
+    const shown = data.rows.filter((r) => (p.filter !== "twice" || twice.has(r.id)) && rowMatches(r, { ...facets, gates: p.filter === "gates" }, label));
     return p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
-  }, [data.rows, facets, p.filter, p.group]);
+  }, [data.rows, twice, facets, p.filter, p.group]);
   const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
   const groupStart = useMemo(() => new Map(p.group === "expert" && p.filter === "all" ? groups.flatMap((g) => (g.rows.length ? [[g.rows[0].id, g] as const] : [])) : []), [groups, p.group, p.filter]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
@@ -656,7 +636,6 @@ export function RequirementsView({
     return n;
   }, [data.rows]);
   const counts = { all: f.requirements, gates: gateCount, twice: data.rows.filter((r) => r.twin_of).length, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
-  const counts = { all: f.requirements, gates: gateCount, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
   // D-523: the Plan page's views lead Show; each is the filters it sets, so the view lit is the one the filters make.
   const planCount = useMemo(() => planCounts(data.rows), [data.rows]);
   const planNow = p.filter === "all" ? (planViewOf(facets, p.group) ?? "document") : null;
