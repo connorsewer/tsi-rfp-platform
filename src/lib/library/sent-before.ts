@@ -6,6 +6,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { beforeApproveMany } from "./before-approve";
 import { approvalHoldFrom, cleanupFlags } from "./cleanup";
 import { lastAppEdits, SAME_SHARE, wordingShare } from "./shipped";
+import { APPROVED_STATUSES } from "@/lib/review/approved";
 
 /**
  * D-378. Sent before: an entry nobody has reviewed yet that TSI sent word for word in recent bids. It is
@@ -107,7 +108,7 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
       and(
         inArray(rfp_opportunities.lifecycle_state, states(WENT_OUT_STATES)),
         notPractice(rfp_opportunities.rfp_id),
-        inArray(response_items.status, ["approved", "final"]),
+        inArray(response_items.status, [...APPROVED_STATUSES]),
         // Only answers that cite one of the entries read here (a rerank reads about 20).
         only ? sql`exists (select 1 from json_each(${response_items.source_content_item_ids}) where value in (${sql.join(ids.map((id) => sql`${id}`), sql`, `)}))` : undefined,
       ),

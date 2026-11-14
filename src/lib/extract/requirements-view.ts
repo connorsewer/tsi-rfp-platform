@@ -10,8 +10,7 @@ import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
-import { coverLookup } from "@/lib/write/owners";
-import { label as areaLabel } from "@/lib/rfp/labels";
+import { questionExperts, type QuestionExpert } from "@/lib/write/experts";
 import { latestCoverage, type CoverageLevel } from "@/lib/library/coverage";
 import { isJobLive } from "@/lib/extract/jobs";
 import { DOUBTFUL_UNDER } from "@/lib/ingest/passages/scan-bands";
@@ -22,6 +21,7 @@ import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
 import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
+import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
 import { wordsChanged, type WordsChange } from "./words-changed";
 
@@ -62,6 +62,16 @@ export interface GateView {
   recategorizable: boolean;
   /** D-235: the experts asked about this row, oldest first: out on their link, or what they answered. */
   experts: GateExpert[];
+  /** D-455: an expert said it is not theirs and nobody said TSI meets it since; it waits for the person who sent it. */
+  redirected: boolean;
+  /** D-402: a "Select one" group made one gate: every choice, this row first; null on any other gate. */
+  choices: Array<{ name: string; text: string }> | null;
+  /** D-402: experts who named different choices, each choice in the RFP's words with who named it; empty unless they differ. */
+  split: Array<{ choice: string; names: string[] }>;
+  /** D-402: on a gate recorded Not a gate because it is a choice in another, that gate's row. */
+  choice_of: { id: string; name: string } | null;
+  /** D-402: the choice the experts named, in the RFP's words, once the gate passed on it. */
+  chosen: string | null;
 }
 
 export interface GateExpert {
@@ -75,6 +85,8 @@ export interface GateExpert {
   verdict: Verdict | null;
   /** Asked on this row, or confirming the whole section it sits in. */
   via: "row" | "section";
+  /** D-409: a department asked as a whole, by its id; then `name` is the department's name. */
+  department_id?: string;
 }
 
 /** D-342: whether a question's words are included above its answer in the Word response. */
@@ -114,16 +126,16 @@ export interface RequirementView {
   citations: CitationRef[];
   gate: GateView | null;
   /**
-   * D-205: who owns the row, a person id and their name; null on a row with nobody named, and always
-   * on a heading or boilerplate, which take no owner. A question's owner writes it; an instruction's
-   * owner confirms TSI can comply.
+   * D-205: a question's own writer, a person id and their name; null when nobody is named, and on every row that is
+   * not a question (D-509: an instruction's person is its `expert`).
    */
   owner: { id: string; name: string } | null;
   /**
-   * D-302: who the app suggests asking, by the row's subject area (`questionCover`), on a row that takes an
-   * owner; null where nobody is on file. Only a suggestion: the ask dialogs pre-pick it and a person confirms.
+   * D-509: the row's expert, on a row that takes one: the person or department a person chose, "none", or until
+   * someone chooses, who the app suggests by the row's subject area (D-302, `suggested`); null where nobody is on file.
+   * The ask dialogs pre-pick it and a person confirms.
    */
-  expert: { id: string; name: string; area: string } | null;
+  expert: QuestionExpert | null;
   /**
    * Parsing step 2: what the second, independent read called this row when the two reads differ
    * on whether it is a question. Listed as a question until a person settles it; null otherwise.
@@ -151,6 +163,8 @@ export interface RequirementView {
   scan: { source: "picture" | "layer"; confidence: number | null; doubtful: Array<{ word: string; conf: number }>; open: boolean } | null;
   /** D-393: set when a person changed the row's words, with who, when and the file's words before; null otherwise. */
   words: WordsChange | null;
+  /** The row this one repeats, when a read listed one question twice for one answer cell (PECO); null otherwise. */
+  twin_of: { requirement_id: string; label: string | null } | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -184,6 +198,8 @@ export interface ArtifactView {
   timing: RequiredFormTiming | null;
   condition: string | null;
   citations: CitationRef[];
+  /** D-412: where the form stands on the work list, and where it is in the RFP; null for a plain requirement. */
+  work: FormWorkView | null;
 }
 
 /** Parsing step 2: how much of a file the latest requirements read accounted for; step 3, who confirmed its list. */
@@ -266,10 +282,11 @@ import { printsQuestion, questionPrintSetters } from "./question-print";
 export { restoreLabels } from "@/lib/rfp/source-label";
 import { restoreLabels } from "@/lib/rfp/source-label";
 import { peopleNames } from "@/lib/people/roster";
-import { askedByGate, type Verdict } from "@/lib/review/gate-verdicts";
+import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/review/gate-verdicts";
 import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
+import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -329,7 +346,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const cite = citer(db, [...reqs, ...gates, ...artifacts].flatMap((r) => r.source_reference_ids));
 
   const roster = peopleNames(db);
-  const coverOf = coverLookup(db, rfp_id);
+  const expertOf = questionExperts(db, rfp_id);
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
@@ -357,8 +374,28 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   // D-271: on a gate, everyone asked about it, sections they confirm whole included, with what each said.
   const asked = askedByGate(db, rfp_id);
   const gateExperts = (g: typeof requirement_gates.$inferSelect) =>
-    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: actorName(a.person_id, roster), status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
+    asked.get(g.gate_id)?.map((a): GateExpert => ({ person_id: a.person_id, name: a.department_id ? a.name : actorName(a.person_id, roster), department_id: a.department_id, status: a.answered_at || a.verdict ? "answered" : "out", due_at: a.due_at, answered_at: a.answered_at, answer: a.answered_at ? a.note : null, verdict: a.verdict, via: a.via })) ?? experts.get(g.requirement_id) ?? [];
+  // D-402: a one-choice gate's choices, who named which, and the gate each choice row belongs to.
+  const textById = new Map(reqs.map((r) => [r.requirement_id, r.requirement_text] as const));
+  const liveRow = new Set(reqs.filter((r) => r.status !== REMOVED_STATUS).map((r) => r.requirement_id));
+  const keptOf = new Map(gates.flatMap((g) => (g.choice_requirement_ids ?? []).filter((id) => id !== g.requirement_id).map((id) => [id, g.requirement_id] as const)));
+  const choicesView = (g: typeof requirement_gates.$inferSelect) => {
+    const list = asked.get(g.gate_id);
+    const ids = (g.choice_requirement_ids ?? []).filter((id) => liveRow.has(id));
+    const live = ids.length >= 2 ? ids : [];
+    const named = live.length && verdictState(list, live) === "meets" ? (list!.find((a) => a.verdict === "meets")?.choice ?? null) : null;
+    const kept = keptOf.get(g.requirement_id);
+    return {
+      // D-455: read with the gate's choices, as the settle reads it.
+      redirected: verdictState(list, live) === "redirected",
+      choices: live.length ? live.map((id) => ({ name: labelById.get(id) ?? "", text: textById.get(id) ?? "" })) : null,
+      split: live.length ? choiceSplit(list).map((c) => ({ choice: textById.get(c.choice) ?? "", names: c.names })) : [],
+      choice_of: g.final_disposition === "not_a_gate" && kept && g.decision_notes?.startsWith("A choice in the gate on") ? { id: kept, name: labelById.get(kept) ?? "" } : null,
+      chosen: named ? (textById.get(named) ?? null) : null,
+    };
+  };
   const fileOf = fileOfRows(db, rfp_id, reqs);
+  const twinOf = twinsOfRows(db, rfp_id, reqs, fileOf);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
@@ -390,7 +427,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       character_limit: r.character_limit,
       page_limit: r.page_limit,
       evaluation_weight: r.evaluation_weight,
-      answer_slot: r.answer_slot ?? null,
+      answer_slot: r.answer_slot ? { sheet: r.answer_slot.sheet, cell: r.answer_slot.cell } : null,
       slot: r.answer_slot ? `${r.answer_slot.sheet} ${r.answer_slot.cell}` : null,
       goes: goes.get(r.requirement_id) ?? null,
       prints: prints.get(r.requirement_id) ?? null,
@@ -400,16 +437,15 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       reads_differ: r.second_read_kind ?? null,
       kind_from: carriedKind(lessons, { text: r.requirement_text, kind: r.kind }, (id) => actorName(id, roster), shortDay),
       taught: taughtLines(lessons, { text: r.requirement_text, kind: r.kind, reads_differ: r.second_read_kind ?? null, gate: g ? { system: !!g.ai_run_id } : null }, (id) => actorName(id, roster), shortDay),
-      owner: r.proposed_domain_owner_id && OWNABLE_KINDS.includes(r.kind) ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
-      expert: (() => {
-        const c = OWNABLE_KINDS.includes(r.kind) ? coverOf(r) : null;
-        return c?.ask ? { id: c.ask.person_id, name: c.ask.name, area: c.subject ?? areaLabel(c.domain) } : null;
-      })(),
+      // D-509: a question's own writer; an instruction's person is its expert.
+      owner: r.proposed_domain_owner_id && r.kind === "question" ? { id: r.proposed_domain_owner_id, name: actorName(r.proposed_domain_owner_id, roster) } : null,
+      expert: OWNABLE_KINDS.includes(r.kind) ? expertOf(r) : null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
       passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
       words: changedWords.get(r.requirement_id) ?? null,
+      twin_of: twinOf.get(r.requirement_id) ?? null,
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
@@ -439,6 +475,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
             removable: made.has(g.gate_id) && !g.ai_run_id && g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             recategorizable: g.final_disposition === "unresolved" && !g.decided_by && !proposals.has(g.gate_id),
             experts: gateExperts(g),
+            ...choicesView(g),
           }
         : null,
     };
@@ -449,6 +486,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
 
   const copies = formCopies(db, rfp_id);
+  const works = formWorkViews(db, rfp_id);
   const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);
   return {
     rows,
@@ -470,6 +508,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         timing: a.timing,
         condition: a.condition,
         citations: cite(a.source_reference_ids),
+        work: works.get(a.required_artifact_id) ?? null,
       };
     }),
     facts: {

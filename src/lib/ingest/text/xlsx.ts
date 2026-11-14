@@ -1,31 +1,24 @@
-import ExcelJS from "exceljs";
+import type ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { package_items } from "@/lib/domain/schema";
-import { checkZip, XLSX_LIMITS } from "../zip-guard";
 import type { ExtractedChunk } from "./types";
+import { columnLetter, openWorkbook, shownCells, shownText } from "./workbook";
+
 
 export interface XlsxExtractionResult {
   chunks: ExtractedChunk[];
 }
 
-/** One chunk per non-empty row: `exceljs`, never evaluating formulas. */
+/** One chunk per row with words, as Excel shows the workbook (D-461): hidden sheets, rows and columns are left out. */
 export async function extractXlsxText(filePath: string): Promise<XlsxExtractionResult> {
-  checkZip(filePath, XLSX_LIMITS, "This spreadsheet");
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(filePath);
+  const { sheets } = await openWorkbook(filePath);
   const chunks: ExtractedChunk[] = [];
-  workbook.eachSheet((sheet) => {
+  for (const sheet of sheets) {
     sheet.eachRow((row, rowNumber) => {
-      const cellTexts: string[] = [];
-      let hasContent = false;
-      row.eachCell({ includeEmpty: false }, (cell, colNumber) => {
-        const text = cellText(cell);
-        if (text.trim()) hasContent = true;
-        cellTexts.push(`${columnLetter(colNumber)}: ${text}`);
-      });
-      if (!hasContent) return;
-      const text = cellTexts.join(" | ");
+      const cells = shownCells(sheet, row);
+      if (!cells.length) return;
+      const text = cells.map((c) => `${columnLetter(c.col)}: ${c.text}`).join(" | ");
       chunks.push({
         ordinal: chunks.length,
         locator_type: "row",
@@ -34,7 +27,7 @@ export async function extractXlsxText(filePath: string): Promise<XlsxExtractionR
         char_count: text.length,
       });
     });
-  });
+  }
   return { chunks };
 }
 
@@ -52,14 +45,50 @@ export interface QuestionnaireLayout {
   yes_no_column: number | null;
   /** 1-based rows that hold a question (have an id or question text and are not a merged section heading). */
   question_rows: number[];
+  /**
+   * D-451: the buyer's X columns (NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", and "ADDITIONAL COST"), as
+   * column letters. Only when the header has all three of partial, fully and no; cost only when it has one.
+   */
+  mark_columns: MarkColumns | null;
   row_count: number;
+}
+
+/** Column letters, plus the cost column's header in the buyer's own words, which Draft shows as its label. */
+export interface MarkColumns { partial: string; fully: string; no: string; cost?: string; cost_label?: string }
+
+const MARK_PARTIAL = /^yes\b.*\bpartial(ly)?\b/i;
+const MARK_FULLY = /^yes\b.*\bfully\b/i;
+// "NO" exactly: "No." heads an item number column (ID_HEADER), never a mark.
+const MARK_NO = /^no$/i;
+const MARK_COST = /^additional\s+costs?\b/i;
+
+/** D-451: the exactly-one set of X columns on a header row, and the optional additional cost column. Each must be one column only. */
+export function markColumns(header: string[]): MarkColumns | null {
+  const words = (h: string) => h.replace(/\s+/g, " ").trim();
+  const at = (re: RegExp) => {
+    const found = header.flatMap((h, i) => (re.test(words(h)) ? [i + 1] : []));
+    return found.length === 1 ? found[0] : null;
+  };
+  const one = (re: RegExp) => {
+    const c = at(re);
+    return c ? columnLetter(c) : null;
+  };
+  const partial = one(MARK_PARTIAL);
+  const fully = one(MARK_FULLY);
+  const no = one(MARK_NO);
+  if (!partial || !fully || !no) return null;
+  const cost = at(MARK_COST);
+  return { partial, fully, no, ...(cost ? { cost: columnLetter(cost), cost_label: words(header[cost - 1]) } : {}) };
 }
 
 const QUESTION_HEADER = /requirement|crit[ie]+r|question|capabilit|outcome|description|item/i;
 // NJNG Appendix 1 heads its answer column "COMMENTS / EVIDENCE".
 const ANSWER_HEADER = /substantiation|answer|response|vendor comment|proponent comment|explanation|^comments?\b|evidence/i;
 const YES_NO_HEADER = /yes\s*\/\s*no|\(y\/n\)|fully meets|compliance|comply/i;
-const ID_HEADER = /^(id|#|no\.?|ref|item(\s*(#|no\.?|number))?|number)$/i;
+// PECO (D-461): "QUESTION NUMBER".
+const ID_HEADER = /^(id|#|no\.?|ref|(item|question)(\s*(#|no\.?|number))?|number)$/i;
+/** A column that lists the buyer's choices (PECO: "RESPONSE OPTIONS" beside "RESPONSE TO QUESTION") describes the answer; it is never where the answer goes. */
+const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b/i;
 /** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"; NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"): never the answer's cell. */
 const MARK_HEADER = /\bmeets?\b|does not meet|qualif|^yes\b|^no$|partial|fully|additional cost/i;
 
@@ -69,24 +98,19 @@ const MARK_HEADER = /\bmeets?\b|does not meet|qualif|^yes\b|^no$|partial|fully|a
  * e.g. Saskatchewan Appendix E: "Mandatory Requirements" / "Proponent Substantiation").
  * Fallback for unlabelled sheets: question = longest text column, answer = first
  * mostly-empty column to its right. Sheets with no plausible header (cover tabs) are skipped.
+ * Only what Excel shows counts (D-461): a hidden row or column reads as empty, so it is never the question or the answer.
  * The `export` module uses `question_rows` + `answer_column` for fill-in-place.
  */
 export async function questionnaireLayoutForFile(filePath: string): Promise<QuestionnaireLayout[]> {
-  checkZip(filePath, XLSX_LIMITS, "This spreadsheet");
-  const workbook = new ExcelJS.Workbook();
-  await workbook.xlsx.readFile(filePath);
-  const layouts: QuestionnaireLayout[] = [];
-  workbook.eachSheet((sheet) => {
-    const l = sheetLayout(sheet);
-    if (l) layouts.push(l);
-  });
-  return layouts;
+  const { sheets } = await openWorkbook(filePath);
+  return sheets.flatMap((sheet) => sheetLayout(sheet) ?? []);
 }
 
 export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | null {
   const maxCol = sheet.columnCount;
   if (maxCol < 2) return null;
-  const rowTexts = (r: number) => Array.from({ length: maxCol }, (_, i) => cellText(sheet.getRow(r).getCell(i + 1)).trim());
+  const text = (r: number, c: number) => shownText(sheet, r, c);
+  const rowTexts = (r: number) => Array.from({ length: maxCol }, (_, i) => text(r, i + 1).trim());
 
   // Header row: first of the top 10 rows with >= 3 distinct non-empty cells and at least one question or answer keyword.
   let header_row = 0;
@@ -106,8 +130,8 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     if (rowNumber <= header_row) return;
     let rowHasContent = false;
     for (let c = 1; c <= maxCol; c++) {
-      const text = cellText(row.getCell(c));
-      if (text.trim()) { totalLen[c] += text.length; filledCount[c] += 1; rowHasContent = true; }
+      const t = text(rowNumber, c);
+      if (t.trim()) { totalLen[c] += t.length; filledCount[c] += 1; rowHasContent = true; }
     }
     if (rowHasContent) dataRows++;
   });
@@ -134,10 +158,11 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   }
   const yes_no_column = usingHeader ? findHeader(YES_NO_HEADER, [question_column]) : null;
   // Prefer the explicit "substantiation" column; a "Proponent Response (Yes/No)" header also matches ANSWER_HEADER, so exclude it.
-  let answer_column: number | null = usingHeader ? (findHeader(/substantiation/i) ?? findHeader(ANSWER_HEADER, [question_column, ...(yes_no_column ? [yes_no_column] : [])])) : null;
+  const optionColumns = usingHeader ? header.flatMap((h, idx) => (h && OPTIONS_HEADER.test(h) ? [idx + 1] : [])) : [];
+  let answer_column: number | null = usingHeader ? (findHeader(/substantiation/i) ?? findHeader(ANSWER_HEADER, [question_column, ...(yes_no_column ? [yes_no_column] : []), ...optionColumns])) : null;
   if (!answer_column) {
     for (let c = question_column + 1; c <= maxCol; c++) {
-      if (usingHeader && MARK_HEADER.test(header[c - 1] ?? "")) continue;
+      if (usingHeader && (MARK_HEADER.test(header[c - 1] ?? "") || optionColumns.includes(c))) continue;
       if (dataRows > 0 && filledCount[c] / dataRows < 0.5) { answer_column = c; break; }
     }
   }
@@ -152,7 +177,7 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     let idLike: number | null = null;
     for (let c = 1; c <= maxCol && !idLike; c++) {
       let n = 0;
-      sheet.eachRow((row, r) => { if (r > header_row && /^[A-Za-z]?\d+(\.\d+)*[a-z]?$/.test(cellText(row.getCell(c)).trim())) n++; });
+      sheet.eachRow((_row, r) => { if (r > header_row && /^[A-Za-z]?\d+(\.\d+)*[a-z]?$/.test(text(r, c).trim())) n++; });
       if (n >= Math.max(2, dataRows * 0.5)) idLike = c;
     }
     if (!idLike || !answer_column) return null;
@@ -160,12 +185,12 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
 
   const qColumn = question_column;
   const rowsWithWords: { rowNumber: number; q: string; id: string; a: string }[] = [];
-  sheet.eachRow((row, rowNumber) => {
+  sheet.eachRow((_row, rowNumber) => {
     if (rowNumber <= header_row) return;
-    const q = cellText(row.getCell(qColumn)).trim();
+    const q = text(rowNumber, qColumn).trim();
     if (!q) return;
-    const id = id_column ? cellText(row.getCell(id_column)).trim() : "";
-    const a = answer_column ? cellText(row.getCell(answer_column)).trim() : "";
+    const id = id_column ? text(rowNumber, id_column).trim() : "";
+    const a = answer_column ? text(rowNumber, answer_column).trim() : "";
     rowsWithWords.push({ rowNumber, q, id, a });
   });
   // NJNG: when most rows carry an item number, a row without one continues the item above it (a list of statuses, a second sentence) and has no answer cell of its own.
@@ -190,6 +215,7 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     answer_column_letter: answer_column ? columnLetter(answer_column) : null,
     yes_no_column,
     question_rows,
+    mark_columns: usingHeader ? markColumns(header) : null,
     row_count: dataRows,
   };
 }
@@ -199,33 +225,4 @@ export async function questionnaireLayout(db: Db, package_item_id: string): Prom
   const item = db.select().from(package_items).where(eq(package_items.package_item_id, package_item_id)).get();
   if (!item) throw new Error(`questionnaireLayout: no package_item ${package_item_id}`);
   return questionnaireLayoutForFile(item.storage_reference);
-}
-
-export function columnLetter(n: number): string {
-  let s = "";
-  let x = n;
-  while (x > 0) {
-    const rem = (x - 1) % 26;
-    s = String.fromCharCode(65 + rem) + s;
-    x = Math.floor((x - 1) / 26);
-  }
-  return s;
-}
-
-/** Text form of a cell. Formula cells: the formula text, never the evaluated result. */
-export function cellText(cell: ExcelJS.Cell): string {
-  if (cell.formula) return cell.formula.startsWith("=") ? cell.formula : `=${cell.formula}`;
-  const v = cell.value;
-  if (v == null) return "";
-  if (v instanceof Date) return v.toISOString();
-  if (typeof v === "object") {
-    if ("richText" in v) return v.richText.map((r) => r.text).join("");
-    if ("text" in v) return String(v.text); // hyperlink display text
-    if ("error" in v) return String(v.error);
-    return String(cell.text ?? "");
-  }
-  // "1.10" typed into a cell formatted 0.00 is the number 1.1; read it as the sheet shows it.
-  const places = typeof v === "number" ? /^0\.(0+)$/.exec(cell.numFmt ?? "")?.[1].length : undefined;
-  if (typeof v === "number" && places) return v.toFixed(places);
-  return String(v);
 }

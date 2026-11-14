@@ -62,7 +62,7 @@ const reverseNotes: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** Each Drafting event Undo this turn can reverse beside the versions (`lib/ask/draft-undo.ts`), by type. */
+/** Each Drafting event Undo this turn can reverse beside the versions (`lib/draft/draft-undo.ts`), by type. */
 export const DRAFTING_REVERSERS = {
   "requirement.owner_assigned": reverseOwner,
   "drafting.notes_saved": reverseNotes,

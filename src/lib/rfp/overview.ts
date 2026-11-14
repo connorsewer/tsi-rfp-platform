@@ -1,9 +1,9 @@
 import { asksLive } from "./deadline-state";
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { fieldRow, settledField, settledValue } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
 import {
   ai_runs,
-  extracted_fields,
   package_items,
   proposed_changes,
   requirement_gates,
@@ -38,7 +38,7 @@ import { closedHow, labelInSentence } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
-import { compareActs, isMyMove, openActs, type Act, type ActGroup } from "@/lib/today/acts";
+import { compareActs, isMyMove, rfpActs, type Act, type ActGroup } from "@/lib/today/acts";
 import { peopleNames } from "@/lib/people/roster";
 import { keyDates } from "@/lib/rfp/key-dates";
 
@@ -148,7 +148,7 @@ export interface Measure {
   label: string;
   sub: string | null;
   href: string;
-  /** The link's name, "18 of 62 answers approved". */
+  /** The link's name, "18 of 62 questions done". */
   aria: string;
 }
 
@@ -182,8 +182,8 @@ export interface RunChart {
   /** The day the submission receipt was recorded, for "Submitted Oct 28". */
   submitted: { at: number; when: string } | null;
   drafted: Array<[number, number]>;
-  /** Drawn from the day drafting started, flat at zero until the first approval. */
-  approved: Array<[number, number]>;
+  /** D-480: questions done, drawn from the day drafting started, flat at zero until the first is done. */
+  done: Array<[number, number]>;
   total: number;
   pace: { from: number; to: number; when: string } | null;
   /** The one sentence over the chart; it is also the chart's accessible text. */
@@ -323,10 +323,7 @@ export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}):
 function brief(db: Db, frame: RfpFrame): OverviewBrief {
   const { rfp } = frame;
   const crm = crmLine(db, rfp.rfp_id);
-  const fieldValue = (name: string) => {
-    const f = db.select().from(extracted_fields).where(and(eq(extracted_fields.rfp_id, rfp.rfp_id), eq(extracted_fields.field_name, name))).orderBy(desc(extracted_fields.created_at)).get();
-    return f && (f.status === "found" || f.status === "human_confirmed") ? (f.human_value ?? f.normalized_value ?? f.extracted_value) : null;
-  };
+  const fieldValue = (name: string) => settledField(db, rfp.rfp_id, name);
   const facts: BriefFact[] = [];
   const tcv = db.select({ tcv: zoho_rfp_records.tcv_usd }).from(zoho_rfp_records).where(eq(zoho_rfp_records.rfp_id, rfp.rfp_id)).get()?.tcv ?? null;
   const annual = rfp.estimated_annual_value_usd;
@@ -365,16 +362,12 @@ function brief(db: Db, frame: RfpFrame): OverviewBrief {
 
 /**
  * The buyer's own words for what they are buying: the first sentence of the service scope extraction
- * read, with the page it came from. A scope with no page behind it stays out (the citation rule).
+ * read, with the page it came from. A scope with no page behind it stays out (the citation rule), and so
+ * does one the read was not sure of until a person settles it on Fields (D-485).
  */
 function scopeSentence(db: Db, rfp_id: string): OverviewBrief["scope"] {
-  const f = db
-    .select()
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, "service_scope")))
-    .orderBy(desc(extracted_fields.created_at))
-    .get();
-  const value = f && f.status !== "missing" && f.status !== "not_applicable" ? (f.human_value ?? f.normalized_value ?? f.extracted_value) : null;
+  const f = fieldRow(db, rfp_id, "service_scope");
+  const value = settledValue(f);
   if (!f || !value?.trim()) return null;
   const refId = f.source_reference_ids[0];
   const ref = refId ? db.select().from(source_references).where(eq(source_references.source_reference_id, refId)).get() : undefined;
@@ -465,13 +458,14 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
   }
   if (facts.questions > 0) {
     out.push({
-      key: "approved",
-      figure: n(facts.approved),
+      key: "done",
+      figure: n(facts.done),
       of: `/ ${n(facts.questions)}`,
-      label: "Answers approved",
-      sub: closed ? null : `${n(facts.drafted)} drafted`,
+      label: "Questions done",
+      // D-480: what is left, said once; "3 drafted" beside "3 done" said nothing.
+      sub: closed ? null : facts.toApprove > 0 ? `${n(facts.toApprove)} to approve` : facts.drafted < facts.questions ? `${n(facts.questions - facts.drafted)} not drafted` : null,
       href: `${root}/review/approve`,
-      aria: `${facts.approved} of ${count(facts.questions, "answer")} approved`,
+      aria: `${facts.done} of ${count(facts.questions, "question")} done`,
     });
   } else if (counts.requirements > 0) {
     out.push({ key: "requirements", figure: n(counts.requirements), of: null, label: counts.requirements === 1 ? "Requirement" : "Requirements", sub: null, href: `${root}/requirements`, aria: `${count(counts.requirements, "requirement")} read from the files` });
@@ -601,21 +595,21 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
   const late = !closed && deadline && !receipt && !DONE_STATES.has(rfp.lifecycle_state) ? Math.max(0, -(daysLeft(deadline, now, rfp.submission_timezone) ?? 0)) : 0;
   const due = deadline && dayIndex(start, day(deadline)) >= 0 ? { at: at(deadline), when: monthDay(deadline), late } : null;
 
-  // Answers by day: a question counts as drafted on its first version's day, and as approved on the day its latest version was approved.
-  const rows = db
-    .select({ requirement_id: response_items.requirement_id, version: response_items.version, status: response_items.status, created_at: response_items.created_at, owner_at: response_items.owner_approved_at, final_at: response_items.final_approved_at })
+  // Questions by day: drafted on the first version's day, done on the day it became done (D-480: the
+  // latest version's approval, or the day its slot was filled).
+  const firstDraft = new Map<string, string>();
+  for (const r of db
+    .select({ requirement_id: response_items.requirement_id, at: sql<string>`min(${response_items.created_at})` })
     .from(response_items)
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .where(and(eq(response_items.rfp_id, rfp.rfp_id), eq(requirements.kind, "question")))
-    .all();
-  const firstDraft = new Map<string, string>();
-  const latest = new Map<string, (typeof rows)[number]>();
-  for (const r of rows) {
-    const f = firstDraft.get(r.requirement_id);
-    if (!f || r.created_at < f) firstDraft.set(r.requirement_id, r.created_at);
-    if ((latest.get(r.requirement_id)?.version ?? 0) < r.version) latest.set(r.requirement_id, r);
-  }
-  const approvedAt = [...latest.values()].filter((r) => r.status === "approved" || r.status === "final").map((r) => r.final_at ?? r.owner_at ?? r.created_at);
+    .groupBy(response_items.requirement_id)
+    .all())
+    firstDraft.set(r.requirement_id, r.at);
+  const { states } = frame;
+  // A slot filled with no written answer is drafted the day it was filled.
+  for (const s of states) if (s.slotFilled && !firstDraft.has(s.requirement_id) && s.doneAt) firstDraft.set(s.requirement_id, s.doneAt);
+  const doneAt = states.flatMap((s) => (s.doneAt ? [s.doneAt] : []));
   const last = closedDay ? dayIndex(start, closedDay) : today;
   const cumulative = (dates: string[]): Array<[number, number]> => {
     const byDay = new Map<number, number>();
@@ -631,8 +625,8 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
     return out;
   };
   const drafted = cumulative([...firstDraft.values()]);
-  // Nothing approved yet is the news: a flat line at zero from the first draft to today.
-  const approved = approvedAt.length || !drafted.length || last === null ? cumulative(approvedAt) : [[drafted[0][0], 0] as [number, number], [Math.max(last, drafted[0][0]), 0] as [number, number]];
+  // Nothing done yet is the news: a flat line at zero from the first draft to today.
+  const done = doneAt.length || !drafted.length || last === null ? cumulative(doneAt) : [[drafted[0][0], 0] as [number, number], [Math.max(last, drafted[0][0]), 0] as [number, number]];
   const total = facts.questions;
 
   // The plan's pace: from the day drafting started to the plan's last review milestone, or to the deadline.
@@ -645,7 +639,7 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
   const paceEnd = review ?? deadline;
   const pace = total > 0 && draftStart && paceEnd && at(paceEnd) > at(draftStart) ? { from: at(draftStart), to: at(paceEnd), when: monthDay(paceEnd) } : null;
 
-  const { lead, rest } = runSentence({ frame, closed, here, today, pace, total, approved: facts.approved, events, starts, now });
+  const { lead, rest } = runSentence({ frame, closed, here, today, pace, total, done: facts.done, events, starts, now });
   return {
     start,
     days,
@@ -656,7 +650,7 @@ function runChart(db: Db, frame: RfpFrame, events: Event[], starts: Map<StageKey
     ended: closedDay ? dayIndex(start, closedDay) : null,
     submitted: receipt ? { at: at(receipt.event_at), when: monthDay(receipt.event_at) } : null,
     drafted,
-    approved,
+    done,
     total,
     pace,
     lead,
@@ -671,7 +665,7 @@ function runSentence(i: {
   today: number | null;
   pace: RunChart["pace"];
   total: number;
-  approved: number;
+  done: number;
   events: Event[];
   starts: Map<StageKey, string>;
   now: Date;
@@ -682,7 +676,7 @@ function runSentence(i: {
     if (receipt && rfp.submission_deadline) {
       const early = Math.round((startOf(rfp.submission_deadline) - startOf(receipt.event_at)) / DAY);
       const lead = early > 0 ? `Submitted ${early === 1 ? "a day" : `${early} days`} early.` : early === 0 ? "Submitted on the due day." : `Submitted ${count(-early, "day")} after the due date.`;
-      return { lead, rest: i.total > 0 ? (i.approved >= i.total ? "Every answer was approved." : `${i.approved} of ${count(i.total, "answer")} were approved.`) : null };
+      return { lead, rest: i.total > 0 ? (i.done >= i.total ? "Every question was done." : `${i.done} of ${count(i.total, "question")} were done.`) : null };
     }
     const ended = closedHow(rfp.lifecycle_state) ?? "Closed";
     return { lead: `${ended}${i.frame.closedAt ? `, ${monthDay(i.frame.closedAt)}` : ""}.`, rest: null };
@@ -693,14 +687,14 @@ function runSentence(i: {
   if (i.pace && i.today !== null && i.total > 0) {
     const share = Math.max(0, Math.min(1, (i.today - i.pace.from) / Math.max(1, i.pace.to - i.pace.from)));
     const expected = Math.round(share * i.total);
-    const gap = expected - i.approved;
+    const gap = expected - i.done;
     const left = rfp.submission_deadline ? daysLeft(rfp.submission_deadline, i.now, rfp.submission_timezone) : null;
     const where = `${stageLabel(i.here)}, day ${dayN}.`;
     const sent = DONE_STATES.has(rfp.lifecycle_state);
     const when = sent ? "submitted" : left === null ? "no due date yet" : left < 0 ? "due date passed" : left === 0 ? "due today" : `${count(left, "day")} to the due date`;
-    const tally = `${i.approved} of ${i.total} approved, ${when}.`;
+    const tally = `${i.done} of ${i.total} done, ${when}.`;
     if (i.today < i.pace.from) return { lead: where, rest: tally };
-    const lead = gap > 0 ? `${count(gap, "answer")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "answer")} ahead of the plan’s pace.` : "On the plan’s pace.";
+    const lead = gap > 0 ? `${count(gap, "question")} behind the plan’s pace.` : gap < 0 ? `${count(-gap, "question")} ahead of the plan’s pace.` : "On the plan’s pace.";
     return { lead, rest: `${where} ${tally}` };
   }
   return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: null };
@@ -873,7 +867,7 @@ function teamActs(db: Db, frame: RfpFrame, now: Date): Act[] {
     .map((r) => r.id)
     .filter((id): id is string => !!id);
   const ids = [...new Set([rfp.opportunity_owner_id, rfp.rfp_lead_id, ...rfp.proposal_writer_ids, ...owners].filter((id): id is string => !!id))];
-  return openActs(db, { ids: ids.length ? ids : ["nobody"], keeper: false }, now).filter((a) => a.rfpId === rfp.rfp_id);
+  return rfpActs(db, { ids: ids.length ? ids : ["nobody"], keeper: false }, rfp.rfp_id, now);
 }
 
 function nextUp(db: Db, frame: RfpFrame, yours: OverviewOptions["yours"] & object, now: Date, roster: Map<string, string>): RfpOverview["next"] {

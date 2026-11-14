@@ -1,11 +1,19 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recordReceipt } from "@/lib/export/submission";
 import { answerRows } from "./answers";
 import { recordEvent } from "@/lib/export/paths";
 import { clientKey, lastBid, lastBidPhrase, lastTime, questionSimilarity, reuseSource, reusedFrom, shippedAnswers, sourceWords, startFromLastTime } from "./last-time";
+
+/** D-519: drafting waits for the pursue decision again, for this test only. */
+const offBeforePursue = () => {
+  vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 
 const NOW = new Date("2026-09-23T15:00:00Z");
 const NIKKI = "nikki.parker";
@@ -154,6 +162,7 @@ describe("start from last time", () => {
   });
 
   it("waits for the pursue decision like any drafting", () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, now } = seed();
     db.update(S.rfp_opportunities).set({ lifecycle_state: "decision_pending" }).where(eq(S.rfp_opportunities.rfp_id, now.rfp_id)).run();
     const r = startFromLastTime(db, { rfp_id: now.rfp_id, actor_id: NIKKI }, NOW);

@@ -184,7 +184,7 @@ export function SendToExpert({
               <DialogDescription className="text-pretty">{sent.message}</DialogDescription>
             </DialogHeader>
             {sent.packets.map((p) => (
-              <LinkBox key={p.path} path={p.path} expiresAt={p.expires_at} who={p.reviewer} emailedTo={p.emailed_to} desk />
+              <LinkBox key={p.path} path={p.path} expiresAt={p.expires_at} who={p.reviewer} emailedTo={p.emailed_to} desk kept={p.again} />
             ))}
             {addForm && target?.package_item_id && (
               <div className="grid gap-1.5 rounded-md border border-border p-3">

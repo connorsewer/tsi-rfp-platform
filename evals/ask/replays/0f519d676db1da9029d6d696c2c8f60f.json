@@ -1,0 +1,73 @@
+{
+ "key": "0f519d676db1da9029d6d696c2c8f60f",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_07e4baefb3f2b936006af6fff8171487d199fa0f2eb8359f21",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e4baefb3f2b936006af6fff8171487d199fa0f2eb8359f21",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_07e4baefb3f2b936006af6fff8171487d199fa0f2eb8359f21",
+   "delta": "I drafted a question to Xena Patel asking how many hours after discovering a data breach TSI must notify Cedar Plains. It is waiting on Review for you to approve sending it. Undo this turn reverses the draft. [[⟨id:13⟩]][[⟨id:26⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_07e4baefb3f2b936006af6fff8171487d199fa0f2eb8359f21",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_07e4baefb3f2b936006af6fff8171487d199fa0f2eb8359f21",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20124,
+     "noCache": 3,
+     "cacheRead": 19746,
+     "cacheWrite": 375
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20124,
+     "input_tokens_details": {
+      "cache_write_tokens": 375,
+      "cached_tokens": 19746
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20223
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07e4baefb3f2b936006af6fff6e24087d1a6236f84c2a44b49",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

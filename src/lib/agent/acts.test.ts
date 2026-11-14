@@ -520,9 +520,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       final_qa_sign_off: { ...any, note: "Read every answer against the RFP." },
       instruction_confirm: { ...any, requirement_id: "q-1", how: "Cover letter, page 2" },
       submission_no_artifacts: { ...any, note: "Section 5 lists no forms." },
+      gate_make_one_choice: { ...any, requirement_ids: ["q-1", "q-2"] },
       use_expert_copy: { ...any, expert_file_read_id: "file-1", required_artifact_id: "form-1" },
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
+      sheet_mark: { ...any, requirement_id: "q-1", mark: "fully" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
@@ -539,6 +541,9 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-270: a file sent whole to an expert, and a new link for it, from Requirements.
       expert_document_send: { ...any, package_item_id: "f-1", heading_requirement_id: null, sme_person_id: "p-1", others: null, ask_kind: null },
       expert_document_new_link: { ...any, expert_document_id: "d-1" },
+      // D-412: a form linked to its pages, and sent to one expert to fill in, from Forms and exhibits.
+      artifact_link: { ...any, required_artifact_id: "form-1", package_item_id: "f-1", heading_requirement_id: null, from_page: 2, to_page: 3 },
+      form_send: { ...any, required_artifact_id: "form-1", sme_person_id: "p-1", due: null },
       // D-273: a person's expert link, from People.
       expert_page_new: { person_id: "p-1" },
       expert_page_stop: { person_id: "p-1" },

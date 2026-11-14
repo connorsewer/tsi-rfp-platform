@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { open, PAGES, settle, SGI } from "./every-page";
@@ -218,4 +219,95 @@ test("the RFP header tucks away and the top bar takes its name", async ({ browse
     }
     await context.close();
   }
+});
+
+// tables.md › Phone row (D-449, E-36): on a phone Plan's task table keeps only the name; Due, Owner and Status come under it in
+// one line, each whole. A fixed-width cell beside the name cut the owner to "InfoSec e…".
+test("Plan's phone row keeps the owner and status whole under the task name", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, `/rfps/${SGI}/plan`);
+  const table = page.getByRole("table", { name: /^Tasks with owner/ });
+  const heads = await table.locator("thead th").evaluateAll((ths) => ths.filter((th) => getComputedStyle(th).display !== "none").length);
+  expect(heads, "only the name's column stays; More ends the name's line").toBe(1);
+  const rows = table.locator("tbody tr[data-row]");
+  expect(await rows.count(), "the fixture's plan has tasks").toBeGreaterThan(0);
+  for (const row of await rows.all()) {
+    await expect(row.getByRole("button", { name: /^More for / }).filter({ visible: true }), "More sits on the name's line").toHaveCount(1);
+    const under = row.locator('[data-slot="table-under"]');
+    await expect(under).toBeVisible();
+    await expect(under.getByText(/^Due /)).toBeVisible();
+    expect(await under.getByRole("combobox").count(), "owner and status pick under the name").toBe(2);
+    const cut = await under.evaluate((u) =>
+      [...u.querySelectorAll<HTMLElement>("span")].filter((s) => s.getClientRects().length > 0 && s.scrollWidth > s.clientWidth + 1).map((s) => s.textContent),
+    );
+    expect(cut, "nothing under the name is cut").toEqual([]);
+  }
+  await context.close();
+});
+
+// D-449 (Design): on a touch screen each picker under the name is a 44 px press area, and no two press areas come closer than 8 px.
+test("Plan's phone row gives each picker a 44 px press area, 8 px apart", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, `/rfps/${SGI}/plan`);
+  const rows = page.getByRole("table", { name: /^Tasks with owner/ }).locator("tbody tr[data-row]");
+  for (const row of await rows.all()) {
+    const boxes = await row.locator('[data-slot="table-under"]').getByRole("combobox").evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    expect(boxes.length).toBe(2);
+    for (const b of boxes) expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    const [a, b] = boxes;
+    // Apart across when they share a line, apart down when one is under the other.
+    const across = Math.max(b.left - a.right, a.left - b.right);
+    const down = Math.max(b.top - a.bottom, a.top - b.bottom);
+    expect(Math.max(across, down), "at least 8 px between the two pickers").toBeGreaterThanOrEqual(8);
+    // A task name that goes to its page (#974) is a 44 px tall press of its own, at least 8 px short of More.
+    const name = row.locator("td").first().getByRole("link");
+    if (await name.count()) {
+      const n = await name.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+      const more = await row.getByRole("button", { name: /^More for / }).filter({ visible: true }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+      expect(n.height, "the task name's press area is 44 px tall").toBeGreaterThanOrEqual(44);
+      expect(more.left - n.right, "at least 8 px between the task name and More").toBeGreaterThanOrEqual(8);
+    }
+  }
+  await context.close();
+});
+
+// D-412 (Design): on a touch screen each form row's main button and More are 44 px press areas, at least 8 px apart,
+// and so are the form's buttons on the expert's link: Download, I cannot fill this in, and Upload completed copy.
+test("a form's buttons are 44 px press areas, 8 px apart, on the work list and the expert's link", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: E2E.storageState, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  await open(page, "/rfps");
+  const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
+  await open(page, `/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/requirements?filter=artifacts`);
+  const apart = (a: DOMRect, b: DOMRect) => Math.max(b.left - a.right, a.left - b.right, b.top - a.bottom, a.top - b.bottom);
+  const presses = async (scope: import("@playwright/test").Locator, names: RegExp) => {
+    const boxes = await scope.getByRole("button", { name: names }).filter({ visible: true }).evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+    for (const b of boxes) expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+    for (let i = 1; i < boxes.length; i++) expect(apart(boxes[i - 1], boxes[i]), "at least 8 px between two presses").toBeGreaterThanOrEqual(8);
+    return boxes.length;
+  };
+  // Every state the seed makes (seed-forms.ts): Use this copy, Send…, Link to the RFP…, and More on each of the six rows.
+  // Copy reminder shows only to the person who sent the form (Joana in the seed), so the signed-in check sees none.
+  const MAIN = /^(Use this copy|Copy reminder|Remind again|Send…|Link to the RFP…|More for .+)$/;
+  let seen = 0;
+  for (const row of await page.locator("li[data-row]").all()) seen += await presses(row, MAIN);
+  for (const name of ["Use this copy", "Send…", "Link to the RFP…"]) await expect(page.getByRole("button", { name, exact: true })).toBeVisible();
+  expect(seen, "three main buttons and six More buttons").toBe(9);
+
+  await context.close();
+
+  // The expert is not signed in to Signet: a signed-in writer sees the link but cannot answer on it.
+  const expert = await browser.newContext({ storageState: { cookies: [], origins: [] }, viewport: { width: 400, height: 900 }, hasTouch: true, isMobile: true, reducedMotion: "reduce" });
+  const link = await expert.newPage();
+  await open(link, fs.readFileSync(E2E.formLinkFile, "utf8").trim());
+  await link.getByRole("link", { name: "Vendor Information Form" }).click();
+  const download = await link.getByRole("link", { name: /^Download / }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  const cannot = await link.getByRole("button", { name: "I cannot fill this in" }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  const upload = await link.getByRole("button", { name: "Upload completed copy" }).evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+  for (const b of [download, cannot, upload]) expect(b.height, "a 44 px press area").toBeGreaterThanOrEqual(44);
+  expect(apart(download, cannot), "at least 8 px between Download and I cannot fill this in").toBeGreaterThanOrEqual(8);
+  expect(apart(cannot, upload), "at least 8 px between I cannot fill this in and Upload").toBeGreaterThanOrEqual(8);
+  await expert.close();
 });

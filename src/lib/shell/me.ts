@@ -5,7 +5,7 @@ import { sessionPerson, type Me, type Role } from "@/lib/auth/accounts";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { adminGateOn, isAdmin } from "./admin-gate";
-import { openActs, type Act, type Viewer } from "@/lib/today/acts";
+import { openActs, rfpActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
 import { actorName } from "./people";
 import { hasSiteAccess } from "./site-gate";
@@ -60,6 +60,9 @@ export async function myViewer(): Promise<string | Viewer> {
 
 /** One Today computation per request: the layout's rail count and the Today page share it. */
 export const myActs = cache(async (): Promise<Act[]> => openActs(getDb(), await myViewer()));
+
+/** D-469: one RFP's acts, for that RFP's pages, without working out every other open RFP's. Once per request. */
+export const myRfpActs = cache(async (rfp_id: string): Promise<Act[]> => rfpActs(getDb(), await myViewer(), rfp_id));
 
 /** The actor id for reads ("my" acts, "you" labels). */
 export const actorId = async () => (await me()).actorId;

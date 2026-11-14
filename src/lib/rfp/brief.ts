@@ -2,6 +2,7 @@ import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { and, asc, eq, ne, sql } from "drizzle-orm";
 import { triageAttested } from "@/lib/ingest/stage-checks";
 import type { Db } from "@/lib/domain/db";
+import { byField, isSettledField, settledValue } from "@/lib/extract/field-value";
 import { extracted_fields, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import type { Act } from "@/lib/today/acts";
 import { buyerQaCounts } from "./buyer-questions";
@@ -15,8 +16,6 @@ const RFP_PATHS = /\/(package|extraction|requirements|qa)(?:[?#]|$)/;
 
 /** The fields worth a glance, in reading order. Anything else stays on Fields. */
 const KEY_FIELDS = ["issuer_name", "solicitation_number", "submission_method", "questions_deadline", "pre_bid_datetime", "contract_term", "estimated_value", "page_limit", "required_certifications"];
-
-const SETTLED = new Set(["found", "human_confirmed"]);
 
 export interface RfpBrief {
   /** Acts on this RFP that live on Files, Fields or Requirements: what needs a person. */
@@ -43,10 +42,10 @@ const DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
   const rfp = db.select({ questions_deadline: rfp_opportunities.questions_deadline, zone: rfp_opportunities.submission_timezone }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const rows = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).all();
-  const byName = new Map(rows.map((r) => [r.field_name, r] as const));
+  const byName = byField(rows);
   const fields = KEY_FIELDS.flatMap((name) => {
     const f = byName.get(name);
-    const raw = f && SETTLED.has(f.status) ? (f.human_value ?? f.normalized_value ?? f.extracted_value) : null;
+    const raw = settledValue(f);
     // A date reads as a date on the RFP's clock, not as the instant it's stored as (D-259).
     const value = raw && DATE_TIME.test(raw) ? formatDeadlineTime(raw, rfp?.zone ?? null, raw) : raw;
     return value ? [{ label: fieldLabel(name), value, confirmed: f!.status === "human_confirmed", confirmedBy: f!.status === "human_confirmed" ? f!.confirmed_by : null }] : [];
@@ -64,7 +63,7 @@ export function rfpBrief(db: Db, rfp_id: string, acts: Act[]): RfpBrief {
       .filter((a) => a.rfpId === rfp_id && a.group !== "waiting" && RFP_PATHS.test(a.href))
       .map((a) => ({ title: a.title, detail: a.objectLabel.split(" · ").slice(1).join(" · "), href: a.href })),
     fields,
-    fieldsOpen: rows.filter((r) => !SETTLED.has(r.status) && r.status !== "not_applicable").length,
+    fieldsOpen: [...byName.values()].filter((r) => !isSettledField(r.status) && r.status !== "not_applicable").length,
     files,
     attested: triageAttested(db, rfp_id),
     requirements: {

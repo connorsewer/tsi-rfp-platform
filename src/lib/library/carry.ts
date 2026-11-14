@@ -23,6 +23,7 @@ import { isOneClient } from "./one-client-read";
 import { CONDITIONS_PREFIX } from "./trust-decision";
 import { suggestOwner, type OwnerSuggestion } from "./owner-suggest";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
+import { APPROVED_STATUSES, isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-226. Approved once, approved. A person's approval of an answer on an RFP counts for the
@@ -122,7 +123,7 @@ function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: strin
       db
         .select({ id: response_items.response_item_id })
         .from(response_items)
-        .where(and(eq(response_items.status, "approved"), gte(response_items.owner_approved_at, CARRY_STARTS)))
+        .where(and(inArray(response_items.status, [...APPROVED_STATUSES]), gte(response_items.owner_approved_at, CARRY_STARTS)))
         .all()
         .map((x) => x.id);
   }
@@ -136,7 +137,7 @@ function dueAnswers(db: Db, opts: { response_item_ids?: string[]; rfp_id?: strin
     .where(and(inArray(response_items.response_item_id, [...new Set(ids)]), notPractice(response_items.rfp_id), notDuplicate(response_items.rfp_id)))
     .all()
     // The receipt's date is the cut-off when the package going out is what counts; else the approval's.
-    .filter(({ r }) => (r.status === "approved" || r.status === "final") && !!r.owner_approved_by && !!r.owner_approved_at && (byReceipt || r.owner_approved_at >= CARRY_STARTS))
+    .filter(({ r }) => isApprovedStatus(r.status) && !!r.owner_approved_by && !!r.owner_approved_at && (byReceipt || r.owner_approved_at >= CARRY_STARTS))
     .map(({ r, rfp_name, source_label, ordinal }) => ({ r, rfp_name, label: source_label ?? `#${ordinal + 1}` }));
 }
 
@@ -608,7 +609,7 @@ export type CarryLine =
  */
 export function carryLine(db: Db, response_item_id: string): CarryLine | null {
   const r = db.select().from(response_items).where(eq(response_items.response_item_id, response_item_id)).get();
-  if (!r || (r.status !== "approved" && r.status !== "final")) return null;
+  if (!r || !isApprovedStatus(r.status)) return null;
   const candidate_id = `response_item:${response_item_id}`;
   const decision = db
     .select()

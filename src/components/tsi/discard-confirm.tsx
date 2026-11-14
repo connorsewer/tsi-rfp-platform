@@ -43,10 +43,11 @@ export function useDiscardConfirm() {
           <AlertDialogDescription>What you wrote is not saved anywhere yet.</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep editing</AlertDialogCancel>
+          {/* Keeping the words is the primary act, in the primary's place; Discard loses them, so it is the quiet one (D-430). */}
           <Button variant="destructive" onClick={() => answer(true)}>
             Discard
           </Button>
+          <AlertDialogCancel variant="default">Keep editing</AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

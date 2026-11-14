@@ -174,10 +174,15 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     saveDraftingNotes: ["writer"],
     startFromLastTimeAction: ["writer"],
     stopDraftingRun: ["writer"],
+    takeBackFirstDrafts: ["writer"],
+    putBackFirstDrafts: ["writer"],
     undoRevision: ["writer"],
     unlinkSameQuestionAction: ["writer"],
     writeBestGuessAction: ["writer"],
     markOptionsAction: ["writer"],
+    markSheetAction: ["writer"],
+    clearSheetMarkAction: ["writer"],
+    sheetCostAction: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/governance-actions.ts": {
     runGovernanceChecks: ["writer"],
@@ -228,6 +233,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/export/actions.ts": {
     uploadEditedCopy: ["acting"],
+    bringBackFromExcel: ["acting"],
   },
   "app/rfps/[rfp_id]/extraction/actions.ts": {
     confirmExtractedField: ["writer"],
@@ -242,6 +248,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     untieExhibitAction: ["writer"],
     uploadExhibitVersion: ["writer"],
     uploadExhibits: ["writer"],
+    uploadPicture: ["writer"],
     restoreExhibitVersion: ["writer"],
     // D-233: a graphic in an answer, and a picture from a Word copy.
     putFigureAction: ["writer"],
@@ -299,7 +306,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/rfps/[rfp_id]/requirements/actions.ts": {
     askGateExpertsAction: ["writer"],
+    sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
+    setRowExpertsAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
     addPassageRowAction: ["writer"],
@@ -324,12 +333,17 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     joinRowsAction: ["writer"],
     setLevelsAction: ["writer"],
     unjoinRowsAction: ["writer"],
+    makeOneGateAction: ["writer"],
+    separateGatesAction: ["writer"],
     addExpertCopyAction: ["writer"],
     undoExpertCopyAction: ["writer"],
     moveRowsAction: ["writer"],
     unmoveRowsAction: ["writer"],
     markGateAction: ["writer"],
     newExpertDocumentLinkAction: ["writer"],
+    linkFormAction: ["writer"],
+    sendFormAction: ["writer"],
+    takeBackFormAction: ["writer"],
     confirmListAction: ["writer"],
     confirmWordsAction: ["writer"],
     markArtifactProvidedAction: ["writer"],
@@ -409,6 +423,12 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     setCrmOwnedWritesAction: ["operator"],
   },
   // A person's own password, any role.
+  "app/people/departments/actions.ts": {
+    changeDepartmentItemDue: ["writer"],
+    copyDepartmentReminder: ["writer"],
+    moveDepartmentItem: ["writer"],
+    takeBackDepartmentItem: ["writer"],
+  },
   "app/settings/password-actions.ts": {
     changePasswordAction: ["reader"],
   },

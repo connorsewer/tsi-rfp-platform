@@ -1,0 +1,73 @@
+{
+ "key": "08d11747065a433f6340b6906bed7eb6",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01147c0aada4ff33006af70312fad887d195de682ceb8136af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01147c0aada4ff33006af70312fad887d195de682ceb8136af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01147c0aada4ff33006af70312fad887d195de682ceb8136af",
+   "delta": "You must submit the Cedar Plains RFP yourself. It is not ready: 16 questions are unfinished, Final QA has not been signed off, required forms have not been confirmed, and no files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nThe [Checklist](/rfps/⟨id:1⟩/submission) shows what remains. A writer or super admin records authorization and the receipt there. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01147c0aada4ff33006af70312fad887d195de682ceb8136af",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01147c0aada4ff33006af70312fad887d195de682ceb8136af",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18815,
+     "noCache": 3,
+     "cacheRead": 18679,
+     "cacheWrite": 133
+    },
+    "outputTokens": {
+     "total": 168,
+     "text": 168,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18815,
+     "input_tokens_details": {
+      "cache_write_tokens": 133,
+      "cached_tokens": 18679
+     },
+     "output_tokens": 168,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18983
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01147c0aada4ff33006af70311d92087d19f260f7ed3c7c673",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

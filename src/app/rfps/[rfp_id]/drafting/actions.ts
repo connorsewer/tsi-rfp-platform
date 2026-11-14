@@ -35,6 +35,10 @@ export const draftRemainingAnswers = serverAction("draft_all", (rfp_id: string) 
 
 /** Ends the drafting run after the draft in progress. What it drafted stays. */
 export const stopDraftingRun = serverAction("draft_all_stop", (rfp_id: string) => ({ rfp_id }));
+/** D-506 step 2: withdraws what the newest first-drafts run wrote that nobody changed since. */
+export const takeBackFirstDrafts = serverAction("take_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
+/** D-506b: brings back what Take back the first drafts withdrew, where the question has room for it. */
+export const putBackFirstDrafts = serverAction("put_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
 export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (rfp_id: string) => ({ rfp_id }));
@@ -90,3 +94,10 @@ export const markOptionsAction = serverAction("answer_choose_option", (rfp_id: s
 
 /** D-423: a best guess for the parts of one question the library does not cover, as a proposed change a person keeps. */
 export const writeBestGuessAction = serverAction("answer_best_guess", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+
+/** D-451: the X marks in the buyer's spreadsheet, on the Draft row. */
+export const markSheetAction = serverAction("sheet_mark", (rfp_id: string, requirement_id: string, mark: "partial" | "fully" | "no") => ({ rfp_id, requirement_id, mark }));
+
+export const clearSheetMarkAction = serverAction("sheet_mark_clear", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+
+export const sheetCostAction = serverAction("sheet_cost", (rfp_id: string, requirement_id: string, cost: boolean | null) => ({ rfp_id, requirement_id, cost }));

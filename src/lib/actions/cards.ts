@@ -672,6 +672,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
   matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
+  take_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
+  put_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
   requirement_unlink_same: (r) => r && `/rfps/${r}/drafting`,
@@ -693,6 +695,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   sme_statements_set: (r) => r && `/rfps/${r}/review`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
+  gate_make_one_choice_undo: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   rfp_create: () => "/rfps",
@@ -720,6 +723,11 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   department_rename: () => "/people",
   department_archive: () => "/people",
   department_member_remove: () => "/people",
+  department_send: (r) => r && `/rfps/${r}/requirements`,
+  department_ask_move: () => "/people",
+  department_ask_due: () => "/people",
+  department_ask_take_back: () => "/people",
+  department_reminder_copy: () => "/people",
   area_remove: () => "/people",
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,
@@ -796,6 +804,8 @@ export interface CardView {
   undo: ActionDef["undo"];
   /** What stays once it runs, beside "Can't be undone"; null for an act Undo this turn reverses. */
   lasting: string | null;
+  /** D-451: what the card says in place of "Cannot be undone" when a person can change the record again on its page. */
+  changeable?: string | null;
   /** Where words in `says` came from when nobody at TSI wrote them, in the app's words ("an RFP's own files"). */
   source: string | null;
   decision: Card["decision"];
@@ -1046,6 +1056,7 @@ export async function cardViews(
       says: row.preview?.says ?? row.proposed_text,
       undo: def?.undo ?? "none",
       lasting: def?.undo === "none" ? (def.lasting ?? null) : null,
+      changeable: def?.changeable ?? null,
       source: sourceOf(row.preview),
       decision: row.decision,
       held,

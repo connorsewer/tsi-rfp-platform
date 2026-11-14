@@ -19,6 +19,7 @@ import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { changedSince, nothingChanged, type ChangedChoices } from "@/lib/export/proposal/changed";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /**
  * D-177. Draft › Proposal: the whole package in Nikki's branded template. What the app knows is
@@ -117,11 +118,7 @@ function SignetDraft({ view, what, rfpId, redraft, confirm, myName, signets, unt
   // Pressed while it could not run: its reason then shows as the error, and only while it holds.
   const [whyPressed, setWhyPressed] = useState(false);
   // While Signet drafts, the page looks again every few seconds; a change still to save keeps its words.
-  useEffect(() => {
-    if (!view.running) return;
-    const t = setInterval(() => router.refresh(), 3000);
-    return () => clearInterval(t);
-  }, [view.running, router]);
+  useRefreshWhile(view.running, 3000);
   // Once a person has changed the words, here or saved, Signet leaves them: no Redraft over them.
   if (view.writer === "person" || !(untouched || view.running)) return null;
   return (

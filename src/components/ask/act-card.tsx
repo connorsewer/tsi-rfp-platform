@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Download } from "lucide-react";
+import { cardUndoLine } from "./card-undo-line";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
@@ -207,11 +208,7 @@ export function ActCard({
       {read.length > 0 && <ReadLine read={read} />}
       <p className="text-body text-pretty">{card?.says ?? says}</p>
       {card?.source && <p className="text-meta text-pretty text-tertiary">Some of its words come from {card.source}.</p>}
-      {waiting && card?.person ? (
-        <p className="text-table text-pretty text-muted-foreground">Cannot be undone. Stays when you undo this turn.{card.lasting ? ` ${card.lasting}` : ""}</p>
-      ) : (
-        waiting && card?.lasting && <p className="text-table text-pretty text-muted-foreground">Cannot be undone. {card.lasting}</p>
-      )}
+      {waiting && card && cardUndoLine(card) && <p className="text-table text-pretty text-muted-foreground">{cardUndoLine(card)}</p>}
       {waiting && readFrom && <p className="text-meta text-pretty text-tertiary">This conversation read {readFrom}.</p>}
 
       {waiting && card && !sent && (
@@ -244,7 +241,7 @@ export function ActCard({
                     />
                   ))}
                   {/* D-435: a press the person's fields refused says so under them, where the fix is. */}
-                  {failed && !card.form && card.person && card.person.length > 0 && <FormError id={`${fieldIds}-error`}>{failed}</FormError>}
+                  {failed && errorUnderFields(card, stale, held) && <FormError id={`${fieldIds}-error`}>{failed}</FormError>}
                   {(() => {
                     // One paragraph, so short lines share a row where they fit (D-422).
                     const told = [...card.told, ...headingLines(card.wording, worded)];
@@ -278,7 +275,8 @@ export function ActCard({
               {dismiss}
             </div>
           )}
-          {failed && !(card.person && card.person.length > 0 && !card.form && !stale && !held) && <FormError>{failed}</FormError>}
+          {/* The exact opposite of the line under the fields, so a refused press always shows its words once. */}
+          {failed && !errorUnderFields(card, stale, held) && <FormError>{failed}</FormError>}
         </>
       )}
 
@@ -371,6 +369,13 @@ export function askedOn(field: CardPersonField, values: PersonValues, person: re
 /** What the card says beside its button when a pick it needs is missing: "Choose where the words go." */
 export const choosePrompt = (label: string) =>
   /^(where|what|who|why|how|which|when)\b/i.test(label) ? `Choose ${label.charAt(0).toLowerCase()}${label.slice(1)}.` : `Choose one for “${label}”.`;
+
+/**
+ * D-435: where a refused press shows its words. Under the fields when the card shows the person's own fields (not a page
+ * form, not stopped or held); under the button otherwise. Both lines read this one answer, so exactly one of them shows.
+ */
+export const errorUnderFields = (card: Pick<CardView, "form" | "person">, stale: string | null, held: string | null): boolean =>
+  !stale && !held && !card.form && (card.person?.length ?? 0) > 0;
 
 export const fieldsFor = (person: readonly CardPersonField[], values: PersonValues) => person.filter((f) => askedOn(f, values, person));
 

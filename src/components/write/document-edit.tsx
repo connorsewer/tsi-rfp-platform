@@ -16,6 +16,8 @@ import { Button } from "@/components/ui/button";
 import { FIX_MARKED_HEADING, plainText } from "@/lib/text/rich";
 import { citationAtoms, stripMarkers, type MarkTone } from "@/lib/write/citations";
 import { editorMarks } from "./answer-body";
+import { SavedFirstNotice, type SavedFirstShown } from "./saved-first-notice";
+import { sameWords } from "@/lib/write/saved-first-parts";
 
 type Save = (formData: FormData) => Promise<ReviewActionResult>;
 
@@ -49,38 +51,54 @@ export function DocumentEdit({
   const router = useRouter();
   const id = useId();
   const [words, setWords] = useState(text);
+  // D-430: the version this edit opened, kept here while editing, never taken from the page's newest props.
+  const [base] = useState({ response_item_id: responseItemId, text });
+  const [savedFirst, setSavedFirst] = useState<SavedFirstShown | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const atoms = useMemo(() => citationAtoms(sourceSet), [sourceSet]);
   const marks = useMemo(() => editorMarks(flagged), [flagged]);
-  const dirty = words !== text;
-  const next = version + 1;
+  const dirty = words !== base.text;
+  const next = (savedFirst?.version ?? version) + 1;
 
   const submit = useCallback(() => {
     // D-425: a heading that would come back as words is refused before anything else; the edits stay.
     if (headingProblem) return setError(FIX_MARKED_HEADING);
-    if (!dirty) return onDone();
+    if (!dirty && !savedFirst) return onDone();
     if (pending) return;
     setError(null);
     const fd = new FormData();
-    fd.set("response_item_id", responseItemId);
+    fd.set("response_item_id", savedFirst?.response_item_id ?? base.response_item_id);
     fd.set("response_text", words);
     start(async () => {
       const r = await save(fd);
+      if (!r.ok && r.saved_first) {
+        // The typed words already are the newer version's: nothing to tell.
+        if (sameWords(words, r.saved_first.words)) {
+          router.refresh();
+          return onDone();
+        }
+        return setSavedFirst(r.saved_first);
+      }
       if (!r.ok) return setError(r.message);
       toast(r.message);
       clearEvidenceCache();
       router.refresh();
       onDone();
     });
-  }, [headingProblem, dirty, pending, responseItemId, words, save, router, onDone]);
+  }, [headingProblem, dirty, savedFirst, pending, base, words, save, router, onDone]);
 
   const discard = useDiscardConfirm();
   const cancel = useCallback(async () => {
+    if (savedFirst) {
+      if (!(await discard.ask(`Discard your words and show version ${savedFirst.version}?`))) return;
+      router.refresh();
+      return onDone();
+    }
     if (dirty && !(await discard.ask("Discard your changes to this answer?"))) return;
     onDone();
-  }, [dirty, discard, onDone]);
+  }, [dirty, savedFirst, discard, onDone, router]);
 
   const formRef = useRef<HTMLFormElement>(null);
   useKeys(
@@ -113,20 +131,25 @@ export function DocumentEdit({
       <span id={id} className="sr-only">
         Answer {label}
       </span>
+      {savedFirst && <SavedFirstNotice first={savedFirst} opened={base.text} />}
       <RichTextEditor ariaLabelledBy={id} autoFocus value={words} onChange={(md, problem) => { setWords(md); setHeadingProblem(problem); }} atoms={atoms} figures={figures ?? undefined} marks={marks} contentClassName="min-h-40" />
       <p className="text-meta text-tertiary tabular-nums">{count.toLocaleString()} characters. Citations move and delete as one piece.</p>
       {error && (
         <FormError>{error}</FormError>
       )}
       <div className="mt-1 flex flex-wrap items-center justify-end gap-2">
-        <p className="min-w-0 flex-1 text-table text-muted-foreground">
-          Saving writes version {next}
-          {approved ? " and clears the approval" : ""}. The old version stays.
-        </p>
+        {savedFirst ? (
+          <span className="flex-1" />
+        ) : (
+          <p className="min-w-0 flex-1 text-table text-muted-foreground">
+            Saving writes version {next}
+            {approved ? " and clears the approval" : ""}. The old version stays.
+          </p>
+        )}
         <Button type="button" variant="ghost" onClick={() => void cancel()}>
           Cancel
         </Button>
-        <SubmitButton missing={dirty ? null : "Change the words first."} pending={pending} primary={false} hintClassName="order-first">
+        <SubmitButton missing={dirty || savedFirst ? null : "Change the words first."} pending={pending} primary={false} hintClassName="order-first">
           Save as version {next}
         </SubmitButton>
       </div>

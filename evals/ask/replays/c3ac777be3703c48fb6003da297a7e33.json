@@ -1,0 +1,73 @@
+{
+ "key": "c3ac777be3703c48fb6003da297a7e33",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_093314b440802d34006af7029a92fc87d19db26066cf9be070",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093314b440802d34006af7029a92fc87d19db26066cf9be070",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_093314b440802d34006af7029a92fc87d19db26066cf9be070",
+   "delta": "No recheck link was made or sent. Check Today for an existing link before trying again. The Library currently shows no entries assigned to Neil and none due for recheck within 30 days. [[/content]]\n\nUse the Today button below to return to the review list."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_093314b440802d34006af7029a92fc87d19db26066cf9be070",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_093314b440802d34006af7029a92fc87d19db26066cf9be070",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 34609,
+     "noCache": 3,
+     "cacheRead": 34050,
+     "cacheWrite": 556
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 34609,
+     "input_tokens_details": {
+      "cache_write_tokens": 556,
+      "cached_tokens": 34050
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 34668
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_093314b440802d34006af70299a50c87d18345d8e2c86cc455",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

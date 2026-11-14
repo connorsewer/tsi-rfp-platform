@@ -1,0 +1,79 @@
+{
+ "key": "5467399e0adc63c525634238ccec162b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f0462b118d5929c006af700272b8887d1b49cc05cb61d469b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0462b118d5929c006af700272b8887d1b49cc05cb61d469b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f0462b118d5929c006af700272b8887d1b49cc05cb61d469b",
+   "delta": "Press the card to change Riverbend County’s support tier from standard to white glove. The change has not been made yet. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f0462b118d5929c006af700272b8887d1b49cc05cb61d469b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f0462b118d5929c006af700272b8887d1b49cc05cb61d469b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11306,
+     "noCache": 3,
+     "cacheRead": 11095,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11306,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cached_tokens": 11095
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11366
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f0462b118d5929c006af700264dbc87d19d31e3910145336d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

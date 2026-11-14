@@ -4,7 +4,7 @@ import os from "node:os";
 import { asc, eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
-import { document_chunks, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, jobs, package_items, portal_checklists, required_artifacts, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { makeXlsxFixture } from "@/lib/ingest/__fixtures__/make";
 import { REQUIREMENT_READ_TIER } from "@/lib/ai-gateway/tasks/requirement-classifier";
 import { decomposeRequirements, isNoise, listItemKeys, NOISE_MAX_WORDS, readSentence, sameKey, withoutLabel } from "./requirements";
@@ -13,6 +13,8 @@ import { readNote } from "./run";
 import { changeRequirementKinds } from "./edit";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
+import { addendaToCheck } from "@/lib/ingest/addendum-impact";
+import { recordEvent } from "@/lib/domain/events";
 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "extract-req-"));
 afterAll(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
@@ -148,6 +150,91 @@ describe("decomposeRequirements", () => {
     const second = await decomposeRequirements(db, gateway, rfp_id, "c2");
     expect(second).toMatchObject({ requirements_written: 0, already_listed: 3, complete: true });
     expect(rowsOf(db, rfp_id)).toHaveLength(3);
+  });
+
+  it("reads a file added while the read ran before it ends, and counts its parts in the progress", async () => {
+    const { db, rfp_id } = setup();
+    const first = addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const stub = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    // Nikki adds a second file on Files while the first one is still being read.
+    let second = "";
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        if (!second) second = addTextFile(db, rfp_id, "Attachment A.txt", SCOPE.replace("approach", "staffing"));
+        return stub.generate(task, input, o);
+      },
+    };
+    const progress: Array<[number, number]> = [];
+
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1", { onProgress: (done, total) => progress.push([done, total]) });
+
+    expect(r.files.map((f) => f.package_item_id)).toEqual([first, second]);
+    expect(r).toMatchObject({ status: "ok", requirements_written: 6, complete: true });
+    // Two calls a file (one part each read); the total grows when the added file is found.
+    expect(progress).toEqual([
+      [1, 2],
+      [2, 2],
+      [3, 4],
+      [4, 4],
+      [4, 4],
+    ]);
+    expect(readsOf(db, rfp_id).map((x) => x.package_item_id).sort()).toEqual([first, second].sort());
+  });
+
+  it("reads a file added after the first rows once, as part of the RFP, not again as an addendum", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    addTextFile(db, rfp_id, "Part 2.txt", SCOPE.replace("approach", "plan"));
+    const stub = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    // Added while the second file is read: the first file's rows are already on the list.
+    let late = "";
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        if (!late && stub.calls.length === 2) late = addTextFile(db, rfp_id, "Attachment A.txt", SCOPE.replace("approach", "staffing"));
+        return stub.generate(task, input, o);
+      },
+    };
+    // The extraction job that runs this read started before the file came.
+    db.insert(jobs).values({ kind: "extraction", rfp_id, correlation_id: "c1", status: "running", started_at: new Date(Date.now() - 60_000).toISOString() }).run();
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r.files.map((f) => f.package_item_id)).toContain(late);
+    expect(readsOf(db, rfp_id).filter((x) => x.package_item_id === late)).toHaveLength(1);
+    expect(addendaToCheck(db, rfp_id)).toEqual([]);
+    // A file read by a later read (Read the RFP again) is still an addendum to check.
+    const addendum = addTextFile(db, rfp_id, "Addendum 1.txt", SCOPE.replace("approach", "insurance"));
+    db.insert(jobs).values({ kind: "reread", rfp_id, correlation_id: "c2", status: "running", started_at: new Date(Date.now() + 60_000).toISOString() }).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } }), rfp_id, "c2");
+    expect(addendaToCheck(db, rfp_id).map((a) => a.package_item_id)).toEqual([addendum]);
+  });
+
+  it("leaves a file a person already checked as an addendum to the addendum path", async () => {
+    const { db, rfp_id } = setup();
+    addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    const stub = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    let late = "";
+    const gateway: typeof stub = {
+      ...stub,
+      generate: async (task, input, o) => {
+        if (!late) {
+          late = addTextFile(db, rfp_id, "Addendum 1.txt", SCOPE.replace("approach", "staffing"));
+          recordEvent(db, { rfp_id, event_type: "package_item.addendum_checked", actor_type: "user", actor_id: "nikki.parker", correlation_id: `addendum-${late}`, new_state: "checked", related_object_type: "package_item", related_object_id: late, metadata: {} });
+        }
+        return stub.generate(task, input, o);
+      },
+    };
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1");
+    expect(r.files.map((f) => f.package_item_id)).not.toContain(late);
+  });
+
+  it("reads only the file it was given when Read this file runs, even if another came in meanwhile", async () => {
+    const { db, rfp_id } = setup();
+    const only = addTextFile(db, rfp_id, "RFP.txt", SCOPE);
+    addTextFile(db, rfp_id, "Attachment A.txt", SCOPE);
+    const gateway = createExtractStubGateway({ outputs: { "AI-TASK-036": scopeClasses } });
+    const r = await decomposeRequirements(db, gateway, rfp_id, "c1", { package_item_ids: [only] });
+    expect(r.files.map((f) => f.package_item_id)).toEqual([only]);
   });
 
   it("refuses an answer for a passage it was not given, asks once more, and lists a passage nobody answered as not read", async () => {
@@ -342,6 +429,45 @@ describe("decomposeRequirements", () => {
     expect(result.answer_slots_set).toBe(3);
     const row = rowsOf(db, rfp_id)[1];
     expect([row.source_label, row.requirement_text, row.answer_slot, row.kind]).toEqual(["1", "Describe your security program.", { sheet: "Questionnaire", cell: "C2" }, "question"]);
+  });
+
+  it("puts the workbook's checksum on the slot, and a read of the file again gives a kept row its cell and checksum (D-451)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-sum.xlsx");
+    await makeXlsxFixture(fixture);
+    const item = db
+      .insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-sum.xlsx", normalized_display_name: "questionnaire-sum.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "a".repeat(64) })
+      .returning()
+      .get();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const row = rowsOf(db, rfp_id)[1];
+    expect(row.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "a".repeat(64) });
+
+    // A slot kept from before checksums, and a file stored again under a new checksum.
+    db.update(requirements).set({ answer_slot: { sheet: "Questionnaire", cell: "C2" } }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    db.update(package_items).set({ checksum: "b".repeat(64) }).where(eq(package_items.package_item_id, item.package_item_id)).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    expect(rowsOf(db, rfp_id).find((x) => x.requirement_id === row.requirement_id)!.answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "b".repeat(64) });
+  });
+
+  it("clears the cell of a kept row that a read of the file again finds no cell for (D-451)", async () => {
+    const { db, rfp_id } = setup();
+    const fixture = path.join(tmpDir, "questionnaire-moved.xlsx");
+    await makeXlsxFixture(fixture);
+    db.insert(package_items)
+      .values({ rfp_id, source_type: "portal_download", original_filename: "questionnaire-moved.xlsx", normalized_display_name: "questionnaire-moved.xlsx", captured_by: "tester", storage_reference: fixture, mime_type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", document_type: "questionnaire", checksum: "c".repeat(64) })
+      .run();
+    const outputs = { "AI-TASK-036": classified([passageClass("P1", { kind: "boilerplate" }), passageClass("P2", { kind: "instruction" }), passageClass("P3"), passageClass("P4")]) };
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c1");
+    const header = rowsOf(db, rfp_id)[0];
+    // The header row is no question row, so a read finds no cell for it: a stale cell put on it goes.
+    db.update(requirements).set({ answer_slot: { sheet: "Questionnaire", cell: "C1", checksum: "old" } }).where(eq(requirements.requirement_id, header.requirement_id)).run();
+    await decomposeRequirements(db, createExtractStubGateway({ outputs }), rfp_id, "c2");
+    const after = rowsOf(db, rfp_id);
+    expect(after.find((x) => x.requirement_id === header.requirement_id)!.answer_slot).toBeNull();
+    expect(after[1].answer_slot).toEqual({ sheet: "Questionnaire", cell: "C2", checksum: "c".repeat(64) });
   });
 
   it("cuts a file no layout reader takes from its stored page text, and says so", async () => {
