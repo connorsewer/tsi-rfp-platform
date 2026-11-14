@@ -2,8 +2,9 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { document_passages, package_items, proposed_changes, requirements, rfp_opportunities } from "@/lib/domain/schema";
-import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins } from "./answer-cell-twins";
-import { REMOVED_STATUS } from "./outline";
+import { answerCellsLeftApart, answerCellTwins, removeAnswerCellTwins, twinsOfRows } from "./answer-cell-twins";
+import { fileOfRows } from "./list-confirm";
+import { REMOVED_STATUS, inDocumentOrder } from "./outline";
 
 function seed() {
   const db = openDb(":memory:");
@@ -54,6 +55,9 @@ describe("a question a read listed twice for one answer cell", () => {
     const status = (id: string) => db.select({ s: requirements.status }).from(requirements).where(eq(requirements.requirement_id, id)).get()!.s;
     expect(status(contactAgain.requirement_id)).toBe(REMOVED_STATUS);
     expect([status(contact.requirement_id), status(title.requirement_id), status(titleAgain.requirement_id)]).not.toContain(REMOVED_STATUS);
+    // Requirements' Listed twice view names the row each copy repeats, from the rows the page already read.
+    const live = inDocumentOrder(db, rfp_id);
+    expect([...twinsOfRows(db, rfp_id, live, fileOfRows(db, rfp_id, live)).entries()].map(([id, k]) => [id, k.label])).toEqual([[titleAgain.requirement_id, "#26"]]);
     // Running it again finds only the one that stays.
     expect(answerCellTwins(db, rfp_id).map((t) => t.twin.label)).toEqual(["#63"]);
   });
