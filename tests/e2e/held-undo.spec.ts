@@ -48,27 +48,25 @@ test("Keep on a best guess waits with Undo, and Undo keeps the guess waiting", a
   await expect(page.getByRole("button", { name: "Keep", exact: true })).toHaveCount(1);
 });
 
-test("Reject, then Accept on another change at once: the Reject is written first, then the Accept", async ({ page }) => {
+// An Accept queues the answer's checks, which no browser check may do (teardown.ts), so the order is shown with two Rejects.
+test("Reject, then Reject another change at once: the first is written now, and Undo still takes back the second", async ({ page }) => {
   await document(page);
-  await expect(page.getByRole("button", { name: "Accept", exact: true })).toHaveCount(2);
-  const rejectFirst = page.getByRole("button", { name: "Reject", exact: true }).first();
-  await rejectFirst.scrollIntoViewIfNeeded();
-  await rejectFirst.click();
+  await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(2);
+  const first = page.getByRole("button", { name: "Reject", exact: true }).first();
+  await first.scrollIntoViewIfNeeded();
+  await first.click();
   await expect(toast(page)).toContainText("Change rejected");
   // A press that writes writes the held Reject now, well before its six seconds.
   const started = Date.now();
-  await page.getByRole("button", { name: "Accept", exact: true }).first().click();
-  await expect(toast(page)).toContainText("Change accepted");
-  await page.waitForTimeout(1_500);
-  // Read from a second page, so this page's held Accept stays held: the Reject is already on the record.
+  await page.getByRole("button", { name: "Reject", exact: true }).first().click();
+  await expect(page.getByText("Rejecting. Undo keeps the change waiting.")).toBeVisible();
+  // Read from a second page, so this page's held Reject stays held: the first is already on the record.
   const other = await page.context().newPage();
   await open(other, page.url());
-  await expect(other.getByRole("button", { name: "Accept", exact: true })).toHaveCount(1);
+  await expect(other.getByRole("button", { name: "Reject", exact: true })).toHaveCount(1);
   expect(Date.now() - started).toBeLessThan(6_000);
-  // The Accept is written when its six seconds end.
-  await expect(async () => {
-    await other.reload();
-    await expect(other.getByRole("button", { name: "Accept", exact: true })).toHaveCount(0, { timeout: 1_000 });
-  }).toPass({ timeout: 15_000 });
   await other.close();
+  await toast(page).getByRole("button", { name: "Undo" }).click();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(1);
 });
