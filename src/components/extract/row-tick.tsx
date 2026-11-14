@@ -41,7 +41,6 @@ export function RowTick({ rfpId, row, set }: { rfpId: string; row: Pick<Requirem
       aria-pressed={on}
       aria-busy={pending || undefined}
       aria-label={on ? `${row.label} ticked. ${who}. Take the tick off` : `Tick ${row.label}`}
-      title={who ?? `Tick ${row.label}`}
       onClick={(e) => {
         e.stopPropagation();
         if (!pending) start(() => tickRow(rfpId, row.id, !on, set, router.refresh));

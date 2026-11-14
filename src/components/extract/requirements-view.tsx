@@ -27,11 +27,12 @@ import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
+import { GATEABLE_KINDS } from "@/lib/extract/gateable";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
 import { RowTick } from "./row-tick";
+import { CHECKS, expertKey, GATE_ORIGINS, gateOrigin, isGate, NO_FILE, NO_OWNER, rowMatches, type GateOrigin } from "@/lib/extract/row-filter";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
@@ -147,10 +148,7 @@ const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] a
  * (recorded Not a gate), and the rows with no gate at all. With Kind and How required, "No gate" lists the
  * likely gates nobody made.
  */
-const GATE_ORIGINS = ["signet", "person", "taken_off", "none"] as const;
-type GateOrigin = (typeof GATE_ORIGINS)[number];
 const GATE_ORIGIN_WORDS: Record<GateOrigin, string> = { signet: "Signet suggested", person: "By a person", taken_off: "Removed as a gate", none: "No gate" };
-const gateOrigin = (r: RequirementView): GateOrigin => (!r.gate ? "none" : r.gate.disposition === "not_a_gate" ? "taken_off" : r.gate.made_by ? "person" : "signet");
 
 /** "Heading 2" for a heading, the kind's own word otherwise. */
 const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
@@ -170,8 +168,6 @@ const chipName = (name: string, most = 24) => {
   return bare.length <= most ? bare : `…${bare.slice(-(most - 1)).trimStart()}`;
 };
 
-/** The File filter's value for the rows a person typed, which no file holds. */
-const NO_FILE = "none";
 
 const PARAMS = {
   filter: parseAsStringLiteral(VIEWS).withDefault("all"),
@@ -180,7 +176,7 @@ const PARAMS = {
   q: parseAsString.withDefault(""),
   library: parseAsStringLiteral(COVERAGE_LEVELS),
   /** "differ": only the rows the two reads differ on. "words": only the scanned rows whose words wait on a check. */
-  check: parseAsStringLiteral(["differ", "words"] as const),
+  check: parseAsStringLiteral(CHECKS),
   /** One file's rows only: the file whose "to confirm" was pressed, or the file picked beside the list while it shows. */
   file: parseAsString,
   /** D-235: one owner's rows, or "none" for the rows with no owner. */
@@ -210,16 +206,12 @@ export interface ExpertDocs {
 const sendTarget = (v: string | null): SendTarget | null =>
   v?.startsWith("file:") ? { package_item_id: v.slice(5) } : v?.startsWith("heading:") ? { heading_requirement_id: v.slice(8) } : null;
 
-/** The Owner filter's value for the rows nobody owns yet. */
-const NO_OWNER = "none";
 
 
 /** D-240: a row with no gate, or one recorded Not a gate, which Make a gate opens again. */
 const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a_gate";
 const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
 
-/** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
-const isGate = (r: RequirementView) => listedGate(r.gate?.disposition);
 
 /**
  * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",
@@ -472,6 +464,8 @@ export function RequirementsView({
         words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
   }, [data.rows, twice, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+    return data.rows.filter((r) => rowMatches(r, { gates: p.filter === "gates", kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }, label));
+  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -747,7 +741,7 @@ export function RequirementsView({
           confirm={confirm}
           actorName={actorName}
           reread={edit?.reread}
-          checking={p.check ? { mode: p.check, file: p.file } : null}
+          checking={p.check && p.check !== "unsure" ? { mode: p.check, file: p.file } : null}
           onCheck={(mode, file) => void setP(p.check === mode && (p.file ?? file) === file ? { check: null } : { check: mode, file, filter: null })}
           only={p.file}
           onEveryFile={() => void setP({ file: null, check: null })}
@@ -1718,12 +1712,6 @@ function RowLines({ text, field }: { text: string; field?: FormField }) {
   );
 }
 
-/** D-509: a row's Expert filter value: who a person chose, "none", or "suggested" while nobody chose. */
-function expertKey(r: RequirementView): string | null {
-  if (!OWNABLE_KINDS.includes(r.kind)) return null;
-  if (!r.expert || r.expert.suggested) return "suggested";
-  return expertValue(r.expert);
-}
 
 /** D-509: the Expert column's words; Signet's suggestion reads quieter than a person's choice. A row with no expert and no suggestion stays blank, so the column is not a list of "No expert yet". */
 function ExpertCell({ expert }: { expert: RequirementView["expert"] | undefined }) {
