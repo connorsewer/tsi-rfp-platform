@@ -41,6 +41,7 @@ import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
 import { RevisedLine, ReviseButton, RevisionNotes, type NoteLine } from "@/components/write/revise-answer";
 import { kindsPhrase } from "@/lib/draft/revise";
+import { otherSpeed, SPEED_NOTE } from "@/lib/draft/speed-words";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
 import { SameQuestionLine } from "@/components/write/same-question-line";
@@ -78,7 +79,7 @@ import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
 import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
-import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
+import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
@@ -486,12 +487,13 @@ export default async function WriteAnswersPage({
             <DraftingNotes
               quiet
               rfpId={rfp_id}
-              view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency }}
+              view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency, speed: { speed: draftingNotes.speed.speed, owner: draftingNotes.speed.from === "owner" ? draftingNotes.speed.owner : null }, speedToApply: draftingNotes.speedToApply }}
               costEach={perDraft || null}
               maxChars={NOTES_CHARS}
               save={saveDraftingNotes}
               apply={applyDraftingNotesAction}
               checkConsistency={checkConsistencyAction}
+              setSpeed={setDraftingSpeedAction}
             />
             )}
             </div>
@@ -688,7 +690,7 @@ export default async function WriteAnswersPage({
                                 {/* Revise is the card's one act, a link; the version picker is drawn as a select. */}
                         <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {revision && canWrite && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
-                        {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
+                        {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} other={{ label: otherSpeed(draftingNotes.speed.speed) === "full" ? "Write it fuller" : "Write it shorter", note: SPEED_NOTE[otherSpeed(draftingNotes.speed.speed)] }} />}
                         {/* A writer finds Redraft, Tie an exhibit, Put a picture in and Word copy in the bar's More; with no bar, Word copy stays here. */}
                         {takesWord(signed.role) && !canWrite && (
                           <a
