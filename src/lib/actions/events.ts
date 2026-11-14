@@ -11,7 +11,8 @@ import type { Principal } from "./principal";
  */
 export function appendEvent(
   db: Db | Tx,
-  principal: Principal,
+  /** Only who, how and under which correlation: an edit with no full principal (D-521's set aside) passes these three. */
+  principal: Pick<Principal, "actor_id" | "correlation_id" | "via">,
   event: Omit<WorkflowEventInput, "actor_type" | "actor_id" | "correlation_id" | "via">,
 ): WorkflowEventRow {
   return recordEvent(db, {

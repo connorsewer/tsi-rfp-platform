@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "08c64266-8d0b-41b8-bdff-ebba5f12a2ac",
-  "prevId": "6bc63bbe-0fc4-4107-b2aa-565f1722a044",
+  "id": "2d35782a-26f2-41c5-bd16-1d1f3909e018",
+  "prevId": "abcbceee-6c19-4b49-a9d8-82f99ca26e72",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -3386,6 +3386,21 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'word'"
+        },
+        "package_item_id": {
+          "name": "package_item_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -3398,7 +3413,21 @@
           "isUnique": false
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "document_imports_package_item_id_package_items_package_item_id_fk": {
+          "name": "document_imports_package_item_id_package_items_package_item_id_fk",
+          "tableFrom": "document_imports",
+          "tableTo": "package_items",
+          "columnsFrom": [
+            "package_item_id"
+          ],
+          "columnsTo": [
+            "package_item_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
@@ -4141,6 +4170,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": "'answer_and_confirm'"
+        },
+        "required_artifact_id": {
+          "name": "required_artifact_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "covered_requirement_ids": {
           "name": "covered_requirement_ids",
@@ -6005,6 +6041,13 @@
         },
         "heartbeat_at": {
           "name": "heartbeat_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "claimed_at": {
+          "name": "claimed_at",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -7914,6 +7957,13 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "form_place": {
+          "name": "form_place",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -8142,6 +8192,13 @@
         },
         "ai_run_id": {
           "name": "ai_run_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "choice_requirement_ids": {
+          "name": "choice_requirement_ids",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
@@ -8614,6 +8671,34 @@
           "notNull": false,
           "autoincrement": false
         },
+        "expert_person_id": {
+          "name": "expert_person_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expert_department_id": {
+          "name": "expert_department_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expert_set_by": {
+          "name": "expert_set_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expert_set_at": {
+          "name": "expert_set_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "status": {
           "name": "status",
           "type": "text",
@@ -8680,6 +8765,48 @@
           "notNull": false,
           "autoincrement": false
         },
+        "sheet_mark": {
+          "name": "sheet_mark",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sheet_mark_by": {
+          "name": "sheet_mark_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sheet_mark_at": {
+          "name": "sheet_mark_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sheet_cost": {
+          "name": "sheet_cost",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sheet_cost_by": {
+          "name": "sheet_cost_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "sheet_cost_at": {
+          "name": "sheet_cost_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "text",
@@ -8708,6 +8835,32 @@
           ],
           "columnsTo": [
             "rfp_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "requirements_expert_person_id_people_person_id_fk": {
+          "name": "requirements_expert_person_id_people_person_id_fk",
+          "tableFrom": "requirements",
+          "tableTo": "people",
+          "columnsFrom": [
+            "expert_person_id"
+          ],
+          "columnsTo": [
+            "person_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "requirements_expert_department_id_departments_department_id_fk": {
+          "name": "requirements_expert_department_id_departments_department_id_fk",
+          "tableFrom": "requirements",
+          "tableTo": "departments",
+          "columnsFrom": [
+            "expert_department_id"
+          ],
+          "columnsTo": [
+            "department_id"
           ],
           "onDelete": "no action",
           "onUpdate": "no action"
@@ -10109,6 +10262,13 @@
         },
         "verdict_at": {
           "name": "verdict_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gate_choices": {
+          "name": "gate_choices",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

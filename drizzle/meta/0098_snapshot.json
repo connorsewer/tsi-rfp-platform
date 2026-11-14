@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "52eb4ada-a628-4fdd-a421-ecea9ce4136e",
-  "prevId": "abcbceee-6c19-4b49-a9d8-82f99ca26e72",
+  "id": "fb41a168-7751-4313-9ae6-c6ad49ae86f3",
+  "prevId": "2d35782a-26f2-41c5-bd16-1d1f3909e018",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -4171,6 +4171,13 @@
           "autoincrement": false,
           "default": "'answer_and_confirm'"
         },
+        "required_artifact_id": {
+          "name": "required_artifact_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "covered_requirement_ids": {
           "name": "covered_requirement_ids",
           "type": "text",
@@ -7953,6 +7960,13 @@
         },
         "goes_in": {
           "name": "goes_in",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "form_place": {
+          "name": "form_place",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

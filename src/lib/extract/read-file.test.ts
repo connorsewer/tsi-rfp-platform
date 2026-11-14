@@ -145,7 +145,8 @@ describe("rereadRequirements for one file", () => {
     const worked = addRow(db, rfp_id, "Describe your staffing plan for the work", a, 1);
     addRow(db, rfp_id, "Describe your quality program for the work", b, 2);
     addRow(db, rfp_id, "Confirm your insurance coverage", null, 3);
-    db.insert(response_items).values({ rfp_id, requirement_id: worked, response_text: "Draft." }).run();
+    // A person's draft holds its row (D-521: Signet's untouched one would move to the new row instead).
+    db.insert(response_items).values({ rfp_id, requirement_id: worked, response_text: "Draft.", edited_by: "joana" }).run();
 
     const gateway = gatewayOf({ rows: ["Describe your new approach to the work"] });
     const r = await rereadRequirements(db, gateway, rfp_id, "c1", NIKKI, { file: a });

@@ -30,7 +30,10 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-13", place: "Answers", text: "Each RFP now drafts Standard (short answers) or Full (every part in depth), starting from its deal owner's setting. Revise can redo one answer fuller or shorter.", topic: "drafting-speed", ...writers },
+  { date: "2026-11-14", place: "Answers", text: "Each RFP now drafts Standard (short answers) or Full (every part in depth), starting from its deal owner's setting. Revise can redo one answer fuller or shorter.", topic: "drafting-speed", ...writers },
+  { date: "2026-11-14", place: "Requirements", text: "Joining, moving or marking rows on a long list, such as PECO, now shows the change sooner. Before, the whole list was drawn again after each change.", topic: "requirements", ...writers },
+  { date: "2026-11-13", place: "Answers", text: "Signet now drafts every question as soon as it has read the files, before anyone confirms a file's list. If a question's words change later, its answer says so and waits for a look.", topic: "first-drafts", ...writers },
+  { date: "2026-11-13", place: "Requirements", text: "Selecting rows is fast again on a long list, such as PECO. Before, each box you pressed could take a second or more.", topic: "requirements", ...writers },
   { date: "2026-11-13", place: "Decision", text: "A pursue decision no longer waits on the Triage checks. The checks stay on Files and checks, and Today asks you to check the portal and files.", topic: "package", ...writers },
   { date: "2026-11-13", place: "Requirements", text: "While Signet reads a large RFP, the status line now counts the parts it has read. A file you add while a read runs is now read before that read ends.", topic: "requirements", ...writers },
   { date: "2026-11-13", place: "Answers", text: "Signet now writes first drafts as soon as it has read the files, before anyone decides to pursue. The decision is still yours to record; drafting no longer waits for it.", topic: "first-drafts", ...writers },
@@ -45,6 +48,7 @@ export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-11", place: "Answers", text: "When the buyer's spreadsheet has Yes, partly, Yes, fully and No columns, each answer shows them. Choose one, and the filled file gets an X in that column.", topic: "export", ...writers },
   { date: "2026-11-11", place: "Today", text: "The CRM no longer moves an RFP your team works on. When it says a bid went out or has a result, Today asks a person to record it.", topic: "crm", ...writers },
   { date: "2026-11-11", place: "Overview", text: "The Overview shows the buyer's scope only when the read found it or a person confirmed it, the same as the other facts.", topic: "overview", ...anyone },
+  { date: "2026-11-10", place: "Triage › Requirements", text: "Forms and exhibits shows where each form stands, and the form with an action waiting comes first. Link a form to its pages in the RFP, send it to one expert to fill in, and use the completed copy they send back.", topic: "send-form", ...writers },
   { date: "2026-11-10", place: "Overview", text: "Counts of finished questions now include file uploads and buyer forms that are attached, so the Overview, the stage bar, People and Leadership match Send.", topic: "overview", ...anyone },
   { date: "2026-11-10", place: "Insights", text: "On Leadership, an RFP that is pursued but has no plan yet now counts under Plan & assign, as it does on the RFP's stage bar. It used to count under Triage.", topic: "insights", ...anyone },
   { date: "2026-11-10", place: "Changes from Word", text: "When you merge cells in a table in the Word copy, each cell now comes back under its own column. Signet still splits the merged cells, with the words in the first one.", topic: "word-changes", ...writers },

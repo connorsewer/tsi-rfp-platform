@@ -287,6 +287,16 @@ export default async function WriteAnswersPage({
           </p>
         );
       }
+      case "question_changed":
+        return (
+          <p key={n.key} className="mt-1 text-table text-pretty text-gov-unverified">
+            The{" "}
+            <Link href={n.href} className={link}>
+              question&rsquo;s words
+            </Link>{" "}
+            changed after this was written. {n.approved ? "It was approved; read it again against them." : "Read it against them, or redraft it, before you approve it."}
+          </p>
+        );
       case "addendum":
         return (
           <p key={n.key} className="mt-1 text-table text-pretty text-muted-foreground">
