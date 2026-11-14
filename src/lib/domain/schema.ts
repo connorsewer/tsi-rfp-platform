@@ -29,6 +29,8 @@ export const people = sqliteTable("people", {
   away_until: text(),
   /** D-164. The IANA zone this person reads times in; null follows the team's zone. */
   time_zone: text(),
+  /** D-515. The speed RFPs this person is deal owner on draft at, unless the RFP says otherwise. Null: Standard. */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
   created_at: now().notNull(),
 });
 
@@ -265,6 +267,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   risk_summary: text(),
   /** D-178. How every answer on this RFP should read: drafting and revising follow it. */
   drafting_notes: text(),
+  /** D-515. Standard or Full answers on this RFP. Null follows the deal owner's own setting (`draft/speed.ts`). */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),

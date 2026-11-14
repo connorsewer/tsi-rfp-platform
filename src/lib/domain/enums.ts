@@ -121,6 +121,9 @@ export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_soug
 export type RfxType = (typeof RFX_TYPE)[number];
 /** The CRM's own words for each, in its picklist's order. */
 export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
+/** D-515. How fully a first draft answers: Standard is short and direct, Full answers every part in depth. */
+export const DRAFTING_SPEED = ["standard", "full"] as const;
+export type DraftingSpeed = (typeof DRAFTING_SPEED)[number];
 export const COMPLEXITY = ["unknown", "low", "moderate", "high", "exceptional"] as const;
 export const SUPPORT_TIER = ["white_glove", "standard", "automated"] as const;
 export const RFP_LIFECYCLE_STATE = [
@@ -476,7 +479,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept",
   "fact.added", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
-  "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "proposed_change.put_back", "drafting.notes_saved", "drafting.stopped",
+  "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "proposed_change.put_back", "drafting.notes_saved", "drafting.speed_set", "drafting.stopped",
   "submission.authorized", "submission.receipt_recorded", "submission.reminder_marked", "outcome.recorded",
   "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.next_step_set", "rfp.deleted", "rfp.exported",

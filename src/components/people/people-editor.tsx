@@ -7,6 +7,8 @@ import { toast } from "sonner";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
+import { DRAFTING_SPEED, type DraftingSpeed } from "@/lib/domain/enums";
+import { SPEED_MEANS, SPEED_WORDS } from "@/lib/draft/speed-words";
 import { FormField } from "@/components/tsi/form-field";
 import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -49,6 +51,8 @@ export interface PersonDraft {
   email: string | null;
   phone: string | null;
   rfp_responsibility: string | null;
+  /** D-515. How fully RFPs they are deal owner on draft, unless an RFP says otherwise. Null: Standard. */
+  drafting_speed?: DraftingSpeed | null;
   left: boolean;
   covers: number;
   /** D-097: their resumes and bios on the People shelf, newest first. */
@@ -379,7 +383,7 @@ export function PersonDialog({
             onSubmit={(e) => {
               e.preventDefault();
               if (!v.name.trim() || pending) return;
-              run(save, form({ person_id: p.person_id, name: v.name, title: v.title, department: v.department, email: v.email, phone: v.phone, rfp_responsibility: v.rfp_responsibility }), () => setOpen(false), "save");
+              run(save, form({ person_id: p.person_id, name: v.name, title: v.title, department: v.department, email: v.email, phone: v.phone, rfp_responsibility: v.rfp_responsibility, drafting_speed: v.drafting_speed ?? "standard" }), () => setOpen(false), "save");
             }}
           >
             <DialogHeader>
@@ -404,6 +408,13 @@ export function PersonDialog({
             </div>
             <FormField label="Answers for">
               <Input {...text("rfp_responsibility")} autoComplete="off" />
+            </FormField>
+            <FormField label="Drafts on their RFPs">
+              <ChoiceSelect
+                value={v.drafting_speed ?? "standard"}
+                onValueChange={(x) => setV((s) => ({ ...s, drafting_speed: x as DraftingSpeed }))}
+                options={DRAFTING_SPEED.map((d) => ({ value: d, label: `${SPEED_WORDS[d]}: ${SPEED_MEANS[d].toLowerCase().replace(/\.$/, "")}` }))}
+              />
             </FormField>
             {p.person_id && addFile && !p.left && (
               <div className="grid gap-1.5 text-table">

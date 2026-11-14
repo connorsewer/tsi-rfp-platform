@@ -172,6 +172,7 @@ const EVENT_LABEL: Record<string, string> = {
   "proposed_change.rejected": "Proposed change rejected",
   "proposed_change.put_back": "Best guess put back",
   "drafting.notes_saved": "Drafting notes saved",
+  "drafting.speed_set": "Drafting speed set",
   "drafting.stopped": "Drafting run stopped",
   "export.xlsx_filled": "Questionnaire filled",
   "export.xlsx_working_copy": "Excel working copy downloaded",

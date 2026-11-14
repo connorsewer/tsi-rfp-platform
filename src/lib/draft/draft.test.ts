@@ -893,3 +893,24 @@ describe("drafting notes (D-178)", () => {
     expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id }).ok).toBe(false);
   });
 });
+
+describe("drafting speed (D-515)", () => {
+  it("first drafts on an RFP whose deal owner is set to Full are drafted at Full, with nobody pressing anything", async () => {
+    const { db, rfp_id } = seed();
+    const { people } = await import("@/lib/domain/schema");
+    const barb = db.insert(people).values({ name: "Barb Doe", drafting_speed: "full" }).returning().get();
+    db.update(rfp_opportunities).set({ opportunity_owner_id: barb.person_id }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const gw = stubGateway({ rerankScore: 5 });
+    await draftAll(db, gw, rfp_id, "first-drafts");
+    const drafts = gw.inputs.filter((i) => typeof (i as { requirement_text?: unknown }).requirement_text === "string" && "retrieved_sources" in (i as object));
+    expect(drafts.length).toBeGreaterThan(0);
+    for (const i of drafts) expect((i as { speed?: string }).speed).toBe("full");
+  });
+
+  it("leaves speed out at Standard, so the prompt reads as before", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const gw = stubGateway();
+    await draftResponse(db, gw, { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(gw.inputs.at(-1)).not.toHaveProperty("speed");
+  });
+});

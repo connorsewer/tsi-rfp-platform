@@ -10,6 +10,8 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { count } from "@/lib/format/count";
 import { draftResponse } from "./draft";
 import { NOTE_CHARS, type RevisionNote } from "./revise";
+import { SPEED_NOTE, speedOf, type SpeedRead } from "./speed";
+import type { DraftingSpeed } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { chargedToStarter } from "@/lib/domain/charge";
 import { isApprovedStatus } from "@/lib/review/approved";
@@ -67,6 +69,10 @@ export interface NotesPlan {
   /** Answers with a proposed change still to decide. */
   waiting: number;
   running: boolean;
+  /** D-515. The speed new drafts are written at, and where it comes from. */
+  speed: SpeedRead;
+  /** D-515. A speed Apply brings drafted answers to, beside the notes; null when only the notes apply. */
+  speedToApply: DraftingSpeed | null;
 }
 
 const latestJob = (db: Db, rfp_id: string) => withExpiry(db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, NOTES_KIND))).orderBy(desc(jobs.created_at)).get());
@@ -83,12 +89,14 @@ export function notesPlan(db: Db, rfp_id: string): NotesPlan {
     approved: settled.length,
     waiting: waiting.size,
     running: isJobLive(latestJob(db, rfp_id)),
+    speed: speedOf(db, rfp_id) ?? { speed: "standard", from: "default", owner: null },
+    speedToApply: speedToApply(db, rfp_id),
   };
 }
 
 export function applyDraftingNotes(db: Db, gateway: AiGateway, input: { rfp_id: string; actor_id: string }): NotesResult {
   const plan = notesPlan(db, input.rfp_id);
-  if (!plan.notes.trim()) return { ok: false, message: "Write the notes first." };
+  if (!plan.notes.trim() && !speedToApply(db, input.rfp_id)) return { ok: false, message: "Write the notes or choose a drafting speed first." };
   if (plan.running) return { ok: false, message: "The notes are already being applied." };
   if (plan.targets.length === 0) return { ok: false, message: plan.waiting ? "Every drafted answer already has a change to review." : "No drafted answer to apply them to." };
   const batch_id = `notes-${input.rfp_id}-${Date.now()}`;
@@ -100,13 +108,24 @@ export function applyDraftingNotes(db: Db, gateway: AiGateway, input: { rfp_id: 
   return { ok: true, message: `Applying the notes to ${count(plan.targets.length, "drafted answer")}. Each change waits for you to review.` };
 }
 
+/**
+ * D-515. The speed Apply brings drafted answers to: one a person chose on the RFP, or Full from the
+ * deal owner. Standard by default asks nothing, so applying the notes alone reads as it did.
+ */
+export function speedToApply(db: Db, rfp_id: string): DraftingSpeed | null {
+  const read = speedOf(db, rfp_id);
+  return read && (read.from === "rfp" || read.speed === "full") ? read.speed : null;
+}
+
 defineJobKind(NOTES_KIND, {
   run: async ({ db, gateway, job }) => {
     const rfp_id = job.rfp_id!;
     const { actor_id, only } = job.payload as { actor_id: string; only: string[] };
     const notes = db.select({ n: rfp_opportunities.drafting_notes }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.n?.trim();
-    if (!notes) throw new Error("The drafting notes were cleared.");
-    const note: RevisionNote = { kind: "drafting_notes", id: "drafting_notes", text: `The team's drafting notes for every answer on this RFP: ${notes}`, by: actor_id, quote: notes };
+    const speed = speedToApply(db, rfp_id);
+    if (!notes && !speed) throw new Error("The drafting notes were cleared.");
+    const text = [speed ? SPEED_NOTE[speed] : null, notes ? `The team's drafting notes for every answer on this RFP: ${notes}` : null].filter(Boolean).join(" ");
+    const note: RevisionNote = { kind: "drafting_notes", id: "drafting_notes", text, by: actor_id, quote: notes || SPEED_NOTE[speed!] };
     // Picked up again after a restart: an answer already proposed, or approved meanwhile, is left alone.
     const plan = new Set(notesPlan(db, rfp_id).targets);
     const todo = only.filter((id) => plan.has(id));

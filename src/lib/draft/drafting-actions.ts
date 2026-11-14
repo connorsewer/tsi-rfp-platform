@@ -28,6 +28,8 @@ import { checkAnswer, checkInBackground, isChecking } from "./check-answer";
 import { startConsistency } from "./consistency";
 import { draftResponse } from "./draft";
 import { applyDraftingNotes, setDraftingNotes } from "./notes";
+import { setDraftingSpeed } from "./speed";
+import { DRAFTING_SPEED } from "@/lib/domain/enums";
 import { personNote, revisedFrom, revisionNotes } from "./revise";
 import * as P from "./drafting-previews";
 
@@ -327,6 +329,20 @@ export const DRAFTING_ACTIONS = {
     preview: (i, { db }) => P.notesPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => setDraftingNotes(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-515. The RFP's drafting speed: Standard or Full. New drafts and revisions follow it. Undo this turn puts the speed before back. */
+  drafting_speed_set: defineAction({
+    name: "drafting_speed_set",
+    title: "Set the drafting speed",
+    describe: "Sets how fully new drafts on the RFP answer, standard (short and direct) or full (every part in depth), and leaves answers already drafted as they are.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, speed: z.enum(DRAFTING_SPEED).describe("standard for short, direct answers; full for every part answered in depth.") }),
+    preview: (i, { db }) => P.speedPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => setDraftingSpeed(db, { ...i, actor_id: principal.actor_id }),
   }),
 
   /** D-178. The consistency pass: every drafted answer read together, edits proposed. Approved answers are read, never edited. */
