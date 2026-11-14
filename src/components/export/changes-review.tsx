@@ -348,7 +348,8 @@ function ChangeCard({
     setHeldAs(decision);
     hold({
       key: heldKey,
-      message: `${decision === "accepted" ? "Accepted" : "Rejected"} the change to ${row.label}`,
+      // Design: the toast names the act, so Undo is clear; the row itself says which question waits.
+      message: decision === "accepted" ? "Change accepted" : "Change rejected",
       commit: async () => {
         const r = await decide({ change_id: row.change_id, decision, seen_version: row.current_version, ...edited });
         if (r.ok) {

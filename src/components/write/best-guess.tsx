@@ -204,7 +204,7 @@ export function BestGuessBlock({
     setHeldAs(decision);
     hold({
       key: heldKey,
-      message: decision === "accepted" ? `Kept the best guess as your edit.${blanks}` : "Removed the best guess",
+      message: decision === "accepted" ? `Kept as your edit.${blanks}` : "Best guess removed",
       commit: async () => {
         const r = await decide(rfpId, { change_id: guess.change_id, decision, edited_text: decision === "accepted" && edited ? edited : undefined, seen_version: guess.base_version || undefined });
         return { ok: r.ok, message: r.message ?? r.error ?? (r.ok ? "" : "Nothing changed.") };
