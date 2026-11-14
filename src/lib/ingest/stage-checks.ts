@@ -1,4 +1,4 @@
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { fieldRow } from "@/lib/extract/field-value";
 import { intake_events, package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
@@ -10,6 +10,7 @@ import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { portalExpected } from "./portal-expected";
+import { isReplaced, replacedIds } from "./replaces";
 
 /**
  * D-151. The portal checks, by the stage whose work they belong to: what was in the
@@ -314,11 +315,9 @@ export function triageDefaults(db: Db, rfp_id: string): TriageDefaults {
   const rfp = db.select({ methods: rfp_opportunities.submission_method, intake: rfp_opportunities.intake_event_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const methods = rfp?.methods ?? [];
   const last = latestChecklist(db, rfp_id);
-  const files = db
-    .select({ n: sql<number>`count(*)` })
-    .from(package_items)
-    .where(and(eq(package_items.rfp_id, rfp_id), ne(package_items.version_status, "superseded")))
-    .get()?.n;
+  // D-524: a file a later copy replaces doesn't count, whatever its name.
+  const fileRows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const files = fileRows.filter((f) => !isReplaced(f, replacedIds(fileRows))).length;
   const base = { methods, portal: portalExpected(methods), files: Number(files ?? 0) };
   if (last) {
     return { ...base, portal_name: last.portal_name, portal_url: last.portal_url, portal_found_in: null, downloadable_files_checked: last.downloadable_files_checked, known_gaps: last.known_gaps, access_blockers: last.access_blockers };
