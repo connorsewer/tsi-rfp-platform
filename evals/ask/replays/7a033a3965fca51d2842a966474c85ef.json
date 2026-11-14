@@ -1,0 +1,77 @@
+{
+ "key": "7a033a3965fca51d2842a966474c85ef",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b39f4b4468cd4c1006af88cb03f2887d193a957e240a45b6c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b39f4b4468cd4c1006af88cb03f2887d193a957e240a45b6c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b39f4b4468cd4c1006af88cb03f2887d193a957e240a45b6c",
+   "delta": "Signet proposed a best guess for question #34 about breach notification. It waits for you to read, edit, accept or reject it; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b39f4b4468cd4c1006af88cb03f2887d193a957e240a45b6c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b39f4b4468cd4c1006af88cb03f2887d193a957e240a45b6c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17369,
+     "noCache": 3,
+     "cacheRead": 17151,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17369,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 215
+      },
+      "cached_tokens": 17151
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17434
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b39f4b4468cd4c1006af88caf449087d1b71ea07cb941ca58",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

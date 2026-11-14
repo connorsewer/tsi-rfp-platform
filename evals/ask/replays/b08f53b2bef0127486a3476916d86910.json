@@ -1,0 +1,77 @@
+{
+ "key": "b08f53b2bef0127486a3476916d86910",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_099b368ea7bdc7cf006af888ad7a3887d1b2f5b2204488898e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099b368ea7bdc7cf006af888ad7a3887d1b2f5b2204488898e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_099b368ea7bdc7cf006af888ad7a3887d1b2f5b2204488898e",
+   "delta": "Section 1 is **Company background**. All three answers use “TSI.” [[/rfps/⟨id:1⟩/drafting/document]][[⟨id:3⟩]][[⟨id:4⟩]][[⟨id:5⟩]]\n\nI proposed replacing it with “Transworld Systems” in answer #12. **The change is waiting for your review; the answer has not changed.** The proposal does not establish the documented experience it lists as missing. You can ask an expert about that or provide your own words. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved. You can edit their wording on **Answers**. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_099b368ea7bdc7cf006af888ad7a3887d1b2f5b2204488898e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_099b368ea7bdc7cf006af888ad7a3887d1b2f5b2204488898e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28398,
+     "noCache": 3,
+     "cacheRead": 28065,
+     "cacheWrite": 330
+    },
+    "outputTokens": {
+     "total": 278,
+     "text": 278,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28398,
+     "input_tokens_details": {
+      "cache_write_tokens": 330,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 330
+      },
+      "cached_tokens": 28065
+     },
+     "output_tokens": 278,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28676
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_099b368ea7bdc7cf006af888abc62087d182bd9e9ebe93bb1d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
