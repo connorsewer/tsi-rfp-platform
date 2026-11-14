@@ -212,7 +212,7 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                         {/* A narrow pane gives the name the room, and says what Signet did under it. */}
                         <div className="truncate text-meta font-normal text-muted-foreground @xl:hidden">{did}</div>
                         {/* D-524: the newer copy's name in the row itself, not only in a tip a phone can't hover. */}
-                        {newer && <div className="truncate text-meta font-normal">Replaced by “{nameOf.get(newer)}”</div>}
+                        {newer && <div className="text-meta font-normal whitespace-normal [overflow-wrap:anywhere]">Replaced by “{nameOf.get(newer)}”</div>}
                         {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
