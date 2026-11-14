@@ -8,7 +8,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, type JobContext } from "./queue";
-import { extractionRefusal, extractionUnfinished, markPackageReady, runExtraction } from "@/lib/extract/run";
+import { extractionRefusal, extractionUnfinished, markPackageReady, requirementsLine, runExtraction } from "@/lib/extract/run";
 import { rereadRefusal, rereadRequirements, rereadSentence } from "@/lib/extract/reread";
 import { readFilePlan, readOneFile } from "@/lib/extract/read-file";
 import { extractMetadata } from "@/lib/extract/metadata";
@@ -232,7 +232,9 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
   say(0.25, "Reading the fields again");
   const fields = await extractMetadata(db, gateway, rfp_id, job.correlation_id);
   say(0.5, "Reading the requirements again");
-  const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"));
+  const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"), {
+    onProgress: (done, total) => say(0.5 + 0.4 * (done / total), requirementsLine(done, total, true)),
+  });
   if (unsortedForms(db, rfp_id).length) {
     say(0.9, "Sorting the required forms");
     await sortRequiredForms(db, gateway, rfp_id, job.correlation_id);

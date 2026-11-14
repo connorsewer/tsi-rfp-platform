@@ -9,7 +9,7 @@ const qs = (n: number) => `${n} ${n === 1 ? "question" : "questions"}`;
 
 /**
  * Beside Confirm tier and plan, what first drafts will cover and cost, before they run, and (D-194 3d) what they will
- * read about the bid. D-506 step 2: they may already be underway from the pursue decision; this says what is left.
+ * read about the bid. D-506 step 2: they may already be underway from the end of reading (D-519), before any decision; this says what is left.
  * Says nothing when first drafts are off.
  */
 export async function FirstDraftsNote({ db, rfpId }: { db: Db; rfpId: string }) {

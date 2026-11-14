@@ -228,9 +228,9 @@ jobs:
           rm -rf "$dir" && mkdir -p "$dir"
           cp /var/cache/apt/archives/*.deb "$dir"/ 2>/dev/null ||
             echo "::warning::apt kept no .deb files, so the cache is empty and install-deps runs every run until the runner image changes."
-      # About 8 minutes with every spec; 12 leaves room for one slow test without hiding a hang.
+      # 12 until 11-13, when 102 specs passed in 12.0 minutes and the step still timed out; 18 leaves room for one slow test without hiding a hang.
       - if: steps.plan.outputs.full == 'true'
-        timeout-minutes: 12
+        timeout-minutes: 18
         run: npm run e2e
       - if: failure() && steps.plan.outputs.full == 'true'
         uses: actions/upload-artifact@v4

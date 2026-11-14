@@ -42,6 +42,7 @@ import { count } from "@/lib/format/count";
 import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
+import { formFields, type FormField } from "@/lib/extract/form-fields";
 import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPicked, MovePicked, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
@@ -73,9 +74,9 @@ import { obligationPhrase, readsAsLeadIn } from "@/lib/extract/obligation";
 import { RfpWords } from "@/components/tsi/rich-text";
 import { rowsAsWords } from "@/lib/text/rich";
 
-const VIEWS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
+const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as const;
 /** D-376: the views' names; the two views off the list were folds under each file. */
-const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
+const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", twice: "Listed twice", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
 const NO_DEPARTMENTS: ExpertDepartment[] = [];
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
@@ -443,11 +444,14 @@ export function RequirementsView({
     setPickOn(false);
   };
 
+  // A question a read listed twice for one answer cell: the view shows each copy beside the row it repeats, so a person can remove it.
+  const twice = useMemo(() => new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : []))), [data.rows]);
   const matches = useMemo(() => {
     const words = p.q.toLowerCase().split(/\s+/).filter(Boolean);
     return data.rows.filter(
       (r) =>
         (p.filter !== "gates" || isGate(r)) &&
+        (p.filter !== "twice" || twice.has(r.id)) &&
         (!p.kind || r.kind === p.kind) &&
         (!p.mandatory || r.mandatory === p.mandatory) &&
         (!p.library || r.library?.level === p.library) &&
@@ -459,7 +463,7 @@ export function RequirementsView({
         (!p.gate || gateOrigin(r) === p.gate) &&
         words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
     );
-  }, [data.rows, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  }, [data.rows, twice, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -472,6 +476,8 @@ export function RequirementsView({
     }
     return out;
   }, [matches, p.file, data.reads, data.rows]);
+  // Rows of one form question name their field first, or every one reads the same once cut to two lines (PECO).
+  const fields = useMemo(() => formFields(data.rows), [data.rows]);
   const changedCount = useMemo(() => data.rows.filter((r) => r.kind !== "heading" && r.words).length, [data.rows]);
   // D-235: the people who own a row on this RFP, A to Z, for the Owner filter.
   const owners = useMemo(() => [...new Map(data.rows.flatMap((r) => (r.owner ? [[r.owner.id, r.owner.name] as const] : []))).entries()].sort((a, b) => a[1].localeCompare(b[1])), [data.rows]);
@@ -619,7 +625,7 @@ export function RequirementsView({
   const activeRow = data.rows.find((r) => r.id === active) ?? null;
   // The RFP's page beside the list, on a wide page, wherever the list has rows from read files.
   // D-376: the views that list requirement rows; the others list forms, removed rows or passages.
-  const rowsView = p.filter === "all" || p.filter === "gates";
+  const rowsView = p.filter === "all" || p.filter === "gates" || p.filter === "twice";
   const paged = rowsView && data.reads.length > 0;
   // D-375: the counts come from the server, the same numbers Ask reads.
   const gateCount = f.gates;
@@ -628,7 +634,7 @@ export function RequirementsView({
     for (const r of data.rows) n[gateOrigin(r)]++;
     return n;
   }, [data.rows]);
-  const counts = { all: f.requirements, gates: gateCount, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
+  const counts = { all: f.requirements, gates: gateCount, twice: data.rows.filter((r) => r.twin_of).length, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
   const usual = useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]);
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
   const usualGate = useMemo(() => {
@@ -923,7 +929,7 @@ export function RequirementsView({
           </TableHeader>
           <TableBody>
             {matches.map((r) => (
-              <RequirementRow key={r.id} row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
+              <RequirementRow key={r.id} row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
             ))}
           </TableBody>
         </Table>
@@ -987,7 +993,7 @@ interface RowActs {
  * One row of the list. A big RFP lists hundreds (PECO: about 750), so a row draws again only when its own props change:
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
-const RequirementRow = memo(function RequirementRow({ row: r, below, active, current, picked, fileLabel, look, acts }: { row: RequirementView; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
+const RequirementRow = memo(function RequirementRow({ row: r, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
   const { rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
   // Shift on the box, between its click and its change.
   const shift = useRef(false);
@@ -1071,7 +1077,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
           <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
             {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                 row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
-            <RowLines text={r.text} />
+            <RowLines text={r.text} field={field} />
             {/* D-393: the row's file where it differs from the row above, and "Words changed" where a person changed them: history, so plain muted words, wrapped, never cut. */}
             {(fileLabel !== null || r.words) && (
               <span className="mt-0.5 flex flex-wrap gap-x-1.5 text-meta font-normal text-muted-foreground">
@@ -1080,6 +1086,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
                 {r.words && <span className="whitespace-nowrap">Words changed</span>}
               </span>
             )}
+            {r.twin_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">Listed twice: the same question as {r.twin_of.label ?? "another row"}</span>}
             {/* D-402: a one-choice gate says how many choices it holds; a choice row says whose gate it is in. */}
             {r.gate?.choices && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">One of {r.gate.choices.length} choices</span>}
             {r.gate?.choice_of && <span className="mt-0.5 block text-meta font-normal text-muted-foreground">A choice in the gate on {r.gate.choice_of.name}</span>}
@@ -1670,8 +1677,17 @@ function WordsLine({ words: w, zone }: { words: NonNullable<RequirementView["wor
 }
 
 /** D-407: a row's words in the list, a buyer's table as its rows' words. */
-function RowLines({ text }: { text: string }) {
+function RowLines({ text, field }: { text: string; field?: FormField }) {
   const words = rowsAsWords(text);
+  if (field)
+    return (
+      <span>
+        <span className="block break-words">{field.field}</span>
+        <span className="line-clamp-1 text-meta text-muted-foreground" title={field.question}>
+          {field.question}
+        </span>
+      </span>
+    );
   return (
     <span className="line-clamp-2 whitespace-pre-line max-sm:line-clamp-3" title={words}>
       {words}
