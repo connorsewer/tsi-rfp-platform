@@ -123,6 +123,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Withdrew a comment on ${q}`;
     case "drafting.notes_saved":
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
+    case "drafting.speed_set":
+      return e.new_state === "full" ? "Set answers on this RFP to Full" : e.new_state === "standard" ? "Set answers on this RFP to Standard" : "Put the drafting speed back to the deal owner's";
     case "package.missing_handled":
       return `Marked ${quoted(m.item)} handled`;
     case "package.missing_reopened":

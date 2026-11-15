@@ -168,11 +168,11 @@ export function TourCard() {
       ? chaptersFor(onboarding.role).filter(walksSample).find((c) => c.key !== tour.chapter && !onboarding.chaptersDone.includes(c.key) && (!c.rfp || (tour.rfpId && tour.chapter !== "practice")))
       : undefined;
 
-  useKeys([{ keys: "escape", label: "End the tour", enabled: !!tour, run: end }], { layer: "global", group: "Everywhere" });
+  useKeys([{ keys: "escape", moves: true, label: "End the tour", enabled: !!tour, run: end }], { layer: "global", group: "Everywhere" });
   useKeys(
     [
-      { keys: "arrowright", label: "Next tour card", enabled: !!forward, run: () => void (forward && router.push(forward)) },
-      { keys: "arrowleft", label: "Previous tour card", enabled: !!back, run: () => void (back && router.push(back)) },
+      { keys: "arrowright", moves: true, label: "Next tour card", enabled: !!forward, run: () => void (forward && router.push(forward)) },
+      { keys: "arrowleft", moves: true, label: "Previous tour card", enabled: !!back, run: () => void (back && router.push(back)) },
     ],
     { within: cardRef, group: "Tour" },
   );

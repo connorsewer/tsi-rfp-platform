@@ -5,7 +5,7 @@ import { liveGroups } from "./shortcuts-dialog";
 // D-100: the `?` sheet lists what the keymap holds now, Ask's keys included.
 
 let id = 0;
-const entry = (over: Partial<Entry> & Pick<Entry, "keys" | "group" | "layer">): Entry => ({ id: ++id, order: id, enabled: true, within: undefined, run: () => {}, ...over });
+const entry = (over: Partial<Entry> & Pick<Entry, "keys" | "group" | "layer">): Entry => ({ id: ++id, order: id, enabled: true, within: undefined, run: () => {}, moves: false, ...over });
 const mounted = { current: {} as HTMLElement };
 
 describe("the shortcuts sheet", () => {
