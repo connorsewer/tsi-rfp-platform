@@ -8,7 +8,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
 
 /**
@@ -153,7 +153,8 @@ export function checkFactLinks(db: Db): { changed: string[] } {
   const r = refreshFactLinks(db);
   const problem = r.changed.length ? new Error(factLinksFinding(db, r.changed)) : null;
   if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: r.changed });
-  recordBackgroundRun(db, "fact_links", !problem, problem);
+  if (problem) backgroundRunFailed(db, "fact_links", problem);
+  else backgroundRunWorked(db, "fact_links");
   return r;
 }
 
