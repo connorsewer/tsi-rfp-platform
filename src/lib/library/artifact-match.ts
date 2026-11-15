@@ -6,6 +6,7 @@ import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { isListedForm, type RequiredFormTiming } from "@/lib/extract/listed-forms";
 import { tsiDay } from "@/lib/time/days";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-021. Matches an RFP's required artifacts ("Certificate of Insurance", "W-9") to the
@@ -46,7 +47,7 @@ export interface AttachedDoc extends LibraryDoc {
 }
 
 export function addDays(day: string, days: number): string {
-  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 /** Where a file stands today. `replaced` wins: a newer version is what should go out. */

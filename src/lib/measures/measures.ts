@@ -6,6 +6,7 @@ import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-450. The Phase 0 measures: how long a bid took, how much hand work its question list needed, how much of
@@ -28,7 +29,6 @@ export const FIX_EVENTS: ReadonlySet<string> = new Set([
 /** Time in Signet is counted in windows of this many minutes: a person who acted in a window spent it. */
 export const TOUCH_WINDOW_MINUTES = 5;
 
-const DAY = 86_400_000;
 
 /**
  * Who is a person, by D-447's rule (`src/lib/domain/actor-kind.ts`): an account's actor id, a People id, an
@@ -128,7 +128,7 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
     .all();
   const started = events.find((e) => e.type === "package_item.captured")?.at ?? null;
   const t0 = started ? Date.parse(started) : null;
-  const dayOf = (at: string | undefined) => (t0 === null || at === undefined ? null : round1((Date.parse(at) - t0) / DAY));
+  const dayOf = (at: string | undefined) => (t0 === null || at === undefined ? null : round1((Date.parse(at) - t0) / DAY_MS));
   const firstOf = (type: string) => events.find((e) => e.type === type)?.at;
   const lastOf = (type: string) => events.findLast((e) => e.type === type)?.at;
 

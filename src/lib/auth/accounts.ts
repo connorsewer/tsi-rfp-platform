@@ -10,6 +10,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
 import { WindowCounter } from "@/lib/shell/request-guard";
 import { INVITE_DAYS } from "./invite";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -48,7 +49,7 @@ export type AccountResult = { ok: true; message: string } | { ok: false; message
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const token = () => randomBytes(32).toString("base64url");
-const days = (n: number, from: Date) => new Date(from.getTime() + n * 86_400_000).toISOString();
+const days = (n: number, from: Date) => new Date(from.getTime() + n * DAY_MS).toISOString();
 
 /** Clears a lock and its count: on a sign-in, a new link, or a changed password. */
 const UNLOCKED = { failed_count: 0, failed_since: null, locked_until: null } as const;
@@ -283,7 +284,7 @@ function lockedUntil(a: { locked_until: string | null }, now: Date): boolean {
 /** Whether this person signed in from this address in the last 30 days. No address, or one the proxy didn't name ("local"), is never known. */
 function knownAddress(db: Db, person_id: string, address: string | null, now: Date): boolean {
   if (!address || address === "local") return false;
-  const since = new Date(now.getTime() - ACCOUNT_LOCK.known_address_days * 86_400_000).toISOString();
+  const since = new Date(now.getTime() - ACCOUNT_LOCK.known_address_days * DAY_MS).toISOString();
   return Boolean(
     db
       .select({ id: workflow_events.event_id })
@@ -396,7 +397,7 @@ export function sessionPerson(db: Db, t: string | undefined, now: Date = new Dat
         isNull(sessions.revoked_at),
         gt(sessions.expires_at, at),
         // Sessions made before G-07a slid 14 days at a time with no end; the 30-day cap holds them too.
-        gt(sessions.created_at, new Date(now.getTime() - SESSION_MAX_DAYS * 86_400_000).toISOString()),
+        gt(sessions.created_at, new Date(now.getTime() - SESSION_MAX_DAYS * DAY_MS).toISOString()),
         isNull(accounts.turned_off_at),
       ),
     )

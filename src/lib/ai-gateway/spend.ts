@@ -9,6 +9,7 @@ import { policy } from "@/config/policy";
 import { SpendCeilingError, type SpendScope } from "./contracts";
 import { getSpendWindowStart } from "./settings";
 import { dayInZone, startOfDayIn, teamZone, TSI_ZONE } from "@/lib/time/zone";
+import { DAY_MS } from "@/lib/time/day";
 
 type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 
@@ -200,7 +201,7 @@ export function personWindowStart(stored: string | null | undefined, period: All
 
 /** When a person's allowance starts again: midnight on the team's clock for a day allowance, else next Monday 00:00 (D-158). */
 export function personResetsAt(period: AllowancePeriod, now: Date = new Date()): string {
-  return period === "day" ? startOfDayIn(now, teamZone(), 1).toISOString() : weekStart(new Date(weekStart(now).getTime() + 8 * 86_400_000)).toISOString();
+  return period === "day" ? startOfDayIn(now, teamZone(), 1).toISOString() : weekStart(new Date(weekStart(now).getTime() + 8 * DAY_MS)).toISOString();
 }
 
 /** D-182. The share of each pool kept for system work, between 0 and 1. */

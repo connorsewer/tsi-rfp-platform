@@ -25,6 +25,7 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { InfoTip } from "@/components/tsi/info-tip";
+import { DAY_MS } from "@/lib/time/day";
 
 
 const RECORD_RULE = "Nothing here is edited or removed";
@@ -35,7 +36,7 @@ function dayLabel(iso: string, zone: string): string {
   const key = dayKey(iso, zone);
   const now = new Date();
   if (key === dayInZone(now, zone)) return "Today";
-  if (key === dayInZone(new Date(now.getTime() - 86_400_000), zone)) return "Yesterday";
+  if (key === dayInZone(new Date(now.getTime() - DAY_MS), zone)) return "Yesterday";
   const sameYear = key.slice(0, 4) === dayInZone(now, zone).slice(0, 4);
   return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: zone });
 }
