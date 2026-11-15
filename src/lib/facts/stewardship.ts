@@ -5,7 +5,7 @@ import { fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
 import { extractNumbers, type FactRow } from "@/lib/governance/numbers";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
-import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
+import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
 import { tsiDay } from "@/lib/time/days";
@@ -115,7 +115,7 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
   if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
   const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
-  if (!Number.isInteger(days) || days < 7 || days > 730) return { ok: false, message: "Check it every 7 to 730 days." };
+  if (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX) return { ok: false, message: REVIEW_RANGE_WORDS };
   const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
   const updated_at = upsertSteward(db, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
   event(db, "fact.owner_set", input.actor_id, input.fact_id, {

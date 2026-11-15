@@ -14,6 +14,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { count } from "@/lib/format/count";
+import type { StepKind } from "@/lib/chain/steps";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -70,7 +71,7 @@ export function extractionRefusal(db: Db, rfp_id: string): string | null {
  * run adds no row twice.
  */
 export function extractionUnfinished(db: Db, rfp_id: string): boolean {
-  const run = (kind: string, status?: "succeeded") =>
+  const run = (kind: StepKind, status?: "succeeded") =>
     !!db
       .select({ id: jobs.job_id })
       .from(jobs)
@@ -84,7 +85,7 @@ export function extractionUnfinished(db: Db, rfp_id: string): boolean {
 function extractionRan(db: Db, rfp_id: string): boolean {
   if (extractionUnfinished(db, rfp_id)) return false;
   return (
-    !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction"), eq(jobs.status, "succeeded"))).limit(1).get() ||
+    !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction" satisfies StepKind), eq(jobs.status, "succeeded"))).limit(1).get() ||
     !!db.select({ id: extracted_fields.extracted_field_id }).from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).limit(1).get() ||
     !!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()
   );
@@ -151,7 +152,7 @@ export async function runExtraction(
   correlation_id: string,
   opts: RunExtractionOptions = {},
 ): Promise<RunExtractionResult> {
-  const job_id = opts.job_id ?? startJob(db, { kind: "extraction", rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
+  const job_id = opts.job_id ?? startJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
   const job = { job_id };
   let stopVouching: (() => void) | null = null;
 

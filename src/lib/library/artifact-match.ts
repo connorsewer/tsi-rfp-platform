@@ -21,7 +21,7 @@ const MATCHABLE = new Set<DocType>([
 
 /** Trust states a file can't be attached from: retired, replaced or refused. */
 
-/** How far ahead a valid-through date reads as "expiring". Matches the library's Expiring queue. */
+/** How far ahead a file's valid-through date reads as "expiring". */
 export const EXPIRING_DAYS = 30;
 
 export type DocState = "current" | "expiring" | "expired" | "replaced";

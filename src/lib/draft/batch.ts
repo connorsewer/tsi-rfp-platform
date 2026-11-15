@@ -8,7 +8,7 @@ import { ai_runs, jobs, requirements, response_items, workflow_events } from "@/
 import type { Via } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
-import { drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { DRAFTING_KIND, drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, vouch } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
@@ -18,6 +18,7 @@ import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 import { heldByList } from "@/lib/extract/list-gate";
 import { heldByGuess } from "./guess-hold";
+
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -111,7 +112,7 @@ export async function draftAll(
   correlation_id: string,
   opts: DraftAllOptions = {},
 ): Promise<DraftAllResult> {
-  const job_id = opts.job_id ?? startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: "Finding questions without a draft" }).job_id;
+  const job_id = opts.job_id ?? startJob(db, { kind: DRAFTING_KIND, rfp_id, correlation_id, progress_message: "Finding questions without a draft" }).job_id;
   let stopVouching: (() => void) | null = null;
   const skipped: DraftAllResult["skipped"] = [];
   let drafted = 0;
@@ -273,7 +274,7 @@ export const FIRST_DRAFTS_ACTOR = "signet.first_drafts";
  */
 export function enqueueDrafting(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, progress_message: string, payload: DraftingPayload = {}): JobRow | null {
   if (drafterLive(latestDraftingJob(db, rfp_id))) return null;
-  return enqueue(db, { kind: "drafting", rfp_id, correlation_id, progress_message, payload }, { gateway });
+  return enqueue(db, { kind: DRAFTING_KIND, rfp_id, correlation_id, progress_message, payload }, { gateway });
 }
 
 /** How many drafts an interrupted run still had to do, from its plan and its progress. */
@@ -282,7 +283,7 @@ export function draftsLeft(job: Pick<JobRow, "payload" | "progress">): number {
   return Math.max(0, queued - Math.round(job.progress * queued));
 }
 
-defineJobKind("drafting", {
+defineJobKind(DRAFTING_KIND, {
   run: async ({ db, gateway, job }) => {
     const p = job.payload as DraftingPayload;
     const ask = new Set(Array.isArray(p.ask) ? p.ask : []);
@@ -415,7 +416,7 @@ export function latestDraftingJob(db: Db, rfp_id: string) {
     db
       .select()
       .from(jobs)
-      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting")))
+      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, DRAFTING_KIND)))
       .orderBy(desc(jobs.created_at))
       .get(),
   );
