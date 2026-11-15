@@ -10,7 +10,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
+import { EXPIRING_DAYS, FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
 import { cleanParams, type SavedView } from "@/lib/library/view-params";
 import { FACET_TITLES, facetLabel, fmt } from "./labels";
 
@@ -55,7 +55,7 @@ export function viewParts(params: Record<string, string>, names?: Record<string,
         })
       : [],
   );
-  if (params.queue) parts.push(`Queue: ${params.queue === "review" ? "In review" : params.queue === "unreviewed" ? "Never reviewed" : "Review due in 30 days"}`);
+  if (params.queue) parts.push(`Queue: ${params.queue === "review" ? "In review" : params.queue === "unreviewed" ? "Never reviewed" : `Review due in ${EXPIRING_DAYS} days`}`);
   if (params.all) parts.push("Retired shown");
   return parts;
 }

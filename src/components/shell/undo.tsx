@@ -22,6 +22,8 @@ import { onKeyAct, useKeys } from "@/components/shell/keymap";
  */
 
 export const UNDO_MS = 6_000;
+/** How long a toast with an Undo button stays, unless the act sets its own length. */
+export const UNDO_TOAST_MS = 10_000;
 
 export interface Result {
   ok: boolean;
@@ -209,7 +211,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
           router.refresh();
         });
       };
-      const duration = r.duration ?? 10_000;
+      const duration = r.duration ?? UNDO_TOAST_MS;
       const id = toast(r.message, { duration, action: { label: "Undo", onClick: undo } });
       store.setLast(undo);
       setTimeout(() => store.clearLast(undo), duration);

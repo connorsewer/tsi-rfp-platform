@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
-import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type LibrarySort, type Queue } from "@/lib/library/facets";
+import { EXPIRING_DAYS, FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type LibrarySort, type Queue } from "@/lib/library/facets";
 import { sameParams, type SavedView } from "@/lib/library/view-params";
 import { ViewDialog, mayChange, paramsOf, type SavedViewsProps, type ViewDialogMode } from "./saved-views";
 import type { LibraryHealth } from "@/lib/library/load";
@@ -64,7 +64,7 @@ const PARAMS = {
   view: parseAsStringLiteral(LIBRARY_LAYOUTS),
 };
 
-const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
+export const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: `review due in ${EXPIRING_DAYS} days` };
 export interface LibraryViewProps {
   rows: LibraryRow[];
   health: LibraryHealth;
