@@ -20,7 +20,8 @@ function seedForms() {
   const found = db.select().from(rfp_opportunities).all().find((r) => r.rfp_name.startsWith("FAU College of Medicine"));
   if (!found) throw new Error("The fixture has no FAU RFP: has seed-worst-case.ts changed?");
   const rfp = found;
-  const ACTOR = "joana.ramos";
+  // D-447: the fixture acts as Nikki, who is on People, so these acts are stored as a person's.
+  const ACTOR = "nikki.parker";
   const DAY = 86_400_000;
   const at = (days: number) => new Date(Date.now() + days * DAY);
   const dayOf = (days: number) => at(days).toISOString().slice(0, 10);
