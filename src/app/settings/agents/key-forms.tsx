@@ -282,7 +282,7 @@ function KeyEditRow({ k, actsOn, close }: { k: KeyRowView; actsOn: boolean; clos
   const sameLanes = [...lanes].sort().join() === k.lanes.filter((l) => l !== "read").sort().join();
   const dirty = name.trim() !== k.name || !sameLanes || Number(cap) !== k.cap_usd || daysChanged;
   useUnsavedGuard(dirty, `Your changes to ${k.name} are not saved.`);
-  useKeys([{ keys: "escape", label: "Cancel the change", run: close }], { within: ref, group: "Agent keys" });
+  useKeys([{ keys: "escape", moves: true, label: "Cancel the change", run: close }], { within: ref, group: "Agent keys" });
 
   const missing = !name.trim() ? "Name the key." : cap.trim() === "" ? "Set a daily cap." : days.trim() === "" ? "Say how many days it lasts." : null;
   const n = Number(days);

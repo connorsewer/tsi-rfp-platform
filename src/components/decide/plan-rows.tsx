@@ -51,7 +51,7 @@ import { DatePicker } from "@/components/tsi/date-picker";
 /** Esc leaves the edit while focus is inside it (docs/ui/interaction.md, Keys: a region's own binding). */
 function useEscToCancel<T extends HTMLElement>(on: boolean, cancel: () => void) {
   const ref = useRef<T>(null);
-  useKeys([{ keys: "escape", label: "Cancel the edit", enabled: on, run: cancel }], { within: ref, group: "Plan" });
+  useKeys([{ keys: "escape", moves: true, label: "Cancel the edit", enabled: on, run: cancel }], { within: ref, group: "Plan" });
   return ref;
 }
 

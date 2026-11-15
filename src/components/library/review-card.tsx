@@ -126,8 +126,8 @@ export function ReviewKeys({ prevHref, nextHref }: { prevHref: string | null; ne
   };
   useKeys(
     [
-      { keys: "j", label: "Next entry", run: () => go(nextHref) },
-      { keys: "k", label: "Previous entry", run: () => go(prevHref) },
+      { keys: "j", moves: true, label: "Next entry", run: () => go(nextHref) },
+      { keys: "k", moves: true, label: "Previous entry", run: () => go(prevHref) },
     ],
     { group: "Review queue" },
   );

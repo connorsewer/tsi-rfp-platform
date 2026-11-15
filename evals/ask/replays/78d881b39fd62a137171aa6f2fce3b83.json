@@ -1,0 +1,77 @@
+{
+ "key": "78d881b39fd62a137171aa6f2fce3b83",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd3b5e34f6646a2006af88a6af2f087d1819ad198d4f76d46",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd3b5e34f6646a2006af88a6af2f087d1819ad198d4f76d46",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd3b5e34f6646a2006af88a6af2f087d1819ad198d4f76d46",
+   "delta": "For this RFP, go to **Export** and press **Download branded .docx**. The Word file contains the cover, letter, executive summary, and approved answers in TSI’s format. [[/rfps/⟨id:1⟩/export]]\n\nOnly 4 of the 20 answers are approved so far, so the branded file will not include the other answers as approved answers. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd3b5e34f6646a2006af88a6af2f087d1819ad198d4f76d46",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd3b5e34f6646a2006af88a6af2f087d1819ad198d4f76d46",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18524,
+     "noCache": 3,
+     "cacheRead": 18392,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18524,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 18392
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18662
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd3b5e34f6646a2006af88a69e5b887d187f93ac2cd731d34",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

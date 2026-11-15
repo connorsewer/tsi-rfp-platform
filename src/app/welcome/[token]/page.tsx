@@ -6,6 +6,7 @@ import { getDb } from "@/lib/domain/db";
 import { TextLink } from "@/components/tsi/text-link";
 import { acceptInviteAction } from "@/app/sign-in/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
+import { INVITE_DAYS } from "@/lib/auth/invite";
 
 export const dynamic = "force-dynamic";
 // The token is the credential: keep it out of search indexes and out of Referer headers.
@@ -26,7 +27,7 @@ export default async function WelcomePage({ params }: PageProps<"/welcome/[token
   const who = inviteFor(getDb(), token);
   if (!who) {
     return (
-      <SignInFrame title="This link has expired" lede="It was already used, or it is more than 7 days old. Ask a super admin to send a new one.">
+      <SignInFrame title="This link has expired" lede={`It was already used, or it is more than ${INVITE_DAYS} days old. Ask a super admin to send a new one.`}>
         <TextLink href="/sign-in">Go to sign in</TextLink>
       </SignInFrame>
     );

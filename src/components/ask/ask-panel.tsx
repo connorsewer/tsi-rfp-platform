@@ -208,7 +208,7 @@ export function AskPanel({
   useKeys(
     [
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: esc === "stop" ? "Stop the answer" : esc === "wide" ? "Put the wide table away" : esc === "dock" ? "Back to the panel" : esc === "close" ? "Close Ask" : undefined,
         enabled: esc !== null,
         run: () => {
@@ -220,9 +220,9 @@ export function AskPanel({
         },
       },
       // Listed for the ? sheet; the composer's own key handler does the stepping, only from an untouched draft (recall.ts).
-      { keys: "arrowup", label: "Your earlier questions", enabled: ask.turns.length > 0, run: () => false },
+      { keys: "arrowup", moves: true, label: "Your earlier questions", enabled: ask.turns.length > 0, run: () => false },
       // With the column there, the keys put focus in its search instead.
-      { keys: "g c", label: "Your conversations", run: () => (columnShown ? conversationsNav.current?.querySelector<HTMLElement>("[data-conversations-search]")?.focus() : setListOpen(true)) },
+      { keys: "g c", moves: true, label: "Your conversations", run: () => (columnShown ? conversationsNav.current?.querySelector<HTMLElement>("[data-conversations-search]")?.focus() : setListOpen(true)) },
     ],
     { layer: "ask", within: panel, group: "Ask" },
   );

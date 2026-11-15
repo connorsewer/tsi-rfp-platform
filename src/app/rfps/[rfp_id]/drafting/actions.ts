@@ -61,6 +61,9 @@ export const unlinkSameQuestionAction = serverAction("requirement_unlink_same", 
 /** D-178. The RFP's drafting notes: new drafts and revisions follow them. */
 export const saveDraftingNotes = serverAction("drafting_notes_save", (rfp_id: string, fd: FormData) => ({ rfp_id, notes: String(fd.get("notes") ?? "") }));
 
+/** D-515. The RFP's drafting speed, Standard or Full: new drafts and revisions follow it. */
+export const setDraftingSpeedAction = serverAction("drafting_speed_set", (rfp_id: string, speed: string) => ({ rfp_id, speed }));
+
 /** D-178. The consistency pass: every drafted answer read together, edits proposed. Approved answers are read, never edited. */
 export const checkConsistencyAction = serverAction("drafting_check_consistency", (rfp_id: string) => ({ rfp_id }));
 
