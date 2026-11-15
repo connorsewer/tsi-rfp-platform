@@ -9,6 +9,7 @@ import { firstName } from "@/lib/text/first-name";
 import { mailer, siteUrl, type Env, type Mailer } from "./mailer";
 import { emailOn } from "./setting";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-142. The app emails a person the link it just made for them: an expert question, an answer
@@ -154,7 +155,7 @@ export async function sendReminders(db: Db, deps: EmailDeps = {}): Promise<numbe
   const env = deps.env ?? process.env;
   const now = deps.now ?? new Date();
   if (!emailOn(db, m, env)) return 0;
-  const since = new Date(now.getTime() - 60 * 86_400_000).toISOString();
+  const since = new Date(now.getTime() - 60 * DAY_MS).toISOString();
   const events = db.select().from(workflow_events).where(and(inArray(workflow_events.event_type, ["email.sent", "email.failed"]), gt(workflow_events.event_at, since))).all();
   const reminded = new Set(events.map((e) => (e.metadata as { reminder_of?: string }).reminder_of).filter(Boolean));
   let n = 0;

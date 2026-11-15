@@ -185,7 +185,7 @@ describe("openActs", () => {
     // background_stalled needs a timer that keeps failing (D-162).
     backgroundRunFailed(db, "portal_watch", new Error("SAM.gov: request failed with status code 401"));
     // routed_intake needs an intake item someone routed to Nikki (D-175).
-    db.insert(S.people).values({ person_id: NIKKI, name: "Nikki Parker" }).run();
+    // Nikki's People row is one of the fixture people (D-447).
     const routed = db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1) }).returning().get();
     reviewIntake(db, { intake_event_id: routed.intake_event_id, review_outcome: "routed", reviewed_by: "joana.neal", routed_to: NIKKI });
     // crm_create needs an RFP Nikki converted from Intake with no CRM record, and a CRM connection (D-180).

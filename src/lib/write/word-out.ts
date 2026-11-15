@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import type { DocumentSection } from "./document";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * Writer view W3: work on the proposal outside the app. A person takes some answers out to Word
@@ -83,7 +84,7 @@ export function outWith(db: Db, rfp_id: string, now = new Date()): Map<string, O
     const mark = { actor_id: e.actor_id, name: actorName(e.actor_id), at: e.at };
     for (const id of e.metadata.requirement_ids) if (typeof id === "string") out.set(id, mark);
   }
-  const lapse = now.getTime() - OUT_DAYS * 86_400_000;
+  const lapse = now.getTime() - OUT_DAYS * DAY_MS;
   for (const [id, o] of out) if (new Date(o.at).getTime() < lapse) out.delete(id);
   return out;
 }

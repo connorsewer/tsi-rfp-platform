@@ -6,7 +6,7 @@ import { applyPolicyValues, approvePolicy, changePolicy, editorFor, policyProble
 
 const db = openDb(":memory:");
 afterEach(() => {
-  for (const path of ["sme.default_question_due_days", "spend.ceilings_usd", "governance.number_check_mode", "drafting.binding_accept", "export.ai_unedited_line"]) resetPolicy(db, { path, actor_id: "test" });
+  for (const path of ["sme.default_question_due_days", "spend.ceilings_usd", "governance.number_check_mode", "drafting.binding_accept", "export.ai_unedited_line"]) resetPolicy(db, { path, actor_id: "neil.brooks" });
 });
 
 describe("policy values (D-090)", () => {

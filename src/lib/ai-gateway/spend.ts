@@ -9,6 +9,7 @@ import { policy } from "@/config/policy";
 import { SpendCeilingError, type SpendScope } from "./contracts";
 import { getSpendWindowStart } from "./settings";
 import { dayInZone, startOfDayIn, teamZone, TSI_ZONE } from "@/lib/time/zone";
+import { DAY_MS } from "@/lib/time/day";
 
 type JudgeAdapter = (typeof JUDGE_ADAPTER)[number];
 
@@ -77,9 +78,11 @@ export function ceilingSource(provider: AiProvider): "env" | "per_user" | "polic
 
 /** Rough estimate: input chars / 4, plus a flat rough max-output-token allowance. */
 export const ROUGH_MAX_OUTPUT_TOKENS = 2000;
+/** About this many characters of English make one token, for every estimate made before a call. */
+export const CHARS_PER_TOKEN = 4;
 
 export function estimateInputTokens(promptText: string): number {
-  return Math.ceil(promptText.length / 4);
+  return Math.ceil(promptText.length / CHARS_PER_TOKEN);
 }
 
 interface Price {
@@ -103,7 +106,8 @@ export function estimateCostUsd(
 ): number {
   if (!price) return Number.POSITIVE_INFINITY;
   const p = pricesFor(price, inputTokens);
-  return (inputTokens / 1_000_000) * p.input_per_million_usd + (outputTokens / 1_000_000) * p.output_per_million_usd;
+  // One division at the end, the order every estimate on a page used, so a figure is the same to the last digit wherever it is worked out.
+  return (inputTokens * p.input_per_million_usd + outputTokens * p.output_per_million_usd) / 1_000_000;
 }
 
 /** Tokens the provider read from or wrote to its prompt cache (D-128). Both are inside the input count. */
@@ -197,7 +201,7 @@ export function personWindowStart(stored: string | null | undefined, period: All
 
 /** When a person's allowance starts again: midnight on the team's clock for a day allowance, else next Monday 00:00 (D-158). */
 export function personResetsAt(period: AllowancePeriod, now: Date = new Date()): string {
-  return period === "day" ? startOfDayIn(now, teamZone(), 1).toISOString() : weekStart(new Date(weekStart(now).getTime() + 8 * 86_400_000)).toISOString();
+  return period === "day" ? startOfDayIn(now, teamZone(), 1).toISOString() : weekStart(new Date(weekStart(now).getTime() + 8 * DAY_MS)).toISOString();
 }
 
 /** D-182. The share of each pool kept for system work, between 0 and 1. */
@@ -349,7 +353,7 @@ export function jevDailyLimit(): number {
 }
 
 export function jevCallsToday(db: Db, now: Date = new Date()): number {
-  const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const since = new Date(now.getTime() - DAY_MS).toISOString();
   const row = db
     .select({ n: sql<number>`count(*)` })
     .from(ai_runs)

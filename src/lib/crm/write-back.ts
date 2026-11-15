@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNotNull, notInArray, sql } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
 import { bid_decisions, outcome_records, people, rfp_opportunities, submission_receipts, workflow_events, zoho_rfp_records } from "@/lib/domain/schema";
@@ -560,7 +561,7 @@ export function crmWriteStarted(db: Db): boolean {
     db
       .select({ n: sql<number>`1` })
       .from(workflow_events)
-      .where(and(eq(workflow_events.event_type, CRM_WRITE_EVENT), eq(workflow_events.actor_type, "user")))
+      .where(and(eq(workflow_events.event_type, CRM_WRITE_EVENT), eq(typeByRule(), "user")))
       .limit(1)
       .get(),
   );
