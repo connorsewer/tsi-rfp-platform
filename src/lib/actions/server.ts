@@ -6,6 +6,7 @@ import { refreshOf, runAction, type ActionDef, type Who } from "./define";
 import type { PrincipalResult } from "./principal";
 import type { ActionRefusal } from "./refusal";
 import { REGISTRY, type ActionName, type Registry } from "./registry";
+import { log } from "@/lib/log/logger";
 
 /**
  * The page's side of an action. A `"use server"` file exports
@@ -44,7 +45,11 @@ export function serverAction<N extends ActionName, A extends unknown[]>(name: N,
     const who = await principalFromRequest(def.who, def.name);
     if (!who.ok) return who;
     let ran: { input: unknown } | undefined;
+    const start = performance.now();
     const result = await runAction(def, who.principal, toInput(...args), { ran: (input) => (ran = { input }) });
+    // How long the act itself took. The request's total, in Railway's HTTP log, also holds the page sent again, so
+    // the two together say which half of a slow press to cut (PECO's Requirements acts take about 1.5 s on live).
+    log.info("act", "ran", { act: def.name, act_ms: Math.round(performance.now() - start), refreshes: !!ran && refreshes(result) });
     // A refused act changed nothing, so the page is not sent again. A refresh here was applied by the browser at the
     // address from before the press, which dropped any filter chosen while the act was on its way (Requirements, #816),
     // and threw away an editor's unsaved words when the page came back with someone else's newer version (D-430).
