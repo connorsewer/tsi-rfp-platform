@@ -40,9 +40,16 @@ export const intakeDueAt = (received: string): string => new Date(new Date(recei
  */
 export function deadlineState(iso: string | null, timezone?: string | null, now = new Date()): { kind: DeadlineKind; days: number; words: string } | null {
   const days = daysLeft(iso, now, timezone);
-  if (days === null) return null;
-  if (days < 0) return { kind: "late", days, words: lateWords(days) };
-  if (days === 0) return isPast(iso, now, timezone) ? { kind: "late", days, words: lateWords(0) } : { kind: "soon", days, words: "Due today" };
+  return days === null ? null : stateOfDays(days, isPast(iso, now, timezone));
+}
+
+/**
+ * The state of a counted deadline: `days` calendar days left on its clock, and whether its moment has `passed` (which splits the
+ * day itself: "Due today" before, "Late today" after). For a count already made, such as one a go/no-go version froze.
+ */
+export function stateOfDays(days: number, passed: boolean): { kind: DeadlineKind; days: number; words: string } {
+  if (days < 0 || (days === 0 && passed)) return { kind: "late", days, words: lateWords(days) };
+  if (days === 0) return { kind: "soon", days, words: "Due today" };
   return { kind: days <= SOON_DAYS ? "soon" : "later", days, words: `Due in ${days} ${days === 1 ? "day" : "days"}` };
 }
 

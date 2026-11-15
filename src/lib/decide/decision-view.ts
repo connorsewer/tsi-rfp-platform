@@ -6,6 +6,8 @@ import { latestPackage, packageJudgeAdapter, type DecisionPackageRow } from "./c
 import { decisionHistory, NEXT_ACTION, type PursuitDecision } from "./decision";
 import { latestAuthorization } from "./predecision";
 import { latestTierRecommendation, tierHistory } from "./tier";
+import { isPast } from "@/lib/rfp/dates";
+import { daysLeft } from "@/lib/time/zone";
 
 /**
  * decide.md Decision (WO-UI-24). One read for the numbered column: the package, the
@@ -61,20 +63,22 @@ export function factorLines(kind: string, list: unknown): FactorLine[] {
 }
 
 /**
- * Section 2's consequence line: what waiting costs the plan, or how the decision landed
- * against its due time. Whole days, rounded up, so "1 day" is never "0 days".
+ * Section 2's consequence line: what waiting costs the plan, or how the decision landed against its due time.
+ * The plan's days are calendar days on the deadline's clock (`zone`), as the header counts them (D-053, D-288).
+ * A decision due later today is not yet due; it was due once its moment has passed.
  */
-export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string; slaPending?: boolean }): string {
-  const { due, deadline, decidedAt, now, fmt, slaPending = false } = input;
+export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string; zone?: string | null; slaPending?: boolean }): string {
+  const { due, deadline, decidedAt, now, fmt, zone, slaPending = false } = input;
   if (decidedAt) {
     if (!due) return `Decided ${fmt(decidedAt)}.`;
+    // Elapsed whole days after the due moment, rounded up: a decision an hour late is a day late. Not a "days left" count.
     const late = Math.ceil((Date.parse(decidedAt) - Date.parse(due)) / DAY);
     return late > 0 ? `Decided ${fmt(decidedAt)}, ${late} day${late === 1 ? "" : "s"} after it was due.` : `Decided ${fmt(decidedAt)}, inside the ${slaPending ? "proposed " : ""}SLA.`;
   }
   if (!due) return "The package set no decision date.";
-  const planDays = deadline ? Math.ceil((Date.parse(deadline) - now.getTime()) / DAY) : null;
-  const toDue = Math.ceil((Date.parse(due) - now.getTime()) / DAY);
-  if (toDue <= 0) {
+  const planDays = deadline ? daysLeft(deadline, now, zone) : null;
+  const toDue = daysLeft(due, now, zone) ?? 0;
+  if (isPast(due, now, zone)) {
     return planDays !== null && planDays > 0
       ? `The decision was due ${fmt(due)}. Each day it waits comes off the plan's ${planDays} days.`
       : `The decision was due ${fmt(due)}.`;

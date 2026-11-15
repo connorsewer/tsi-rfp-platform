@@ -1,0 +1,77 @@
+{
+ "key": "20a667b8f375e401ece97ab221c52cbc",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03dc855947a2697d006af88b1a3fa887d1ae7ad37fee436e3f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03dc855947a2697d006af88b1a3fa887d1ae7ad37fee436e3f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03dc855947a2697d006af88b1a3fa887d1ae7ad37fee436e3f",
+   "delta": "The card lets you add your exact sentence to #45 as a new paragraph. It has no source confirming the fee claim, so the new version will wait for expert review. Nothing has been added yet. [[⟨id:16⟩]]\n\nYou can also ask an expert to confirm whether customized reports have no fee."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03dc855947a2697d006af88b1a3fa887d1ae7ad37fee436e3f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03dc855947a2697d006af88b1a3fa887d1ae7ad37fee436e3f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25537,
+     "noCache": 3,
+     "cacheRead": 25321,
+     "cacheWrite": 213
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25537,
+     "input_tokens_details": {
+      "cache_write_tokens": 213,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 213
+      },
+      "cached_tokens": 25321
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25623
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03dc855947a2697d006af88b19312c87d19ae1defb92a32a9c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

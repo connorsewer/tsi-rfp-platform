@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { editRequirement, joinWithNext, splitRow } from "@/lib/extract/edit";
+import { answerNotes, notesContext } from "./answer-notes";
 import { questionChangedSince } from "./question-changed";
 
 /** D-521: an answer written on words its question no longer has is marked; one written after the change is not. */
@@ -52,5 +53,23 @@ describe("an answer whose question changed after it was written (D-521)", () => 
     const next = j.db.insert(S.requirements).values({ rfp_id: j.rfp_id, ordinal: 1, source_label: "1.2", category: "security", kind: "question", mandatory_level: "mandatory", requirement_text: "Include weekends.", normalized_requirement: "Include weekends." }).returning().get();
     expect(joinWithNext(j.db, { rfp_id: j.rfp_id, requirement_id: j.q.requirement_id, next_id: next.requirement_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
     expect(j.marked(b)).toBe(true);
+  });
+
+  it("shows as a note under the answer, where Answers and the Document read their notes", () => {
+    const { db, rfp_id, q, edit, answer } = seed();
+    const a = answer("2000-01-01T00:00:00.000Z");
+    const notes = () => answerNotes(db, notesContext(db, rfp_id, new Map()), { requirement_id: q.requirement_id, item: { response_item_id: a.response_item_id, status: a.status, source_content_item_ids: [] } }).map((n) => n.type);
+    expect(notes()).not.toContain("question_changed");
+    edit("Describe your 4 hour support.");
+    expect(notes()).toContain("question_changed");
+  });
+
+  it("links to the question's row, and says so plainly when the answer was approved", () => {
+    const { db, rfp_id, q, edit, answer } = seed();
+    const a = answer("2000-01-01T00:00:00.000Z");
+    edit("Describe your 4 hour support.");
+    const note = (status: string) => answerNotes(db, notesContext(db, rfp_id, new Map()), { requirement_id: q.requirement_id, item: { response_item_id: a.response_item_id, status, source_content_item_ids: [] } }).find((n) => n.type === "question_changed");
+    expect(note(a.status)).toMatchObject({ approved: false, href: `/rfps/${rfp_id}/requirements?req=${q.requirement_id}` });
+    expect(note("approved")).toMatchObject({ approved: true, text: expect.stringMatching(/^This was approved/) });
   });
 });

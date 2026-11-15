@@ -8,6 +8,7 @@ import { accounts, people, sessions, workflow_events } from "@/lib/domain/schema
 import { recordEvent } from "@/lib/domain/events";
 import { revokeKeysFor } from "@/lib/agent/keys";
 import { WindowCounter } from "@/lib/shell/request-guard";
+import { INVITE_DAYS } from "./invite";
 
 /**
  * D-089. Per-person sign-in. A super admin invites someone from People; the one-time link lets
@@ -24,7 +25,6 @@ export const ROLE_HINT: Record<Role, string> = {
   viewer: "Sees everything, changes nothing",
 };
 
-const INVITE_DAYS = 7;
 /** A session ends after this many days unused, */
 const SESSION_IDLE_DAYS = 7;
 /** and after this many days whatever happens; the cookie lasts as long. */

@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { document_passages, draft_gate_exempt, requirements } from "@/lib/domain/schema";
+import { policy } from "@/config/policy";
 import { refusal } from "@/lib/actions/refusals";
 import { listStates } from "./list-confirm";
 import { textOpenRows } from "./text-check";
@@ -21,8 +22,17 @@ import { textOpenRows } from "./text-check";
  * RFP the list confirm already waits on the check (`list_text_open`), so this is the row-level hold where there is no list confirm.
  */
 
-/** Draft holds this RFP's questions for confirmed lists: every RFP but those drafting when the hold arrived. */
-export const draftHolds = (db: Db, rfp_id: string): boolean => !db.select().from(draft_gate_exempt).where(eq(draft_gate_exempt.rfp_id, rfp_id)).get();
+/**
+ * D-521 (Signet Lite stops A2 with A12): whether the list confirm and the scanned-words check hold drafting at all.
+ * Off by default (`policy.drafting.list_holds_draft`); env `LIST_HOLD=on` turns both holds back. This is the only place
+ * that reads the switch: every hold below and every caller go through it. The confirm and the check stay on Requirements.
+ */
+export function listHoldsDraft(): boolean {
+  return process.env.LIST_HOLD?.trim() === "on" || policy.drafting.list_holds_draft.value;
+}
+
+/** Draft holds this RFP's questions for confirmed lists: every RFP but those drafting when the hold arrived, while the switch is on. */
+export const draftHolds = (db: Db, rfp_id: string): boolean => listHoldsDraft() && !db.select().from(draft_gate_exempt).where(eq(draft_gate_exempt.rfp_id, rfp_id)).get();
 
 /** Why one question waits: its file, and whether the scanned words behind it wait on a person's check (the row-level hold). */
 export interface RowHold {
@@ -69,6 +79,7 @@ function heldForList(db: Db, rfp_id: string): Map<string, string> {
 
 /** Each question from a scanned page whose words nobody has checked, with its file's name: the hold that needs no list confirm. */
 function heldByWords(db: Db, rfp_id: string): Map<string, string> {
+  if (!listHoldsDraft()) return new Map();
   const open = textOpenRows(db, rfp_id);
   if (!open.size) return new Map();
   const names = new Map(listStates(db, rfp_id).map((s) => [s.package_item_id, s.name] as const));

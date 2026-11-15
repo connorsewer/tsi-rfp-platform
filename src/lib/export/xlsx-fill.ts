@@ -16,6 +16,7 @@ import { checkZip, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { destinations, fillsSheet, placeInSentence } from "@/lib/extract/destinations";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { marksOf, markWrites } from "./sheet-marks";
+import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
 
 /**
  * WO-export item 2. Fill the client's own questionnaire in place: open the stored
@@ -120,7 +121,8 @@ export async function fillQuestionnaire(
   // D-451: the cells were read from one exact file. The stored bytes and the package row must both
   // still be it before any file is served; a slot that names another file's checksum is that row's problem.
   checkZip(item.storage_reference, XLSX_LIMITS, "The buyer's spreadsheet");
-  if (item.version_status === "superseded") throw new CellWriteError(READ_AGAIN);
+  // D-524: a file a later copy replaces is not filled, whatever its name.
+  if (isReplaced(item, replacedIds(db.select({ supersedes_package_item_id: package_items.supersedes_package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all()))) throw new CellWriteError(READ_AGAIN);
   const original = fs.readFileSync(item.storage_reference);
   const bytesNow = crypto.createHash("sha256").update(original).digest("hex");
   if (item.checksum && item.checksum !== bytesNow) throw new CellWriteError(READ_AGAIN);

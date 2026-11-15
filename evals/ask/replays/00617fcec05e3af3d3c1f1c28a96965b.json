@@ -1,0 +1,77 @@
+{
+ "key": "00617fcec05e3af3d3c1f1c28a96965b",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_LBANKnfUidRDpHwiAv7JfbJ4",
+   "toolName": "answer_revise"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_LBANKnfUidRDpHwiAv7JfbJ4",
+   "delta": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_LBANKnfUidRDpHwiAv7JfbJ4"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_LBANKnfUidRDpHwiAv7JfbJ4",
+   "toolName": "answer_revise",
+   "input": "{\"rfp_id\":\"⟨id:1⟩\",\"requirement_id\":\"⟨id:5⟩\",\"note\":\"Add that TSI will return accounts placed for collection after six years at no cost to the client, and will pay the client $500 for each account it returns late.\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_008ee59fb79ad1c1006af8d6208be487d192f737e05cc56f41"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20203,
+     "noCache": 3,
+     "cacheRead": 17576,
+     "cacheWrite": 2624
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20203,
+     "input_tokens_details": {
+      "cache_write_tokens": 2624,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2624
+      },
+      "cached_tokens": 17576
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20318
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_008ee59fb79ad1c1006af8d61f4c8887d1984a79c59e0e3ee3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

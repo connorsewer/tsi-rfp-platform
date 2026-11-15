@@ -14,6 +14,7 @@ import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
 import { writingTeam } from "@/lib/write/owners";
 import { gatesExportText, recordGatesCopy } from "./gates-export/actions";
 import { departmentsView, departmentWords } from "@/lib/people/departments";
+import { timed } from "@/lib/log/timed";
 import { formReminders } from "@/lib/forms/form-reminders";
 
 export const metadata = { title: "Requirements · Signet" };
@@ -46,10 +47,13 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
     closed_at: d.document.closed_at,
   }));
   const matrix = matrixSettings(getDb(), rfp_id);
+  // The list's read, once per load and once per act that sends the page again. With the act's own line ("act ran") and
+  // the request's total in Railway's HTTP log, the rest is drawing and sending the page (about 7 MB on PECO).
+  const data = timed("requirements", "list read", () => requirementsView(getDb(), rfp_id), (d) => ({ rfp_id, rows: d.rows.length }));
   return (
     <RequirementsView
       rfpId={rfp_id}
-      data={requirementsView(getDb(), rfp_id)}
+      data={data}
       actorId={signed.actorId}
       actorName={signed.name}
       record={recordGateDisposition}
