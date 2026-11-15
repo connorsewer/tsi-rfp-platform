@@ -8,7 +8,7 @@ import { ai_runs, jobs, requirements, response_items, workflow_events } from "@/
 import type { Via } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
-import { drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { DRAFTING_KIND, drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, vouch } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
 import { draftDeclines, draftResponse, draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
@@ -19,8 +19,6 @@ import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/rewo
 import { heldByList } from "@/lib/extract/list-gate";
 import { heldByGuess } from "./guess-hold";
 
-/** The background job that drafts every question still without an answer. */
-export const DRAFTING_KIND = "drafting";
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a

@@ -4,11 +4,11 @@ import { extracted_fields, requirements, response_items, sme_questions } from "@
 import { label } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { checkAnswer, checkInBackground } from "@/lib/draft/check-answer";
-import { DRAFTING_KIND, draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
+import { draftAll, estimatedDraftCostUsd, latestDraftingJob, requirementsNeedingDraft, stopDrafting } from "@/lib/draft/batch";
 import { closedRefusal, currentDraft, draftingRefusal, draftResponse } from "@/lib/draft/draft";
 import { personNote, revisionNotes } from "@/lib/draft/revise";
 import { confirmField } from "@/lib/extract/confirm";
-import { isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
+import { DRAFTING_KIND, isJobLive, runDetached, startJob } from "@/lib/extract/jobs";
 import { askLibrary } from "@/lib/library/ask";
 import { editResponse, writeResponse } from "@/lib/review/states";
 import { draftSmeQuestion, recordAnswer } from "@/lib/review/sme";

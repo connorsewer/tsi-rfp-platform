@@ -43,6 +43,7 @@ const SENTENCES: Record<string, string> = {
   saved_view: shown("components/library/saved-views.tsx", "`Review due in ${REVIEW_DUE_DAYS} days`"),
   due_tile: shown("components/insights/leadership-view.tsx", "`Due in ${DUE_WINDOW_DAYS} days`"),
   due_card: shown("lib/insights/export.ts", "`Open RFPs due in the next ${DUE_WINDOW_DAYS} days, and any already late."),
+  at_risk_row: shown("lib/insights/export.ts", "`At risk in ${DUE_WINDOW_DAYS} days`"),
   tour_insights: shown("lib/tour/steps.ts", "`Live RFPs, what is due in the next ${DUE_WINDOW_DAYS} days, the win rate"),
   renew: shown("lib/today/acts.ts", '"expire"} within ${EXPIRING_DAYS} days`'),
 };
@@ -65,6 +66,7 @@ describe("screen words that name a limit", () => {
       saved_view: "`Review due in 30 days`",
       due_tile: "`Due in 30 days`",
       due_card: "`Open RFPs due in the next 30 days, and any already late.",
+      at_risk_row: "`At risk in 30 days`",
       tour_insights: "`Live RFPs, what is due in the next 30 days, the win rate",
       renew: '"expire"} within 30 days`',
     });

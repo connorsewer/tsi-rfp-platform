@@ -73,7 +73,7 @@ export function viewSheets(db: Db, view: ExportView, now = new Date(), f: Insigh
           ["Live RFPs", d.live.count, d.live.value_usd, d.live.valued],
           [`Due in ${DUE_WINDOW_DAYS} days`, d.due_30, null, null],
           ["Late", d.late_30, null, null],
-          ["At risk in 30 days", d.at_risk_30, null, null],
+          [`At risk in ${DUE_WINDOW_DAYS} days`, d.at_risk_30, null, null],
           ["Win rate (%)", d.win.rate === null ? null : Math.round(d.win.rate * 100), null, null],
           ["Bids won", d.win.won, null, null],
           ["Bids lost", d.win.lost, null, null],

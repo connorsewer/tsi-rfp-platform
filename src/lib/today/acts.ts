@@ -6,7 +6,7 @@ import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
-import type { DRAFTING_KIND } from "@/lib/draft/batch";
+import type { DRAFTING_KIND } from "@/lib/extract/jobs";
 import type { StepKind } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import {

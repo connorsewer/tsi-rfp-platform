@@ -8,8 +8,7 @@ import { jobs, proposed_changes, response_items, sme_questions, workflow_events 
 import { appendEvent } from "@/lib/actions/events";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
-import { drafterLive } from "@/lib/extract/jobs";
-import { DRAFTING_KIND } from "./batch";
+import { DRAFTING_KIND, drafterLive } from "@/lib/extract/jobs";
 import { answerName } from "@/lib/write/answer-name";
 import { restoreVersion, type KeptDraft } from "./draft-undo";
 
