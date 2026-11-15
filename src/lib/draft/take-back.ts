@@ -9,6 +9,7 @@ import { appendEvent } from "@/lib/actions/events";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
 import { drafterLive } from "@/lib/extract/jobs";
+import { DRAFTING_KIND } from "./batch";
 import { answerName } from "@/lib/write/answer-name";
 import { restoreVersion, type KeptDraft } from "./draft-undo";
 
@@ -65,7 +66,7 @@ function openChanges(db: Db, rfp_id: string, correlation_id: string): Map<string
 /** The newest run of first drafts on the RFP: one that started on its own, never a person's Draft all. */
 export function latestFirstDraftsRun(db: Db, rfp_id: string) {
   const autopilot = sql`json_extract(${jobs.payload}, '$.autopilot')`;
-  return db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting"), eq(autopilot, 1))).orderBy(desc(jobs.created_at)).get();
+  return db.select().from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, DRAFTING_KIND), eq(autopilot, 1))).orderBy(desc(jobs.created_at)).get();
 }
 
 /** D-506 step 2: the run's best guesses still waiting for a person. Taking the run back withdraws them as the person's own removal. */
