@@ -287,6 +287,7 @@ const CASES: Record<
   },
   // Drafting: the notes, and question owners, one or a group. Every question is without an owner here.
   drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
+  drafting_speed_set: { input: (s) => ({ rfp_id: s.rfp_id, speed: "full" }) },
   owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
   // Two rows to one person, and both back.
   owner_assign_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], owner_id: "p-neil", reason: null }), changes: 2 },
@@ -430,6 +431,16 @@ const CASES: Record<
       s.db.insert(S.package_items).values({ package_item_id: "pi-rfp-v2", rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "RFP v2.pdf", normalized_display_name: "RFP v2.pdf", captured_by: "joanna.neal", document_type: "solicitation", version_status: "current", storage_reference: "x/RFP v2.pdf" }).run();
     },
     input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp-v2", replaces: "pi-rfp" }),
+    pages: PACKAGE_PAGE,
+  },
+  // D-524 PR 2: a question that came only from a background file goes off the list, and Undo puts it back.
+  requirement_take_off_dropped: {
+    before: async (s) => {
+      s.db.insert(S.package_items).values({ package_item_id: "pi-old", rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "Old questions.xlsx", normalized_display_name: "Old questions.xlsx", captured_by: "joanna.neal", document_type: "questionnaire", version_status: "reference", storage_reference: "x/Old questions.xlsx" }).run();
+      const ref = s.db.insert(S.source_references).values({ source_object_type: "package_item", source_object_id: "pi-old", locator_type: "page", locator_value: "Sheet 1", captured_by: "joanna.neal" }).returning().get().source_reference_id;
+      s.db.update(S.requirements).set({ source_reference_ids: [ref] }).where(eq(S.requirements.requirement_id, s.phones.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.phones.requirement_id] }),
     pages: PACKAGE_PAGE,
   },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
