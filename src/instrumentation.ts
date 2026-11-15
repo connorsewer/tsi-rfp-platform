@@ -150,8 +150,8 @@ function scheduleSweep(maybeSweep: () => Promise<import("@/lib/retrieve/sweep").
         const { backgroundRunFailed, backgroundRunWorked } = await import("@/lib/shell/background-health");
         checkChain(
           getDb(),
-          (ok, err) => (ok ? backgroundRunWorked(getDb(), "event_chain") : backgroundRunFailed(getDb(), "event_chain", err)),
-          (ok, fields) => (ok ? log.info("events", "chain verified", fields) : log.error("events", "chain broken", fields)),
+          { worked: () => backgroundRunWorked(getDb(), "event_chain"), failed: (problem) => backgroundRunFailed(getDb(), "event_chain", problem) },
+          { verified: (fields) => log.info("events", "chain verified", fields), broken: (fields) => log.error("events", "chain broken", fields) },
         );
       }
     } catch (err) {
