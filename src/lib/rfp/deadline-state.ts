@@ -1,6 +1,7 @@
 import { daysLeft, readInstant, teamZone } from "@/lib/time/zone";
 import { isPast } from "./dates";
 import { isDone } from "./lifecycle";
+import { DAY_MS } from "@/lib/time/day";
 
 /** How near a deadline is, for the attention chip (D-288): within this many days it is "soon". */
 export const SOON_DAYS = 7;
@@ -30,7 +31,7 @@ export function stepLateWords(dueAt: string | null | undefined, now: Date): stri
 
 /** D-355: intake work is due this many days after an item arrives (Today's "Decide 4 intake items" and Intake's count line). */
 export const INTAKE_DUE_DAYS = 2;
-export const intakeDueAt = (received: string): string => new Date(new Date(received).getTime() + INTAKE_DUE_DAYS * 86_400_000).toISOString();
+export const intakeDueAt = (received: string): string => new Date(new Date(received).getTime() + INTAKE_DUE_DAYS * DAY_MS).toISOString();
 
 /**
  * D-288, D-290: a deadline as relative time, in calendar days on the deadline's own clock (D-053).

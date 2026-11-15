@@ -9,6 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
 import { accounts, ai_runs, people, rfp_opportunities } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
+import { DAY_MS } from "@/lib/time/day";
 
 export interface SpendRow {
   provider: AiProvider;
@@ -106,7 +107,7 @@ export const JEV_FEATURE_LABEL: Record<string, string> = {
 
 /** Jev reads in the last 24 hours, by the feature that asked (reads before the audit have none). */
 export function jevView(db: Db, now: Date = new Date()): JevView {
-  const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const since = new Date(now.getTime() - DAY_MS).toISOString();
   const rows = db
     .select({ feature: sql<string | null>`json_extract(${ai_runs.output}, '$.feature')`, calls: sql<number>`count(*)`, usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
     .from(ai_runs)

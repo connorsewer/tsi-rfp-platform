@@ -17,6 +17,7 @@ import type { PortalMatch, PortalNotice, PortalPackage, PortalSource, PortalSour
 import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-143. The portal watch: once a day, read each public portal, keep the notices that match a
@@ -37,7 +38,6 @@ const MAX_LOOK_BACK_DAYS = 7;
 /** The daily run goes at or after this time on the team's clock (D-164), before Nikki's morning. */
 export const RUN_AT = "06:00";
 
-const DAY = 86_400_000;
 
 export function portalSources(): PortalSource[] {
   return [samSource(), canadaBuysSource(), cityRecordSource(), seaoSource()];
@@ -93,8 +93,8 @@ export function portalWatchStarted(db: Db): boolean {
 /** Where the next run starts reading: a day before the last run, or FIRST_LOOK_BACK_DAYS back, never more than a week. */
 export function readSince(db: Db, now: Date): Date {
   const last = lastPortalWatch(db);
-  const from = last ? Date.parse(last.at) - DAY : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY;
-  return new Date(Math.max(from, now.getTime() - MAX_LOOK_BACK_DAYS * DAY));
+  const from = last ? Date.parse(last.at) - DAY_MS : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY_MS;
+  return new Date(Math.max(from, now.getTime() - MAX_LOOK_BACK_DAYS * DAY_MS));
 }
 
 /** Whether the daily run is due: started, past the morning hour, and not yet run since it. */

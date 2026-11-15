@@ -10,6 +10,7 @@ import type { PacketEntry } from "@/lib/library/recheck-packets";
 import { createReviewRequest, DESK_TARGETS, entryRef, hashToken, previewLinkState, resolveReviewLink, reviewPath, type ReviewRequestRow } from "./review-links";
 import { setQuestionExpert, type ExpertUpdate } from "./sme";
 import { hasOpenPage, routeToPage, type PageRow } from "./expert-page";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-212. One expert link per person per RFP. The person gets a single link that lists every expert
@@ -26,7 +27,6 @@ export type DeskRow = typeof expert_desks.$inferSelect;
 /** What a list of one RFP's items for one person needs: either kind of link reaches the same rows. */
 export type DeskScope = Pick<DeskRow, "rfp_id" | "person_id">;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The link a person has open on an RFP, if any. */
 export function openDeskFor(db: Db, rfp_id: string, person_id: string): DeskRow | null {

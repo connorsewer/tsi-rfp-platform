@@ -18,6 +18,7 @@ import { endOfDayOrNull } from "@/lib/time/zone";
 import type { PortalPackage } from "@/lib/portals/types";
 import { gateRfpNotPursued } from "@/lib/rfp/pursued";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * WO-command-center item 1. Intake is the stage before an RFP exists: something
@@ -397,7 +398,7 @@ function issuerKey(row: Pick<IntakeEventRow, "sender_name" | "source_name">): st
   return normalizeSubject(row.sender_name ?? row.source_name ?? "");
 }
 
-const THIRTY_DAYS_MS = 30 * 86_400_000;
+const THIRTY_DAYS_MS = 30 * DAY_MS;
 
 /**
  * Deterministic only — no model. Three ways in: the same normalized subject, the

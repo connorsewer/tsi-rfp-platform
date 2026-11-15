@@ -11,6 +11,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { clientKey } from "@/lib/write/last-time";
 import { recordEvent } from "@/lib/domain/events";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-152. What TSI sent, and what it says about the Library (library-intake/standard.md, KB plan
@@ -169,7 +170,7 @@ export function matchKind(share: number, shippedOn: string, entryAsOf: string): 
 
 /** How far a bid's date may sit from the CRM record's submission date and still be that bid. */
 const BID_DATE_WINDOW_DAYS = 120;
-const days = (a: string, b: string) => Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / 86_400_000;
+const days = (a: string, b: string) => Math.abs(Date.parse(a.slice(0, 10)) - Date.parse(b.slice(0, 10))) / DAY_MS;
 
 /** The CRM's record of a shipped bid: same buyer, the closest submission date within the window. */
 export function matchBid(db: Db, buyer: string, shippedOn: string): string | null {

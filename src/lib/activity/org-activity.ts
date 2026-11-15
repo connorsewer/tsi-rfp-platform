@@ -8,6 +8,7 @@ import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { familyLabel, familyOf } from "./events";
 import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * The record across every RFP, for a super admin: who did what, when, on which RFP, with
@@ -102,7 +103,7 @@ export function queryOf(f: Partial<OrgActivityFilters>): string {
 }
 
 function where(f: OrgActivityFilters, zone: string): SQL | undefined {
-  const next = (d: string) => dayInZone(new Date(zonedWallToUtc(d, "12:00", zone).getTime() + 86_400_000), zone);
+  const next = (d: string) => dayInZone(new Date(zonedWallToUtc(d, "12:00", zone).getTime() + DAY_MS), zone);
   return and(
     f.actor ? eq(workflow_events.actor_id, f.actor) : undefined,
     f.family ? like(workflow_events.event_type, `${f.family.replace(/[%_]/g, "")}.%`) : undefined,

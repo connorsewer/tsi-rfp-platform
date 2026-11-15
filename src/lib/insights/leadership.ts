@@ -21,6 +21,7 @@ import { monthDay } from "@/lib/format/date";
 import { lifecycleWord as stateWords } from "@/lib/rfp/state-words";
 import { deadlineShort } from "@/lib/format/deadline";
 import { doneCounts } from "@/lib/review/question-done";
+import { DAY_MS } from "@/lib/time/day";
 
 export { lastQuarters } from "./filter";
 
@@ -44,7 +45,6 @@ export const STAGE_GROUPS: ReadonlyArray<{ key: string; label: string; states: r
 
 const OPEN_STATES = new Set<string>(STAGE_GROUPS.flatMap((g) => g.states));
 const AFTER_SUBMISSION = AWAITING_STATES;
-const DAY = 86_400_000;
 
 export interface StageCount {
   key: string;
@@ -158,7 +158,7 @@ function cycleTime(db: Db, now: Date, ids: Set<string> | null = null, range: Ran
     const prev = firstReceipt.get(r.rfp_id);
     if (!prev || r.at < prev) firstReceipt.set(r.rfp_id, r.at);
   }
-  const span = range ?? { start: now.getTime() - 365 * DAY, end: Infinity };
+  const span = range ?? { start: now.getTime() - 365 * DAY_MS, end: Infinity };
   const days: number[] = [];
   for (const r of rfps) {
     const end = firstReceipt.get(r.rfp_id);
@@ -166,7 +166,7 @@ function cycleTime(db: Db, now: Date, ids: Set<string> | null = null, range: Ran
     const endMs = new Date(end).getTime();
     const startMs = new Date(r.received ?? r.created_at).getTime();
     if (Number.isNaN(endMs) || Number.isNaN(startMs) || endMs < span.start || endMs >= span.end || endMs < startMs) continue;
-    days.push(Math.round((endMs - startMs) / DAY));
+    days.push(Math.round((endMs - startMs) / DAY_MS));
   }
   return { median_days: median(days), submitted: days.length };
 }
