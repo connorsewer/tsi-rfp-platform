@@ -77,9 +77,11 @@ export function ceilingSource(provider: AiProvider): "env" | "per_user" | "polic
 
 /** Rough estimate: input chars / 4, plus a flat rough max-output-token allowance. */
 export const ROUGH_MAX_OUTPUT_TOKENS = 2000;
+/** About this many characters of English make one token, for every estimate made before a call. */
+export const CHARS_PER_TOKEN = 4;
 
 export function estimateInputTokens(promptText: string): number {
-  return Math.ceil(promptText.length / 4);
+  return Math.ceil(promptText.length / CHARS_PER_TOKEN);
 }
 
 interface Price {
@@ -103,7 +105,8 @@ export function estimateCostUsd(
 ): number {
   if (!price) return Number.POSITIVE_INFINITY;
   const p = pricesFor(price, inputTokens);
-  return (inputTokens / 1_000_000) * p.input_per_million_usd + (outputTokens / 1_000_000) * p.output_per_million_usd;
+  // One division at the end, the order every estimate on a page used, so a figure is the same to the last digit wherever it is worked out.
+  return (inputTokens * p.input_per_million_usd + outputTokens * p.output_per_million_usd) / 1_000_000;
 }
 
 /** Tokens the provider read from or wrote to its prompt cache (D-128). Both are inside the input count. */
