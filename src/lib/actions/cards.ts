@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isAgentActor } from "@/lib/domain/actor-kind";
 import { and, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -307,7 +308,7 @@ export function pressGate(db: Db, card_id: string, lookup: (name: string) => Act
 }
 
 /** An outside agent made the card, through its key (D-189): `agent.<name>`. */
-const byAgent = (card: Pick<Card, "created_by">) => card.created_by.startsWith("agent.");
+const byAgent = (card: Pick<Card, "created_by">) => isAgentActor(card.created_by);
 
 /**
  * D-189. Who an outside agent's card was filed for, and the request that holds it, as the

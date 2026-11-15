@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
+import { seedPeople } from "@/test/people";
 import { recordEvent } from "@/lib/domain/events";
 import { requirement_gates, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { approveResponse, sendBack } from "./states";
@@ -13,6 +14,7 @@ import { approveResponse, sendBack } from "./states";
 
 function seed() {
   const db: Db = openDb(":memory:");
+  seedPeople(db, "person-nikki"); // she acts as a person here (D-447)
   const rfp = db
     .insert(rfp_opportunities)
     .values({ rfp_name: "Withdraw test", issuer_name: "City of Testing", line_of_business: "ARM", lifecycle_state: "domain_review", submission_deadline: "2099-01-01T00:00:00.000Z" })

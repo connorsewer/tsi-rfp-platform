@@ -1,3 +1,4 @@
+import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { intakeDetailPage } from "@/lib/intake/detail-page";
 import { outcomeLabel } from "@/lib/intake/intake-view";
 import { DEMO_SOURCE_NAME } from "@/lib/intake/seed";
@@ -21,6 +22,7 @@ export const intakeItemView = defineView({
     const from = detail.portal || row.source_channel === "portal_notification" ? "portal_listing" : "intake_email";
     const theirs = (text: string | null | undefined) => outside(from, text);
     const name = (id: string | null) => (id ? actorName(id, p.roster) : null);
+    const actedBy = whoActedOn(db, p.events, p.roster);
     return {
       subject: theirs(row.subject_line),
       received_at: row.received_datetime,
@@ -78,7 +80,7 @@ export const intakeItemView = defineView({
             }
           : null,
       // An answer through a review link is whoever held the link's to write. Any other reason can carry what came in (the reader's rationale is made of it), so it is the sender's.
-      activity: p.events.map((e) => ({ event: e.event_type, at: e.event_at, by: e.actor_type === "user" ? name(e.actor_id) : e.actor_id, reason: e.metadata.via === "review_link" ? outside("expert_reply", e.reason) : theirs(e.reason) })),
+      activity: p.events.map((e) => ({ event: e.event_type, at: e.event_at, by: actorLabel(actedBy(e)), reason: e.metadata.via === "review_link" ? outside("expert_reply", e.reason) : theirs(e.reason) })),
     };
   },
 });

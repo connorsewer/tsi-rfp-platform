@@ -1,4 +1,5 @@
 import { and, eq, gt, gte, inArray, like, max, ne, notInArray, or, sql } from "drizzle-orm";
+import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
@@ -56,7 +57,7 @@ function touched(db: Db, e: WorkflowEventRow, row: typeof response_items.$inferS
     .where(
       and(
         gt(workflow_events.sequence, e.sequence),
-        ne(workflow_events.actor_type, "system"),
+        notSignetsOwn(),
         inArray(workflow_events.related_object_id, [row.response_item_id, requirement_id]),
         notInArray(workflow_events.event_type, ["response_item.draft_withdrawn", "response_item.draft_put_back"]),
       ),

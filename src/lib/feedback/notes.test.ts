@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -22,6 +23,8 @@ const NIKKI = { actor_id: "nikki.parker" };
 
 function seed(): Db {
   const db = openDb(":memory:");
+  // These three sign in, as live; the fixture people would give Nikki a second People row (D-447).
+  clearFixturePeople(db);
   for (const [name, actor_id, role] of [
     ["Connor Laughlin", "connor.laughlin", "super_admin"],
     ["Nikki Parker", "nikki.parker", "writer"],

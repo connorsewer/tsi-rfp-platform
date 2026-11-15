@@ -51,7 +51,7 @@ export function recordEvent(
       correlation_id: event.correlation_id,
       rfp_id: event.rfp_id,
       event_type: event.event_type,
-      actor_type: event.actor_type ?? "system",
+      actor_type: event.actor_type,
       actor_id: event.actor_id,
       previous_state: event.previous_state ?? null,
       new_state: event.new_state ?? null,

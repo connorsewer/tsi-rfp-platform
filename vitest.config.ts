@@ -8,8 +8,8 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(__dirname, "src") } },
   test: {
     projects: [
-      { extends: true, test: { name: "unit", include: ["src/**/*.test.{ts,tsx}"], exclude: SCANS, environment: "node" } },
-      { extends: true, test: { name: "scans", include: SCANS, environment: "node", fileParallelism: false } },
+      { extends: true, test: { name: "unit", include: ["src/**/*.test.{ts,tsx}"], exclude: SCANS, environment: "node", setupFiles: ["src/test/setup.ts"] } },
+      { extends: true, test: { name: "scans", include: SCANS, environment: "node", fileParallelism: false, setupFiles: ["src/test/setup.ts"] } },
     ],
   },
 });

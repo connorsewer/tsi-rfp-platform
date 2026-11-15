@@ -282,6 +282,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     <button type="button" onClick={() => open(r.sequence)} title={r.label} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                       {r.label}
                     </button>
+                    {r.sub && <span className="block truncate text-meta text-muted-foreground">{r.sub}</span>}
                     {(r.previous_state || r.new_state) && (
                       <span className="block truncate text-meta text-muted-foreground">
                         {r.previous_state && r.new_state ? (

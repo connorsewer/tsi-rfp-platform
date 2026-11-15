@@ -4,6 +4,7 @@ import path from "node:path";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
+import { seedPeople } from "@/test/people";
 import { content_items, facts_registry, settings } from "@/lib/domain/schema";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { txDb } from "@/lib/domain/tx";
@@ -22,6 +23,7 @@ const CLAIM = "TSI is ISO 27001 certified and SOC 2 Type II audited.";
 
 function seed(file = ":memory:"): Db {
   const db = openDb(file);
+  seedPeople(db, "neil"); // a file database gets no fixture people (D-447)
   db.insert(facts_registry).values(CERTS).run();
   return db;
 }

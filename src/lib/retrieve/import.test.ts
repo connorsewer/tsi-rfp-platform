@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import fs from "node:fs";
 import { setRestricted } from "@/lib/library/restricted";
 import os from "node:os";
@@ -324,6 +325,7 @@ describe("importAll", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
     try {
       const db = openDb(":memory:");
+      clearFixturePeople(db);
       const counts = await importAll(db, await fixtures(dir));
 
       expect(counts.responsive_rows).toBe(2);

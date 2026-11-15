@@ -1,3 +1,4 @@
+import { seedPeople } from "@/test/people";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -121,6 +122,7 @@ describe("the event chain", () => {
   it("reports a declared-change flag left set, and clears it at the next open", () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "chain-")), "rfp.sqlite");
     const db = openDb(file);
+    seedPeople(db, "nikki.parker");
     recordEvent(db, ev(1));
     // A process killed between setting the flag and clearing it.
     db.insert(S.declared_change).values({ reason: "demo_reset", set_at: new Date().toISOString() }).run();
