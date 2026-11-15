@@ -86,6 +86,13 @@ export const replacesFileAction = serverAction("package_file_replaces", (rfp_id:
   replaces: text(formData, REPLACES_FIELD) || null,
 }));
 
+/** D-524 PR 2: the questions the buyer's new version dropped, off the list in one act, and the toast's Undo. */
+export const takeOffDroppedAction = serverAction("requirement_take_off_dropped", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_ids: formData.getAll("requirement_id").map(String),
+}));
+export const undoTakeOffAction = serverAction("requirement_take_off_dropped_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** Read this file: the read one file's type calls for, from its row on Files, as a background job charged to whoever starts it. */
 export const readFileAction = serverAction("rfp_read_file", (rfp_id: string, package_item_id: string) => ({ rfp_id, package_item_id }));
 

@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-14", place: "Files and checks", text: "When the buyer's new version drops questions, Remove from the list shows each one with its answer and open expert questions, then removes them in one step. Undo or Put back brings them back.", topic: "package", ...writers },
   { date: "2026-11-14", place: "Answers", text: "Each RFP now drafts Standard (short answers) or Full (every part in depth), starting from its deal owner's setting. Revise can redo one answer fuller or shorter.", topic: "drafting-speed", ...writers },
   { date: "2026-11-14", place: "Files and checks", text: "When the buyer renames a new version of a file, choose the earlier file under Replaces as you add it, or with the pencil. The earlier file stays listed, but Signet no longer reads or fills it.", topic: "package", ...writers },
   { date: "2026-11-14", place: "Requirements", text: "Joining, moving or marking rows on a long list, such as PECO, now shows the change sooner. Before, the whole list was drawn again after each change.", topic: "requirements", ...writers },

@@ -70,6 +70,13 @@ export function rowsFromUnreadFiles(db: Db, rfp_id: string): Map<string, number>
   return out;
 }
 
+/** D-524: each live requirement whose citations all point at one file that is not read now, with that file. */
+export function rowsOnlyFromUnreadFiles(db: Db, rfp_id: string): Array<{ id: string; file: string }> {
+  const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const read = new Set(filesToRead(requirementFilesOf(rows)));
+  return rowsByFile(db, rfp_id).filter((r) => !read.has(r.file));
+}
+
 /** The ids of the live requirements that came only from this one file (Read this file replaces the untouched ones). */
 export function rowsFromFile(db: Db, rfp_id: string, package_item_id: string): string[] {
   return rowsByFile(db, rfp_id).filter((r) => r.file === package_item_id).map((r) => r.id);
