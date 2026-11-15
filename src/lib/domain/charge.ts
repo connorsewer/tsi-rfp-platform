@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { isAgentActor } from "./actor-kind";
 import { VIA, type Via } from "./enums";
 
 /**
@@ -61,7 +62,7 @@ export function chargeTo<T>(charge: Charge, work: () => T): T {
 }
 
 /** A person, as opposed to the system or an agent. People share the 75% of the pool (D-182). */
-export const isPerson = (owner: string) => owner !== SYSTEM_OWNER && !owner.startsWith("agent.");
+export const isPerson = (owner: string) => owner !== SYSTEM_OWNER && !isAgentActor(owner);
 
 /**
  * The person whose Ask turn the work running now belongs to, or null outside one. Work a person set

@@ -118,7 +118,7 @@ export function createIntakeEvent(db: Db, input: CreateIntakeEventInput): Intake
     intake_event_id,
     event_type: "intake_event.created",
     new_state: "received",
-    actor_type: input.actor_type ?? "user",
+    actor_type: input.actor_type,
     actor_id: input.actor_id ?? "intake.createIntakeEvent",
     related_object_type: "intake_event",
     related_object_id: intake_event_id,

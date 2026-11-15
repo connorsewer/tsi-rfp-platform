@@ -1,4 +1,5 @@
 import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { startsWithModule } from "@/lib/domain/actor-kind";
 import { and, count, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { txDb, type Tx } from "@/lib/domain/tx";
@@ -116,7 +117,9 @@ export function actorIdFor(db: Db, name: string): string {
     .trim()
     .split(/\s+/)
     .filter(Boolean);
-  const base = parts.length > 1 ? `${parts[0]}.${parts[parts.length - 1]}` : `${parts[0] ?? "person"}.tsi`;
+  const dotted = parts.length > 1 ? `${parts[0]}.${parts[parts.length - 1]}` : `${parts[0] ?? "person"}.tsi`;
+  // D-447: a sign-in id never looks like Signet's own (`chain.ocr`) or an agent's (`agent.smith`).
+  const base = startsWithModule(dotted) ? dotted.replace(".", "-") : dotted;
   const taken = new Set(db.select({ a: accounts.actor_id }).from(accounts).all().map((r) => r.a));
   if (!taken.has(base)) return base;
   for (let i = 2; ; i++) if (!taken.has(`${base}${i}`)) return `${base}${i}`;

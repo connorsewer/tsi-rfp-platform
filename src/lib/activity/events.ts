@@ -400,7 +400,7 @@ export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? 
 export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? "Other AI work";
 
 /** The three kinds of actor as a person reads them. Integrations are the AI gateway and the CRM. */
-export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
+export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "Signet", integration: "Integration" };
 
 /** Where a related object is shown, by stage, so an audit row is one click from its evidence. */
 const OBJECT_HOME: Record<string, { path: string; stage: string }> = {

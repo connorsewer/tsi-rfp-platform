@@ -122,6 +122,7 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
                 </TableCell>
                 <TableCell>
                   <span className="block truncate">{r.label}</span>
+                  {r.sub && <span className="block truncate text-meta text-muted-foreground">{r.sub}</span>}
                   {(r.previous_state || r.new_state) && (
                     <span className="block truncate text-meta text-muted-foreground">
                       {r.previous_state ?? "—"} → {r.new_state ?? "—"}

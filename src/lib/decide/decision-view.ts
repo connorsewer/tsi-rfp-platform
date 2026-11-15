@@ -101,7 +101,7 @@ export function decisionView(db: Db, rfp_id: string) {
         .all()
     : [];
   const events = db
-    .select({ sequence: workflow_events.sequence, event_type: workflow_events.event_type, actor_id: workflow_events.actor_id, actor_type: workflow_events.actor_type, event_at: workflow_events.event_at })
+    .select({ sequence: workflow_events.sequence, event_type: workflow_events.event_type, actor_id: workflow_events.actor_id, actor_type: workflow_events.actor_type, event_at: workflow_events.event_at, correlation_id: workflow_events.correlation_id, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, [...DECIDE_EVENTS])))
     .orderBy(desc(workflow_events.sequence))
