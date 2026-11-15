@@ -1,4 +1,5 @@
-import { dayInZone, timeInZone, zoneOr } from "@/lib/time/zone";
+import { dayInZone, daysLeft, timeInZone, zoneOr } from "@/lib/time/zone";
+import { deadlineState } from "@/lib/rfp/deadline-state";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { valueOf } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
@@ -159,7 +160,10 @@ export interface DecisionInputs {
   fields: FieldLine[];
   counts: RequirementCounts;
   gates: GateLine[];
+  /** Calendar days to the submission deadline on its own clock; 0 is the day itself, before or after the moment. */
   days_remaining: number | null;
+  /** The deadline in the header's words ("Due in 5 days", "Due today", "Late today", "Late 2 days"), or null with none. */
+  deadline_words: string | null;
   /** Extraction has to have run. Otherwise there is nothing to decide on. */
   ready: boolean;
   not_ready_reason: string | null;
@@ -226,9 +230,10 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
       decision_notes: g.decision_notes,
     }));
 
-  const deadline = rfp.submission_deadline ? new Date(rfp.submission_deadline) : null;
-  const days_remaining =
-    deadline && !Number.isNaN(deadline.getTime()) ? Math.ceil((deadline.getTime() - now.getTime()) / 86_400_000) : null;
+  // Calendar days on the deadline's own clock, and the words the header says ("Due today", "Late 2 days"), so the AI
+  // reads the count every page shows (D-053, D-288). 0 alone cannot tell "due later today" from "passed today".
+  const days_remaining = daysLeft(rfp.submission_deadline, now, rfp.submission_timezone);
+  const deadline_words = deadlineState(rfp.submission_deadline, rfp.submission_timezone, now)?.words ?? null;
 
   const ready = reqRows.length > 0 || fields.length > 0;
   const source_reference_ids = [
@@ -240,6 +245,7 @@ export function decisionInputs(db: Db, rfp_id: string, now = new Date()): Decisi
     counts,
     gates,
     days_remaining,
+    deadline_words,
     ready,
     not_ready_reason: ready ? null : "Extraction has not run, so there are no requirements or fields to decide on.",
     source_reference_ids,
@@ -299,12 +305,16 @@ export function requirementsAndGatesSummary(inputs: DecisionInputs): string {
   ].join("\n");
 }
 
+/** The one line every decide prompt reads for the time left, in the header's words. */
+export const timeToDeadline = (inputs: Pick<DecisionInputs, "days_remaining" | "deadline_words">): string =>
+  inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining} calendar days (${inputs.deadline_words}).`;
+
 export function packageCompletenessSummary(inputs: DecisionInputs): string {
   const missing = inputs.fields.filter((f) => f.status === "missing" || f.status === "ambiguous").map((f) => f.field_name);
   return [
     `Package completeness state: ${inputs.rfp.package_completeness_state.replace(/_/g, " ")}.`,
     `Deadline: ${inputs.rfp.submission_deadline ?? "not in the package yet"}.`,
-    inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining}.`,
+    timeToDeadline(inputs),
     missing.length ? `Fields still missing or ambiguous: ${missing.join(", ")}.` : "No field is missing or ambiguous.",
   ].join(" ");
 }

@@ -320,10 +320,11 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
 
   useKeys(
     [
-      { keys: "j", label: "Next entry", run: () => move(1) },
-      { keys: "k", label: "Previous entry", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next entry", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous entry", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected entry",
         run: (e) => {
           if (!selectedId || (e.target as HTMLElement).closest?.("a,button,[role=button],aside[aria-label=Evidence]")) return false;
@@ -340,23 +341,23 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           if (at >= 0) pick(selectedId, at, false);
         },
       },
-      { keys: "shift+x", label: "Pick every entry shown", enabled: canWrite, run: () => pickAll() },
+      { keys: "shift+x", moves: true, label: "Pick every entry shown", enabled: canWrite, run: () => pickAll() },
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Clear picks",
         enabled: picked.size > 0,
         // Esc in a field or the evidence panel belongs there.
         run: (e) => (typingIn(e.target) || (e.target as HTMLElement).closest?.("aside[aria-label=Evidence]") ? false : clearPicks()),
       },
       {
-        keys: "/",
+        keys: "/", moves: true,
         label: "Search",
         run: () => {
           searchRef.current?.focus();
           searchRef.current?.select();
         },
       },
-      { keys: "f", label: "Filter", run: () => void document.getElementById(FILTER_TRIGGER_ID)?.click() },
+      { keys: "f", moves: true, label: "Filter", run: () => void document.getElementById(FILTER_TRIGGER_ID)?.click() },
       {
         keys: "c",
         label: "Copy the selected entry's answer",

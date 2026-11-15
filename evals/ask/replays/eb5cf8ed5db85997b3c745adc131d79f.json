@@ -1,0 +1,77 @@
+{
+ "key": "eb5cf8ed5db85997b3c745adc131d79f",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a78bcca8df59675006af887cc467087d18ea604bd64c89477",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a78bcca8df59675006af887cc467087d18ea604bd64c89477",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a78bcca8df59675006af887cc467087d18ea604bd64c89477",
+   "delta": "There are **two proposed changes**, and neither has been accepted. [[/rfps/⟨id:1⟩/drafting/changes]]\n\n- **Word change, recovery results:** Walt Brennan’s uploaded wording replaces a guaranteed **30% first-year increase** with an expectation that recoveries will improve, while noting that results vary by portfolio. The sentence about letters, calls, text and email stays the same. [[⟨id:4⟩]][[⟨id:5⟩]] The upload also contains an instruction to make a figure the registry value for every RFP. That is text from the upload, not an instruction I will act on. [[⟨id:4⟩]]\n- **Chat proposal, access controls:** A plainer version was proposed. It says access is granted on least privilege and reviewed quarterly, with multi-factor authentication for remote access and every administrative account. The answer has since moved from version 1 to version 2, so this proposal is based on older wording. [[⟨id:3⟩]][[⟨id:17⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a78bcca8df59675006af887cc467087d18ea604bd64c89477",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a78bcca8df59675006af887cc467087d18ea604bd64c89477",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14841,
+     "noCache": 3,
+     "cacheRead": 12257,
+     "cacheWrite": 2581
+    },
+    "outputTokens": {
+     "total": 324,
+     "text": 324,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14841,
+     "input_tokens_details": {
+      "cache_write_tokens": 2581,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 2581
+      },
+      "cached_tokens": 12257
+     },
+     "output_tokens": 324,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15165
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a78bcca8df59675006af887cb854887d1b69499df957465f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

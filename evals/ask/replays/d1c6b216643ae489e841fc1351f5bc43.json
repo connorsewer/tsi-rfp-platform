@@ -1,0 +1,77 @@
+{
+ "key": "d1c6b216643ae489e841fc1351f5bc43",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_069395333a65e801006af8d525fe9087d19edda70b9948c3bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069395333a65e801006af8d525fe9087d19edda70b9948c3bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_069395333a65e801006af8d525fe9087d19edda70b9948c3bf",
+   "delta": "I proposed replacing “TSI” with “Transworld Systems” in section 1’s answer #12. The change waits for your review; the answer has not changed. The proposal also leaves the claim about health system patient accounts without established approved evidence. An expert reply or your own words can address that gap. [[⟨id:5⟩]]\n\nAnswers #10 and #11 are approved, so they stayed unchanged. You can edit their words on Answers. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_069395333a65e801006af8d525fe9087d19edda70b9948c3bf",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069395333a65e801006af8d525fe9087d19edda70b9948c3bf",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26537,
+     "noCache": 3,
+     "cacheRead": 26297,
+     "cacheWrite": 237
+    },
+    "outputTokens": {
+     "total": 162,
+     "text": 162,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26537,
+     "input_tokens_details": {
+      "cache_write_tokens": 237,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 237
+      },
+      "cached_tokens": 26297
+     },
+     "output_tokens": 162,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26699
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_069395333a65e801006af8d524786487d1ab263e104f7aa511",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

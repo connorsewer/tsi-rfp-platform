@@ -127,6 +127,8 @@ export const useActs = () => {
   if (!ctx) throw new Error("Write acts need an ActsProvider.");
   return ctx;
 };
+/** The acts where an answer page holds them, else null: a block shown on the Document page too reads this. */
+export const useActsIfAny = () => useContext(ActsContext);
 
 /** Leaving this answer means another question, another version, or another page. */
 function leavesAnswer(to: URL) {
@@ -566,8 +568,8 @@ export function ActionBar(props: ActionBarProps) {
           else approve();
         },
       },
-      { keys: "escape", label: mode === "edit" ? "Stop editing" : "Cancel", enabled: mode !== "idle", run: () => void leave() },
-      { keys: "e", label: "Edit the answer", enabled: mode === "idle" && isLatest, run: () => setMode("edit") },
+      { keys: "escape", moves: true, label: mode === "edit" ? "Stop editing" : "Cancel", enabled: mode !== "idle", run: () => void leave() },
+      { keys: "e", moves: true, label: "Edit the answer", enabled: mode === "idle" && isLatest, run: () => setMode("edit") },
       {
         keys: "c",
         label: "Run the checks (press twice)",
@@ -1132,7 +1134,7 @@ export function DraftThisAnswer({
         enabled: !pending && !writing && !held,
         run: () => twice("d", `Press D again to draft this answer${declined ? " again" : ""}.${costLine ? ` ${costLine}` : ""}`, draft),
       },
-      { keys: "w", label: "Write it yourself", enabled: !pending && !writing, run: () => setWriting(true) },
+      { keys: "w", moves: true, label: "Write it yourself", enabled: !pending && !writing, run: () => setWriting(true) },
     ],
     { group: "Draft › Answers" },
   );
@@ -1333,7 +1335,7 @@ function WriteYourself({
   useKeys(
     [
       { keys: "mod+enter", label: `Save as version ${next}`, run: () => formRef.current?.requestSubmit() },
-      { keys: "escape", label: "Stop writing", run: () => void cancel() },
+      { keys: "escape", moves: true, label: "Stop writing", run: () => void cancel() },
     ],
     { layer: "page", within: formRef, group: "Draft › Answers" },
   );

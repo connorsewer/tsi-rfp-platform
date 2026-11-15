@@ -1,0 +1,77 @@
+{
+ "key": "ea9f3a5c605a069d63b4ef982ecac349",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e85e32c87c84edd006af88ad0d14487d183f9a8d94482d43c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e85e32c87c84edd006af88ad0d14487d183f9a8d94482d43c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e85e32c87c84edd006af88ad0d14487d183f9a8d94482d43c",
+   "delta": "I marked Cedar Plains’ Information security section ready for review. One question in the section still needs a draft. [[⟨id:34⟩]][[/rfps/⟨id:11⟩/drafting/document]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e85e32c87c84edd006af88ad0d14487d183f9a8d94482d43c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e85e32c87c84edd006af88ad0d14487d183f9a8d94482d43c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 23802,
+     "noCache": 3,
+     "cacheRead": 23578,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 91,
+     "text": 91,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 23802,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 23578
+     },
+     "output_tokens": 91,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23893
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e85e32c87c84edd006af88acfe05c87d1b3800a38cf25a843",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
