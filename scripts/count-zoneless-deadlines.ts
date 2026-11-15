@@ -4,7 +4,8 @@
  *
  * Primitive obsession PR 3, before any read changes: for each stored due time (an RFP's deadline, a decision due, a task,
  * a milestone, an expert or department ask), how many rows are a bare day or a clock time with no zone, and where each
- * one reads today and after. Opens the database DATABASE_PATH names read-only, so it runs no migration and writes nothing.
+ * one reads today (on the server, and in a browser on TSI's Eastern clock) and after. A repair, if one follows, would write
+ * the "after" reading, which is the moment the header already shows today. Opens the database DATABASE_PATH names read-only, so it runs no migration and writes nothing.
  * Prints ids, stored values and the two readings, never names or answers.
  */
 try {
@@ -31,7 +32,7 @@ for (const c of counts) {
   console.log(`\n${c.table}.${c.column}: ${c.rows} rows. With a zone ${instant}, clock time with no zone ${wall_clock}, bare day ${bare_day}, unreadable ${unreadable}.`);
   for (const m of c.moved.slice(0, 50)) {
     const shift = m.hours === null ? "" : ` (${m.hours > 0 ? "+" : ""}${Math.round(m.hours * 10) / 10} h)`;
-    console.log(`  ${m.id}  "${m.value}"  zone ${m.zone ?? "none (TSI's)"}  reads now ${m.now ?? "nothing"}  after ${m.after ?? "nothing"}${shift}`);
+    console.log(`  ${m.id}  "${m.value}"  zone ${m.zone ?? "none (TSI's)"}  reads now: server ${m.now ?? "nothing"}, browser on Eastern ${m.browser ?? "nothing"}  after ${m.after ?? "nothing"}${shift}`);
   }
   if (c.moved.length > 50) console.log(`  ...and ${c.moved.length - 50} more.`);
 }

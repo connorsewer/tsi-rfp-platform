@@ -1,5 +1,5 @@
 import type BetterSqlite3 from "better-sqlite3";
-import { readInstant } from "./zone";
+import { readInstant, TSI_ZONE, zonedWallToUtc } from "./zone";
 
 /**
  * Before deadline reads go through `readInstant` (primitive obsession PR 3), a read-only count of the stored due times
@@ -11,6 +11,7 @@ import { readInstant } from "./zone";
 /** The due-time columns whose readers move, and the RFP each row belongs to (its zone is the RFP's `submission_timezone`). */
 export const DUE_COLUMNS: ReadonlyArray<{ table: string; column: string; id: string; rfp: string | null }> = [
   { table: "rfp_opportunities", column: "submission_deadline", id: "rfp_id", rfp: "rfp_id" },
+  { table: "rfp_opportunities", column: "questions_deadline", id: "rfp_id", rfp: "rfp_id" },
   { table: "rfp_opportunities", column: "next_action_due_at", id: "rfp_id", rfp: "rfp_id" },
   { table: "triage_decision_packages", column: "decision_due_at", id: "decision_package_id", rfp: "rfp_id" },
   { table: "pre_decision_work_authorizations", column: "decision_due_at", id: "authorization_id", rfp: "rfp_id" },
@@ -20,6 +21,8 @@ export const DUE_COLUMNS: ReadonlyArray<{ table: string; column: string; id: str
   { table: "sme_questions", column: "due_at", id: "sme_question_id", rfp: "rfp_id" },
   { table: "review_requests", column: "due_at", id: "review_id", rfp: "rfp_id" },
   { table: "department_asks", column: "due_at", id: "department_ask_id", rfp: "rfp_id" },
+  // A library recheck day: no RFP, so TSI's clock (review-cadence.ts reads it with tsiDayOf).
+  { table: "content_items", column: "next_review_due_at", id: "content_item_id", rfp: null },
 ];
 
 export type DueShape = "instant" | "wall_clock" | "bare_day" | "unreadable";
@@ -41,8 +44,10 @@ export interface MovedRow {
   value: string;
   zone: string | null;
   shape: DueShape;
-  /** What `new Date(value)` reads on this process's clock today, or null when it reads nothing. */
+  /** What `new Date(value)` reads on this process's clock today (the server's), or null when it reads nothing. */
   now: string | null;
+  /** What `new Date(value)` reads in a browser on TSI's Eastern clock today, where the page readers run. */
+  browser: string | null;
   /** What `readInstant(value, zone)` reads, or null. */
   after: string | null;
   /** How far the moment moves, in hours (after minus now); null when either side reads nothing. */
@@ -58,6 +63,21 @@ export interface ColumnCount {
   moved: MovedRow[];
   /** The table or column is not on this database (an older schema). */
   missing?: boolean;
+}
+
+/**
+ * `new Date(value)` in a browser on TSI's clock: a bare day is midnight UTC in every browser; a clock time with no zone is
+ * that wall time on the browser's own clock, here Eastern.
+ */
+function browserRead(value: string, shape: DueShape): string | null {
+  const v = value.trim();
+  if (shape === "bare_day") return new Date(`${v}T00:00:00Z`).toISOString();
+  if (shape === "wall_clock") {
+    const [day, time] = v.split(/[T ]/);
+    return zonedWallToUtc(day, time, TSI_ZONE).toISOString();
+  }
+  const at = new Date(v);
+  return Number.isNaN(at.getTime()) ? null : at.toISOString();
 }
 
 const hasColumn = (db: BetterSqlite3.Database, table: string, column: string): boolean =>
@@ -82,7 +102,7 @@ export function countZonelessDues(db: BetterSqlite3.Database): ColumnCount[] {
       const was = new Date(r.value);
       const now = Number.isNaN(was.getTime()) ? null : was;
       const after = readInstant(r.value, r.zone);
-      out.moved.push({ id: r.id, value: r.value, zone: r.zone, shape, now: now?.toISOString() ?? null, after: after?.toISOString() ?? null, hours: now && after ? (after.getTime() - now.getTime()) / 3_600_000 : null });
+      out.moved.push({ id: r.id, value: r.value, zone: r.zone, shape, now: now?.toISOString() ?? null, browser: browserRead(r.value, shape), after: after?.toISOString() ?? null, hours: now && after ? (after.getTime() - now.getTime()) / 3_600_000 : null });
     }
     return out;
   });

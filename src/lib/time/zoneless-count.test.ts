@@ -36,8 +36,8 @@ describe("countZonelessDues", () => {
     expect(deadline.counts).toEqual({ instant: 1, wall_clock: 1, bare_day: 1, unreadable: 0 });
     const byId = new Map(deadline.moved.map((m) => [m.id, m]));
     // 2 PM read on the server's UTC clock today; 2 PM Pacific after: 8 hours later.
-    expect(byId.get(wall)).toMatchObject({ now: "2026-11-17T14:00:00.000Z", after: "2026-11-17T22:00:00.000Z", hours: 8 });
+    expect(byId.get(wall)).toMatchObject({ now: "2026-11-17T14:00:00.000Z", browser: "2026-11-17T19:00:00.000Z", after: "2026-11-17T22:00:00.000Z", hours: 8 });
     // Midnight UTC today; noon on TSI's Eastern clock after (D-164).
-    expect(byId.get(day)).toMatchObject({ now: "2026-11-17T00:00:00.000Z", after: "2026-11-17T17:00:00.000Z", hours: 17 });
+    expect(byId.get(day)).toMatchObject({ now: "2026-11-17T00:00:00.000Z", browser: "2026-11-17T00:00:00.000Z", after: "2026-11-17T17:00:00.000Z", hours: 17 });
   });
 });
