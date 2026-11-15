@@ -353,7 +353,7 @@ export function jevDailyLimit(): number {
 }
 
 export function jevCallsToday(db: Db, now: Date = new Date()): number {
-  const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const since = new Date(now.getTime() - DAY_MS).toISOString();
   const row = db
     .select({ n: sql<number>`count(*)` })
     .from(ai_runs)

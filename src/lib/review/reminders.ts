@@ -8,6 +8,7 @@ import { signInOn } from "@/lib/shell/actor";
 import { readInstant } from "@/lib/time/zone";
 import { dueWords } from "./due-choice";
 import { hasOpenPage } from "./expert-page";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-304. A reminder to an expert whose asks are late or nearly due. The app never sends it: the person
@@ -18,8 +19,8 @@ import { hasOpenPage } from "./expert-page";
  * Writer (`proposal_writer_ids`, the first one) takes it, never the Deal Owner; with neither, nobody, and
  * the asks stay under Waiting on others for everyone. Nikki can change this: it's this one function.
  */
-export const REMIND_WITHIN_MS = 24 * 3_600_000;
-export const REST_MS = 24 * 3_600_000;
+export const REMIND_WITHIN_MS = DAY_MS;
+export const REST_MS = DAY_MS;
 
 const OPEN = ["awaiting_response", "overdue"] as const;
 

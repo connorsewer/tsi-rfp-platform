@@ -457,7 +457,7 @@ function eventsAfter(db: Db, routine: RoutineRow, key: AgentKeyRow, now: Date): 
     .all();
   let mine = rows.length ? wakeFilter(db, routine.wake_on as WakeEvent, key, rows) : rows;
   // After a long pause (the switch was off, the server was down) old events don't wake the agent.
-  const cutoff = new Date(now.getTime() - 24 * 3_600_000).toISOString();
+  const cutoff = new Date(now.getTime() - DAY_MS).toISOString();
   mine = mine.filter((r) => r.event_at >= cutoff);
   // D-132: nothing on a practice RFP wakes an agent.
   const practice = practiceIds(db);

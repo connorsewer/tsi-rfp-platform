@@ -5,7 +5,7 @@
  */
 import { DAY_MS } from "@/lib/time/day";
 export const DEFAULT_SECURITY_CONTACT = "https://github.com/connorsewer/tsi-rfp-platform/security/advisories/new";
-const HALF_YEAR_MS = 182 * 24 * 60 * 60_000;
+const HALF_YEAR_MS = 182 * DAY_MS;
 
 export function securityTxt(now = new Date(), contact = process.env.SECURITY_CONTACT): string {
   const to = contact && /^(mailto:|https:\/\/)\S+$/.test(contact.trim()) ? contact.trim() : DEFAULT_SECURITY_CONTACT;
