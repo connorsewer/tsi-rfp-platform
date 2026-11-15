@@ -1,4 +1,5 @@
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { ClockAlert, Scale } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -99,6 +100,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
+  const actedBy = whoActedOn(db, v.events, roster);
   const notes = teamNotes(db, rfp_id);
   const closed = rfp.lifecycle_state.endsWith("_closed");
   // The pursue form's props, as the always-human card on Ask draws them too.
@@ -623,7 +625,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                       </TextLink>
                       <span className="text-muted-foreground">
                         {" "}
-                        · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {eventTime(e.event_at)}
+                        · {actorLabel(actedBy(e))} · {eventTime(e.event_at)}
                       </span>
                     </li>
                   ))}

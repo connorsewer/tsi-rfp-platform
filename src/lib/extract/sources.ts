@@ -4,6 +4,7 @@ import { jobs, package_items, requirements, source_references, workflow_events }
 import { isSpreadsheet } from "./context";
 import { REMOVED_STATUS } from "./outline";
 import { replacedIds } from "@/lib/ingest/replaces";
+import type { StepKind } from "@/lib/chain/steps";
 
 /**
  * Which files requirements are read from.
@@ -135,7 +136,7 @@ function lastRead(db: Db, rfp_id: string): string | null {
   const job = db
     .select({ at: jobs.finished_at })
     .from(jobs)
-    .where(and(eq(jobs.rfp_id, rfp_id), inArray(jobs.kind, ["extraction", "reread"]), eq(jobs.status, "succeeded")))
+    .where(and(eq(jobs.rfp_id, rfp_id), inArray(jobs.kind, ["extraction", "reread"] satisfies StepKind[]), eq(jobs.status, "succeeded")))
     .orderBy(desc(jobs.finished_at))
     .get();
   if (job?.at) return job.at;

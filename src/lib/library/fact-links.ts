@@ -320,7 +320,6 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
     correlation_id: opts.correlation_id ?? randomUUID(),
     rfp_id: null,
     event_type: "library.facts_changed",
-    actor_type: "system",
     actor_id: opts.actor_id,
     related_object_type: "fact",
     related_object_id: fact.fact_id,

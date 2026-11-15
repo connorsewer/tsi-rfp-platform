@@ -16,6 +16,7 @@ import { editResponse } from "./states";
 import { answerStatements, choicesProblem, sentLine, statementLines, type StatementChoice } from "./statements";
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 
 /** D-430: an expert's edit refused because the answer changed at TSI after the link was made. */
@@ -43,7 +44,6 @@ export const REVIEWER_ACTION_LABEL: Record<ReviewerAction, string> = {
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export const reviewPath = (token: string) => `/r/${token}`;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 function event(
   db: Db,

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isAgentActor } from "@/lib/domain/actor-kind";
 import path from "node:path";
 import { and, asc, count, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { ActionRefusal } from "@/lib/actions/refusal";
@@ -217,7 +218,7 @@ function viewsOf(db: Db, rows: (typeof feedback_notes.$inferSelect)[]): Feedback
 }
 
 /** An agent's answer reads as Signet's; a person's under their name. */
-export const authorName = (author_id: string) => (author_id.startsWith("agent.") ? "Signet" : actorName(author_id));
+export const authorName = (author_id: string) => (isAgentActor(author_id) ? "Signet" : actorName(author_id));
 
 /** The person's own notes, newest first. */
 export function myFeedback(db: Db, actor_id: string): FeedbackView[] {

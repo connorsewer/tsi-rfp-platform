@@ -182,7 +182,6 @@ export async function readWholeResponse(db: Db, gateway: Pick<AiGateway, "genera
     rfp_id,
     event_type: "final_qa.read",
     actor_id,
-    actor_type: "system",
     correlation_id,
     reason: findings.length ? `${findings.length} to look at` : "Nothing found",
     related_object_type: "rfp_opportunity",

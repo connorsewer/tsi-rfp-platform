@@ -8,7 +8,7 @@ import { Meter } from "@/components/tsi/meter";
 import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
-import { PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
+import { DUE_WINDOW_DAYS, PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
 import { NO_RESULT_AFTER_DAYS } from "@/lib/insights/no-result";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { RISK_EXPLAIN } from "@/lib/shell/prioritize";
@@ -73,7 +73,7 @@ export function LeadershipView({
           }
         />
         <Tile
-          label="Due in 30 days"
+          label={`Due in ${DUE_WINDOW_DAYS} days`}
           value={tile.due}
           sub={
             tile.due === 0 && tile.late === 0 ? (
@@ -153,8 +153,8 @@ export function LeadershipView({
         </div>
       )}
 
-      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={asOfToday ? "As of today" : undefined} table empty={d.due.length === 0 && "Nothing due"}>
-        <DueTable rows={d.due} own={own} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
+      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? `Late and due in the next ${DUE_WINDOW_DAYS} days` : `Due in the next ${DUE_WINDOW_DAYS} days`} note={asOfToday ? "As of today" : undefined} table empty={d.due.length === 0 && "Nothing due"}>
+        <DueTable rows={d.due} own={own} label={tile.late > 0 ? `Late and due in the next ${DUE_WINDOW_DAYS} days` : `Due in the next ${DUE_WINDOW_DAYS} days`} />
       </ChartCard>
     </div>
   );

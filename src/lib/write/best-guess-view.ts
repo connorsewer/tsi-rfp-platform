@@ -4,6 +4,7 @@ import { ai_runs, content_items } from "@/lib/domain/schema";
 import { blanksOf, blankQuestion } from "@/lib/draft/blanks";
 import { guessBlanks, waitingGuess } from "@/lib/draft/best-guess";
 import { isOneClient } from "@/lib/library/one-client-read";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-423. What Answers shows of a best guess that waits for a person: the words it adds, each blank's
@@ -28,7 +29,7 @@ export interface GuessView {
 }
 
 const APPROVED = new Set(["approved_trusted", "approved_with_conditions"]);
-const YEAR_MS = 365 * 24 * 3600 * 1000;
+const YEAR_MS = 365 * DAY_MS;
 
 /** The guess's own words: what follows the answer it was written on. */
 export function addedWords(base: string, proposed: string): string {
