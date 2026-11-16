@@ -40,7 +40,7 @@ function seed() {
       .returning()
       .get();
   /** A question already sent to Xena, on her link. */
-  const sent = (requirement_id: string | null) => {
+  const sent = (requirement_id: string) => {
     const q = db
       .insert(sme_questions)
       .values({ rfp_id: rfp.rfp_id, requirement_id, response_item_id: null, domain: "pricing", sme_person_id: "p-xena", subject: "The fee", body: "What is the fee?", status: "awaiting_response" })
@@ -77,11 +77,11 @@ describe("approve without expert input (Signet Lite B5)", () => {
     const r = s.req(1);
     const a = s.answer(r.requirement_id);
     const one = s.sent(r.requirement_id);
-    const before = deskEntries(s.db, { rfp_id: s.rfp_id, person_id: "p-xena" }, one.token);
+    const before = deskEntries(s.db, { rfp_id: s.rfp_id, person_id: "p-xena" }, one.token!);
     expect(before).toHaveLength(1);
     expect(before[0].closed).toBeUndefined();
     approveWithoutExpert(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "On the call", seen: [one.q.sme_question_id] });
-    const after = deskEntries(s.db, { rfp_id: s.rfp_id, person_id: "p-xena" }, one.token);
+    const after = deskEntries(s.db, { rfp_id: s.rfp_id, person_id: "p-xena" }, one.token!);
     expect(after).toMatchObject([{ title: "The fee", closed: { by: "Joana Silva", at: expect.any(String) } }]);
   });
 
