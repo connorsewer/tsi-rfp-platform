@@ -174,6 +174,19 @@ describe("Add files with Replaces (D-524)", () => {
     await expect(addFilesToRfp(db, id, { files: [{ original_filename: "Appendix 1 v4.xlsx", buffer: Buffer.from("4"), replaces: "nope" }], added_by: "nikki.parker" })).rejects.toThrow(/not in this RFP/);
     expect(count()).toBe(n);
   });
+
+  it("a new file of the RFP replaces an earlier background file; a new background file never replaces a file of the RFP (Code, 16 Nov)", async () => {
+    const { addFilesToRfp } = await import("./add-files");
+    const db = openDb(":memory:");
+    const id = rfp(db);
+    const v1 = await file(db, id, "RFP for AR Collection.pdf", "1", { background: true });
+    db.update(package_items).set({ version_status: "reference", document_type: "background" }).where(eq(package_items.package_item_id, v1.package_item_id)).run();
+    const added = await addFilesToRfp(db, id, { files: [{ original_filename: "RFP for AR Collection v2.pdf", buffer: Buffer.from("2"), replaces: v1.package_item_id }], added_by: "nikki.parker" });
+    expect(row(db, added.added[0].package_item_id).supersedes_package_item_id).toBe(v1.package_item_id);
+
+    const wb = await file(db, id, "Appendix 1 v2.xlsx", "wb2");
+    await expect(addFilesToRfp(db, id, { files: [{ original_filename: "Appendix 1 v3.xlsx", buffer: Buffer.from("wb3"), replaces: wb.package_item_id, background: { kind: "background" } }], added_by: "nikki.parker" })).rejects.toThrow(/background file cannot replace a file of the RFP/);
+  });
 });
 
 describe("guessReplaces (D-524)", () => {

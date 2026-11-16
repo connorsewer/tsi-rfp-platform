@@ -27,6 +27,9 @@ export function isReplaced(file: Pick<FileRow, "package_item_id" | "version_stat
  * 16 Nov). A background file never replaces a file of the RFP, so a file added as background cannot stop Signet
  * reading the RFP.
  */
+/** The one refusal `mayReplace` gives, on the pencil and on Add files alike. */
+export const CANNOT_REPLACE_RFP = "A background file cannot replace a file of the RFP.";
+
 export function mayReplace(newIsBackground: boolean, oldIsBackground: boolean): boolean {
   return !newIsBackground || oldIsBackground;
 }
