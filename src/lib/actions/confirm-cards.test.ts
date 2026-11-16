@@ -340,7 +340,7 @@ describe("the clean answers on Ask's card (contract 7)", () => {
     const w1 = principalFor(fx, "W1");
     const clean = cleanAnswerIds(db, fx.rfps.DRAFT);
     // Eight clean in the fixture, less #32, whose change waits for a person, plus #33, whose only flag is a low
-    // freshness score, which no longer keeps an answer out (D-526).
+    // freshness score, which no longer keeps an answer out (D-530).
     expect(clean).toHaveLength(8);
     const drawn = await def.preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 });
     const items = (drawn as { shows: { items: Array<{ id: string; label: string }> } }).shows.items;

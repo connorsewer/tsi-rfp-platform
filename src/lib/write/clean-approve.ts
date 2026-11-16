@@ -14,18 +14,18 @@ import { plainText } from "@/lib/text/rich";
 import { questionChangedSince } from "./question-changed";
 import { outlineSections } from "./sections";
 
-/** D-526: the only unverified flags Approve clean lets through at the default: about the source, never the words' facts. */
+/** D-530: the only unverified flags Approve clean lets through at the default: about the source, never the words' facts. */
 const SOURCE_ONLY = new Set(["citation_check", "trust_status"]);
 
 /**
- * An answer is clean when nothing in it can hurt TSI if it is approved in a batch (D-526, Signet Lite B4):
+ * An answer is clean when nothing in it can hurt TSI if it is approved in a batch (D-530, Signet Lite B4):
  * the checks ran on this version, no claim is blocked or contradicted, it cites a source, it holds no
  * blank, open drafter question or unsupported inference, no figure is missing from the registry, no
  * promise is unsettled and no source is restricted, it does not commit TSI (Jev's read, or a low promise
  * score), it answers the whole question, no cited library text or question words changed, nothing waits
  * on it, and it fits the limit. A partly supported citation, an unreviewed or stale source, low source
  * support or low freshness shows on the answer's mark instead. `policy.drafting.clean_strict` on keeps
- * those out too, as before D-526 (write-answers.md).
+ * those out too, as before D-530 (write-answers.md).
  */
 export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.clean_strict.value): string[] {
   const rows = db
@@ -70,7 +70,7 @@ export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.
       if (strict) {
         if (v.unverified || reviews.length) return false;
       } else {
-        // D-526: only a partly supported citation or an unreviewed or stale source lets an answer in; a figure not
+        // D-530: only a partly supported citation or an unreviewed or stale source lets an answer in; a figure not
         // in the registry, an unsettled promise and a restricted source keep it out, flag by flag.
         if (r.governance_flags.some((f) => encodeFlag(f).family === "unverified" && !SOURCE_ONLY.has(f.kind))) return false;
         // Low source support and low freshness let it in; low promise risk (a commitment by another measure) and
@@ -84,7 +84,7 @@ export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.
     .map(({ r }) => r.response_item_id);
 }
 
-/** D-526: the clean answers under one section's heading, the ones its "Approve N clean answers" names. */
+/** D-530: the clean answers under one section's heading, the ones its "Approve N clean answers" names. */
 export function cleanInSection(db: Db, rfp_id: string, section_id: string): string[] {
   const section = outlineSections(db, rfp_id).find((s) => s.section_id === section_id);
   if (!section) return [];

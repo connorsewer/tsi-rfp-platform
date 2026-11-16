@@ -207,7 +207,7 @@ export const DRAFTING_ACTIONS = {
     back: { act: "answer_send_back" },
     input: z.object({
       rfp_id,
-      section_id: z.string().min(1).nullish().describe("D-526: one section's clean answers only, from the RFP's Document page; null for every section."),
+      section_id: z.string().min(1).nullish().describe("D-530: one section's clean answers only, from the RFP's Document page; null for every section."),
       leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose."),
     }),
     person: [{ name: "leave_out", label: "Answers to leave out", kind: "leave_out" }],

@@ -8,8 +8,8 @@ import { outlineSections } from "./sections";
 import { approveCleanAnswers, cleanAnswerIds, cleanInSection, cleanNote } from "./clean-approve";
 
 /**
- * D-526 (Signet Lite B4): clean leaves out only what can hurt TSI in a batch. Each case is one answer with one thing
- * about it, at the default and with `policy.drafting.clean_strict` on (the rule before D-526).
+ * D-530 (Signet Lite B4): clean leaves out only what can hurt TSI in a batch. Each case is one answer with one thing
+ * about it, at the default and with `policy.drafting.clean_strict` on (the rule before D-530).
  */
 
 type Flag = GovernanceFlag;
@@ -69,7 +69,7 @@ function logRead(db: Db, requirement: string, answer: string, probability: numbe
 
 const amber = (kind: Flag["kind"]): Flag => ({ kind, verdict: "amber", claim_text: "TSI has served utilities since 1998.", detail: "" });
 
-describe("clean answers (D-526)", () => {
+describe("clean answers (D-530)", () => {
   const cases: Array<{ name: string; flags?: Flag[]; profile?: Partial<typeof FULL>; binding?: number; text?: string; clean: boolean; strict: boolean }> = [
     { name: "nothing wrong", clean: true, strict: true },
     { name: "a partly supported citation", flags: [amber("citation_check")], clean: true, strict: false },

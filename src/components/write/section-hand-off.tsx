@@ -40,12 +40,12 @@ export function SectionHandOff({ rfpId, section, canWrite, clean = 0 }: { rfpId:
       commit: () => markSectionReadyAction(rfpId, id),
     });
 
-  // D-526: one act at a time beside the heading. While the section has clean answers, approving them comes
+  // D-530: one act at a time beside the heading. While the section has clean answers, approving them comes
   // first; the hand-off follows once none are left. Held for Undo, then each answer is approved on its own record.
   const approveClean = () =>
     hold({
       key: cleanKey,
-      message: `Approved ${count(clean, "clean answer")} in ${name}`,
+      message: `Approved ${count(clean, "clean answer")} in ${section.title ?? name}`,
       back: `${window.location.pathname}${window.location.search}#section-${id}`,
       commit: () => approveSectionCleanAction(rfpId, id),
     });
