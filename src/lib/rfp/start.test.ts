@@ -22,6 +22,10 @@ describe("Start's lead", () => {
     expect(startLead("r", { ...base, drafted: 0 }).state).toBe("not_drafted");
   });
 
+  it("puts Put back first when the drafts were taken back, though answers are drafted", () => {
+    expect(startLead("r", { ...base, takenBack: true }).state).toBe("taken_back");
+  });
+
   it("never says the draft waits on the decision once answers are drafted", () => {
     expect(startLead("r", { ...base, refusal: "Drafting starts after the pursue decision.", drafted: 2 }).state).toBe("ready");
   });
@@ -66,5 +70,16 @@ describe("Start page", () => {
     expect(page.files.map((f) => [f.name, f.pages, f.read])).toEqual([["RFP v2.pdf", 64, "Not read for questions"]]);
     expect(page.tiles.signoff).toBeNull();
     expect(page.tiles.decision.word).toBe("Not decided");
+  });
+});
+
+describe("Start's Sign-off tile", () => {
+  it("counts with the Sign-off page's own groups, so the tile and the page line agree", async () => {
+    const { groupByExpert, askLine } = await import("@/lib/review/by-expert");
+    const row = (id: string, person: string | null, status: string) => ({ id, status, answer: null, person: person ? { id: person, name: person, department: null, title: null, away_until: null } : null, due_at: null }) as never;
+    const rows = [row("a", "xena", "awaiting_response"), row("b", "xena", "answered"), row("c", "neil", "awaiting_response"), row("d", null, "draft"), row("e", "neil", "withdrawn")];
+    const groups = groupByExpert(rows, new Date("2026-11-16T12:00:00Z"));
+    expect(askLine(groups)).toBe("4 asks to 2 people. 1 answered.");
+    expect(groups.reduce((s, g) => s + g.asks, 0)).toBe(4);
   });
 });
