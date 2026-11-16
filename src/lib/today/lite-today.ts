@@ -32,8 +32,8 @@ export interface LiteTodayRow {
 }
 
 export interface LiteToday {
-  /** "write" when the person writes any of these RFPs, else "own". */
-  role: "write" | "own";
+  /** "write" when the person writes any of these RFPs, "own" when they only own or lead them, "team" with sign-in off (every open RFP). */
+  role: "write" | "own" | "team";
   rows: LiteTodayRow[];
   /** The person's own acts on no RFP of theirs (a reopened section, a review asked of them), newest first. */
   asked: Array<{ id: string; title: string; detail: string; href: string; button: string }>;
@@ -47,8 +47,10 @@ function tabOf(rfp_id: string, href: string): string | null {
   return locateLiteTab(rest, search).tab?.label ?? null;
 }
 
-export function liteToday(db: Db, person_ids: string[], acts: Act[], now: Date = new Date()): LiteToday {
-  const mineIds = new Set(person_ids);
+/** `person_ids` null: sign-in is off, so Today is the team's, as Full Today's team queue is (D-089), and every open RFP is listed. */
+export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now: Date = new Date()): LiteToday {
+  const team = person_ids === null;
+  const mineIds = new Set(person_ids ?? []);
   const practice = practiceIds(db);
   const rfps = db
     .select()
@@ -56,10 +58,10 @@ export function liteToday(db: Db, person_ids: string[], acts: Act[], now: Date =
     .all()
     .filter((r) => !CLOSED_STATES.has(r.lifecycle_state) && !practice.has(r.rfp_id))
     .map((r) => ({ r, writes: r.proposal_writer_ids.some((id) => mineIds.has(id)), owns: [r.opportunity_owner_id, r.rfp_lead_id].some((id) => !!id && mineIds.has(id)) }))
-    .filter((x) => x.writes || x.owns)
+    .filter((x) => team || x.writes || x.owns)
     .sort((a, b) => (a.r.submission_deadline ?? "9").localeCompare(b.r.submission_deadline ?? "9"));
   const rows = rfps.map(({ r }): LiteTodayRow => {
-    const status = chainStatus(db, r.rfp_id, { ids: person_ids, keeper: false }, now, acts);
+    const status = chainStatus(db, r.rfp_id, team ? "team" : { ids: person_ids, keeper: false }, now, acts);
     const due = deadlineState(r.submission_deadline, r.submission_timezone, now);
     const left = due ? due.words : null;
     if (status.waiting) {
@@ -74,5 +76,5 @@ export function liteToday(db: Db, person_ids: string[], acts: Act[], now: Date =
     .filter((a) => isMyMove(a) && !isReminder(a) && (!a.rfpId || !theirs.has(a.rfpId)))
     .slice(0, 5)
     .map((a) => ({ id: a.id, title: a.title, detail: [a.rfpName, a.dueText].filter(Boolean).join(" · "), href: a.href, button: "Open" }));
-  return { role: rfps.some((x) => x.writes) ? "write" : "own", rows, asked };
+  return { role: team ? "team" : rfps.some((x) => x.writes) ? "write" : "own", rows, asked };
 }

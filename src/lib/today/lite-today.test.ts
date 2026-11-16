@@ -47,3 +47,12 @@ describe("Lite Today", () => {
     expect(t.asked).toMatchObject([{ title: "Nikki reopened Technology", href: "/today?act=x" }]);
   });
 });
+
+describe("Lite Today with sign-in off", () => {
+  it("is the team's: every open RFP, as Full Today's team queue is", () => {
+    const s = seed();
+    const t = liteToday(s.db, null, [], NOW);
+    expect(t.role).toBe("team");
+    expect(t.rows).toHaveLength(4);
+  });
+});

@@ -19,11 +19,17 @@ export function LiteTodayView({ name, today }: { name: string; today: LiteToday 
       <header className="flex flex-col gap-1">
         <h1 className="text-title font-semibold text-balance">Hello, {name}.</h1>
         <p className="text-body text-muted-foreground">
-          {n === 0 ? `No open RFP you ${today.role} yet.` : `${n} ${n === 1 ? "RFP" : "RFPs"} you ${today.role}.`}
+          {today.role === "team"
+            ? n === 0
+              ? "No open RFP yet."
+              : `${n} open ${n === 1 ? "RFP" : "RFPs"}.`
+            : n === 0
+              ? `No open RFP you ${today.role} yet.`
+              : `${n} ${n === 1 ? "RFP" : "RFPs"} you ${today.role}.`}
         </p>
       </header>
       {n > 0 && (
-        <Card title="Your RFPs" bodyClassName="p-0">
+        <Card title={today.role === "team" ? "Open RFPs" : "Your RFPs"} bodyClassName="p-0">
           <ul className="divide-y divide-border">
             {today.rows.map((r, i) => (
               <li key={r.rfp_id} className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:gap-6">

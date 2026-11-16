@@ -625,7 +625,7 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
   const now = new Date();
   // Signet Lite: the RFPs the person writes, one next step each. Any query (a view, an act, the tour) opens the full list.
   if ((await myRfpViewChoice()) === "lite" && !Object.keys(query).length) {
-    return <LiteTodayView name={firstName(signed.name)} today={liteToday(db, [signed.personId, signed.actorId], await myActs(), now)} />;
+    return <LiteTodayView name={firstName(signed.name)} today={liteToday(db, signInOn() ? [signed.personId, signed.actorId] : null, await myActs(), now)} />;
   }
   const actor = signed.name;
   // One RFP at a time, the library's upkeep on its own, or the person's own.
