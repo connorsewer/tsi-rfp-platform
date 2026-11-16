@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-15", place: "Expert questions", text: "Expert questions now lists the questions by person, with how many each expert has answered. By document shows them in the order of the RFP.", topic: "expert-questions", ...writers },
   { date: "2026-11-15", place: "Activity", text: "Activity now names who really did each thing, in the download too. A change Signet proposed after your press says it was started by you, and work Signet did alone says Signet.", topic: "activity", ...anyone },
   { date: "2026-11-14", place: "Decision", text: "Days left to the deadline now shows the same number on the go/no-go page, the decision page and the RFP header. On the due day it says Due today until the time passes.", topic: "package", ...writers },
   { date: "2026-11-14", place: "Files and checks", text: "When the buyer's new version drops questions, Remove from the list shows each one with its answer and open expert questions, then removes them in one step. Undo or Put back brings them back.", topic: "package", ...writers },
