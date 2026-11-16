@@ -1,0 +1,77 @@
+{
+ "key": "a0c355ce57e699844916f8c12068f2ab",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01f3305e0a39b22e006afa595d57a487d183e86b683ce5ca39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f3305e0a39b22e006afa595d57a487d183e86b683ce5ca39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01f3305e0a39b22e006afa595d57a487d183e86b683ce5ca39",
+   "delta": "Signet proposed a best-guess response for question #34 about notifying Cedar Plains of a data breach. [[⟨id:2⟩]] It leaves TSI-specific details, including how quickly notice would be given, for an expert to supply. The proposal is waiting for you to accept, edit, or reject; the answer has not changed."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01f3305e0a39b22e006afa595d57a487d183e86b683ce5ca39",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01f3305e0a39b22e006afa595d57a487d183e86b683ce5ca39",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17504,
+     "noCache": 3,
+     "cacheRead": 17283,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17504,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 218
+      },
+      "cached_tokens": 17283
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17597
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01f3305e0a39b22e006afa595c009887d1a5cf007d63d76071",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
