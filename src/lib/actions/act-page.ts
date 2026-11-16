@@ -20,6 +20,8 @@ export const ACT_PAGE: Record<string, string> = {
   gate_record: "/rfps/[rfp_id]/requirements",
   gate_record_passes: "/rfps/[rfp_id]/requirements",
   gate_ask_experts: "/rfps/[rfp_id]/requirements",
+  // D-523: a tick is a person's word that they read the row; an agent may only ask them to tick it there.
+  requirement_check: "/rfps/[rfp_id]/requirements",
   // D-270: Send to an expert and a new link for a document, from Requirements.
   expert_document_send: "/rfps/[rfp_id]/requirements",
   expert_document_new_link: "/rfps/[rfp_id]/requirements",
