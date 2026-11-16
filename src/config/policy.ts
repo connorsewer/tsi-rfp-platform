@@ -111,6 +111,8 @@ export const policy = {
      * commitment and an answer over the limit. On: every unverified claim and every low score keeps it out, as before.
      */
     clean_strict: approved(false, "Connor Laughlin", "2026-11-16T03:40:00Z", "Blocker B4 (Lite decision 6), the narrower rule Connor approved on 16 Nov: a partly supported citation, an unreviewed or stale source, low source support and low freshness show on the answer's mark and no longer keep it out of Approve clean. A figure not in the registry, an unsettled promise, a restricted source, low coverage and low promise risk still keep it out."),
+    /** D-525 (Signet Lite A6): a person's press for a best guess is refused for price, legal, contract, certification, insurance and licence questions. Off: a strict guess, labels and blanks only. */
+    best_guess_experts_only: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blocker A6 (Lite decision 6, one switch at a time): these questions get a best guess with [To confirm] blanks, never a claimed certification, number or price. Confirmed with the Lite order on 13 Nov."),
     /** D-506: what first drafts may spend on one RFP, every run together: drafts, checks and best guesses. */
     autopilot_cap_usd: approved(20, "Connor Laughlin", "2026-11-11T22:17:00Z", "Connor chose the first switch on 11 Nov: first drafts start once drafting is allowed, for every empty question, with a best guess where the library has nothing, up to $20 per RFP across every run. Env AUTOPILOT=plan starts them only at plan confirm, AUTOPILOT=off turns them off; AUTOPILOT_CAP_USD overrides the cap."),
     /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */

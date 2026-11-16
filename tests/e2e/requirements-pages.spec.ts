@@ -184,10 +184,11 @@ test("a long passage in Correct this question keeps Save in view, on a laptop an
 test("with rows picked, Edit says it changes the open row only and points to Mark as", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
-  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
-  const boxes = page.locator("tbody tr").getByRole("checkbox");
-  await boxes.nth(1).check();
-  await boxes.nth(2).check();
+  const open = page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" });
+  await open.click();
+  // Pick the two rows under the open one, which is on screen: rows at the top of the list can sit under the list's sticky
+  // head once the page turns to the open row, and a press there lands on the head (CI, 16 Nov).
+  for (const n of [1, 2]) await open.locator(`xpath=following-sibling::tr[${n}]`).getByRole("checkbox").check();
   await expect(page.getByRole("toolbar", { name: "Change the selected requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
