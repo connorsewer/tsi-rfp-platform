@@ -177,7 +177,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       ? [{ key: "review_checks", label: "The Review checks are confirmed", ok: false, blocking: true, detail: checksDetail(reviewChecks) }]
       : []),
     ...(open.has("addenda_read")
-      ? [{ key: "addenda_read", label: "Buyer updates (addenda) read", ok: false, blocking: true, detail: "Nobody has said the buyer updates (addenda) were read. Confirm it on Files and checks." }]
+      ? [{ key: "addenda_read", label: "Buyer updates (addenda) read", ok: false, blocking: true, detail: "Nobody has said the buyer updates (addenda) were read. Confirm it on Final QA." }]
       : []),
     // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
     // D-529 (B11): with the send reading the checks made at approval, the one Submit check is "Submission instructions read".

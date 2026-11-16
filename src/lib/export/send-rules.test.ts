@@ -78,7 +78,7 @@ describe("D-529: the send reads the checks made at approval", () => {
 
   it("B10 with B11: an unread addendum stops the send, in plain words", () => {
     const { db, rfp_id } = seed({ addenda_checked: false });
-    expect(stops(db, rfp_id)).toEqual(["addenda_read: Buyer updates (addenda) read: Nobody has said the buyer updates (addenda) were read. Confirm it on Files and checks."]);
+    expect(stops(db, rfp_id)).toEqual(["addenda_read: Buyer updates (addenda) read: Nobody has said the buyer updates (addenda) were read. Confirm it on Final QA."]);
     sameAsOpenWork(db, rfp_id);
   });
 
