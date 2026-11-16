@@ -159,6 +159,8 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
           </>
         )}
       </RailBlock>
+      {/* The AI never submits. A closed RFP has no Sending section, so the line stays here. */}
+      {closed && <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Signet never sends files. A person does.</p>}
     </>
   );
 
