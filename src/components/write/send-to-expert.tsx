@@ -5,6 +5,7 @@ import type { ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { weekdayMonthDay } from "@/lib/format/date";
+import { useUsualDueDay } from "./expert-due";
 
 /**
  * Signet Lite B6: one press puts every question waiting for one expert that this list shows on their one link. The
@@ -48,6 +49,9 @@ export function SendToExpert({
   const n = questions.length;
   const words = `${n} ${n === 1 ? "question" : "questions"}`;
   const ids = questions.map((q) => q.id);
+  // D-300: a question with no day picked goes out due on the usual day, as Approve on one question does.
+  const usual = useUsualDueDay();
+  const usualWords = weekdayMonthDay(`${usual}T12:00:00.000Z`, "UTC");
   // The words say what really happens: Signet sends only when it emails them.
   const [idle, busy] = emails
     ? [`Send ${words} to ${person.name}`, `Sending ${words} to ${person.name}`]
@@ -63,7 +67,7 @@ export function SendToExpert({
         {questions.map((q) => (
           <li key={q.id}>
             {q.subject}
-            {q.due_at && <span className="text-muted-foreground"> · Due {weekdayMonthDay(q.due_at)}</span>}
+            <span className="text-muted-foreground"> · Due {q.due_at ? weekdayMonthDay(q.due_at) : usualWords}</span>
           </li>
         ))}
       </ol>
