@@ -388,7 +388,6 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
         edited_text: text,
         // The version the review showed them (its newer words, when the answer moved on), else the one it was proposed on.
         seen_version: body.seen_version ?? row.current_version,
-        who: { ids: [principal.person_id, principal.actor_id], role: principal.role },
       }),
     );
     if (!decided.ok) return refuse(decided.code ?? "invalid_input", decided.message);

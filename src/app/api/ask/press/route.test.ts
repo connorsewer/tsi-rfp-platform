@@ -18,7 +18,7 @@ vi.mock("@/lib/domain/db", async (orig) => {
 vi.mock("@/lib/draft/check-answer", () => ({ checkInBackground: (_db: unknown, _g: unknown, id: string) => jar.checked.push(id) }));
 
 import { acceptInvite, invite } from "@/lib/auth/accounts";
-import { batch, OWNER_DECIDES, propose } from "@/lib/changes/proposed";
+import { batch, propose } from "@/lib/changes/proposed";
 import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, SESSION_COOKIE } from "@/lib/shell/actor";
@@ -169,7 +169,7 @@ describe("POST /api/ask/press", () => {
     expect(await opened.json()).toMatchObject({ ok: false, code: "stale_card" });
   });
 
-  it("refuses a writer's press on someone else's library entry in the one shape, with its status (not_allowed)", async () => {
+  it("lets a writer's press accept a change to someone else's library entry (D-536)", async () => {
     vi.stubEnv("SIGN_IN", "on");
     const db = getDb();
     const joel = db.insert(S.people).values({ name: "Joel Petersen" }).returning().get();
@@ -181,8 +181,7 @@ describe("POST /api/ask/press", () => {
     const sent = batch(db, propose(db, { rfp_id: null, source: "writer", actor_id: "neil.brooks", proposals: [{ target_type: "content_item", target_id: entry.content_item_id, base_version: 1, base_text: "We recover 31%.", current_version: 1, proposed_text: "We recover 34%." }] }))[0];
 
     const r = await post({ card_id: sent.proposed_change_id, decision: "accepted" });
-    expect(r.status).toBe(403);
-    expect(await r.json()).toEqual({ ok: false, code: "not_allowed", error: OWNER_DECIDES, message: OWNER_DECIDES });
-    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(1);
+    expect(r.status).toBe(200);
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(2);
   });
 });
