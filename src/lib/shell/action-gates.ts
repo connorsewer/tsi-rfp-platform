@@ -161,6 +161,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/drafting/actions.ts": {
     applyDraftingNotesAction: ["writer"],
     approveCleanAnswersAction: ["writer"],
+    approveSectionCleanAction: ["writer"],
     checkConsistencyAction: ["writer"],
     copySameAnswerAction: ["writer"],
     decideRfpChange: ["writer"],

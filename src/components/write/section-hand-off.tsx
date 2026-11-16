@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
+import { approveSectionCleanAction } from "@/app/rfps/[rfp_id]/drafting/actions";
 import { markSectionReadyAction, reopenSectionAction } from "@/app/rfps/[rfp_id]/drafting/document/actions";
 import { useHeld, useUndo } from "@/components/shell/undo";
 import { Button } from "@/components/ui/button";
@@ -17,11 +18,13 @@ import { sectionName } from "@/lib/write/section-name";
  * like Approve (D-100): the section reads as ready at once and is written after six seconds.
  * Reopen takes an optional reason, which the writer reads on Today.
  */
-export function SectionHandOff({ rfpId, section, canWrite }: { rfpId: string; section: DocumentSection; canWrite: boolean }) {
+export function SectionHandOff({ rfpId, section, canWrite, clean = 0 }: { rfpId: string; section: DocumentSection; canWrite: boolean; clean?: number }) {
   const { hold } = useUndo();
   const id = section.requirement_id!;
   const key = `section:${id}`;
   const held = useHeld(key);
+  const cleanKey = `section-clean:${id}`;
+  const approving = useHeld(cleanKey);
   const name = sectionName(section);
   // The button names the section as its heading does, beside it ("Mark Technology ready").
   const short = section.title ? (section.title.length > 32 ? `${section.title.slice(0, 31).trimEnd()}…` : section.title) : name;
@@ -36,6 +39,29 @@ export function SectionHandOff({ rfpId, section, canWrite }: { rfpId: string; se
       back: `${window.location.pathname}${window.location.search}#section-${id}`,
       commit: () => markSectionReadyAction(rfpId, id),
     });
+
+  // D-526: one act at a time beside the heading. While the section has clean answers, approving them comes
+  // first; the hand-off follows once none are left. Held for Undo, then each answer is approved on its own record.
+  const approveClean = () =>
+    hold({
+      key: cleanKey,
+      message: `Approved ${count(clean, "clean answer")} in ${name}`,
+      back: `${window.location.pathname}${window.location.search}#section-${id}`,
+      commit: () => approveSectionCleanAction(rfpId, id),
+    });
+
+  if (canWrite && !ready && (clean > 0 || approving))
+    return (
+      <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-meta">
+        {approving ? (
+          <span className="text-secondary-text">Approving {count(clean, "clean answer")}</span>
+        ) : (
+          <Button variant="outline" size="sm" onClick={approveClean}>
+            Approve {count(clean, "clean answer")}
+          </Button>
+        )}
+      </div>
+    );
 
   return (
     <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-meta">

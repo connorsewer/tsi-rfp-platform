@@ -18,7 +18,7 @@ import { touchedEntries } from "@/lib/library/change-home";
 import { approveResponse, restoreVersion } from "@/lib/review/states";
 import { checkedVersions } from "@/lib/governance/run";
 import { actorName } from "@/lib/shell/people";
-import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
+import { approveCleanAnswers, cleanAnswerIds, cleanInSection } from "@/lib/write/clean-approve";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { copySameAnswer, unlinkSameQuestion } from "@/lib/write/reworded";
 import { stopDraftingAs, stoppedLine } from "./batch";
@@ -205,17 +205,21 @@ export const DRAFTING_ACTIONS = {
     who: "writer",
     undo: "none",
     back: { act: "answer_send_back" },
-    input: z.object({ rfp_id, leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose.") }),
+    input: z.object({
+      rfp_id,
+      section_id: z.string().min(1).nullish().describe("D-526: one section's clean answers only, from the RFP's Document page; null for every section."),
+      leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose."),
+    }),
     person: [{ name: "leave_out", label: "Answers to leave out", kind: "leave_out" }],
     preview: (i, { db }) => P.approveCleanPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
-      const clean = cleanAnswerIds(db, i.rfp_id);
-      if (!clean.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
+      const clean = i.section_id ? cleanInSection(db, i.rfp_id, i.section_id) : cleanAnswerIds(db, i.rfp_id);
+      if (!clean.length) return { ok: false, message: i.section_id ? "No answer in this section is clean right now. Each needs a read." : "No answer is clean right now. Each needs a read." };
       const ids = clean.filter((id) => !i.leave_out.includes(id));
       if (!ids.length) return { ok: false, message: "Every clean answer is left out, so nothing was approved." };
-      const { approved } = approveCleanAnswers(db, i.rfp_id, principal.actor_id, ids);
+      const { approved } = approveCleanAnswers(db, i.rfp_id, principal.actor_id, ids, i.section_id ?? undefined);
       return approved
         ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(principal.actor_id)}, each as a separate record.` }
         : { ok: false, message: "None could be approved. Open them one at a time." };

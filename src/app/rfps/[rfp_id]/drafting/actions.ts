@@ -45,6 +45,8 @@ export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (r
 
 /** Approves every clean answer, each on its own record; re-read at the moment of approval. */
 export const approveCleanAnswersAction = serverAction("answer_approve_clean", (rfp_id: string) => ({ rfp_id }));
+/** D-526: one section's clean answers, from its heading on the Document page; held for Undo before it is sent. */
+export const approveSectionCleanAction = serverAction("answer_approve_clean", (rfp_id: string, section_id: string) => ({ rfp_id, section_id }));
 
 /** D-115. Revise with a note: the next version of the answer as it stands. The checks read it after, as after a draft. */
 export const reviseAnswer = serverAction("answer_revise_version", (rfp_id: string, fd: FormData) => ({ rfp_id, requirement_id: String(fd.get("requirement_id") ?? ""), note: String(fd.get("note") ?? "") }));

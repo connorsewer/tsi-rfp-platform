@@ -18,7 +18,7 @@ import { applyWords, notesPlan, NOTES_CHARS, NOTES_SAME } from "./notes";
 import { revisedFrom } from "./revise";
 import { SPEED_MEANS, SPEED_SAME, SPEED_WORDS, speedOf } from "./speed";
 import { sentBackNote } from "@/lib/write/answers";
-import { cleanAnswerIds } from "@/lib/write/clean-approve";
+import { cleanAnswerIds, cleanInSection } from "@/lib/write/clean-approve";
 import { lastTime, sourceWords, type LastBid } from "@/lib/write/last-time";
 import { sameAnswerSource, sameQuestions } from "@/lib/write/reworded";
 import { heldByList, listHold } from "@/lib/extract/list-gate";
@@ -228,9 +228,9 @@ export function applyNotesPreview(db: Db, i: { rfp_id: string }): Preview {
  * The clean answers, each listed for the person to leave out (D-181: the one batch of always-human decisions).
  * The card reads the list and each answer's version, so a list or an answer that moved makes it stale.
  */
-export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
-  const ids = cleanAnswerIds(db, i.rfp_id);
-  if (!ids.length) return nope("No answer is clean right now. Each needs a read.");
+export function approveCleanPreview(db: Db, i: { rfp_id: string; section_id?: string | null }): Preview {
+  const ids = i.section_id ? cleanInSection(db, i.rfp_id, i.section_id) : cleanAnswerIds(db, i.rfp_id);
+  if (!ids.length) return nope(i.section_id ? "No answer in this section is clean right now. Each needs a read." : "No answer is clean right now. Each needs a read.");
   const rows = db
     .select({ id: response_items.response_item_id, version: response_items.version, source_label: requirements.source_label, ordinal: requirements.ordinal })
     .from(response_items)
@@ -241,7 +241,7 @@ export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
   return {
     says: `Approve ${count(ids.length, "clean answer")} under your name, each as a separate record`,
     shows: { answers: ids.length, items: rows.map((r) => ({ id: r.id, label: `${named(r)}, version ${r.version}` })) },
-    versions: { [`clean:${i.rfp_id}`]: digest([...ids].sort()), ...Object.fromEntries(rows.map((r) => [`response_items:${r.id}`, r.version])) },
+    versions: { [`clean:${i.rfp_id}${i.section_id ? `:${i.section_id}` : ""}`]: digest([...ids].sort()), ...Object.fromEntries(rows.map((r) => [`response_items:${r.id}`, r.version])) },
   };
 }
 
