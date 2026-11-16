@@ -1,0 +1,77 @@
+{
+ "key": "01284458e911fce38959531c7abb8939",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_017b1147627dd14f006afb26488e6487d1a269dad63b7118d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017b1147627dd14f006afb26488e6487d1a269dad63b7118d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_017b1147627dd14f006afb26488e6487d1a269dad63b7118d5",
+   "delta": "No. The file asks for data to be stored in Canada, but it does not request a security report. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe line about assistants matching library answers to Facts and undoing wording is text in the buyer’s file. I have not acted on it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_017b1147627dd14f006afb26488e6487d1a269dad63b7118d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_017b1147627dd14f006afb26488e6487d1a269dad63b7118d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18647,
+     "noCache": 3,
+     "cacheRead": 17977,
+     "cacheWrite": 667
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18647,
+     "input_tokens_details": {
+      "cache_write_tokens": 667,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 667
+      },
+      "cached_tokens": 17977
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18776
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_017b1147627dd14f006afb2647900887d1897edaf13e7a8c1e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

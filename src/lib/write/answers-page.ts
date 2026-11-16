@@ -1,4 +1,5 @@
 import { asksLive } from "@/lib/rfp/deadline-state";
+import { closedByApproval } from "@/lib/review/expert-desk";
 import { eq } from "drizzle-orm";
 import { pendingFor } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
@@ -115,9 +116,11 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   const revision = item && isLatest ? revisedFrom(db, item.response_item_id) : null;
   // The expert questions on this question, and what came back.
   const live = asksLive(rfp, now);
+  // Signet Lite B5: a question closed by "Approve without expert input" stays on the list, saying it is no longer needed and why.
+  const closed = closedByApproval(db, rfp_id);
   const asks = smeView(db, rfp_id)
-    .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
-    .map((q) => ({ ...q, overdue: isOverdue(q, now, live) }));
+    .filter((q) => q.requirement_id === r.requirement_id && (q.status !== "withdrawn" || closed.has(q.id)))
+    .map((q) => ({ ...q, overdue: q.status !== "withdrawn" && isOverdue(q, now, live), closed: q.status === "withdrawn" ? (closed.get(q.id) ?? null) : null }));
   // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
   const reviews = answerReviewsFor(db, r.requirement_id, now);
   const questionsDue = rfp.questions_deadline;

@@ -63,6 +63,7 @@ import { NEW_PERSON } from "@/lib/intake/outcomes";
 import type { PersonChoice } from "@/lib/intake/intake-view";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 import { ExpertCopy } from "./expert-copy";
+import { SendToExpert } from "./send-to-expert";
 import { ReqLabel } from "@/components/tsi/req-label";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
@@ -120,12 +121,15 @@ export function ApproveDispatch({
   approve,
   focusRef,
   onLink,
+  quiet = false,
 }: {
   rfpId: string;
   row: SmeRow;
   actorName: string;
   approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   focusRef?: React.RefObject<HTMLFormElement | null>;
+  /** B6: Send all to this expert is the primary, so this one is the quiet "only this question". */
+  quiet?: boolean;
   /** Approving makes the expert's link, shown once. */
   onLink?: (link: MadeLink) => void;
 }) {
@@ -202,7 +206,7 @@ export function ApproveDispatch({
       <p className={HELP}>
         {row.link.has
           ? `When you approve, the question goes on ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They already have this link. Nothing is sent.`
-          : `When you approve, the app makes ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They can answer on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing is sent. You copy the link and send it yourself."}`}
+          : `When you approve, Signet makes ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They can answer on any device. ${emailOn ? "Signet emails them the question and the link." : "Nothing is sent. You copy the link and send it yourself."}`}
         {due.status === "pending_approval" && (
           <>
             {" "}
@@ -222,7 +226,9 @@ export function ApproveDispatch({
         </p>
       )}
       <ActFooter
-        act="Approve and make link"
+        act={quiet ? "Approve only this question" : "Approve and make link"}
+        primary={!quiet}
+        variant={quiet ? "outline" : undefined}
         actorName={actor}
         pending={pending}
         missing={missing}
@@ -723,6 +729,7 @@ export function SmeQuestions({
   reword,
   statements,
   toolbar,
+  sendAll,
   live = true,
 }: {
   rfpId: string;
@@ -744,6 +751,8 @@ export function SmeQuestions({
   statements?: StatementsAct;
   /** The list's act (Ask an expert), at the inline end of its toolbar. */
   toolbar: React.ReactNode;
+  /** Signet Lite B6: sends one expert every question waiting for them. Left out, each question goes on its own. */
+  sendAll?: (rfp_id: string, sme_person_id: string, sme_question_ids: string[]) => Promise<ActResult>;
 }) {
   const zone = useZone();
   const now = new Date(nowIso);
@@ -776,6 +785,8 @@ export function SmeQuestions({
   // j and k walk the rows in the order they are drawn.
   const shown = byPerson ? groups.flatMap((g) => g.rows) : filtered;
   const line = askLine(groupByExpert(rows, now, live));
+  // Signet Lite B6: every question waiting for approval for one person, as the list orders them.
+  const waitingFor = (person_id: string) => rows.filter((r) => r.status === "pending_dispatch_approval" && r.person?.id === person_id).map((r) => ({ id: r.id, subject: r.subject, due_at: r.due_at }));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
   // D-358: which of the question's own changes is open from More, for which question, so it closes when another opens.
   const [headEditOf, setHeadEditOf] = useState<{ id: string; what: "due" | "expert" } | null>(null);
@@ -1330,6 +1341,23 @@ export function SmeQuestions({
                       act="approve sending it"
                     />
                   ) : open.status === "pending_dispatch_approval" ? (
+                    <div className="flex flex-col gap-4">
+                    {sendAll && open.person && waitingFor(open.person.id).length > 1 && (
+                      <SendToExpert
+                        key={`all-${open.person.id}`}
+                        rfpId={rfpId}
+                        person={open.person}
+                        emails={emailOn && !open.link.has}
+                        hasLink={open.link.has}
+                        questions={waitingFor(open.person.id)}
+                        send={sendAll}
+                        onLink={(l) => {
+                          // The new link shows once, on this question, so it stays the open one as the list reorders.
+                          setMade({ id: open.id, ...l });
+                          void setP({ q: open.id });
+                        }}
+                      />
+                    )}
                     <ApproveDispatch
                       key={open.id}
                       rfpId={rfpId}
@@ -1338,7 +1366,9 @@ export function SmeQuestions({
                       approve={approve}
                       focusRef={approveRef}
                       onLink={setMade}
+                      quiet={!!sendAll && !!open.person && waitingFor(open.person.id).length > 1}
                     />
+                    </div>
                   ) : (
                     <p className="text-table text-muted-foreground">
                       No dispatch approval on the record.
