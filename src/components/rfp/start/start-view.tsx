@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export function StartView({ page, primary, addFiles }: { page: StartPage; primary: React.ReactNode; addFiles: React.ReactNode }) {
   const id = page.rfp_id;
   const { lead, tiles } = page;
-  const facts = [page.due_at ? `Due ${weekdayMonthDay(page.due_at)}, ${timeOfDay(page.due_at)}` : null, page.left, page.owner ? `Deal owner ${page.owner}` : null].filter(Boolean).join(" · ");
+  const facts = [page.due_at ? `Due ${weekdayMonthDay(page.due_at)}, ${timeOfDay(page.due_at)}` : null, page.owner ? `Deal owner ${page.owner}` : null].filter(Boolean).join(" · ");
   const tile = (label: string, value: string, line: React.ReactNode, href: string) => (
     <li className="min-w-0">
       <Link href={href} className="flex h-full min-h-11 flex-col gap-1 p-4 outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring">
@@ -30,7 +30,7 @@ export function StartView({ page, primary, addFiles }: { page: StartPage; primar
     <PageFrame className="gap-card-gap">
       <header className="flex flex-col gap-2">
         {facts && <p className="text-table text-muted-foreground">{facts}</p>}
-        <h1 className="text-title font-semibold text-balance">{lead.title}</h1>
+        <h2 className="text-title font-semibold text-balance">{lead.title}</h2>
         {lead.line && <p className="text-body text-pretty text-muted-foreground">{lead.line}</p>}
         {page.answers && <p className="text-body text-pretty">{page.answers}</p>}
         {(primary || lead.second || page.unsure > 0) && (
