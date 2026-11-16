@@ -21,6 +21,7 @@ import { rfpIs } from "@/lib/rfp/state-words";
 import { actorName } from "@/lib/shell/people";
 import { deadlineConfirmation } from "@/lib/rfp/deadline-confirmed";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { monthDay } from "@/lib/format/date";
 import { lastEvent, recordEvent } from "./paths";
 import { placeholderField } from "./proposal/build";
 import { appendixLines, separateFiles } from "@/lib/exhibits/separate-files";
@@ -28,6 +29,7 @@ import { versionBytes } from "@/lib/exhibits/store";
 import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
+import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
 import { openWork } from "@/lib/rfp/open-work";
 
 /**
@@ -72,6 +74,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       ? status.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${actorName(c.by)})` : ""}`)).join("; ") + "."
       : `Still to confirm: ${status.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`;
   // D-528 (B16): with final QA starting by itself, the Draft and Review checks stop the send, so each is a row here while open.
+  const atApproval = sendChecksAtApproval();
+  const instructionsRead = submitChecks.checks.find((c) => c.key === SUBMIT_CHECK && c.done);
   const stopsSend = (check: string) => work.items.some((i) => i.check === check && i.stops.includes("send"));
   const { questions, done, toApprove } = q;
   const notDone = questions - done;
@@ -122,9 +126,19 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         checked.approved === 0
           ? "No answer is approved yet."
-          : unchecked.length === 0
+          : unchecked.length === 0 && checked.changed.length === 0
             ? "The checks read the approved version of every answer."
-            : `Approved without the checks reading that version: ${refList(unchecked)}. Open each one and run the checks.`,
+            : !atApproval
+              ? `Approved without the checks reading that version: ${refList(unchecked)}. Open each one and run the checks.`
+              : [
+                  unchecked.length ? `The checks did not read the approved words of ${refList(unchecked)}. Read ${unchecked.length === 1 ? "it" : "them"} again.` : "",
+                  // D-529 (B12): a Library source changed after the approval, so the checks made at approval no longer hold.
+                  checked.changed.length
+                    ? `The Library text that ${refList(checked.changed)} ${checked.changed.length === 1 ? "uses" : "use"} changed after ${checked.changed.length === 1 ? "it was" : "they were"} approved. Read ${checked.changed.length === 1 ? refList(checked.changed) : "them"} again.`
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" "),
     },
     {
       key: "no_blanks",
@@ -162,14 +176,20 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
     ...(stopsSend("review_checks")
       ? [{ key: "review_checks", label: "The Review checks are confirmed", ok: false, blocking: true, detail: checksDetail(reviewChecks) }]
       : []),
-    {
-      // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
-      key: "submit_checks",
-      label: "The Submit checks are confirmed",
-      ok: !open.has("submit_checks"),
-      blocking: true,
-      detail: checksDetail(submitChecks),
-    },
+    ...(open.has("addenda_read")
+      ? [{ key: "addenda_read", label: "Buyer updates (addenda) read", ok: false, blocking: true, detail: "Nobody has said the buyer updates (addenda) were read. Confirm it on Files and checks." }]
+      : []),
+    // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
+    // D-529 (B11): with the send reading the checks made at approval, the one Submit check is "Submission instructions read".
+    atApproval
+      ? { key: "submit_checks", label: "Submission instructions read", ok: !open.has("submit_checks"), blocking: true, detail: instructionsRead ? `Read by ${actorName(instructionsRead.by)}${instructionsRead.at ? `, ${monthDay(instructionsRead.at)}` : ""}.` : "Not read yet." }
+      : {
+          key: "submit_checks",
+          label: "The Submit checks are confirmed",
+          ok: !open.has("submit_checks"),
+          blocking: true,
+          detail: checksDetail(submitChecks),
+        },
     {
       key: "required_artifacts",
       label: "Forms and exhibits are provided",
@@ -256,20 +276,29 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           ? "No requirement that can make TSI not eligible is left undecided."
           : `${openGates.length === 1 ? "1 requirement" : `${openGates.length} requirements`} that can make TSI not eligible ${openGates.length === 1 ? "is" : "are"} still undecided: ${refList(openGates)}. Confirm TSI meets each one, or say why not.`,
     },
-    {
-      key: "pricing_form",
-      label: "The pricing form is in the package",
-      ok: !open.has("pricing_form"),
-      blocking: true,
-      detail: pricing.length > 0 ? pricing.map((p) => p.original_filename ?? p.normalized_display_name).join(", ") : "No package item is marked as a pricing form.",
-    },
-    {
-      key: "signed_forms",
-      label: "The signed forms are in the package",
-      ok: !open.has("signed_forms"),
-      blocking: true,
-      detail: signed.length > 0 ? signed.map((s) => s.original_filename ?? s.normalized_display_name).join(", ") : "No package item is marked as a submission form.",
-    },
+    // D-529 (B13): with the send reading the checks made at approval, neither form row shows. Neither ever read a filled copy: the forms the buyer requires are required-artifact rows.
+    ...(!atApproval
+      ? [
+          {
+            key: "pricing_form",
+            label: "The pricing form is in the package",
+            ok: !open.has("pricing_form"),
+            blocking: true,
+            detail: pricing.length > 0 ? pricing.map((p) => p.original_filename ?? p.normalized_display_name).join(", ") : "No package item is marked as a pricing form.",
+          },
+        ]
+      : []),
+    ...(!atApproval
+      ? [
+          {
+            key: "signed_forms",
+            label: "The signed forms are in the package",
+            ok: !open.has("signed_forms"),
+            blocking: true,
+            detail: signed.length > 0 ? signed.map((s) => s.original_filename ?? s.normalized_display_name).join(", ") : "No package item is marked as a submission form.",
+          },
+        ]
+      : []),
     ...(proposal
       ? [
           {
@@ -479,13 +508,23 @@ export function authorizeSubmission(db: Db, input: AuthorizeInput): Result<typeo
     };
   }
 
-  // D-151: the Submit checks are a person's act, not something a condition writes around.
-  const submitChecks = stageRefusal(stageStatus(db, input.rfp_id, "submit"));
-  if (submitChecks) return { ok: false, error: submitChecks };
+  const atApproval = sendChecksAtApproval();
+  const checklist = submissionChecklist(db, input.rfp_id);
+  // D-151: the Submit checks are a person's act, not something a condition writes around. D-529 (B11): the one Submit check, Submission instructions read.
+  if (atApproval) {
+    if (checklist.some((i) => i.key === "submit_checks" && !i.ok)) return { ok: false, error: "Read the submission instructions on Files and checks, then say so. No written condition passes this." };
+  } else {
+    const submitChecks = stageRefusal(stageStatus(db, input.rfp_id, "submit"));
+    if (submitChecks) return { ok: false, error: submitChecks };
+  }
+  // D-529 (B14): no written condition passes a [To confirm] blank (D-423).
+  const blanks = atApproval ? checklist.find((i) => i.key === "no_guess_blanks" && !i.ok) : undefined;
+  const blankRefs = blanks ? (openWork(db, input.rfp_id, new Date()).items.find((i) => i.check === "no_guess_blanks")?.refs ?? []) : [];
+  if (blanks) return { ok: false, error: `${blankRefs.length === 1 ? "1 blank must" : `${blankRefs.length} blanks must`} be filled in before sending: ${refList(blankRefs)}. A written reason does not close a blank.` };
 
   const conditions = input.conditions.map((c) => c.trim()).filter(Boolean);
   const rationale = input.rationale?.trim() || null;
-  const unmet = submissionChecklist(db, input.rfp_id).filter((i) => i.blocking && !i.ok);
+  const unmet = checklist.filter((i) => i.blocking && !i.ok);
   if (unmet.length > 0 && conditions.length === 0) {
     return {
       ok: false,
