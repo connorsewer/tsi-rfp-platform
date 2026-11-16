@@ -923,8 +923,8 @@ type GateRow = { id: string; name: string; text: string };
  * - Make one gate from these… (D-402): two or more open gates become one, in a dialog.
  * - Join rows (D-282): rows next to each other in one file become one; the top row keeps its id.
  * A refusal says why in a toast; a move or a join comes with Undo. On a touch screen it is a bottom sheet, never a
- * submenu inside a menu; both are drawn and CSS picks one, so the server and the browser agree. Each press reads the
- * pick as it is then, since the pick can change while the sheet is open.
+ * submenu inside a menu; both are drawn and CSS picks one, so the server and the browser agree. The menu and the sheet
+ * are modal, and each press reads the pick from the current props, never a copy taken when they opened.
  */
 export function PickedMore({ rfpId, ids, headings, gates, move, unmove, join, unjoin, oneGate, separate, onDone }: { rfpId: string; ids: string[]; headings: Heading[]; gates: GateRow[]; move?: Act; unmove?: Undoable; join?: Act; unjoin?: Undoable; oneGate?: OneGateAct; separate?: SeparateAct; onDone: () => void }) {
   const { run } = useAct(rfpId);
