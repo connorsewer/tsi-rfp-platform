@@ -66,6 +66,7 @@ export const ACT_PAGE: Record<string, string> = {
   library_document_set_valid_through: "/content/[id]",
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
+  answer_approve_without_expert: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
   answer_add_words: "/rfps/[rfp_id]/drafting",
   // D-422: a rewrite proposed on an older version is redone on the latest words, from its card.

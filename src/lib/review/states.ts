@@ -1,9 +1,9 @@
-import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
-import { and, eq } from "drizzle-orm";
+import type { ACTOR_TYPE, SME_QUESTION_STATUS, WorkflowEventType } from "@/lib/domain/enums";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { Tx } from "@/lib/domain/tx";
 import { currentResponse, savedMeanwhile, writeVersion, type SavedFirst } from "@/lib/domain/latest-version";
-import { requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -395,6 +395,89 @@ function withdrawUnsentSignetQuestions(tx: Tx, row: ResponseItemRow, actor_id: s
   }
 }
 
+/** The reason a close by "Approve without expert input" carries in its event (Signet Lite B5). */
+export const CLOSED_BY_APPROVAL = "approved_without_expert";
+
+/** An expert question already sent and not yet answered: what "Approve without expert input" closes. */
+const SENT_OPEN = ["approved_for_dispatch", "awaiting_response", "overdue"] as const;
+
+/** The sent, unanswered expert questions on an answer's question that "Approve without expert input" would close. Gate and document questions stay out. */
+export function openSentAsks(db: Db | Tx, requirement_id: string) {
+  return db
+    .select()
+    .from(sme_questions)
+    .where(and(eq(sme_questions.requirement_id, requirement_id), inArray(sme_questions.status, [...SENT_OPEN])))
+    .all()
+    .filter((q) => !q.expert_document_id && !asksAboutGate(db as Db, q));
+}
+
+/** The open sent asks with each expert's name, for the Answers page's "Approve without expert input". */
+export function openSentAskNames(db: Db, requirement_id: string): Array<{ id: string; name: string }> {
+  return openSentAsks(db, requirement_id).map((q) => ({
+    id: q.sme_question_id,
+    name: (q.sme_person_id && db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name) || "the expert",
+  }));
+}
+
+/**
+ * Signet Lite B5 (D-489). Approves a version and closes the expert questions it no longer waits on, with the person's
+ * name and reason: a writer often gets the answer another way (a call, an email, the lead). `seen` is the open asks the
+ * dialog showed; one the expert answered since is never closed, and the act says so, so their answer is read first.
+ * Each closed question's link item stops, and Send back on this version opens them again (`restoreWithdrawnByApproval`).
+ */
+export function approveWithoutExpert(
+  db: Db,
+  input: { response_item_id: string; actor_id: string; reason: string; seen: string[]; override_reason?: string },
+): { ok: true; response_item: ResponseItemRow; closed: Array<{ sme_question_id: string; name: string | null }> } | { ok: false; error: string } {
+  const reason = input.reason.trim();
+  if (!reason) return { ok: false, error: "Say why it can be approved without the expert. The record keeps your reason." };
+  const item = load(db, input.response_item_id);
+  if (!item) return { ok: false, error: "No such answer." };
+  const seen = db.select().from(sme_questions).where(inArray(sme_questions.sme_question_id, input.seen.length ? input.seen : [""])).all();
+  const answered = seen.find((q) => q.requirement_id === item.requirement_id && q.status === "answered");
+  if (answered) {
+    const who = answered.sme_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, answered.sme_person_id)).get()?.name : null;
+    return { ok: false, error: `${who ?? "The expert"} answered while you were approving. Read the answer first.` };
+  }
+  const open = openSentAsks(db, item.requirement_id);
+  if (!open.length) return { ok: false, error: "No expert question is open on this answer, so use Approve." };
+  const at = new Date().toISOString();
+  try {
+    return db.transaction((tx) => {
+      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason });
+      if (!approved.ok) throw new Error(approved.error);
+      const closed: Array<{ sme_question_id: string; name: string | null }> = [];
+      for (const q of open) {
+        tx.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+        const links = tx
+          .update(review_requests)
+          .set({ status: "revoked", revoked_by: input.actor_id, revoked_at: at })
+          .where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.status, "open")))
+          .returning({ review_id: review_requests.review_id })
+          .all();
+        recordEvent(tx, {
+          correlation_id: correlationFor(item.response_item_id),
+          rfp_id: q.rfp_id,
+          event_type: "sme_question.withdrawn",
+          actor_type: "user",
+          actor_id: input.actor_id,
+          previous_state: q.status,
+          new_state: "withdrawn",
+          reason,
+          related_object_type: "sme_question",
+          related_object_id: q.sme_question_id,
+          metadata: { reason: CLOSED_BY_APPROVAL, response_item_id: item.response_item_id, version: item.version, domain: q.domain, review_ids: links.map((l) => l.review_id) },
+        });
+        const name = q.sme_person_id ? (tx.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? null) : null;
+        closed.push({ sme_question_id: q.sme_question_id, name });
+      }
+      return { ok: true as const, response_item: approved.response_item, closed };
+    });
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Nothing was approved. Try again." };
+  }
+}
+
 /** Back to drafting with a reason. `needs_source` says what is missing: a source. */
 export function sendBack(db: Db, input: { response_item_id: string; actor_id: string; reason: string }): StateResult {
   const item = load(db, input.response_item_id);
@@ -436,7 +519,7 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, row.rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn"), eq(workflow_events.related_object_type, "sme_question")))
     .all()
-    .filter((e) => e.metadata?.reason === WITHDRAWN_BY_APPROVAL && e.metadata?.response_item_id === row.response_item_id);
+    .filter((e) => (e.metadata?.reason === WITHDRAWN_BY_APPROVAL || e.metadata?.reason === CLOSED_BY_APPROVAL) && e.metadata?.response_item_id === row.response_item_id);
   for (const e of withdrawals) {
     if (!e.related_object_id) continue;
     const q = tx.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get();
@@ -448,7 +531,11 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
       .all()
       .sort((a, b) => b.sequence - a.sequence)[0];
     if (newest?.id !== e.event_id) continue;
-    tx.update(sme_questions).set({ status: "pending_dispatch_approval" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    // B5: a question "Approve without expert input" closed goes back to where it was, and its link item opens again.
+    const back = (e.metadata?.reason === CLOSED_BY_APPROVAL ? (e.previous_state ?? "awaiting_response") : "pending_dispatch_approval") as (typeof SME_QUESTION_STATUS)[number];
+    tx.update(sme_questions).set({ status: back }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    const reopened = ((e.metadata?.review_ids as string[] | undefined) ?? []).filter(Boolean);
+    if (reopened.length) tx.update(review_requests).set({ status: "open", revoked_by: null, revoked_at: null }).where(and(inArray(review_requests.review_id, reopened), eq(review_requests.status, "revoked"))).run();
     recordEvent(tx, {
       correlation_id: correlationFor(row.response_item_id),
       rfp_id: q.rfp_id,
@@ -456,8 +543,8 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
       actor_type: "user",
       actor_id,
       previous_state: "withdrawn",
-      new_state: "pending_dispatch_approval",
-      reason: "The answer was sent back, so this question waits to be sent again.",
+      new_state: back,
+      reason: back === "pending_dispatch_approval" ? "The answer was sent back, so this question waits to be sent again." : "The answer was sent back, so this question is open for the expert again.",
       related_object_type: "sme_question",
       related_object_id: q.sme_question_id,
       metadata: { reverses: e.event_id, reverses_type: e.event_type, reason: "answer_sent_back", response_item_id: row.response_item_id, domain: q.domain },

@@ -61,6 +61,15 @@ export const approveAnswer = serverAction("answer_approve", (rfp_id: string, for
   override_reason: field(formData, "override_reason") || null,
 }));
 
+/** Signet Lite B5: approve, and close the expert questions sent for it, with the person's reason. */
+export const approveWithoutExpert = serverAction("answer_approve_without_expert", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  ...versionAt(field(formData, "response_item_id")),
+  reason: field(formData, "reason"),
+  sme_question_ids: field(formData, "sme_question_ids").split(",").filter(Boolean),
+  override_reason: null,
+}));
+
 export const sendAnswerBack = serverAction("answer_send_back", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   ...versionAt(field(formData, "response_item_id")),
