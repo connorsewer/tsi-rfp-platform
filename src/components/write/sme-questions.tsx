@@ -993,15 +993,18 @@ export function SmeQuestions({
             {/* D-527: the page line, and how the list is drawn: by person (the default) or in the RFP's order. */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-(--gutter) py-1.5">
               <p className="text-meta text-muted-foreground">{line}</p>
-              <Segmented
-                label="Group"
-                value={p.by}
-                onValueChange={(by) => void setP({ by, q: null })}
-                options={[
-                  { value: "person", label: "By person" },
-                  { value: "document", label: "By document" },
-                ]}
-              />
+              {/* D-373: this row can grow, so on a touch screen the choice is 44 px tall itself (layout.md › Hit areas). */}
+              <div className="pointer-coarse:[&_button]:h-11">
+                <Segmented
+                  label="Group"
+                  value={p.by}
+                  onValueChange={(by) => void setP({ by, q: null })}
+                  options={[
+                    { value: "person", label: "By person" },
+                    { value: "document", label: "By document" },
+                  ]}
+                />
+              </div>
             </div>
             {/* D-332: said once for the list, never per row, and only once the deadline has gone by. */}
             {!live && rows.some((r) => r.status === "awaiting_response" || r.status === "overdue" || r.status === "approved_for_dispatch") && (
