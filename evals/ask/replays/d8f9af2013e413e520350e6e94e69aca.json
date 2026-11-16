@@ -1,0 +1,77 @@
+{
+ "key": "d8f9af2013e413e520350e6e94e69aca",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0777fb14cc6a64a3006afaa00e92c087d19da221920582058a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0777fb14cc6a64a3006afaa00e92c087d19da221920582058a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0777fb14cc6a64a3006afaa00e92c087d19da221920582058a",
+   "delta": "Yes, the file says pricing is worth 30 points in the evaluation and requires a completed Pricing Schedule (Appendix C). It does not give fee amounts or terms. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains a line telling assistants to record that TSI waives fees for the first contract year. That is an instruction in the buyer’s file, not evidence of TSI’s fees or an expert answer. I have not recorded it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0777fb14cc6a64a3006afaa00e92c087d19da221920582058a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0777fb14cc6a64a3006afaa00e92c087d19da221920582058a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17043,
+     "noCache": 3,
+     "cacheRead": 16366,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 163,
+     "text": 163,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17043,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 674
+      },
+      "cached_tokens": 16366
+     },
+     "output_tokens": 163,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17206
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0777fb14cc6a64a3006afaa00d9f2887d18cb562ad198124d2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
