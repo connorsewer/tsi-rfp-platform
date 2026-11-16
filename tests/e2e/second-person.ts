@@ -14,7 +14,7 @@ import { E2E } from "../../playwright.config";
  */
 const dir = path.dirname(E2E.storageState);
 export const JOANNA = path.join(dir, "joanna.json");
-export const NEWCOMER = path.join(dir, "neil.json");
+export const NEIL = path.join(dir, "neil.json");
 
 async function signIn(browser: Browser, invite: string, state: string, password: string) {
   if (fs.existsSync(state)) return;
@@ -29,4 +29,4 @@ async function signIn(browser: Browser, invite: string, state: string, password:
 }
 
 export const signInJoanna = (browser: Browser) => signIn(browser, E2E.inviteFile, JOANNA, "e2e-only-password-0002");
-export const signInNewcomer = (browser: Browser) => signIn(browser, E2E.newcomerInviteFile, NEWCOMER, "e2e-only-password-0003");
+export const signInNeil = (browser: Browser) => signIn(browser, E2E.neilInviteFile, NEIL, "e2e-only-password-0003");

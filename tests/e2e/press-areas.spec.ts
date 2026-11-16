@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { open, PAGES, SGI } from "./every-page";
 import { PRESS_AREAS_LEFT } from "./press-areas-left";
-import { NEWCOMER, signInNewcomer } from "./second-person";
+import { NEIL, signInNeil } from "./second-person";
 
 /**
  * D-373 (layout.md › Hit areas, D-293). On a touch screen at 400 px, every control a person presses is 44 px tall,
@@ -95,8 +95,8 @@ test("every control is a 44 px press on a phone", async ({ browser }) => {
  * welcomeRetired), and the e2e person records some in earlier specs, so it is read here as Neil, who never acts.
  */
 test("the welcome a new person sees on Today is a 44 px press throughout", async ({ browser }) => {
-  await signInNewcomer(browser);
-  const context = await browser.newContext({ storageState: NEWCOMER, viewport: { width: 400, height: 860 }, hasTouch: true, reducedMotion: "reduce" });
+  await signInNeil(browser);
+  const context = await browser.newContext({ storageState: NEIL, viewport: { width: 400, height: 860 }, hasTouch: true, reducedMotion: "reduce" });
   const page = await context.newPage();
   await open(page, "/today");
   const welcome = page.getByRole("region", { name: /^Welcome, / });

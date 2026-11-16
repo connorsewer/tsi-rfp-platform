@@ -21,4 +21,4 @@ function inviteLink(name: string, email: string, file: string) {
 }
 
 inviteLink("Joanna Budish", "joanna.e2e@example.com", process.env.E2E_INVITE_FILE!);
-inviteLink("Neil Carter", "neil.e2e@example.com", process.env.E2E_NEWCOMER_INVITE_FILE!);
+inviteLink("Neil Carter", "neil.e2e@example.com", process.env.E2E_NEIL_INVITE_FILE!);
