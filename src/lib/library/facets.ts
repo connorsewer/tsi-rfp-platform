@@ -64,7 +64,8 @@ export const SORT_LABELS: Record<LibrarySort, string> = {
   reviewed: "Least recently reviewed",
 };
 
-export const EXPIRING_DAYS = 30;
+/** A Library entry whose next review falls within this many days is in the review-due queue. */
+export const REVIEW_DUE_DAYS = 30;
 
 function facetValues(row: LibraryRow, key: FacetKey): string[] {
   switch (key) {
@@ -91,11 +92,11 @@ function facetValues(row: LibraryRow, key: FacetKey): string[] {
   }
 }
 
-/** Due for review within 30 days of `now` (overdue counts too: it has expired). */
+/** Due for review within REVIEW_DUE_DAYS of `now` (overdue counts too: it has expired). */
 function isExpiring(row: LibraryRow, now: Date): boolean {
   if (!row.nextReview) return false;
   const due = new Date(row.nextReview).getTime();
-  return !Number.isNaN(due) && due <= now.getTime() + EXPIRING_DAYS * DAY_MS;
+  return !Number.isNaN(due) && due <= now.getTime() + REVIEW_DUE_DAYS * DAY_MS;
 }
 
 /**

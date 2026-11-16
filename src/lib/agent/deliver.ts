@@ -9,6 +9,7 @@ import { agent_deliveries, agent_hooks, agent_keys } from "@/lib/domain/schema";
 import { keyState } from "./keys";
 import { hookSecrets, type DeliveryRow, type HookRow, type WakePayload } from "./routines";
 import { SecretUnavailable } from "@/lib/shell/secrets";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-103. Posts the outbox. Each post goes only to the address a person saved, follows no
@@ -26,7 +27,7 @@ const MAX_HOOK_FAILURES = 20;
 /** Posts per address per hour. A Claude routine takes 30 fires an hour; this stays under it. */
 const MAX_PER_HOUR = 20;
 /** A wake-up older than this is stale: the agent reads the log instead. */
-const STALE_MS = 24 * 60 * 60 * 1000;
+const STALE_MS = DAY_MS;
 const BATCH = 10;
 
 export interface PostResult {
@@ -303,6 +304,6 @@ export async function deliverDue(
 /** Keeps the outbox small: sent and failed deliveries go after 30 days. */
 export function pruneDeliveries(db: Db, now = new Date()) {
   db.delete(agent_deliveries)
-    .where(and(inArray(agent_deliveries.status, ["sent", "failed"]), lt(agent_deliveries.created_at, new Date(now.getTime() - 30 * 86_400_000).toISOString())))
+    .where(and(inArray(agent_deliveries.status, ["sent", "failed"]), lt(agent_deliveries.created_at, new Date(now.getTime() - 30 * DAY_MS).toISOString())))
     .run();
 }

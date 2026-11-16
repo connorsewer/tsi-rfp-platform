@@ -14,7 +14,7 @@ import { chargeOf, chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { ask_turns, jobs, proposed_changes, workflow_events } from "@/lib/domain/schema";
-import { drafterLive } from "@/lib/extract/jobs";
+import { DRAFTING_KIND, drafterLive } from "@/lib/extract/jobs";
 import { txDb } from "@/lib/domain/tx";
 import { provisionOf } from "@/lib/library/artifacts";
 import { label } from "@/lib/rfp/labels";
@@ -125,6 +125,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Withdrew a comment on ${q}`;
     case "drafting.notes_saved":
       return e.new_state ? "Saved the drafting notes" : "Cleared the drafting notes";
+    case "drafting.speed_set":
+      return e.new_state === "full" ? "Set answers on this RFP to Full" : e.new_state === "standard" ? "Set answers on this RFP to Standard" : "Put the drafting speed back to the deal owner's";
     case "package.missing_handled":
       return `Marked ${quoted(m.item)} handled`;
     case "package.missing_reopened":
@@ -409,7 +411,7 @@ const defOf = (name: string) => (byName ??= new Map(definitions().map((d) => [d.
  */
 export function stillWriting(db: Db, turn_id: string): "drafting" | "run" | null {
   const live = liveJobs(db, [turn_id]);
-  if (live.some((job) => job.kind === "drafting")) return "drafting";
+  if (live.some((job) => job.kind === DRAFTING_KIND)) return "drafting";
   return live.length ? "run" : null;
 }
 

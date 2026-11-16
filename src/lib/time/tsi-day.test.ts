@@ -1,3 +1,4 @@
+import { clearFixturePeople, seedAccounts } from "@/test/people";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { people, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
@@ -68,6 +69,9 @@ describe("TSI's day, whatever the server's zone", () => {
   it("agrees on overdue between the due-date check and the expert-question list", () => {
     for (const r of inEveryZone(() => {
       const db = openDb(":memory:");
+      // Nikki signs in, as live; the other fixture people are left out (D-447).
+      clearFixturePeople(db);
+      seedAccounts(db, { person_id: "p-nikki", actor_id: "nikki.parker" });
       const rfp = db.insert(rfp_opportunities).values({ rfp_name: "SGI", issuer_name: "SGI" }).returning().get();
       const q = db.insert(sme_questions).values({ rfp_id: rfp.rfp_id, domain: "security", subject: "MFA", body: "Is MFA enforced?", status: "awaiting_response", due_at: "2026-09-20T16:00:00.000Z" }).returning().get();
       db.insert(people).values({ name: "Away Through Thursday", away_until: "2026-09-24" }).run();
@@ -89,7 +93,8 @@ describe("TSI's day, whatever the server's zone", () => {
         offeredAfterMidnight: next.candidates?.length ?? 0,
       };
     })) {
-      expect(r).toEqual({ moved: true, overdueLate: false, overdueAfterMidnight: true, offeredLate: 0, offeredAfterMidnight: 1 });
+      // Nikki is offered both times; the person away through Thursday only after midnight.
+      expect(r).toEqual({ moved: true, overdueLate: false, overdueAfterMidnight: true, offeredLate: 1, offeredAfterMidnight: 2 });
     }
   });
 });

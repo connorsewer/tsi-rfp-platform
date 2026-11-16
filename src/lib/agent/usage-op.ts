@@ -1,4 +1,5 @@
 import { and, count, eq, gte, inArray, isNull, ne, sql, type SQLWrapper } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import { WORKFLOW_EVENT_TYPES } from "@/lib/domain/enums";
@@ -36,11 +37,11 @@ export function usageSummary(db: Db, days: number, now = Date.now()) {
   const practice = practiceIds(db);
 
   // A person's event without a via was a press on the page; an integration's is an agent key's (write-ops).
-  const via = sql<string>`coalesce(json_extract(${workflow_events.metadata}, '$.via'), case ${workflow_events.actor_type} when 'integration' then 'agent' else 'button' end)`;
+  const via = sql<string>`coalesce(json_extract(${workflow_events.metadata}, '$.via'), case ${typeByRule()} when 'integration' then 'agent' else 'button' end)`;
   const rows = db
     .select({ event_type: workflow_events.event_type, via, n: count() })
     .from(workflow_events)
-    .where(and(gte(workflow_events.event_at, since), inArray(workflow_events.actor_type, ["user", "integration"]), ne(workflow_events.actor_id, CRM_SYNC_ACTOR), real(workflow_events.rfp_id)))
+    .where(and(gte(workflow_events.event_at, since), inArray(typeByRule(), ["user", "integration"]), ne(workflow_events.actor_id, CRM_SYNC_ACTOR), real(workflow_events.rfp_id)))
     .groupBy(workflow_events.event_type, via)
     .all();
   const byType = new Map<string, { total: number; by: Record<string, number> }>();

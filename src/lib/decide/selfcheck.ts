@@ -29,6 +29,7 @@ import { authorizePreDecisionWork } from "./predecision";
 import { assignTier, recommendTier } from "./tier";
 import { approvePlan, generatePlan, planFor } from "./plan";
 import { createDecideStubGateway } from "./stub-gateway";
+import { DAY_MS } from "@/lib/time/day";
 
 const ACTOR = "nikki.parker";
 const blocked: string[] = [];
@@ -116,7 +117,7 @@ function ensureDeadline(db: Db, rfp_id: string): void {
     console.log("  [selfcheck] no submission_deadline field to confirm; the plan step will be skipped.");
     return;
   }
-  const standIn = new Date(Date.now() + 30 * 86_400_000).toISOString();
+  const standIn = new Date(Date.now() + 30 * DAY_MS).toISOString();
   const result = confirmField(db, { extracted_field_id: field.extracted_field_id, human_value: standIn, confirmed_by: "decide.selfcheck" });
   console.log(`  [selfcheck] no deadline was extracted (the extraction stub does not parse dates). Confirmed a STAND-IN deadline of ${standIn} through extract's confirmField so the plan has something to back-plan from. Not a fact about this solicitation.`);
   if (!result.ok) console.log(`  [selfcheck] confirmField refused: ${result.error}`);

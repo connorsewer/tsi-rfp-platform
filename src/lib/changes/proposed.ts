@@ -80,7 +80,6 @@ export function propose(
       correlation_id: fromUpload(input.source) ? `import-${batch_id}` : batch_id,
       rfp_id: input.rfp_id,
       event_type: "proposed_change.proposed",
-      actor_type: fromUpload(input.source) ? "user" : "system",
       actor_id: input.actor_id,
       new_state: "pending",
       related_object_type: input.proposals.length === 1 ? input.proposals[0].target_type : null,

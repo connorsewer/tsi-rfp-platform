@@ -6,6 +6,8 @@ import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
+import type { DRAFTING_KIND } from "@/lib/extract/jobs";
+import type { StepKind } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import {
   bid_decisions,
@@ -42,7 +44,7 @@ import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { pursueWaitsOnTriage, STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
-import { documentsToRenew } from "@/lib/library/artifact-match";
+import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
@@ -81,6 +83,7 @@ import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -216,7 +219,6 @@ const hasAuthorization = (db: Db, rfp_id: string) =>
     .from(submission_authorizations)
     .where(and(eq(submission_authorizations.rfp_id, rfp_id), eq(submission_authorizations.status, "authorized")))
     .get();
-const DAY = 86_400_000;
 /** D-259: how many days ahead Today reminds of the questions deadline and a pre-bid meeting, and how long it looks for posted answers. */
 const QUESTIONS_NOTICE = 5;
 const PRE_BID_NOTICE = 7;
@@ -240,7 +242,7 @@ function groupFor(dueAt: string | null, now: Date): ActGroup {
 
 /** D-148: a "same RFP?" question is due a day after it was asked, or at the bid's deadline if sooner. */
 function matchDue(asked: string, ...deadlines: Array<string | null>): string {
-  const times = [new Date(asked).getTime() + 86_400_000, ...deadlines.map((d) => (d ? new Date(d).getTime() : NaN))].filter(Number.isFinite);
+  const times = [new Date(asked).getTime() + DAY_MS, ...deadlines.map((d) => (d ? new Date(d).getTime() : NaN))].filter(Number.isFinite);
   return new Date(Math.min(...times)).toISOString();
 }
 
@@ -399,7 +401,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   const liveJobs = rfpIds.length
     ? db.select().from(jobs).where(and(inArray(jobs.rfp_id, rfpIds), inArray(jobs.status, ["queued", "running"]))).all()
     : [];
-  const jobFor = (rfpId: string, kind: string) => {
+  const jobFor = (rfpId: string, kind: StepKind | typeof DRAFTING_KIND) => {
     const j = liveJobs.find((x) => x.rfp_id === rfpId && x.kind === kind);
     if (!j) return null;
     return `${j.progress_message ?? `${label(kind)} running`}${j.progress ? `, ${Math.round(j.progress * 100)}%` : ""}`;
@@ -934,12 +936,12 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
+        priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // D-259: with nothing written for the buyer, the questions deadline is still worth a reminder in its last days.
     const asked = buyer.drafts.length + buyer.sent.length + buyer.answered.length;
-    if (!suggested && !asked && due && !passed && new Date(due).getTime() - now.getTime() <= QUESTIONS_NOTICE * DAY) {
+    if (!suggested && !asked && due && !passed && new Date(due).getTime() - now.getTime() <= QUESTIONS_NOTICE * DAY_MS) {
       drafts.push({
         ...base,
         id: `send_buyer_questions:${rfp.rfp_id}`,
@@ -954,13 +956,13 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
+        priority: new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // pre_bid_meeting (D-259): a reminder in the week before the buyer's meeting, until it starts.
     const preBid = rfp.pre_bid_datetime;
     const toMeeting = preBid ? new Date(preBid).getTime() - now.getTime() : NaN;
-    if (preBid && toMeeting > 0 && toMeeting <= PRE_BID_NOTICE * DAY) {
+    if (preBid && toMeeting > 0 && toMeeting <= PRE_BID_NOTICE * DAY_MS) {
       drafts.push({
         ...base,
         id: `pre_bid_meeting:${rfp.rfp_id}`,
@@ -974,7 +976,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/plan`,
         stage: "Plan & assign",
         formKind: "link",
-        priority: toMeeting < 2 * DAY ? "deadline_risk" : "content",
+        priority: toMeeting < 2 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // D-259: the date the buyer said its answers would be posted. Waiting on them until then; past it, a person looks.
@@ -1002,9 +1004,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
           ? { priority: "milestone_delay" as const }
           : { priority: "informational" as const, group: "waiting" as const, waitingOn: { name: rfp.issuer_name || "The buyer", status: posted ? `Answers due ${monthDay(posted)}` : "Awaiting answers" } }),
       });
-    } else if (Number.isFinite(postedAt) && now.getTime() >= postedAt - DAY && now.getTime() <= postedAt + ANSWERS_LOOK * DAY) {
+    } else if (Number.isFinite(postedAt) && now.getTime() >= postedAt - DAY_MS && now.getTime() <= postedAt + ANSWERS_LOOK * DAY_MS) {
       // Answers to every bidder's questions can change what TSI writes, even when TSI asked nothing. A file that came in since is the answer.
-      const since = new Date(postedAt - DAY).toISOString();
+      const since = new Date(postedAt - DAY_MS).toISOString();
       const arrived = !!db
         .select({ id: package_items.package_item_id })
         .from(package_items)
@@ -1256,7 +1258,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
         ...base,
         title: "Decide an intake item routed to you",
         objectLabel: `Intake · ${subject}`,
-        dueAt: route.link?.due_at ?? (r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY).toISOString() : null),
+        dueAt: route.link?.due_at ?? (r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY_MS).toISOString() : null),
         evidenceSummary: `${from ?? "Someone"} routed this to you${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Decide what happens next: convert it, add it to an existing RFP, keep it for later, or close it.`,
         priority: "milestone_delay",
         mine: true,
@@ -1495,7 +1497,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
         objectLabel: rfpShortName(rfp),
         rfpId: rfp.rfp_id,
         rfpName: rfp.rfp_name,
-        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY).toISOString() : null,
+        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY_MS).toISOString() : null,
         dueLabel: null,
         evidenceSummary: "It came in through Intake, so the CRM has no record of it. You see the record before anything is sent, and the CRM sync keeps it current after.",
         href: `/rfps/${rfp.rfp_id}#crm-add`,
@@ -1771,7 +1773,7 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     kind: "record_receipt",
     title: "Record the submission receipt",
     objectLabel: `${short} · submitted, no receipt yet`,
-    dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY).toISOString() : null,
+    dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY_MS).toISOString() : null,
     dueLabel: null,
     evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
     href: `${root}/submission`,
@@ -1815,7 +1817,7 @@ const ASSIGNED_VIEW_DAYS = 14;
  */
 function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
   if (!viewer.ids.length) return [];
-  const since = new Date(now.getTime() - ASSIGNED_VIEW_DAYS * 86_400_000).toISOString();
+  const since = new Date(now.getTime() - ASSIGNED_VIEW_DAYS * DAY_MS).toISOString();
   return db
     .select()
     .from(library_views)
@@ -2028,7 +2030,7 @@ function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];
   const expiring = docs.length - expired;
-  const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
+  const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within ${EXPIRING_DAYS} days` : ""].filter(Boolean).join(" and ");
   return {
     id: viewer.keeper ? "renew_documents:library" : `renew_documents:${viewer.ids[0]}`,
     kind: "renew_documents",

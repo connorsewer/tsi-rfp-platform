@@ -12,6 +12,7 @@ import { AWAITING_STATES, BEFORE_DECISION, span, states, WENT_OUT_STATES } from 
 import { stageLabel, stageOfState } from "@/lib/rfp/stages";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { notDuplicate } from "@/lib/rfp/duplicates";
+import { DUE_WINDOW_DAYS } from "./filter-words";
 import { inRange, keeps, lastQuarters, NO_FILTER, periodRange, previousRange, scopeOf, type InsightsFilter, type Range } from "./filter";
 import { noResultCount, sentLongAgo } from "./no-result";
 import { passReasonLabel } from "@/lib/crm/pass-reasons";
@@ -20,6 +21,7 @@ import { monthDay } from "@/lib/format/date";
 import { lifecycleWord as stateWords } from "@/lib/rfp/state-words";
 import { deadlineShort } from "@/lib/format/deadline";
 import { doneCounts } from "@/lib/review/question-done";
+import { DAY_MS } from "@/lib/time/day";
 
 export { lastQuarters } from "./filter";
 
@@ -43,7 +45,6 @@ export const STAGE_GROUPS: ReadonlyArray<{ key: string; label: string; states: r
 
 const OPEN_STATES = new Set<string>(STAGE_GROUPS.flatMap((g) => g.states));
 const AFTER_SUBMISSION = AWAITING_STATES;
-const DAY = 86_400_000;
 
 export interface StageCount {
   key: string;
@@ -110,11 +111,11 @@ export interface LeadershipInsights {
   funnel: Funnel;
   stages: StageCount[];
   due: DueRow[];
-  /** Not yet past the deadline, due inside 30 days. */
+  /** Not yet past the deadline, due inside DUE_WINDOW_DAYS. */
   due_30: number;
   /** Past the deadline and not submitted: counted here, never as due or at risk. */
   late_30: number;
-  /** Due inside 30 days with the schedule in red, not yet past the deadline. */
+  /** Due inside DUE_WINDOW_DAYS with the schedule in red, not yet past the deadline. */
   at_risk_30: number;
   win: WinRate;
   quarters: QuarterResult[];
@@ -157,7 +158,7 @@ function cycleTime(db: Db, now: Date, ids: Set<string> | null = null, range: Ran
     const prev = firstReceipt.get(r.rfp_id);
     if (!prev || r.at < prev) firstReceipt.set(r.rfp_id, r.at);
   }
-  const span = range ?? { start: now.getTime() - 365 * DAY, end: Infinity };
+  const span = range ?? { start: now.getTime() - 365 * DAY_MS, end: Infinity };
   const days: number[] = [];
   for (const r of rfps) {
     const end = firstReceipt.get(r.rfp_id);
@@ -165,7 +166,7 @@ function cycleTime(db: Db, now: Date, ids: Set<string> | null = null, range: Ran
     const endMs = new Date(end).getTime();
     const startMs = new Date(r.received ?? r.created_at).getTime();
     if (Number.isNaN(endMs) || Number.isNaN(startMs) || endMs < span.start || endMs >= span.end || endMs < startMs) continue;
-    days.push(Math.round((endMs - startMs) / DAY));
+    days.push(Math.round((endMs - startMs) / DAY_MS));
   }
   return { median_days: median(days), submitted: days.length };
 }
@@ -271,7 +272,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     return { key: g.key, label: g.label, count: inStage.length, value_usd: vals.reduce((a, b) => a + b, 0), valued: vals.length };
   });
 
-  // Due soon: open RFPs not yet submitted, deadline passed or inside 30 days, the same horizon as the KPI. Soonest first.
+  // Due soon: open RFPs not yet submitted, deadline passed or inside DUE_WINDOW_DAYS, the same horizon as the KPI. Soonest first.
   const due: DueRow[] = [];
   for (const r of rows) {
     if (AFTER_SUBMISSION.has(r.lifecycle_state) || !r.submission_deadline) continue;
@@ -279,7 +280,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     if (!at) continue;
     // Calendar days on the RFP's own clock (D-053), as the RFPs list and the RFP header count them.
     const days = calendarDaysBetween(now, at, zoneOr(r.submission_timezone));
-    if (days > 30) continue;
+    if (days > DUE_WINDOW_DAYS) continue;
     // Read only for the RFPs on the list: the rule needs each RFP's destinations.
     const p = doneCounts(db, r.rfp_id);
     due.push({
@@ -298,7 +299,7 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     });
   }
   due.sort((a, b) => a.submission_deadline.localeCompare(b.submission_deadline));
-  const within30 = due.filter((d) => d.days <= 30);
+  const inWindow = due.filter((d) => d.days <= DUE_WINDOW_DAYS);
 
   return {
     active: {
@@ -317,9 +318,9 @@ export function leadershipInsights(db: Db, now = new Date(), f: InsightsFilter =
     funnel: funnel(db, now, ids, range, m),
     stages,
     due,
-    due_30: within30.filter((d) => !d.late).length,
-    late_30: within30.filter((d) => d.late).length,
-    at_risk_30: within30.filter((d) => d.schedule === "red" && !d.late).length,
+    due_30: inWindow.filter((d) => !d.late).length,
+    late_30: inWindow.filter((d) => d.late).length,
+    at_risk_30: inWindow.filter((d) => d.schedule === "red" && !d.late).length,
     // Results by the date each was confirmed.
     win: winRate(db, (o) => keeps(ids, o.rfp_id) && inRange(range, o.confirmed_at)),
     quarters: quarters(db, now, ids, m),

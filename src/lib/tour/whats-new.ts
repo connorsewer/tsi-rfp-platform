@@ -30,6 +30,11 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-15", place: "Activity", text: "Activity now names who really did each thing, in the download too. A change Signet proposed after your press says it was started by you, and work Signet did alone says Signet.", topic: "activity", ...anyone },
+  { date: "2026-11-14", place: "Decision", text: "Days left to the deadline now shows the same number on the go/no-go page, the decision page and the RFP header. On the due day it says Due today until the time passes.", topic: "package", ...writers },
+  { date: "2026-11-14", place: "Files and checks", text: "When the buyer's new version drops questions, Remove from the list shows each one with its answer and open expert questions, then removes them in one step. Undo or Put back brings them back.", topic: "package", ...writers },
+  { date: "2026-11-14", place: "Answers", text: "Each RFP now drafts Standard (short answers) or Full (every part in depth), starting from its deal owner's setting. Revise can redo one answer fuller or shorter.", topic: "drafting-speed", ...writers },
+  { date: "2026-11-14", place: "Files and checks", text: "When the buyer renames a new version of a file, choose the earlier file under Replaces as you add it, or with the pencil. The earlier file stays listed, but Signet no longer reads or fills it.", topic: "package", ...writers },
   { date: "2026-11-14", place: "Requirements", text: "Joining, moving or marking rows on a long list, such as PECO, now shows the change sooner. Before, the whole list was drawn again after each change.", topic: "requirements", ...writers },
   { date: "2026-11-13", place: "Answers", text: "Signet now drafts every question as soon as it has read the files, before anyone confirms a file's list. If a question's words change later, its answer says so and waits for a look.", topic: "first-drafts", ...writers },
   { date: "2026-11-13", place: "Requirements", text: "Selecting rows is fast again on a long list, such as PECO. Before, each box you pressed could take a second or more.", topic: "requirements", ...writers },

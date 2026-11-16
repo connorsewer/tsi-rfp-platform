@@ -6,6 +6,7 @@
  */
 import type { Role } from "@/lib/auth/accounts";
 import type { PracticeTask } from "./practice";
+import { DUE_WINDOW_DAYS } from "@/lib/insights/filter-words";
 
 export interface TourStep {
   /** Path with `{rfp}` for the RFP the chapter walks; may carry its own query. */
@@ -372,7 +373,7 @@ const INSIGHTS: TourStep[] = [
   {
     path: "/insights",
     title: "Leadership",
-    body: "Live RFPs, what is due in the next 30 days, the win rate and how long bids take. Win rate counts only final outcomes, where the app and the CRM agree.",
+    body: `Live RFPs, what is due in the next ${DUE_WINDOW_DAYS} days, the win rate and how long bids take. Win rate counts only final outcomes, where the app and the CRM agree.`,
     anchor: "nav[aria-label='Insights views']",
   },
   {

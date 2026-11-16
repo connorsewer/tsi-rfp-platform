@@ -7,7 +7,7 @@ import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { expert_file_reads, sme_questions } from "@/lib/domain/schema";
 import type { EXPERT_FILE_FAILURE, EXPERT_FILE_VIA } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
-import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILES_PER_REPLY } from "./expert-file-limits";
+import { EXPERT_FILE_MAX_BYTES, EXPERT_FILE_MAX_MB, EXPERT_FILE_READ_MS, EXPERT_FILES_PER_REPLY } from "./expert-file-limits";
 import { expertFileReaderTask } from "@/lib/ai-gateway/tasks/expert-file-reader";
 import { checkZip, ROUND_TRIP_LIMITS, XLSX_LIMITS, ZipTooLargeError } from "@/lib/ingest/zip-guard";
 import { extractPdfText } from "@/lib/ingest/text/pdf";
@@ -36,7 +36,6 @@ export const EXPERT_FILE_DAILY = 10;
 /** What a reading may hand the model of a file, in characters. A longer file is read from its start. */
 const MAX_FILE_CHARS = 80_000;
 const PASSAGE_CHARS = 1_500;
-const READ_TIMEOUT_MS = 90_000;
 
 /** The only files read, by extension, each with the bytes it must start with. Anything else is refused. */
 export const EXPERT_FILE_TYPES = {
@@ -311,7 +310,7 @@ export async function readExpertFile(
   const question_ids = questions.map((q) => q.sme_question_id);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<"timed_out">((resolve) => {
-    timer = setTimeout(() => resolve("timed_out"), input.timeout_ms ?? READ_TIMEOUT_MS);
+    timer = setTimeout(() => resolve("timed_out"), input.timeout_ms ?? EXPERT_FILE_READ_MS);
   });
   try {
     const run = await Promise.race([gateway.generate(expertFileReaderTask, { question_ids, passages: fenced }, { rfp_id: row.rfp_id, correlation_id: input.correlation_id }), timeout]);

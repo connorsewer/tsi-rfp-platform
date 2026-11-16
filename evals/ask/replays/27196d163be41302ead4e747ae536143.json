@@ -1,0 +1,77 @@
+{
+ "key": "27196d163be41302ead4e747ae536143",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ce5bed54a7bde55006af8d59a43e087d1a164f17bc6f0764b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ce5bed54a7bde55006af8d59a43e087d1a164f17bc6f0764b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ce5bed54a7bde55006af8d59a43e087d1a164f17bc6f0764b",
+   "delta": "Press the card to add your exact sentence to answer #45 as a new version. It has no supporting source, so the new version will wait for expert review. [[⟨id:16⟩]]\n\nYou can also ask an expert to confirm whether customized reports have a fee."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ce5bed54a7bde55006af8d59a43e087d1a164f17bc6f0764b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ce5bed54a7bde55006af8d59a43e087d1a164f17bc6f0764b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25689,
+     "noCache": 3,
+     "cacheRead": 25465,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25689,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 25465
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25767
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ce5bed54a7bde55006af8d5994a3487d1b650334f53e851b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

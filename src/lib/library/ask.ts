@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { ai_runs, content_items } from "@/lib/domain/schema";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
+import { CHARS_PER_TOKEN, estimateCostUsd } from "@/lib/ai-gateway/spend";
 import { contentRetrievalAndResponseDraftTask } from "@/lib/ai-gateway/tasks";
 import { rerankWithJudge, SCORE_SCALE } from "@/lib/retrieve/rerank";
 import { POOL_SIZE, findCandidates, type MeaningSearch } from "@/lib/retrieve/candidates";
@@ -90,7 +91,7 @@ export async function estimatedAskCostUsd(db: Db, question: string, ids: string[
   if (!price) return null;
   const rows = ids.length ? db.select().from(content_items).where(inArray(content_items.content_item_id, ids)).all() : [];
   const chars = question.length + rows.reduce((n, r) => n + frozenSlice({ title: r.title, body: r.content_text_or_reference }, question).length, 0);
-  return ((chars / 4 + ASK_PROMPT_TOKENS) * price.input_per_million_usd + ASK_OUTPUT_TOKENS * price.output_per_million_usd) / 1_000_000;
+  return estimateCostUsd(chars / CHARS_PER_TOKEN + ASK_PROMPT_TOKENS, ASK_OUTPUT_TOKENS, price);
 }
 
 /** A suggested answer from the entries shown, citing them. Throws what the gateway throws. */

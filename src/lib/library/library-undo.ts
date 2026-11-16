@@ -1,4 +1,5 @@
 import { and, eq, gt, gte, ne, sql } from "drizzle-orm";
+import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
@@ -230,7 +231,7 @@ function touched(db: Db, e: WorkflowEventRow, item: Item, m: Saved, demotion: Wo
   const since = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), ne(workflow_events.actor_type, "system"), eq(workflow_events.related_object_id, item.content_item_id), ...(demotion ? [ne(workflow_events.event_id, demotion.event_id)] : [])))
+    .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, item.content_item_id), ...(demotion ? [ne(workflow_events.event_id, demotion.event_id)] : [])))
     .get();
   if (since) return `Someone worked on ${t} since, so it stays as it is now.`;
   if (db.select({ id: proposed_changes.proposed_change_id }).from(proposed_changes).where(and(eq(proposed_changes.target_type, "content_item"), eq(proposed_changes.target_id, item.content_item_id), gte(proposed_changes.current_version, item.version))).get())

@@ -1,4 +1,5 @@
 import { and, eq, gte, inArray, like } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import { randomUUID } from "node:crypto";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
@@ -66,7 +67,7 @@ function wordsTaken(db: Db, since: string): Map<string, "revise" | "add"> {
 export function loopHealth(db: Db, now: Date = new Date()): LoopHealth {
   const since = new Date(now.getTime() - LOOP_DAYS * DAY_MS).toISOString();
   const trustEvents = db
-    .select({ c: workflow_events.correlation_id, id: workflow_events.related_object_id, to: workflow_events.new_state, actor: workflow_events.actor_type })
+    .select({ c: workflow_events.correlation_id, id: workflow_events.related_object_id, to: workflow_events.new_state, actor: typeByRule() })
     .from(workflow_events)
     .where(and(eq(workflow_events.event_type, "content.trust_status_changed"), gte(workflow_events.event_at, since)))
     .all();
