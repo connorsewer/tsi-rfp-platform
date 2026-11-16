@@ -1,0 +1,64 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { openDb, type Db } from "@/lib/domain/db";
+import { recordEvent } from "@/lib/domain/events";
+import * as S from "@/lib/domain/schema";
+import { openWork, stopping } from "@/lib/rfp/open-work";
+import { finalQaCards } from "./final-qa-start";
+import { sendPage } from "./send-page";
+
+afterEach(() => vi.unstubAllEnvs());
+
+const NIKKI = "nikki.parker";
+const NOW = new Date("2026-11-20T00:00:00.000Z");
+
+/** An RFP with one approved answer, checked, its instructions read and nothing else confirmed; final QA not started. */
+function seed(text = "Yes, TSI does this.", checks: Partial<typeof S.portal_checklists.$inferInsert> = {}) {
+  const db: Db = openDb(":memory:");
+  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Send", issuer_name: "Buyer", lifecycle_state: "drafting", opportunity_owner_id: NIKKI, submission_deadline: "2026-12-01T20:00:00.000Z" }).returning().get().rfp_id;
+  db.insert(S.portal_checklists).values({ rfp_id, portal_name: "Portal", submission_instructions_checked: true, attested_by: NIKKI, attested_at: "2026-11-01T15:00:00.000Z", ...checks }).run();
+  const req = db.insert(S.requirements).values({ rfp_id, requirement_text: "Question 1.01", normalized_requirement: "1.01", category: "general", source_label: "1.01", ordinal: 1, mandatory_level: "requested" }).returning().get();
+  const answer = db.insert(S.response_items).values({ rfp_id, requirement_id: req.requirement_id, response_text: text, status: "approved", owner_approved_by: NIKKI, owner_approved_at: "2026-11-10T15:00:00.000Z" }).returning().get();
+  recordEvent(db, { correlation_id: "t", rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "test", related_object_type: "response_item", related_object_id: answer.response_item_id });
+  db.insert(S.required_artifacts).values({ rfp_id, name: "Certificate of insurance", provided: true }).run();
+  return { db, rfp_id };
+}
+
+describe("S5a: the Send page's stops", () => {
+  it("lists exactly what stops the send, in the Checklist's words, each with its own place", () => {
+    vi.stubEnv("SEND_CHECKS", "at_approval");
+    vi.stubEnv("FINAL_QA_START", "press");
+    const { db, rfp_id } = seed("TSI keeps records for [To confirm: how many years] years.");
+    const page = sendPage(db, rfp_id, NOW);
+    expect(page.stops.map((s) => s.key)).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
+    expect(page.stops.find((s) => s.key === "no_guess_blanks")?.place).toEqual({ href: `/rfps/${rfp_id}/drafting?filter=all&q=To+confirm`, words: "Fill them in on Draft" });
+    expect(page.stops.every((s) => s.place !== null)).toBe(true);
+    expect(page).toMatchObject({ authorized: false, received: false });
+  });
+
+  it("names final QA's next act: the press while the switch is off, Mark final QA done while it starts by itself", () => {
+    vi.stubEnv("SEND_CHECKS", "at_approval");
+    vi.stubEnv("FINAL_QA_START", "press");
+    const off = seed();
+    expect(sendPage(off.db, off.rfp_id, NOW).stops.find((s) => s.key === "final_qa")?.place?.words).toBe("Start final QA");
+    vi.stubEnv("FINAL_QA_START", "itself");
+    expect(sendPage(off.db, off.rfp_id, NOW).stops.find((s) => s.key === "final_qa")?.place).toEqual({ href: `/rfps/${off.rfp_id}/review/final-qa`, words: "Mark final QA done" });
+  });
+
+  it("Final QA shows the checks that stop the send: an unread addendum alone while the send reads the checks at approval", () => {
+    vi.stubEnv("FINAL_QA_START", "itself");
+    vi.stubEnv("SEND_CHECKS", "at_approval");
+    const { db, rfp_id } = seed();
+    const on = finalQaCards(db, rfp_id, "in_qa");
+    expect(on.draft).toBeNull();
+    expect(on.review?.checks.map((c) => c.key)).toEqual(["addenda_checked"]);
+    expect(on.review?.note).toMatch(/^Needed before sending\./);
+    expect(on.hold).toBe(false);
+    vi.stubEnv("SEND_CHECKS", "all");
+    const all = finalQaCards(db, rfp_id, "in_qa");
+    expect(all.draft?.note).toMatch(/^Needed before sending\./);
+    expect(all.review?.checks.length).toBeGreaterThan(1);
+    vi.stubEnv("FINAL_QA_START", "press");
+    expect(finalQaCards(db, rfp_id, "in_qa")).toMatchObject({ draft: null, hold: true });
+    expect(finalQaCards(db, rfp_id, "in_qa").review?.note).toMatch(/^Needed before signing off final QA\./);
+  });
+});

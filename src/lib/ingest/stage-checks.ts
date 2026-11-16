@@ -289,14 +289,21 @@ export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: str
 }
 
 /** What the StageChecks card shows for a Draft, Review or Submit stage, or null once its checks are met. */
-export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "triage">) {
-  const status = stageStatus(db, rfp_id, stage);
+/**
+ * The card for one stage's open checks, or null when they are met. `before` names the act they stand before
+ * when a switch moves it (D-528: sending); `only` keeps the checks that still stand (D-529: an unread addendum).
+ */
+export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "triage">, { before = STAGE_GATE[stage], only }: { before?: string; only?: readonly StageCheckKey[] } = {}) {
+  const all = stageStatus(db, rfp_id, stage);
+  const checks = only ? all.checks.filter((c) => only.includes(c.key)) : all.checks;
+  const open = checks.filter((c) => !c.done && !c.not_applicable);
+  const status = { ...all, checks, open, met: open.length === 0 };
   if (status.met) return null;
   const roster = peopleNames(db);
   return {
     stage,
     title: `${STAGE_NAME[stage]} checks`,
-    note: `Needed before ${STAGE_GATE[stage]}. Each is recorded with your name${status.portal ? "" : "; the portal ones do not apply"}.`,
+    note: `Needed before ${before}. Each is recorded with your name${status.portal ? "" : "; the portal ones do not apply"}.`,
     checks: stageCheckViews(status, (id) => actorName(id, roster)),
     /** The files never said how it's submitted, and a portal check is still open: ask once, first. */
     ask_method: status.methods.length === 0 && status.open.some((c) => c.portal_only),

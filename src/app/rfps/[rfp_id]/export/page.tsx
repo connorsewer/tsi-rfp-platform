@@ -1,4 +1,5 @@
 import { countLocale } from "@/lib/format/count";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
@@ -30,6 +31,7 @@ import { isClosed } from "@/lib/rfp/lifecycle";
 import { stageOfState } from "@/lib/rfp/stages";
 import { notDrafted } from "@/lib/write/not-drafted";
 import { InfoTip } from "@/components/tsi/info-tip";
+import { sendPage } from "@/lib/export/send-page";
 
 /** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
 const CONFLICT_WORDS: Record<string, string> = {
@@ -114,6 +116,9 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   // D-263: the download stays open, and says how many fields the file would still show as a [bracket]; Draft › Proposal names them.
   // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
   const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
+  // S5a: what stops the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
+  const send = closed ? null : sendPage(db, rfp_id);
+  const checklistHref = `/rfps/${rfp_id}/submission`;
   const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
 
   const rail = (
@@ -152,8 +157,6 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
           </>
         )}
       </RailBlock>
-      {/* The AI never submits: the one state line the page keeps. */}
-      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Signet never sends these files. A person does.</p>
     </>
   );
 
@@ -172,6 +175,22 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       />
       <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
+          {send && (
+            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing stops the send." : `${countLocale(send.stops.length, "thing")} ${send.stops.length === 1 ? "stops" : "stop"} the send.`}>
+              {send.stops.length > 0 && (
+                <ul className="flex flex-col">
+                  {send.stops.map((stop) => (
+                    <li key={stop.key} className="flex flex-col gap-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
+                      <span className="font-semibold">{stop.label}</span>
+                      <span className="text-pretty text-muted-foreground">{stop.detail}</span>
+                      {stop.place && <TextLink href={stop.place.href} className="w-fit">{stop.place.words}</TextLink>}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <Quiet>You can make a draft copy of every file at any time.</Quiet>
+            </Section>
+          )}
           <Section n={1} id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
               <FileRow
@@ -340,6 +359,26 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
             )}
           </Section>
 
+          {send && (
+            <Section id="s-send" title="Sending">
+              {/* The AI never submits: the one state line the page keeps. */}
+              <p className="text-table text-pretty text-muted-foreground">Signet never sends files. A person does.</p>
+              {send.received ? (
+                <p className="text-table text-pretty">
+                  The receipt is on record. <TextLink inline href={checklistHref}>Open Checklist</TextLink>
+                </p>
+              ) : send.authorized ? (
+                <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>It went out</Link>
+              ) : (
+                // D-529 is pending Connor: while anything stops the send, an authorization still takes written conditions.
+                <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
+                  {send.stops.length ? "Authorize with written conditions" : "Ready to send"}
+                </Link>
+              )}
+            </Section>
+          )}
+
+          {/* S5a: the copies to edit and the CRM file come after the send, out of its way. */}
           <Section n={2} id="s-word" title="For editing">
             <ul className="flex flex-col">
               <FileRow name="Working copy"

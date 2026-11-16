@@ -7,6 +7,7 @@ import { finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
 import { submissionChecklist } from "@/lib/export/submission";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { rfpActs } from "@/lib/today/acts";
+import { OPEN_WORK_PLACES } from "./open-work-places";
 
 // D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
 beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
@@ -146,5 +147,10 @@ describe("D-481 step 1: where ready to send and the next step disagree today", (
       .map((i) => i.key);
     const advisory = [...new Set([...canBlock, ...seen])].filter((k) => CHECK_KIND[k as keyof typeof CHECK_KIND] === "advisory");
     expect(advisory).toEqual([]);
+
+    // S5: every row that can stop the send has one place on the Send page, and no place outlives its row.
+    const stopKeys = Object.entries(CHECK_KIND).filter(([, kind]) => kind !== "advisory").map(([k]) => k);
+    expect(stopKeys.filter((k) => !(k in OPEN_WORK_PLACES))).toEqual([]);
+    expect(Object.keys(OPEN_WORK_PLACES).filter((k) => !stopKeys.includes(k))).toEqual([]);
   });
 });

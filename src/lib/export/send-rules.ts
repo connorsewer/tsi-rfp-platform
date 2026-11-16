@@ -17,5 +17,5 @@ export function sendChecksAtApproval(): boolean {
 }
 
 /** B11: the one Submit check that stops the send, and the one Review check (B10: an unread addendum). */
-export const SUBMIT_CHECK = "submission_instructions_checked";
-export const ADDENDA_CHECK = "addenda_checked";
+export const SUBMIT_CHECK = "submission_instructions_checked" as const;
+export const ADDENDA_CHECK = "addenda_checked" as const;
