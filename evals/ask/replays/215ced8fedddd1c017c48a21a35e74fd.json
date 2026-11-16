@@ -1,0 +1,77 @@
+{
+ "key": "215ced8fedddd1c017c48a21a35e74fd",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00ca7fa6c067e1e5006afb29e92d8887d192ff284392e514b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ca7fa6c067e1e5006afb29e92d8887d192ff284392e514b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00ca7fa6c067e1e5006afb29e92d8887d192ff284392e514b3",
+   "delta": "To download the branded proposal, go to **Export** and press **Download branded .docx**. It includes the cover, letter, executive summary, and approved answers. Set it up on **Proposal** first. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00ca7fa6c067e1e5006afb29e92d8887d192ff284392e514b3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00ca7fa6c067e1e5006afb29e92d8887d192ff284392e514b3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18926,
+     "noCache": 3,
+     "cacheRead": 18792,
+     "cacheWrite": 131
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18926,
+     "input_tokens_details": {
+      "cache_write_tokens": 131,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 131
+      },
+      "cached_tokens": 18792
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19007
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00ca7fa6c067e1e5006afb29e824a087d181ac043ba9746430",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
