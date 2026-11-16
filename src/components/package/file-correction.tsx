@@ -169,7 +169,7 @@ export function FileCorrection({
             }}
           >
             <DialogHeader>
-              <DialogTitle className="truncate pr-8" title={file.name}>{file.name}</DialogTitle>
+              <DialogTitle className="pr-8 text-pretty break-words">{file.name}</DialogTitle>
             </DialogHeader>
             <FormField label="What is this file?" hint={waits ? `${answer === "terms" ? "The contract is" : "The RFP is"} added to the requirements the next time you press Read the RFP again.` : undefined}>
               <FileAnswerSelect id={`what-${file.package_item_id}`} value={answer} onChange={choose} />
