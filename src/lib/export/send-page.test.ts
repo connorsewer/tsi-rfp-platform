@@ -30,7 +30,7 @@ describe("S5a: the Send page's stops", () => {
     const { db, rfp_id } = seed("TSI keeps records for [To confirm: how many years] years.");
     const page = sendPage(db, rfp_id, NOW);
     expect(page.stops.map((s) => s.key)).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
-    expect(page.stops.find((s) => s.key === "no_guess_blanks")?.place).toEqual({ href: `/rfps/${rfp_id}/drafting?filter=all&q=To+confirm`, words: "Fill them in on Draft" });
+    expect(page.stops.find((s) => s.key === "no_guess_blanks")?.place).toEqual({ href: `/rfps/${rfp_id}/drafting?filter=all&q=To+confirm`, words: "Fill it" });
     expect(page.stops.every((s) => s.place !== null)).toBe(true);
     expect(page).toMatchObject({ authorized: false, received: false });
   });

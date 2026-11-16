@@ -9,19 +9,19 @@ export interface OpenWorkPlace {
 }
 
 export const OPEN_WORK_PLACES = {
-  questions_approved: { path: "review/approve", words: "Open To approve" },
-  answers_checked: { path: "drafting?filter=approved", words: "Open the approved answers" },
-  no_guess_blanks: { path: "drafting?filter=all&q=To+confirm", words: "Fill them in on Draft" },
-  open_gates: { path: "requirements?filter=gates", words: "Decide them on Requirements" },
-  required_artifacts: { path: "exhibits", words: "Open Exhibits" },
+  questions_approved: { path: "review/approve", words: "Go to Draft" },
+  answers_checked: { path: "drafting?filter=approved", words: "Go to Draft" },
+  no_guess_blanks: { path: "drafting?filter=all&q=To+confirm", words: "Fill it" },
+  open_gates: { path: "requirements?filter=gates", words: "Go to Plan" },
+  required_artifacts: { path: "exhibits", words: "Go to Exhibits" },
   pricing_form: { path: "package", words: "Mark it on Files and checks" },
   signed_forms: { path: "package", words: "Mark it on Files and checks" },
   compliance_matrix: { path: "submission#s-matrix", words: "Open the list" },
-  printed_matrix: { path: "drafting/matrix", words: "Open the compliance matrix" },
-  draft_checks: { path: "review/final-qa", words: "Confirm them on Final QA" },
-  review_checks: { path: "review/final-qa", words: "Confirm them on Final QA" },
-  addenda_read: { path: "review/final-qa", words: "Confirm it on Final QA" },
-  submit_checks: { path: "submission#s-checks", words: "Confirm it on Checklist" },
+  printed_matrix: { path: "drafting/matrix", words: "Open the matrix" },
+  draft_checks: { path: "review/final-qa", words: "Go to Final QA" },
+  review_checks: { path: "review/final-qa", words: "Go to Final QA" },
+  addenda_read: { path: "review/final-qa", words: "Go to Final QA" },
+  submit_checks: { path: "submission#s-checks", words: "Go to Checklist" },
   final_qa: { path: "review/final-qa", words: "Go to Final QA" },
 } as const satisfies Record<string, OpenWorkPlace>;
 

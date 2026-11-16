@@ -121,19 +121,21 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   const checklistHref = `/rfps/${rfp_id}/submission`;
   const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
 
-  const rail = (
+  // S5a: with the stop list leading, the rail keeps only what the list does not say; with nothing left, there is no rail.
+  const railEmpty = !!send && questions > 0 && places.toConfirm === 0 && marks.unmarked === 0 && marks.no_cost === 0;
+  const rail = railEmpty ? null : (
     <>
       <RailBlock id="preflight-h" label={closed ? "When it closed" : "Before you export"}>
         {questions === 0 ? (
           <p className="text-table font-semibold text-muted-foreground">No questions extracted yet</p>
         ) : (
           <>
-            {/* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. */}
-            <p className="text-table font-semibold tabular-nums">
+            {/* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. S5a: while the stop list leads, it says this. */}
+            {!send && <p className="text-table font-semibold tabular-nums">
               {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
               {!closed && emptySlots > 0 ? ` · ${countLocale(emptySlots, "empty cell")}` : ""}
-            </p>
-            {!closed && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
+            </p>}
+            {!closed && !send && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
             {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
             {!closed && places.toConfirm > 0 && (
               <p className="text-table text-pretty text-muted-foreground">
@@ -153,7 +155,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               </p>
             )}
             {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
-            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Show the ${notDrafted(undrafted)}` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
+            {!closed && !send && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Show the ${notDrafted(undrafted)}` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
           </>
         )}
       </RailBlock>
@@ -180,10 +182,9 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               {send.stops.length > 0 && (
                 <ul className="flex flex-col">
                   {send.stops.map((stop) => (
-                    <li key={stop.key} className="flex flex-col gap-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
-                      <span className="font-semibold">{stop.label}</span>
-                      <span className="text-pretty text-muted-foreground">{stop.detail}</span>
-                      {stop.place && <TextLink href={stop.place.href} className="w-fit">{stop.place.words}</TextLink>}
+                    <li key={stop.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
+                      <span className="min-w-0 flex-1 basis-64 text-pretty">{stop.problem}</span>
+                      {stop.place && <TextLink href={stop.place.href} className="shrink-0">{stop.place.words}</TextLink>}
                     </li>
                   ))}
                 </ul>

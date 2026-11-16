@@ -1,16 +1,30 @@
 import type { Db } from "@/lib/domain/db";
 import { finalQaStatus } from "@/lib/export/final-qa";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
+import { sendChecksAtApproval } from "@/lib/export/send-rules";
 import { blocksSubmission, latestAuthorization, latestReceipt, submissionChecklist } from "@/lib/export/submission";
-import { openWork, stopping } from "@/lib/rfp/open-work";
+import { openWork, stopping, type OpenWork } from "@/lib/rfp/open-work";
 import { finalQaWords, placeOf } from "@/lib/rfp/open-work-places";
 
-/** One thing that stops the send: the Checklist row's own words, and where a person does it. */
+/** One thing that stops the send: what is wrong, in one line, and where a person fixes it. */
 export interface SendStop {
   key: string;
-  label: string;
-  detail: string;
+  problem: string;
   place: { href: string; words: string } | null;
+}
+
+const toConfirm = (stage: string, status: OpenWork["facts"]["draftChecks"]) => `${stage} checks to confirm: ${status.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`;
+
+/**
+ * Design (S5a): a stop row says what is wrong, not what should be true. The Checklist row's detail says it
+ * for most checks; the portal checks' details lean on the row's title there, so here they name themselves.
+ */
+function problemOf(key: string, detail: string, facts: OpenWork["facts"]): string {
+  if (key === "draft_checks") return toConfirm("Draft", facts.draftChecks);
+  if (key === "review_checks") return toConfirm("Review", facts.reviewChecks);
+  if (key === "addenda_read") return "Nobody has said the buyer updates (addenda) were read.";
+  if (key === "submit_checks") return sendChecksAtApproval() ? "The submission instructions are not read yet." : toConfirm("Submit", facts.submit);
+  return detail;
 }
 
 /**
@@ -20,13 +34,14 @@ export interface SendStop {
  */
 export function sendPage(db: Db, rfp_id: string, now: Date = new Date()) {
   const qaWords = finalQaWords(finalQaStatus(db, rfp_id).state, qaStartsItself());
-  // In the order the work happens (open work's), each in its Checklist row's words.
-  const rows = submissionChecklist(db, rfp_id, now).filter(blocksSubmission);
-  const order = stopping(openWork(db, rfp_id, now), "send").map((i) => i.check);
+  const work = openWork(db, rfp_id, now);
+  // In the order the work happens (open work's).
+  const order = stopping(work, "send").map((i) => i.check);
   const rank = (key: string) => (order.includes(key) ? order.indexOf(key) : order.length);
-  const stops: SendStop[] = rows
+  const stops: SendStop[] = submissionChecklist(db, rfp_id, now)
+    .filter(blocksSubmission)
     .sort((a, b) => rank(a.key) - rank(b.key))
-    .map((i) => ({ key: i.key, label: i.label, detail: i.detail, place: placeOf(rfp_id, i.key, i.key === "final_qa" ? qaWords : undefined) }));
+    .map((i) => ({ key: i.key, problem: problemOf(i.key, i.detail, work.facts), place: placeOf(rfp_id, i.key, i.key === "final_qa" ? qaWords : undefined) }));
   return { stops, authorized: !!latestAuthorization(db, rfp_id), received: !!latestReceipt(db, rfp_id) };
 }
 export type SendPage = ReturnType<typeof sendPage>;
