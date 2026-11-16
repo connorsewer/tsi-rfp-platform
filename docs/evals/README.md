@@ -69,6 +69,14 @@ The cap and the estimate print before the first call. A window that would take t
 
 4. Run `npx tsx scripts/eval-extraction.ts --case <short-name> --live --cap 0.25`. Read the misses and extras. Some are the extractor's. Some are labels to fix: reword the label, or mark it optional.
 
+**A real bid's own floors (D-526).** A bid people worked (`scripts/export-eval-case.ts`) is usually harder than the made-up cases, so it is held to its own floors in `extraction_cases` in `evals/floors.json`, not to the shared ones. To list a case, record it three times and set its floors:
+
+```
+npx tsx scripts/eval-ratchet.ts --measure <short-name> --cap 0.60
+```
+
+Each floor sits one label (or the spread across the three recordings, if larger) under the lowest score, so a re-recording that lands a label lower still passes. A listed case that is not scored fails CI, so a PR that changes reading records it again (`scripts/eval-extraction.ts --case <short-name> --live --cap 0.50`), then runs `npx tsx scripts/eval-ratchet.ts`, which raises any floor the run beat by more than its margin, and commits the replays with `evals/floors.json`. A floor never goes down unless its history entry carries `lowered_because`, which the reviewer reads; `--measure` with `--because "<reason>"` writes it.
+
 ## Judge labels
 
 The sentence check reads each sentence of a draft against its sources. Measuring it needs pairs a person has labeled.

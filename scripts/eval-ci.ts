@@ -23,8 +23,8 @@ import { runScenario } from "@/lib/ask/eval/run";
 import { loadScenarios, MUST_STORE } from "@/lib/ask/eval/scenario";
 import { gate, FloorsSchema, type AskResult, type ExtractionResult } from "@/lib/evals/ci-gate";
 import { draftReplay, loadDraftCase, runDraftEval, scoreDraft } from "@/lib/evals/draft-eval";
-import { scoreExtraction } from "@/lib/evals/extraction-eval";
-import { findCases, loadCase, newLedger, replayGateway, runCase } from "@/lib/evals/extraction-run";
+import { caseCounts, scoreExtraction } from "@/lib/evals/extraction-eval";
+import { findCases, hasPdf, loadCase, newLedger, replayGateway, runCase } from "@/lib/evals/extraction-run";
 import { loadPlaceCases, PLACES_DIR, runPlacesEval } from "@/lib/evals/places-eval";
 import { scoreReads, type EvalRead } from "@/lib/evals/judge-eval";
 import { runScanEval } from "@/lib/evals/scan-eval";
@@ -47,7 +47,8 @@ async function main() {
     const c = loadCase(dir);
     const ledger = newLedger();
     const run = await runCase(c, (db) => replayGateway({ dir: c.dir, ledger, db }), ledger);
-    extraction.push({ slug: c.slug, pdf: c.files.some((f) => /\.pdf$/i.test(f)), windows: run.result.windows, windows_not_run: run.windows_not_run, score: run.windows_not_run ? null : scoreExtraction(c.labels.requirements, run.items) });
+    const score = run.windows_not_run ? null : scoreExtraction(c.labels.requirements, run.items);
+    extraction.push({ slug: c.slug, pdf: hasPdf(c), windows: run.result.windows, windows_not_run: run.windows_not_run, counts: score ? caseCounts(score) : undefined, score });
   }
 
   let judge = null;

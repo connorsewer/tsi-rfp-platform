@@ -43,6 +43,9 @@ export function loadCase(dir: string): LoadedCase {
   return { dir, slug: path.basename(dir), labels, files };
 }
 
+/** The case has a PDF, so exact match is held: by the shared floor and by a bid's own (D-526). */
+export const hasPdf = (c: Pick<LoadedCase, "files">) => c.files.some((f) => /\.pdf$/i.test(f));
+
 /** Every case folder under `root` (a folder with a labels.json). */
 export function findCases(root: string): string[] {
   if (!fs.existsSync(root)) return [];
