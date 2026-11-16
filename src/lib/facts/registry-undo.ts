@@ -134,7 +134,7 @@ const reverseFactValue: Reverser = (db, e, by) => {
     .from(workflow_events)
     .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "library.facts_changed"), eq(workflow_events.related_object_id, row.fact_id)))
     .get();
-  fanOutFactChanges(db, before, { actor_id: by.principal.actor_id, undoes: read ? reverses(read, by) : by.undoes_run ? { undoes_run: by.undoes_run } : { undoes_turn: by.undoes_turn! } });
+  fanOutFactChanges(db, before, { actor_id: by.principal.actor_id, undoes: read ? reverses(read, by) : by.undoes_run ? { undoes_run: by.undoes_run } : by.undoes_turn ? { undoes_turn: by.undoes_turn } : {} });
   return { ok: true };
 };
 
@@ -155,11 +155,23 @@ const reverseFactConfirmed: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+/**
+ * D-536. A value change's reading of the answers is one change with it: the value's reverse reads them
+ * again and records that. Any other reading (an import, a later act) has no reverse here, so it refuses.
+ */
+const reverseFactsRead: Reverser = (db, e) => {
+  const change = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "fact.value_changed"), eq(workflow_events.related_object_id, e.related_object_id ?? "")))
+    .get();
+  return change ? { ok: true } : { ok: false, why: "Signet read the answers again after this change, and that reading has no Undo of its own." };
+};
+
 export const REGISTRY_REVERSERS = {
   "fact.owner_set": reverseFactOwner,
   "fact.details_set": reverseFactDetails,
   "fact.value_changed": reverseFactValue,
   "fact.confirmed": reverseFactConfirmed,
-  // A value change's reading of the answers is one change with it: the value's reverse reads them again and records that.
-  "library.facts_changed": () => ({ ok: true }),
+  "library.facts_changed": reverseFactsRead,
 } satisfies Record<string, Reverser>;
