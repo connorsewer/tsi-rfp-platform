@@ -562,3 +562,60 @@ export const OPEN: Record<string, string> = {
 
 /** Files whose every action is open, with the reason. D-131: getting started records only where each person is in it (who() checks site access). */
 export const OPEN_FILES: Record<string, string> = { "app/onboarding-actions.ts": "per-person onboarding state (D-131)" };
+
+/**
+ * D-536: why an act stays a super admin's when every writer may edit. Editing is every writer's; an
+ * act is a super admin's only for one of these reasons.
+ */
+export type AdminReason = "cannot_undo" | "trust" | "always_human" | "people" | "platform";
+
+/**
+ * D-536: every act only a super admin may run, with its reason. Keyed by the act's name when the
+ * action serves a definition, else `"<file> <action>"`. `admin-only.test.ts` fails on a super-admin
+ * gate missing here, so no edit stays a super admin's by accident, and on an entry here that is gone.
+ */
+export const ADMIN_ONLY: Record<string, AdminReason> = {
+  // Cannot be undone, or ends an RFP's life.
+  rfp_close: "cannot_undo",
+  rfp_reopen: "cannot_undo",
+  rfp_settle_past_deadline: "cannot_undo",
+  "app/work/delete-actions.ts deleteContentAction": "cannot_undo",
+  "app/work/delete-actions.ts deleteRfpAction": "cannot_undo",
+  // What TSI vouches for.
+  library_add_approved_proposal: "trust",
+  "app/content/actions.ts addProposal": "trust",
+  // AGENTS.md rule 12.
+  bid_decision_revise: "always_human",
+  // People, accounts and the directory.
+  person_add: "people",
+  person_add_file: "people",
+  area_create: "people",
+  area_set_cover: "people",
+  area_rename: "people",
+  area_remove: "people",
+  department_create: "people",
+  department_rename: "people",
+  department_archive: "people",
+  "app/intake/actions.ts addRoutePerson": "people",
+  "app/settings/people/account-actions.ts inviteAction": "people",
+  "app/settings/people/account-actions.ts setRoleAction": "people",
+  "app/settings/people/account-actions.ts signOutEverywhereAction": "people",
+  "app/settings/people/account-actions.ts turnOffAction": "people",
+  "app/settings/people/account-actions.ts erasePersonAction": "people",
+  "app/settings/people/account-actions.ts unlockAccountAction": "people",
+  "app/settings/people/actions.ts addPersonFile": "people",
+  "app/settings/people/actions.ts savePerson": "people",
+  "app/settings/people/actions.ts setPersonLeft": "people",
+  // The platform: policy (D-090), email, the team's zone, agents, Ask's flags.
+  "app/policy/actions.ts approvePolicyAction": "platform",
+  "app/policy/actions.ts changePolicyAction": "platform",
+  "app/policy/actions.ts resetPolicyAction": "platform",
+  "app/policy/actions.ts retentionPreviewAction": "platform",
+  "app/settings/agents/actions.ts revokeKeyAction": "platform",
+  "app/settings/agents/actions.ts setRoutineAction": "platform",
+  "app/settings/system/ask-flags/actions.ts labelFlagAction": "platform",
+  "app/settings/system/email-actions.ts sendTestEmailAction": "platform",
+  "app/settings/system/email-actions.ts setEmailOnAction": "platform",
+  "app/settings/system/email-actions.ts setEmailOwnerAction": "platform",
+  "app/settings/zone-actions.ts saveTeamZoneAction": "platform",
+};
