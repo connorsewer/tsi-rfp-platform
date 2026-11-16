@@ -793,7 +793,9 @@ export function ActionBar(props: ActionBarProps) {
         )}
         {mode === "without" && withoutExpert && (
           <>
-            <p className="min-w-0 flex-1 text-table text-muted-foreground">Recorded as <Recorder fallback="Nikki Parker" />, with the reason.</p>
+            {/* On a phone the long button keeps the row; who records it is the same signed-in person. */}
+            <p className="min-w-0 flex-1 text-table text-muted-foreground @max-xl/acts:hidden">Recorded as <Recorder fallback="Nikki Parker" />, with the reason.</p>
+            <span className="hidden flex-1 @max-xl/acts:block" />
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
