@@ -6,7 +6,7 @@ import { REGISTRY } from "@/lib/actions/registry";
 import { openDb, type Db } from "@/lib/domain/db";
 import { people, requirement_gates, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { seedAccounts } from "@/test/people";
-import { deskEntries, makeExpertRequest } from "./expert-desk";
+import { closedByApproval, deskEntries, makeExpertRequest } from "./expert-desk";
 import { recordEvent } from "@/lib/domain/events";
 import { stopPage } from "./expert-page";
 import { entryRef, recordExpertAnswer } from "./review-links";
@@ -140,6 +140,19 @@ describe("approve without expert input (Signet Lite B5)", () => {
     expect(sendBack(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "The fee changed." }).ok).toBe(true);
     expect(s.status(one.q.sme_question_id)).toBe("awaiting_response");
     expect(s.linkOf(one.review_id)).toBe("open");
+  });
+
+  it("after Send back reopens a question, a later withdrawal for another reason no longer reads as closed by the approval", () => {
+    const s = seed();
+    const r = s.req(1);
+    const a = s.answer(r.requirement_id);
+    const one = s.sent(r.requirement_id);
+    expect(approveWithoutExpert(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "On the call", seen: [one.q.sme_question_id] }).ok).toBe(true);
+    expect(closedByApproval(s.db, s.rfp_id).has(one.q.sme_question_id)).toBe(true);
+    expect(sendBack(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "The fee changed." }).ok).toBe(true);
+    s.db.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, one.q.sme_question_id)).run();
+    recordEvent(s.db, { correlation_id: "later", rfp_id: s.rfp_id, event_type: "sme_question.withdrawn", actor_type: "user", actor_id: JOANA.actor_id, related_object_type: "sme_question", related_object_id: one.q.sme_question_id, previous_state: "awaiting_response", new_state: "withdrawn", reason: "Asked the wrong person.", metadata: {} });
+    expect(closedByApproval(s.db, s.rfp_id).has(one.q.sme_question_id)).toBe(false);
   });
 
   it("never puts a question back on a link that no longer works: it waits to be sent again, and Send back says so", () => {
