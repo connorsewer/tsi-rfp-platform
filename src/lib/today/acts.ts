@@ -348,12 +348,13 @@ const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
 export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
 
 /** The open RFPs a viewer's acts come from, and the practice RFPs left out of every act. */
-interface OpenRfps {
+export interface OpenRfps {
   rfps: Array<typeof rfp_opportunities.$inferSelect>;
   hidden: Set<string>;
 }
 
-function openRfps(db: Db, viewer: Viewer): OpenRfps {
+/** Full Today and Lite Today both list RFPs from here, so the two never disagree on which RFPs are open. */
+export function openRfps(db: Db, viewer: Viewer): OpenRfps {
   // CRM-imported bids with no work here are pipeline, not a to-do list (crm-tracked.ts).
   const tracked = trackedOnlyRfpIds(db);
   // D-132: someone's practice RFP is on their Today only.

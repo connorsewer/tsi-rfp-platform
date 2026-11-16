@@ -21,6 +21,8 @@ const ALLOWED = new Set([
   "src/app/layout.tsx",
   "src/app/api/shell/route.ts",
   "src/components/shell/breadcrumb.tsx",
+  // Signet Lite Today: where a person lands each day, the one other place Lite changes (overnight plan item 7).
+  "src/app/today/page.tsx",
 ]);
 
 const READS = /\b(myRfpViewChoice|rfpViewOfPerson|rfp_view|rfpViewChoice|tsi_rfp_view|PREF_COOKIES\.rfpView)\b/;
