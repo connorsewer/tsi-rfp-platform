@@ -120,6 +120,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   // S5a: an open RFP's Export leads with what stops the send, so it has no rail; the lines the stop list does not say sit under it.
   const readyToSend = !!send && send.stops.length === 0 && !send.authorized;
+  const hasNotes = places.toConfirm > 0 || marks.unmarked > 0 || marks.no_cost > 0;
   const sendNotes = (
     <>
       {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
@@ -177,18 +178,23 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
         <div className="flex flex-col gap-card-gap">
           {send && (
             <Section id="s-stops" title={send.stops.length === 0 ? "Nothing stops the send." : `${countLocale(send.stops.length, "thing")} ${send.stops.length === 1 ? "stops" : "stop"} the send.`}>
-              {send.stops.length > 0 && (
-                <ul className="flex flex-col">
-                  {send.stops.map((stop) => (
-                    <li key={stop.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
-                      <span className="min-w-0 flex-1 basis-64 text-pretty">{stop.problem}</span>
-                      {stop.place && <TextLink href={stop.place.href} className="shrink-0">{stop.place.words}</TextLink>}
-                    </li>
-                  ))}
-                </ul>
+              {/* Clear and with no notes, the title is the whole card (Design). */}
+              {(send.stops.length > 0 || hasNotes) && (
+                <>
+                  {send.stops.length > 0 && (
+                    <ul className="flex flex-col">
+                      {send.stops.map((stop) => (
+                        <li key={stop.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
+                          <span className="min-w-0 flex-1 basis-64 text-pretty">{stop.problem}</span>
+                          {stop.place && <TextLink href={stop.place.href} className="shrink-0">{stop.place.words}</TextLink>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {send.stops.length > 0 && <Quiet>You can make a draft copy of every file at any time.</Quiet>}
+                  {sendNotes}
+                </>
               )}
-              {send.stops.length > 0 && <Quiet>You can make a draft copy of every file at any time.</Quiet>}
-              {sendNotes}
             </Section>
           )}
           <Section id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
