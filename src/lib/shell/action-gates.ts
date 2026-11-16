@@ -366,6 +366,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/review/actions.ts": {
     approveAnswer: ["writer"],
     approveQuestionDispatch: ["writer"],
+    approveWithoutExpert: ["writer"],
     changeQuestionDue: ["writer"],
     changeQuestionWords: ["writer"],
     changeQuestionExpert: ["writer"],
@@ -376,6 +377,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     restoreAnswer: ["writer"],
     saveEdit: ["writer"],
     sendAnswerBack: ["writer"],
+    sendQuestionsToExpert: ["writer"],
     writeAnswer: ["writer"],
   },
   "app/rfps/[rfp_id]/submission/actions.ts": {
