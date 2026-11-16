@@ -412,7 +412,7 @@ test("Move under… puts picked rows at the end of a heading's section, and Undo
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
   await bar.getByRole("button", { name: "More for 1" }).click();
   await page.getByRole("menuitem", { name: "Move under…" }).click();
-  await page.getByRole("menu").last().getByRole("menuitem").last().click();
+  await page.getByRole("menu", { name: "Move under…" }).getByRole("menuitem").last().click();
   await expect(page.getByText(/ moved under /)).toBeVisible();
   await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
   await expect(rows).toHaveCount(before.length);
@@ -441,6 +441,13 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   await expect(page).not.toHaveURL(/req=/);
   const box = (await bar.boundingBox())!;
   expect(box.y + box.height).toBeGreaterThan(844 - 2);
+  // D-535: on touch, More for N is a bottom sheet, never a submenu inside a menu.
+  await bar.getByRole("button", { name: "More for 2" }).click();
+  const sheet = page.getByRole("dialog", { name: "More for 2" });
+  await expect(sheet.getByRole("button", { name: "Join rows" })).toBeVisible();
+  await expect(sheet.getByRole("group", { name: "Move under…" }).getByRole("button", { name: "Top of the list" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toBeHidden();
   await bar.getByRole("button", { name: "Clear" }).click();
   await expect(bar).toBeHidden();
 
