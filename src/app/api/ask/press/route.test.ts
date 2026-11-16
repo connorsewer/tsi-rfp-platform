@@ -155,7 +155,7 @@ describe("POST /api/ask/press", () => {
 
   it("asks for the admin password before a press on a super admin's act (pressGate), and lets it through to the card with it", async () => {
     vi.stubEnv("ADMIN_PASSWORD", "correct horse battery");
-    const card = getDb().insert(S.proposed_changes).values({ source: "chat", batch_id: "ask.nikki.parker.t1", target_type: "action", target_id: "plan_set_kickoff_questions", action: "plan_set_kickoff_questions", action_input: { questions: [] }, base_version: 0, base_text: "", current_version: 0, proposed_text: "Change the kick-off questions", created_by: "nikki.parker" }).returning().get();
+    const card = getDb().insert(S.proposed_changes).values({ source: "chat", batch_id: "ask.nikki.parker.t1", target_type: "action", target_id: "rfp_reopen", action: "rfp_reopen", action_input: { rfp_id: "r-none" }, base_version: 0, base_text: "", current_version: 0, proposed_text: "Change the kick-off questions", created_by: "nikki.parker" }).returning().get();
     const locked = await post({ card_id: card.proposed_change_id, decision: "accepted" });
     expect(locked.status).toBe(403);
     expect(await locked.json()).toMatchObject({ ok: false, code: "super_admin", admin: true });
