@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { people, rfp_opportunities } from "@/lib/domain/schema";
+import { people, practice_rfps, rfp_opportunities, zoho_rfp_records } from "@/lib/domain/schema";
 import type { Act } from "./acts";
 import { liteToday } from "./lite-today";
 
@@ -45,6 +45,23 @@ describe("Lite Today", () => {
     expect(liteToday(s.db, ["p-joana"], [], NOW).asked).toEqual([]);
     const t = liteToday(s.db, ["p-joana"], [act(null, "Nikki reopened Technology", "/today?act=x")], NOW);
     expect(t.asked).toMatchObject([{ title: "Nikki reopened Technology", href: "/today?act=x" }]);
+  });
+});
+
+describe("Lite Today lists the same RFPs as Full Today", () => {
+  it("leaves out CRM pipeline bids nobody has worked, and keeps the person's own practice RFP but no one else's", () => {
+    const s = seed();
+    const rfp = (name: string, more: Partial<typeof rfp_opportunities.$inferInsert> = {}) =>
+      s.db.insert(rfp_opportunities).values({ rfp_name: name, issuer_name: name, lifecycle_state: "drafting", submission_deadline: "2026-11-30T22:00:00.000Z", ...more }).returning().get().rfp_id;
+    const pipeline = rfp("CRM pipeline bid", { opportunity_owner_id: "p-joana" });
+    s.db.insert(zoho_rfp_records).values({ zoho_record_id: "z-1", rfp_id: pipeline }).run();
+    s.db.insert(practice_rfps).values({ rfp_id: rfp("Joana's practice RFP"), actor_id: "joana.silva" }).run();
+    s.db.insert(practice_rfps).values({ rfp_id: rfp("Neil's practice RFP", { proposal_writer_ids: ["p-joana"] }), actor_id: "neil.smith" }).run();
+    const names = liteToday(s.db, ["p-joana", "joana.silva"], [], NOW).rows.map((r) => r.name);
+    expect(names).toContain("Joana's practice RFP");
+    expect(names).not.toContain("Neil's practice RFP");
+    expect(names).not.toContain("CRM pipeline bid");
+    expect(liteToday(s.db, null, [], NOW).rows.map((r) => r.name)).not.toContain("Joana's practice RFP");
   });
 });
 

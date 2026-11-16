@@ -1,12 +1,11 @@
 import type { Db } from "@/lib/domain/db";
-import { rfp_opportunities } from "@/lib/domain/schema";
 import { chainStatus } from "@/lib/chain/status";
-import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { locateLiteTab } from "@/lib/rfp/stages";
 import { deadlineState } from "@/lib/rfp/deadline-state";
 import { practiceIds } from "@/lib/tour/practice-scope";
-import { isMyMove, isReminder, type Act } from "./acts";
+import { TEAM_QUEUE } from "@/lib/shell/actor";
+import { asViewer, isMyMove, isReminder, openRfps, type Act } from "./acts";
 
 /**
  * Signet Lite Today (overnight plan item 7). The open RFPs a person writes or owns, soonest due first, each with its
@@ -52,12 +51,10 @@ export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now:
   const team = person_ids === null;
   const mineIds = new Set(person_ids ?? []);
   const practice = practiceIds(db);
-  const rfps = db
-    .select()
-    .from(rfp_opportunities)
-    .all()
-    .filter((r) => !CLOSED_STATES.has(r.lifecycle_state) && !practice.has(r.rfp_id))
-    .map((r) => ({ r, writes: r.proposal_writer_ids.some((id) => mineIds.has(id)), owns: [r.opportunity_owner_id, r.rfp_lead_id].some((id) => !!id && mineIds.has(id)) }))
+  // The same open RFPs as Full Today: no CRM pipeline bids nobody has worked, and the person's own practice RFP kept.
+  const rfps = openRfps(db, team ? asViewer(TEAM_QUEUE) : { ids: person_ids, keeper: false })
+    // A practice RFP left in that list is the person's own (D-132), so it counts as one they own.
+    .rfps.map((r) => ({ r, writes: r.proposal_writer_ids.some((id) => mineIds.has(id)), owns: practice.has(r.rfp_id) || [r.opportunity_owner_id, r.rfp_lead_id].some((id) => !!id && mineIds.has(id)) }))
     .filter((x) => team || x.writes || x.owns)
     .sort((a, b) => (a.r.submission_deadline ?? "9").localeCompare(b.r.submission_deadline ?? "9"));
   const rows = rfps.map(({ r }): LiteTodayRow => {
