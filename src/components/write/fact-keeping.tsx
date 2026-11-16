@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * D-534. Library › Facts's keeping cells: who keeps each fact, the day it was last checked, how often it is checked, and
- * when the next check falls due. A super admin changes the first three in place (tables.md › Picker cells); the next
+ * when the next check falls due. Anyone who edits changes the first three in place (D-536) (tables.md › Picker cells); the next
  * check follows from them and is never set on its own. Everyone else reads the same words.
  */
 

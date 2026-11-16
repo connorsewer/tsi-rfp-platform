@@ -300,7 +300,6 @@ const CASES: Record<
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
-    role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
   // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joanna's own words change or go, and come back.
@@ -467,7 +466,10 @@ const CASES: Record<
     input: () => ({ content_item_id: "ci-coi", entity: "TSI Canada", person: "Jordan Rivers" }),
     pages: () => ["/content", "/content/ci-coi", "/content/review"],
   },
-  fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), role: "super_admin", pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  // D-536: a writer's new value and check come back, the check the change replaced with them.
+  fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
 };
 

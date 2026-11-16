@@ -67,11 +67,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     undoBulk: ["writer"],
   },
   "app/content/facts/wording-actions.ts": {
-    applyFactWordingAct: ["superAdmin"],
-    undoFactWordingAct: ["superAdmin"],
+    applyFactWordingAct: ["writer"],
+    undoFactWordingAct: ["writer"],
   },
   "app/content/facts/actions.ts": {
-    addFactAction: ["superAdmin"],
+    addFactAction: ["writer"],
   },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
@@ -222,13 +222,13 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
     decideFactRequestAct: ["writer"],
     removeFactValueAct: ["writer"],
-    adoptProposalAct: ["superAdmin"],
-    changeFactValueAct: ["superAdmin"],
-    confirmFactAct: ["superAdmin"],
-    dismissProposalAct: ["superAdmin"],
-    setFactDetailsAct: ["superAdmin"],
-    setFactOwnerAct: ["superAdmin"],
-    setFactKeepingAct: ["superAdmin"],
+    adoptProposalAct: ["writer"],
+    changeFactValueAct: ["writer"],
+    confirmFactAct: ["writer"],
+    dismissProposalAct: ["writer"],
+    setFactDetailsAct: ["writer"],
+    setFactOwnerAct: ["writer"],
+    setFactKeepingAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/review-link-actions.ts": {
     createReviewLink: ["writer"],

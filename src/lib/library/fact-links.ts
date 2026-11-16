@@ -249,7 +249,8 @@ export interface FanOutReport {
  * Compares the registry before and after a write (an import) and, for every fact whose value
  * changed, reads its linked answers again against the new value. One report per changed fact.
  */
-export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string }): FanOutReport[] {
+/** `undoes`: the turn or run an Undo takes back, when the reading is part of one (D-536), so the record of it says so. */
+export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport[] {
   const after = db.select().from(facts_registry).all();
   const was = new Map(effectiveFacts(before).map((c) => [c.label, c.fact] as const));
   const changed = effectiveFacts(after).filter((c) => {
@@ -273,7 +274,7 @@ function refreshFactLinksAgainst(db: Db, rows: FactRow[]): void {
   }
 }
 
-function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string }): FanOutReport {
+function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport {
   const candidate = effectiveFacts(rows).find((c) => c.label === label)!;
   const fact = candidate.fact;
   const cert = label === CERTIFICATIONS_LABEL;
@@ -323,7 +324,7 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
     actor_id: opts.actor_id,
     related_object_type: "fact",
     related_object_id: fact.fact_id,
-    metadata: { ...report },
+    metadata: { ...report, ...opts.undoes },
   });
   return report;
 }
