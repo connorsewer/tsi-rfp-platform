@@ -3,6 +3,7 @@ import { chainStatus } from "@/lib/chain/status";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { locateLiteTab } from "@/lib/rfp/stages";
 import { deadlineState } from "@/lib/rfp/deadline-state";
+import { readInstant } from "@/lib/time/zone";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
 import { asViewer, isMyMove, isReminder, openRfps, type Act } from "./acts";
@@ -38,7 +39,7 @@ export interface LiteToday {
   asked: Array<{ id: string; title: string; detail: string; href: string; button: string }>;
 }
 
-const BUTTON: Record<string, string> = { Start: "Open the RFP", Plan: "Open the plan", Draft: "Open the draft", "Sign-off": "Open sign-off", Send: "Open send", "Go or no-go": "Open the decision" };
+const BUTTON: Record<string, string> = { Start: "Open the RFP", Plan: "Open the plan", Draft: "Open the draft", "Sign-off": "Open sign-off", Send: "Open Send", "Go or no-go": "Open the decision" };
 
 function tabOf(rfp_id: string, href: string): string | null {
   const [path, search = ""] = href.split("?");
@@ -47,6 +48,8 @@ function tabOf(rfp_id: string, href: string): string | null {
 }
 
 /** `person_ids` null: sign-in is off, so Today is the team's, as Full Today's team queue is (D-089), and every open RFP is listed. */
+const due = (r: { submission_deadline: string | null; submission_timezone: string | null }) => readInstant(r.submission_deadline, r.submission_timezone)?.getTime() ?? Number.POSITIVE_INFINITY;
+
 export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now: Date = new Date()): LiteToday {
   const team = person_ids === null;
   const mineIds = new Set(person_ids ?? []);
@@ -56,7 +59,8 @@ export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now:
     // A practice RFP left in that list is the person's own (D-132), so it counts as one they own.
     .rfps.map((r) => ({ r, writes: r.proposal_writer_ids.some((id) => mineIds.has(id)), owns: practice.has(r.rfp_id) || [r.opportunity_owner_id, r.rfp_lead_id].some((id) => !!id && mineIds.has(id)) }))
     .filter((x) => team || x.writes || x.owns)
-    .sort((a, b) => (a.r.submission_deadline ?? "9").localeCompare(b.r.submission_deadline ?? "9"));
+    // D-053: deadlines are stored with and without zones, so they are compared as instants, never as strings. None last.
+    .sort((a, b) => due(a.r) - due(b.r));
   const rows = rfps.map(({ r }): LiteTodayRow => {
     const status = chainStatus(db, r.rfp_id, team ? "team" : { ids: person_ids, keeper: false }, now, acts);
     const due = deadlineState(r.submission_deadline, r.submission_timezone, now);
