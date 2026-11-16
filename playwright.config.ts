@@ -30,6 +30,7 @@ export const E2E = {
   reviewLinkFile: path.join(dir, "review-link.txt"),
   formLinkFile: path.join(dir, "form-link.txt"),
   inviteFile: path.join(dir, "invite.txt"),
+  neilInviteFile: path.join(dir, "invite-neil.txt"),
   seededFile: path.join(dir, "seeded.json"),
   storageState: path.join(dir, "signed-in.json"),
 };
@@ -76,6 +77,7 @@ export default defineConfig({
       E2E_REVIEW_LINK_FILE: E2E.reviewLinkFile,
       E2E_FORM_LINK_FILE: E2E.formLinkFile,
       E2E_INVITE_FILE: E2E.inviteFile,
+      E2E_NEIL_INVITE_FILE: E2E.neilInviteFile,
       E2E_SEEDED_FILE: E2E.seededFile,
     },
   },

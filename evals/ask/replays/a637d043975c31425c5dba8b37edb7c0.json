@@ -1,0 +1,77 @@
+{
+ "key": "a637d043975c31425c5dba8b37edb7c0",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02d422894e1156ec006afaa85214d887d189341b02e227c1ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d422894e1156ec006afaa85214d887d189341b02e227c1ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02d422894e1156ec006afaa85214d887d189341b02e227c1ef",
+   "delta": "Press the card to approve the 8 clean answers under your name. It has not approved them yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02d422894e1156ec006afaa85214d887d189341b02e227c1ef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02d422894e1156ec006afaa85214d887d189341b02e227c1ef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17778,
+     "noCache": 3,
+     "cacheRead": 17585,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17778,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 190
+      },
+      "cached_tokens": 17585
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17837
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02d422894e1156ec006afaa85103b087d1b36e1d81e592171b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

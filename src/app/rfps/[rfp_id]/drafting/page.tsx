@@ -83,7 +83,7 @@ import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAc
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
-import { EXPERTS_ONLY, NO_GUESS_CATEGORY } from "@/lib/draft/best-guess";
+import { guessRefused } from "@/lib/draft/best-guess";
 import { QuestionBoxes } from "@/components/write/question-boxes";
 import { withChoice } from "@/lib/write/checkbox-options";
 import { assignQuestionOwner } from "./owner-actions";
@@ -234,7 +234,7 @@ export default async function WriteAnswersPage({
   const declinedLine = decline ? declineWords(decline) : null;
   // D-423: a best guess waiting for a person, and whether this question may take one at all.
   const guess = canWrite || item ? guessView(db, r.requirement_id, detail.latestVersion ?? null, now) : null;
-  const noGuess = EXPERTS_ONLY.has(r.category) ? NO_GUESS_CATEGORY : null;
+  const noGuess = guessRefused(r.category);
   const guessCost = perDraft ? `About ${usd(perDraft)}.` : null;
   const asksForChange: NoteLine[] = revisionAsks.map((n) => ({
     key: n.id,
