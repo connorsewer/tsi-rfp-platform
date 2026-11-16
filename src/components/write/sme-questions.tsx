@@ -46,6 +46,7 @@ import { usePolicy } from "@/components/policy/policy-provider";
 import { dayInZone, teamZone, TSI_ZONE } from "@/lib/time/zone";
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
+import { askLine, groupByExpert } from "@/lib/review/by-expert";
 import { ExpertDue, useUsualDueDay } from "./expert-due";
 import { dueWords, workdays } from "@/lib/review/due-choice";
 import { LinkBox } from "./link-box";
@@ -65,6 +66,8 @@ import { ExpertCopy } from "./expert-copy";
 import { ReqLabel } from "@/components/tsi/req-label";
 
 const FILTER_KEYS = SME_FILTERS.map((f) => f.key);
+/** D-527: By person draws one group per expert; By document keeps the RFP's order. */
+const VIEWS = ["person", "document"] as const;
 
 /** D-332: a late question's words, "Late 7 days", from its due time. */
 function lateFor(r: SmeRow, now: Date): string {
@@ -747,6 +750,7 @@ export function SmeQuestions({
   const [p, setP] = useQueryStates(
     {
       status: parseAsStringLiteral(FILTER_KEYS).withDefault("all"),
+      by: parseAsStringLiteral(VIEWS).withDefault("person"),
       q: parseAsString,
     },
     { history: "replace" },
@@ -761,7 +765,17 @@ export function SmeQuestions({
   // A viewer reads the questions and answers; approving, linking and recording are a writer's.
   const canWrite = useCanWrite();
 
-  const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
+  const filtered = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
+  // D-527: a group's head counts every ask of that expert; its rows follow the status filter, and a group with none is not drawn.
+  const byPerson = p.by === "person";
+  const groups = byPerson
+    ? groupByExpert(rows, now, live)
+        .map((g) => ({ ...g, rows: g.rows.filter((r) => filtered.includes(r)) }))
+        .filter((g) => g.rows.length > 0)
+    : [];
+  // j and k walk the rows in the order they are drawn.
+  const shown = byPerson ? groups.flatMap((g) => g.rows) : filtered;
+  const line = askLine(groupByExpert(rows, now, live));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
   // D-358: which of the question's own changes is open from More, for which question, so it closes when another opens.
   const [headEditOf, setHeadEditOf] = useState<{ id: string; what: "due" | "expert" } | null>(null);
@@ -885,6 +899,34 @@ export function SmeQuestions({
     { group: "Expert questions" },
   );
 
+  const questionRow = (r: SmeRow, withPerson: boolean) => {
+    const on = r.id === open?.id;
+    return (
+      <li key={r.id} data-row={r.id}>
+        <button
+          type="button"
+          aria-current={on || undefined}
+          onClick={() => void setP({ q: r.id })}
+          className={cn(
+            "flex w-full flex-col gap-0.5 border-b border-border px-(--gutter) py-2 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
+            on && "row-selected hover:bg-surface-selected",
+          )}
+        >
+          <span className="flex items-center gap-2">
+            <span className="min-w-0 flex-1 truncate">
+              {r.subject}
+            </span>
+            <RowState row={r} now={now} live={live} />
+          </span>
+          <span className="truncate text-meta text-muted-foreground">
+            {r.requirement_label && <><ReqLabel>{r.requirement_label}</ReqLabel>{" · "}</>}
+            {[withPerson ? (r.person?.name ?? "No owner") : null, r.due_at ? `due ${monthDay(r.due_at, zone)}` : null].filter(Boolean).join(" · ")}
+          </span>
+        </button>
+      </li>
+    );
+  };
+
   const empty = SME_FILTERS.find((f) => f.key === p.status)?.empty ?? "";
 
   return (
@@ -937,6 +979,19 @@ export function SmeQuestions({
                 acts={toolbar}
               />
             )}
+            {/* D-527: the page line, and how the list is drawn: by person (the default) or in the RFP's order. */}
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-border px-(--gutter) py-1.5">
+              <p className="text-meta text-muted-foreground">{line}</p>
+              <Segmented
+                label="Group"
+                value={p.by}
+                onValueChange={(by) => void setP({ by, q: null })}
+                options={[
+                  { value: "person", label: "By person" },
+                  { value: "document", label: "By document" },
+                ]}
+              />
+            </div>
             {/* D-332: said once for the list, never per row, and only once the deadline has gone by. */}
             {!live && rows.some((r) => r.status === "awaiting_response" || r.status === "overdue" || r.status === "approved_for_dispatch") && (
               <p className="shrink-0 border-t border-border px-(--gutter) py-2 text-meta text-pretty text-muted-foreground">
@@ -959,33 +1014,24 @@ export function SmeQuestions({
                   </button>
                 </li>
               )}
-              {shown.map((r) => {
-                const on = r.id === open?.id;
-                return (
-                  <li key={r.id} data-row={r.id}>
-                    <button
-                      type="button"
-                      aria-current={on || undefined}
-                      onClick={() => void setP({ q: r.id })}
-                      className={cn(
-                        "flex w-full flex-col gap-0.5 border-b border-border px-(--gutter) py-2 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring focus-visible:-outline-offset-2",
-                        on && "row-selected hover:bg-surface-selected",
-                      )}
-                    >
-                      <span className="flex items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate">
-                          {r.subject}
+              {byPerson
+                ? groups.map((g) => (
+                    <li key={g.id ?? "none"} aria-label={g.name}>
+                      <div className="flex items-baseline gap-2 border-b border-border bg-surface-subtle px-(--gutter) py-1.5">
+                        <span className="min-w-0 flex-1 truncate text-meta font-semibold">
+                          {g.name}
+                          {g.department && <span className="font-normal text-muted-foreground"> · {g.department}</span>}
                         </span>
-                        <RowState row={r} now={now} live={live} />
-                      </span>
-                      <span className="truncate text-meta text-muted-foreground">
-                        {r.requirement_label && <><ReqLabel>{r.requirement_label}</ReqLabel>{" · "}</>}
-                        {[r.person?.name ?? "No owner", r.due_at ? `due ${monthDay(r.due_at, zone)}` : null].filter(Boolean).join(" · ")}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
+                        {g.id && (
+                          <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
+                            {g.answered} of {g.asks} answered
+                          </span>
+                        )}
+                      </div>
+                      <ul>{g.rows.map((r) => questionRow(r, false))}</ul>
+                    </li>
+                  ))
+                : shown.map((r) => questionRow(r, true))}
             </ul>
           </>
           }
