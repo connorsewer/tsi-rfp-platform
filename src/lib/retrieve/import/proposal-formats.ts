@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pdfReader } from "@/lib/ingest/passages/pdf";
 import type ExcelJS from "exceljs";
-import { openWorkbook, shownText } from "@/lib/ingest/text/workbook";
+import { count } from "@/lib/format/count";
+import { columnShown, openWorkbook, shownText } from "@/lib/ingest/text/workbook";
 import { sheetLayout } from "@/lib/ingest/text/xlsx";
 import { docxSavedOn, readProposalDoc, type ProposalPiece } from "./proposals";
 
@@ -61,15 +62,18 @@ export async function splitWorkbook(filePath: string): Promise<ProposalSplit> {
     const layout = sheetLayout(sheet);
     if (layout?.answer_by === "header_ambiguous") unsure.push(sheet.name);
     if (!layout || layout.answer_by !== "header" || !layout.answer_column) continue;
-    const { answer_column, question_column, yes_no_column, id_column } = layout;
+    const { answer_column, question_column, id_column } = layout;
+    // The finder also takes "Compliance" or "Comply" as a yes/no column, which on a filled sheet is often the buyer's reference; only a header that asks for a yes or no is TSI's.
+    const yes_no_column = layout.yes_no_column && TSI_YES_NO.test(layout.header[layout.yes_no_column - 1] ?? "") ? layout.yes_no_column : null;
     for (const row of layout.question_rows) {
       const answer = [yes_no_column ? answerText(sheet, row, yes_no_column) : "", answerText(sheet, row, answer_column)]
         .map((s) => s.trim())
         .filter(Boolean)
         .join("\n");
       if (!answer) continue;
-      const q = shownText(sheet, row, question_column).trim();
-      const id = id_column ? shownText(sheet, row, id_column).trim() : "";
+      const q = answerText(sheet, row, question_column).trim();
+      if (!q) continue;
+      const id = id_column ? answerText(sheet, row, id_column).trim() : "";
       pieces.push({ kind: "question", question: id && !q.startsWith(id) ? `${id} ${q}` : q, section: sheet.name, answer, ordinal: ++ordinal });
       used.add(sheet.name);
     }
@@ -78,16 +82,24 @@ export async function splitWorkbook(filePath: string): Promise<ProposalSplit> {
   if (unsure.length) out.push(`${unsure.length === 1 ? "the sheet" : "the sheets"} ${unsure.join(", ")}, where more than one column could hold the answer`);
   const unused = sheets.filter((s) => !used.has(s.name) && !unsure.includes(s.name)).map((s) => s.name);
   if (unused.length) out.push(`${unused.length === 1 ? "the sheet" : "the sheets"} ${unused.join(", ")}, with no answers`);
-  if (left_out.sheets.length) out.push(`${left_out.sheets.length === 1 ? "1 hidden sheet" : `${left_out.sheets.length} hidden sheets`}`);
+  // What Excel hides is never read (D-461); say so, as the page text's note does.
+  if (left_out.sheets.length) out.push(count(left_out.sheets.length, "hidden sheet"));
+  if (left_out.columns) out.push(count(left_out.columns, "hidden column"));
+  if (left_out.rows) out.push(count(left_out.rows, "hidden row"));
   return { pieces, left_out: out };
 }
 
+const TSI_YES_NO = /yes\s*\/\s*no|\(y\/n\)|fully meets/i;
+
 /**
- * An answer cell as TSI's words. A formula is never the answer: its saved result is, when it has one
- * (ExcelJS never works a formula out). An error ("#REF!") is no answer.
+ * A cell's words as the sheet shows them, for a proposal. A formula is never the words: its saved
+ * result is, when it has one (ExcelJS never works a formula out). An error ("#REF!") is no words.
+ * What Excel hides reads as empty.
  */
 function answerText(sheet: ExcelJS.Worksheet, row: number, col: number): string {
-  const cell = sheet.getRow(row).getCell(col);
+  const r = sheet.getRow(row);
+  if (r.hidden || !columnShown(sheet, col)) return "";
+  const cell = r.getCell(col);
   const errorOf = (v: unknown) => typeof v === "object" && v !== null && "error" in v;
   if (cell.formula) {
     const r: unknown = cell.result;
@@ -117,10 +129,14 @@ export async function splitPdf(filePath: string): Promise<ProposalSplit> {
   // No engine on this path (D-254), whatever SCAN_READ says.
   const read = await pdfReader({ scans: false, ocr: false }).read(filePath);
   const pieces: ProposalPiece[] = [];
-  let open: { question: string; parts: string[] } | null = null;
+  let open: { question: string; section: string; parts: string[] } | null = null;
+  // The headings above this one, larger first: a PDF keeps no heading levels, so the type size stands
+  // for one. A piece's section is the nearest larger heading, so a "Contingency Rates" under "Pricing"
+  // is left out by the pricing rule as Word's is.
+  const above: Array<{ text: string; size: number }> = [];
   const flush = () => {
     const answer = open?.parts.join("\n").trim();
-    if (open && answer) pieces.push({ kind: "section", question: open.question, section: "", answer, ordinal: pieces.length + 1 });
+    if (open && answer) pieces.push({ kind: "section", question: open.question, section: open.section, answer, ordinal: pieces.length + 1 });
     open = null;
   };
   let furniture = false;
@@ -131,27 +147,38 @@ export async function splitPdf(filePath: string): Promise<ProposalSplit> {
     }
     if (p.shape === "heading") {
       flush();
-      open = { question: p.text.trim(), parts: [] };
+      const size = p.style.size ?? 0;
+      while (above.length && above[above.length - 1].size <= size) above.pop();
+      const text = p.text.trim();
+      open = { question: text, section: above.map((h) => h.text).join(" / "), parts: [] };
+      above.push({ text, size });
       continue;
     }
     if (open) open.parts.push(p.shape === "table_row" ? p.text.replace(/\t+/g, " | ") : p.text);
   }
   flush();
-  return { pieces, left_out: furniture ? ["page headers and footers"] : [] };
+  const out = furniture ? ["page headers and footers"] : [];
+  if (read.pages_without_text) out.push(`${count(read.pages_without_text, "scanned page")} with no text to read`);
+  if (read.capped && read.pages_read != null && read.page_count != null) out.push(`pages ${read.pages_read + 1} to ${read.page_count}, past what Signet reads`);
+  return { pieces, left_out: out };
 }
 
 /**
  * The PDF's own modification date, from its info dictionary or its XMP packet. Read off the bytes, so
  * an untrusted file is never parsed in the app's process (the passage reader parses it in a worker).
- * The last one wins: an incremental save appends the newer date.
+ * The latest one wins: an incremental save appends the newer date, and an embedded picture's older
+ * date never stands for the file's. A day that is not on the calendar ("2026-02-31") is no day.
  */
 export function pdfSavedOn(filePath: string): string | null {
   const text = readFileSync(filePath).toString("latin1");
   const dates = [...text.matchAll(/\/ModDate\s*\(D:(\d{4})(\d{2})(\d{2})|<xmp:ModifyDate>(\d{4})-(\d{2})-(\d{2})/g)].map((m) =>
     m[1] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[4]}-${m[5]}-${m[6]}`,
   );
-  const day = dates.at(-1);
-  return day && !Number.isNaN(Date.parse(day)) ? day : null;
+  const real = dates.filter((d) => {
+    const t = new Date(`${d}T12:00:00Z`);
+    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+  });
+  return real.sort().at(-1) ?? null;
 }
 
 const pdf: ProposalFormat = {

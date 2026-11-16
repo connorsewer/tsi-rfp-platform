@@ -101,6 +101,17 @@ describe("a filled workbook (D-533)", () => {
     expect(split.left_out).toEqual(["the sheet Requirements, where more than one column could hold the answer"]);
   });
 
+  it("never reads a buyer's compliance reference column as TSI's yes or no", async () => {
+    const file = await workbook("compliance-ref.xlsx", (book) => {
+      const s = book.addWorksheet("Requirements");
+      s.addRow(["ID", "Requirement", "Compliance Reference", "Vendor Response"]);
+      s.addRow(["1", "Encrypt data at rest.", "HIPAA 164.312", "TSI encrypts all client data at rest with AES-256."]);
+      s.addRow(["2", "Report incidents.", "SOC2", ""]);
+      s.addRow(["3", "Train staff yearly.", "HIPAA 164.308", "Every employee completes privacy training each year."]);
+    });
+    expect((await splitWorkbook(file)).pieces.map((p) => p.answer)).toEqual(["TSI encrypts all client data at rest with AES-256.", "Every employee completes privacy training each year."]);
+  });
+
   it("never takes a formula or an error as an answer, only a formula's saved result", async () => {
     const file = await workbook("formulas.xlsx", (book) => {
       const s = book.addWorksheet("Questionnaire");
@@ -178,10 +189,40 @@ describe("a PDF (D-533)", () => {
       return pdfSavedOn(file);
     };
     expect(at("bad-date.pdf", "<< /ModDate (D:20261399120000Z) >>")).toBeNull();
+    expect(at("no-such-day.pdf", "<< /ModDate (D:20260231120000Z) >>")).toBeNull();
+    // A picture's older date, saved after the file's own, never stands for the file's.
+    expect(at("picture-date.pdf", "<< /ModDate (D:20261014120000Z) >>\n<xmp:ModifyDate>2019-05-01T00:00:00Z</xmp:ModifyDate>")).toBe("2026-10-14");
     expect(at("no-date.pdf", "<< /Producer (Word) >>")).toBeNull();
     // An incremental save appends the newer date.
     expect(at("two-dates.pdf", "<< /ModDate (D:20261001120000Z) >>\n<< /ModDate (D:20261014120000Z) >>")).toBe("2026-10-14");
     expect(at("xmp.pdf", "<xmp:ModifyDate>2026-09-30T10:00:00Z</xmp:ModifyDate>")).toBe("2026-09-30");
+  });
+
+  it("leaves out the pieces under a pricing heading, as Word does", async () => {
+    const doc = await PDFDocument.create();
+    const regular = await doc.embedFont(StandardFonts.Helvetica);
+    const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const page = doc.addPage([612, 792]);
+    const lines: Array<[string, number, boolean]> = [
+      ["Pricing", 16, true],
+      ["Contingency Rates", 12, true],
+      ["Year 1 is 18 percent of every dollar recovered.", 11, false],
+      ["Approach", 16, true],
+      ["Training", 12, true],
+      ["New agents complete four weeks of training.", 11, false],
+    ];
+    let y = 720;
+    for (const [text, size, isBold] of lines) {
+      page.drawText(text, { x: 72, y, size, font: isBold ? bold : regular });
+      y -= isBold ? 30 : 20;
+    }
+    const file = path.join(dir, "pricing.pdf");
+    writeFileSync(file, await doc.save());
+    const split = await splitPdf(file);
+    expect(split.pieces.map((p) => [p.section, p.question])).toEqual([
+      ["Pricing", "Contingency Rates"],
+      ["Approach", "Training"],
+    ]);
   });
 
   it("gives nothing for a PDF with no headings", async () => {

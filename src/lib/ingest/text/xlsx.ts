@@ -175,7 +175,8 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
         return h && !out && ANSWER_HEADER.test(h) ? [c] : [];
       })
     : [];
-  let answer_by: QuestionnaireLayout["answer_by"] = answer_column ? (answerHeaders.length > 1 ? "header_ambiguous" : "header") : null;
+  // A header-found column counts as "header" only when it is that one answer header (never a mark column the keyword pass let through).
+  let answer_by: QuestionnaireLayout["answer_by"] = answer_column ? (answerHeaders.length === 1 && answerHeaders[0] === answer_column ? "header" : "header_ambiguous") : null;
   if (!answer_column) {
     for (let c = question_column + 1; c <= maxCol; c++) {
       if (usingHeader && (MARK_HEADER.test(header[c - 1] ?? "") || optionColumns.includes(c))) continue;

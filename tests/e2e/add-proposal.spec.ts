@@ -17,6 +17,7 @@ async function workbook(): Promise<Buffer> {
   book.addWorksheet("Pricing").addRows([
     ["ID", "Question", "Response"],
     ["1", "State your fee.", "The fee is 18 percent of every dollar recovered."],
+    ["2", "State your terms.", "Invoices are paid within 30 days."],
   ]);
   return Buffer.from(await book.xlsx.writeBuffer());
 }
@@ -64,7 +65,7 @@ test("an Excel response adds its answers and says what it found and left out", a
   await shot(page, "2-filled");
   await dialog.getByRole("button", { name: /^Add/ }).click();
   const done = page.getByRole("dialog", { name: "Proposal added" });
-  await expect(done.getByText("Found 2 questions with answers on 1 sheet. Left out: the sheet Pricing, with no answers; 1 pricing answer.")).toBeVisible({ timeout: 20_000 });
+  await expect(done.getByText("Found 2 questions with answers on 1 sheet. Left out: 2 pricing answers.")).toBeVisible({ timeout: 20_000 });
   await shot(page, "3-excel-added");
 });
 
