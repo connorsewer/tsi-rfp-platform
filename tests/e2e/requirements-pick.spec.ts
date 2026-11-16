@@ -66,7 +66,8 @@ test("Join rows changes the rows it joins and the row above, no other", async ({
       }
     }).observe(document.querySelector("tbody")!, { subtree: true, attributes: true, childList: true, characterData: true });
   });
-  await bar.getByRole("button", { name: "Join rows" }).click();
+  await bar.getByRole("button", { name: /^More for / }).click();
+  await page.getByRole("menuitem", { name: "Join rows" }).click();
   await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
   await expect(rows).toHaveCount(count - 1);
   const touched = await page.evaluate(() => [...(window as unknown as { e2eTouched: Set<string> }).e2eTouched]);

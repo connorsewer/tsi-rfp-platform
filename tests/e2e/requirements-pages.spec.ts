@@ -192,7 +192,7 @@ test("with rows picked, Edit says it changes the open row only and points to Mar
   await expect(page.getByRole("toolbar", { name: "Change the selected requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you selected in the list, close this and use Mark as or Set requirement level on the bar above the list\.$/)).toBeVisible();
+  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you selected in the list, close this and use Mark as on the bar above the list\.$/)).toBeVisible();
   // Under Type too, since that is the field a person goes to.
   await expect(dialog.getByText("This row only. To change Type on the 2 selected rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -360,12 +360,46 @@ test("Join rows makes picked rows next to each other one, and Undo on its toast 
   await boxes.nth(1).check();
   await boxes.nth(2).check();
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
-  await bar.getByRole("button", { name: "Join rows" }).click();
+  await bar.getByRole("button", { name: "More for 2" }).click();
+  await page.getByRole("menuitem", { name: "Join rows" }).click();
   await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
   await expect(rows).toHaveCount(count - 1);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(rows).toHaveCount(count);
 });
+
+test("More for N joins the rows picked at the press, not when the menu first opened (D-535)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const count = await rows.count();
+  const boxes = rows.getByRole("checkbox");
+  for (const n of [1, 2, 3]) await boxes.nth(n).check();
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await bar.getByRole("button", { name: "More for 3" }).click();
+  await page.keyboard.press("Escape");
+  await boxes.nth(3).uncheck();
+  await bar.getByRole("button", { name: "More for 2" }).click();
+  await page.getByRole("menuitem", { name: "Join rows" }).click();
+  await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
+  await expect(rows).toHaveCount(count - 1);
+  // The pick clears after a join, so the bar's acts go.
+  await expect(bar.getByRole("button", { name: /^More for/ })).toHaveCount(0);
+});
+
+for (const width of [1024, 1280]) {
+  test(`the selection bar fits on one line at ${width} with every act shown (D-535)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await requirements(page);
+    const boxes = page.locator("tbody tr").getByRole("checkbox");
+    for (const n of [1, 2, 3]) await boxes.nth(n).check();
+    const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+    await expect(bar.getByRole("button", { name: "Mark as" })).toBeVisible();
+    await expect(bar.getByRole("button", { name: "More for 3" })).toBeVisible();
+    const acts = bar.locator(":scope > span").last();
+    expect(await acts.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}
 
 test("Move under… puts picked rows at the end of a heading's section, and Undo on its toast puts them back (D-313)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -374,8 +408,9 @@ test("Move under… puts picked rows at the end of a heading's section, and Undo
   const before = await rows.allInnerTexts();
   await rows.getByRole("checkbox").nth(1).check();
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
-  await bar.getByRole("button", { name: "Move under…" }).click();
-  await page.getByRole("menuitem").last().click();
+  await bar.getByRole("button", { name: "More for 1" }).click();
+  await page.getByRole("menuitem", { name: "Move under…" }).click();
+  await page.getByRole("menu").last().getByRole("menuitem").last().click();
   await expect(page.getByText(/ moved under /)).toBeVisible();
   await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
   await expect(rows).toHaveCount(before.length);
