@@ -178,6 +178,8 @@ jobs:
       # D-116: stored eval outputs only, no key, no spend. Under a floor in evals/floors.json fails.
       - if: steps.plan.outputs.full == 'true'
         run: npm run eval:ci
+        # It takes 8 to 9 minutes. A stuck run fails here and keeps its log, instead of the whole job hitting its limit.
+        timeout-minutes: 20
       - if: steps.plan.outputs.full == 'true'
         run: npm run build
         env:
