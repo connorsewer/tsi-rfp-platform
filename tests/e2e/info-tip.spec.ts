@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { JOANNA, signInJoanna } from "./second-person";
 
 /**
  * D-371. An info icon opens its words on a tap, at phone width with touch on: a second tap closes
  * it, a tap outside closes it, and the act beside it still works through the icon's larger press area.
+ * Downloading the Word document is an act, so this runs as the second super admin (second-person.ts).
  */
-test.use({ viewport: { width: 400, height: 900 }, hasTouch: true });
+test.beforeAll(({ browser }) => signInJoanna(browser));
+test.use({ viewport: { width: 400, height: 900 }, hasTouch: true, storageState: JOANNA });
 
 test("an info tip opens and closes on a tap, and the act beside it still works", async ({ page }) => {
   await page.goto("/rfps");
