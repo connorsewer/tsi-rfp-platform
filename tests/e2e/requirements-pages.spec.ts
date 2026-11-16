@@ -383,8 +383,10 @@ test("More for N joins the rows picked at the press, not when the menu first ope
   await page.getByRole("menuitem", { name: "Join rows" }).click();
   await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
   await expect(rows).toHaveCount(count - 1);
-  // The pick clears after a join, so the bar's acts go.
+  // The pick clears after a join, so the bar's acts go. Undo leaves the list as the other tests expect it.
   await expect(bar.getByRole("button", { name: /^More for/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(count);
 });
 
 for (const width of [1024, 1280]) {
