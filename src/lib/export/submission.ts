@@ -134,7 +134,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
                   unchecked.length ? `The checks did not read the approved words of ${refList(unchecked)}. Read ${unchecked.length === 1 ? "it" : "them"} again.` : "",
                   // D-529 (B12): a Library source changed after the approval, so the checks made at approval no longer hold.
                   checked.changed.length
-                    ? `The Library text that ${refList(checked.changed)} ${checked.changed.length === 1 ? "uses" : "use"} changed after ${checked.changed.length === 1 ? "it was" : "they were"} approved. Read ${checked.changed.length === 1 ? refList(checked.changed) : "them"} again.`
+                    ? `The Library text that ${refList(checked.changed)} ${checked.changed.length === 1 ? "uses" : "use"} was changed or taken out after ${checked.changed.length === 1 ? "it was" : "they were"} approved. Read ${checked.changed.length === 1 ? refList(checked.changed) : "them"} again.`
                     : "",
                 ]
                   .filter(Boolean)

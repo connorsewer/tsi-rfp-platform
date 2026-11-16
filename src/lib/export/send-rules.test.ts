@@ -85,10 +85,17 @@ describe("D-529: the send reads the checks made at approval", () => {
   it("B12: an approved answer whose Library text changed after approval stops the send, and its next approval clears it", () => {
     const { db, rfp_id, entry, answer } = seed();
     db.insert(S.content_item_versions).values({ content_item_id: entry.content_item_id, version: 2, title: "Data retention", body: "Ten years.", content_hash: "h2", actor_id: NIKKI, via: "app", created_at: "2026-11-12T15:00:00.000Z" }).run();
-    expect(stops(db, rfp_id)).toEqual(["answers_checked: Every approved answer was checked as written: The Library text that 1.01 uses changed after it was approved. Read 1.01 again."]);
+    expect(stops(db, rfp_id)).toEqual(["answers_checked: Every approved answer was checked as written: The Library text that 1.01 uses was changed or taken out after it was approved. Read 1.01 again."]);
     sameAsOpenWork(db, rfp_id);
     db.update(S.response_items).set({ owner_approved_at: "2026-11-13T15:00:00.000Z" }).where(eq(S.response_items.response_item_id, answer.response_item_id)).run();
     expect(stops(db, rfp_id)).toEqual([]);
+  });
+
+  it("B12: an approved answer whose Library entry was taken out after approval stops the send in the same words", () => {
+    const { db, rfp_id, entry } = seed();
+    db.update(S.content_items).set({ trust_status: "archived" }).where(eq(S.content_items.content_item_id, entry.content_item_id)).run();
+    expect(stops(db, rfp_id)).toEqual(["answers_checked: Every approved answer was checked as written: The Library text that 1.01 uses was changed or taken out after it was approved. Read 1.01 again."]);
+    sameAsOpenWork(db, rfp_id);
   });
 
   it("B12: an approved version the checks never read still stops the send, in plain words", () => {
