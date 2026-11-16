@@ -1298,7 +1298,11 @@ export function SmeQuestions({
                         person={open.person}
                         questions={waitingFor(open.person.id)}
                         send={sendAll}
-                        onLink={(l) => setMade({ id: open.id, ...l })}
+                        onLink={(l) => {
+                          // The new link shows once, on this question, so it stays the open one as the list reorders.
+                          setMade({ id: open.id, ...l });
+                          void setP({ q: open.id });
+                        }}
                       />
                     )}
                     <ApproveDispatch
