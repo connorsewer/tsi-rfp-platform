@@ -19,7 +19,7 @@ import { Tip } from "@/components/tsi/tip";
 import { RecordsAs } from "@/components/tsi/human-act";
 import { actorName } from "@/lib/shell/people";
 import { REPLACES_FIELD } from "@/lib/ingest/replaces-names";
-import { NO_EARLIER, ReplacesSelect, type ReplaceCandidate } from "./replaces-select";
+import { NO_EARLIER, ReplacesSelect, replaceable, type ReplaceCandidate } from "./replaces-select";
 
 export interface FileValues {
   package_item_id: string;
@@ -97,8 +97,8 @@ export function FileCorrection({
 
   function choose(next: FileAnswer) {
     setAnswer(next);
-    // A background file replaces only a background file, and a file of the RFP only one of the RFP.
-    if (replaces && earlier !== NO_EARLIER && replaces.candidates.find((c) => c.id === earlier)?.background !== isKind(next)) setEarlier(NO_EARLIER);
+    // A background file never replaces a file of the RFP (`mayReplace`): the choice goes when it no longer fits.
+    if (replaces && earlier !== NO_EARLIER && !replaceable(replaces.candidates, isKind(next)).some((c) => c.id === earlier)) setEarlier(NO_EARLIER);
     const f = answerFields(next);
     if (f.type) setType(f.type);
     // Leaving addendum or terms for another answer that is part of the RFP: a plain type the inventory would give.
@@ -125,7 +125,7 @@ export function FileCorrection({
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <form
-            className="grid gap-4"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
             onSubmit={(e) => {
               e.preventDefault();
               if (pending) return;
@@ -169,7 +169,7 @@ export function FileCorrection({
             }}
           >
             <DialogHeader>
-              <DialogTitle className="truncate">{file.name}</DialogTitle>
+              <DialogTitle className="truncate pr-8" title={file.name}>{file.name}</DialogTitle>
             </DialogHeader>
             <FormField label="What is this file?" hint={waits ? `${answer === "terms" ? "The contract is" : "The RFP is"} added to the requirements the next time you press Read the RFP again.` : undefined}>
               <FileAnswerSelect id={`what-${file.package_item_id}`} value={answer} onChange={choose} />
@@ -180,7 +180,7 @@ export function FileCorrection({
               </FormField>
             )}
             {/* D-524: in view, since it stops the earlier file being read. Shown when there is a file it could replace. */}
-            {replaces && (earlier !== NO_EARLIER || replaces.candidates.some((c) => c.background === background && c.id !== file.package_item_id)) && (
+            {replaces && (earlier !== NO_EARLIER || replaceable(replaces.candidates, background, file.package_item_id).length > 0) && (
               <FormField label="Replaces" hint={earlier !== NO_EARLIER ? "Signet stops reading and filling the earlier file. It stays listed." : undefined}>
                 <ReplacesSelect id={`replaces-${file.package_item_id}`} value={earlier} onChange={setEarlier} candidates={replaces.candidates} background={background} self={file.package_item_id} />
               </FormField>

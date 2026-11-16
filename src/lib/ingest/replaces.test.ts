@@ -68,7 +68,7 @@ describe("setReplaces (D-524)", () => {
     expect(e.metadata).toMatchObject({ supersedes_package_item_id: a.package_item_id, by_person: false, identical_bytes: false });
   });
 
-  it("refuses a file replacing itself, a cycle, a file already replaced, another RFP's file, and a background file", async () => {
+  it("refuses a file replacing itself, a cycle, a file already replaced, another RFP's file, and a background file replacing the RFP", async () => {
     const db = openDb(":memory:");
     const id = rfp(db);
     const other = rfp(db, "Minnesota");
@@ -81,7 +81,7 @@ describe("setReplaces (D-524)", () => {
     expect(replacesRefusal(db, { rfp_id: id, package_item_id: a.package_item_id, replaces: a.package_item_id })).toMatch(/cannot replace itself/);
     expect(replacesRefusal(db, { rfp_id: id, package_item_id: a.package_item_id, replaces: elsewhere.package_item_id })).toMatch(/not in this RFP/);
     db.update(package_items).set({ version_status: "reference" }).where(eq(package_items.package_item_id, bg.package_item_id)).run();
-    expect(replacesRefusal(db, { rfp_id: id, package_item_id: a.package_item_id, replaces: bg.package_item_id })).toMatch(/background/);
+    expect(replacesRefusal(db, { rfp_id: id, package_item_id: bg.package_item_id, replaces: a.package_item_id })).toMatch(/background file cannot replace a file of the RFP/);
 
     expect(setReplaces(db, { rfp_id: id, package_item_id: b.package_item_id, replaces: a.package_item_id, by }).ok).toBe(true);
     expect(setReplaces(db, { rfp_id: id, package_item_id: c.package_item_id, replaces: b.package_item_id, by }).ok).toBe(true);
@@ -93,6 +93,21 @@ describe("setReplaces (D-524)", () => {
     const before = db.select().from(package_items).where(eq(package_items.rfp_id, id)).all();
     expect(setReplaces(db, { rfp_id: id, package_item_id: a.package_item_id, replaces: c.package_item_id, by }).ok).toBe(false);
     expect(db.select().from(package_items).where(eq(package_items.rfp_id, id)).all()).toEqual(before);
+  });
+
+  it("a file of the RFP replaces an earlier copy a person already set to background (New Jersey, 16 Nov)", async () => {
+    const db = openDb(":memory:");
+    const id = rfp(db);
+    const v1 = await file(db, id, "Request for Proposal (RFP) for NJR AR Collection Solution.pdf", "v1", { background: true });
+    const v2 = await file(db, id, "Request for Proposal (RFP) for NJR AR Collection Solution v2.pdf", "v2");
+    db.update(package_items).set({ version_status: "reference", document_type: "background" }).where(eq(package_items.package_item_id, v1.package_item_id)).run();
+    db.update(package_items).set({ version_status: "current", document_type: "solicitation" }).where(eq(package_items.package_item_id, v2.package_item_id)).run();
+
+    expect(replacesRefusal(db, { rfp_id: id, package_item_id: v2.package_item_id, replaces: v1.package_item_id })).toBeNull();
+    expect(setReplaces(db, { rfp_id: id, package_item_id: v2.package_item_id, replaces: v1.package_item_id, by }).ok).toBe(true);
+    const rows = db.select().from(package_items).where(eq(package_items.rfp_id, id)).all();
+    expect(isReplaced(row(db, v1.package_item_id), replacedIds(rows))).toBe(true);
+    expect(requirementFilesOf(rows).chosen).toEqual([v2.package_item_id]);
   });
 
   it("a changed choice drops the earlier link in the same act, and none clears it", async () => {
@@ -178,6 +193,8 @@ describe("guessReplaces (D-524)", () => {
     expect(guessReplaces("Appendix v3.xlsx", [f("x", "Appendix v1.xlsx"), f("y", "Appendix v2.xlsx")])).toBeNull();
     expect(guessReplaces("Appendix v3.xlsx", [f("x", "Appendix v1.xlsx"), f("y", "Appendix v2.xlsx", { supersedes_package_item_id: "x" })])).toBe("y");
     expect(guessReplaces("Appendix v2.xlsx", [f("y", "Appendix v2.xlsx")])).toBeNull();
-    expect(guessReplaces("Appendix v3.xlsx", [f("bg", "Appendix v2.xlsx", { version_status: "reference" })])).toBeNull();
+    // A background file never replaces a file of the RFP; a file of the RFP may replace an earlier background copy.
+    expect(guessReplaces("Appendix v3.xlsx", [f("rfp", "Appendix v2.xlsx")], { background: true })).toBeNull();
+    expect(guessReplaces("Appendix v3.xlsx", [f("bg", "Appendix v2.xlsx", { version_status: "reference" })])).toBe("bg");
   });
 });

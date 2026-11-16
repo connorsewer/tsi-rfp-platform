@@ -4,7 +4,8 @@ import type * as E from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { package_items } from "@/lib/domain/schema";
 import { isBackground } from "./file-roles";
-export { REPLACES_FIELD, guessReplaces, isReplaced, replacedIds, versionlessName, type ReplaceFile } from "./replaces-names";
+import { mayReplace } from "./replaces-names";
+export { REPLACES_FIELD, guessReplaces, mayReplace, isReplaced, replacedIds, versionlessName, type ReplaceFile } from "./replaces-names";
 
 /**
  * D-524. Which file replaces which. A buyer reissues a file, often under a new name ("v2" to "v3"):
@@ -41,7 +42,7 @@ export function replacesRefusal(
   if (i.replaces === i.package_item_id) return "A file cannot replace itself.";
   const old = byId.get(i.replaces);
   if (!old) return "That earlier file is not in this RFP's files.";
-  if ((i.background ?? isBackground(file)) !== isBackground(old)) return "A background file and a file of the RFP cannot replace each other.";
+  if (!mayReplace(i.background ?? isBackground(file), isBackground(old))) return "A background file cannot replace a file of the RFP.";
   const holder = rows.find((r) => r.supersedes_package_item_id === old.package_item_id && r.package_item_id !== file.package_item_id);
   if (holder) return `${nameOf(old)} is already replaced by ${nameOf(holder)}. Choose the newest copy.`;
   // Walk back from the earlier file: reaching this one means this one is already older than it.

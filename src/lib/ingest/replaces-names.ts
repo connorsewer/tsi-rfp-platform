@@ -21,6 +21,16 @@ export function isReplaced(file: Pick<FileRow, "package_item_id" | "version_stat
   return replaced.has(file.package_item_id) || file.version_status === "superseded";
 }
 
+/**
+ * Whether a file of one kind may replace an earlier file of the other. A file of the RFP may replace an earlier
+ * background file: a person may have set the earlier copy to background before the new one arrived (New Jersey,
+ * 16 Nov). A background file never replaces a file of the RFP, so a file added as background cannot stop Signet
+ * reading the RFP.
+ */
+export function mayReplace(newIsBackground: boolean, oldIsBackground: boolean): boolean {
+  return !newIsBackground || oldIsBackground;
+}
+
 /** Version words a buyer adds to a reissued file's name: v3, version 2, rev 1, revised, updated, final, amended, a date, "(1)". */
 const VERSION_WORDS = /\b(?:v|ver|version|rev|revision)\s*\.?\s*\d+(?:\.\d+)*\b|\b(?:revised|updated|update|final|amended|clean|redline)\b|\b\d{1,4}[-./_]\d{1,2}[-./_]\d{1,4}\b|\(\d+\)/gi;
 
@@ -38,8 +48,8 @@ export function versionlessName(name: string): string {
 }
 
 /**
- * D-524. Signet's guess at the earlier file a new one replaces: the one file of this RFP, of the same
- * kind (RFP or background), not yet replaced, whose name matches once version words are taken out.
+ * D-524. Signet's guess at the earlier file a new one replaces: the one file of this RFP it may replace
+ * (`mayReplace`), not yet replaced, whose name matches once version words are taken out.
  * A same-named file is the name match's, so it is not guessed here. Null when none or several match.
  */
 export function guessReplaces(name: string, files: ReadonlyArray<Pick<FileRow, "package_item_id" | "original_filename" | "normalized_display_name" | "version_status" | "supersedes_package_item_id">>, opts: { background?: boolean } = {}): string | null {
@@ -48,7 +58,7 @@ export function guessReplaces(name: string, files: ReadonlyArray<Pick<FileRow, "
   if (!key) return null;
   const hits = files.filter((f) => {
     const own = f.original_filename ?? f.normalized_display_name;
-    return own !== name && !replaced.has(f.package_item_id) && isBackground(f) === !!opts.background && versionlessName(own) === key;
+    return own !== name && !replaced.has(f.package_item_id) && mayReplace(!!opts.background, isBackground(f)) && versionlessName(own) === key;
   });
   return hits.length === 1 ? hits[0].package_item_id : null;
 }
