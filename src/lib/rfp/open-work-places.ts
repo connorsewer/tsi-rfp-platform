@@ -35,6 +35,7 @@ export function placeOf(rfp_id: string, check: string, words?: string): { href: 
 
 /** Final QA's link in the words of its next act (Design, S5): the press while the switch is off, "Mark final QA done" while final QA starts by itself. */
 export function finalQaWords(state: "not_ready" | "ready" | "in_qa" | "signed_off", startsItself: boolean): string {
+  if (state === "not_ready" || state === "signed_off") return "Go to Final QA";
   if (startsItself) return "Mark final QA done";
   return state === "ready" ? "Start final QA" : state === "in_qa" ? "Sign off final QA" : "Go to Final QA";
 }
