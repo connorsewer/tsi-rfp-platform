@@ -10,7 +10,8 @@ import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
-import { APP_SOURCE, changeFactValue, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
+import { APP_SOURCE, changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
+import { monthDayYear } from "@/lib/format/date";
 import { REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 
 /**
@@ -83,10 +84,12 @@ function dismissPreview(db: Db, i: { key: string }): Preview {
   };
 }
 
-function confirmPreview(db: Db, i: { fact_id: string }): Preview {
+function confirmPreview(db: Db, i: { fact_id: string; on?: string | null }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
-  return { says: `Confirm ${fact.label} still reads ${fact.value_text}, as of today`, shows: { fact: fact.label, value: fact.value_text }, versions: factVersion(fact) };
+  const when = checkedOn(i.on);
+  if ("refused" in when) return nope(when.refused);
+  return { says: `Confirm ${fact.label} still reads ${fact.value_text}, as of ${when.day ? monthDayYear(when.at) : "today"}`, shows: { fact: fact.label, value: fact.value_text, ...(when.day ? { checked_on: when.day } : {}) }, versions: factVersion(fact) };
 }
 
 /**
@@ -202,16 +205,16 @@ export const REGISTRY_ACTIONS = {
   fact_confirm: defineAction({
     name: "fact_confirm",
     title: "Confirm a fact is still true",
-    describe: "Records, under the person's name, that a registry fact's value was checked today and is still correct.",
+    describe: "Records, under the person's name, that a registry fact's value was checked, today or on an earlier day, and is still correct.",
     class: "confirm",
     who: "super_admin",
     undo: "none",
-    input: z.object({ fact_id }),
+    input: z.object({ fact_id, on: z.string().nullish().describe("The day it was checked, yyyy-mm-dd, today or earlier; null for today.") }),
     refresh: everywhere,
     person: [],
     preview: (i, { db }) => confirmPreview(db, i),
-    lasting: "The fact reads as checked today, under the person's name, until its next check falls due.",
-    run: (i, { db, principal }): Said => confirmFact(db, { fact_id: i.fact_id, actor_id: principal.actor_id }),
+    lasting: "The fact reads as checked on that day, under the person's name, until its next check falls due.",
+    run: (i, { db, principal }): Said => confirmFact(db, { fact_id: i.fact_id, on: i.on, actor_id: principal.actor_id }),
   }),
 
   /** The fact's owner, their backup, and how often it is checked. Each field left out keeps what it is now. */
