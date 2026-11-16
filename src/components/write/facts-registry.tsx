@@ -309,6 +309,7 @@ export function FactsRegistryView({
                       {r.value_text}
                       {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
+                    {keeping && !r.superseded_by && <PhoneKeeping steward={r.steward} />}
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex")}>
                       <span className="min-w-0 truncate" title={r.note || undefined}>
@@ -332,7 +333,7 @@ export function FactsRegistryView({
                   <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
                     {/* One line: the value (with its unit), then the verdict on library answers as a mark with a link (never stacked in the value). */}
                     <span className="flex items-baseline gap-2">
-                      <span className="min-w-0 truncate" title={r.value_text}>
+                      <span className={cn("min-w-0", keeping ? "line-clamp-2" : "truncate")} title={r.value_text}>
                         {r.value_text}
                         {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                       </span>
@@ -457,11 +458,24 @@ const isPast = (iso: string) => Date.parse(iso) <= Date.now();
 /** D-534. When the next check falls due: from the last check and the cycle. A check that is due reads in full colour, and says so. */
 export function NextCheck({ steward }: { steward: Stewardship }) {
   const zone = useZone();
-  if (!steward.due_at) return <span className={cn("block truncate", steward.owner ? "font-semibold" : "text-muted-foreground")}>Due now</span>;
-  const due = isPast(steward.due_at);
+  const words = nextWords(steward, zone);
+  return <span className={cn("block truncate tabular-nums", steward.state === "due" ? "font-semibold" : words === "—" ? "text-tertiary" : "text-muted-foreground")}>{words}</span>;
+}
+
+/** The next check in words: "Due now" or "Due since Oct 3, 2026" only while it is due (it has an owner to do it), a dash for a fact nobody keeps and nobody has checked. */
+function nextWords(s: Stewardship, zone: string): string {
+  if (!s.due_at) return s.state === "due" ? "Due now" : "—";
+  return isPast(s.due_at) ? `Due since ${monthDayYear(s.due_at, zone)}` : monthDayYear(s.due_at, zone);
+}
+
+/** On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's panel has the rest. */
+function PhoneKeeping({ steward }: { steward: Stewardship }) {
+  const zone = useZone();
+  const next = nextWords(steward, zone);
   return (
-    <span className={cn("block truncate tabular-nums", due && steward.owner ? "font-semibold" : !due && "text-muted-foreground")}>
-      {due ? `Due since ${monthDayYear(steward.due_at, zone)}` : monthDayYear(steward.due_at, zone)}
+    <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">
+      {steward.owner?.name ?? "No owner"}
+      {next !== "—" && <> · <span className={cn(steward.state === "due" && "font-semibold text-foreground")}>{next === "Due now" ? "Check due now" : next.startsWith("Due") ? `Check ${next.toLowerCase()}` : `Next check ${next}`}</span></>}
     </span>
   );
 }
