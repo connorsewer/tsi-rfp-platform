@@ -9,6 +9,7 @@ import { seedAccounts } from "@/test/people";
 import { deskEntries, makeExpertRequest } from "./expert-desk";
 import { recordEvent } from "@/lib/domain/events";
 import { stopPage } from "./expert-page";
+import { entryRef, recordExpertAnswer } from "./review-links";
 import { approveWithoutExpert, sendBack } from "./states";
 
 /**
@@ -155,6 +156,17 @@ describe("approve without expert input (Signet Lite B5)", () => {
     expect(s.linkOf(one.review_id)).toBe("revoked");
     const said = s.db.select().from(workflow_events).where(eq(workflow_events.event_type, "sme_question.drafted")).all().at(-1);
     expect(said?.reason).toBe("The answer was sent back. Xena Patel\u2019s link no longer works, so this question needs sending again.");
+  });
+
+  it("tells an expert who answers from an open tab that the question is no longer needed, and records nothing", () => {
+    const s = seed();
+    const r = s.req(1);
+    const a = s.answer(r.requirement_id);
+    const one = s.sent(r.requirement_id);
+    expect(approveWithoutExpert(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "On the call", seen: [one.q.sme_question_id] }).ok).toBe(true);
+    const r2 = recordExpertAnswer(s.db, { token: entryRef(one.token!, one.review_id), answer_text: "The fee is 18%." });
+    expect(r2).toEqual({ ok: false, message: "No longer needed. The answer was approved without this question, so nothing was recorded. Thank you." });
+    expect(s.status(one.q.sme_question_id)).toBe("withdrawn");
   });
 
   it("closes only the questions the person saw: one sent after the dialog opened stays open", () => {
