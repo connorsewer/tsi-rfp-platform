@@ -51,7 +51,7 @@ import { formFields, type FormField } from "@/lib/extract/form-fields";
 import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPicked, MovePicked, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
-import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
+import { ConfirmPlaces, PlaceLine, PlaceMark, PlacePicked } from "./answer-place";
 import { DESTINATION_WORDS, placeInSentence, placeShows, usualPlace } from "@/lib/extract/destination-words";
 import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
@@ -125,6 +125,9 @@ export interface EditActs {
   owner: Act;
   /** D-509: the expert for a row or the rows picked: `expert` is "person:<id>", "department:<id>" or "none". */
   expert?: Act;
+  /** D-532: where the picked headings' and questions' answers go, and its toast's Undo. */
+  placeRows?: Act;
+  unplaceRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
   /** D-523: rows ticked as worked through, or the tick taken off. */
   check?: Act;
   /** D-209: a question or an instruction made a gate, a person-made gate taken off, a gate's category. */
@@ -505,6 +508,8 @@ export function RequirementsView({
   // D-509: a writer is a question's; an expert is any row's that takes one.
   const pickedQuestions = pickedRows.filter((r) => r.kind === "question").map((r) => r.id);
   const pickedOwnable = pickedRows.map((r) => r.id);
+  // D-532: of the rows picked, the headings and questions that take a place (a File upload question takes a file).
+  const pickedPlaceable = data.rows.filter((r) => picked.has(r.id) && r.goes && r.goes.from !== "file");
   // D-302: once a question is in the pick, only the writing team can take it.
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
@@ -883,6 +888,7 @@ export function RequirementsView({
           {picked.size > 0 && (
           <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
             {pickedQuestions.length > 0 && writers.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedQuestions} people={writers} assign={edit.owner} onDone={() => setPicked(new Set())} />}
+            {pickedPlaceable.length > 0 && edit.placeRows && <PlacePicked rfpId={rfpId} ids={pickedPlaceable.map((r) => r.id)} own={pickedPlaceable.filter((r) => r.goes?.from === "own").length} place={edit.placeRows} unplace={edit.unplaceRows} onDone={() => setPicked(new Set())} />}
             {pickedOwnable.length > 0 && edit.expert && <ExpertForPicked rfpId={rfpId} ids={pickedOwnable} people={people} departments={departments ?? []} set={edit.expert} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
             {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
@@ -1324,7 +1330,7 @@ function Detail({
                 {expertLabel(row.expert)}
               </p>
             ))}
-          <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
+          <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} picked={picked} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           <QuestionPrintLine rfpId={rfpId} row={row} set={edit?.printQuestion} />
           {onSendSection && (
