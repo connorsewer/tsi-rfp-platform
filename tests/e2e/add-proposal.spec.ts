@@ -38,7 +38,8 @@ async function pdf(): Promise<Buffer> {
     page.drawText("TSI PROPRIETARY AND CONFIDENTIAL", { x: 72, y: 40, size: 8, font: regular });
     page.drawText(String(i + 1), { x: 540, y: 40, size: 8, font: regular });
   });
-  return Buffer.from(await doc.save());
+  // Saved as Word saves a PDF: the info dictionary in plain text, where the day it was saved is read.
+  return Buffer.from(await doc.save({ useObjectStreams: false }));
 }
 
 async function shot(page: Page, name: string) {
@@ -61,7 +62,6 @@ test("an Excel response adds its answers and says what it found and left out", a
   await shot(page, "1-dialog");
   await dialog.locator('input[type="file"]').setInputFiles({ name: "TSI Response to Mercy Health.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: await workbook() });
   await dialog.getByLabel("Buyer").fill("Mercy Health");
-  await dialog.getByLabel("Date sent").fill("2026-10-14");
   await shot(page, "2-filled");
   await dialog.getByRole("button", { name: /^Add/ }).click();
   const done = page.getByRole("dialog", { name: "Proposal added" });
@@ -73,7 +73,6 @@ test("a PDF response is split by its headings, and the result says so", async ({
   const dialog = await openDialog(page);
   await dialog.locator('input[type="file"]').setInputFiles({ name: "TSI Response to Lakeside.pdf", mimeType: "application/pdf", buffer: await pdf() });
   await dialog.getByLabel("Buyer").fill("Lakeside");
-  await dialog.getByLabel("Date sent").fill("2026-10-15");
   await dialog.getByRole("button", { name: /^Add/ }).click();
   const done = page.getByRole("dialog", { name: "Proposal added" });
   await expect(done.getByText("Found 3 sections, split by their headings. Left out: page headers and footers.")).toBeVisible({ timeout: 20_000 });
