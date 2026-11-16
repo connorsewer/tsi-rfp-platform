@@ -4,6 +4,7 @@ import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, signOffRefusal, startFinalQa } from "@/lib/export/final-qa";
 import { blocksSubmission, submissionChecklist } from "@/lib/export/submission";
+import { openWork, stopping } from "./open-work";
 
 /**
  * D-481 step 2, the pin. One RFP where nothing stops the send, then one case per open-work kind with
@@ -44,7 +45,7 @@ function seed(open: Open, state: "drafting" | "final_qa" = "final_qa", signedOff
   const answer = (label: string, ordinal: number, text: string, status: "approved" | "needs_domain_review" = "approved", checked = true) => {
     const req = db
       .insert(S.requirements)
-      .values({ rfp_id, requirement_text: `Question ${label}`, normalized_requirement: label, category: "general", source_label: label, ordinal, mandatory_level: "desirable" })
+      .values({ rfp_id, requirement_text: `Question ${label}`, normalized_requirement: label, category: "general", source_label: label, ordinal, mandatory_level: "requested" })
       .returning()
       .get();
     const item = db.insert(S.response_items).values({ rfp_id, requirement_id: req.requirement_id, response_text: text, status, owner_approved_by: status === "approved" ? NIKKI : null }).returning().get();
@@ -117,5 +118,22 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
 
     const mandatory = seed("mandatory", "final_qa", false);
     expect(signOffRefusal(mandatory.db, mandatory.rfp_id)).toBe("The list of mandatory requirements has 1 open row (2.01). Close it, then sign off.");
+  });
+
+  it.each<Open>(["none", "questions", "unchecked", "to_confirm", "gate", "artifact", "pricing", "signed", "mandatory", "portal", "final_qa"])(
+    "with %s open, Send's blocking rows are exactly the open items that stop the send, and Final QA's start refuses exactly when one stops it",
+    (open) => {
+      const start = seed(open, "drafting");
+      const startStops = stopping(openWork(start.db, start.rfp_id, NOW), "final_qa_start").length > 0;
+      expect(startFinalQa(start.db, { rfp_id: start.rfp_id, started_by: NIKKI }).ok).toBe(!startStops);
+      const { db, rfp_id } = seed(open);
+      const rows = submissionChecklist(db, rfp_id, NOW).filter(blocksSubmission).map((i) => i.key);
+      expect(rows).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
+    },
+  );
+
+  it.each<Open>(["none", "questions", "mandatory", "unchecked", "portal"])("with %s open, the sign-off refuses exactly when an open item stops it", (open) => {
+    const { db, rfp_id } = seed(open, "final_qa", false);
+    expect(signOffRefusal(db, rfp_id) !== null).toBe(stopping(openWork(db, rfp_id, NOW), "sign_off").length > 0);
   });
 });
