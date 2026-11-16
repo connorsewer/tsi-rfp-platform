@@ -10,6 +10,7 @@ import { questionStates } from "@/lib/review/question-done";
 import { exportPlaces } from "@/lib/export/places";
 import { markGaps } from "@/lib/export/sheet-marks";
 import { sourceStored } from "@/lib/export/source-stored";
+import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
 
 /** The newest final fill of a workbook, or (D-505) its newest Excel working copy. */
 function lastFill(db: Db, rfp_id: string, package_item_id: string, event_type: "export.xlsx_filled" | "export.xlsx_working_copy" = "export.xlsx_filled"): ExportEventRow | undefined {
@@ -27,12 +28,15 @@ function lastFill(db: Db, rfp_id: string, package_item_id: string, event_type: "
  */
 export function exportPage(db: Db, rfp_id: string) {
   if (!db.select({ id: rfp_opportunities.rfp_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()) return null;
-  const questionnaires = db
+  const files = db
     .select()
     .from(package_items)
     .where(and(eq(package_items.rfp_id, rfp_id), or(eq(package_items.document_type, "questionnaire"), like(package_items.original_filename, "%.xlsx"))))
-    .all()
-    .filter((q) => q.version_status !== "superseded")
+    .all();
+  // D-524: a file a later copy replaces is not filled, whatever its name.
+  const replaced = replacedIds(db.select({ supersedes_package_item_id: package_items.supersedes_package_item_id }).from(package_items).where(eq(package_items.rfp_id, rfp_id)).all());
+  const questionnaires = files
+    .filter((q) => !isReplaced(q, replaced))
     // D-431: a questionnaire whose buyer's file is gone from this site cannot be filled, so the row says it cannot be filled and offers no download.
     .map((q) => ({ ...q, stored: sourceStored(q.storage_reference) }));
 

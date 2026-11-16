@@ -7,6 +7,7 @@ import { REVIEW_LINK_MAX } from "./bulk-choices";
 import { nextRecheckAfter, rechecksDue, type RecheckItem } from "./review-cadence";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-029. Recheck packets. Instead of the library holder rechecking every answer that comes
@@ -87,7 +88,7 @@ export function createRecheckPacket(db: Db, input: { owner_id: string; requested
     reviewer_person_id: input.owner_id,
     requested_by: input.requested_by,
     ask: (i, n) => `${RECHECK_ASK} is this still accurate and deliverable? Approve it if it is still correct; edit it if something changed. It is ${i} of ${n} in your recheck packet.`,
-    due_at: new Date(now.getTime() + 7 * 86_400_000).toISOString(),
+    due_at: new Date(now.getTime() + 7 * DAY_MS).toISOString(),
     now,
   });
 }

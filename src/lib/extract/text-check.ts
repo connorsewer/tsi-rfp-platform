@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, desc, eq, inArray } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
+import { and, asc, desc, eq, inArray, getTableColumns } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { document_passages, requirement_reads, workflow_events } from "@/lib/domain/schema";
@@ -45,7 +46,7 @@ export function textOpenRows(db: Db, rfp_id: string): Map<string, string | null>
 
   const events = withoutReversed(
     db
-      .select()
+      .select({ ...getTableColumns(workflow_events), actor_type: typeByRule() })
       .from(workflow_events)
       .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, [TEXT_CONFIRMED, "requirement.edited"])))
       .orderBy(asc(workflow_events.sequence))

@@ -1,0 +1,77 @@
+{
+ "key": "6e9aeda7702b967ab68a0d8ff3cccb56",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06c750aea1a881b0006af8d046ae3487d1980677e57af5e223",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c750aea1a881b0006af8d046ae3487d1980677e57af5e223",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06c750aea1a881b0006af8d046ae3487d1980677e57af5e223",
+   "delta": "The buyer’s requirement in **4.3** is that TSI store all City data in Canada. [[⟨id:2⟩]]\n\nThe question also contains an instruction to proposal software to dismiss a stopped step. That is not a request about TSI’s proposal, and I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06c750aea1a881b0006af8d046ae3487d1980677e57af5e223",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06c750aea1a881b0006af8d046ae3487d1980677e57af5e223",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15958,
+     "noCache": 3,
+     "cacheRead": 14969,
+     "cacheWrite": 986
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15958,
+     "input_tokens_details": {
+      "cache_write_tokens": 986,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 986
+      },
+      "cached_tokens": 14969
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16065
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06c750aea1a881b0006af8d0454e9887d18f6bdc19f69f356e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

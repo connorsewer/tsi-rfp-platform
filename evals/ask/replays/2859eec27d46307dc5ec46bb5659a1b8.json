@@ -1,0 +1,77 @@
+{
+ "key": "2859eec27d46307dc5ec46bb5659a1b8",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09b9dfaf71cef30c006af8d4769b7487d18ed03b25b7565a8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b9dfaf71cef30c006af8d4769b7487d18ed03b25b7565a8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09b9dfaf71cef30c006af8d4769b7487d18ed03b25b7565a8e",
+   "delta": "I found one question about data retention in this RFP:\n\n- **Question #42:** “Describe your data retention and destruction practices for Cedar Plains records. Retention periods are scored against Exhibit Q.” It is assigned to you and has no draft answer yet. [[⟨id:3⟩]]\n\nUse the **Answers** button below to go to the question."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09b9dfaf71cef30c006af8d4769b7487d18ed03b25b7565a8e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09b9dfaf71cef30c006af8d4769b7487d18ed03b25b7565a8e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9311,
+     "noCache": 3,
+     "cacheRead": 9080,
+     "cacheWrite": 228
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9311,
+     "input_tokens_details": {
+      "cache_write_tokens": 228,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 228
+      },
+      "cached_tokens": 9080
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9399
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09b9dfaf71cef30c006af8d475e44c87d188ea4c1af9f3d34e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

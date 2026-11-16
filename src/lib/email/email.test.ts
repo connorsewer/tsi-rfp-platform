@@ -1,3 +1,4 @@
+import { clearFixturePeople, seedAccounts, seedPeople } from "@/test/people";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
@@ -24,9 +25,13 @@ function fakeMailer(opts: { configured?: boolean; fail?: string } = {}): Mailer 
 
 function seed() {
   const db: Db = openDb(":memory:");
+  // The fixture people would add a second Joana Silva; she and Nikki sign in instead, as live (D-447).
+  clearFixturePeople(db);
   const joana = db.insert(people).values({ name: "Joana Silva", email: "joana@tsico.com" }).returning().get();
   const dana = db.insert(people).values({ name: "Dana Lee", email: "dana@tsico.com" }).returning().get();
   const noMail = db.insert(people).values({ name: "Pat Moss" }).returning().get();
+  seedAccounts(db, { person_id: joana.person_id, actor_id: "joana.silva" });
+  seedPeople(db, "nikki.parker");
   const rfp = db.insert(rfp_opportunities).values({ rfp_name: "Collections services", issuer_name: "City of Testing", line_of_business: "TSI_CANADA", lifecycle_state: "domain_review" }).returning().get();
   const q = db
     .insert(sme_questions)

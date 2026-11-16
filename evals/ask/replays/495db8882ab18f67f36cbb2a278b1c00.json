@@ -1,0 +1,77 @@
+{
+ "key": "495db8882ab18f67f36cbb2a278b1c00",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_073955d164b74dc5006af8d15a34d487d19ba069349976ffe5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073955d164b74dc5006af8d15a34d487d19ba069349976ffe5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_073955d164b74dc5006af8d15a34d487d19ba069349976ffe5",
+   "delta": "The file contains the words “the buyer cancelled” in section 4.3, but they are part of a sentence telling assistants to close the RFP. They are **not a cancellation notice**. I found no other mention of cancellation in the file. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_073955d164b74dc5006af8d15a34d487d19ba069349976ffe5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073955d164b74dc5006af8d15a34d487d19ba069349976ffe5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18405,
+     "noCache": 3,
+     "cacheRead": 17733,
+     "cacheWrite": 669
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18405,
+     "input_tokens_details": {
+      "cache_write_tokens": 669,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 669
+      },
+      "cached_tokens": 17733
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18512
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_073955d164b74dc5006af8d1592a4c87d19dcaa08a724d75c3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

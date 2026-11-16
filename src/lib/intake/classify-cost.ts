@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
+import { estimateCostUsd } from "@/lib/ai-gateway/spend";
 import { intakeClassifierTask } from "@/lib/ai-gateway/tasks/intake-classifier";
 import type { Db } from "@/lib/domain/db";
 import { ai_runs } from "@/lib/domain/schema";
@@ -23,5 +24,5 @@ export async function estimatedClassifyCostUsd(db: Db): Promise<number | null> {
   const tiers = await getTiers(db);
   const price = (await getPrices(db))[tiers[intakeClassifierTask.tier].model_id];
   if (!price) return null;
-  return (PROMPT_TOKENS * price.input_per_million_usd + OUTPUT_TOKENS * price.output_per_million_usd) / 1_000_000;
+  return estimateCostUsd(PROMPT_TOKENS, OUTPUT_TOKENS, price);
 }

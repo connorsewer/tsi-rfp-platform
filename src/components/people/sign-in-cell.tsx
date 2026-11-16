@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/tsi/submit-button";
+import { INVITE_DAYS } from "@/lib/auth/invite";
 
 /**
  * D-089. Settings › Workspace (only there), one cell per person. Nobody signs in until a super admin makes them a
@@ -153,11 +154,11 @@ export function SignInCell({ personId, name, email, account, isSelf, acts }: { p
                 <DialogDescription>
                   {email ? (
                     <>
-                      They will sign in as {email}. You get a link to send them; it works once, for 7 days.
+                      They will sign in as {email}. You get a link to send them; it works once, for {INVITE_DAYS} days.
                       {account?.state === "active" && " Their current password stops working."}
                     </>
                   ) : (
-                    "Add the email they will sign in with. You get a link to send them; it works once, for 7 days."
+                    `Add the email they will sign in with. You get a link to send them; it works once, for ${INVITE_DAYS} days.`
                   )}
                 </DialogDescription>
               </DialogHeader>
@@ -247,7 +248,7 @@ export function LinkReady({ name, link, onDone }: { name: string; link: string; 
     <div className="grid gap-4">
       <DialogHeader>
         <DialogTitle>Send this link to {name}</DialogTitle>
-        <DialogDescription>It is shown only now. It lets them set a password once, within 7 days. Send it by Teams or email yourself.</DialogDescription>
+        <DialogDescription>It is shown only now. It lets them set a password once, within {INVITE_DAYS} days. Send it by Teams or email yourself.</DialogDescription>
       </DialogHeader>
       <div className="flex items-center gap-2">
         <Input readOnly value={link} aria-label="Sign-in link" onFocus={(e) => e.currentTarget.select()} className="font-mono text-meta" />

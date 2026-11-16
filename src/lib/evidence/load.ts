@@ -1,4 +1,5 @@
 import { clipAtWord } from "@/lib/text/clip";
+import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
 import { asc, eq, inArray } from "drizzle-orm";
@@ -327,16 +328,18 @@ function loadEvent(db: Db, id: string): EventEvidence | MissingEvidence {
     : db.select().from(workflow_events).where(eq(workflow_events.event_id, id)).get();
   if (!e) return missing("No workflow event with this id.");
   const meta = (e.metadata ?? {}) as Record<string, unknown>;
-  const person = e.actor_type === "user" ? db.select({ name: people.name }).from(people).where(eq(people.person_id, e.actor_id)).get()?.name : undefined;
+  const person = db.select({ name: people.name }).from(people).where(eq(people.person_id, e.actor_id)).get()?.name;
+  // D-447: who acted comes from the id, the same sentence Activity gives (a proposal no press started is Signet's).
+  const who = whoActedOn(db, [e], person ? new Map([[e.actor_id, person]]) : new Map())(e);
   return {
     kind: "event",
     event: {
-      sequence: e.sequence, event_type: e.event_type, actor_type: e.actor_type, actor_id: e.actor_id, event_at: e.event_at,
+      sequence: e.sequence, event_type: e.event_type, actor_type: KIND_TYPE[who.kind], actor_id: e.actor_id, event_at: e.event_at,
       previous_state: e.previous_state, new_state: e.new_state, reason: e.reason, related_object_type: e.related_object_type,
       related_object_id: e.related_object_id, metadata: e.metadata,
     },
     label: shownLabel(e),
-    actor: e.actor_type === "user" ? actorName(e.actor_id, person ? new Map([[e.actor_id, person]]) : undefined) : e.actor_id,
+    actor: who.person ?? (who.line ? actorLabel(who) : e.actor_id),
     home: e.rfp_id ? objectHome(e.rfp_id, e.related_object_type, e.event_type) : null,
     run_id: e.related_object_type === "ai_run" ? e.related_object_id : typeof meta.ai_run_id === "string" ? meta.ai_run_id : null,
   };

@@ -6,13 +6,13 @@ import { notDuplicate } from "@/lib/rfp/duplicates";
 import { AWAITING_STATES } from "@/lib/rfp/lifecycle";
 import { readInstant } from "@/lib/time/zone";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * A bid sent this many days ago with no result is a gap, not a wait (D-326). The funnel's "over 90 days",
  * Leadership's win rate tile and Data to fix all read the line from here.
  */
 export const NO_RESULT_AFTER_DAYS = 90;
-const DAY = 86_400_000;
 
 type Sent = Pick<typeof rfp_opportunities.$inferSelect, "rfp_id" | "lifecycle_state" | "submission_deadline" | "submission_timezone">;
 type Outcome = typeof outcome_records.$inferSelect;
@@ -22,7 +22,7 @@ export function sentLongAgo(r: Sent, now: Date): boolean {
   if (!AWAITING_STATES.has(r.lifecycle_state)) return false;
   // A deadline with no zone reads as Eastern (D-164), as Leadership reads it.
   const due = readInstant(r.submission_deadline, r.submission_timezone);
-  return !!due && due.getTime() < now.getTime() - NO_RESULT_AFTER_DAYS * DAY;
+  return !!due && due.getTime() < now.getTime() - NO_RESULT_AFTER_DAYS * DAY_MS;
 }
 
 /** Sent long ago and no won, lost or other result recorded. */

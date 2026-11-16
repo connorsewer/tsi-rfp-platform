@@ -172,6 +172,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     draftRemainingAnswers: ["writer"],
     reviseAnswer: ["writer"],
     saveDraftingNotes: ["writer"],
+    setDraftingSpeedAction: ["writer"],
     startFromLastTimeAction: ["writer"],
     stopDraftingRun: ["writer"],
     takeBackFirstDrafts: ["writer"],
@@ -266,7 +267,10 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     inventory: ["writer"],
     readFileAction: ["writer"],
     reopenMissingAction: ["writer"],
+    replacesFileAction: ["writer"],
     setMethodAction: ["writer"],
+    takeOffDroppedAction: ["writer"],
+    undoTakeOffAction: ["writer"],
   },
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],

@@ -18,6 +18,8 @@ import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { RecordsAs } from "@/components/tsi/human-act";
 import { actorName } from "@/lib/shell/people";
+import { REPLACES_FIELD } from "@/lib/ingest/replaces-names";
+import { NO_EARLIER, ReplacesSelect, type ReplaceCandidate } from "./replaces-select";
 
 export interface FileValues {
   package_item_id: string;
@@ -51,6 +53,7 @@ export function FileCorrection({
   save,
   hasRequirements = false,
   actorId,
+  replaces,
 }: {
   rfpId: string;
   /** The person saving, for "Records as". */
@@ -59,6 +62,8 @@ export function FileCorrection({
   save: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
   /** Requirements are already read, so a change waits for Read the RFP again. */
   hasRequirements?: boolean;
+  /** D-524: the earlier file this one replaces, saved as its own act (package_file_replaces, with its Undo). */
+  replaces?: { value: string | null; candidates: ReplaceCandidate[]; save: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }> };
 }) {
   const [open, setOpen] = useState(false);
   const kindNow = backgroundKind(file);
@@ -68,6 +73,8 @@ export function FileCorrection({
   const [version, setVersion] = useState(kindNow ? "unknown" : file.version_status);
   const [round, setRound] = useState(file.round ? String(file.round) : "");
   const [required, setRequired] = useState(file.required_for_response ? "yes" : "no");
+  const replacesNow = replaces?.value ?? NO_EARLIER;
+  const [earlier, setEarlier] = useState(replacesNow);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -84,11 +91,14 @@ export function FileCorrection({
     setVersion(kindNow ? "unknown" : file.version_status);
     setRound(file.round ? String(file.round) : "");
     setRequired(file.required_for_response ? "yes" : "no");
+    setEarlier(replacesNow);
     setError(null);
   }
 
   function choose(next: FileAnswer) {
     setAnswer(next);
+    // A background file replaces only a background file, and a file of the RFP only one of the RFP.
+    if (replaces && earlier !== NO_EARLIER && replaces.candidates.find((c) => c.id === earlier)?.background !== isKind(next)) setEarlier(NO_EARLIER);
     const f = answerFields(next);
     if (f.type) setType(f.type);
     // Leaving addendum or terms for another answer that is part of the RFP: a plain type the inventory would give.
@@ -129,11 +139,30 @@ export function FileCorrection({
               if (answer === "earlier_round") fd.set("round", round);
               // The app's own choice stays the app's until a person changes it.
               if (!background && (file.requirements_source !== null || lists !== file.reads_requirements)) fd.set("requirements_source", lists ? "read" : "not_read");
+              // Two acts, each with its own Undo: the answer only when it changed, then Replaces only when it changed.
+              const corrected = answer !== answerNow || type !== (kindNow ? "unknown" : file.document_type) || version !== (kindNow ? "unknown" : file.version_status) || round !== (file.round ? String(file.round) : "") || required !== (file.required_for_response ? "yes" : "no");
+              const relinked = !!replaces && earlier !== replacesNow;
+              if (!corrected && !relinked) return setOpen(false);
               setError(null);
               start(async () => {
-                const r = await save(rfpId, fd);
-                if (!r.ok) return setError(r.message);
-                toast(r.message);
+                const said: string[] = [];
+                if (corrected) {
+                  const r = await save(rfpId, fd);
+                  if (!r.ok) return setError(r.message);
+                  said.push(r.message);
+                }
+                if (relinked && replaces) {
+                  const rf = new FormData();
+                  rf.set("package_item_id", file.package_item_id);
+                  rf.set(REPLACES_FIELD, earlier === NO_EARLIER ? "" : earlier);
+                  const r = await replaces.save(rfpId, rf);
+                  if (!r.ok) {
+                    if (said.length) router.refresh();
+                    return setError(r.message);
+                  }
+                  said.push(r.message);
+                }
+                toast(said.join(" "));
                 setOpen(false);
                 router.refresh();
               });
@@ -148,6 +177,12 @@ export function FileCorrection({
             {answer === "earlier_round" && (
               <FormField label="Year">
                 <Input type="number" inputMode="numeric" min={ROUND_MIN} max={ROUND_MAX} value={round} onChange={(e) => setRound(e.target.value)} className="w-28" aria-invalid={yearBad || undefined} />
+              </FormField>
+            )}
+            {/* D-524: in view, since it stops the earlier file being read. Shown when there is a file it could replace. */}
+            {replaces && (earlier !== NO_EARLIER || replaces.candidates.some((c) => c.background === background && c.id !== file.package_item_id)) && (
+              <FormField label="Replaces" hint={earlier !== NO_EARLIER ? "Signet stops reading and filling the earlier file. It stays listed." : undefined}>
+                <ReplacesSelect id={`replaces-${file.package_item_id}`} value={earlier} onChange={setEarlier} candidates={replaces.candidates} background={background} self={file.package_item_id} />
               </FormField>
             )}
             {!background && (

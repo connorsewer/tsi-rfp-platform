@@ -41,7 +41,8 @@ describe("propose", () => {
     const batch_id = propose(db, { rfp_id, source: "notes", actor_id: "nikki.parker", proposals: [proposal()] });
     const events = db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, batch_id)).all();
     expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ event_type: "proposed_change.proposed", actor_type: "system", new_state: "pending", metadata: { source: "notes", count: 1 } });
+    // D-447: the id is a person's, so the record says user; Activity still reads an unpressed proposal as Signet's.
+    expect(events[0]).toMatchObject({ event_type: "proposed_change.proposed", actor_type: "user", new_state: "pending", metadata: { source: "notes", count: 1 } });
   });
 
   it("writes nothing for an empty batch", () => {

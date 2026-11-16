@@ -14,9 +14,10 @@ import { samSource } from "./sources/sam";
 import { seaoSource } from "./sources/seao";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { PortalMatch, PortalNotice, PortalPackage, PortalSource, PortalSourceId } from "./types";
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-143. The portal watch: once a day, read each public portal, keep the notices that match a
@@ -37,7 +38,6 @@ const MAX_LOOK_BACK_DAYS = 7;
 /** The daily run goes at or after this time on the team's clock (D-164), before Nikki's morning. */
 export const RUN_AT = "06:00";
 
-const DAY = 86_400_000;
 
 export function portalSources(): PortalSource[] {
   return [samSource(), canadaBuysSource(), cityRecordSource(), seaoSource()];
@@ -93,8 +93,8 @@ export function portalWatchStarted(db: Db): boolean {
 /** Where the next run starts reading: a day before the last run, or FIRST_LOOK_BACK_DAYS back, never more than a week. */
 export function readSince(db: Db, now: Date): Date {
   const last = lastPortalWatch(db);
-  const from = last ? Date.parse(last.at) - DAY : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY;
-  return new Date(Math.max(from, now.getTime() - MAX_LOOK_BACK_DAYS * DAY));
+  const from = last ? Date.parse(last.at) - DAY_MS : now.getTime() - FIRST_LOOK_BACK_DAYS * DAY_MS;
+  return new Date(Math.max(from, now.getTime() - MAX_LOOK_BACK_DAYS * DAY_MS));
 }
 
 /** Whether the daily run is due: started, past the morning hour, and not yet run since it. */
@@ -230,11 +230,12 @@ export async function tickPortalWatch(db: Db, gateway: AiGateway, now = new Date
     log.info("portals", watchSummary(plan.sources, ids.length), { added: ids.length });
     // D-162. A portal that couldn't be read is a failed morning for that portal, though the others came in.
     const failed = plan.sources.filter((s) => s.error);
-    recordBackgroundRun(db, "portal_watch", failed.length === 0, failed.length ? failed.map((s) => `${s.name}: ${s.error}`).join("; ") : null, now);
+    if (failed.length) backgroundRunFailed(db, "portal_watch", failed.map((s) => `${s.name}: ${s.error}`).join("; "), now);
+    else backgroundRunWorked(db, "portal_watch", now);
     return ids;
   } catch (err) {
     log.error("portals", "watch failed", { err });
-    recordBackgroundRun(db, "portal_watch", false, err, now);
+    backgroundRunFailed(db, "portal_watch", err, now);
     return null;
   } finally {
     ticking = false;

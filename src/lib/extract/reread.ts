@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import { isPersonActor } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import type { Via } from "@/lib/domain/enums";
@@ -219,7 +220,7 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
 
   await assessGates(db, gateway, rfp_id, correlation_id);
   // D-248: the rows are new, so read again where the RFP's instructions say their answers go. Never throws.
-  await readPlaces(db, gateway, rfp_id, correlation_id, { type: "user", id: actor_id });
+  await readPlaces(db, gateway, rfp_id, correlation_id, { type: isPersonActor(db, actor_id) ? "user" : "system", id: actor_id });
 
   const questions = rows.filter((r) => r.kind === "question").length;
   const from_unread = [...rowsFromUnreadFiles(db, rfp_id).values()].reduce((n, c) => n + c, 0);
@@ -227,7 +228,6 @@ export async function rereadRequirements(db: Db, gateway: AiGateway, rfp_id: str
   recordEvent(db, {
     rfp_id,
     event_type: "requirements.reread",
-    actor_type: "user",
     actor_id,
     correlation_id,
     related_object_type: "rfp",

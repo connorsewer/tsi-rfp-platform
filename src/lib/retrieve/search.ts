@@ -5,6 +5,7 @@ import { BM25, allTermsQuery, ensureFts, rawClient, toFtsQuery } from "./fts";
 import { snippetText } from "@/lib/text/rich";
 import { oneClientSql } from "@/lib/library/one-client-read";
 import { sentSinceCached, type SentSince } from "@/lib/library/used";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * Lexical search over `content_items` (WO-retrieve item 8). Plan §5: FTS5,
@@ -197,7 +198,7 @@ export function searchContent(db: Db, opts: SearchOptions): SearchHit[] {
   // The filters read the joined row, so only matching entries are checked (was a scan of the whole library per search).
   const filter = where.length ? `AND ${where.join(" AND ")}` : "";
 
-  const recentSince = new Date((opts.now ?? new Date()).getTime() - RECENT_USE_MONTHS * 30.44 * 86_400_000).toISOString().slice(0, 10);
+  const recentSince = new Date((opts.now ?? new Date()).getTime() - RECENT_USE_MONTHS * 30.44 * DAY_MS).toISOString().slice(0, 10);
   const standing = `(CASE c.trust_status WHEN 'approved_trusted' THEN 1.0 WHEN 'approved_with_conditions' THEN 0.5 ELSE 0 END
       + CASE WHEN substr(COALESCE(c.last_used_at, ''), 1, 10) >= ? THEN 0.5 ELSE 0 END
       + CASE WHEN json_extract(c.metadata, '$.heavy_use') IS NOT NULL THEN 0.5 ELSE 0 END

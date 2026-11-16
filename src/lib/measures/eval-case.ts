@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { filesToRead, requirementFiles } from "@/lib/extract/sources";
+import { replacedIds } from "@/lib/ingest/replaces";
 
 /**
  * D-450, the bid replay. Turns a bid people already worked into an extraction eval case
@@ -50,7 +51,7 @@ export function evalCase(db: Db, rfp_id: string, today: string): EvalCase | null
 
   const items = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const read = new Set(filesToRead(requirementFiles(db, rfp_id)));
-  const replaced = new Set(items.map((i) => i.supersedes_package_item_id).filter((x): x is string => !!x));
+  const replaced = replacedIds(items);
   const files: CaseFile[] = items
     .filter((i) => !replaced.has(i.package_item_id) && i.version_status !== "reference" && !isPricing(i.document_type))
     .flatMap((i): CaseFile[] => {

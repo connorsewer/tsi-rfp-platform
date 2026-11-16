@@ -250,10 +250,18 @@ export function noteDemoRemoval(db: Db, where: ReturnType<typeof sql>): number {
 }
 
 /** The weekly check (with the library sweep): logs the head, and a break becomes a Today act. */
-export function checkChain(db: Db, record: (ok: boolean, err: unknown) => void, log: (ok: boolean, fields: Record<string, unknown>) => void): ChainCheck {
+export function checkChain(
+  db: Db,
+  record: { worked: () => void; failed: (problem: string) => void },
+  log: { verified: (fields: Record<string, unknown>) => void; broken: (fields: Record<string, unknown>) => void },
+): ChainCheck {
   const r = verifyChain(db);
-  if (r.ok) log(true, { checked: r.checked, head_sequence: r.head?.sequence ?? null, head_hash: r.head?.hash ?? null });
-  else log(false, { checked: r.checked, at_sequence: r.broken?.sequence, problem: r.broken?.problem });
-  record(r.ok, r.ok ? null : `Event ${r.broken?.sequence}: ${r.broken?.problem}`);
+  if (r.ok) {
+    log.verified({ checked: r.checked, head_sequence: r.head?.sequence ?? null, head_hash: r.head?.hash ?? null });
+    record.worked();
+  } else {
+    log.broken({ checked: r.checked, at_sequence: r.broken?.sequence, problem: r.broken?.problem });
+    record.failed(`Event ${r.broken?.sequence}: ${r.broken?.problem}`);
+  }
   return r;
 }

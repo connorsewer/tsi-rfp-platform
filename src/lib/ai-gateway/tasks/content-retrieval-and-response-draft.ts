@@ -80,13 +80,18 @@ export interface ContentRetrievalAndResponseDraftInput {
    * outside an RFP.
    */
   part_headings?: true;
+  /**
+   * D-515. The RFP drafts at Full (`draft/speed.ts`): every part answered in depth. Absent at
+   * Standard, so a Standard prompt reads as it did before speeds, and for a summary or letter.
+   */
+  speed?: "full";
 }
 
 export type ResponseDraftOutputT = z.infer<typeof ResponseDraftOutput>;
 
 export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndResponseDraftInput, ResponseDraftOutputT> = {
   id: "AI-TASK-009",
-  version: "1.12.0",
+  version: "1.13.0",
   tier: "reasoning",
   temperature: 0.2,
   outputSchema: ResponseDraftOutput,
@@ -135,12 +140,17 @@ export const contentRetrievalAndResponseDraftTask: AiTask<ContentRetrievalAndRes
                   : []),
               ]
             : []),
+          ...(input.speed === "full"
+            ? [
+                "speed full in the JSON half means the deal owner wants full answers. After the lead-in, answer every part of the requirement in depth: how TSI does the work, who does it, how often, with which systems, and the results or proof the retrieved sources hold, in short paragraphs, every statement cited. Where the requirement only asks TSI to accept, agree to or confirm a term, a plain acceptance is still the whole answer. Never add a statement the retrieved sources don't back to make an answer longer. A character limit in format_constraints still wins, and so do drafting_notes and a revision_note where they ask for a shorter answer.",
+              ]
+            : []),
           "A drafting_notes segment is the team's direction for every answer on this RFP: voice, terms to use or avoid, what to stress, length. Follow it wherever it bears on this requirement. It is not a source: never cite it, and state nothing from it as fact that the retrieved sources don't back.",
           "expert_reply segments are what a TSI expert said about this question. Never contradict one. Where it gives a fact no retrieved source states, don't state that fact uncited: put it in open_questions as a point for a person to confirm and file.",
         ],
         prohibited: ["Invent capabilities, certifications, staffing, implementation detail, pricing, or legal commitments", "Use stale or superseded content as the sole support for a claim"],
       }),
-      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}), ...(input.part_headings ? { part_headings: true } : {}) }, [
+      user: userPrompt({ requirement_id: input.requirement_id, ...(input.bidder ? { bidder: input.bidder } : {}), ...(input.client ? { client: input.client } : {}), ...(input.branded_bidder ? { branded_bidder: true } : {}), format_constraints: input.format_constraints, ...(input.source_standing ? { source_standing: input.source_standing } : {}), ...(input.summary ? { summary_kind: input.summary.kind } : {}), ...(input.part_headings ? { part_headings: true } : {}), ...(input.speed ? { speed: input.speed } : {}) }, [
         { source_object_type: "requirement", source_object_id: input.requirement_id, text: input.requirement_text },
         ...(input.parent_context ? [{ source_object_type: "parent_requirement", source_object_id: input.requirement_id, text: input.parent_context }] : []),
         ...input.retrieved_sources,

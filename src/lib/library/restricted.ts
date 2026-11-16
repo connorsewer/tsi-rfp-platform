@@ -91,7 +91,6 @@ export function setRestricted(
       event_type: "content.restricted_set",
       previous_state: before ? "restricted" : "open",
       new_state: input.restricted ? "restricted" : "open",
-      actor_type: "user",
       actor_id: input.actor_id,
       related_object_type: "content_item",
       related_object_id: item.content_item_id,

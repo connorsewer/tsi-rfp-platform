@@ -30,6 +30,8 @@ import { askOn } from "@/lib/ask/flag";
 import { NOTE_MAX, NOTES_MAX, notesFor } from "@/lib/ask-notes/notes";
 import { count } from "@/lib/format/count";
 import { addAskNote, editAskNote, removeAskNote } from "./ask-note-actions";
+import { ADMIN_HOURS } from "@/lib/shell/admin-hours";
+import { DAY_MS } from "@/lib/time/day";
 
 export const metadata = { title: "Workspace · Settings · Signet" };
 export const dynamic = "force-dynamic";
@@ -44,7 +46,7 @@ function seen(at: string | null, now: Date = new Date()): string {
   const zone = shownZone();
   const day = dayInZone(new Date(at), zone);
   if (day === dayInZone(now, zone)) return "Last signed in today";
-  if (day === dayInZone(new Date(now.getTime() - 86_400_000), zone)) return "Last signed in yesterday";
+  if (day === dayInZone(new Date(now.getTime() - DAY_MS), zone)) return "Last signed in yesterday";
   return `Last signed in ${new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone })}`;
 }
 
@@ -155,7 +157,7 @@ export default async function SettingsPage() {
           <SettingsGroup id="admin" title="Admin edits">
             <p className="text-table text-pretty text-muted-foreground">
               {adminGateOn()
-                ? "On. Those edits ask for the admin password, once per browser for 12 hours."
+                ? `On. Those edits ask for the admin password, once per browser for ${ADMIN_HOURS} hours.`
                 : (
                   <>
                     Off.{" "}

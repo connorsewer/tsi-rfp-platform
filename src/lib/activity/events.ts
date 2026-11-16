@@ -172,6 +172,7 @@ const EVENT_LABEL: Record<string, string> = {
   "proposed_change.rejected": "Proposed change rejected",
   "proposed_change.put_back": "Best guess put back",
   "drafting.notes_saved": "Drafting notes saved",
+  "drafting.speed_set": "Drafting speed set",
   "drafting.stopped": "Drafting run stopped",
   "export.xlsx_filled": "Questionnaire filled",
   "export.xlsx_working_copy": "Excel working copy downloaded",
@@ -399,7 +400,7 @@ export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? 
 export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? "Other AI work";
 
 /** The three kinds of actor as a person reads them. Integrations are the AI gateway and the CRM. */
-export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
+export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "Signet", integration: "Integration" };
 
 /** Where a related object is shown, by stage, so an audit row is one click from its evidence. */
 const OBJECT_HOME: Record<string, { path: string; stage: string }> = {
