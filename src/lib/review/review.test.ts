@@ -164,7 +164,8 @@ describe("response states", () => {
     expect(result.response_item.status).toBe("approved");
     expect(result.response_item.owner_approved_by).toBe("nikki.parker");
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, items[0].requirement.requirement_id)).get()?.status).toBe("reviewed");
-    expect(eventTypes(db)).toEqual(["response_item.approved"]);
+    // D-528: the RFP's one question is now done, so its approval starts final QA in the same act.
+    expect(eventTypes(db)).toEqual(["response_item.approved", "final_qa.started"]);
   });
 
   it("refuses to approve while a blocked claim is in the text, even with a reason", () => {
@@ -194,7 +195,7 @@ describe("response states", () => {
     if (!edited.ok) throw new Error(edited.error);
     const approved = approveResponse(db, { response_item_id: edited.response_item.response_item_id, actor_id: "nikki.parker" });
     expect(approved.ok).toBe(true);
-    expect(db.select().from(workflow_events).all().at(-1)?.metadata.overridden_flags).toEqual([]);
+    expect(db.select().from(workflow_events).all().findLast((e) => e.event_type === "response_item.approved")?.metadata.overridden_flags).toEqual([]);
   });
 
   it("sends back with a reason and refuses an empty one", () => {

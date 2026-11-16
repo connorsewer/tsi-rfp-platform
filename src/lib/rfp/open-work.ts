@@ -1,5 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import { finalQaStatus, type FinalQaStatus } from "@/lib/export/final-qa";
+import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { answersNotChecked, buyerForms, gatesNotDecided, mandatoryOpen, openWorkReads, portalChecks, questionsNotDone, toConfirm } from "./open-work-kinds";
 
 /**
@@ -50,6 +51,7 @@ export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
     qa: finalQaStatus(db, rfp_id) as FinalQaStatus,
   };
   const { questions, checked, confirm, gates, forms, mandatory, draftChecks, reviewChecks, submit, qa } = facts;
+  const startsItself = qaStartsItself();
   const item = (on: boolean, kind: OpenWorkKind, check: string, stops: readonly OpenWorkStop[], refs: string[] = []): OpenItem[] => (on ? [{ kind, check, stops, refs }] : []);
   const items: OpenItem[] = [
     ...item(questions.open, "questions_not_done", "questions_approved", ["final_qa_start", "sign_off", "send"]),
@@ -59,11 +61,12 @@ export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
     ...item(forms.artifactsOpen, "buyer_forms", "required_artifacts", ["send"], forms.missing.map((a) => a.name)),
     ...item(forms.pricing.length === 0, "buyer_forms", "pricing_form", ["send"]),
     ...item(forms.signed.length === 0, "buyer_forms", "signed_forms", ["send"]),
-    ...item(mandatory.open, "mandatory_open", "compliance_matrix", ["sign_off", "send"], mandatory.matrix.blocking.map((m) => m.ref)),
+    // D-528 (B15): with final QA starting by itself, open mandatory rows stop the send, not the sign-off.
+    ...item(mandatory.open, "mandatory_open", "compliance_matrix", startsItself ? ["send"] : ["sign_off", "send"], mandatory.matrix.blocking.map((m) => m.ref)),
     ...item(mandatory.printedOpen, "mandatory_open", "printed_matrix", ["send"]),
-    // D-151: each stage's checks hold back their own step. Only the Submit checks are a row on Send.
-    ...item(!draftChecks.met, "portal_checks", "draft_checks", ["final_qa_start"]),
-    ...item(!reviewChecks.met, "portal_checks", "review_checks", ["sign_off"]),
+    // D-151: each stage's checks hold back their own step. D-528 (B16): with final QA starting by itself, all three stop the send.
+    ...item(!draftChecks.met, "portal_checks", "draft_checks", startsItself ? ["send"] : ["final_qa_start"]),
+    ...item(!reviewChecks.met, "portal_checks", "review_checks", startsItself ? ["send"] : ["sign_off"]),
     ...item(!submit.met, "portal_checks", "submit_checks", ["send"]),
     ...item(qa.state !== "signed_off", "final_qa_not_signed_off", "final_qa", ["send"]),
   ];

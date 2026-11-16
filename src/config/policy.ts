@@ -231,6 +231,10 @@ export const policy = {
     /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */
     turn_pause_usd: pending(0.5, "Connor Laughlin", "Connor's number in D-181 (8 Oct), replacing round 1's \"up to $0.10 runs on its own\"."),
   },
+  final_qa: {
+    /** D-528 (B9, B10, B15, B16): final QA starts by itself when the last question is done, its sign-off note is optional, and the portal checks and open mandatory rows stop the send, not the start or the sign-off. Env FINAL_QA_START=press turns the old way back. */
+    starts_itself: approved(true, "Connor Laughlin", "2026-11-16T03:26:00Z", "Connor approved the overnight Lite plan on 16 Nov, whose item 5 is B9, B10, B15 and B16 behind this switch: the last approval or tied file starts final QA, its Undo moves it back, the sign-off note is optional, and the portal checks and open mandatory rows stop the send instead of the start or the sign-off."),
+  },
   export: {
     /** Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */
     ai_unedited_line: pending("AI drafted this answer from the sources cited. It was approved without changes to the words.", "Nikki Parker", "G-28. The sentence under each approved, AI-drafted answer the words of which no one changed, in the Word export."),

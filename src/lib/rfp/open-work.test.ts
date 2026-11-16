@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
@@ -9,6 +9,10 @@ import { switchMatrix } from "@/lib/export/matrix";
 import { attachLibraryDocument } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { openWork, stopping } from "./open-work";
+
+// D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
+beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
+afterEach(() => vi.unstubAllEnvs());
 
 /**
  * D-481 step 2, the pin. One RFP where nothing stops the send, then one case per open-work kind with
