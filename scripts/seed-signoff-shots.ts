@@ -2,13 +2,20 @@
  * D-527 shots only (not part of the app): after the UI fixture, the SGI RFP's expert asks as the Sign-off
  * mockup has them: Joel (Legal) with one of two answered, Mike Morris (Security) with three open and one
  * late, Casey (Diverse supplier forms) with one open, and one question nobody is asked yet. Nothing calls a model.
+ * It refuses the demo db and anything under the live site's data folder.
  */
+import path from "node:path";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { people, requirements, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
 
 const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
-const db = openDb(process.env.DATABASE_PATH!);
+const target = process.env.DATABASE_PATH;
+if (!target || path.resolve(target) === path.resolve("./data/rfp.sqlite") || path.resolve(target).startsWith("/app/data/")) {
+  console.error("Set DATABASE_PATH to a UI fixture made by scripts/seed-ui-fixture.ts. The demo db and the live site are never touched.");
+  process.exit(1);
+}
+const db = openDb(target);
 const day = 86_400_000;
 const now = Date.now();
 const at = (d: number) => new Date(now + d * day).toISOString();
