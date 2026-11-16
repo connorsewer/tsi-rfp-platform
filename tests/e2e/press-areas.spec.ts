@@ -29,6 +29,9 @@ test("every control is a 44 px press on a phone", async ({ browser }) => {
   for (const path of PAGES) {
     await test.step(path, async () => {
       await open(page, path);
+      // The full welcome is what a new person sees first, so its presses are measured too. It retires once the
+      // e2e person records an act (onboarding.ts welcomeRetired): a spec that saves runs as Joanna (second-person.ts).
+      if (path === "/today") await expect(page.getByRole("region", { name: /^Welcome, / }), "Today shows the full welcome: an earlier spec recorded an act as the e2e person").toBeVisible();
       const short = await page.evaluate(() => {
         const out: Array<{ kind: string; example: string }> = [];
         const all: string[] = [];
