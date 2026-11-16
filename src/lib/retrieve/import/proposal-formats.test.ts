@@ -195,6 +195,8 @@ describe("a PDF (D-533)", () => {
     expect(at("no-date.pdf", "<< /Producer (Word) >>")).toBeNull();
     // An incremental save appends the newer date.
     expect(at("two-dates.pdf", "<< /ModDate (D:20261001120000Z) >>\n<< /ModDate (D:20261014120000Z) >>")).toBe("2026-10-14");
+    // A wrong clock's future day never wins over the real one.
+    expect(at("future.pdf", "<< /ModDate (D:20261014120000Z) >>\n<< /ModDate (D:20991231120000Z) >>")).toBe("2026-10-14");
     expect(at("xmp.pdf", "<xmp:ModifyDate>2026-09-30T10:00:00Z</xmp:ModifyDate>")).toBe("2026-09-30");
   });
 

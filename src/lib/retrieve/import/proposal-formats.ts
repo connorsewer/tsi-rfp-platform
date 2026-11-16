@@ -5,6 +5,7 @@ import type ExcelJS from "exceljs";
 import { count } from "@/lib/format/count";
 import { columnShown, openWorkbook, shownText } from "@/lib/ingest/text/workbook";
 import { sheetLayout } from "@/lib/ingest/text/xlsx";
+import { dayInZone, teamZone } from "@/lib/time/zone";
 import { docxSavedOn, readProposalDoc, type ProposalPiece } from "./proposals";
 
 /**
@@ -169,14 +170,15 @@ export async function splitPdf(filePath: string): Promise<ProposalSplit> {
  * The latest one wins: an incremental save appends the newer date, and an embedded picture's older
  * date never stands for the file's. A day that is not on the calendar ("2026-02-31") is no day.
  */
-export function pdfSavedOn(filePath: string): string | null {
+export function pdfSavedOn(filePath: string, today: string = dayInZone(new Date(), teamZone())): string | null {
   const text = readFileSync(filePath).toString("latin1");
   const dates = [...text.matchAll(/\/ModDate\s*\(D:(\d{4})(\d{2})(\d{2})|<xmp:ModifyDate>(\d{4})-(\d{2})-(\d{2})/g)].map((m) =>
     m[1] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[4]}-${m[5]}-${m[6]}`,
   );
   const real = dates.filter((d) => {
     const t = new Date(`${d}T12:00:00Z`);
-    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d;
+    // A day after today is a wrong clock, never the day it was sent.
+    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d && d <= today;
   });
   return real.sort().at(-1) ?? null;
 }
@@ -185,7 +187,7 @@ const pdf: ProposalFormat = {
   kind: "pdf",
   ext: ".pdf",
   split: splitPdf,
-  savedOn: pdfSavedOn,
+  savedOn: (filePath) => pdfSavedOn(filePath),
   none: "No answers were found in that PDF. If it is a scan, add the Word or Excel file instead.",
   unreadable: "That file could not be read as a PDF.",
 };
