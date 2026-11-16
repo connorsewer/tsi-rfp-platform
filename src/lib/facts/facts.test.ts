@@ -25,7 +25,7 @@ describe("fact stewardship (D-101)", () => {
   it("a fact with no owner is unowned; owned and dated, it falls due after its review period", () => {
     const { db, nikki } = seed();
     const now = Date.parse("2026-09-25T00:00:00Z");
-    expect(factStewardship(db, now).get("headcount")).toMatchObject({ state: "unowned", owner: null, checked_at: "2026-01-01T00:00:00.000Z" });
+    expect(factStewardship(db, now).get("headcount")).toMatchObject({ state: "unowned", owner: null, checked_at: "2026-01-01T12:00:00.000Z" });
 
     expect(setFactOwner(db, { fact_id: "headcount", owner_id: nikki.person_id, backup_id: null, review_every_days: 180, actor_id: "connor.laughlin" }).ok).toBe(true);
     const s = factStewardship(db, now).get("headcount")!;
@@ -39,6 +39,22 @@ describe("fact stewardship (D-101)", () => {
     expect(after.state).toBe("current");
     expect(after.checked_by).toBe("nikki.parker");
     expect(Date.parse(after.due_at!) - Date.now()).toBeGreaterThan(179 * DAY);
+  });
+
+  it("D-534: a check dated on an earlier day counts from that day; a later day or a non-day is refused", () => {
+    const { db, nikki } = seed();
+    setFactOwner(db, { fact_id: "headcount", owner_id: nikki.person_id, backup_id: null, review_every_days: 30, actor_id: "connor.laughlin" });
+    const r = confirmFact(db, { fact_id: "headcount", on: "2026-03-02", actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "Checked Mar 2, 2026." });
+    const s = factStewardship(db, Date.parse("2026-03-20T00:00:00Z")).get("headcount")!;
+    expect(s).toMatchObject({ checked_at: "2026-03-02T12:00:00.000Z", checked_by: "nikki.parker", state: "current" });
+    expect(s.due_at?.slice(0, 10)).toBe("2026-04-01");
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.confirmed")).all().at(-1)!;
+    expect(ev.metadata).toMatchObject({ checked_on: "2026-03-02" });
+
+    expect(confirmFact(db, { fact_id: "headcount", on: "2999-01-01", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: "A check can't be dated after today." });
+    expect(confirmFact(db, { fact_id: "headcount", on: "2026-02-30", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: "Choose the day it was checked." });
+    expect(confirmFact(db, { fact_id: "headcount", on: "March 2", actor_id: "nikki.parker" }).ok).toBe(false);
   });
 
   it("refuses an owner outside the directory and a backup who is the owner", () => {

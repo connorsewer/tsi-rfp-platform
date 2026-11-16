@@ -9,6 +9,7 @@ import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVI
 import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
 import { tsiDay } from "@/lib/time/days";
+import { monthDayYear } from "@/lib/format/date";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -40,9 +41,9 @@ export interface FactActResult {
   fact_id?: string;
 }
 
-/** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. */
+/** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. A day is read at noon UTC, so it is the same day in every US zone (D-534). */
 const at = (s: string | null | undefined) => {
-  const t = s ? Date.parse(s.length === 10 ? `${s}T00:00:00Z` : s) : NaN;
+  const t = s ? Date.parse(s.length === 10 ? `${s}T12:00:00Z` : s) : NaN;
   return Number.isFinite(t) ? t : null;
 };
 
@@ -132,14 +133,27 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
   return { ok: true, message: input.owner_id ? "Owner saved." : "Owner cleared.", fact_id: input.fact_id };
 }
 
-/** The owner (or an admin) says the value still holds today. */
-export function confirmFact(db: Db, input: { fact_id: string; actor_id: string }): FactActResult {
+/**
+ * The day a check is said to have happened, or why it can't be: a real day, today or earlier (D-534). Null means today.
+ * A past day is kept at noon UTC, so it reads as the same day in every US zone.
+ */
+export function checkedOn(on: string | null | undefined, today = tsiDay()): { at: string; day: string | null } | { refused: string } {
+  if (!on || on === today) return { at: new Date().toISOString(), day: null };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(`${on}T12:00:00Z`)) || new Date(`${on}T12:00:00Z`).toISOString().slice(0, 10) !== on) return { refused: "Choose the day it was checked." };
+  if (on > today) return { refused: "A check can't be dated after today." };
+  return { at: `${on}T12:00:00.000Z`, day: on };
+}
+
+/** The owner (or an admin) says the value still holds: today, or on the day they checked it (D-534). */
+export function confirmFact(db: Db, input: { fact_id: string; actor_id: string; on?: string | null }): FactActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person confirms a fact." };
   const fact = factRow(db, input.fact_id);
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  upsertSteward(db, input.fact_id, { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
-  event(db, "fact.confirmed", input.actor_id, input.fact_id, { value_text: fact.value_text });
-  return { ok: true, message: "Confirmed as still true.", fact_id: input.fact_id };
+  const when = checkedOn(input.on);
+  if ("refused" in when) return { ok: false, message: when.refused };
+  upsertSteward(db, input.fact_id, { confirmed_at: when.at, confirmed_by: input.actor_id });
+  event(db, "fact.confirmed", input.actor_id, input.fact_id, { value_text: fact.value_text, ...(when.day ? { checked_on: when.day } : {}) });
+  return { ok: true, message: when.day ? `Checked ${monthDayYear(when.at)}.` : "Confirmed as still true.", fact_id: input.fact_id };
 }
 
 /** The number check's numeric form of a written value: "10,000+" is 10000, "$44B" is 44e9. */
