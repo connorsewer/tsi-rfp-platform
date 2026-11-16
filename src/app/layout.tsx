@@ -20,6 +20,7 @@ import { UndoProvider } from "@/components/shell/undo";
 import { LeaveConfirmHost } from "@/components/tsi/unsaved-guard";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDb } from "@/lib/domain/db";
+import { SLOW_READ_MS, timed } from "@/lib/log/timed";
 import { PolicyProvider } from "@/components/policy/policy-provider";
 import { EmailProvider } from "@/components/shell/email-provider";
 import { emailOn } from "@/lib/email/setting";
@@ -98,7 +99,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // A super admin looking as a writer (view-as.ts): the shell says so, and the way back is one press.
   const viewAs = real.role === "super_admin" && who.role === "writer";
   // The rail's Today count comes from its once-a-minute memo, so a page that shows no acts doesn't work them all out.
-  const shell = shellState(getDb(), path, await myViewer(), undefined, who, null, await myRfpViewChoice());
+  const viewer = await myViewer();
+  const rfpView = await myRfpViewChoice();
+  const shell = timed("shell", "state read", () => shellState(getDb(), path, viewer, undefined, who, null, rfpView), () => ({ path }), SLOW_READ_MS);
   const name = who.name;
   // The person menu (help, the tour, the welcome) shows with sign-in off too, without a role or Sign out.
   const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin", latestNew: whatsNewFor(who.role)[0]?.date ?? "", canViewAsWriter: signInOn() && real.role === "super_admin", viewAs };

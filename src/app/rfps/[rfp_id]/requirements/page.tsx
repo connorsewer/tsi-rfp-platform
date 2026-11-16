@@ -14,7 +14,7 @@ import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
 import { writingTeam } from "@/lib/write/owners";
 import { gatesExportText, recordGatesCopy } from "./gates-export/actions";
 import { departmentsView, departmentWords } from "@/lib/people/departments";
-import { timed } from "@/lib/log/timed";
+import { SLOW_READ_MS, timed } from "@/lib/log/timed";
 import { formReminders } from "@/lib/forms/form-reminders";
 
 export const metadata = { title: "Requirements · Signet" };
@@ -32,7 +32,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   // D-302: a question's Writer comes from the writing team; an instruction's person and an expert can be anyone.
   const writers = canWrite ? [you, ...writingTeam(getDb()).filter((p) => p.id !== signed.personId)] : [];
   // D-270: the files and sections sent whole to experts, and, for a writer, what Send to an expert can send.
-  const docs = documentStatuses(getDb(), rfp_id).map((d) => ({
+  const docs = timed("requirements", "expert files read", () => documentStatuses(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS).map((d) => ({
     id: d.document.expert_document_id,
     title: d.document.title,
     person: { id: d.document.person_id, name: d.person_name },
@@ -48,7 +48,8 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
   }));
   const matrix = matrixSettings(getDb(), rfp_id);
   // The list's read, once per load and once per act that sends the page again. With the act's own line ("act ran") and
-  // the request's total in Railway's HTTP log, the rest is drawing and sending the page (about 7 MB on PECO).
+  // the request's total in Railway's HTTP log, and the slow reads here and in the layouts (SLOW_READ_MS), the rest is
+  // drawing and sending the page (about 7 MB on PECO).
   const data = timed("requirements", "list read", () => requirementsView(getDb(), rfp_id), (d) => ({ rfp_id, rows: d.rows.length }));
   return (
     <RequirementsView
@@ -61,7 +62,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       readCoverage={canWrite ? readLibraryCoverage : undefined}
       confirm={canWrite ? confirmListAction : undefined}
       confirmWords={canWrite ? confirmWordsAction : undefined}
-      gated={draftHolds(getDb(), rfp_id)}
+      gated={timed("requirements", "draft holds read", () => draftHolds(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS)}
       people={owners}
       writers={writers}
       // A viewer sees the list without the acts (the acts refuse a viewer anyway).
@@ -69,9 +70,9 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       emailOn={canWrite && emailOn(getDb())}
       departments={canWrite ? departmentsView(getDb()).map((d) => ({ id: d.department_id, name: d.name, key: d.key, members: d.members.length })) : undefined}
       gatesExport={canWrite ? { text: gatesExportText, recordCopy: recordGatesCopy, words: departmentWords(getDb()) } : undefined}
-      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: printedMatrix(getDb(), rfp_id)?.rows.length === 0, canWrite }}
-      formReminders={canWrite ? formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id) : undefined}
-      experts={canWrite ? { targets: sendTargets(getDb(), rfp_id), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
+      matrix={{ on: matrix.on, after: matrix.after?.label ?? null, empty: timed("requirements", "matrix read", () => printedMatrix(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS)?.rows.length === 0, canWrite }}
+      formReminders={canWrite ? timed("requirements", "form reminders read", () => formReminders(getDb(), { actor_id: signed.actorId, person_id: signed.personId }, rfp_id), () => ({ rfp_id }), SLOW_READ_MS) : undefined}
+      experts={canWrite ? { targets: timed("requirements", "send targets read", () => sendTargets(getDb(), rfp_id), () => ({ rfp_id }), SLOW_READ_MS), docs, send: sendExpertDocumentAction, close: closeExpertDocumentAction, newLink: newExpertDocumentLinkAction } : { targets: null, docs }}
     />
   );
 }

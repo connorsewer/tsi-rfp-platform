@@ -14,6 +14,7 @@ import { chainStatus } from "@/lib/chain/status";
 import { packageRead } from "@/lib/chain/status-words";
 import { dismissStepAction, retryStepAction } from "./chain-actions";
 import { getDb } from "@/lib/domain/db";
+import { SLOW_READ_MS, timed } from "@/lib/log/timed";
 import { rfpBrief } from "@/lib/rfp/brief";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { hiddenRfp } from "@/lib/shell/missing";
@@ -46,14 +47,15 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   const { rfp_id } = await params;
   const db = getDb();
   // D-132: someone else's practice RFP reads as one that was never there (the proxy answers its 404 first).
-  const frame = hiddenRfp(db, rfp_id, signed.actorId) ? null : rfpFrameForPage(db, rfp_id);
+  const frame = hiddenRfp(db, rfp_id, signed.actorId) ? null : timed("rfp", "frame read", () => rfpFrameForPage(db, rfp_id), () => ({ rfp_id }), SLOW_READ_MS);
   if (!frame) notFound();
-  const acts = await myRfpActs(rfp_id);
-  const status = chainStatus(db, rfp_id, await myViewer(), new Date(), acts);
+  const acts = await timed("rfp", "acts read", () => myRfpActs(rfp_id), () => ({ rfp_id }), SLOW_READ_MS);
+  const viewer = await myViewer();
+  const status = timed("rfp", "chain read", () => chainStatus(db, rfp_id, viewer, new Date(), acts), () => ({ rfp_id }), SLOW_READ_MS);
   // Retry and Dismiss on a stopped step, for anyone who can change the RFP.
   const stopAct = status.failed && signed.role !== "viewer" ? { retry: retryStepAction.bind(null, rfp_id, status.failed.job_id), dismiss: dismissStepAction.bind(null, rfp_id, status.failed.job_id) } : undefined;
   // "Same RFP?" is asked here too, so the act's link opens the question it names.
-  const match = CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : openMatchSuggestions(db).find((m) => m.rfp_id === rfp_id);
+  const match = CLOSED_STATES.has(frame.rfp.lifecycle_state) ? undefined : timed("rfp", "CRM match read", () => openMatchSuggestions(db), () => ({ rfp_id }), SLOW_READ_MS).find((m) => m.rfp_id === rfp_id);
   // D-180: an RFP converted from Intake with no CRM record says so, and offers to add it.
   const addToCrm = !match && crm().configured() && canAddToCrm(db, rfp_id);
   // D-145: only a super admin is offered Delete.
@@ -82,7 +84,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
-        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canEdit={canEdit} canWrite={signed.role !== "viewer" && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} theRfp={<RfpDrawer rfpId={rfp_id} brief={timed("rfp", "brief read", () => rfpBrief(db, rfp_id, acts), () => ({ rfp_id }), SLOW_READ_MS)} read={packageRead(status)} record={record} move={move} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}
