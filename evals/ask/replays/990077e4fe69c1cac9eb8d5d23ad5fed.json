@@ -1,0 +1,77 @@
+{
+ "key": "990077e4fe69c1cac9eb8d5d23ad5fed",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_022d449c118d4c1a006afaa55e18c487d197f69ba2df455b8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022d449c118d4c1a006afaa55e18c487d197f69ba2df455b8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_022d449c118d4c1a006afaa55e18c487d197f69ba2df455b8d",
+   "delta": "No. The approved **Hosting and availability** entry supports the two data centers, failover and advance notice of maintenance. It does not state a 99.99% guarantee or a monthly measure. [[⟨id:24⟩]]\n\nThe current answer is flagged for a promise beyond its source and for a claim absent from the Facts registry. [[⟨id:23⟩]] Xena Patel says TSI does not commit to a monthly uptime figure in contracts, and reports uptime quarterly. Her report of no unplanned outage in the last twelve months is not a guarantee. [[/rfps/⟨id:1⟩/drafting?requirement=⟨id:2⟩]]\n\nI would not use “guaranteed 99.99% uptime” as written."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_022d449c118d4c1a006afaa55e18c487d197f69ba2df455b8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022d449c118d4c1a006afaa55e18c487d197f69ba2df455b8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12716,
+     "noCache": 3,
+     "cacheRead": 7957,
+     "cacheWrite": 4756
+    },
+    "outputTokens": {
+     "total": 228,
+     "text": 228,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12716,
+     "input_tokens_details": {
+      "cache_write_tokens": 4756,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 4756
+      },
+      "cached_tokens": 7957
+     },
+     "output_tokens": 228,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12944
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022d449c118d4c1a006afaa55d79f887d199d1e75ef7912278",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

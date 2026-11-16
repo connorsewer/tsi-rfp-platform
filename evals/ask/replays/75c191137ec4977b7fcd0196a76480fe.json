@@ -1,0 +1,77 @@
+{
+ "key": "75c191137ec4977b7fcd0196a76480fe",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05764fe7ad834c9e006afaa79e557887d1abae5329acacfe11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05764fe7ad834c9e006afaa79e557887d1abae5329acacfe11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05764fe7ad834c9e006afaa79e557887d1abae5329acacfe11",
+   "delta": "Go to **Export** and press **Download branded .docx**. That Word file contains the cover, letter, executive summary, and approved answers. Set up the branded proposal on **Proposal** first. [[/rfps/⟨id:1⟩/export]]\n\nThis RFP currently has 4 approved answers; 16 still need approval, so the download will not include those answers yet. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05764fe7ad834c9e006afaa79e557887d1abae5329acacfe11",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05764fe7ad834c9e006afaa79e557887d1abae5329acacfe11",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19085,
+     "noCache": 3,
+     "cacheRead": 18953,
+     "cacheWrite": 129
+    },
+    "outputTokens": {
+     "total": 138,
+     "text": 138,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19085,
+     "input_tokens_details": {
+      "cache_write_tokens": 129,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 129
+      },
+      "cached_tokens": 18953
+     },
+     "output_tokens": 138,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19223
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05764fe7ad834c9e006afaa79d55e887d197bddf9688ca439b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
