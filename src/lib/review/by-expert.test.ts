@@ -48,6 +48,9 @@ describe("groupByExpert (D-527)", () => {
       ["Joel Smith", 1, 2, 0],
       ["No expert yet", 0, 1, 0],
     ]);
+    // The groups add up to the page line, "No expert yet" included.
+    expect(groups.reduce((n, g) => n + g.asks, 0)).toBe(6);
+    expect(askLine(groups)).toBe("6 asks to 3 people. 1 answered.");
   });
 
   it("leaves withdrawn asks out of the counts and the rows", () => {
