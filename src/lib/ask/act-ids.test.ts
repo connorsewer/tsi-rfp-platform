@@ -94,6 +94,8 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ },
     { file: `${VIEW}/expert-questions.ts`, returns: /function openQuestion\([^]*?return \{\n    id: r\.id,/ },
   ],
+  // Signet Lite B6: one expert's waiting questions, the same ids the expert questions view returns.
+  sme_question_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ }],
   // An RFP's lead and writers, and the person an expert-directory act names, come from the People list.
   lead_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],

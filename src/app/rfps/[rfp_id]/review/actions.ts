@@ -88,6 +88,13 @@ export const approveQuestionDispatch = serverAction("sme_question_send", (rfp_id
   due: String(formData.get("due") ?? "") || null,
 }));
 
+/** Signet Lite B6: one press sends one expert every waiting question the list showed, on their one link. */
+export const sendQuestionsToExpert = serverAction("sme_questions_send_to_expert", (rfp_id: string, sme_person_id: string, sme_question_ids: string[]) => ({
+  rfp_id,
+  sme_person_id,
+  sme_question_ids,
+}));
+
 /** A person moves when a question is due, before or after the link is made. */
 export const changeQuestionDue = serverAction("sme_question_due_set", (rfp_id: string, formData: FormData) => ({
   rfp_id,

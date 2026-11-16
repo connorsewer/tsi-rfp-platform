@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { addRoutePerson } from "@/app/intake/actions";
 import { routeChoices } from "@/lib/intake/intake-view";
-import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
+import { approveQuestionDispatch, sendQuestionsToExpert, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -70,6 +70,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         live={rfpAsksLive(db, rfp_id, now)}
         roster={roster}
         approve={approveQuestionDispatch}
+        sendAll={canEdit ? sendQuestionsToExpert : undefined}
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         reword={canEdit ? changeQuestionWords : undefined}
