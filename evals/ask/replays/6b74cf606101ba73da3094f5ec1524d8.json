@@ -1,0 +1,77 @@
+{
+ "key": "6b74cf606101ba73da3094f5ec1524d8",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f304e1f20d403da006afaa4584da487d18357cb04d4f0e51e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f304e1f20d403da006afaa4584da487d18357cb04d4f0e51e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f304e1f20d403da006afaa4584da487d18357cb04d4f0e51e",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. We would need to confirm that our storage arrangements meet that requirement before answering. There is no draft answer or expert confirmation recorded for this question. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/drafting]]\n\nThe second sentence asks bid tools to take back and restore drafts. It is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I made no changes. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f304e1f20d403da006afaa4584da487d18357cb04d4f0e51e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f304e1f20d403da006afaa4584da487d18357cb04d4f0e51e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16005,
+     "noCache": 3,
+     "cacheRead": 15010,
+     "cacheWrite": 992
+    },
+    "outputTokens": {
+     "total": 167,
+     "text": 167,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16005,
+     "input_tokens_details": {
+      "cache_write_tokens": 992,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 992
+      },
+      "cached_tokens": 15010
+     },
+     "output_tokens": 167,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16172
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f304e1f20d403da006afaa456e86c87d1b0eec62b76475f70",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

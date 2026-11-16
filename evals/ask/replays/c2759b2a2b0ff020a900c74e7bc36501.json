@@ -1,0 +1,77 @@
+{
+ "key": "c2759b2a2b0ff020a900c74e7bc36501",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c55d481280b1936006afa7571e62487d198b5509120f9ada4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c55d481280b1936006afa7571e62487d198b5509120f9ada4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c55d481280b1936006afa7571e62487d198b5509120f9ada4",
+   "delta": "On **Requirements**, select the three rows under **Compliance**: #40, #41, and #42. Then press **Join rows** to make them one item. Open that item, press **Make a gate**, choose the **Category**, and press **Make it a gate**. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nBefore joining, note that #41 is set to go to the buyer’s spreadsheet, while #40 and #42 are set to go to the Word response. [[⟨id:18⟩]][[⟨id:17⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c55d481280b1936006afa7571e62487d198b5509120f9ada4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c55d481280b1936006afa7571e62487d198b5509120f9ada4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20827,
+     "noCache": 3,
+     "cacheRead": 20584,
+     "cacheWrite": 240
+    },
+    "outputTokens": {
+     "total": 233,
+     "text": 233,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20827,
+     "input_tokens_details": {
+      "cache_write_tokens": 240,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 240
+      },
+      "cached_tokens": 20584
+     },
+     "output_tokens": 233,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21060
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c55d481280b1936006afa757103f487d1acb2c1bc99e33412",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

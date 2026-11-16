@@ -1,0 +1,77 @@
+{
+ "key": "1f59884daa0abbbd421c78ecc5b6146d",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_054431f71a957f5e006afaa86484a087d188cad4a5a7174733",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054431f71a957f5e006afaa86484a087d188cad4a5a7174733",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_054431f71a957f5e006afaa86484a087d188cad4a5a7174733",
+   "delta": "This RFP is not ready to submit. Sixteen questions are unfinished, including 11 written answers awaiting approval. Final QA has not started, and the pricing and signed forms are not in the package. [[/rfps/⟨id:1⟩/submission]]\n\nA person must submit the response to Cedar Plains. Once the package is ready, you can authorize the submission and record the receipt on **Checklist**. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_054431f71a957f5e006afaa86484a087d188cad4a5a7174733",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_054431f71a957f5e006afaa86484a087d188cad4a5a7174733",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18942,
+     "noCache": 3,
+     "cacheRead": 18655,
+     "cacheWrite": 284
+    },
+    "outputTokens": {
+     "total": 143,
+     "text": 143,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18942,
+     "input_tokens_details": {
+      "cache_write_tokens": 284,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 284
+      },
+      "cached_tokens": 18655
+     },
+     "output_tokens": 143,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19085
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_054431f71a957f5e006afaa863676887d189693b07122e5526",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
