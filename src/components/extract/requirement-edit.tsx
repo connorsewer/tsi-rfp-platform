@@ -722,7 +722,7 @@ const andList = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? "") : `${xs.slice(
  * with the decision kept on the record; Undo is offered only for the gates the press made new. D-309: `link` opens the
  * same dialog from a link with those words, under a taken-off gate's line.
  */
-export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string }) {
+export function MakeGate({ rfpId, rows, mark, unmark, onDone, link, variant = "ghost" }: { rfpId: string; rows: Array<{ id: string; name: string; category: string; kind: string; again?: boolean }>; mark: Act; unmark?: Act; onDone?: () => void; link?: string; /** The selection bar draws its acts outlined, as Writer for N and More for N are (D-535). */ variant?: "ghost" | "outline" }) {
   const first = rows[0]?.category ?? "other";
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(first);
@@ -791,7 +791,7 @@ export function MakeGate({ rfpId, rows, mark, unmark, onDone, link }: { rfpId: s
           {link}
         </button>
       ) : (
-        <Button type="button" size="sm" variant="ghost" onClick={opener}>
+        <Button type="button" size="sm" variant={variant} onClick={opener}>
           {rows.length === 1 ? "Make a gate" : `Make ${rows.length} gates`}
         </Button>
       )}
@@ -954,7 +954,6 @@ export function PickedMore({ rfpId, ids, headings, gates, move, unmove, join, un
   const moveLabel = `Move ${ids.length === 1 ? "the row" : `${ids.length} rows`} to the end of:`;
   const indent = (h: Heading) => ({ paddingLeft: `${0.5 + ((h.heading_level ?? 1) - 1) * 1}rem` });
   const sheetRow = "flex min-h-11 w-full items-center rounded-sm px-2 text-left text-body outline-none hover:bg-surface-hover focus-visible:focus-ring";
-  const ghostOnPhone = "max-sm:border-border-strong max-sm:bg-surface max-sm:text-foreground max-sm:shadow-raised";
 
   return (
     <>
@@ -991,7 +990,7 @@ export function PickedMore({ rfpId, ids, headings, gates, move, unmove, join, un
       </DropdownMenu>
 
       <Sheet open={sheet} onOpenChange={setSheet}>
-        <SheetTrigger className={cn(buttonVariants({ size: "sm", variant: "ghost" }), ghostOnPhone, "hidden pointer-coarse:inline-flex")}>
+        <SheetTrigger className={cn(buttonVariants({ size: "sm", variant: "outline" }), "hidden pointer-coarse:inline-flex")}>
           {title}
           <ChevronDown aria-hidden />
         </SheetTrigger>
