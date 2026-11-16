@@ -546,6 +546,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
 
 ## D-089 · 2026-09-25 · Each person signs in as themselves, with one of three roles (Connor, after the demo)
+- **Amended by D-536:** a writer also edits facts, RFP details and every Library entry; a super admin keeps people, roles, policy, closing and deleting.
 - **Why.** Every act was recorded as Nikki Parker (`DEMO_ACTOR_ID`, audit T-14, set-aside D6), and forms sent the decider's name from the browser. Super admin was a shared second password (#175). Connor held per-person sign-in until after the demo and limited super admin to Nikki and himself (2026-09-24 19:16Z).
 - **Off switch.** Nothing changes until `SIGN_IN=on` is set. Off, the site password, the admin password and the demo actor work exactly as before. On, the site password is no longer asked: every page and route needs a session, and the proxy sends a browser without one to `/sign-in`. Review links (`/r/`), the agent endpoint and the invite page stay open.
 - **First super admin.** With sign-in on and nobody able to sign in, `/sign-in` asks for a name, a work email, a new password and the admin password (the site password when there is none). An existing person with that email is used, so Nikki's account keeps `nikki.parker` and her history.

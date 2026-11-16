@@ -507,8 +507,8 @@ export const WORKFLOW_EVENT_TYPES = [
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 
 /**
- * D-089. What a signed-in person may do. A super admin also changes people, roles, RFP details
- * and closes; a writer does the RFP and Library work; a viewer sees everything and changes nothing.
+ * D-089, D-536. What a signed-in person may do. A writer edits RFPs, the Library and facts; a super
+ * admin also changes people, roles and policy, and closes or deletes; a viewer sees everything and changes nothing.
  * SMEs need no account: they answer through review links (D-018).
  */
 export const ACCOUNT_ROLE = ["super_admin", "writer", "viewer"] as const;
