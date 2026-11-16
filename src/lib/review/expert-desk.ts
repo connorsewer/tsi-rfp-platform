@@ -203,10 +203,13 @@ export function closedByApproval(db: Db, rfp_id: string): Map<string, { by: stri
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn")))
-    .all()
-    .filter((e) => (e.metadata as { reason?: string } | null)?.reason === "approved_without_expert" && e.related_object_id);
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  // Only a question's latest withdrawal counts: after an approval's Undo, a later withdrawal for another reason is not this close.
+  const latest = new Map(rows.filter((e) => e.related_object_id).map((e) => [e.related_object_id!, e] as const));
   const out = new Map<string, { by: string; at: string; reason: string; review_ids: string[] }>();
-  for (const e of rows) {
+  for (const e of latest.values()) {
+    if ((e.metadata as { reason?: string } | null)?.reason !== "approved_without_expert") continue;
     const by = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, e.actor_id)).get()?.name ?? "TSI";
     out.set(e.related_object_id!, { by, at: e.event_at, reason: e.reason ?? "", review_ids: ((e.metadata as { review_ids?: string[] }).review_ids ?? []) });
   }
