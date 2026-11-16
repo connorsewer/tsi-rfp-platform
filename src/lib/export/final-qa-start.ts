@@ -17,11 +17,13 @@ import { span } from "@/lib/rfp/lifecycle";
  * Undo this turn) moves it back, while final QA is not signed off. Nothing here runs on a page load or
  * in the background: only these acts and their ways back call it.
  *
- * Off (`policy.final_qa.starts_itself`, or env `FINAL_QA_START=press`), a person presses Start as
+ * Off (`policy.final_qa.starts_itself`, pending Connor; env `FINAL_QA_START=itself` turns it on, `press`
+ * keeps it off), a person presses Start as
  * before, and the start, the sign-off and the send check what they checked before.
  */
 export function qaStartsItself(): boolean {
-  return process.env.FINAL_QA_START?.trim() !== "press" && policy.final_qa.starts_itself.value;
+  const env = process.env.FINAL_QA_START?.trim();
+  return env === "itself" || (env !== "press" && policy.final_qa.starts_itself.value);
 }
 
 /** Final QA can start from here: drafting and the review states before it. */
@@ -109,7 +111,7 @@ export function reopenWhenUndone(db: Db | Tx, input: { rfp_id: string; actor_id:
   const start = standingStart(db, input.rfp_id);
   const by = start && startedBy(start);
   if (!start || !by || (input.by.response_item_id ? by.response_item_id !== input.by.response_item_id : by.tie_id !== input.by.tie_id)) return false;
-  moveBack(db, input.rfp_id, start, { actor_id: input.actor_id, correlation_id: input.correlation_id, reason: "The act that made every question done was taken back, so final QA waits again.", metadata: { ...input.by } });
+  moveBack(db, input.rfp_id, start, { actor_id: input.actor_id, correlation_id: input.correlation_id, reason: "An approval or a file was taken back, so not every question is done. Final QA waits again.", metadata: { ...input.by } });
   return true;
 }
 

@@ -164,8 +164,7 @@ describe("response states", () => {
     expect(result.response_item.status).toBe("approved");
     expect(result.response_item.owner_approved_by).toBe("nikki.parker");
     expect(db.select().from(requirements).where(eq(requirements.requirement_id, items[0].requirement.requirement_id)).get()?.status).toBe("reviewed");
-    // D-528: the RFP's one question is now done, so its approval starts final QA in the same act.
-    expect(eventTypes(db)).toEqual(["response_item.approved", "final_qa.started"]);
+    expect(eventTypes(db)).toEqual(["response_item.approved"]);
   });
 
   it("refuses to approve while a blocked claim is in the text, even with a reason", () => {

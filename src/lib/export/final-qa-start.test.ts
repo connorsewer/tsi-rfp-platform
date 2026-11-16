@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recordAnswer } from "@/lib/review/sme";
@@ -9,6 +9,8 @@ import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa } from "./f
 import { STARTED_BY_LAST_DONE } from "./final-qa-start";
 import { submissionChecklist } from "./submission";
 
+// D-528 is pending Connor, so these tests turn it on; the last describe holds it off.
+beforeEach(() => vi.stubEnv("FINAL_QA_START", "itself"));
 afterEach(() => vi.unstubAllEnvs());
 
 const NIKKI = "nikki.parker";
@@ -54,6 +56,18 @@ describe("D-528: final QA starts by itself when the last question is done", () =
     expect(started).toMatchObject({ actor_id: JOANA, actor_type: "user", previous_state: "drafting", new_state: "final_qa", reason: STARTED_BY_LAST_DONE, correlation_id: `review-${open.response_item_id}` });
     expect(started.metadata).toMatchObject({ questions: 2, started_by_last_done: { response_item_id: open.response_item_id } });
     expect(finalQaStatus(db, rfp_id)).toMatchObject({ state: "in_qa", started_by: JOANA });
+  });
+
+  it("approving several answers in a row, as Approve N clean does (one approveResponse each), starts final QA once, on the last, under the presser's name", () => {
+    const { db, rfp_id, open } = seed();
+    const q3 = db.insert(S.requirements).values({ rfp_id, ordinal: 3, source_label: "1.03", category: "security", requirement_text: "1.03", normalized_requirement: "1.03" }).returning().get();
+    const third = db.insert(S.response_items).values({ rfp_id, requirement_id: q3.requirement_id, response_text: "We log access.", status: "drafted" }).returning().get();
+    db.insert(S.workflow_events).values({ correlation_id: "test", rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "test", related_object_type: "response_item", related_object_id: third.response_item_id }).run();
+    for (const id of [open.response_item_id, third.response_item_id]) approve(db, id, NIKKI);
+    const starts = events(db).filter((e) => e.event_type === "final_qa.started");
+    expect(starts).toHaveLength(1);
+    expect(starts[0]).toMatchObject({ actor_id: NIKKI, correlation_id: `review-${third.response_item_id}` });
+    expect(state(db, rfp_id)).toBe("final_qa");
   });
 
   it("an approval that leaves a question open moves nothing", () => {

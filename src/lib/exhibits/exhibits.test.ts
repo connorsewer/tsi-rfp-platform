@@ -236,6 +236,7 @@ describe("Undo this turn on exhibits", () => {
 
   it("D-528: the tie that fills the last slot starts final QA, and Undo this turn moves it back with the tie; untie and tie again do the same", async () => {
     const s = setup();
+    vi.stubEnv("FINAL_QA_START", "itself");
     const lifecycle = () => s.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).get()!.lifecycle_state;
     for (const q of [s.security, s.reports]) s.db.insert(S.response_items).values({ rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Yes.", status: "approved" }).run();
     const id = add(s, "Audit 2026.pdf");
