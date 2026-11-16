@@ -24,3 +24,21 @@ test("choosing an owner in the row sets it and does not open the fact", async ({
   await expect(picker).toContainText("Add owner");
   expect(new URL(page.url()).searchParams.get("ev")).toBeNull();
 });
+
+test("a day picked as Last checked waits, and Undo records nothing", async ({ page }) => {
+  await page.goto("/content/facts", { waitUntil: "load" });
+  const registry = page.getByRole("table", { name: "Facts registry" });
+  const picker = registry.getByRole("button", { name: /^Last checked, Clearlake acquisitions:/ });
+  const before = await picker.getAttribute("aria-label");
+
+  await picker.click();
+  await page.getByRole("textbox", { name: "Last checked, Clearlake acquisitions, type a day" }).fill("2026-03-02");
+  await page.keyboard.press("Enter");
+  await expect(picker).toHaveAttribute("aria-label", /March 2, 2026|Mar 2, 2026/);
+  const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Checked Clearlake acquisitions on Mar 2, 2026." });
+  await toast.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByText("Undone. Nothing was recorded.")).toBeVisible();
+  await expect(picker).toHaveAttribute("aria-label", before!);
+  await page.reload({ waitUntil: "load" });
+  await expect(picker).toHaveAttribute("aria-label", before!);
+});

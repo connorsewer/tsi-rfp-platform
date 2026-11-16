@@ -1,12 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { confirmFactAct, setFactKeepingAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
 import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 import { withAdmin } from "@/components/shell/admin-prompt";
-import { useUndo } from "@/components/shell/undo";
+import { useRestore, useUndo } from "@/components/shell/undo";
 import { useZone } from "@/components/shell/zone";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { DatePicker } from "@/components/tsi/date-picker";
@@ -26,8 +26,7 @@ type Result = { ok: boolean; message: string; admin?: true };
 
 /**
  * One save at a time, and the page read again when it landed. An owner or cycle change offers Undo, which sets back
- * what the row held; a check is a person's word on the fact (a confirm act), so it has no Undo, and the record keeps
- * the check it replaced.
+ * what the row held. A check (CheckedPick) is held instead.
  */
 function useKeep() {
   const [pending, start] = useTransition();
@@ -83,20 +82,41 @@ export function OwnerPick({ factId, label, steward, people, canEdit }: { factId:
   );
 }
 
+/**
+ * A check is a person's word on the fact (a confirm act, which Undo cannot reverse), so it is held for a few seconds
+ * before it is written, as every other act Undo cannot reverse: Undo in that time records nothing (undo.tsx › hold).
+ * The cell shows the picked day while it waits. The record keeps the check it replaced.
+ */
 export function CheckedPick({ factId, label, steward, canEdit }: { factId: string; label: string; steward: Stewardship; canEdit: boolean }) {
   const zone = useZone();
-  const { pending, run } = useKeep();
+  const { hold } = useUndo();
+  const key = `fact-check:${factId}`;
   const day = steward.checked_at ? tsiDayOf(steward.checked_at) : "";
+  // The day picked, over the day the record held then: once the page is read again with the new check, the record wins.
+  const [picked, setPicked] = useState<{ on: string; over: string } | null>(null);
+  const shown = picked && picked.over === day ? picked.on : day;
+  useRestore(key, () => setPicked(null));
   if (!canEdit) return <span className={cn("block truncate tabular-nums", !day && "text-muted-foreground")}>{steward.checked_at ? monthDayYear(steward.checked_at, zone) : "—"}</span>;
+  const check = (on: string) => {
+    setPicked({ on, over: day });
+    hold({
+      key,
+      message: on === tsiDay() ? `Checked ${label} today.` : `Checked ${label} on ${monthDayYear(`${on}T12:00:00.000Z`, zone)}.`,
+      commit: async () => {
+        const r = await withAdmin(() => confirmFactAct(factId, on))();
+        if (!r.ok) setPicked(null);
+        return r;
+      },
+    });
+  };
   return (
     <DatePicker
       aria-label={`Last checked, ${label}`}
-      value={day}
+      value={shown}
       max={tsiDay()}
       required
       placeholder="—"
-      disabled={pending}
-      onChange={(on) => on && on !== day && run(() => confirmFactAct(factId, on))}
+      onChange={(on) => on && on !== shown && check(on)}
       className={cn(QUIET, "gap-1.5 [&>svg:first-child]:hidden")}
     />
   );
