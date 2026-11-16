@@ -23,6 +23,7 @@ import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } fro
 import { fileOfRows, listStates } from "./list-confirm";
 import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
+import { checkedRows } from "./checked";
 import { wordsChanged, type WordsChange } from "./words-changed";
 
 /**
@@ -165,6 +166,8 @@ export interface RequirementView {
   words: WordsChange | null;
   /** The row this one repeats, when a read listed one question twice for one answer cell (PECO); null otherwise. */
   twin_of: { requirement_id: string; label: string | null } | null;
+  /** D-523: set when a person ticked the row as worked through, with who and when; null otherwise. */
+  checked: { by: string; at: string } | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -400,6 +403,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const gone = passagesGone(db, reqs);
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
   const changedWords = wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster);
+  const ticked = checkedRows(db, rfp_id);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
   const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
@@ -446,6 +450,10 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       scan: scanOf.get(r.requirement_id) ?? null,
       words: changedWords.get(r.requirement_id) ?? null,
       twin_of: twinOf.get(r.requirement_id) ?? null,
+      checked: (() => {
+        const t = ticked.get(r.requirement_id);
+        return t ? { by: actorName(t.by, roster), at: t.at } : null;
+      })(),
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;

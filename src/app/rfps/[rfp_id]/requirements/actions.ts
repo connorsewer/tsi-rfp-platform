@@ -109,6 +109,9 @@ export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: 
   reason: field(formData, "reason") || null,
 }));
 
+/** D-523: rows ticked as worked through, or the tick taken off. The ids come comma-separated in `requirement_ids`. */
+export const checkRowsAction = serverAction("requirement_check", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), checked: field(formData, "checked") === "true" }));
+
 /**
  * D-509: the expert for the rows picked, or the open row. `expert` is "person:<id>", "department:<id>" or "none". The ids
  * come comma-separated in `requirement_ids`.

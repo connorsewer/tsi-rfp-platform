@@ -320,6 +320,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     attachArtifactFile: ["writer"],
     attachKeyPersonnelAction: ["writer"],
     changeKindsAction: ["writer"],
+    checkRowsAction: ["writer"],
     clearArtifactAction: ["writer"],
     closeExpertDocumentAction: ["writer"],
     confirmDestinationsAction: ["writer"],

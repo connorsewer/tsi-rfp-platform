@@ -12,6 +12,7 @@ import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
 import { DRAFTING_ACTIONS } from "@/lib/draft/drafting-actions";
 import { OWNER_ACTIONS } from "@/lib/write/owner-actions";
 import { EXPERT_ACTIONS } from "@/lib/write/expert-actions";
+import { CHECKED_ACTIONS } from "@/lib/extract/checked-actions";
 import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
@@ -68,6 +69,7 @@ export const REGISTRY = {
   ...DRAFTING_ACTIONS,
   ...OWNER_ACTIONS,
   ...EXPERT_ACTIONS,
+  ...CHECKED_ACTIONS,
   ...GO_NO_GO_ACTIONS,
   ...SME_ACTIONS,
   ...LINK_ACTIONS,
