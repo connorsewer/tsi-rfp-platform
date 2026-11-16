@@ -225,6 +225,7 @@ export function ApproveDispatch({
       <ActFooter
         act={quiet ? "Approve only this question" : "Approve and make link"}
         primary={!quiet}
+        variant={quiet ? "outline" : undefined}
         actorName={actor}
         pending={pending}
         missing={missing}

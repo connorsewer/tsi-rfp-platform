@@ -66,8 +66,8 @@ export function SendToExpert({
       <ol className="flex list-decimal flex-col gap-1 ps-5 text-table">
         {questions.map((q) => (
           <li key={q.id}>
-            {q.subject}
-            <span className="text-muted-foreground"> · Due {q.due_at ? weekdayMonthDay(q.due_at) : usualWords}</span>
+            <span className="block">{q.subject}</span>
+            <span className="block whitespace-nowrap text-meta text-muted-foreground">Due {q.due_at ? weekdayMonthDay(q.due_at) : usualWords}</span>
           </li>
         ))}
       </ol>
