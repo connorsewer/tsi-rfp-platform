@@ -38,12 +38,15 @@ const decisionVersions = (rfp_id: string, state: string, pkg: DecisionPackageRow
   [`rfp_state:${rfp_id}`]: state,
 });
 
+/** Which of the two pursue-decision acts: a writer records one, a super admin revises the one in force (D-091). */
+export type DecisionAct = "record" | "revise";
+
 /**
  * The pursue decision's card (`bid_decision_record`), or a super admin's revision of the decision in force
  * (`bid_decision_revise`, D-091). It reads the package the page reads, the latest, and refuses any other; it offers the
  * decisions the page offers (only no-pursue before a package exists), with the package's suggestion as the dashed mark.
  */
-export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id: string | null }, revises: boolean): Preview {
+export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id: string | null }, act: DecisionAct): Preview {
   const rfp = rfpOf(db, i.rfp_id);
   if (!rfp) return nope("That RFP cannot be found.");
   const pkg = latestPackage(db, i.rfp_id);
@@ -52,7 +55,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   if (named !== (pkg?.decision_package_id ?? null))
     return nope(pkg ? "That is not the RFP's latest decision package. Read Decision again for its id." : "No decision package yet, so there is none to name. A no-pursue is recorded without one.");
   const state = rfp.lifecycle_state;
-  if (revises) {
+  if (act === "revise") {
     if (!final) return nope("There is no decision to revise yet. Record one first.");
     if (canDecide(state)) return nope(`${quoted(label(final.decision))} leaves the RFP waiting on its pursue decision. Record the decision rather than revise it.`);
     if (!canRevise(state)) return nope("The plan has started, so the decision cannot be revised here. Close the RFP, or reopen it, from its details.");
@@ -65,7 +68,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   // The page's note above its form: a pursue rests on the Triage checks (D-151), so the card says so before the person picks one.
   const waits = pkg && pursueWaitsOnTriage(db, i.rfp_id) ? "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue does not." : null;
   return {
-    says: revises
+    says: act === "revise"
       ? `Record a revised pursue decision on ${rfp.rfp_name} in place of ${quoted(label(final!.decision))}, which stays on the record${from}, under your name`
       : pkg
         ? `Record the pursue decision on ${rfp.rfp_name}${from}, under your name`
@@ -85,7 +88,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
       // The page lists the package's sections as evidence; with no package there are none to tick.
       evidence_reference_ids: form.evidence.length ? { options: form.evidence } : { asked: false },
     },
-    form: { ...form, ...(revises ? { actLabel: REVISED_ACT } : {}), ...(waits ? { waits } : {}) },
+    form: { ...form, ...(act === "revise" ? { actLabel: REVISED_ACT } : {}), ...(waits ? { waits } : {}) },
   };
 }
 

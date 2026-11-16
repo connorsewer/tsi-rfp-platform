@@ -15,7 +15,7 @@ import { label } from "@/lib/rfp/labels";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { latestPackage } from "./context";
 import { recordBidDecision } from "./decision";
-import { decisionPreview, preDecisionPreview } from "./decision-previews";
+import { decisionPreview, preDecisionPreview, type DecisionAct } from "./decision-previews";
 import { LANES } from "./form-words";
 import { authorizePreDecisionWork } from "./predecision";
 import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
@@ -102,7 +102,7 @@ const decisionPerson: PersonField<keyof z.output<typeof decisionInput> & string>
   { name: "evidence_reference_ids", label: "Evidence considered", kind: "picks" },
 ];
 
-function decide(revises: boolean) {
+function decide(act: DecisionAct) {
   return async (i: z.output<typeof decisionInput>, { db, principal, gateway }: { db: Db; principal: { actor_id: string; correlation_id: string }; gateway?: AiGateway }): Promise<Said> => {
     let result: ReturnType<typeof recordBidDecision>;
     try {
@@ -118,7 +118,7 @@ function decide(revises: boolean) {
         evidence_reference_ids: i.evidence_reference_ids.filter(Boolean),
         next_action: i.next_action,
         correlation_id: principal.correlation_id,
-        revises,
+        revises: act === "revise",
       });
     } catch (err) {
       return { ok: false, message: plainError(err) };
@@ -130,7 +130,7 @@ function decide(revises: boolean) {
     const next = gw && startStep(db, gw, i.rfp_id, "plan", { after: "pursued" }).ok ? " A tier suggestion and a plan for it are on their way to Plan & assign." : "";
     // D-506 step 2: pursuing allows drafting, so first drafts start now, with the plan or without it.
     if (gw) await startFirstDraftsAfter(db, gw, i.rfp_id, "pursue");
-    return { ok: true, message: `Decision ${revises ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
+    return { ok: true, message: `Decision ${act === "revise" ? "revised" : "recorded"}${result.override_flag ? " as an override" : ""}. ${moved}${next}` };
   };
 }
 
@@ -206,10 +206,10 @@ export const DECISION_ACTIONS = {
     input: decisionInput,
     person: decisionPerson,
     form: "pursue",
-    preview: (i, { db }) => decisionPreview(db, i, false),
+    preview: (i, { db }) => decisionPreview(db, i, "record"),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: decide(false),
+    run: decide("record"),
   }),
 
   /** D-091. A super admin revises the decision in force: a new row, the old one kept. */
@@ -224,10 +224,10 @@ export const DECISION_ACTIONS = {
     input: decisionInput,
     person: decisionPerson,
     form: "pursue",
-    preview: (i, { db }) => decisionPreview(db, i, true),
+    preview: (i, { db }) => decisionPreview(db, i, "revise"),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: decide(true),
+    run: decide("revise"),
   }),
 
   /** Rule 12 "pre-decision work authorization": work starts before the decision, under a cap in hours. */
