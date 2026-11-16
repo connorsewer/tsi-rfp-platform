@@ -4,12 +4,14 @@ import { useUndo, useHeld } from "@/components/shell/undo";
 import type { ActResult } from "@/components/tsi/human-act";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { weekdayMonthDay } from "@/lib/format/date";
 
 /**
- * Signet Lite B6: one press sends one expert every question waiting for them that this list shows. The
- * questions' words are on the page above the button, and the button names the count and the person. The
- * press waits 6 s with Undo (D-522) before anything is approved or sent; the toast says "Sent" only after
- * the act returned ok. The Sign-off page places this same component on each expert's group.
+ * Signet Lite B6: one press puts every question waiting for one expert that this list shows on their one link. The
+ * questions' words and due dates are on the page above the button, and the button says what really happens: "Send"
+ * only when Signet emails them, else "Make one link" or "Add ... to their link". The press waits 6 s with Undo (D-522)
+ * before anything is approved; the toast speaks only after the act returned ok. It is the primary; the single
+ * question's approve beside it is the quiet "Approve only this question".
  */
 export function SendToExpert({
   rfpId,
@@ -17,11 +19,17 @@ export function SendToExpert({
   questions,
   send,
   onLink,
+  emails,
+  hasLink,
 }: {
   rfpId: string;
   person: { id: string; name: string };
-  /** The questions waiting for this person, as shown, in order. The press sends exactly these. */
-  questions: Array<{ id: string; subject: string }>;
+  /** The questions waiting for this person, as shown, in order, each with its own due date. The press sends exactly these. */
+  questions: Array<{ id: string; subject: string; due_at: string | null }>;
+  /** Signet emails the expert their new link (email on, and no link yet). */
+  emails: boolean;
+  /** The expert already has a link on this RFP: the questions go on it and nothing is emailed. */
+  hasLink: boolean;
   send: (
     rfp_id: string,
     sme_person_id: string,
@@ -40,6 +48,12 @@ export function SendToExpert({
   const n = questions.length;
   const words = `${n} ${n === 1 ? "question" : "questions"}`;
   const ids = questions.map((q) => q.id);
+  // The words say what really happens: Signet sends only when it emails them.
+  const [idle, busy] = emails
+    ? [`Send ${words} to ${person.name}`, `Sending ${words} to ${person.name}`]
+    : hasLink
+      ? [`Add ${words} to ${person.name}’s link`, `Adding ${words} to ${person.name}’s link`]
+      : [`Make one link for ${words}`, `Making one link for ${words} for ${person.name}`];
   return (
     <section aria-labelledby={`${key}-h`} className="flex flex-col gap-2">
       <h3 id={`${key}-h`} className="text-table font-semibold">
@@ -47,19 +61,21 @@ export function SendToExpert({
       </h3>
       <ol className="flex list-decimal flex-col gap-1 ps-5 text-table">
         {questions.map((q) => (
-          <li key={q.id}>{q.subject}</li>
+          <li key={q.id}>
+            {q.subject}
+            {q.due_at && <span className="text-muted-foreground"> · Due {weekdayMonthDay(q.due_at)}</span>}
+          </li>
         ))}
       </ol>
       <div>
         <Button
           type="button"
-          variant="outline"
-          size="sm"
+          className="min-h-11"
           disabled={held}
           onClick={() =>
             hold({
               key,
-              message: `Sending ${words} to ${person.name}`,
+              message: busy,
               commit: () => send(rfpId, person.id, ids),
               onCommitted: (r) => {
                 const made = r as ActResult;
@@ -74,9 +90,7 @@ export function SendToExpert({
             })
           }
         >
-          {held
-            ? `Sending ${words} to ${person.name}`
-            : `Send ${words} to ${person.name}`}
+          {held ? busy : idle}
         </Button>
       </div>
     </section>

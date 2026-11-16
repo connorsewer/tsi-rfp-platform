@@ -118,12 +118,15 @@ export function ApproveDispatch({
   approve,
   focusRef,
   onLink,
+  quiet = false,
 }: {
   rfpId: string;
   row: SmeRow;
   actorName: string;
   approve: (rfp_id: string, fd: FormData) => Promise<ActResult>;
   focusRef?: React.RefObject<HTMLFormElement | null>;
+  /** B6: Send all to this expert is the primary, so this one is the quiet "only this question". */
+  quiet?: boolean;
   /** Approving makes the expert's link, shown once. */
   onLink?: (link: MadeLink) => void;
 }) {
@@ -200,7 +203,7 @@ export function ApproveDispatch({
       <p className={HELP}>
         {row.link.has
           ? `When you approve, the question goes on ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They already have this link. Nothing is sent.`
-          : `When you approve, the app makes ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They can answer on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing is sent. You copy the link and send it yourself."}`}
+          : `When you approve, Signet makes ${row.person ? `${firstName(row.person.name)}\u2019s expert link` : "their link"}. They can answer on any device. ${emailOn ? "Signet emails them the question and the link." : "Nothing is sent. You copy the link and send it yourself."}`}
         {due.status === "pending_approval" && (
           <>
             {" "}
@@ -220,7 +223,8 @@ export function ApproveDispatch({
         </p>
       )}
       <ActFooter
-        act="Approve and make link"
+        act={quiet ? "Approve only this question" : "Approve and make link"}
+        primary={!quiet}
         actorName={actor}
         pending={pending}
         missing={missing}
@@ -767,7 +771,7 @@ export function SmeQuestions({
 
   const shown = rows.filter((r) => inFilter(r, p.status as SmeFilter, now, live));
   // Signet Lite B6: every question waiting for approval for one person, as the list orders them.
-  const waitingFor = (person_id: string) => rows.filter((r) => r.status === "pending_dispatch_approval" && r.person?.id === person_id).map((r) => ({ id: r.id, subject: r.subject }));
+  const waitingFor = (person_id: string) => rows.filter((r) => r.status === "pending_dispatch_approval" && r.person?.id === person_id).map((r) => ({ id: r.id, subject: r.subject, due_at: r.due_at }));
   const open = shown.find((r) => r.id === p.q) ?? shown[0] ?? null;
   // D-358: which of the question's own changes is open from More, for which question, so it closes when another opens.
   const [headEditOf, setHeadEditOf] = useState<{ id: string; what: "due" | "expert" } | null>(null);
@@ -1296,6 +1300,8 @@ export function SmeQuestions({
                         key={`all-${open.person.id}`}
                         rfpId={rfpId}
                         person={open.person}
+                        emails={emailOn && !open.link.has}
+                        hasLink={open.link.has}
                         questions={waitingFor(open.person.id)}
                         send={sendAll}
                         onLink={(l) => {
@@ -1313,6 +1319,7 @@ export function SmeQuestions({
                       approve={approve}
                       focusRef={approveRef}
                       onLink={setMade}
+                      quiet={!!sendAll && !!open.person && waitingFor(open.person.id).length > 1}
                     />
                     </div>
                   ) : (
