@@ -45,6 +45,8 @@ const KEYS = {
  *   are 0.05x ($0.10), fetched 2026-10-12.
  *   Haiku 5.5 (fetched 2026-10-12) is priced by prompt length: $0.10 / $0.50 up to 100,000 input tokens, five
  *   times that above it.
+ *   Fable 5.2 (fetched 2026-11-16) costs $8 / $40, cache reads 0.025x ($0.20), 5-minute writes $10: cheaper than
+ *   Fable 5.1. Picker only.
  * OpenAI: https://developers.openai.com/api/docs/pricing (standard tier), fetched 2026-09-22.
  *   GPT-6 Luna ($0.10 / $0.50) is the fast tier and GPT-6 Sol ($2 / $10) the reasoning tier (D-015).
  *   GPT-6 Astra is retired from this app; its old ai_runs rows keep the cost they recorded.
@@ -75,6 +77,7 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "claude-sonnet-5-5", label: "Claude Sonnet 5.5", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "claude-opus-5-5", label: "Claude Opus 5.5", input_per_million_usd: 4, output_per_million_usd: 20, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 5 },
     { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
+    { model_id: "claude-fable-5-2", label: "Claude Fable 5.2", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 10 },
   ],
   // Cached input and cache writes from developers.openai.com/api/docs/pricing (Standard, short context), read 8 Oct 2026; GPT-6.1 Terra read 2 Nov 2026.
   openai: [
