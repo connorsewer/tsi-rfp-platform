@@ -258,7 +258,7 @@ describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
     expect(db.select().from(shipped_answers).all()).toEqual([]);
 
     const ran = await runAction(PROPOSAL, WENDY, input, { db });
-    expect(ran).toMatchObject({ ok: true, message: expect.stringContaining("Read 1 answer from the proposal to Denver Health") });
+    expect(ran).toMatchObject({ ok: true, message: "Found 1 question with its answer. Left out: 1 pricing answer. Of the answers found, 1 is new to the library. New and reworded answers wait in From RFPs for a person to decide." });
     expect(db.select().from(shipped_answers).all()).toMatchObject([{ buyer: "Denver Health", shipped_on: "2026-10-01", match: "new" }]);
     expect(db.select().from(content_items).all()).toEqual([]);
     // The Word file is kept, as the Library's own upload keeps it.

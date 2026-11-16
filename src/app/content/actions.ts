@@ -77,7 +77,7 @@ export async function addProposal(fd: FormData): Promise<{ ok: boolean; message:
   revalidatePath("/content");
   revalidatePath("/content/inbox");
   revalidatePath("/content/review");
-  return { ok: true, message: r.message, found: r.found, ...(r.approved ? { lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
+  return { ok: true, message: r.message, ...(r.approved ? { found: r.found, lines: r.lines, batch_ids: r.approved.batch_ids, held: r.approved.held } : {}) };
 }
 
 /** An edited copy of library entries back from Word. Each change waits for a person. */

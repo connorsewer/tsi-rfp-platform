@@ -190,7 +190,8 @@ export async function addSubmittedProposal(
     },
   });
   const found = foundLine(read);
-  if (!input.approved_before_sent) return { ok: true, message: proposalLine(facts, report), found, bid_key: facts.bid_key, report };
+  // One line: what the reader found, then what the library made of it.
+  if (!input.approved_before_sent) return { ok: true, message: `${found} ${proposalLine(facts, report)}`, found, bid_key: facts.bid_key, report };
   // Only this file's pieces: an earlier file sent to the same buyer on the same day keeps its own state.
   const mine = new Set(pieces.map((p) => `${p.question}\u0000${p.answer}`));
   const piece_ids = db
@@ -220,7 +221,7 @@ export function foundLine(read: Pick<ProposalRead, "format" | "pieces" | "left_o
   return out.length ? `${head} Left out: ${out.join("; ")}.` : head;
 }
 
-/** What adding it did, in one line a toast or an Ask card can carry. */
+/** What adding it did, after `foundLine` says what was read, in one line a toast or an Ask card can carry. */
 export function proposalLine(facts: Pick<ProposalFacts, "buyer">, r: ShippedImportReport): string {
   if (r.added === 0) return `This proposal to ${facts.buyer} was already added. Nothing new was found in it.`;
   const say = (n: number, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : null);
@@ -231,7 +232,7 @@ export function proposalLine(facts: Pick<ProposalFacts, "buyer">, r: ShippedImpo
     say(r.by_match.new, "is new to the library", "are new to the library"),
   ].filter(Boolean);
   const waits = r.by_match.newer + r.by_match.new ? " New and reworded answers wait in From RFPs for a person to decide." : "";
-  return `Read ${count(r.pieces, "answer")} from the proposal to ${facts.buyer}: ${parts.join(", ")}.${waits}`;
+  return `Of the answers found, ${parts.join(", ")}.${waits}`;
 }
 
 export interface AddedProposal {
