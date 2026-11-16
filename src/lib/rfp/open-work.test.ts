@@ -1,9 +1,13 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, signOffRefusal, startFinalQa } from "@/lib/export/final-qa";
-import { blocksSubmission, submissionChecklist } from "@/lib/export/submission";
+import { blocksSubmission, confirmNoArtifacts, submissionChecklist } from "@/lib/export/submission";
+import { switchMatrix } from "@/lib/export/matrix";
+import { attachLibraryDocument } from "@/lib/library/artifacts";
+import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { openWork, stopping } from "./open-work";
 
 /**
@@ -31,7 +35,35 @@ const ALL_CHECKS = {
   attested_at: "2026-09-01T00:00:00.000Z",
 };
 
-type Open = "none" | "questions" | "unchecked" | "to_confirm" | "gate" | "artifact" | "pricing" | "signed" | "mandatory" | "portal" | "final_qa";
+type Open =
+  | "none"
+  | "questions"
+  | "unchecked"
+  | "to_confirm"
+  | "leftovers"
+  | "gate"
+  | "artifact"
+  | "expired"
+  | "replaced"
+  | "stale_team"
+  | "none_unconfirmed"
+  | "none_confirmed"
+  | "due_later"
+  | "pricing"
+  | "signed"
+  | "mandatory"
+  | "printed"
+  | "draft_checks"
+  | "portal"
+  | "final_qa";
+
+/** A library document, as the library holds one. */
+const libraryDoc = (db: Db, title: string, meta: Record<string, unknown>, trust_status = "imported_unreviewed") =>
+  db
+    .insert(S.content_items)
+    .values({ title, content_type: "attachment", content_text_or_reference: title, content_hash: title, trust_status: trust_status as never, origin: "document_library", metadata: { entity: "TSI", superseded_by: null, ...meta } })
+    .returning()
+    .get();
 
 function seed(open: Open, state: "drafting" | "final_qa" = "final_qa", signedOff = true) {
   const db: Db = openDb(":memory:");
@@ -41,7 +73,9 @@ function seed(open: Open, state: "drafting" | "final_qa" = "final_qa", signedOff
     .returning()
     .get();
   const rfp_id = rfp.rfp_id;
-  db.insert(S.portal_checklists).values(open === "portal" ? { rfp_id, portal_name: "Testing portal" } : { rfp_id, ...ALL_CHECKS }).run();
+  db.insert(S.portal_checklists)
+    .values(open === "portal" ? { rfp_id, portal_name: "Testing portal" } : open === "draft_checks" ? { rfp_id, ...ALL_CHECKS, questionnaire_sections_checked: false, upload_sections_checked: false } : { rfp_id, ...ALL_CHECKS })
+    .run();
   const answer = (label: string, ordinal: number, text: string, status: "approved" | "needs_domain_review" = "approved", checked = true) => {
     const req = db
       .insert(S.requirements)
@@ -56,6 +90,7 @@ function seed(open: Open, state: "drafting" | "final_qa" = "final_qa", signedOff
   if (open === "questions") answer("1.02", 2, "Draft words.", "needs_domain_review");
   if (open === "unchecked") answer("1.03", 3, "Approved, never checked.", "approved", false);
   if (open === "to_confirm") answer("1.04", 4, "TSI keeps records for [To confirm: how many years] years.");
+  if (open === "leftovers") answer("1.06", 7, "TSI serves [ClientName] from its Toronto office.");
   if (open === "gate") {
     const g = answer("1.05", 5, "We meet it.");
     db.insert(S.requirement_gates).values({ requirement_id: g.requirement_id, rfp_id, gate_category: "insurance", system_classification: "pass_candidate", system_rationale: "pin", confidence: 0.9 }).run();
@@ -67,7 +102,38 @@ function seed(open: Open, state: "drafting" | "final_qa" = "final_qa", signedOff
     db.insert(S.package_items).values({ rfp_id, source_type: "portal_download", original_filename: name, normalized_display_name: name, document_type, captured_by: "test", storage_reference: "unused" }).run();
   if (open !== "pricing") pkg("pricing_form", "Pricing.xlsx");
   if (open !== "signed") pkg("submission_form", "Form 3 Signature Page.pdf");
-  db.insert(S.required_artifacts).values({ rfp_id, name: "Certificate of insurance", provided: open !== "artifact" }).run();
+  // S-01: with no forms extracted, a person says none are required, or the send waits for them to.
+  if (open === "none_confirmed") confirmNoArtifacts(db, { rfp_id, actor_id: NIKKI, note: "The RFP asks for no forms." });
+  if (open !== "none_unconfirmed" && open !== "none_confirmed") {
+    const coi = db.insert(S.required_artifacts).values({ rfp_id, name: "Certificate of insurance", provided: open !== "artifact" && open !== "expired" && open !== "replaced" }).returning().get();
+    // D-021: a library file attached while current, which has since expired or been replaced.
+    if (open === "expired" || open === "replaced") {
+      const file = libraryDoc(db, "COI - TSI - exp 2026-11-15", { doc_type: "insurance_certificate", valid_through: "2026-11-15" });
+      const r = attachLibraryDocument(db, { rfp_id, required_artifact_id: coi.required_artifact_id, content_item_id: file.content_item_id, actor_id: NIKKI }, new Date("2026-11-01T15:00:00Z"));
+      if (!r.ok) throw new Error(r.message);
+      if (open === "replaced") {
+        db.update(S.content_items).set({ trust_status: "superseded", metadata: { entity: "TSI", superseded_by: null, doc_type: "insurance_certificate", valid_through: "2027-11-15" } }).where(eq(S.content_items.content_item_id, file.content_item_id)).run();
+        libraryDoc(db, "COI - TSI - exp 2027-11-15", { doc_type: "insurance_certificate", valid_through: "2027-11-15" });
+      }
+    }
+  }
+  // D-024: a resume chosen while its person was on the team, who has left since.
+  if (open === "stale_team") {
+    const lee = db.insert(S.people).values({ name: "Lee Gone" }).returning().get();
+    db.insert(S.domain_owners).values({ person_id: lee.person_id, domain: "pricing", role_type: "primary" }).run();
+    const resumes = db.insert(S.required_artifacts).values({ rfp_id, name: "Resumes of key personnel" }).returning().get();
+    const cv = libraryDoc(db, "Lee Gone - Resume - TSI - 2026", { doc_type: "resume", doc_type_label: "Resume", person: "Lee Gone", year: 2026 });
+    const r = attachKeyPersonnel(db, { rfp_id, required_artifact_id: resumes.required_artifact_id, content_item_ids: [cv.content_item_id], actor_id: NIKKI }, new Date("2026-11-01T15:00:00Z"));
+    if (!r.ok) throw new Error(r.message);
+    db.update(S.domain_owners).set({ effective_to: "2026-11-10T00:00:00Z" }).where(eq(S.domain_owners.person_id, lee.person_id)).run();
+  }
+  // D-150: a form due only on award is named, and never stops the send.
+  if (open === "due_later") db.insert(S.required_artifacts).values({ rfp_id, name: "Performance bond", timing: "on_award", provided: false }).run();
+  // D-298: the buyer's matrix printed in the response, with its rows not yet marked Comply.
+  if (open === "printed") {
+    const r = switchMatrix(db, { person_id: NIKKI, actor_id: NIKKI, role: "super_admin", via: "button", correlation_id: "pin" }, { rfp_id, on: true });
+    if (!r.ok) throw new Error(r.message);
+  }
   if (state === "final_qa") recordEvent(db, { correlation_id: "pin", rfp_id, event_type: "final_qa.started", actor_type: "user", actor_id: NIKKI, related_object_type: "rfp_opportunity", related_object_id: rfp_id });
   if (state === "final_qa" && open !== "final_qa" && signedOff) {
     recordEvent(db, { correlation_id: "pin", rfp_id, event_type: "final_qa.signed_off", actor_type: "user", actor_id: NIKKI, reason: "Read it.", related_object_type: "rfp_opportunity", related_object_id: rfp_id });
@@ -93,13 +159,35 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
     ["to_confirm", ["no_guess_blanks: Fill or remove these blanks before the bid goes out: 1.04 (1 blank)."]],
     ["gate", ["open_gates: 1 requirement that can make TSI not eligible is still undecided: 1.05. Confirm TSI meets each one, or say why not."]],
     ["artifact", ["required_artifacts: Still missing: Certificate of insurance."]],
+    ["expired", ["required_artifacts: Attached file out of date: COI - TSI - exp 2026-11-15 (expired 2026-11-15)."]],
+    ["replaced", ["required_artifacts: Attached file out of date: COI - TSI - exp 2026-11-15 (replaced by a newer version)."]],
+    ["stale_team", ["required_artifacts: Choose the team again: Lee Gone has left."]],
+    ["none_unconfirmed", ["required_artifacts: When Signet read the RFP, it found no forms or exhibits. It may have missed them. Check the solicitation and confirm none are required."]],
     ["pricing", ["pricing_form: No package item is marked as a pricing form."]],
     ["signed", ["signed_forms: No package item is marked as a submission form."]],
     ["mandatory", ["compliance_matrix: 1 mandatory requirement still open: 2.01."]],
+    ["printed", ["printed_matrix: 1 row has no Comply. Notes go in the matrix only once approved."]],
     ["final_qa", ["final_qa: Final QA started by nikki.parker. It needs a sign-off."]],
   ])("with only %s open, the send stops on exactly that row, in today's words", (open, expected) => {
     const { db, rfp_id } = seed(open);
     expect(stops(db, rfp_id)).toEqual(expected);
+  });
+
+  it.each<[Open, string, string]>([
+    ["none_confirmed", "required_artifacts", "Nikki Parker checked the solicitation: none are required. The RFP asks for no forms."],
+    ["due_later", "required_artifacts", "All 1 due with the bid are provided. Not needed with the bid: Performance bond (on award)."],
+    ["leftovers", "no_blanks", "Fill before it goes out: 1.06."],
+  ])("with %s, nothing stops the send, and the %s row says so in today's words", (open, key, detail) => {
+    const { db, rfp_id } = seed(open);
+    expect(stops(db, rfp_id)).toEqual([]);
+    expect(submissionChecklist(db, rfp_id, NOW).find((i) => i.key === key)?.detail).toBe(detail);
+  });
+
+  it("with only the Draft checks open, nothing stops the send, and Final QA's start refuses in today's words", () => {
+    const { db, rfp_id } = seed("draft_checks");
+    expect(stops(db, rfp_id)).toEqual([]);
+    const draft = seed("draft_checks", "drafting");
+    expect(startFinalQa(draft.db, { rfp_id: draft.rfp_id, started_by: NIKKI })).toEqual({ ok: false, error: "Confirm the Draft checks before starting final QA: Questionnaire sections reviewed, Upload sections reviewed." });
   });
 
   it("with the Submit checks open, the send stops on them and on the Final QA sign-off they block", () => {
@@ -120,7 +208,7 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
     expect(signOffRefusal(mandatory.db, mandatory.rfp_id)).toBe("The list of mandatory requirements has 1 open row (2.01). Close it, then sign off.");
   });
 
-  it.each<Open>(["none", "questions", "unchecked", "to_confirm", "gate", "artifact", "pricing", "signed", "mandatory", "portal", "final_qa"])(
+  it.each<Open>(["none", "questions", "unchecked", "to_confirm", "leftovers", "gate", "artifact", "expired", "replaced", "stale_team", "none_unconfirmed", "none_confirmed", "due_later", "pricing", "signed", "mandatory", "printed", "draft_checks", "portal", "final_qa"])(
     "with %s open, Send's blocking rows are exactly the open items that stop the send, and Final QA's start refuses exactly when one stops it",
     (open) => {
       const start = seed(open, "drafting");
@@ -132,7 +220,7 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
     },
   );
 
-  it.each<Open>(["none", "questions", "mandatory", "unchecked", "portal"])("with %s open, the sign-off refuses exactly when an open item stops it", (open) => {
+  it.each<Open>(["none", "questions", "mandatory", "printed", "unchecked", "draft_checks", "portal"])("with %s open, the sign-off refuses exactly when an open item stops it", (open) => {
     const { db, rfp_id } = seed(open, "final_qa", false);
     expect(signOffRefusal(db, rfp_id) !== null).toBe(stopping(openWork(db, rfp_id, NOW), "sign_off").length > 0);
   });
