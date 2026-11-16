@@ -46,9 +46,13 @@ describe("Start's file words", () => {
 
 describe("Start's answer line", () => {
   const marks = (list: AnswerMark[]) => new Map(list.map((m, i) => [`q${i}`, m] as const));
-  it("puts every answered question in exactly one part, so the parts add up", () => {
-    const t = markTally(marks(["approved", "clean", "clean", "to_read", "question_changed", "best_guess", "to_confirm", "not_drafted"]));
-    expect(answerLine(t)).toBe("7 of 8 questions have an answer. 1 is approved, 2 are clean from the library, 2 are for a person to read, 1 is a best guess and 1 has a blank to confirm.");
+  it("uses the Draft page's mark words, leaves approved to its tile, and approved plus the parts add up", () => {
+    const t = markTally(marks(["approved", "clean", "clean", "to_read", "question_changed", "proposed_change", "best_guess", "best_guess", "to_confirm", "not_drafted"]));
+    const line = answerLine(t)!;
+    expect(line).toBe("9 of 10 questions have an answer. 2 are clean from the library, 2 are best guesses, 1 has a blank to confirm, 1 has a library answer to read, 1 has a change waiting and 1 has a changed question.");
+    const parts = [...line.split(". ")[1].matchAll(/(\d+) (is|are|has|have)/g)].reduce((s, m) => s + Number(m[1]), 0);
+    expect(parts + t.approved).toBe(9);
+    expect(line).not.toMatch(/approved/);
   });
   it("leaves zero parts out, and says nothing with no questions", () => {
     expect(answerLine(markTally(marks(["clean", "clean"])))).toBe("2 of 2 questions have an answer. 2 are clean from the library.");

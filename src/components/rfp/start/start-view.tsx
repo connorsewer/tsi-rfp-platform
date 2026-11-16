@@ -3,7 +3,7 @@ import { Card } from "@/components/tsi/card";
 import { PageFrame } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { buttonVariants } from "@/components/ui/button";
-import { timeOfDay, weekdayMonthDay } from "@/lib/format/date";
+import { formatDeadlineTime } from "@/lib/rfp/dates";
 import { count } from "@/lib/format/count";
 import type { StartPage } from "@/lib/rfp/start";
 import { cn } from "@/lib/utils";
@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 export function StartView({ page, primary, addFiles }: { page: StartPage; primary: React.ReactNode; addFiles: React.ReactNode }) {
   const id = page.rfp_id;
   const { lead, tiles } = page;
-  const facts = [page.due_at ? `Due ${weekdayMonthDay(page.due_at)}, ${timeOfDay(page.due_at)}` : null, page.owner ? `Deal owner ${page.owner}` : null].filter(Boolean).join(" · ");
+  const facts = [page.due_at ? `Due ${formatDeadlineTime(page.due_at, page.due_zone)}` : null, page.owner ? `Deal owner ${page.owner}` : null].filter(Boolean).join(" · ");
   const tile = (label: string, value: string, line: React.ReactNode, href: string) => (
     <li className="min-w-0">
       <Link href={href} className="flex h-full min-h-11 flex-col gap-1 p-4 outline-none transition-colors duration-(--dur-1) hover:bg-surface-hover focus-visible:focus-ring">
@@ -52,7 +52,7 @@ export function StartView({ page, primary, addFiles }: { page: StartPage; primar
       <Card bodyClassName="p-0">
         <ul className="grid grid-cols-1 divide-y divide-border @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
         {tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : "Open the draft", `/rfps/${id}/drafting/document`)}
-        {tile("Sign-off", tiles.signoff ? count(tiles.signoff.asks, "ask") : "No asks", tiles.signoff ? tiles.signoff.line : "Nothing is asked of an expert yet.", `/rfps/${id}/review`)}
+        {tile("Sign-off", tiles.signoff ? `${tiles.signoff.answered} of ${tiles.signoff.asks}` : "No asks", tiles.signoff ? "answered by experts" : "Nothing is asked of an expert yet.", `/rfps/${id}/review`)}
         {tile("Go or no-go", tiles.decision.word, tiles.decision.owner ? `Summary for ${tiles.decision.owner}` : "Open the summary", `/rfps/${id}/decision`)}
         </ul>
       </Card>
@@ -74,9 +74,9 @@ export function StartView({ page, primary, addFiles }: { page: StartPage; primar
           </ul>
         )}
       </Card>
-      <p className="text-table text-muted-foreground">
-        Everything that happened on this RFP is on <TextLink inline href={`/rfps/${id}/timeline`}>Activity</TextLink>.
-      </p>
+      <div>
+        <TextLink href={`/rfps/${id}/timeline`}>Activity</TextLink>
+      </div>
     </PageFrame>
   );
 }

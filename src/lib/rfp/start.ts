@@ -61,7 +61,7 @@ export interface StartPage {
   unsure: number;
   tiles: {
     approved: { done: number; total: number; clean: number };
-    signoff: { line: string; asks: number } | null;
+    signoff: { line: string; asks: number; answered: number } | null;
     decision: { word: string; owner: string | null };
   };
   files: StartFile[];
@@ -109,22 +109,26 @@ export function markTally(marks: ReadonlyMap<string, AnswerMark>): Record<Answer
   return t;
 }
 
-/** The answer line. Every answered question is in exactly one part, so the parts add up; zero parts are left out. */
+/**
+ * The answer line, in the Draft page's own mark words (MARK_WORDS), so Start and Draft count the same. Approved answers
+ * are the first tile, so they are not repeated here: approved plus the parts make the answered count. Zero parts are left out.
+ */
 export function answerLine(t: Record<AnswerMark, number>): string | null {
   const all = Object.values(t).reduce((s, n) => s + n, 0);
   if (all === 0) return null;
   const answered = all - t.not_drafted;
-  const read = t.to_read + t.question_changed + t.proposed_change;
   const is = (n: number) => plural(n, "is", "are");
+  const has = (n: number) => plural(n, "has", "have");
   const parts = [
-    t.approved > 0 && `${t.approved} ${is(t.approved)} approved`,
     t.clean > 0 && `${t.clean} ${is(t.clean)} clean from the library`,
-    read > 0 && `${read} ${is(read)} for a person to read`,
     t.best_guess > 0 && `${t.best_guess} ${is(t.best_guess)} ${plural(t.best_guess, "a best guess", "best guesses")}`,
-    t.to_confirm > 0 && `${t.to_confirm} ${plural(t.to_confirm, "has", "have")} a blank to confirm`,
+    t.to_confirm > 0 && `${t.to_confirm} ${has(t.to_confirm)} a blank to confirm`,
+    t.to_read > 0 && `${t.to_read} ${has(t.to_read)} a library answer to read`,
+    t.proposed_change > 0 && `${t.proposed_change} ${has(t.proposed_change)} a change waiting`,
+    t.question_changed > 0 && `${t.question_changed} ${has(t.question_changed)} a changed question`,
   ].filter((p): p is string => !!p);
   if (!answered) return all === 1 ? "The one question has no answer yet." : `None of the ${all} questions has an answer yet.`;
-  const head = `${answered} of ${count(all, "question")} ${plural(answered, "has", "have")} an answer.`;
+  const head = `${answered} of ${count(all, "question")} ${has(answered)} an answer.`;
   if (!parts.length) return head;
   return `${head} ${parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0]}.`;
 }
@@ -167,7 +171,7 @@ export function startPage(db: Db, frame: RfpFrame, now: Date = new Date()): Star
     unsure: [...states.values()].reduce((s, f) => s + f.to_confirm + f.text_open, 0),
     tiles: {
       approved: { done: tally.approved, total: marks.size, clean },
-      signoff: asks ? { line: askLine(groups), asks } : null,
+      signoff: asks ? { line: askLine(groups), asks, answered: groups.reduce((s, g) => s + g.answered, 0) } : null,
       decision: { word: frame.decision ? (frame.decision.decision === "pursue" ? "Pursue" : frame.decision.decision === "no_pursue" ? "No pursue" : "Pursue with conditions") : "Not decided", owner },
     },
     files: items
