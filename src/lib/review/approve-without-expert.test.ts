@@ -8,6 +8,7 @@ import { people, requirement_gates, requirements, response_items, review_request
 import { seedAccounts } from "@/test/people";
 import { deskEntries, makeExpertRequest } from "./expert-desk";
 import { recordEvent } from "@/lib/domain/events";
+import { stopPage } from "./expert-page";
 import { approveWithoutExpert, sendBack } from "./states";
 
 /**
@@ -138,6 +139,33 @@ describe("approve without expert input (Signet Lite B5)", () => {
     expect(sendBack(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "The fee changed." }).ok).toBe(true);
     expect(s.status(one.q.sme_question_id)).toBe("awaiting_response");
     expect(s.linkOf(one.review_id)).toBe("open");
+  });
+
+  it("never puts a question back on a link that no longer works: it waits to be sent again, and Send back says so", () => {
+    const s = seed();
+    const r = s.req(1);
+    const a = s.answer(r.requirement_id);
+    const one = s.sent(r.requirement_id);
+    expect(approveWithoutExpert(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "On the call", seen: [one.q.sme_question_id] }).ok).toBe(true);
+    // Xena's link is stopped in between, so it is never revived.
+    expect(stopPage(s.db, { person_id: "p-xena", actor_id: JOANA.actor_id }).ok).toBe(true);
+    const back = sendBack(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "The fee changed." });
+    expect(back).toMatchObject({ ok: true, needs_sending: ["Xena Patel"] });
+    expect(s.status(one.q.sme_question_id)).toBe("approved_for_dispatch");
+    expect(s.linkOf(one.review_id)).toBe("revoked");
+    const said = s.db.select().from(workflow_events).where(eq(workflow_events.event_type, "sme_question.drafted")).all().at(-1);
+    expect(said?.reason).toBe("The answer was sent back. Xena Patel\u2019s link no longer works, so this question needs sending again.");
+  });
+
+  it("closes only the questions the person saw: one sent after the dialog opened stays open", () => {
+    const s = seed();
+    const r = s.req(1);
+    const a = s.answer(r.requirement_id);
+    const one = s.sent(r.requirement_id);
+    const later = s.sent(r.requirement_id);
+    expect(approveWithoutExpert(s.db, { response_item_id: a.response_item_id, actor_id: JOANA.actor_id, reason: "On the call", seen: [one.q.sme_question_id] })).toMatchObject({ ok: true, closed: [{ sme_question_id: one.q.sme_question_id }] });
+    expect(s.status(later.q.sme_question_id)).toBe("awaiting_response");
+    expect(s.linkOf(later.review_id)).toBe("open");
   });
 });
 

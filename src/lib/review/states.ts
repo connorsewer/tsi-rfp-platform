@@ -1,9 +1,10 @@
 import type { ACTOR_TYPE, SME_QUESTION_STATUS, WorkflowEventType } from "@/lib/domain/enums";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import type { Tx } from "@/lib/domain/tx";
+import { txDb, type Tx } from "@/lib/domain/tx";
 import { currentResponse, savedMeanwhile, writeVersion, type SavedFirst } from "@/lib/domain/latest-version";
-import { people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expert_desks, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { openPageFor, pageLapsed } from "./expert-page";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -25,7 +26,7 @@ import { isApprovedStatus } from "@/lib/review/approved";
 
 export type ResponseItemRow = typeof response_items.$inferSelect;
 /** A refusal because someone saved first carries who and which version (D-430), so a page can keep the words and say so. */
-export type StateResult = { ok: true; response_item: ResponseItemRow } | { ok: false; error: string; saved_first?: SavedFirst };
+export type StateResult = { ok: true; response_item: ResponseItemRow; needs_sending?: string[] } | { ok: false; error: string; saved_first?: SavedFirst };
 
 /** Ties every write on one answer to one event stream. */
 const correlationFor = (response_item_id: string) => `review-${response_item_id}`;
@@ -439,7 +440,8 @@ export function approveWithoutExpert(
     const who = answered.sme_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, answered.sme_person_id)).get()?.name : null;
     return { ok: false, error: `${who ?? "The expert"} answered while you were approving. Read the answer first.` };
   }
-  const open = openSentAsks(db, item.requirement_id);
+  // Only the asks the person saw are closed: one sent after the dialog opened stays open for its expert.
+  const open = openSentAsks(db, item.requirement_id).filter((q) => input.seen.includes(q.sme_question_id));
   if (!open.length) return { ok: false, error: "No expert question is open on this answer, so use Approve." };
   const at = new Date().toISOString();
   try {
@@ -500,10 +502,10 @@ export function sendBack(db: Db, input: { response_item_id: string; actor_id: st
       requirement_id: row.requirement_id,
       version: row.version,
     });
-    if (isApprovedStatus(item.status)) restoreWithdrawnByApproval(tx, row, input.actor_id);
-    return row;
+    const needs_sending = isApprovedStatus(item.status) ? restoreWithdrawnByApproval(tx, row, input.actor_id) : [];
+    return { row, needs_sending };
   });
-  return { ok: true, response_item: row };
+  return { ok: true, response_item: row.row, needs_sending: row.needs_sending };
 }
 
 /**
@@ -513,7 +515,25 @@ export function sendBack(db: Db, input: { response_item_id: string; actor_id: st
  * event its newest. The event is the swapped one, `sme_question.drafted`, naming the withdrawal it
  * reverses, so readers that drop reversed events (`withoutReversed`) no longer show the withdrawal.
  */
-function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: string): void {
+/**
+ * Whether the person still has a link that works on this RFP: their link across RFPs, open and not lapsed, or an open
+ * RFP link not yet expired. A lapsed or replaced link is never revived (expert-page.ts), so a question can only go back
+ * on a link that works.
+ */
+function linkWorks(tx: Tx, person_id: string, rfp_id: string, now: Date): boolean {
+  const page = openPageFor(txDb(tx), person_id);
+  if (page && !pageLapsed(page, now)) return true;
+  return tx
+    .select({ expires_at: expert_desks.expires_at })
+    .from(expert_desks)
+    .where(and(eq(expert_desks.person_id, person_id), eq(expert_desks.rfp_id, rfp_id), eq(expert_desks.status, "open")))
+    .all()
+    .some((d) => new Date(d.expires_at).getTime() > now.getTime());
+}
+
+/** Returns the names of the experts whose questions went back but need sending again, because their link no longer works. */
+function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: string, now: Date = new Date()): string[] {
+  const needs: string[] = [];
   const withdrawals = tx
     .select()
     .from(workflow_events)
@@ -531,11 +551,16 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
       .all()
       .sort((a, b) => b.sequence - a.sequence)[0];
     if (newest?.id !== e.event_id) continue;
-    // B5: a question "Approve without expert input" closed goes back to where it was, and its link item opens again.
-    const back = (e.metadata?.reason === CLOSED_BY_APPROVAL ? (e.previous_state ?? "awaiting_response") : "pending_dispatch_approval") as (typeof SME_QUESTION_STATUS)[number];
-    tx.update(sme_questions).set({ status: back }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    // B5: a question "Approve without expert input" closed goes back to where it was, and its link item opens again,
+    // but only while the expert's link still works. Otherwise it waits, approved, to be sent again on a new link.
+    const closedByApproval = e.metadata?.reason === CLOSED_BY_APPROVAL;
     const reopened = ((e.metadata?.review_ids as string[] | undefined) ?? []).filter(Boolean);
-    if (reopened.length) tx.update(review_requests).set({ status: "open", revoked_by: null, revoked_at: null }).where(and(inArray(review_requests.review_id, reopened), eq(review_requests.status, "revoked"))).run();
+    const onLink = closedByApproval && !!q.sme_person_id && linkWorks(tx, q.sme_person_id, q.rfp_id, now);
+    const back = (closedByApproval ? (onLink ? (e.previous_state ?? "awaiting_response") : "approved_for_dispatch") : "pending_dispatch_approval") as (typeof SME_QUESTION_STATUS)[number];
+    tx.update(sme_questions).set({ status: back }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    if (onLink && reopened.length) tx.update(review_requests).set({ status: "open", revoked_by: null, revoked_at: null }).where(and(inArray(review_requests.review_id, reopened), eq(review_requests.status, "revoked"))).run();
+    const name = closedByApproval && !onLink && q.sme_person_id ? (tx.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? "the expert") : null;
+    if (name && !needs.includes(name)) needs.push(name);
     recordEvent(tx, {
       correlation_id: correlationFor(row.response_item_id),
       rfp_id: q.rfp_id,
@@ -544,10 +569,16 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
       actor_id,
       previous_state: "withdrawn",
       new_state: back,
-      reason: back === "pending_dispatch_approval" ? "The answer was sent back, so this question waits to be sent again." : "The answer was sent back, so this question is open for the expert again.",
+      reason:
+        back === "pending_dispatch_approval"
+          ? "The answer was sent back, so this question waits to be sent again."
+          : onLink
+            ? "The answer was sent back, so this question is open for the expert again."
+            : `The answer was sent back. ${name}\u2019s link no longer works, so this question needs sending again.`,
       related_object_type: "sme_question",
       related_object_id: q.sme_question_id,
       metadata: { reverses: e.event_id, reverses_type: e.event_type, reason: "answer_sent_back", response_item_id: row.response_item_id, domain: q.domain },
     });
   }
+  return needs;
 }

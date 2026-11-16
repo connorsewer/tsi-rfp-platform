@@ -484,8 +484,8 @@ export function ActionBar(props: ActionBarProps) {
     act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("idle"));
   }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
 
-  // Signet Lite B5: approve, and close the questions sent for it, with the person's reason. Written now, never held:
-  // the expert's link changes at once, and Send back is the way back.
+  // Signet Lite B5: approve, and close the questions sent for it, with the person's reason. Held 6 s with Undo (D-522),
+  // as Approve is: nothing reaches the expert's link until it is written. Send back is the way back after that.
   const withoutExpert = props.withoutExpert;
   const approveWithout = useCallback(() => {
     if (!withoutExpert) return;
@@ -493,8 +493,23 @@ export function ActionBar(props: ActionBarProps) {
       act.setError(`Say why it can be approved without ${expertNames(withoutExpert.asks)}\u2019s input. The reason is kept with the approval.`);
       return;
     }
-    act.run(withoutExpert.act, { response_item_id: responseItemId, reason: reason.trim(), sme_question_ids: withoutExpert.asks.map((a) => a.id).join(",") });
-  }, [withoutExpert, reason, act, responseItemId]);
+    const fd = new FormData();
+    fd.set("response_item_id", responseItemId);
+    fd.set("reason", reason.trim());
+    fd.set("sme_question_ids", withoutExpert.asks.map((a) => a.id).join(","));
+    const run = withoutExpert.act;
+    hold({
+      key: `approve:${props.requirementId}`,
+      message: `Approved without ${expertNames(withoutExpert.asks)}\u2019s input`,
+      back: `${window.location.pathname}${window.location.search}`,
+      commit: () => run(fd),
+      onCommitted: () => {
+        clearEvidenceCache();
+        router.refresh();
+      },
+    });
+    idle();
+  }, [withoutExpert, reason, act, responseItemId, hold, props.requirementId, router, idle]);
 
   // Approve needs the checks on these exact words. Until they have read this version, the
   // one button is "Check and approve": it starts the checks (or waits on the ones running) and

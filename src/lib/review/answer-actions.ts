@@ -165,7 +165,10 @@ export const REVIEW_ANSWER_ACTIONS = {
       const found = newestOf(db, i);
       if ("ok" in found) return found;
       const r = sendBack(db, { response_item_id: found.a.response_item_id, actor_id: principal.actor_id, reason: i.reason });
-      return r.ok ? { ok: true, message: "Sent back to drafting." } : { ok: false, message: r.error };
+      if (!r.ok) return { ok: false, message: r.error };
+      // B5's way back: a question it closed returns to its expert, unless their link no longer works.
+      const again = r.needs_sending ?? [];
+      return { ok: true, message: again.length ? `Sent back to drafting. The questions to ${again.join(" and ")} need sending again: their link no longer works.` : "Sent back to drafting." };
     },
   }),
 

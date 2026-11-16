@@ -85,6 +85,7 @@ export const ACT_PAGE: Record<string, string> = {
   comment_reopen: "/rfps/[rfp_id]/drafting/document",
   comment_withdraw: "/rfps/[rfp_id]/drafting/document",
   sme_question_send: "/rfps/[rfp_id]/review",
+  sme_questions_send_to_expert: "/rfps/[rfp_id]/review",
   sme_question_expert_set: "/rfps/[rfp_id]/review",
   sme_answer_record: "/rfps/[rfp_id]/review",
   // D-337b2: a file an expert emailed, from a file attached in Ask.

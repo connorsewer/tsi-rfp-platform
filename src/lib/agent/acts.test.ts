@@ -540,6 +540,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       change_accept_approve: { ...any, change_id: "chg-1", seen_version: null },
       department_member_add: { department_id: "d-1", person_id: "p-1", lob: "all" },
       sme_question_send: { ...any, sme_question_id: "smeq-1", sme_person_id: null },
+      sme_questions_send_to_expert: { ...any, sme_person_id: "p-1", sme_question_ids: ["smeq-1"] },
       sme_question_expert_set: { ...any, sme_question_id: "smeq-1", sme_person_id: "p-1" },
       sme_answer_record: { ...any, sme_question_id: "smeq-1", answer_text: "18% on first placement." },
       buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
