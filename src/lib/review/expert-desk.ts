@@ -198,17 +198,17 @@ export interface DeskEntry extends PacketEntry {
 }
 
 /** Questions closed by "Approve without expert input" on this RFP, by question: who closed each and when, and its link item. */
-function closedByApproval(db: Db, rfp_id: string): Map<string, { by: string; at: string; review_ids: string[] }> {
+export function closedByApproval(db: Db, rfp_id: string): Map<string, { by: string; at: string; reason: string; review_ids: string[] }> {
   const rows = db
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn")))
     .all()
     .filter((e) => (e.metadata as { reason?: string } | null)?.reason === "approved_without_expert" && e.related_object_id);
-  const out = new Map<string, { by: string; at: string; review_ids: string[] }>();
+  const out = new Map<string, { by: string; at: string; reason: string; review_ids: string[] }>();
   for (const e of rows) {
     const by = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, e.actor_id)).get()?.name ?? "TSI";
-    out.set(e.related_object_id!, { by, at: e.event_at, review_ids: ((e.metadata as { review_ids?: string[] }).review_ids ?? []) });
+    out.set(e.related_object_id!, { by, at: e.event_at, reason: e.reason ?? "", review_ids: ((e.metadata as { review_ids?: string[] }).review_ids ?? []) });
   }
   return out;
 }
