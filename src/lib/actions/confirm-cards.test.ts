@@ -288,13 +288,13 @@ describe("every confirm act's card (guards)", () => {
   const confirms = definitions().filter((d) => d.class === "confirm");
 
   it("finds the confirm acts", () => {
-    expect(confirms.length).toBe(70);
+    expect(confirms.length).toBe(72);
   });
 
   it("names the person's fields on every confirm act, and the bulk trust decision gets no card", () => {
     const missing = confirms.filter((d) => !d.person && !NO_CONFIRM_CARD.includes(d.name)).map((d) => d.name);
     expect(missing).toEqual([]);
-    expect(confirms.filter((d) => confirmable(d)).length).toBe(67);
+    expect(confirms.filter((d) => confirmable(d)).length).toBe(69);
   });
 
   it("words the record only on the acts whose words are the record, never in a field like a reason (2c)", () => {
@@ -339,16 +339,17 @@ describe("the clean answers on Ask's card (contract 7)", () => {
     const def = REGISTRY.answer_approve_clean as unknown as ActionDef;
     const w1 = principalFor(fx, "W1");
     const clean = cleanAnswerIds(db, fx.rfps.DRAFT);
-    // Eight clean in the fixture, less #32, whose change waits for a person.
-    expect(clean).toHaveLength(7);
+    // Eight clean in the fixture, less #32, whose change waits for a person, plus #33, whose only flag is a low
+    // freshness score, which no longer keeps an answer out (D-530).
+    expect(clean).toHaveLength(8);
     const drawn = await def.preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 });
     const items = (drawn as { shows: { items: Array<{ id: string; label: string }> } }).shows.items;
     expect(items.map((i) => i.id).sort()).toEqual([...clean].sort());
     for (const i of items) expect(i.label).toMatch(/, version \d+$/);
-    expect(Object.keys((drawn as { versions: Record<string, unknown> }).versions).filter((k) => k.startsWith("response_items:"))).toHaveLength(7);
+    expect(Object.keys((drawn as { versions: Record<string, unknown> }).versions).filter((k) => k.startsWith("response_items:"))).toHaveLength(8);
     // The page's button approves them all; the card's press leaves out what the person unchecked.
     const left = [items[0].id, items[1].id];
-    expect(await runAction(def, { ...w1, via: "button" }, { rfp_id: fx.rfps.DRAFT, leave_out: left }, { db })).toMatchObject({ ok: true, message: expect.stringMatching(/^Approved 5 clean answers as /) });
+    expect(await runAction(def, { ...w1, via: "button" }, { rfp_id: fx.rfps.DRAFT, leave_out: left }, { db })).toMatchObject({ ok: true, message: expect.stringMatching(/^Approved 6 clean answers as /) });
     expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual([...left].sort());
     expect(await runAction(def, { ...w1, via: "button" }, { rfp_id: fx.rfps.DRAFT, leave_out: left }, { db })).toMatchObject({ ok: false, message: "Every clean answer is left out, so nothing was approved." });
   });
