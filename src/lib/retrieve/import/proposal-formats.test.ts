@@ -3,9 +3,16 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { PROPOSAL_TYPES } from "@/lib/library/upload-types";
 import { FORMATS, pdfSavedOn, proposalFormatOf, splitPdf, splitWorkbook } from "./proposal-formats";
+
+// The scan engine never runs on this path, whatever SCAN_READ says: the options are pinned here.
+const asked = vi.hoisted(() => ({ opts: [] as unknown[] }));
+vi.mock("@/lib/ingest/passages/pdf", async (real) => {
+  const mod = await real<typeof import("@/lib/ingest/passages/pdf")>();
+  return { ...mod, pdfReader: (opts: Parameters<typeof mod.pdfReader>[0]) => (asked.opts.push(opts), mod.pdfReader(opts)) };
+});
 
 const dir = mkdtempSync(path.join(tmpdir(), "proposal-formats-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -82,6 +89,33 @@ describe("a filled workbook (D-533)", () => {
     expect(split.left_out).toEqual(["1 hidden sheet"]);
   });
 
+  it("gives nothing from a sheet where a buyer's column could be the answer too, and names it", async () => {
+    const file = await workbook("two-answers.xlsx", (book) => {
+      const s = book.addWorksheet("Requirements");
+      s.addRow(["Item No.", "Requirement", "Required Evidence", "Vendor Comments"]);
+      s.addRow(["1", "Describe your dispute process.", "A written policy with timelines for each step.", "TSI logs every dispute and answers within 30 days."]);
+      s.addRow(["2", "Describe your quality program.", "Call monitoring and scoring for each agent.", "Quality analysts score 5 calls per agent each month."]);
+    });
+    const split = await splitWorkbook(file);
+    expect(split.pieces).toEqual([]);
+    expect(split.left_out).toEqual(["the sheet Requirements, where more than one column could hold the answer"]);
+  });
+
+  it("never takes a formula or an error as an answer, only a formula's saved result", async () => {
+    const file = await workbook("formulas.xlsx", (book) => {
+      const s = book.addWorksheet("Questionnaire");
+      s.addRow(["ID", "Question", "Response"]);
+      s.addRow(["1", "Describe your licensing.", { formula: "Library!B2", result: "TSI holds every license a state requires." }]);
+      s.addRow(["2", "Describe your bonding.", { formula: "Library!B3" }]);
+      s.addRow(["3", "Describe your insurance.", { error: "#REF!" }]);
+      s.addRow(["4", "Describe your audits.", "An outside firm audits TSI each year."]);
+    });
+    expect((await splitWorkbook(file)).pieces.map((p) => [p.question, p.answer])).toEqual([
+      ["1 Describe your licensing.", "TSI holds every license a state requires."],
+      ["4 Describe your audits.", "An outside firm audits TSI each year."],
+    ]);
+  });
+
   it("finds nothing on a sheet whose answer column has no header, rather than guess one", async () => {
     const file = await workbook("unlabelled.xlsx", (book) => {
       const s = book.addWorksheet("Sheet1");
@@ -129,6 +163,25 @@ describe("a PDF (D-533)", () => {
     }
     expect(split.left_out).toEqual(["page headers and footers"]);
     expect(pdfSavedOn(file)).toBe("2026-10-14");
+  });
+
+  it("never asks the PDF reader for scans or the engine, whatever SCAN_READ says", async () => {
+    asked.opts.length = 0;
+    await splitPdf(await pdf("scan-on.pdf", [[{ bold: true, text: "Training" }, { text: "Four weeks." }]]));
+    expect(asked.opts).toEqual([{ scans: false, ocr: false }]);
+  });
+
+  it("reads the saved day only when it is a real date", () => {
+    const at = (name: string, body: string) => {
+      const file = path.join(dir, name);
+      writeFileSync(file, `%PDF-1.4\n${body}\n%%EOF`);
+      return pdfSavedOn(file);
+    };
+    expect(at("bad-date.pdf", "<< /ModDate (D:20261399120000Z) >>")).toBeNull();
+    expect(at("no-date.pdf", "<< /Producer (Word) >>")).toBeNull();
+    // An incremental save appends the newer date.
+    expect(at("two-dates.pdf", "<< /ModDate (D:20261001120000Z) >>\n<< /ModDate (D:20261014120000Z) >>")).toBe("2026-10-14");
+    expect(at("xmp.pdf", "<xmp:ModifyDate>2026-09-30T10:00:00Z</xmp:ModifyDate>")).toBe("2026-09-30");
   });
 
   it("gives nothing for a PDF with no headings", async () => {

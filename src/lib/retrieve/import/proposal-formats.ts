@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { pdfReader } from "@/lib/ingest/passages/pdf";
+import type ExcelJS from "exceljs";
 import { openWorkbook, shownText } from "@/lib/ingest/text/workbook";
 import { sheetLayout } from "@/lib/ingest/text/xlsx";
 import { docxSavedOn, readProposalDoc, type ProposalPiece } from "./proposals";
@@ -46,18 +47,23 @@ const word: ProposalFormat = {
  * A filled questionnaire: on each sheet Excel shows, the question column and the answer column the
  * layout finder names. Only an answer column found by its header counts: the finder's other way (the
  * first mostly empty column) fits a blank questionnaire and would take the buyer's words on a filled one.
+ * And only when no other column's header could name the answer too: a buyer's "Required Evidence" or
+ * "Expected Response" beside TSI's column would put the buyer's words in From RFPs, so such a sheet
+ * gives nothing and the result names it.
  */
 export async function splitWorkbook(filePath: string): Promise<ProposalSplit> {
   const { sheets, left_out } = await openWorkbook(filePath, "This workbook");
   const pieces: ProposalPiece[] = [];
   const used = new Set<string>();
+  const unsure: string[] = [];
   let ordinal = 0;
   for (const sheet of sheets) {
     const layout = sheetLayout(sheet);
+    if (layout?.answer_by === "header_ambiguous") unsure.push(sheet.name);
     if (!layout || layout.answer_by !== "header" || !layout.answer_column) continue;
     const { answer_column, question_column, yes_no_column, id_column } = layout;
     for (const row of layout.question_rows) {
-      const answer = [yes_no_column ? shownText(sheet, row, yes_no_column) : "", shownText(sheet, row, answer_column)]
+      const answer = [yes_no_column ? answerText(sheet, row, yes_no_column) : "", answerText(sheet, row, answer_column)]
         .map((s) => s.trim())
         .filter(Boolean)
         .join("\n");
@@ -69,10 +75,27 @@ export async function splitWorkbook(filePath: string): Promise<ProposalSplit> {
     }
   }
   const out: string[] = [];
-  const unused = sheets.filter((s) => !used.has(s.name)).map((s) => s.name);
+  if (unsure.length) out.push(`${unsure.length === 1 ? "the sheet" : "the sheets"} ${unsure.join(", ")}, where more than one column could hold the answer`);
+  const unused = sheets.filter((s) => !used.has(s.name) && !unsure.includes(s.name)).map((s) => s.name);
   if (unused.length) out.push(`${unused.length === 1 ? "the sheet" : "the sheets"} ${unused.join(", ")}, with no answers`);
   if (left_out.sheets.length) out.push(`${left_out.sheets.length === 1 ? "1 hidden sheet" : `${left_out.sheets.length} hidden sheets`}`);
   return { pieces, left_out: out };
+}
+
+/**
+ * An answer cell as TSI's words. A formula is never the answer: its saved result is, when it has one
+ * (ExcelJS never works a formula out). An error ("#REF!") is no answer.
+ */
+function answerText(sheet: ExcelJS.Worksheet, row: number, col: number): string {
+  const cell = sheet.getRow(row).getCell(col);
+  const errorOf = (v: unknown) => typeof v === "object" && v !== null && "error" in v;
+  if (cell.formula) {
+    const r: unknown = cell.result;
+    if (r == null || errorOf(r) || r instanceof Date) return "";
+    return typeof r === "object" ? "" : String(r);
+  }
+  if (errorOf(cell.value)) return "";
+  return shownText(sheet, row, col);
 }
 
 const workbook: ProposalFormat = {
@@ -91,7 +114,8 @@ const workbook: ProposalFormat = {
  * contents) is no piece. Scanned pages are not read here, so a scan gives nothing.
  */
 export async function splitPdf(filePath: string): Promise<ProposalSplit> {
-  const read = await pdfReader({ scans: false }).read(filePath);
+  // No engine on this path (D-254), whatever SCAN_READ says.
+  const read = await pdfReader({ scans: false, ocr: false }).read(filePath);
   const pieces: ProposalPiece[] = [];
   let open: { question: string; parts: string[] } | null = null;
   const flush = () => {
