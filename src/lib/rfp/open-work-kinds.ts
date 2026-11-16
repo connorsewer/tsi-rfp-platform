@@ -1,0 +1,133 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { latestResponses } from "@/lib/domain/latest-version";
+import { package_items, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import { BLANK, blanksOf } from "@/lib/draft/blanks";
+import { complianceMatrix } from "@/lib/export/compliance-matrix";
+import { buyerMatrix } from "@/lib/export/matrix";
+import { checkedVersions } from "@/lib/governance/run";
+import { stageStatus, type CheckStage, type StageStatus } from "@/lib/ingest/stage-checks";
+import { artifactLibraryStates } from "@/lib/library/artifact-match";
+import { personnelStates } from "@/lib/library/key-personnel";
+import { leftoversIn } from "@/lib/retrieve/import/tidy";
+import { doneCounts, type DoneCounts } from "@/lib/review/question-done";
+import { labelFixer } from "./source-label";
+
+/**
+ * D-481: the facts each open-work kind reads, one function per kind. Each returns what is open and the
+ * facts its words need; it never builds words (Send's checklist and Final QA keep theirs) and never
+ * reads the lifecycle state. Final QA's own state lives in `open-work.ts`, so final-qa.ts can read
+ * these kinds without a cycle.
+ */
+
+/** One RFP's shared reads, made once and passed to every kind. */
+export interface OpenWorkReads {
+  db: Db;
+  rfp_id: string;
+  now: Date;
+  /** A requirement's label as people see it: its fixed source label, else "#n". */
+  ref: (requirement_id: string, fallback: string) => string;
+}
+
+export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads {
+  const fix = labelFixer(db, rfp_id);
+  const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
+  return {
+    db,
+    rfp_id,
+    now,
+    ref: (id, fallback) => {
+      const r = reqs.get(id);
+      return r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : fallback;
+    },
+  };
+}
+
+/** Questions not done (D-480). */
+export const questionsNotDone = (r: OpenWorkReads): DoneCounts & { open: boolean } => {
+  const c = doneCounts(r.db, r.rfp_id);
+  return { ...c, open: !(c.questions > 0 && c.questions - c.done === 0) };
+};
+
+/** Approved answers whose approved version the checks never read. */
+export function answersNotChecked(r: OpenWorkReads): { approved: number; unchecked: string[]; open: boolean } {
+  const approvedNow = [...latestResponses(r.db, r.rfp_id, { approvedOnly: true })];
+  const checked = checkedVersions(r.db, approvedNow.map(([, a]) => a.response_item_id));
+  const unchecked = approvedNow.flatMap(([id, a]) => (checked.has(a.response_item_id) ? [] : [r.ref(id, "an answer")]));
+  return { approved: approvedNow.length, unchecked, open: unchecked.length > 0 };
+}
+
+/** D-423: a best guess's [To confirm] blanks, per answer. Also the advisory leftovers (a blank or an unfilled [ClientName]). */
+export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]; leftovers: string[]; open: boolean } {
+  const latest = [...latestResponses(r.db, r.rfp_id)];
+  const blanks = latest.flatMap(([id, a]) => {
+    const n = blanksOf(a.response_text).length;
+    return n ? [`${r.ref(id, "an answer")} (${n === 1 ? "1 blank" : `${n} blanks`})`] : [];
+  });
+  // A best guess's blanks have their own line, which stops the bid; the leftovers are a person's read.
+  const leftovers = latest.flatMap(([id, a]) => (leftoversIn(a.response_text.replace(BLANK, " ")).length ? [r.ref(id, "an answer")] : []));
+  return { answers: latest.length, blanks, leftovers, open: blanks.length > 0 };
+}
+
+/** Gates a person has not decided. */
+export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boolean } {
+  const refs = r.db
+    .select({ requirement_id: requirement_gates.requirement_id })
+    .from(requirement_gates)
+    .where(and(eq(requirement_gates.rfp_id, r.rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
+    .all()
+    .map((g) => r.ref(g.requirement_id, "a requirement"));
+  return { refs, open: refs.length > 0 };
+}
+
+/** The buyer's forms and exhibits (D-150, D-021, D-024), and the package items marked pricing or submission form. */
+export function buyerForms(r: OpenWorkReads) {
+  const artifacts = artifactLibraryStates(r.db, r.rfp_id, r.now);
+  // D-150: only what goes in with the bid blocks (an unsorted one counts); on-award and only-if ones are named, not blocking.
+  const dueNow = artifacts.filter((a) => a.timing === null || a.timing === "with_bid");
+  const dueLater = artifacts.filter((a) => a.timing === "on_award" || a.timing === "only_if");
+  const dueIds = new Set(dueNow.map((a) => a.required_artifact_id));
+  const missing = dueNow.filter((a) => !a.provided);
+  // D-021: a library file attached earlier that has since expired or been replaced doesn't count.
+  const outdated = dueNow.filter((a) => a.provided && (a.attached?.state === "expired" || a.attached?.state === "replaced"));
+  // D-024: a resume or bio chosen earlier doesn't count once it is replaced or its person has left.
+  const staleTeam = [...personnelStates(r.db, r.rfp_id)]
+    .filter(([id]) => dueIds.has(id))
+    .flatMap(([, p]) => p.attached.filter((f) => f.state !== "current").map((f) => ({ f, kind: p.kind })));
+  const items = r.db.select().from(package_items).where(eq(package_items.rfp_id, r.rfp_id)).all();
+  const pricing = items.filter((i) => i.document_type === "pricing_form");
+  const signed = items.filter((i) => i.document_type === "submission_form");
+  // S-01: nothing extracted is not the same as nothing required. A person has to say so.
+  const noneConfirmed = artifacts.length === 0 ? noArtifactsConfirmation(r.db, r.rfp_id) : undefined;
+  const artifactsOpen = artifacts.length === 0 ? noneConfirmed === undefined : missing.length > 0 || outdated.length > 0 || staleTeam.length > 0;
+  return { artifacts, dueNow, dueLater, missing, outdated, staleTeam, noneConfirmed, artifactsOpen, pricing, signed };
+}
+
+/** The latest "the solicitation asks for no separate artifacts" from a person (S-01). */
+export function noArtifactsConfirmation(db: Db, rfp_id: string) {
+  return db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "required_artifact.none_confirmed")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+}
+export type BuyerForms = ReturnType<typeof buyerForms>;
+
+/**
+ * D-030: mandatory requirements with no place in the response. D-298: when the response carries the buyer's
+ * matrix (`printed`, null when it does not), every printed row has its place or approved notes and a Comply.
+ */
+export function mandatoryOpen(r: OpenWorkReads) {
+  const matrix = complianceMatrix(r.db, r.rfp_id, r.now);
+  const m = buyerMatrix(r.db, r.rfp_id);
+  const printing = m.settings.on ? m.rows.filter((row) => row.print) : [];
+  const printed = m.settings.on ? { rows: printing.length, notes_open: m.notes_open, no_comply: printing.filter((row) => !row.comply).length, stale_yes: m.stale_yes } : null;
+  const printedOpen = !!printed && (printed.notes_open > 0 || printed.no_comply > 0 || printed.stale_yes > 0);
+  return { matrix, open: matrix.blocking.length > 0, printed, printedOpen };
+}
+
+/** D-151: a stage's portal checks, confirmed by a person. */
+export function portalChecks(r: OpenWorkReads, stage: CheckStage): StageStatus {
+  return stageStatus(r.db, r.rfp_id, stage);
+}
