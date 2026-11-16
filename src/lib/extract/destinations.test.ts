@@ -293,15 +293,17 @@ describe("setDestinations: the picked rows' place at once (D-532)", () => {
   it("is taken back in one press, each row to the place and person it had, keeping a row changed since", () => {
     const { db, rfp_id, a, b, c } = setup();
     setDestination(db, { ...NEIL, actor_id: "joana.silva", correlation_id: "b-0" }, { rfp_id, requirement_id: c.requirement_id, destination: "spreadsheet" });
-    setDestinations(db, as("b-1"), { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id, c.requirement_id], destination: "spreadsheet_via_word" });
+    setDestinations(db, as("destination_set_rows-1"), { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id, c.requirement_id], destination: "spreadsheet_via_word" });
     setDestination(db, as("b-2"), { rfp_id, requirement_id: b.requirement_id, destination: "portal" });
-    const u = undoSetDestinations(db, as("u-1"), { rfp_id, batch: "b-1" });
+    // Another act's press is never this toast's to take back.
+    expect(undoSetDestinations(db, as("u-0"), { rfp_id, batch: "b-0" }).ok).toBe(false);
+    const u = undoSetDestinations(db, as("u-1"), { rfp_id, batch: "destination_set_rows-1" });
     expect(u).toMatchObject({ ok: true, message: "Back to where they were, except 1 place changed since." });
     expect(stored(db, a.requirement_id)).toEqual({ d: null, by: null });
     expect(stored(db, b.requirement_id)?.d).toBe("portal");
     expect(stored(db, c.requirement_id)).toEqual({ d: "spreadsheet", by: "joana.silva" });
     // Pressed twice, nothing is left to take back.
-    expect(undoSetDestinations(db, as("u-2"), { rfp_id, batch: "b-1" }).ok).toBe(false);
+    expect(undoSetDestinations(db, as("u-2"), { rfp_id, batch: "destination_set_rows-1" }).ok).toBe(false);
   });
 
   it("previews for Ask with the count that changes", () => {
@@ -309,5 +311,8 @@ describe("setDestinations: the picked rows' place at once (D-532)", () => {
     expect(destinationRowsPreview(db, { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id, f.requirement_id], destination: "spreadsheet_via_word" })).toMatchObject({ says: "Send 2 rows to Word, then the buyer's spreadsheet" });
     expect("says" in destinationRowsPreview(db, { rfp_id, requirement_ids: [f.requirement_id], destination: "word" })).toBe(false);
     expect("says" in destinationRowsPreview(db, { rfp_id, requirement_ids: ["gone"], destination: "word" })).toBe(false);
+    // A row removed since is skipped, as the act skips it.
+    expect("says" in destinationRowsPreview(db, { rfp_id, requirement_ids: [f.requirement_id, "gone"], destination: "word" })).toBe(false);
+    expect(destinationRowsPreview(db, { rfp_id, requirement_ids: [a.requirement_id, "gone"], destination: "portal" })).toMatchObject({ says: expect.stringContaining("Send") });
   });
 });

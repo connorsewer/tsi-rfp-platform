@@ -288,6 +288,9 @@ export function setDestinations(db: Db, principal: Principal, input: { rfp_id: s
   return { ok: true, message: [said, ...stays].join(" "), set: n, batch: principal.correlation_id };
 }
 
+/** The act a page press of Goes in runs; its correlation ids start with it (server.ts). */
+const ROWS_ACT = "destination_set_rows";
+
 /** The reason a place taken back on the page carries, which Activity shows beside it. */
 export const UNPLACED = "Undo on Requirements put this place back.";
 
@@ -297,6 +300,8 @@ export const UNPLACED = "Undo on Requirements put this place back.";
  * placed since keeps that place, and the others still come back.
  */
 export function undoSetDestinations(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): DestinationResult {
+  // Only a Goes in press of its own: another act's correlation id is never this toast's to take back.
+  if (!input.batch.startsWith(`${ROWS_ACT}-`)) return { ok: false, message: "That is not a Goes in press. Undo it where it was made." };
   const events = db
     .select()
     .from(workflow_events)

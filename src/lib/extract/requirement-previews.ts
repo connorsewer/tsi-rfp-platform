@@ -564,12 +564,12 @@ export function destinationRowsPreview(db: Db, i: { rfp_id: string; requirement_
   const after = i.destination || null;
   if (after !== null && !isDestination(after)) return nope(`Choose where they go: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
   const plan = planRows(db, i.rfp_id, i.requirement_ids, after);
-  if (plan.gone) return nope(NO_ROW);
-  if (!plan.change.length) return nope("Nothing changed: each of those rows already goes there, takes a file, or is not a heading or a question.");
+  // As the act does: a row removed since is skipped, and only a press that changes nothing is refused.
+  if (!plan.change.length) return nope(plan.gone && !plan.already && !plan.file && !plan.noPlace ? NO_ROW : `Nothing changed: each of those rows ${after ? "already goes there" : "had no place of its own"}, takes a file, or is not a heading or a question.`);
   const what = plan.change.length === 1 ? named(plan.change[0]) : count(plan.change.length, "row");
   return {
     says: after ? `Send ${what} to ${placeInSentence(after)}` : `Give ${what} back ${plan.change.length === 1 ? "its" : "their"} heading's place or the suggestion`,
-    shows: { requirements: plan.change.length, unchanged: i.requirement_ids.length - plan.change.length, after: after ? DESTINATION_WORDS[after] : null },
+    shows: { requirements: plan.change.length, unchanged: new Set(i.requirement_ids).size - plan.change.length, after: after ? DESTINATION_WORDS[after] : null },
     versions: { [`requirements:${i.rfp_id}:destinations`]: digest(plan.change.map((r) => [r.requirement_id, r.destination, r.kind, r.response_type, r.status])) },
     from: "buyer_file",
   };
