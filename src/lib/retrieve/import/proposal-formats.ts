@@ -1,0 +1,148 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { pdfReader } from "@/lib/ingest/passages/pdf";
+import { openWorkbook, shownText } from "@/lib/ingest/text/workbook";
+import { sheetLayout } from "@/lib/ingest/text/xlsx";
+import { docxSavedOn, readProposalDoc, type ProposalPiece } from "./proposals";
+
+/**
+ * D-533. The file types a submitted proposal can come in, in one place: each reader cuts its file
+ * into the pieces D-254's gate takes, so pricing, the checksum, the match and approval stay one path
+ * whatever the type. No model calls.
+ */
+
+export type ProposalFormatKind = "word" | "workbook" | "pdf";
+
+export interface ProposalSplit {
+  pieces: ProposalPiece[];
+  /** What the reader left out on purpose, in plain words ("page headers and footers"). */
+  left_out: string[];
+}
+
+export interface ProposalFormat {
+  kind: ProposalFormatKind;
+  /** The extension the kept file is stored under. */
+  ext: string;
+  split(filePath: string): Promise<ProposalSplit>;
+  /** When the file was last saved, from its own properties (YYYY-MM-DD), or null. */
+  savedOn(filePath: string): string | null;
+  /** Why nothing came out of a file that opened. */
+  none: string;
+  /** A file of this type that would not open. */
+  unreadable: string;
+}
+
+/** Word's own split (D-254): the template's question styles, else its section headings. */
+const word: ProposalFormat = {
+  kind: "word",
+  ext: ".docx",
+  split: async (filePath) => ({ pieces: await readProposalDoc(filePath), left_out: [] }),
+  savedOn: docxSavedOn,
+  none: "No answers were found in that file. It needs the TSI template's question styles or section headings.",
+  unreadable: "That file could not be read as a Word document.",
+};
+
+/**
+ * A filled questionnaire: on each sheet Excel shows, the question column and the answer column the
+ * layout finder names. Only an answer column found by its header counts: the finder's other way (the
+ * first mostly empty column) fits a blank questionnaire and would take the buyer's words on a filled one.
+ */
+export async function splitWorkbook(filePath: string): Promise<ProposalSplit> {
+  const { sheets, left_out } = await openWorkbook(filePath, "This workbook");
+  const pieces: ProposalPiece[] = [];
+  const used = new Set<string>();
+  let ordinal = 0;
+  for (const sheet of sheets) {
+    const layout = sheetLayout(sheet);
+    if (!layout || layout.answer_by !== "header" || !layout.answer_column) continue;
+    const { answer_column, question_column, yes_no_column, id_column } = layout;
+    for (const row of layout.question_rows) {
+      const answer = [yes_no_column ? shownText(sheet, row, yes_no_column) : "", shownText(sheet, row, answer_column)]
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .join("\n");
+      if (!answer) continue;
+      const q = shownText(sheet, row, question_column).trim();
+      const id = id_column ? shownText(sheet, row, id_column).trim() : "";
+      pieces.push({ kind: "question", question: id && !q.startsWith(id) ? `${id} ${q}` : q, section: sheet.name, answer, ordinal: ++ordinal });
+      used.add(sheet.name);
+    }
+  }
+  const out: string[] = [];
+  const unused = sheets.filter((s) => !used.has(s.name)).map((s) => s.name);
+  if (unused.length) out.push(`${unused.length === 1 ? "the sheet" : "the sheets"} ${unused.join(", ")}, with no answers`);
+  if (left_out.sheets.length) out.push(`${left_out.sheets.length === 1 ? "1 hidden sheet" : `${left_out.sheets.length} hidden sheets`}`);
+  return { pieces, left_out: out };
+}
+
+const workbook: ProposalFormat = {
+  kind: "workbook",
+  ext: ".xlsx",
+  split: splitWorkbook,
+  savedOn: docxSavedOn,
+  none: "No answers were found in that workbook. Each sheet needs a header row with a question column and an answer column, such as Question and Response.",
+  unreadable: "That file could not be read as an Excel workbook.",
+};
+
+/**
+ * A PDF has lost Word's styles, so it is split by its headings (a short line set all in bold): each
+ * heading and the text under it to the next one. Page furniture (running headers and footers, page
+ * numbers, a repeated legend) never enters an answer, and text before the first heading (a cover,
+ * contents) is no piece. Scanned pages are not read here, so a scan gives nothing.
+ */
+export async function splitPdf(filePath: string): Promise<ProposalSplit> {
+  const read = await pdfReader({ scans: false }).read(filePath);
+  const pieces: ProposalPiece[] = [];
+  let open: { question: string; parts: string[] } | null = null;
+  const flush = () => {
+    const answer = open?.parts.join("\n").trim();
+    if (open && answer) pieces.push({ kind: "section", question: open.question, section: "", answer, ordinal: pieces.length + 1 });
+    open = null;
+  };
+  let furniture = false;
+  for (const p of read.passages) {
+    if (p.shape === "furniture") {
+      furniture = true;
+      continue;
+    }
+    if (p.shape === "heading") {
+      flush();
+      open = { question: p.text.trim(), parts: [] };
+      continue;
+    }
+    if (open) open.parts.push(p.shape === "table_row" ? p.text.replace(/\t+/g, " | ") : p.text);
+  }
+  flush();
+  return { pieces, left_out: furniture ? ["page headers and footers"] : [] };
+}
+
+/**
+ * The PDF's own modification date, from its info dictionary or its XMP packet. Read off the bytes, so
+ * an untrusted file is never parsed in the app's process (the passage reader parses it in a worker).
+ * The last one wins: an incremental save appends the newer date.
+ */
+export function pdfSavedOn(filePath: string): string | null {
+  const text = readFileSync(filePath).toString("latin1");
+  const dates = [...text.matchAll(/\/ModDate\s*\(D:(\d{4})(\d{2})(\d{2})|<xmp:ModifyDate>(\d{4})-(\d{2})-(\d{2})/g)].map((m) =>
+    m[1] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[4]}-${m[5]}-${m[6]}`,
+  );
+  const day = dates.at(-1);
+  return day && !Number.isNaN(Date.parse(day)) ? day : null;
+}
+
+const pdf: ProposalFormat = {
+  kind: "pdf",
+  ext: ".pdf",
+  split: splitPdf,
+  savedOn: pdfSavedOn,
+  none: "No answers were found in that PDF. If it is a scan, add the Word or Excel file instead.",
+  unreadable: "That file could not be read as a PDF.",
+};
+
+/** Keyed by `PROPOSAL_TYPES` (`library/upload-types.ts`), the client-safe list the picker offers; a test holds the two together. */
+export const FORMATS: Record<string, ProposalFormat> = { ".docx": word, ".xlsx": workbook, ".pdf": pdf };
+
+/** The reader for a file, by its extension, or null when a submitted proposal can't come in that type. */
+export function proposalFormatOf(fileName: string): ProposalFormat | null {
+  return FORMATS[path.extname(fileName).toLowerCase()] ?? null;
+}
