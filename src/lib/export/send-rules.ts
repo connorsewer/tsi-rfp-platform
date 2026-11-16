@@ -4,8 +4,8 @@ import { policy } from "@/config/policy";
  * D-529 (B11 to B14). The send reads what was checked at approval, not every answer again: an
  * approved version stops it only when the checks never read it or its cited Library text changed
  * after approval. One Submit check, "Submission instructions read", and an unread addendum stop it;
- * the other portal checks stay on Files and checks. The pricing and signed-form rows show only when
- * the buyer sent such a form. No written condition passes a [To confirm] blank.
+ * the other portal checks stay on Files and checks. The pricing and signed-form rows go: a form the
+ * buyer sent is a required file, and its own row stops the send. No written condition passes a [To confirm] blank.
  *
  * Off (`policy.submission.checks_at_approval`, pending Connor; env `SEND_CHECKS=at_approval` turns it on,
  * `all` keeps it off), every portal check and both

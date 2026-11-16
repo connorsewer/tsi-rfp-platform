@@ -64,7 +64,7 @@ export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
     ...item(confirm.open, "to_confirm", "no_guess_blanks", ["send"], confirm.blanks),
     ...item(gates.open, "gates_not_decided", "open_gates", ["send"], gates.refs),
     ...item(forms.artifactsOpen, "buyer_forms", "required_artifacts", ["send"], forms.missing.map((a) => a.name)),
-    // D-529 (B13): with the send reading the checks made at approval, a form row stops it only when the buyer sent such a form, and then the form's own artifact row does.
+    // D-529 (B13): with the send reading the checks made at approval, the pricing and signed-form rows go: a form the buyer sent is a required file, and its own artifact row stops the send.
     ...item(!atApproval && forms.pricing.length === 0, "buyer_forms", "pricing_form", ["send"]),
     ...item(!atApproval && forms.signed.length === 0, "buyer_forms", "signed_forms", ["send"]),
     ...item(mandatory.open, "mandatory_open", "compliance_matrix", startsItself ? ["send"] : ["sign_off", "send"], mandatory.matrix.blocking.map((m) => m.ref)),
