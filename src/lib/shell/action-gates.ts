@@ -228,6 +228,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     dismissProposalAct: ["superAdmin"],
     setFactDetailsAct: ["superAdmin"],
     setFactOwnerAct: ["superAdmin"],
+    setFactKeepingAct: ["superAdmin"],
   },
   "app/rfps/[rfp_id]/drafting/review-link-actions.ts": {
     createReviewLink: ["writer"],

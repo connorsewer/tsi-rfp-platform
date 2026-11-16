@@ -14,10 +14,11 @@ import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO
 import { everyWords } from "@/lib/facts/terms";
 import { SortMenu } from "@/components/tsi/sort-menu";
 import { ExportButton } from "@/components/tsi/export-button";
-import { CheckedPick, CyclePick, NextCheck, OwnerPick } from "./fact-keeping";
+import type { KeepingPickers } from "./fact-keeping";
+import { useZone } from "@/components/shell/zone";
 import type { FactProposal } from "@/lib/facts/proposals";
 import type { StewardState, Stewardship } from "@/lib/facts/stewardship";
-import { monthDay } from "@/lib/format/date";
+import { monthDay, monthDayYear } from "@/lib/format/date";
 import { ROLE } from "@/lib/design/roles";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { FactProposals } from "./fact-proposals";
@@ -111,7 +112,7 @@ export function FactsRegistryView({
    * D-534: Library › Facts's keeping columns (owner, last checked, next check with its cycle), its owner and cycle
    * filters, its sort and its CSV. `canEdit`: a super admin changes the owner, the day and the cycle in place.
    */
-  keeping?: { canEdit: boolean };
+  keeping?: { canEdit: boolean; pickers: KeepingPickers };
   /** "none" when the page's title row already says the count line. */
   summary?: "line" | "none";
 }) {
@@ -153,7 +154,7 @@ export function FactsRegistryView({
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   // On Library › Facts a super admin names owners in that column, so it is drawn for them (D-534).
   const ownerColumn = rows.some((r) => !r.superseded_by && r.steward.owner) || !!keeping?.canEdit;
-  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : id);
+  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : (people.find((x) => x.person_id === id)?.name ?? id));
 
   const openFact = (id: string) => {
     setCursor(id);
@@ -258,7 +259,7 @@ export function FactsRegistryView({
                       Owner
                     </TableHead></Tip>
                   )}
-                  <Tip describes text={"The day someone last said the value still holds"}><TableHead data-picker={keeping.canEdit || undefined} hide="4xl" className="w-[10rem]">
+                  <Tip describes text={"The day someone last said the value is still correct"}><TableHead data-picker={keeping.canEdit || undefined} hide="4xl" className="w-[10rem]">
                     Last checked
                   </TableHead></Tip>
                   <Tip describes text={"When the next check falls due, and how often the fact is checked"}><TableHead data-picker={keeping.canEdit || undefined} hide="2xl" className="w-[10rem]">
@@ -363,14 +364,14 @@ export function FactsRegistryView({
                   {keeping ? (
                     <>
                       {/* A replaced registry row is kept by the row that replaced it, so its keeping cells stay empty. */}
-                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5">{!r.superseded_by && <OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} canEdit={keeping.canEdit} />}</TableCell>}
-                      <TableCell top hide="4xl" className="max-w-0 py-1.5">{!r.superseded_by && <CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />}</TableCell>
+                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5">{!r.superseded_by && <keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} canEdit={keeping.canEdit} />}</TableCell>}
+                      <TableCell top hide="4xl" className="max-w-0 py-1.5">{!r.superseded_by && <keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />}</TableCell>
                       <TableCell top hide="2xl" className="max-w-0 py-1.5">
                         {!r.superseded_by && (
                           <>
                             <span className="flex h-7 items-center"><NextCheck steward={r.steward} /></span>
                             <span className="-mt-0.5 block text-meta text-muted-foreground">
-                              <CyclePick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />
+                              <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />
                             </span>
                           </>
                         )}
@@ -448,5 +449,19 @@ function Disagreeing({ count, answers, label }: { count: number; answers: Array<
         </ul>
       </PopoverContent>
     </Popover>
+  );
+}
+
+const isPast = (iso: string) => Date.parse(iso) <= Date.now();
+
+/** D-534. When the next check falls due: from the last check and the cycle. A check that is due reads in full colour, and says so. */
+export function NextCheck({ steward }: { steward: Stewardship }) {
+  const zone = useZone();
+  if (!steward.due_at) return <span className={cn("block truncate", steward.owner ? "font-semibold" : "text-muted-foreground")}>Due now</span>;
+  const due = isPast(steward.due_at);
+  return (
+    <span className={cn("block truncate tabular-nums", due && steward.owner ? "font-semibold" : !due && "text-muted-foreground")}>
+      {due ? `Due since ${monthDayYear(steward.due_at, zone)}` : monthDayYear(steward.due_at, zone)}
+    </span>
   );
 }

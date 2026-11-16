@@ -78,7 +78,7 @@ describe("the attestations' previews", () => {
     expect(await preview("fact_confirm", db, { fact_id: "headcount" })).toMatchObject({ says: "Confirm Employees still reads 10,000+, as of today" });
     // D-534: a check on an earlier day says the day; a later one is refused before the card.
     expect(await preview("fact_confirm", db, { fact_id: "headcount", on: "2026-03-02" })).toMatchObject({ says: "Confirm Employees still reads 10,000+, as of Mar 2, 2026" });
-    expect(await preview("fact_confirm", db, { fact_id: "headcount", on: "2999-01-01" })).toMatchObject({ message: "A check can't be dated after today." });
+    expect(await preview("fact_confirm", db, { fact_id: "headcount", on: "2999-01-01" })).toMatchObject({ message: "A check cannot be dated after today." });
     expect(await preview("fact_change_value", db, { fact_id: app, value_text: "99.95%", where: "Ops report, Q3" })).toMatchObject({
       // The new value is Ask's wording, shown on the card beside the words it came from, not in the sentence.
       says: "Change Uptime from 99.9% to the new value on this card, and read every library answer that states it again",

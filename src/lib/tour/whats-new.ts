@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-16", place: "Facts", text: "Facts now shows each fact's owner, the day it was last checked, how often it is checked and when the next check is due. Filter by owner or cycle, sort by any of them, and download the rows you see for Excel.", topic: "facts", ...anyone },
+  { date: "2026-11-16", place: "Facts", text: "Facts now shows each fact's owner, the day it was last checked, how often it is checked and when the next check is due. Filter by owner or cycle, sort by owner or by either day, and download the rows you see for Excel.", topic: "facts", ...anyone },
   { date: "2026-11-15", place: "Expert questions", text: "Expert questions now lists the questions by person, with how many each expert has answered. By document shows them in the order of the RFP.", topic: "expert-questions", ...writers },
   { date: "2026-11-15", place: "Activity", text: "Activity now names who really did each thing, in the download too. A change Signet proposed after your press says it was started by you, and work Signet did alone says Signet.", topic: "activity", ...anyone },
   { date: "2026-11-14", place: "Decision", text: "Days left to the deadline now shows the same number on the go/no-go page, the decision page and the RFP header. On the due day it says Due today until the time passes.", topic: "package", ...writers },

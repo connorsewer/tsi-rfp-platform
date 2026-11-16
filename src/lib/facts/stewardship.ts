@@ -140,7 +140,7 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
 export function checkedOn(on: string | null | undefined, today = tsiDay()): { at: string; day: string | null } | { refused: string } {
   if (!on || on === today) return { at: new Date().toISOString(), day: null };
   if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(`${on}T12:00:00Z`)) || new Date(`${on}T12:00:00Z`).toISOString().slice(0, 10) !== on) return { refused: "Choose the day it was checked." };
-  if (on > today) return { refused: "A check can't be dated after today." };
+  if (on > today) return { refused: "A check cannot be dated after today." };
   return { at: `${on}T12:00:00.000Z`, day: on };
 }
 
@@ -151,8 +151,10 @@ export function confirmFact(db: Db, input: { fact_id: string; actor_id: string; 
   if (!fact) return { ok: false, message: "No registry fact with this id." };
   const when = checkedOn(input.on);
   if ("refused" in when) return { ok: false, message: when.refused };
+  // The check it replaces stays on the record, so a day picked by mistake can be read back and set again.
+  const was = db.select({ at: fact_stewardship.confirmed_at, by: fact_stewardship.confirmed_by }).from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
   upsertSteward(db, input.fact_id, { confirmed_at: when.at, confirmed_by: input.actor_id });
-  event(db, "fact.confirmed", input.actor_id, input.fact_id, { value_text: fact.value_text, ...(when.day ? { checked_on: when.day } : {}) });
+  event(db, "fact.confirmed", input.actor_id, input.fact_id, { value_text: fact.value_text, ...(when.day ? { checked_on: when.day } : {}), previous_confirmed_at: was?.at ?? null, previous_confirmed_by: was?.by ?? null });
   return { ok: true, message: when.day ? `Checked ${monthDayYear(when.at)}.` : "Confirmed as still true.", fact_id: input.fact_id };
 }
 

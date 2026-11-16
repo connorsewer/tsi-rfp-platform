@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { confirmFactAct, setFactKeepingAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
-import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
+import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 import { withAdmin } from "@/components/shell/admin-prompt";
 import { useZone } from "@/components/shell/zone";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
@@ -12,8 +12,7 @@ import { DatePicker } from "@/components/tsi/date-picker";
 import type { Stewardship } from "@/lib/facts/stewardship";
 import { everyWords, REVIEW_CHOICES } from "@/lib/facts/terms";
 import { monthDayYear } from "@/lib/format/date";
-import { todayIn } from "@/lib/format/calendar";
-import { tsiDayOf } from "@/lib/time/days";
+import { tsiDay, tsiDayOf } from "@/lib/time/days";
 import { cn } from "@/lib/utils";
 
 /**
@@ -74,7 +73,7 @@ export function CheckedPick({ factId, label, steward, canEdit }: { factId: strin
     <DatePicker
       aria-label={`Last checked, ${label}`}
       value={day}
-      max={todayIn(zone)}
+      max={tsiDay()}
       required
       placeholder="Never"
       disabled={pending}
@@ -100,16 +99,6 @@ export function CyclePick({ factId, label, steward, canEdit }: { factId: string;
   );
 }
 
-const isPast = (iso: string) => Date.parse(iso) <= Date.now();
-
-/** When the next check falls due: from the last check and the cycle. A check that is due reads in full colour, and says so. */
-export function NextCheck({ steward }: { steward: Stewardship }) {
-  const zone = useZone();
-  if (!steward.due_at) return <span className={cn("block truncate", steward.owner ? "font-semibold" : "text-muted-foreground")}>Due now</span>;
-  const due = isPast(steward.due_at);
-  return (
-    <span className={cn("block truncate tabular-nums", due && steward.owner ? "font-semibold" : !due && "text-muted-foreground")}>
-      {due ? `Due since ${monthDayYear(steward.due_at, zone)}` : monthDayYear(steward.due_at, zone)}
-    </span>
-  );
-}
+/** The three pickers, handed to the registry view by Library › Facts only, so the RFP's tab never reaches their acts. */
+export const KEEPING_PICKERS = { OwnerPick, CheckedPick, CyclePick };
+export type KeepingPickers = typeof KEEPING_PICKERS;

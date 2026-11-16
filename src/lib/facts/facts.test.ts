@@ -50,9 +50,12 @@ describe("fact stewardship (D-101)", () => {
     expect(s).toMatchObject({ checked_at: "2026-03-02T12:00:00.000Z", checked_by: "nikki.parker", state: "current" });
     expect(s.due_at?.slice(0, 10)).toBe("2026-04-01");
     const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.confirmed")).all().at(-1)!;
-    expect(ev.metadata).toMatchObject({ checked_on: "2026-03-02" });
+    expect(ev.metadata).toMatchObject({ checked_on: "2026-03-02", previous_confirmed_at: null });
+    confirmFact(db, { fact_id: "headcount", on: "2026-02-01", actor_id: "nikki.parker" });
+    const again = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.confirmed")).all().at(-1)!;
+    expect(again.metadata).toMatchObject({ checked_on: "2026-02-01", previous_confirmed_at: "2026-03-02T12:00:00.000Z", previous_confirmed_by: "nikki.parker" });
 
-    expect(confirmFact(db, { fact_id: "headcount", on: "2999-01-01", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: "A check can't be dated after today." });
+    expect(confirmFact(db, { fact_id: "headcount", on: "2999-01-01", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: "A check cannot be dated after today." });
     expect(confirmFact(db, { fact_id: "headcount", on: "2026-02-30", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: "Choose the day it was checked." });
     expect(confirmFact(db, { fact_id: "headcount", on: "March 2", actor_id: "nikki.parker" }).ok).toBe(false);
   });

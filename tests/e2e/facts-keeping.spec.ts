@@ -1,0 +1,26 @@
+import { expect, test } from "@playwright/test";
+
+/**
+ * D-534. Library › Facts's keeping pickers change the fact in place and leave the row's drawer shut: a choice in a
+ * select's list is a click in a portal that React sends up to the row, and the row must not take it as "open me".
+ * The test puts the owner back, so the fixture reads as it did for the specs after it.
+ */
+test.use({ viewport: { width: 1280, height: 900 } });
+
+test("choosing an owner in the row sets it and does not open the fact", async ({ page }) => {
+  await page.goto("/content/facts", { waitUntil: "load" });
+  const registry = page.getByRole("table", { name: "Facts registry" });
+  const picker = registry.getByRole("combobox", { name: "Owner of Clearlake acquisitions" });
+
+  await picker.click();
+  const first = page.getByRole("option").nth(1);
+  const name = (await first.innerText()).trim();
+  await first.click();
+  await expect(picker).toContainText(name);
+  expect(new URL(page.url()).searchParams.get("ev"), "the fact's drawer stays shut").toBeNull();
+
+  await picker.click();
+  await page.getByRole("option", { name: "No owner" }).click();
+  await expect(picker).toContainText("No owner");
+  expect(new URL(page.url()).searchParams.get("ev")).toBeNull();
+});

@@ -1,4 +1,4 @@
-import { FactsRegistryView } from "@/components/write/facts-registry";
+import { LibraryFactsView } from "@/components/write/library-facts-view";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { libraryFactRows } from "@/lib/facts/registry-rows";
 import { PageFrame, PageHeader } from "@/components/tsi/page-header";
@@ -58,7 +58,7 @@ export default async function LibraryFactsPage() {
       <FixWording groups={fix} actorName={me.name} />
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. The bleed is #main's own gutter (--page-gutter), so the page never scrolls sideways at any width. */}
       <div className="-mx-(--page-gutter) flex min-h-0 flex-1 flex-col">
-        <FactsRegistryView summary="none" rfpId={null} keeping={{ canEdit: isSuperAdmin }} rows={rows} proposals={factProposals(db)} people={roster} add={isSuperAdmin && <AddFact people={roster} />} asks={<FactAsks key="asks" canAdd={isSuperAdmin} requests={openFactRequests(db)} values={factValues(db, null)} />} />
+        <LibraryFactsView summary="none" canEdit={isSuperAdmin} rows={rows} proposals={factProposals(db)} people={roster} add={isSuperAdmin && <AddFact people={roster} />} asks={<FactAsks key="asks" canAdd={isSuperAdmin} requests={openFactRequests(db)} values={factValues(db, null)} />} />
       </div>
     </PageFrame>
   );
