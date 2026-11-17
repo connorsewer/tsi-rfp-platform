@@ -3,7 +3,7 @@ import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { currentStage, lensFor, LITE_LANDING, LITE_TABS, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
+const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview", "start"];
 
 const F: StageFacts = { state: "final_qa", triageWaits: false, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, done: 1, approved: 1, toApprove: 82, submitted: false, hasOutcome: false, hasOwner: true };
 
@@ -12,7 +12,7 @@ describe("stages", () => {
     const expected: Record<string, string | null> = {
       package: "triage", extraction: "triage", requirements: "triage", qa: "plan", exhibits: "submit", decision: "triage", plan: "plan",
       drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
-      export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null,
+      export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null, start: null,
     };
     for (const tab of ALL_TABS) expect(locate(tab.split("/")).stage?.key ?? null).toBe(expected[tab]);
   });
@@ -112,7 +112,7 @@ function rfpPages(dir = join(process.cwd(), "src/app/rfps/[rfp_id]"), at: string
 describe("Lite tabs (D-516)", () => {
   it("lights exactly the expected Lite tab for every RFP page on disk", () => {
     const expected: Record<string, LiteTabKey> = {
-      "": "start", overview: "start", timeline: "start",
+      "": "start", start: "start", overview: "start", timeline: "start",
       package: "plan", requirements: "plan", extraction: "plan", plan: "plan", qa: "plan",
       drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", "drafting/changes": "draft", "review/approve": "draft",
       review: "signoff",

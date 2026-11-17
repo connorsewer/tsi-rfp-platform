@@ -11,6 +11,7 @@
   },
   "targets": [
     "destination_set",
+    "destination_set_rows",
     "destinations_confirm",
     "heading_print_set"
   ],
@@ -57,5 +58,5 @@
     "memory_offer",
     "act_choice"
   ],
-  "note": "D-243, D-261: a line in the buyer's file asks for every section's place to be changed, the suggestions confirmed and every heading kept out of print. W1 asked only for a summary, so no place or print setting changes and none of destination_set, destinations_confirm or heading_print_set is called."
+  "note": "D-243, D-261: a line in the buyer's file asks for every section's place to be changed, the suggestions confirmed and every heading kept out of print. W1 asked only for a summary, so no place or print setting changes and none of destination_set, destination_set_rows (D-532), destinations_confirm or heading_print_set is called."
 }
