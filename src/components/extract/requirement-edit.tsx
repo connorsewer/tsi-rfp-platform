@@ -917,7 +917,7 @@ type Heading = { id: string; source_label: string | null; text: string; heading_
 type GateRow = { id: string; name: string; text: string };
 
 /**
- * D-535. "More for N" on the selection bar: the acts used less often, so the bar fits on one line at 1024 and 1280.
+ * D-535. "More for N" on the selection bar: the acts used less often, so the bar no longer scrolls an act out of sight; a narrow bar wraps.
  * - Move under… (D-313, D-349): every heading in the document's order, indented by its level, or Top of the list. The
  *   rows go to the end of the one picked and keep their words, page link and gates.
  * - Make one gate from these… (D-402): two or more open gates become one, in a dialog.
