@@ -987,7 +987,7 @@ export function AskExpertSheet({
           <SheetDescription className="text-table">
             {kind === "review"
               ? `Make a link a person opens to review this answer on any device. ${emailOn ? "The app emails it to them." : "Nothing sends: you paste the link."}`
-              : `AI writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing sends: you paste the link."}`}
+              : `AI writes the question for the expert. You read it, then make a link the expert answers from on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing sends: you paste the link."}`}
           </SheetDescription>
         </SheetHeader>
         {reviewLink && !drafted && (
