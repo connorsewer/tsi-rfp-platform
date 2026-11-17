@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChosenTo } from "@/lib/review/sme";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -89,7 +90,7 @@ export function SelectionBar({
   undo: (rfp_id: string, response_item_id: string) => Promise<Result>;
   domains: string[];
   askTo: Record<string, string>;
-  chosenTo?: Record<string, string | null>;
+  chosenTo?: ChosenTo;
   draft: Act;
   link: Act;
 }) {

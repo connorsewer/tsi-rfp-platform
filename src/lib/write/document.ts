@@ -18,7 +18,7 @@ import { declineWords } from "./starts";
 import { leadIns, leadInToWrite, type LeadIn } from "./lead-in";
 import { sectionStates } from "./sections";
 import { coverLookup } from "./owners";
-import { questionExperts } from "./experts";
+import { chosenExperts } from "./experts";
 import { peopleNames } from "@/lib/people/roster";
 
 export type NoteTone = "blocked" | "contradicts" | "unbacked";
@@ -179,7 +179,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
   const frozenOf = frozenSourcesForMany(db, drafted.flatMap((d) => (d.retrieval_snapshot_id ? [d.retrieval_snapshot_id] : [])));
   const bodies = citedBodies(db, drafted.map((d) => d.response_text));
   const coverOf = coverLookup(db, rfpId, now);
-  const expertOf = questionExperts(db, rfpId);
+  const chosenOf = chosenExperts(db, rfpId);
 
   // With no headings set, each answer carries its labels' section ("Section 4"), as Answers groups them; the page keeps the file's order.
   const headed = rows.some(isHeading);
@@ -221,7 +221,7 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
     const mine = isMe(q.proposed_domain_owner_id) || isMe(d?.edited_by);
     const hasText = !!d && d.status !== "not_started" && d.response_text.trim() !== "";
     const cover = coverOf(q);
-    const expert = expertOf(q);
+    const chosen = chosenOf(q);
     const frozen = hasText && d.retrieval_snapshot_id ? (frozenOf.get(d.retrieval_snapshot_id) ?? null) : null;
     section.blocks.push({
       kind: "answer",
@@ -239,7 +239,8 @@ export function documentOf(db: Db, rfpId: string, ids: readonly string[]): { sec
       held_list: hasText ? false : (holding.get(q.requirement_id)?.list ?? false),
       lead_in: (leads.get(q.requirement_id) ?? []).filter((l) => !l.marked),
       about: answerNotes(db, notes, { requirement_id: q.requirement_id, item: hasText ? d : null }).map(({ key, kind, urgent, text, href }) => ({ key, kind, urgent, text, href })),
-      expert: cover || expert ? { domain: cover?.domain ?? null, name: expert?.kind === "person" ? expert.name : null } : null,
+      // A chosen person still on People, as the press asks them (`recipientFor`); else the subject area's, while nobody chose.
+      expert: cover || chosen ? { domain: cover?.domain ?? null, name: chosen ? (chosen.kind === "person" && chosen.contact ? chosen.name : null) : (cover?.ask?.name ?? null) } : null,
       item: hasText
         ? {
             response_item_id: d.response_item_id,

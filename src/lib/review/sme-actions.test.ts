@@ -473,13 +473,25 @@ describe("the expert a person chose for the question (D-537)", () => {
     expect(questions(db)).toMatchObject([{ sme_person_id: "p-maria", domain: "pricing" }]);
   });
 
+  it("drafts to the chosen person on a row with no subject area of its own, once an area is named", async () => {
+    const { db, rfp_id } = setup();
+    const row = db.insert(S.requirements).values({ rfp_id, ordinal: 2, requirement_text: "Describe your approach.", normalized_requirement: "describe your approach.", category: "other", kind: "question", source_label: "4.3" }).returning().get();
+    choose(db, row.requirement_id, { expert_person_id: "p-joel" });
+    // The sheet asks for an area here, since the row has none to file under.
+    expect(askRouting(db, rfp_id).chosenTo[row.requirement_id]).toEqual({ to: "Joel Petersen", area: null });
+    const input = { rfp_id, requirement_id: row.requirement_id, open_question: "Which approach do we describe?" };
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await runAction(DRAFT, atButton, { ...input, domain: "pricing" }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Joel Petersen") });
+    expect(questions(db)).toMatchObject([{ sme_person_id: "p-joel", domain: "pricing" }]);
+  });
+
   it("tells the Ask an expert sheet who each question goes to, the chosen expert first", () => {
     const { db, rfp_id, requirement_id } = setup();
     expect(askRouting(db, rfp_id)).toMatchObject({ askTo: { pricing: "Neil Brooks" }, chosenTo: {} });
     choose(db, requirement_id, { expert_person_id: "p-joel" });
-    expect(askRouting(db, rfp_id).chosenTo).toEqual({ [requirement_id]: "Joel Petersen" });
+    expect(askRouting(db, rfp_id).chosenTo).toEqual({ [requirement_id]: { to: "Joel Petersen", area: "pricing" } });
     choose(db, requirement_id, {});
-    expect(askRouting(db, rfp_id).chosenTo).toEqual({ [requirement_id]: null });
+    expect(askRouting(db, rfp_id).chosenTo).toEqual({ [requirement_id]: { to: null, area: "pricing" } });
   });
 
   it("drafts Signet's own questions after a first draft to the chosen expert too", async () => {

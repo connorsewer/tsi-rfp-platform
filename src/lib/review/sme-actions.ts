@@ -16,12 +16,11 @@ import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
 import { expertState } from "@/lib/write/expert-undo";
-import { questionDomains } from "@/lib/write/owners";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage, linkAgain } from "./expert-page";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
-import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, recipientFor, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
+import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, recipientFor, rowArea, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { expertEmailWords, sendToExpert } from "./send-to-expert";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
@@ -101,7 +100,7 @@ function routed(db: Db, i: Input, requirement: NonNullable<ReturnType<typeof req
   if (!i.to) {
     // D-537: the row's expert as a person chose it, else the subject area's; null when that names nobody yet.
     // A chosen expert needs no area to be found, so the row's own area files the question when none is given.
-    const domain = i.domain ?? (requirement.expert_set_by ? questionDomains(requirement)[0] : undefined);
+    const domain = i.domain ?? (requirement.expert_set_by ? rowArea(requirement) : null);
     if (!domain) return refuse("invalid_input", `domain: name the subject area. Review's areas: ${owned.join(", ")}.`);
     const to = recipientFor(db, requirement, domain);
     return { domain, name: to.person_id ? to.name : null };

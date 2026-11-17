@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChosenTo } from "@/lib/review/sme";
 import { useState } from "react";
 import { AskExpertSheet, type AskPrefill } from "@/components/write/answer-acts";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
@@ -29,7 +30,7 @@ export function DraftSmeSheet({
   requirements: Array<{ id: string; label: string }>;
   domains: string[];
   askTo?: Record<string, string>;
-  chosenTo?: Record<string, string | null>;
+  chosenTo?: ChosenTo;
   draft: Act;
   link: Act;
 }) {

@@ -18,6 +18,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { chosenExperts, type ChosenExpert } from "@/lib/write/experts";
+import { questionDomains } from "@/lib/write/owners";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -94,11 +95,22 @@ function chosenRecipient(db: Db, chosen: ChosenExpert | null): SmeRecipient | un
   return { person_id: person.person_id, name: person.name, department: person.department, responsibility: person.rfp_responsibility, routing: "chosen" };
 }
 
+/** The subject area a question about a row files under when the person names none: the row's own (D-537). */
+export function rowArea(row: Pick<typeof requirements.$inferSelect, "category" | "requirement_text">): string | null {
+  return questionDomains(row)[0] ?? null;
+}
+
 /**
- * What the Ask an expert sheet says a question goes to, as `recipientFor` routes it: each subject area's
- * person, and each row whose expert a person chose, by name, or null when that choice names no person.
+ * Each row whose expert a person chose: who a question goes to (null when the choice names no person), and the
+ * area it files under when the sheet names none (null when the row maps to no area, so the sheet asks for one).
  */
-export function askRouting(db: Db, rfp_id: string): { domains: string[]; askTo: Record<string, string>; chosenTo: Record<string, string | null> } {
+export type ChosenTo = Record<string, { to: string | null; area: string | null }>;
+
+/**
+ * What the Ask an expert sheet says a question goes to, as `recipientFor` routes it: each subject
+ * area's person, and each row whose expert a person chose.
+ */
+export function askRouting(db: Db, rfp_id: string): { domains: string[]; askTo: Record<string, string>; chosenTo: ChosenTo } {
   const domains = ownedDomains(db);
   const lob = rfpLob(db, rfp_id);
   const askTo: Record<string, string> = {};
@@ -107,7 +119,7 @@ export function askRouting(db: Db, rfp_id: string): { domains: string[]; askTo: 
     if (to.person_id) askTo[d] = to.name;
   }
   const chosenOf = chosenExperts(db, rfp_id);
-  const chosenTo: Record<string, string | null> = {};
+  const chosenTo: ChosenTo = {};
   const rows = db
     .select({ requirement_id: requirements.requirement_id, category: requirements.category, requirement_text: requirements.requirement_text, expert_person_id: requirements.expert_person_id, expert_department_id: requirements.expert_department_id, expert_set_by: requirements.expert_set_by })
     .from(requirements)
@@ -115,7 +127,7 @@ export function askRouting(db: Db, rfp_id: string): { domains: string[]; askTo: 
     .all();
   for (const r of rows) {
     const c = chosenOf(r);
-    if (c) chosenTo[r.requirement_id] = c.kind === "person" && c.contact ? c.name : null;
+    if (c) chosenTo[r.requirement_id] = { to: c.kind === "person" && c.contact ? c.name : null, area: rowArea(r) };
   }
   return { domains, askTo, chosenTo };
 }
