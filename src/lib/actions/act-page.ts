@@ -43,6 +43,7 @@ export const ACT_PAGE: Record<string, string> = {
   requirement_join_undo: "/rfps/[rfp_id]/requirements",
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
+  destination_set_rows_undo: "/rfps/[rfp_id]/requirements",
   // D-524: Undo on the toast after Take off the list, on Files and checks.
   requirement_take_off_dropped_undo: "/rfps/[rfp_id]/package",
   change_accept_approve: "/rfps/[rfp_id]/drafting/changes",

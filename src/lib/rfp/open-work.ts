@@ -1,0 +1,75 @@
+import type { Db } from "@/lib/domain/db";
+import { finalQaStatus, type FinalQaStatus } from "@/lib/export/final-qa";
+import { answersNotChecked, buyerForms, gatesNotDecided, mandatoryOpen, openWorkReads, portalChecks, questionsNotDone, toConfirm } from "./open-work-kinds";
+
+/**
+ * D-481: open work, the one list of what is left on an RFP. Each item is one thing a person still has
+ * to do, read from facts on record, never from the lifecycle state, and the same for every viewer.
+ * Ready to send is no item that stops the send. Send's checklist reads its blocking rows from here, and
+ * Final QA's start and sign-off read the same kinds (`open-work-kinds.ts`), so a refusal and a page can
+ * not disagree. Step 2 keeps every rule and every word as they were; the items' own words come with
+ * the Send page.
+ */
+
+export const OPEN_WORK_KINDS = [
+  "questions_not_done",
+  "answers_not_checked",
+  "to_confirm",
+  "gates_not_decided",
+  "buyer_forms",
+  "mandatory_open",
+  "portal_checks",
+  "final_qa_not_signed_off",
+] as const;
+export type OpenWorkKind = (typeof OPEN_WORK_KINDS)[number];
+
+/** The steps an item holds back. */
+export type OpenWorkStop = "final_qa_start" | "sign_off" | "send";
+
+export interface OpenItem {
+  kind: OpenWorkKind;
+  /** The Send checklist row that carries it (its key, which authorizations store); draft_checks and review_checks are no Send row. */
+  check: string;
+  stops: readonly OpenWorkStop[];
+  /** The rows or names it is about, as people see them. */
+  refs: string[];
+}
+
+export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
+  const r = openWorkReads(db, rfp_id, now);
+  const facts = {
+    questions: questionsNotDone(r),
+    checked: answersNotChecked(r),
+    confirm: toConfirm(r),
+    gates: gatesNotDecided(r),
+    forms: buyerForms(r),
+    mandatory: mandatoryOpen(r),
+    draftChecks: portalChecks(r, "draft"),
+    reviewChecks: portalChecks(r, "review"),
+    submit: portalChecks(r, "submit"),
+    qa: finalQaStatus(db, rfp_id) as FinalQaStatus,
+  };
+  const { questions, checked, confirm, gates, forms, mandatory, draftChecks, reviewChecks, submit, qa } = facts;
+  const item = (on: boolean, kind: OpenWorkKind, check: string, stops: readonly OpenWorkStop[], refs: string[] = []): OpenItem[] => (on ? [{ kind, check, stops, refs }] : []);
+  const items: OpenItem[] = [
+    ...item(questions.open, "questions_not_done", "questions_approved", ["final_qa_start", "sign_off", "send"]),
+    ...item(checked.open, "answers_not_checked", "answers_checked", ["send"], checked.unchecked),
+    ...item(confirm.open, "to_confirm", "no_guess_blanks", ["send"], confirm.blanks),
+    ...item(gates.open, "gates_not_decided", "open_gates", ["send"], gates.refs),
+    ...item(forms.artifactsOpen, "buyer_forms", "required_artifacts", ["send"], forms.missing.map((a) => a.name)),
+    ...item(forms.pricing.length === 0, "buyer_forms", "pricing_form", ["send"]),
+    ...item(forms.signed.length === 0, "buyer_forms", "signed_forms", ["send"]),
+    ...item(mandatory.open, "mandatory_open", "compliance_matrix", ["sign_off", "send"], mandatory.matrix.blocking.map((m) => m.ref)),
+    ...item(mandatory.printedOpen, "mandatory_open", "printed_matrix", ["send"]),
+    // D-151: each stage's checks hold back their own step. Only the Submit checks are a row on Send.
+    ...item(!draftChecks.met, "portal_checks", "draft_checks", ["final_qa_start"]),
+    ...item(!reviewChecks.met, "portal_checks", "review_checks", ["sign_off"]),
+    ...item(!submit.met, "portal_checks", "submit_checks", ["send"]),
+    ...item(qa.state !== "signed_off", "final_qa_not_signed_off", "final_qa", ["send"]),
+  ];
+  return { facts, items };
+}
+export type OpenWork = ReturnType<typeof openWork>;
+
+/** The items that stop a step, in the order the work happens. */
+export const stopping = (work: OpenWork, step: OpenWorkStop): OpenItem[] => work.items.filter((i) => i.stops.includes(step));
