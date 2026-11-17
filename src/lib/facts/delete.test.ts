@@ -57,6 +57,17 @@ describe("deleting a fact (D-539)", () => {
     expect(undoFactDelete(db, at(), { batch: (r as { batch: string }).batch })).toMatchObject({ ok: false, message: "That fact is back already." });
   });
 
+  it("Undo brings the fact back whole: every field of every row that went", () => {
+    const db = seed();
+    db.update(fact_stewardship).set({ backup_id: "p-nikki" }).where(eq(fact_stewardship.fact_id, "unused")).run();
+    db.update(facts_registry).set({ governance: "external-safe", as_of: "2026-01-01", note: "From the 2025 report.", set_in_app: { label: { by: "walt.okafor", at: "2026-09-01T12:00:00.000Z" } } }).where(eq(facts_registry.fact_id, "unused")).run();
+    const before = { fact: db.select().from(facts_registry).where(eq(facts_registry.fact_id, "unused")).get(), steward: db.select().from(fact_stewardship).all(), values: db.select().from(fact_values).all(), requests: db.select().from(fact_requests).all() };
+    const r = deleteFact(db, at(), { fact_id: "unused" }) as { batch: string };
+    expect(undoFactDelete(db, at(), { batch: r.batch })).toMatchObject({ ok: true });
+    const after = { fact: db.select().from(facts_registry).where(eq(facts_registry.fact_id, "unused")).get(), steward: db.select().from(fact_stewardship).all(), values: db.select().from(fact_values).all(), requests: db.select().from(fact_requests).all() };
+    expect(after).toEqual(before);
+  });
+
   it("is refused while a Library answer states a fact of that name", async () => {
     const db = seed();
     answer(db, "TSI has 4,900 employees.");

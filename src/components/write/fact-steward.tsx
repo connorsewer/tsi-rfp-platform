@@ -126,13 +126,18 @@ export function FactSteward({ data }: { data: FactEvidence }) {
             <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
               Rename or change unit
             </Button>
-            <Button size="sm" variant="ghost" disabled={pending || !!data.delete_refused} onClick={remove}>
-              Delete fact
-            </Button>
           </div>
         )
       )}
-      {editing === null && data.delete_refused && <p className="text-meta text-muted-foreground">{data.delete_refused}</p>}
+      {/* D-539: a fact that cannot go shows why, never a dead button. */}
+      {editing === null &&
+        (data.delete_refused ? (
+          <p className="text-meta text-muted-foreground">{data.delete_refused}</p>
+        ) : (
+          <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
+            Delete fact
+          </button>
+        ))}
       {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
