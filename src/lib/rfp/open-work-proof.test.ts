@@ -1,12 +1,16 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
 import { submissionChecklist } from "@/lib/export/submission";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { rfpActs } from "@/lib/today/acts";
+
+// D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
+beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
+afterEach(() => vi.unstubAllEnvs());
 
 /**
  * D-481 step 1, the proof. Ready to send is worked out in 7 places and the next step comes from 6
@@ -50,6 +54,9 @@ const CHECK_KIND = {
   signed_forms: "buyer_forms",
   compliance_matrix: "mandatory_open",
   printed_matrix: "mandatory_open",
+  draft_checks: "portal_checks",
+  review_checks: "portal_checks",
+  addenda_read: "portal_checks",
   submit_checks: "portal_checks",
   final_qa: "final_qa_not_signed_off",
   no_blanks: "advisory",

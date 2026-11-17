@@ -1,0 +1,77 @@
+{
+ "key": "b383f7c577f0b3b33efbfa6e6f80e690",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e4e776f785d5462006afbf3f3387087d195d725cd45f40b57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4e776f785d5462006afbf3f3387087d195d725cd45f40b57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e4e776f785d5462006afbf3f3387087d195d725cd45f40b57",
+   "delta": "On **Requirements**, select the three questions under **Compliance**: #40, #41 and #42. Do not select the heading. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]\n\nThen use **More for # → Join rows**. Open the joined row, press **Make a gate**, choose **Category**, and press **Make it a gate**. [[/rfps/⟨id:1⟩/requirements]]\n\nBefore joining, note that #41 has a suggested answer place in the **buyer’s spreadsheet**, while #40 and #42 are suggested for **Our Word response**. Check that combining them is what you want for the buyer’s separate answers. [[⟨id:18⟩]][[⟨id:17⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e4e776f785d5462006afbf3f3387087d195d725cd45f40b57",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e4e776f785d5462006afbf3f3387087d195d725cd45f40b57",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21192,
+     "noCache": 3,
+     "cacheRead": 20939,
+     "cacheWrite": 250
+    },
+    "outputTokens": {
+     "total": 288,
+     "text": 288,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21192,
+     "input_tokens_details": {
+      "cache_write_tokens": 250,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 250
+      },
+      "cached_tokens": 20939
+     },
+     "output_tokens": 288,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21480
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e4e776f785d5462006afbf3f1836c87d18ff62a7194221527",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
