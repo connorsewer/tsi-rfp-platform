@@ -42,6 +42,8 @@ export const GROUP_LABEL: Record<string, string> = {
   spend: "Spend",
   retention: "Retention",
   ask: "Ask",
+  final_qa: "Final QA",
+  submission: "Send",
   export: "Export",
 };
 
@@ -85,6 +87,8 @@ const WORDS: Record<string, Words> = {
   "drafting.promise_red_below": { name: "When an unsupported commitment shows red", effect: "A commitment Signet reads below this shows red instead of amber.", stricter: "higher" },
   "drafting.before_pursue": { name: "Drafting before the pursue decision", effect: "On: Signet writes first drafts when it has read the files, and anyone can draft an open RFP before the decision. Off: drafting waits for the decision." },
   "drafting.clean_strict": { name: "Clean answers leave out every unverified claim", effect: "On: Approve clean leaves out an answer with any unverified claim or low score. Off: a partly supported citation, an unreviewed or stale source, low source support or low freshness no longer keep an answer out; a figure not in the registry, an unsettled promise, a restricted source, low coverage or low promise risk still do, as do a blocked or contradicted claim, a blank, a commitment and an answer over the limit." },
+  "submission.checks_at_approval": { name: "Send reads the checks made at approval", effect: "On: the send stops on an answer whose checks never read it or whose library source changed after approval, on Submission instructions read and on an unread addendum. A form the buyer sent stops it on the row for that required file, with no separate pricing or signed-form row. Off: every portal check and both form rows stop the send, and a written condition can pass a blank." },
+  "final_qa.starts_itself": { name: "Final QA starts by itself", effect: "On: the approval or tied file that makes the last question done starts final QA, and its Undo moves it back. The sign-off note is optional, and the portal checks and open mandatory rows stop the send. Off: a person presses Start, and the start and the sign-off check them." },
   "drafting.list_holds_draft": { name: "Drafting waits on a checked list", effect: "On: a question is drafted only after a person confirms its file's list and checks any scanned words. Off: Signet drafts at once, and an answer whose question changes later is marked." },
   "drafting.best_guess_experts_only": { name: "No best guess for price, legal and certification questions", effect: "On: these questions take no best guess; an expert answers them. Off: their best guess is labels and blanks for an expert, with no figure, price or certification from the Library." },
   "drafting.autopilot_cap_usd": { name: "First-draft spend per RFP", effect: "Once drafting is allowed, Signet drafts every empty question, with no work from you, and writes a best guess where the Library has nothing. Every run on the RFP counts toward this amount." },
@@ -185,6 +189,8 @@ const USED_ON: Record<string, string[]> = {
   "drafting.clean_strict": ["Answers"],
   "drafting.list_holds_draft": ["Triage", "Answers"],
   "drafting.best_guess_experts_only": ["Answers"],
+  "final_qa.starts_itself": ["Final QA", "Submit"],
+  "submission.checks_at_approval": ["Submit"],
   "drafting.autopilot_cap_usd": ["Answers"],
   "spend.jev_daily_calls": ["Settings"],
   "library.facts_red_min": ["Library"],

@@ -235,6 +235,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   gate_set_category: { row: "the gate's requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-243: a place set lands on its heading's or question's row; a confirm on the first row it placed.
   destination_set: { row: "the heading or question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  destination_set_rows: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   destinations_confirm: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-261: how a heading prints lands on the heading's row.
   heading_print_set: { row: "the heading", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

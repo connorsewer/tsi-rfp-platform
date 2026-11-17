@@ -22,7 +22,7 @@ import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { makeOneGate, separateGates } from "./gate-group";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
-import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
+import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, setDestinations, undoPlacesRead, undoSetDestinations } from "./destinations";
 import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
 import { PRINT_WORDS, setHeadingPrint } from "./heading-print";
 import { setQuestionPrint } from "./question-print";
@@ -214,6 +214,40 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.destinationPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => setDestination(db, principal, i),
+  }),
+
+  /** D-532: where the picked headings' and questions' answers go, from the pick bar's Goes in; null hands each back. */
+  destination_set_rows: defineAction({
+    name: "destination_set_rows",
+    title: "Set where answers go on several rows",
+    describe: "Sets where the answers go for several headings and questions at once, such as Word first and then the buyer's spreadsheet.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).max(5000).describe("Each heading's or question's id, from the RFP's Requirements page."),
+      destination: z
+        .string()
+        .nullable()
+        .describe(`One of ${ANSWER_DESTINATION.map((d) => `${d} (${DESTINATION_WORDS[d]})`).join(", ")}; null hands each row back to its heading's place or the suggestion.`),
+    }),
+    preview: (i, { db }) => P.destinationRowsPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }) => setDestinations(db, principal, i),
+  }),
+
+  /** D-532: the page's Undo on Goes in's toast, the whole press at once; Ask's Undo this turn reverses each place through its event. */
+  destination_set_rows_undo: defineAction({
+    name: "destination_set_rows_undo",
+    title: "Undo a Goes in on several rows",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
   }),
 
   /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */
