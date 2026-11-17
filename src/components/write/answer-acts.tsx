@@ -986,8 +986,8 @@ export function AskExpertSheet({
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-table">
             {kind === "review"
-              ? `Make a link a person opens to review this answer on any device. ${emailOn ? "The app emails it to them." : "Nothing sends: you paste the link."}`
-              : `AI writes the question for the expert. You read it, then make a link the expert answers from on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing sends: you paste the link."}`}
+              ? `Make a link a person opens to review this answer on any device. ${emailOn ? "Signet emails it to them." : "Nothing sends: you paste the link."}`
+              : `AI writes the question for the expert. You read it, then make a link the expert answers from on any device. ${emailOn ? "Signet emails them the question and the link." : "Nothing sends: you paste the link."}`}
           </SheetDescription>
         </SheetHeader>
         {reviewLink && !drafted && (
@@ -1095,7 +1095,7 @@ export function AskExpertSheet({
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={did} className="text-table">
-                Subject area
+                {chosen === undefined ? "Subject area" : "Subject area (optional)"}
               </label>
               {domains.length || chosen !== undefined ? (
                 <ChoiceSelect id={did} value={domain} onValueChange={setDomain} placeholder="Choose a subject area" options={domains.map((d) => ({ value: d, label: label(d) }))} />
