@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_N8rzMHVxYhditoYG7ahdib8z",
+   "id": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_N8rzMHVxYhditoYG7ahdib8z",
+   "id": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd",
    "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_N8rzMHVxYhditoYG7ahdib8z"
+   "id": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_N8rzMHVxYhditoYG7ahdib8z",
+   "toolCallId": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd",
    "toolName": "app_help",
    "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_02ea6862a0fa344e006af96143642487d1abd1794510ebb95c"
+     "itemId": "fc_0f4b60cdbe6d346b006afbc03e50e887d1be579922766644ac"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8369,
+     "total": 8388,
      "noCache": 3,
-     "cacheRead": 4804,
-     "cacheWrite": 3562
+     "cacheRead": 0,
+     "cacheWrite": 8385
     },
     "outputTokens": {
      "total": 23,
@@ -49,25 +49,25 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8369,
+     "input_tokens": 8388,
      "input_tokens_details": {
-      "cache_write_tokens": 3562,
+      "cache_write_tokens": 8385,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 3562
+       "ttl_30m_tokens": 8385
       },
-      "cached_tokens": 4804
+      "cached_tokens": 0
      },
      "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8392
+     "total_tokens": 8411
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_02ea6862a0fa344e006af96142bf2887d18aa563d83d6ba251",
+     "responseId": "resp_0f4b60cdbe6d346b006afbc03d9dbc87d199d0d12900a2d6cc",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
