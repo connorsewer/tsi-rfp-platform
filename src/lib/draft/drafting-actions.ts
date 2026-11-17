@@ -403,16 +403,15 @@ export const DRAFTING_ACTIONS = {
       // D-204: "Accept and resolve", one press. The threads it settles are read before the words move.
       const settles = i.resolve === true && input?.decision === "accepted" && principal.via !== "ask" ? settledThreads(db, input.change_id, input.edited_text) : [];
       if (!input) return { ok: false, message: "A change is accepted or rejected." };
-      const who = { ids: [principal.person_id, principal.actor_id], role: principal.role };
-      const result = decideProposed(db, { ...input, rfp_id: i.rfp_id, actor_id: principal.actor_id, who });
+      const result = decideProposed(db, { ...input, rfp_id: i.rfp_id, actor_id: principal.actor_id });
       if (!(result.ok && result.version && result.target.target_type === "response_item")) return { ok: result.ok, message: result.message };
       const resolved = settles.filter((thread_id) => resolveThread(db, principal, { rfp_id: i.rfp_id, thread_id }).ok).length;
       const message = resolved ? `${result.message} Resolved ${resolved === 1 ? "the comment on its words" : `${resolved} comments`}.` : result.message;
       // An accepted answer is a new version: the checks read it, as after any edit.
       const latest = currentResponse(db, result.target.target_id);
       if (latest) checkInBackground(db, await gatewayOf(gateway), latest.response_item_id);
-      const touched = touchedEntries(db, input.change_id, who);
-      const facts = touchedFacts(db, input.change_id, who);
+      const touched = touchedEntries(db, input.change_id);
+      const facts = touchedFacts(db, input.change_id);
       return { ok: result.ok, message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) };
     },
   }),
@@ -441,12 +440,11 @@ export const DRAFTING_ACTIONS = {
       // A page's press reads the same refusals as the card: only a pending change to an approved answer.
       const held = P.acceptApprovePreview(db, i);
       if (!("says" in held)) return { ok: false, message: held.message };
-      const who = { ids: [principal.person_id, principal.actor_id], role: principal.role };
-      const result = decideProposed(db, { change_id: i.change_id, decision: "accepted", ...(i.seen_version != null ? { seen_version: i.seen_version } : {}), rfp_id: i.rfp_id, actor_id: principal.actor_id, who });
+      const result = decideProposed(db, { change_id: i.change_id, decision: "accepted", ...(i.seen_version != null ? { seen_version: i.seen_version } : {}), rfp_id: i.rfp_id, actor_id: principal.actor_id });
       if (!(result.ok && result.version && result.target.target_type === "response_item")) return { ok: result.ok, message: result.message };
       // Writer view W2: where the change lives in the library is asked here as after a plain Accept.
-      const touched = touchedEntries(db, i.change_id, who);
-      const facts = touchedFacts(db, i.change_id, who);
+      const touched = touchedEntries(db, i.change_id);
+      const facts = touchedFacts(db, i.change_id);
       const said = (message: string) => ({ ok: true, message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) });
       const latest = currentResponse(db, result.target.target_id);
       if (!latest) return said(result.message);

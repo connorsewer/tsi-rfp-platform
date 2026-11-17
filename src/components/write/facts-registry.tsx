@@ -110,7 +110,7 @@ export function FactsRegistryView({
   add?: React.ReactNode;
   /**
    * D-534: Library › Facts's keeping columns (owner, last checked, next check with its cycle), its owner and cycle
-   * filters, its sort and its CSV. `canEdit`: a super admin changes the owner, the day and the cycle in place.
+   * filters, its sort and its CSV. `canEdit`: anyone who edits changes the owner, the day and the cycle in place (D-536).
    */
   keeping?: { canEdit: boolean; pickers: KeepingPickers };
   /** "none" when the page's title row already says the count line. */

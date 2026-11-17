@@ -616,7 +616,7 @@ export function ProposalForm({ rfpId, settings, templates, lockups, unfilled, co
               label="Client name"
               hint={
                 short ? (
-                  canEditDetails ? <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</> : <>Full on the cover and in the letter, then “{short}”. A super admin changes the short name in the RFP&apos;s details.</>
+                  canEditDetails ? <>Full on the cover and in the letter, then “{short}”. Change the short name in {details}.</> : <>Full on the cover and in the letter, then “{short}”. A writer changes the short name in the RFP&apos;s details.</>
                 ) : undefined
               }
               {...field}

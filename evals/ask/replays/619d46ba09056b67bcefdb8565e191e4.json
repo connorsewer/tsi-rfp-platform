@@ -1,0 +1,102 @@
+{
+ "key": "619d46ba09056b67bcefdb8565e191e4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0908bba8c7d524e5006afc5ab22f1c87d180e0f22c4d13eda2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0908bba8c7d524e5006afc5ab22f1c87d180e0f22c4d13eda2",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0908bba8c7d524e5006afc5ab22f1c87d180e0f22c4d13eda2",
+   "delta": "There are 83 mandatory rows marked as questions. The table shows the first 25 in page order. [[/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0908bba8c7d524e5006afc5ab22f1c87d180e0f22c4d13eda2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0908bba8c7d524e5006afc5ab22f1c87d180e0f22c4d13eda2",
+     "phase": "commentary"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_ecKLhBSddnfupktkzWa6JDCU",
+   "toolName": "ask_show"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_ecKLhBSddnfupktkzWa6JDCU",
+   "delta": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_ecKLhBSddnfupktkzWa6JDCU"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_ecKLhBSddnfupktkzWa6JDCU",
+   "toolName": "ask_show",
+   "input": "{\"block\":\"table\",\"from\":\"/rfps/⟨id:1⟩/requirements?mandatory=mandatory&kind=question\",\"list\":\"rows\",\"columns\":[\"label\",\"text\"],\"title\":\"Mandatory questions\",\"sort\":{\"by\":\"label\",\"dir\":\"asc\"},\"limit\":25}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0908bba8c7d524e5006afc5ab2878887d18218bc26c26b9fa0"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19744,
+     "noCache": 3,
+     "cacheRead": 15165,
+     "cacheWrite": 4576
+    },
+    "outputTokens": {
+     "total": 150,
+     "text": 150,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19744,
+     "input_tokens_details": {
+      "cache_write_tokens": 4576,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 4576
+      },
+      "cached_tokens": 15165
+     },
+     "output_tokens": 150,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19894
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0908bba8c7d524e5006afc5ab1504487d196d237b74796a60e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

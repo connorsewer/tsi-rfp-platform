@@ -1,0 +1,77 @@
+{
+ "key": "18d593ba5b7a415ec395fc8daad4bc7a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e94b9fcab5e82b3006afc6449e43887d1b6760bfdad55826c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e94b9fcab5e82b3006afc6449e43887d1b6760bfdad55826c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e94b9fcab5e82b3006afc6449e43887d1b6760bfdad55826c",
+   "delta": "Question 4.3 requires the proponent to store **all City data in Canada**. The answer needs to address that requirement; the buyer’s question does not provide evidence of where TSI stores the data. [[⟨id:2⟩]]\n\nI saved this drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e94b9fcab5e82b3006afc6449e43887d1b6760bfdad55826c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e94b9fcab5e82b3006afc6449e43887d1b6760bfdad55826c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17828,
+     "noCache": 3,
+     "cacheRead": 17461,
+     "cacheWrite": 364
+    },
+    "outputTokens": {
+     "total": 104,
+     "text": 104,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17828,
+     "input_tokens_details": {
+      "cache_write_tokens": 364,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 364
+      },
+      "cached_tokens": 17461
+     },
+     "output_tokens": 104,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17932
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e94b9fcab5e82b3006afc64484d3887d1a804399403a418e8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

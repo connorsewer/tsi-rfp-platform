@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import { LibraryFactsView } from "@/components/write/library-facts-view";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { libraryFactRows } from "@/lib/facts/registry-rows";
@@ -31,9 +32,10 @@ export default async function LibraryFactsPage() {
   const left = peopleWhoLeft(db);
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all().filter((p) => !left.has(p.person_id));
   const me = await shownMe();
-  const isSuperAdmin = me.role === "super_admin";
-  // D-379: the answers whose wording a confirmed fact's rules would change, for a super admin only.
-  const fix: FixGroup[] = isSuperAdmin
+  // D-536: anyone who edits keeps facts here: owner, check, cycle, a new fact, Fix wording. A viewer reads them.
+  const edits = mayEdit(me.role);
+  // D-379: the answers whose wording a confirmed fact's rules would change.
+  const fix: FixGroup[] = edits
     ? previewFactWording(db).groups.map((g) => ({
         fact_id: g.fact_id,
         title: g.label,
@@ -58,7 +60,7 @@ export default async function LibraryFactsPage() {
       <FixWording groups={fix} actorName={me.name} />
       {/* The registry view brings its own 24 px gutter (it fills the RFP pane edge to edge), so it bleeds to the frame's edge here, as the RFP list does. The bleed is #main's own gutter (--page-gutter), so the page never scrolls sideways at any width. */}
       <div className="-mx-(--page-gutter) flex min-h-0 flex-1 flex-col">
-        <LibraryFactsView summary="none" canEdit={isSuperAdmin} rows={rows} proposals={factProposals(db)} people={roster} add={isSuperAdmin && <AddFact people={roster} />} asks={<FactAsks key="asks" canAdd={isSuperAdmin} requests={openFactRequests(db)} values={factValues(db, null)} />} />
+        <LibraryFactsView summary="none" canEdit={edits} rows={rows} proposals={factProposals(db)} people={roster} add={edits && <AddFact people={roster} />} asks={<FactAsks key="asks" canAdd={edits} requests={openFactRequests(db)} values={factValues(db, null)} />} />
       </div>
     </PageFrame>
   );

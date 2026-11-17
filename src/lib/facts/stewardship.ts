@@ -86,9 +86,13 @@ export function stewardCounts(db: Db, now = Date.now()): StewardCounts {
   return { facts: all.length, due: all.filter((s) => s.state === "due").length, unowned: all.filter((s) => s.state === "unowned").length };
 }
 
-function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string) {
-  recordEvent(db, { correlation_id: randomUUID(), event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason });
+function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string, correlation_id: string = randomUUID()) {
+  recordEvent(db, { correlation_id, event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason });
 }
+
+/** The fields a value change sets, which its Undo puts back (D-536). */
+export type FactValue = Pick<typeof facts_registry.$inferSelect, "value_text" | "value_number" | "unit" | "as_of" | "note">;
+export const valueOf = (f: FactValue): FactValue => ({ value_text: f.value_text, value_number: f.value_number, unit: f.unit, as_of: f.as_of, note: f.note });
 
 const factRow = (db: Db, fact_id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
 
@@ -99,6 +103,20 @@ function upsertSteward(db: Db, fact_id: string, set: Partial<typeof fact_steward
     .onConflictDoUpdate({ target: fact_stewardship.fact_id, set: { ...set, updated_at } })
     .run();
   return updated_at;
+}
+
+/**
+ * D-536. The check a confirm or a value change replaces, and when the steward row last changed (null
+ * when there was no row), kept on its event so Undo puts the row back as it was.
+ */
+export interface StewardWas {
+  previous_confirmed_at: string | null;
+  previous_confirmed_by: string | null;
+  updated_at_before: string | null;
+}
+function stewardWas(db: Db, fact_id: string): StewardWas {
+  const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact_id)).get();
+  return { previous_confirmed_at: row?.confirmed_at ?? null, previous_confirmed_by: row?.confirmed_by ?? null, updated_at_before: row ? row.updated_at : null };
 }
 
 const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id }).from(people).where(eq(people.person_id, id)).get();
@@ -152,9 +170,9 @@ export function confirmFact(db: Db, input: { fact_id: string; actor_id: string; 
   const when = checkedOn(input.on);
   if ("refused" in when) return { ok: false, message: when.refused };
   // The check it replaces stays on the record, so a day picked by mistake can be read back and set again.
-  const was = db.select({ at: fact_stewardship.confirmed_at, by: fact_stewardship.confirmed_by }).from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
-  upsertSteward(db, input.fact_id, { confirmed_at: when.at, confirmed_by: input.actor_id });
-  event(db, "fact.confirmed", input.actor_id, input.fact_id, { value_text: fact.value_text, ...(when.day ? { checked_on: when.day } : {}), previous_confirmed_at: was?.at ?? null, previous_confirmed_by: was?.by ?? null });
+  const was = stewardWas(db, input.fact_id);
+  const updated_at = upsertSteward(db, input.fact_id, { confirmed_at: when.at, confirmed_by: input.actor_id });
+  event(db, "fact.confirmed", input.actor_id, input.fact_id, { label: fact.label, value_text: fact.value_text, ...(when.day ? { checked_on: when.day } : {}), confirmed_at: when.at, ...was, updated_at });
   return { ok: true, message: when.day ? `Checked ${monthDayYear(when.at)}.` : "Confirmed as still true.", fact_id: input.fact_id };
 }
 
@@ -213,13 +231,24 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
   const before = db.select().from(facts_registry).all();
   const parsed = numericValue(value_text);
-  db.update(facts_registry)
-    .set({ value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() })
-    .where(eq(facts_registry.fact_id, fact.fact_id))
-    .run();
-  upsertSteward(db, fact.fact_id, { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
-  event(db, "fact.value_changed", input.actor_id, fact.fact_id, { from: fact.value_text, to: value_text }, input.where.trim());
-  const [report] = fanOutFactChanges(db, before, { actor_id: input.actor_id });
+  const after: FactValue = { value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() };
+  const was = stewardWas(db, fact.fact_id);
+  const confirmed_at = new Date().toISOString();
+  // The value and the answers it reads again are one change, so Undo takes them back together.
+  const correlation_id = randomUUID();
+  db.update(facts_registry).set(after).where(eq(facts_registry.fact_id, fact.fact_id)).run();
+  const updated_at = upsertSteward(db, fact.fact_id, { confirmed_at, confirmed_by: input.actor_id });
+  // D-536: what Undo puts back, the value as it was and the check it replaced.
+  event(
+    db,
+    "fact.value_changed",
+    input.actor_id,
+    fact.fact_id,
+    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, confirmed_at, ...was, updated_at },
+    input.where.trim(),
+    correlation_id,
+  );
+  const [report] = fanOutFactChanges(db, before, { actor_id: input.actor_id, correlation_id });
   const reread = report?.answers ? ` ${report.answers} library ${report.answers === 1 ? "answer was" : "answers were"} read again${report.now_disagree ? `; ${report.now_disagree} now disagree` : ""}.` : "";
   // D-123: the answers that now disagree come with their edits in the Library Inbox.
   const edits = factEdits(db).find((g) => g.fact_id === fact.fact_id)?.edits.length ?? 0;
