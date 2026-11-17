@@ -65,7 +65,11 @@ export const ROW_MAX_CHARS = 8000;
  * Whether `text` is more than a person may make one row hold. The reader keeps a buyer's long clause
  * whole, so a row can already hold more: words no longer than the row's own (`was`) are never refused.
  */
-export const tooLong = (text: string, was = "") => text.length > ROW_MAX_CHARS && text.length > was.length;
+export const tooLong = (text: string, was = "") => {
+  // A form sends each line break as \r\n, so line breaks count as one character on both sides.
+  const size = (t: string) => t.replace(/\r\n/g, "\n").length;
+  return size(text) > ROW_MAX_CHARS && size(text) > size(was);
+};
 
 /** `was`: the row's words now, when the input corrects a row. */
 export function checkInput(input: RequirementInput, was?: string): string | null {

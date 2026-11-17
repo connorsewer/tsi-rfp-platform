@@ -118,5 +118,9 @@ describe("a row longer than a person may write", () => {
     const edit = (text: string) => editRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "joana", text, kind: "boilerplate", mandatory_level: "informational" });
     expect(edit(row.requirement_text).ok).toBe(true);
     expect(edit(`${row.requirement_text} More words.`).message).toBe("That is too long for one question. Split it into parts.");
+    // The page's form sends line breaks as \r\n: the same words are not longer.
+    const lines = row.requirement_text.replace(/\. /g, ".\n");
+    db.update(requirements).set({ requirement_text: lines }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    expect(edit(lines.replace(/\n/g, "\r\n")).ok).toBe(true);
   });
 });
