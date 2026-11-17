@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-16", place: "Requirements", text: "On the bar for the rows you select, Move under…, Make one gate and Join rows are now under More, and Requirement level is under Mark as. No act is hidden off the edge of the bar.", topic: "move-rows", ...writers },
+  { date: "2026-11-16", place: "Start", text: "In Signet Lite, an RFP now opens on Start. It says whether the first draft is ready, shows one button for the next step, and lists the files.", topic: "package", ...writers },
   { date: "2026-11-16", place: "Requirements", text: "Select rows and press Goes in for the number selected to set where all their answers go at once, such as Word, then the buyer's spreadsheet. Undo puts each row back.", topic: "answer-place", ...writers },
   { date: "2026-11-15", place: "Expert questions", text: "Expert questions now lists the questions by person, with how many each expert has answered. By document shows them in the order of the RFP.", topic: "expert-questions", ...writers },
   { date: "2026-11-15", place: "Activity", text: "Activity now names who really did each thing, in the download too. A change Signet proposed after your press says it was started by you, and work Signet did alone says Signet.", topic: "activity", ...anyone },
