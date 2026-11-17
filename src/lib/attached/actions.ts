@@ -16,7 +16,7 @@ import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files"
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
 import { asSentCondition, sentLabel } from "@/lib/library/approved-sent";
-import { addSubmittedProposal, BUYER_MAX, proposalFacts, proposalFileProblem, readSubmittedProposal } from "@/lib/library/proposal-upload";
+import { addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readSubmittedProposal } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { classifyInBackground } from "@/lib/intake/auto-classify";
@@ -86,13 +86,13 @@ async function proposalPreview(db: Db, actor_id: string, i: ProposalInput): Prom
   if (problem) return nope(problem);
   const bytes = fileBytes(file);
   if (!bytes) return refusal("ask_file_missing");
-  const read = await readSubmittedProposal(bytes);
+  const read = await readSubmittedProposal(bytes, file.name);
   if ("error" in read) return nope(read.error);
   const facts = proposalFacts(db, i, read);
   if ("error" in facts) return nope(facts.error);
   return {
-    says: `Add ${named(file)} as the proposal sent to ${quoted(facts.buyer)} on ${facts.sent_on}: ${count(read.pieces.length, "answer")} matched against the library. Repeats count toward their entries; new and reworded answers wait in From RFPs for a person to decide`,
-    shows: { file: viewOf(file), buyer: facts.buyer, sent_on: facts.sent_on, answers: read.pieces.length, pricing_left_out: read.pricing, rfp: facts.rfp },
+    says: `Add ${named(file)} as the proposal sent to ${quoted(facts.buyer)} on ${facts.sent_on}: ${count(read.pieces.length, "answer")} matched against the library. ${foundLine(read)} Repeats count toward their entries; new and reworded answers wait in From RFPs for a person to decide`,
+    shows: { file: viewOf(file), buyer: facts.buyer, sent_on: facts.sent_on, answers: read.pieces.length, pricing_left_out: read.pricing, found: foundLine(read), rfp: facts.rfp },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     // The file's name and its words came with the file.
     from: "ask_file",
@@ -287,12 +287,12 @@ export const ASK_FILE_ACTIONS = {
     },
   }),
 
-  /** D-254 through Ask: the Library's Add a submitted proposal, on a Word response the person attached. */
+  /** D-254 through Ask: the Library's Add a submitted proposal, on a Word, Excel or PDF response the person attached (D-533). */
   library_add_proposal: defineAction({
     name: "library_add_proposal",
     title: "Add a submitted proposal",
     describe:
-      "Matches a Word response TSI already sent, which the person attached, to the library, as the Library's Add a submitted proposal does.",
+      "Matches a Word, Excel or PDF response TSI already sent, which the person attached, to the library, keeping answers with their questions.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -328,7 +328,7 @@ export const ASK_FILE_ACTIONS = {
     name: "library_add_approved_proposal",
     title: "Add a submitted proposal TSI approved before it was sent",
     describe:
-      "Adds a Word response TSI approved before it was sent and approves its answers under the person's name, leaving flagged entries for their own page.",
+      "Adds a Word, Excel or PDF response TSI approved before it was sent and approves its answers under the person's name, leaving flagged entries for their own page.",
     class: "confirm",
     who: "super_admin",
     undo: "none",
