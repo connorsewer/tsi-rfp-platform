@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { departments, people, requirements } from "@/lib/domain/schema";
+import { contactOf, type Contact } from "@/lib/people/directory";
 import { label as areaLabel } from "@/lib/rfp/labels";
 import { coverLookup } from "./owners";
 
@@ -45,6 +46,17 @@ export function questionExperts(db: Db, rfp_id: string): (row: Row) => QuestionE
     const c = cover(row);
     return c?.ask ? { kind: "person", id: c.ask.person_id, name: c.ask.name, area: c.subject ?? areaLabel(c.domain), suggested: true } : null;
   };
+}
+
+/** D-537. The expert a person chose for one row, with how to reach a chosen person. */
+export type ChosenExpert = { kind: "person"; contact: Contact } | { kind: "department"; name: string } | { kind: "none" };
+
+/** The choice on one row, or null while nobody chose and Signet's subject-area suggestion stands. */
+export function chosenExpert(db: Db, rfp_id: string, row: Row): ChosenExpert | null {
+  const e = questionExperts(db, rfp_id)(row);
+  if (!e || e.suggested) return null;
+  if (e.kind === "person") return { kind: "person", contact: contactOf(db, e.id) ?? { person_id: e.id, name: e.name, title: null, department: null, phone: null, email: null, away_until: null } };
+  return e.kind === "department" ? { kind: "department", name: e.name } : { kind: "none" };
 }
 
 /** The words a row shows for its expert: "Neil Carter", "Legal department", "No expert". */

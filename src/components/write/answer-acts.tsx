@@ -338,6 +338,8 @@ export interface ActionBarProps {
   domains: string[];
   /** Who a question in each subject area goes to today. */
   askTo?: Record<string, string>;
+  /** D-537: who a question goes to on each row whose expert a person chose; null when that choice names nobody. */
+  chosenTo?: Record<string, string | null>;
   /** Where approving moves on to, the next answer in the filter that needs a read. */
   nextHref?: string | null;
   approve: Act;
@@ -845,6 +847,7 @@ export function ActionBar(props: ActionBarProps) {
         prefill={asking}
         onClose={closeAsk}
         askTo={props.askTo}
+        chosenTo={props.chosenTo}
         domains={props.domains}
         fields={{ response_item_id: responseItemId, requirement_id: props.requirementId }}
         action={props.askExpert}
@@ -894,6 +897,16 @@ function InlineForm({
   );
 }
 
+/** Undefined while nobody chose the row's expert; else the chosen expert's name, or null when the choice names nobody. */
+const chosenFor = (chosenTo: Record<string, string | null> | undefined, requirement_id: string | undefined) =>
+  requirement_id && chosenTo && requirement_id in chosenTo ? chosenTo[requirement_id] : undefined;
+
+/** Who the drafted question goes to, as the act routes it (`recipientFor`): the chosen expert first. */
+function GoesTo({ chosen, routed }: { chosen: string | null | undefined; routed: string | undefined }) {
+  const words = chosen ? `Goes to ${chosen}, the expert chosen for this question.` : chosen === null ? "No person is chosen as the expert for this question. You choose who to ask before it is sent." : routed ? `Goes to ${routed}.` : null;
+  return words && <p className="text-meta text-muted-foreground">{words}</p>;
+}
+
 /** The SME draft form. Dispatch approval lives in Write › Expert questions; nothing sends. */
 export function AskExpertSheet({
   rfpId,
@@ -901,6 +914,7 @@ export function AskExpertSheet({
   onClose,
   domains,
   askTo,
+  chosenTo,
   fields,
   action,
   link,
@@ -913,6 +927,8 @@ export function AskExpertSheet({
   onClose: () => void;
   domains: string[];
   askTo?: Record<string, string>;
+  /** D-537: a row whose expert a person chose goes to that expert, whatever the subject area. */
+  chosenTo?: Record<string, string | null>;
   fields: Record<string, string>;
   action: Act;
   /** Approves the drafted question and makes the expert's link. */
@@ -1101,7 +1117,7 @@ export function AskExpertSheet({
                   )}
                 </p>
               )}
-              {domain && askTo?.[domain] && <p className="text-meta text-muted-foreground">Goes to {askTo[domain]}.</p>}
+              <GoesTo chosen={chosenFor(chosenTo, fields.requirement_id ?? requirement)} routed={domain ? askTo?.[domain] : undefined} />
             </div>
             {act.error && (
               <FormError>
@@ -1133,6 +1149,7 @@ export function DraftThisAnswer({
   run,
   domains,
   askTo,
+  chosenTo,
   askExpert,
   linkQuestion,
   write,
@@ -1149,6 +1166,7 @@ export function DraftThisAnswer({
   run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }>;
   domains: string[];
   askTo?: Record<string, string>;
+  chosenTo?: Record<string, string | null>;
   askExpert: Act;
   linkQuestion: Act;
   /** Saves the person's own words as version 1. */
@@ -1205,7 +1223,7 @@ export function DraftThisAnswer({
   );
 
   // Ask an expert stays open to the acts row's link while the person writes their own.
-  const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
+  const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} chosenTo={chosenTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
   if (writing)
     return (
       <>

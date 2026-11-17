@@ -21,6 +21,7 @@ export function DraftSmeSheet({
   requirements,
   domains,
   askTo,
+  chosenTo,
   draft,
   link,
 }: {
@@ -28,6 +29,7 @@ export function DraftSmeSheet({
   requirements: Array<{ id: string; label: string }>;
   domains: string[];
   askTo?: Record<string, string>;
+  chosenTo?: Record<string, string | null>;
   draft: Act;
   link: Act;
 }) {
@@ -44,7 +46,7 @@ export function DraftSmeSheet({
           <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/requirements?send=pick`} />}>Send a document…</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={() => setAsking(null)} domains={domains} askTo={askTo} fields={{}} requirements={requirements} action={draft} link={link} />
+      <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={() => setAsking(null)} domains={domains} askTo={askTo} chosenTo={chosenTo} fields={{}} requirements={requirements} action={draft} link={link} />
     </>
   );
 }

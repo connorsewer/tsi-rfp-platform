@@ -19,7 +19,7 @@ import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage, linkAgain } from "./expert-page";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
-import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
+import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, recipientFor, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
 import { expertEmailWords, sendToExpert } from "./send-to-expert";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
@@ -60,7 +60,7 @@ const Input = z.object({
     .min(1)
     .max(100)
     .nullish()
-    .describe('The id of someone the person picked with @ in this message, as "I mentioned" lists them, or null to let the subject area pick who is asked. Never anyone else.'),
+    .describe('The id of someone the person picked with @ in this message, as "I mentioned" lists them, or null to ask the expert of the question (the one a person chose, else the one for the subject area). Never anyone else.'),
 });
 type Input = z.output<typeof Input>;
 
@@ -92,24 +92,26 @@ function areasOf(db: Db, person_id: string, lob: string | null): string[] {
  * someone the person picked on this turn, still on People with a sign-in that isn't turned off, and
  * not away; the area is the one given, or the only one they answer for.
  */
-function routed(db: Db, i: Input, turn_id: string | undefined): { domain: string; to?: string; name: string } | ActionRefusal {
+function routed(db: Db, i: Input, requirement: NonNullable<ReturnType<typeof requirementOn>>, turn_id: string | undefined): { domain: string; to?: string; name: string | null } | ActionRefusal {
   const lob = rfpLob(db, i.rfp_id);
   const owned = ownedDomains(db);
   if (i.domain && !owned.includes(i.domain)) return refuse("invalid_input", `domain: nobody answers for "${i.domain}". Review's areas: ${owned.join(", ")}.`);
   if (!i.to) {
     if (!i.domain) return refuse("invalid_input", `domain: name the subject area. Review's areas: ${owned.join(", ")}.`);
-    return { domain: i.domain, name: routeToOwner(db, i.domain, { lob }).name };
+    // D-537: the row's expert as a person chose it, else the subject area's; null when that names nobody yet.
+    const to = recipientFor(db, requirement, i.domain);
+    return { domain: i.domain, name: to.person_id ? to.name : null };
   }
   // A form error, never a sentence for the person: they named nobody the model put here. The model
-  // makes `to` null, so the subject area picks, or tells them to pick the person they named with @.
+  // makes `to` null, so the question's expert is asked, or tells them to pick the person they named with @.
   const mentioned = turn_id ? mentionedIn(db, turn_id) : [];
   const picked = mentioned.find((m) => m.person_id === i.to);
   if (!picked)
     return refuse(
       "invalid_input",
       mentioned.length
-        ? `to: only someone picked with @ in this message: ${mentioned.map((m) => `${m.name} (${m.person_id})`).join(", ")}. Otherwise make it null and the subject area picks who is asked.`
-        : "to: nobody was picked with @ in this message, so make it null and the subject area picks who is asked. If the person named someone in their own words, draft nothing and tell them to pick that person with @.",
+        ? `to: only someone picked with @ in this message: ${mentioned.map((m) => `${m.name} (${m.person_id})`).join(", ")}. Otherwise make it null and the question's expert is asked.`
+        : "to: nobody was picked with @ in this message, so make it null and the question's expert is asked. If the person named someone in their own words, draft nothing and tell them to pick that person with @.",
     );
   const theirs = areasOf(db, i.to, lob);
   let domain = i.domain ?? undefined;
@@ -149,17 +151,19 @@ export const SME_ACTIONS = {
     preview: (i, { db, principal }) => {
       const requirement = requirementOn(db, i);
       if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
-      const r = routed(db, i, principal.turn_id);
+      const r = routed(db, i, requirement, principal.turn_id);
       if ("ok" in r) return r;
       return {
-        says: `Draft a question to ${r.name} about ${nameOf(requirement)}. It waits on Review for a person to approve sending it.`,
+        says: r.name
+          ? `Draft a question to ${r.name} about ${nameOf(requirement)}. It waits on Review for a person to approve sending it.`
+          : `Draft a question about ${nameOf(requirement)}. It waits on Review for a person to pick who to ask and approve sending it.`,
         versions: { [`requirements:${requirement.requirement_id}`]: digest(requirement.status, r.domain, r.to ?? null) },
       };
     },
     run: async (i, { db, principal, gateway }) => {
       const requirement = requirementOn(db, i);
       if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
-      const r = routed(db, i, principal.turn_id);
+      const r = routed(db, i, requirement, principal.turn_id);
       if ("ok" in r) return r;
       const answer = db
         .select({ id: response_items.response_item_id })
