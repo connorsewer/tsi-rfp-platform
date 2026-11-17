@@ -178,13 +178,8 @@ export function undoFactDelete(db: Db, principal: Principal, input: { batch: str
     .where(and(eq(workflow_events.event_type, FACT_DELETED), eq(workflow_events.correlation_id, input.batch)))
     .get() as WorkflowEventRow | undefined;
   if (!e) return { ok: false, message: "Nothing was deleted, so there is nothing to put back." };
-  const undone = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.event_type, FACT_RESTORED), eq(workflow_events.related_object_id, e.related_object_id ?? "")))
-    .all()
-    .length;
-  if (undone && !withoutReversed(eventsOf(db)).some((x) => x.event_id === e.event_id)) return { ok: false, message: "That fact is back already." };
+  // A deletion still stands while no reversing event names it.
+  if (!withoutReversed(eventsOf(db)).some((x) => x.event_id === e.event_id)) return { ok: false, message: "That fact is back already." };
   const by: Reversing = { principal, undoes_turn: input.batch, reason: "Undo on Library › Facts put back a deleted fact." };
   const before = db.select().from(facts_registry).all();
   const r = db.transaction((t) => reverseFactDelete(txDb(t), e, by));
