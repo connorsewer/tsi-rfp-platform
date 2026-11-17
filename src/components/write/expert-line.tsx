@@ -81,6 +81,9 @@ export function ExpertLine({
   let who: React.ReactNode;
   if (chosen && chosen.kind !== "person") {
     who = chosen.kind === "department" ? `${chosen.name} department` : "No expert";
+  } else if (chosen && !owner) {
+    // Chosen, then left People: the name Triage shows, and nobody to mark away.
+    who = chosen.name;
   } else if (chosen && owner) {
     who = (
       <>

@@ -17,7 +17,7 @@ import { dueAtFor, dueRefusal, usualDueAt } from "./due-choice";
 import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
 import { expertQuestionText } from "@/lib/governance/expert-text";
-import { questionExperts, type QuestionExpert } from "@/lib/write/experts";
+import { chosenExperts, type ChosenExpert } from "@/lib/write/experts";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -74,26 +74,29 @@ export function routeToOwner(db: Db, domain: string, opts: { lob?: string | null
 
 /**
  * D-537. Who a question about this row goes to when nobody named someone for it on this ask: the row's
- * expert as a person chose it (D-509), else the subject area's routing. A chosen department or "No expert"
- * names nobody, so a person picks who to ask on Review; Signet's suggestion never stands in for a choice.
+ * expert as a person chose it (D-509), else the subject area's routing. A chosen person is asked even while
+ * away, since a person chose them; Answers shows they are away. A chosen department, "No expert" or a chosen
+ * person no longer on People names no person, so a person picks who to ask on Review. Signet's suggestion
+ * never stands in for a choice.
  */
 export function recipientFor(db: Db, row: ExpertRow, domain: string): SmeRecipient {
-  return chosenRecipient(db, questionExperts(db, row.rfp_id)(row)) ?? routeToOwner(db, domain, { lob: rfpLob(db, row.rfp_id) });
+  return chosenRecipient(db, chosenExperts(db, row.rfp_id)(row)) ?? routeToOwner(db, domain, { lob: rfpLob(db, row.rfp_id) });
 }
 
 type ExpertRow = Pick<typeof requirements.$inferSelect, "rfp_id" | "category" | "requirement_text" | "expert_person_id" | "expert_department_id" | "expert_set_by">;
 
-/** The recipient a person's choice makes, or undefined while nobody chose (an archived department reads as unchosen, D-509). */
-function chosenRecipient(db: Db, expert: QuestionExpert | null): SmeRecipient | undefined {
-  if (!expert || expert.suggested) return undefined;
-  const person = expert.kind === "person" ? db.select().from(people).where(eq(people.person_id, expert.id)).get() : undefined;
+/** The recipient a person's choice makes, or undefined while nobody chose. */
+function chosenRecipient(db: Db, chosen: ChosenExpert | null): SmeRecipient | undefined {
+  if (!chosen) return undefined;
+  if (chosen.kind === "department") return { person_id: null, name: `${chosen.name} department`, department: chosen.name, responsibility: null, routing: "chosen" };
+  const person = chosen.kind === "person" && chosen.contact ? db.select().from(people).where(eq(people.person_id, chosen.id)).get() : undefined;
   if (!person) return UNASSIGNED;
   return { person_id: person.person_id, name: person.name, department: person.department, responsibility: person.rfp_responsibility, routing: "chosen" };
 }
 
 /**
- * What the Ask an expert sheet says a question goes to, read as `recipientFor` routes it: each subject
- * area's person, and each row whose expert a person chose, by name, or null when that choice names nobody.
+ * What the Ask an expert sheet says a question goes to, as `recipientFor` routes it: each subject area's
+ * person, and each row whose expert a person chose, by name, or null when that choice names no person.
  */
 export function askRouting(db: Db, rfp_id: string): { domains: string[]; askTo: Record<string, string>; chosenTo: Record<string, string | null> } {
   const domains = ownedDomains(db);
@@ -103,16 +106,16 @@ export function askRouting(db: Db, rfp_id: string): { domains: string[]; askTo: 
     const to = routeToOwner(db, d, { lob });
     if (to.person_id) askTo[d] = to.name;
   }
-  const expertOf = questionExperts(db, rfp_id);
+  const chosenOf = chosenExperts(db, rfp_id);
   const chosenTo: Record<string, string | null> = {};
   const rows = db
-    .select({ requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id, category: requirements.category, requirement_text: requirements.requirement_text, expert_person_id: requirements.expert_person_id, expert_department_id: requirements.expert_department_id, expert_set_by: requirements.expert_set_by })
+    .select({ requirement_id: requirements.requirement_id, category: requirements.category, requirement_text: requirements.requirement_text, expert_person_id: requirements.expert_person_id, expert_department_id: requirements.expert_department_id, expert_set_by: requirements.expert_set_by })
     .from(requirements)
     .where(and(eq(requirements.rfp_id, rfp_id), isNotNull(requirements.expert_set_by)))
     .all();
   for (const r of rows) {
-    const to = chosenRecipient(db, expertOf(r));
-    if (to) chosenTo[r.requirement_id] = to.person_id ? to.name : null;
+    const c = chosenOf(r);
+    if (c) chosenTo[r.requirement_id] = c.kind === "person" && c.contact ? c.name : null;
   }
   return { domains, askTo, chosenTo };
 }

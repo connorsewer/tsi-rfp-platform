@@ -461,6 +461,18 @@ describe("the expert a person chose for the question (D-537)", () => {
     expect(await runAction(DRAFT, asAsk, { ...input, to: "p-maria" }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Maria Lopez") });
   });
 
+  it("needs no subject area for a chosen expert, and a change of expert makes Ask's card stale", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    choose(db, requirement_id, { expert_person_id: "p-joel" });
+    const input = { rfp_id, requirement_id, open_question: "Which rate card applies?" };
+    const card = (await DRAFT.preview!(input, { db, principal: atButton })) as { versions: Record<string, string> };
+    choose(db, requirement_id, { expert_person_id: "p-maria" });
+    const again = (await DRAFT.preview!(input, { db, principal: atButton })) as { versions: Record<string, string> };
+    expect(again.versions).not.toEqual(card.versions);
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Maria Lopez") });
+    expect(questions(db)).toMatchObject([{ sme_person_id: "p-maria", domain: "pricing" }]);
+  });
+
   it("tells the Ask an expert sheet who each question goes to, the chosen expert first", () => {
     const { db, rfp_id, requirement_id } = setup();
     expect(askRouting(db, rfp_id)).toMatchObject({ askTo: { pricing: "Neil Brooks" }, chosenTo: {} });

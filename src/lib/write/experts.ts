@@ -48,15 +48,31 @@ export function questionExperts(db: Db, rfp_id: string): (row: Row) => QuestionE
   };
 }
 
-/** D-537. The expert a person chose for one row, with how to reach a chosen person. */
-export type ChosenExpert = { kind: "person"; contact: Contact } | { kind: "department"; name: string } | { kind: "none" };
+/**
+ * D-537. The expert a person chose for a row, the one every ask uses: a person (with how to reach them, or no
+ * contact when they are no longer on People), a department, or "No expert". Null while nobody chose and
+ * Signet's subject-area suggestion stands. Answers' Expert line and `recipientFor` both read this.
+ */
+export type ChosenExpert =
+  | { kind: "person"; id: string; name: string; contact: Contact | null }
+  | { kind: "department"; id: string; name: string }
+  | { kind: "none" };
 
-/** The choice on one row, or null while nobody chose and Signet's subject-area suggestion stands. */
-export function chosenExpert(db: Db, rfp_id: string, row: Row): ChosenExpert | null {
-  const e = questionExperts(db, rfp_id)(row);
-  if (!e || e.suggested) return null;
-  if (e.kind === "person") return { kind: "person", contact: contactOf(db, e.id) ?? { person_id: e.id, name: e.name, title: null, department: null, phone: null, email: null, away_until: null } };
-  return e.kind === "department" ? { kind: "department", name: e.name } : { kind: "none" };
+/** One RFP's lookup of chosen experts; each person is read once. */
+export function chosenExperts(db: Db, rfp_id: string): (row: Row) => ChosenExpert | null {
+  const expertOf = questionExperts(db, rfp_id);
+  const contacts = new Map<string, Contact | null>();
+  return (row) => {
+    // Unchosen rows stop here, before the suggestion is worked out.
+    if (!row.expert_set_by) return null;
+    const e = expertOf(row);
+    if (!e || e.suggested) return null;
+    if (e.kind === "person") {
+      if (!contacts.has(e.id)) contacts.set(e.id, contactOf(db, e.id));
+      return { kind: "person", id: e.id, name: e.name, contact: contacts.get(e.id)! };
+    }
+    return e.kind === "department" ? { kind: "department", id: e.id, name: e.name } : { kind: "none" };
+  };
 }
 
 /** The words a row shows for its expert: "Neil Carter", "Legal department", "No expert". */

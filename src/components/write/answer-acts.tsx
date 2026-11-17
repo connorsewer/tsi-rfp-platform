@@ -975,7 +975,9 @@ export function AskExpertSheet({
   const qid = useId();
   const did = useId();
   const rid = useId();
-  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain ? "Choose a subject area first." : null;
+  // D-537: a question with a chosen expert goes to them whatever the area, so the area is then optional.
+  const chosen = chosenFor(chosenTo, fields.requirement_id ?? requirement);
+  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain && chosen === undefined ? "Choose a subject area first." : null;
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
     <Sheet open={open} onOpenChange={(o) => !o && close()}>
@@ -1064,7 +1066,7 @@ export function AskExpertSheet({
             onSubmit={(e) => {
               e.preventDefault();
               if (missing || act.pending) return;
-              act.run(action, { ...fields, ...(requirements ? { requirement_id: requirement } : {}), open_question: question, domain }, undefined, (r) => {
+              act.run(action, { ...fields, ...(requirements ? { requirement_id: requirement } : {}), open_question: question, ...(domain ? { domain } : {}) }, undefined, (r) => {
                 if (r.question) setDrafted(r.question);
                 else close();
                 router.refresh();
@@ -1095,7 +1097,7 @@ export function AskExpertSheet({
               <label htmlFor={did} className="text-table">
                 Subject area
               </label>
-              {domains.length ? (
+              {domains.length || chosen !== undefined ? (
                 <ChoiceSelect id={did} value={domain} onValueChange={setDomain} placeholder="Choose a subject area" options={domains.map((d) => ({ value: d, label: label(d) }))} />
               ) : (
                 // A question goes to a subject area's owner; with none on file there is nobody to ask yet.
@@ -1117,7 +1119,7 @@ export function AskExpertSheet({
                   )}
                 </p>
               )}
-              <GoesTo chosen={chosenFor(chosenTo, fields.requirement_id ?? requirement)} routed={domain ? askTo?.[domain] : undefined} />
+              <GoesTo chosen={chosen} routed={domain ? askTo?.[domain] : undefined} />
             </div>
             {act.error && (
               <FormError>

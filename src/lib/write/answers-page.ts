@@ -25,7 +25,7 @@ import { cleanAnswerIds } from "./clean-approve";
 import { contractTermFor } from "./contract-positions";
 import { lastTime, reusedFrom } from "./last-time";
 import { questionCover } from "./owners";
-import { chosenExpert, storedExperts } from "./experts";
+import { chosenExperts, storedExperts } from "./experts";
 import { isUntouchedAi } from "@/lib/draft/authorship";
 import { holdsByRow } from "@/lib/extract/list-gate";
 
@@ -103,7 +103,7 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
   // D-537: the expert a person chose shows in place of the subject area's people, never under them.
   const [stored] = storedExperts(db, [r.requirement_id]);
-  const chosen = stored ? chosenExpert(db, rfp_id, { category: r.category, requirement_text: r.text, ...stored }) : null;
+  const chosen = stored ? chosenExperts(db, rfp_id)({ category: r.category, requirement_text: r.text, ...stored }) : null;
   // A question drafting already declined says so, with the saved reason.
   const decline = item ? undefined : declines.get(r.requirement_id);
   const sentBack = item?.status === "needs_source" ? sentBackNote(db, item.response_item_id) : null;

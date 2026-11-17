@@ -15,6 +15,8 @@ import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
+import { expertState } from "@/lib/write/expert-undo";
+import { questionDomains } from "@/lib/write/owners";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage, linkAgain } from "./expert-page";
@@ -54,7 +56,7 @@ const Input = z.object({
     .min(1)
     .max(100)
     .nullish()
-    .describe("The subject area as Review names it, such as pricing or information_security. Null only with `to`: it is then the area that person answers for."),
+    .describe("The subject area as Review names it, such as pricing or information_security. Null only with `to`, when it is the area that person answers for, or when the question has an expert a person chose."),
   to: z
     .string()
     .min(1)
@@ -97,10 +99,12 @@ function routed(db: Db, i: Input, requirement: NonNullable<ReturnType<typeof req
   const owned = ownedDomains(db);
   if (i.domain && !owned.includes(i.domain)) return refuse("invalid_input", `domain: nobody answers for "${i.domain}". Review's areas: ${owned.join(", ")}.`);
   if (!i.to) {
-    if (!i.domain) return refuse("invalid_input", `domain: name the subject area. Review's areas: ${owned.join(", ")}.`);
     // D-537: the row's expert as a person chose it, else the subject area's; null when that names nobody yet.
-    const to = recipientFor(db, requirement, i.domain);
-    return { domain: i.domain, name: to.person_id ? to.name : null };
+    // A chosen expert needs no area to be found, so the row's own area files the question when none is given.
+    const domain = i.domain ?? (requirement.expert_set_by ? questionDomains(requirement)[0] : undefined);
+    if (!domain) return refuse("invalid_input", `domain: name the subject area. Review's areas: ${owned.join(", ")}.`);
+    const to = recipientFor(db, requirement, domain);
+    return { domain, name: to.person_id ? to.name : null };
   }
   // A form error, never a sentence for the person: they named nobody the model put here. The model
   // makes `to` null, so the question's expert is asked, or tells them to pick the person they named with @.
@@ -157,7 +161,8 @@ export const SME_ACTIONS = {
         says: r.name
           ? `Draft a question to ${r.name} about ${nameOf(requirement)}. It waits on Review for a person to approve sending it.`
           : `Draft a question about ${nameOf(requirement)}. It waits on Review for a person to pick who to ask and approve sending it.`,
-        versions: { [`requirements:${requirement.requirement_id}`]: digest(requirement.status, r.domain, r.to ?? null) },
+        // The row's expert decides who is asked (D-537), so a change of expert since the card makes it stale.
+        versions: { [`requirements:${requirement.requirement_id}`]: digest(requirement.status, r.domain, r.to ?? null, expertState(requirement)) },
       };
     },
     run: async (i, { db, principal, gateway }) => {
