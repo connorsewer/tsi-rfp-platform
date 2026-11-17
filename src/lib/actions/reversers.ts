@@ -30,6 +30,7 @@ import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
 import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
 import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
 import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
+import { FINAL_QA_REVERSERS } from "@/lib/export/final-qa-start";
 import { reverseSectionEvent } from "@/lib/write/sections";
 import { COMMENT_REVERSERS } from "@/lib/comments/comment-undo";
 import { withdrawDraft, withdrawRestored } from "@/lib/draft/draft-undo";
@@ -81,6 +82,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...INSIGHT_REVERSERS,
   // D-222: the RFP's exhibits.
   ...EXHIBIT_REVERSERS,
+  // D-528: final QA that started by itself, when the act that started it is undone.
+  ...FINAL_QA_REVERSERS,
   // D-270: a document review closed.
   ...EXPERT_DOCUMENT_REVERSERS,
   // D-524: Take off the list's withdrawn expert questions and department asks.

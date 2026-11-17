@@ -14,6 +14,7 @@ import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { beforeDrafting, finalQaStatus, qaStartable, questionsNotDrafted } from "@/lib/export/final-qa";
+import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { lastEvent } from "@/lib/export/paths";
 import { responseRead } from "@/lib/export/response-read";
 import { stageCard } from "@/lib/ingest/stage-checks";
@@ -45,8 +46,11 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
   const me = who(signed.actorId);
   const qa = finalQaStatus(db, rfp_id);
   // D-151: the Draft checks stand before starting final QA, the Review checks before the sign-off.
-  const draftCard = qa.state === "ready" ? stageCard(db, rfp_id, "draft") : null;
+  // D-528 (B16): while final QA starts by itself, both stop the send instead; the Review checks stay here to confirm, beside the sign-off.
+  const startsItself = qaStartsItself();
+  const draftCard = qa.state === "ready" && !startsItself ? stageCard(db, rfp_id, "draft") : null;
   const reviewCard = qa.state === "in_qa" ? stageCard(db, rfp_id, "review") : null;
+  const reviewHolds = !!reviewCard && !startsItself;
   const whole = responseRead(db, rfp_id);
   const last = lastEvent(db, rfp_id, qa.state === "signed_off" ? "final_qa.signed_off" : "final_qa.started");
 
@@ -86,7 +90,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
 
   return (
     <PageFrame width="reading">
-      <SectionKeys acts={(qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewCard) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []} />
+      <SectionKeys acts={(qa.state === "ready" && !draftCard) || (qa.state === "in_qa" && !reviewHolds) ? [{ key: "q", label: qa.state === "ready" ? "Start final QA" : "Sign off final QA", target: "#final-qa-form" }] : []} />
       {/* Rule 15: one section, so no heading and no number column; the tab already says Final QA. */}
       <Section
         id="s-final-qa"
@@ -116,7 +120,7 @@ export default async function FinalQaPage({ params }: PageProps<"/rfps/[rfp_id]/
         )}
         {(qa.state === "in_qa" || qa.state === "signed_off") && <ResponseReadPanel rfpId={rfp_id} read={whole} when={whole.read ? formatDateTime(whole.read.at) : null} readAgain={readResponseAgain} />}
         {reviewCard && <StageChecks rfpId={rfp_id} {...reviewCard} confirm={confirmChecks} setMethod={setMethodAction} />}
-        {qa.state === "in_qa" && !reviewCard && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} />}
+        {qa.state === "in_qa" && !reviewHolds && <SignOffFinalQaForm rfpId={rfp_id} actorName={me} submit={submitSignOffFinalQa} noteRequired={!startsItself} />}
         {qa.state === "signed_off" && (
           <Quiet>
             Next: authorize the submission on <TextLink inline href={`/rfps/${rfp_id}/submission#s-authorize`}>Submit › Checklist</TextLink>.

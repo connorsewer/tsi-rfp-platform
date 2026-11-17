@@ -17,6 +17,7 @@ import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -346,6 +347,8 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
     });
     tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
     withdrawUnsentSignetQuestions(tx, row, input.actor_id);
+    // D-528: the approval that makes the last question done starts final QA, in this transaction.
+    startWhenDone(tx, { rfp_id: row.rfp_id, actor_id: input.actor_id, correlation_id: correlationFor(row.response_item_id), by: { response_item_id: row.response_item_id } });
     return row;
   });
   // D-226: when the library takes approvals as they happen, this one reaches it now.
@@ -503,6 +506,8 @@ export function sendBack(db: Db, input: { response_item_id: string; actor_id: st
       version: row.version,
     });
     const needs_sending = isApprovedStatus(item.status) ? restoreWithdrawnByApproval(tx, row, input.actor_id) : [];
+    // D-528: sending back the approval that started final QA moves the RFP back.
+    if (isApprovedStatus(item.status)) reopenWhenUndone(tx, { rfp_id: row.rfp_id, actor_id: input.actor_id, correlation_id: correlationFor(row.response_item_id), by: { response_item_id: row.response_item_id } });
     return { row, needs_sending };
   });
   return { ok: true, response_item: row.row, needs_sending: row.needs_sending };

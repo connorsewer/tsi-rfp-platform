@@ -66,7 +66,13 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
   // D-481: the blocking rows read open work, so Send, Final QA and the pages count the same things.
   const work = openWork(db, rfp_id, now);
   const open = new Set(work.items.map((i) => i.check));
-  const { questions: q, checked, confirm, gates, forms, mandatory, submit: submitChecks, qa } = work.facts;
+  const { questions: q, checked, confirm, gates, forms, mandatory, draftChecks, reviewChecks, submit: submitChecks, qa } = work.facts;
+  const checksDetail = (status: typeof submitChecks) =>
+    status.met
+      ? status.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${actorName(c.by)})` : ""}`)).join("; ") + "."
+      : `Still to confirm: ${status.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`;
+  // D-528 (B16): with final QA starting by itself, the Draft and Review checks stop the send, so each is a row here while open.
+  const stopsSend = (check: string) => work.items.some((i) => i.check === check && i.stops.includes("send"));
   const { questions, done, toApprove } = q;
   const notDone = questions - done;
   const { artifacts, dueNow, dueLater, missing: missingArtifacts, outdated: outdatedArtifacts, staleTeam, noneConfirmed, pricing, signed } = forms;
@@ -150,15 +156,19 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
               ? "Every question is done. Final QA has not started."
               : `Final QA cannot start yet. ${qa.reason}`,
     },
+    ...(stopsSend("draft_checks")
+      ? [{ key: "draft_checks", label: "The Draft checks are confirmed", ok: false, blocking: true, detail: checksDetail(draftChecks) }]
+      : []),
+    ...(stopsSend("review_checks")
+      ? [{ key: "review_checks", label: "The Review checks are confirmed", ok: false, blocking: true, detail: checksDetail(reviewChecks) }]
+      : []),
     {
       // D-151: the portal's submission instructions read and the whole package on hand, each confirmed by a person.
       key: "submit_checks",
       label: "The Submit checks are confirmed",
       ok: !open.has("submit_checks"),
       blocking: true,
-      detail: submitChecks.met
-        ? submitChecks.checks.map((c) => (c.not_applicable ? `${c.label}: not applicable` : `${c.label}${c.by ? ` (${actorName(c.by)})` : ""}`)).join("; ") + "."
-        : `Still to confirm: ${submitChecks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}.`,
+      detail: checksDetail(submitChecks),
     },
     {
       key: "required_artifacts",

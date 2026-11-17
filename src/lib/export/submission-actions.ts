@@ -334,9 +334,10 @@ export const SUBMISSION_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, note: z.string().trim().min(1, { error: "Say what final QA checked." }) }),
+    // D-528 (B10): the note is optional while final QA starts by itself; signOffFinalQa asks for it when the switch is off.
+    input: z.object({ rfp_id, note: z.string().trim() }),
     // The note is the record of what was checked, the sign-off form's one field.
-    person: [{ name: "note", label: "What you checked", required: true }],
+    person: [{ name: "note", label: "What you checked" }],
     preview: (i, { db }) => signOffPreview(db, i.rfp_id),
     rfp: onRfp,
     refresh: rfpAndToday,
