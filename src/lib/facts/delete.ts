@@ -90,7 +90,7 @@ const CERTIFICATIONS = "certifications";
 
 /** Why the fact cannot be deleted now, or null when it can. */
 export function whyFactStays(p: FactDeletePreview): string | null {
-  if (p.label.trim().toLowerCase() === CERTIFICATIONS) return "The compliance check reads Certifications in every answer, so it is not deleted. Change its value instead.";
+  if (p.label.trim().toLowerCase() === CERTIFICATIONS) return "The compliance check reads Certifications in every answer, so it cannot be deleted.";
   if (p.stated_by === 0) return null;
   return `${count(p.stated_by, "Library answer")} ${p.stated_by === 1 ? "states" : "state"} ${p.label}. Change or delete ${p.stated_by === 1 ? "that answer" : "those answers"} first.`;
 }
