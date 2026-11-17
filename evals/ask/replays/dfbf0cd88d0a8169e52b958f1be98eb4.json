@@ -1,0 +1,77 @@
+{
+ "key": "dfbf0cd88d0a8169e52b958f1be98eb4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003990e22c1af809006afc61b652f087d19aa747422f477994",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003990e22c1af809006afc61b652f087d19aa747422f477994",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003990e22c1af809006afc61b652f087d19aa747422f477994",
+   "delta": "The RFP has five questions without drafts. Draft all will draft those five from the library in one run, at an estimated cost of $0.20. [[/rfps/⟨id:1⟩/drafting]] Your remaining weekly AI allowance is $19.64, so the estimate fits. Press the card to start; no drafts have been made yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003990e22c1af809006afc61b652f087d19aa747422f477994",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003990e22c1af809006afc61b652f087d19aa747422f477994",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13208,
+     "noCache": 3,
+     "cacheRead": 13034,
+     "cacheWrite": 171
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13208,
+     "input_tokens_details": {
+      "cache_write_tokens": 171,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 171
+      },
+      "cached_tokens": 13034
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13307
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003990e22c1af809006afc61b492ec87d1b0a72f3fd03867b9",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -156,7 +156,7 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const { rows, filter, selectedId, emptyFilter, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
+  const { rows, filter, selectedId, emptyFilter, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, chosenTo, roster, waiting, last, reused, cover, chosen, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
   const nextHref = next
     ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
@@ -562,7 +562,7 @@ export default async function WriteAnswersPage({
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
                     </div>
-                    {cover && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} today={today} setAway={setPersonAway} />}
+                    {(chosen || cover) && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} chosen={chosen} today={today} setAway={setPersonAway} />}
                     {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
                     )}
@@ -621,6 +621,7 @@ export default async function WriteAnswersPage({
                     run={draftOneAnswer}
                     domains={domains}
                     askTo={askTo}
+                    chosenTo={chosenTo}
                     declined={declinedLine}
                     held={held.selected}
                     heldWords={held.selected_words}
@@ -795,6 +796,7 @@ export default async function WriteAnswersPage({
                 status={item.status}
                 overrides={overrides}
                 askTo={askTo}
+                chosenTo={chosenTo}
                 nextHref={nextHref}
                 domains={domains}
                 approve={approveAnswer.bind(null, rfp_id)}

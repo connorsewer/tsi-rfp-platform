@@ -22,8 +22,8 @@ export type Role = (typeof ACCOUNT_ROLE)[number];
 
 export const ROLE_LABEL: Record<Role, string> = { super_admin: "Super admin", writer: "Writer", viewer: "Viewer" };
 export const ROLE_HINT: Record<Role, string> = {
-  super_admin: "Everything, plus people, roles, policy and RFP details",
-  writer: "RFP and Library work",
+  super_admin: "Everything, plus people, roles and policy",
+  writer: "Edits RFPs, the Library and facts",
   viewer: "Sees everything, changes nothing",
 };
 

@@ -42,7 +42,7 @@ export function RfpHeader({
   move,
   ownAct = false,
   otherView,
-  canEdit = false,
+  canAdminister = false,
   canWrite = true,
   canTakeWord = false,
   superAdmin = false,
@@ -52,9 +52,9 @@ export function RfpHeader({
   /** D-355: the person's People row; the team fields can hold it instead of the actor id (as the rail reads them). */
   personId?: string;
   theRfp?: React.ReactNode;
-  /** Edit RFP details, Close and Reopen show only to someone whose save works (a super admin, D-111). */
-  canEdit?: boolean;
-  /** A viewer reads the owner; who's on it is a writer's to change. */
+  /** Close and Reopen, and adding a person, show only to someone whose save works (a super admin, D-111, D-536). */
+  canAdminister?: boolean;
+  /** A viewer reads the owner and the details; who's on it and the details are a writer's to change (D-536). */
   canWrite?: boolean;
   /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
@@ -83,7 +83,7 @@ export function RfpHeader({
   const exact = `${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}${tsiAt ? ` (${tsiAt})` : ""}`;
   // Late and the person's own is the blue chip (DESIGN.md rule 3), by the one rule Today and the rail read (D-355).
   const mine = isPersonsOwn(rfp, [actorId, ...(personId ? [personId] : [])], ownAct);
-  const details = canEdit
+  const details = canWrite
     ? {
         values: {
           rfp_id: rfp.rfp_id,
@@ -176,7 +176,7 @@ export function RfpHeader({
             <RfpMoreMenu
               rfpId={rfp.rfp_id}
               rfpName={rfp.rfp_name}
-              close={canEdit ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
+              close={canAdminister ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
               closeState={closeState}
               duplicates={duplicates}
               remove={remove}
@@ -191,7 +191,7 @@ export function RfpHeader({
           </span>
         </div>
         {/* `?assign=1` (Who works on it, the More menu, Today, the Your move chip) opens who's on it in place. */}
-        {canWrite && <OwnerForm bare rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} addPerson={canEdit ? addPersonFromPicker : undefined} />}
+        {canWrite && <OwnerForm bare rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} addPerson={canAdminister ? addPersonFromPicker : undefined} />}
       </div>
     </div>
   );

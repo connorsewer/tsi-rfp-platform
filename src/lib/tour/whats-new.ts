@@ -30,6 +30,8 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-17", place: "Facts", text: "Every writer can now add, change and confirm facts, edit RFP details, update a Library entry from an answer, and assign or archive any saved view. Undo takes each change back.", topic: "facts", ...writers },
+  { date: "2026-11-17", place: "Answers", text: "The expert you choose for a question on Requirements is now the expert on Answers. Ask an expert drafts the question to that person, not to the person Signet suggested.", topic: "row-expert", ...writers },
   { date: "2026-11-17", place: "Facts", text: "Facts now shows each fact's owner, the day it was last checked, how often it is checked and when the next check is due. Filter by owner or cycle, sort by owner or by either day, and download the rows you see for Excel.", topic: "facts", ...anyone },
   { date: "2026-11-17", place: "Library", text: "Add a submitted proposal now takes the Excel or PDF file TSI sent, as well as Word. It says how many answers it found and what it left out.", topic: "library-add-proposal", ...writers },
   { date: "2026-11-16", place: "Requirements", text: "On the bar for the rows you select, Move under…, Make one gate and Join rows are now under More, and Requirement level is under Mark as. No act is hidden off the edge of the bar.", topic: "move-rows", ...writers },

@@ -68,6 +68,12 @@ export function pickerRoster(db: Db): PickPerson[] {
 /** Away through `away_until`, inclusive. */
 export const isAway = (p: Pick<Contact, "away_until">, today: string) => !!p.away_until && p.away_until >= today;
 
+/** One person's name and how to reach them, or null when they are not on People. */
+export function contactOf(db: Db, person_id: string): Contact | null {
+  const p = db.select().from(people).where(eq(people.person_id, person_id)).get();
+  return p ? contact(p) : null;
+}
+
 const contact = (p: PersonRow): Contact => ({
   person_id: p.person_id,
   name: p.name,

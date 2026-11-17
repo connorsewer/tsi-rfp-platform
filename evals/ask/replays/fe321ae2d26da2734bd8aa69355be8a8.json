@@ -1,0 +1,77 @@
+{
+ "key": "fe321ae2d26da2734bd8aa69355be8a8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b39a651a0abdf86006afc654e87a887d1accba4f55c072441",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b39a651a0abdf86006afc654e87a887d1accba4f55c072441",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b39a651a0abdf86006afc654e87a887d1accba4f55c072441",
+   "delta": "Dani’s reply is ready to record on the card below. Please check the wording and press the card to record it. It has **not been recorded yet**, so I cannot confirm it as recorded. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b39a651a0abdf86006afc654e87a887d1accba4f55c072441",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b39a651a0abdf86006afc654e87a887d1accba4f55c072441",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20520,
+     "noCache": 3,
+     "cacheRead": 20236,
+     "cacheWrite": 281
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20520,
+     "input_tokens_details": {
+      "cache_write_tokens": 281,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 281
+      },
+      "cached_tokens": 20236
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20589
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b39a651a0abdf86006afc654d8fe887d19dc4ed8ec1dfc07d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
