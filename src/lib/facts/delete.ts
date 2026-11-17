@@ -8,7 +8,7 @@ import { fact_requests, fact_stewardship, fact_values, facts_registry, people, w
 import { txDb } from "@/lib/domain/tx";
 import { count } from "@/lib/format/count";
 import { effectiveFacts } from "@/lib/governance/numbers";
-import { factLinkCounts, fanOutFactChanges } from "@/lib/library/fact-links";
+import { fanOutFactChanges, statingAnswers } from "@/lib/library/fact-links";
 
 /**
  * D-539. A fact nobody needs, deleted from Library › Facts or by Ask, with Undo.
@@ -52,8 +52,8 @@ export interface FactDeletePreview {
   fact_id: string;
   label: string;
   value_text: string;
-  /** Library answers that state a fact of its name; while any do, it is not deleted. */
-  stated_by: number;
+  /** Library answers that state a fact of its name, by id and title; while any do, it is not deleted. */
+  stated_by: Array<{ id: string; title: string }>;
   /** What goes with it, each with how many, left out at nought. */
   goes: Array<{ label: string; count: number }>;
   /** The registry row this one replaced, whose value counts for the name once this one goes. */
@@ -79,7 +79,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     label: fact.label,
     value_text: fact.value_text,
     // Links count under the row that counts for the name, whichever row of that name goes.
-    stated_by: named ? (factLinkCounts(db).get(named.fact.fact_id)?.answers ?? 0) : 0,
+    stated_by: named ? (statingAnswers(db).get(named.fact.fact_id) ?? []) : [],
     goes,
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
   };
@@ -91,8 +91,9 @@ const CERTIFICATIONS = "certifications";
 /** Why the fact cannot be deleted now, or null when it can. */
 export function whyFactStays(p: FactDeletePreview): string | null {
   if (p.label.trim().toLowerCase() === CERTIFICATIONS) return "The compliance check reads Certifications in every answer, so it cannot be deleted.";
-  if (p.stated_by === 0) return null;
-  return `${count(p.stated_by, "Library answer")} ${p.stated_by === 1 ? "states" : "state"} ${p.label}. Change or delete ${p.stated_by === 1 ? "that answer" : "those answers"} first.`;
+  const n = p.stated_by.length;
+  if (n === 0) return null;
+  return `${count(n, "Library answer")} ${n === 1 ? "states" : "state"} ${p.label}. Change or delete ${n === 1 ? "that answer" : "those answers"} first.`;
 }
 
 function snapshotOf(db: Db, fact: FactRow): Snapshot {

@@ -214,6 +214,15 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
  * opens those two entries rather than a filter that may hold none of them.
  */
 export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
+  return answersPerFact(db, true);
+}
+
+/** Per fact id, every answer counted in `factLinkCounts`, by id and title: what a fact that cannot be deleted lists (D-539). */
+export function statingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
+  return answersPerFact(db, false);
+}
+
+function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();
   for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
@@ -223,7 +232,7 @@ export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; titl
     .prepare(
       `SELECT DISTINCT l.fact_id, c.content_item_id AS id, c.title FROM fact_links l
        JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
-       WHERE l.verdict IN ('red', 'blocked') AND c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
+       WHERE ${onlyDisagreeing ? "l.verdict IN ('red', 'blocked') AND " : ""}c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
        ORDER BY c.title`,
     )
     .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; title: string }>;

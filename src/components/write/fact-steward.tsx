@@ -21,7 +21,7 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
@@ -132,7 +132,20 @@ export function FactSteward({ data }: { data: FactEvidence }) {
       {/* D-539: a fact that cannot go shows why, never a dead button. */}
       {editing === null &&
         (data.delete_refused ? (
-          <p className="text-meta text-muted-foreground">{data.delete_refused}</p>
+          <div className="flex flex-col gap-1.5">
+            <p className="text-meta text-muted-foreground">{data.delete_refused.why}</p>
+            {data.delete_refused.answers.length > 0 && (
+              <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
+                {data.delete_refused.answers.map((a) => (
+                  <li key={a.id} className="min-w-0">
+                    <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
+                      {a.title}
+                    </TextLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         ) : (
           <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
             Delete fact

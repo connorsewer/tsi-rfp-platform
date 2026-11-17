@@ -148,8 +148,8 @@ export interface FactEvidence {
   people: Array<{ person_id: string; name: string }>;
   /** Only a fact added in the app changes here; a KB row changes in the KB. */
   value_editable: boolean;
-  /** D-539: why Delete fact is off (Library answers state it, or it is Certifications), or null when it can go. */
-  delete_refused: string | null;
+  /** D-539: why the fact cannot be deleted (Library answers state it, or it is Certifications), with the answers that state it; null when it can go. */
+  delete_refused: { why: string; answers: Array<{ id: string; title: string }> } | null;
 }
 
 export interface RunEvidence {
@@ -443,7 +443,9 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
   return out;
 }
 
-function deleteRefused(db: Db, fact_id: string): string | null {
+function deleteRefused(db: Db, fact_id: string): FactEvidence["delete_refused"] {
   const p = factDeletePreview(db, fact_id);
-  return p ? whyFactStays(p) : "That fact is not in the registry any more.";
+  if (!p) return { why: "That fact is not in the registry any more.", answers: [] };
+  const why = whyFactStays(p);
+  return why ? { why, answers: p.stated_by } : null;
 }

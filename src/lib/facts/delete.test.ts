@@ -38,7 +38,7 @@ const answer = (db: Db, body: string) =>
 describe("deleting a fact (D-539)", () => {
   it("takes the fact, who keeps it and its RFP values, closes its requests, and Undo puts every one back", () => {
     const db = seed();
-    expect(factDeletePreview(db, "unused")).toMatchObject({ label: "Founding city", stated_by: 0, uncovers: null, goes: [{ count: 1 }, { count: 1 }, { count: 1 }] });
+    expect(factDeletePreview(db, "unused")).toMatchObject({ label: "Founding city", stated_by: [], uncovers: null, goes: [{ count: 1 }, { count: 1 }, { count: 1 }] });
     const r = deleteFact(db, at(), { fact_id: "unused" });
     expect(r).toMatchObject({ ok: true, message: "Deleted Founding city." });
     expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, "unused")).get()).toBeUndefined();
@@ -88,8 +88,8 @@ describe("deleting a fact (D-539)", () => {
     // An answer that states the overlay's value links to the name; neither row of that name goes.
     answer(db, "We run 22 sites.");
     await checkLibraryFacts(db, null);
-    expect(factDeletePreview(db, "overlay-sites")?.stated_by).toBe(1);
-    expect(factDeletePreview(db, "reg-sites")?.stated_by).toBe(1);
+    expect(factDeletePreview(db, "overlay-sites")?.stated_by).toEqual([{ id: expect.any(String), title: "We run 22 sites." }]);
+    expect(factDeletePreview(db, "reg-sites")?.stated_by).toHaveLength(1);
     expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: false });
   });
 
