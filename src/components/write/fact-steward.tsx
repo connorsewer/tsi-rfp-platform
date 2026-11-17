@@ -1,9 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { deleteFactAction, undoFactDeleteAction } from "@/app/content/facts/actions";
+import { useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { withAdmin } from "@/components/shell/admin-prompt";
@@ -35,6 +38,30 @@ export function FactSteward({ data }: { data: FactEvidence }) {
   const [editing, setEditing] = useState<"owner" | "value" | "details" | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const { offer } = useUndo();
+  const [, setEv] = useQueryState("ev", parseAsString);
+  const done = () => {
+    clearEvidenceCache();
+    router.refresh();
+  };
+  // D-539: no confirm step. The fact goes at once and the toast offers Undo, which puts back all that went with it.
+  const remove = () =>
+    start(async () => {
+      const r = await withAdmin(() => deleteFactAction(fact.fact_id))();
+      if (!r.ok || !r.batch) return void toast.error(r.message);
+      const batch = r.batch;
+      offer({
+        message: r.message,
+        undo: async () => {
+          const u = await withAdmin(() => undoFactDeleteAction(batch))();
+          done();
+          return u;
+        },
+      });
+      // The panel showed the fact that is gone, so it closes.
+      void setEv(null);
+      done();
+    });
   const run = (act: () => Promise<Result>, then?: () => void) =>
     start(async () => {
       const r = await withAdmin(act)();
@@ -99,9 +126,13 @@ export function FactSteward({ data }: { data: FactEvidence }) {
             <Button size="sm" variant="ghost" disabled={pending} onClick={() => setEditing("details")}>
               Rename or change unit
             </Button>
+            <Button size="sm" variant="ghost" disabled={pending || !!data.delete_refused} onClick={remove}>
+              Delete fact
+            </Button>
           </div>
         )
       )}
+      {editing === null && data.delete_refused && <p className="text-meta text-muted-foreground">{data.delete_refused}</p>}
       {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
