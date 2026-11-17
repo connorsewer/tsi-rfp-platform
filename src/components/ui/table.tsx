@@ -261,7 +261,8 @@ function TableRow({
       onClick={(e) => {
         onClick?.(e)
         if (!onOpen || e.defaultPrevented) return
-        if ((e.target as HTMLElement).closest("a,button,input,label,select,textarea,[role=checkbox],[role=menu],[role=dialog]")) return
+        // A choice in a picker's list (a select's option, in a portal) bubbles to the row in React's tree, so it is excluded too.
+        if ((e.target as HTMLElement).closest("a,button,input,label,select,textarea,[role=checkbox],[role=menu],[role=dialog],[role=listbox],[role=option]")) return
         onOpen()
       }}
       className={cn(

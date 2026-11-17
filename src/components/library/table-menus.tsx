@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SORTS, SORT_LABELS, type LibrarySort } from "@/lib/library/facets";
+import { SortMenu as ListSortMenu } from "@/components/tsi/sort-menu";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, type OptionalColumn } from "./library-table";
 
 const CONTENT = "w-auto min-w-44";
@@ -21,26 +22,7 @@ const CONTENT = "w-auto min-w-44";
 /** Sort as a radio menu. "Best match" exists only while searching. */
 export function SortMenu({ value, searching, onChange }: { value: LibrarySort | "match"; searching: boolean; onChange: (next: LibrarySort | "match") => void }) {
   const options: Array<LibrarySort | "match"> = searching ? ["match", ...SORTS] : [...SORTS];
-  const labelFor = (v: LibrarySort | "match") => (v === "match" ? "Best match" : SORT_LABELS[v]);
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger aria-label={`Sort: ${labelFor(value)}`} className={buttonVariants({ variant: "ghost", size: "sm", className: "text-foreground" })}>
-        {/* On a phone the trigger reads "Sort" alone, so the toolbar stays two rows (rule 16) and no control is an unnamed icon; the value is in the label. */}
-        <span className="@xl:font-normal @xl:text-muted-foreground">Sort</span>
-        <span className="@max-xl:sr-only">{labelFor(value)}</span>
-        <ChevronDown aria-hidden className="text-muted-foreground" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className={CONTENT}>
-        <DropdownMenuRadioGroup value={value} onValueChange={(v) => onChange(v as LibrarySort | "match")}>
-          {options.map((o) => (
-            <DropdownMenuRadioItem key={o} value={o} closeOnClick>
-              {labelFor(o)}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
+  return <ListSortMenu value={value} options={options} labelFor={(v) => (v === "match" ? "Best match" : SORT_LABELS[v])} onChange={onChange} />;
 }
 
 export const LIBRARY_LAYOUTS = ["list", "table"] as const;
