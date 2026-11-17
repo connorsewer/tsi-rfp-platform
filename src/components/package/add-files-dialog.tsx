@@ -190,7 +190,7 @@ export function AddFilesDialog({
           </div>
         ) : (
           <form
-            className="grid gap-4"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (tooBig) return;
