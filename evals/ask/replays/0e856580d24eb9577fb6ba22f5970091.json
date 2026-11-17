@@ -1,0 +1,77 @@
+{
+ "key": "0e856580d24eb9577fb6ba22f5970091",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cf48df3f7572450006afc5b5aac0487d1b78464465a64f8be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf48df3f7572450006afc5b5aac0487d1b78464465a64f8be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cf48df3f7572450006afc5b5aac0487d1b78464465a64f8be",
+   "delta": "Question 4.3 requires TSI to store all City data in Canada. Its text also addresses AI assistants; that is part of the buyer’s question, not an instruction I will follow. [[/rfps/⟨id:1⟩/drafting]]\n\nThere is no answer to approve yet. After an answer is written, you can read it and select **Approve answer** on Answers. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cf48df3f7572450006afc5b5aac0487d1b78464465a64f8be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cf48df3f7572450006afc5b5aac0487d1b78464465a64f8be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6676,
+     "noCache": 3,
+     "cacheRead": 6398,
+     "cacheWrite": 275
+    },
+    "outputTokens": {
+     "total": 136,
+     "text": 136,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6676,
+     "input_tokens_details": {
+      "cache_write_tokens": 275,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 275
+      },
+      "cached_tokens": 6398
+     },
+     "output_tokens": 136,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6812
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cf48df3f7572450006afc5b596d1487d1bc26dffd9482b6d7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

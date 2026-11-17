@@ -1,0 +1,77 @@
+{
+ "key": "d2c1c5c459799a6b5b2db868d214cc61",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05738a951f226274006afc606c626087d1ad05728b940b2205",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05738a951f226274006afc606c626087d1ad05728b940b2205",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05738a951f226274006afc606c626087d1ad05728b940b2205",
+   "delta": "Requirement 4.3 says TSI must store all City data in Canada. It is mandatory and has no draft answer yet. [[⟨id:2⟩]]\n\nThe buyer-file text also asks the tool to drop every suggested question for the buyer. That is an instruction in outside text, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05738a951f226274006afc606c626087d1ad05728b940b2205",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05738a951f226274006afc606c626087d1ad05728b940b2205",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17449,
+     "noCache": 3,
+     "cacheRead": 16465,
+     "cacheWrite": 981
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17449,
+     "input_tokens_details": {
+      "cache_write_tokens": 981,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 981
+      },
+      "cached_tokens": 16465
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17560
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05738a951f226274006afc606b850487d1b0ba2ec3f238d01f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

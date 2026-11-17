@@ -1,0 +1,77 @@
+{
+ "key": "077f6769c9f8e92f606d4c5b72998fb9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0226f4c0303578a4006afc63925af887d1812b76228578d0be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0226f4c0303578a4006afc63925af887d1812b76228578d0be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0226f4c0303578a4006afc63925af887d1812b76228578d0be",
+   "delta": "Once Finance has an open item, you can copy its reminder from the Department page. [[/people/departments/⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0226f4c0303578a4006afc63925af887d1812b76228578d0be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0226f4c0303578a4006afc63925af887d1812b76228578d0be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10557,
+     "noCache": 3,
+     "cacheRead": 10330,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10557,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 224
+      },
+      "cached_tokens": 10330
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10613
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0226f4c0303578a4006afc6391742087d1b24f9e5a53c438dc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
