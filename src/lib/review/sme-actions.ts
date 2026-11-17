@@ -56,13 +56,13 @@ const Input = z.object({
     .min(1)
     .max(100)
     .nullish()
-    .describe("The subject area as Review names it, such as pricing or information_security. Null only with `to`, when it is the area that person answers for, or when the question has an expert a person chose."),
+    .describe("The subject area as Review names it, such as pricing or information_security. Null only with `to`: it is then the area that person answers for."),
   to: z
     .string()
     .min(1)
     .max(100)
     .nullish()
-    .describe('The id of someone the person picked with @ in this message, as "I mentioned" lists them, or null to ask the expert of the question (the one a person chose, else the one for the subject area). Never anyone else.'),
+    .describe('The id of someone the person picked with @ in this message, as "I mentioned" lists them, or null to let the subject area pick who is asked. Never anyone else.'),
 });
 type Input = z.output<typeof Input>;
 
