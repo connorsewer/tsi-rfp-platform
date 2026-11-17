@@ -17,6 +17,8 @@ export interface SubView {
   lite: LiteTabKey;
   /** Shown only while the RFP has it, or while it is on screen: D-298's compliance matrix, which most RFPs don't carry. */
   only?: "matrix";
+  /** D-531: lights its Lite tab but sits in no Lite views row, reached another way (Overview through Full, Activity from Start's foot). */
+  offRow?: true;
 }
 
 export interface Stage {
@@ -97,6 +99,9 @@ export const ACTIVITY_PATH = "timeline";
 /** D-193: the Overview sits left of the stages. Like Activity it is a reading of the record, not a step. */
 export const OVERVIEW_PATH = "overview";
 
+/** D-531: Lite's Start page. Like the Overview it sits apart from the stages; Full's bar lights nothing on it. */
+export const START_PATH = "start";
+
 /**
  * The header's "The RFP" drawer is a quick look at the package, its fields, its requirements and
  * the buyer's Q&A. Their full views are stage views now (Triage, and Buyer Q&A under Plan & assign).
@@ -110,7 +115,7 @@ export const RFP_VIEWS: SubView[] = ["package", "extraction", "requirements", "q
  */
 export function locate(rest: string[], search = ""): { stage: Stage | null; sub: SubView | null } {
   const joined = rest.length ? rest.join("/") : "decision";
-  for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
+  for (const apart of [ACTIVITY_PATH, OVERVIEW_PATH, START_PATH]) if (joined === apart || joined.startsWith(`${apart}/`)) return { stage: null, sub: null };
   const best = bestView(joined, search);
   return best ? { stage: STAGES.find((s) => s.sub.includes(best))!, sub: best } : { stage: STAGES[0], sub: null };
 }
@@ -146,7 +151,7 @@ export interface LiteTab {
  * (`SubView.lite`); the tab on screen still lists its views until its own page holds that work.
  */
 export const LITE_TABS: LiteTab[] = [
-  { key: "start", label: "Start", path: OVERVIEW_PATH },
+  { key: "start", label: "Start", path: START_PATH },
   { key: "plan", label: "Plan", path: "requirements" },
   { key: "draft", label: "Draft", path: "drafting/document" },
   { key: "signoff", label: "Sign-off", path: "review" },
@@ -156,8 +161,9 @@ export const LITE_TABS: LiteTab[] = [
 
 /** The Overview and Activity sit apart from the stages, but each still lights a Lite tab. */
 export const APART_VIEWS: SubView[] = [
-  { path: OVERVIEW_PATH, label: "Overview", lite: "start" },
-  { path: ACTIVITY_PATH, label: "Activity", lite: "start" },
+  { path: START_PATH, label: "Start", lite: "start" },
+  { path: OVERVIEW_PATH, label: "Overview", lite: "start", offRow: true },
+  { path: ACTIVITY_PATH, label: "Activity", lite: "start", offRow: true },
 ];
 
 /** The Lite tab a path lights, and the view on screen. /rfps/[id] itself lights Start, where Lite lands. */
@@ -168,11 +174,11 @@ export function locateLiteTab(rest: string[], search = ""): { tab: LiteTab | nul
 
 /** The views a Lite tab holds, in Full's order: the row under the tab until its own page holds the work. */
 export function liteTabViews(key: LiteTabKey): SubView[] {
-  return [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)].filter((v) => v.lite === key);
+  return [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)].filter((v) => v.lite === key && !v.offRow);
 }
 
 /** Where /rfps/[id] lands in Lite: Start. */
-export const LITE_LANDING = OVERVIEW_PATH;
+export const LITE_LANDING = START_PATH;
 
 /**
  * The one idea of "the stage an RFP is in". The lifecycle state decides it everywhere: the RFPs
