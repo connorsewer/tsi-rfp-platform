@@ -393,13 +393,10 @@ for (const width of [1024, 1280]) {
   test(`the selection bar shows every act at ${width} with none scrolled out of sight (D-535)`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await requirements(page);
-    // The widest case: boilerplate and questions together, so Goes in for N and the expert acts show too.
-    const rows = page.locator("tbody tr");
-    for (const n of [1, 2]) await rows.getByRole("checkbox").nth(n).check();
-    const questions = rows.filter({ hasText: "Question" }).getByRole("checkbox");
-    for (const n of [0, 1]) await questions.nth(n).check();
+    // The widest case: every row picked, so every kind of row is in the pick and every act shows.
+    await page.getByRole("checkbox", { name: /^Select all \d+ requirements shown$/ }).first().check();
     const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
-    for (const name of [/^Writer for/, /^Goes in for/, /^Expert for/, /^Make \d+ gates/, "More for 4", "Mark as"]) await expect(bar.getByRole("button", { name })).toBeVisible();
+    for (const name of [/^Writer for/, /^Goes in for/, /^Expert for/, /^Make \d+ gates/, /^More for/, "Mark as"]) await expect(bar.getByRole("button", { name })).toBeVisible();
     const acts = bar.locator(":scope > span").last();
     // Nothing scrolls out of sight: a bar too narrow for every act wraps to a second line instead.
     expect(await acts.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
