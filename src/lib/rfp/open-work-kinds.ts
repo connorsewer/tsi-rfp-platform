@@ -10,6 +10,8 @@ import { stageStatus, type CheckStage, type StageStatus } from "@/lib/ingest/sta
 import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
+import { sourceChanges } from "@/lib/library/source-changes";
+import { sendChecksAtApproval } from "@/lib/export/send-rules";
 import { doneCounts, type DoneCounts } from "@/lib/review/question-done";
 import { labelFixer } from "./source-label";
 
@@ -50,11 +52,14 @@ export const questionsNotDone = (r: OpenWorkReads): DoneCounts & { open: boolean
 };
 
 /** Approved answers whose approved version the checks never read. */
-export function answersNotChecked(r: OpenWorkReads): { approved: number; unchecked: string[]; open: boolean } {
+export function answersNotChecked(r: OpenWorkReads): { approved: number; unchecked: string[]; changed: string[]; open: boolean } {
   const approvedNow = [...latestResponses(r.db, r.rfp_id, { approvedOnly: true })];
   const checked = checkedVersions(r.db, approvedNow.map(([, a]) => a.response_item_id));
   const unchecked = approvedNow.flatMap(([id, a]) => (checked.has(a.response_item_id) ? [] : [r.ref(id, "an answer")]));
-  return { approved: approvedNow.length, unchecked, open: unchecked.length > 0 };
+  // D-529 (B12): with the send reading the checks made at approval, an approved version whose cited Library text changed after it stops the send too.
+  const approvedIds = new Set(approvedNow.map(([, a]) => a.response_item_id));
+  const changed = sendChecksAtApproval() ? [...new Set(sourceChanges(r.db, { rfp_id: r.rfp_id }).filter((c) => approvedIds.has(c.response_item_id)).map((c) => r.ref(c.requirement_id, "an answer")))] : [];
+  return { approved: approvedNow.length, unchecked, changed, open: unchecked.length > 0 || changed.length > 0 };
 }
 
 /** D-423: a best guess's [To confirm] blanks, per answer. Also the advisory leftovers (a blank or an unfilled [ClientName]). */

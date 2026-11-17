@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import { finalQaStatus, type FinalQaStatus } from "@/lib/export/final-qa";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
+import { ADDENDA_CHECK, SUBMIT_CHECK, sendChecksAtApproval } from "@/lib/export/send-rules";
 import { answersNotChecked, buyerForms, gatesNotDecided, mandatoryOpen, openWorkReads, portalChecks, questionsNotDone, toConfirm } from "./open-work-kinds";
 
 /**
@@ -52,22 +53,27 @@ export function openWork(db: Db, rfp_id: string, now: Date = new Date()) {
   };
   const { questions, checked, confirm, gates, forms, mandatory, draftChecks, reviewChecks, submit, qa } = facts;
   const startsItself = qaStartsItself();
-  const item = (on: boolean, kind: OpenWorkKind, check: string, stops: readonly OpenWorkStop[], refs: string[] = []): OpenItem[] => (on ? [{ kind, check, stops, refs }] : []);
+  const atApproval = sendChecksAtApproval();
+  // D-529 (B11): one Submit check and an unread addendum stop the send; the other portal checks stay on Files and checks.
+  const unread = (status: typeof submit, key: string) => status.open.some((c) => c.key === key);
+  // An item that stops no step is not open work: it stays a fact on its own page.
+  const item = (on: boolean, kind: OpenWorkKind, check: string, stops: readonly OpenWorkStop[], refs: string[] = []): OpenItem[] => (on && stops.length > 0 ? [{ kind, check, stops, refs }] : []);
   const items: OpenItem[] = [
     ...item(questions.open, "questions_not_done", "questions_approved", ["final_qa_start", "sign_off", "send"]),
-    ...item(checked.open, "answers_not_checked", "answers_checked", ["send"], checked.unchecked),
+    ...item(checked.open, "answers_not_checked", "answers_checked", ["send"], [...checked.unchecked, ...checked.changed]),
     ...item(confirm.open, "to_confirm", "no_guess_blanks", ["send"], confirm.blanks),
     ...item(gates.open, "gates_not_decided", "open_gates", ["send"], gates.refs),
     ...item(forms.artifactsOpen, "buyer_forms", "required_artifacts", ["send"], forms.missing.map((a) => a.name)),
-    ...item(forms.pricing.length === 0, "buyer_forms", "pricing_form", ["send"]),
-    ...item(forms.signed.length === 0, "buyer_forms", "signed_forms", ["send"]),
-    // D-528 (B15): with final QA starting by itself, open mandatory rows stop the send, not the sign-off.
+    // D-529 (B13): with the send reading the checks made at approval, the pricing and signed-form rows go: a form the buyer sent is a required file, and its own artifact row stops the send.
+    ...item(!atApproval && forms.pricing.length === 0, "buyer_forms", "pricing_form", ["send"]),
+    ...item(!atApproval && forms.signed.length === 0, "buyer_forms", "signed_forms", ["send"]),
     ...item(mandatory.open, "mandatory_open", "compliance_matrix", startsItself ? ["send"] : ["sign_off", "send"], mandatory.matrix.blocking.map((m) => m.ref)),
     ...item(mandatory.printedOpen, "mandatory_open", "printed_matrix", ["send"]),
     // D-151: each stage's checks hold back their own step. D-528 (B16): with final QA starting by itself, all three stop the send.
-    ...item(!draftChecks.met, "portal_checks", "draft_checks", startsItself ? ["send"] : ["final_qa_start"]),
-    ...item(!reviewChecks.met, "portal_checks", "review_checks", startsItself ? ["send"] : ["sign_off"]),
-    ...item(!submit.met, "portal_checks", "submit_checks", ["send"]),
+    ...item(!draftChecks.met, "portal_checks", "draft_checks", atApproval && startsItself ? [] : startsItself ? ["send"] : ["final_qa_start"]),
+    ...item(!reviewChecks.met, "portal_checks", "review_checks", atApproval && startsItself ? [] : startsItself ? ["send"] : ["sign_off"]),
+    ...item(atApproval && unread(reviewChecks, ADDENDA_CHECK), "portal_checks", "addenda_read", ["send"]),
+    ...item(atApproval ? unread(submit, SUBMIT_CHECK) : !submit.met, "portal_checks", "submit_checks", ["send"]),
     ...item(qa.state !== "signed_off", "final_qa_not_signed_off", "final_qa", ["send"]),
   ];
   return { facts, items };

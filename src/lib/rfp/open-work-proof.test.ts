@@ -56,6 +56,7 @@ const CHECK_KIND = {
   printed_matrix: "mandatory_open",
   draft_checks: "portal_checks",
   review_checks: "portal_checks",
+  addenda_read: "portal_checks",
   submit_checks: "portal_checks",
   final_qa: "final_qa_not_signed_off",
   no_blanks: "advisory",

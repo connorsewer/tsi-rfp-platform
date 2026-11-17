@@ -396,14 +396,12 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-521 | 2026-11-13 | Drafting no longer waits on a file's list confirm or on scanned words, in three steps: Signet's untouched drafts never freeze a row, a draft whose question changed is never approved from a list, then the switch (Signet Lite stops A2 with A12) | here | Lite A2, A12; amends D-196, D-506 |
 | D-520 | 2026-11-13 | The Triage checks no longer block the pursue decision: they stay as a question on Files and checks and Today, behind one switch (Signet Lite stop A3) | here | Lite A3; amends D-151 |
 | D-519 | 2026-11-13 | Drafting does not wait for the pursue decision: first drafts start when reading ends, and anyone can draft an open RFP before the decision, behind one switch (Signet Lite stop A1) | here | Lite decision 9; follows D-506b |
-<<<<<<< HEAD
 | D-533 | 2026-11-16 | Add a submitted proposal takes Excel (.xlsx) and PDF as well as Word: one reader per type, chosen in one registry, each feeding D-254's one gate; the result says what was found and what was left out | here | Amends D-254 |
-=======
 | D-535 | 2026-11-16 | The Requirements selection bar no longer scrolls an act out of sight: Move under…, Make one gate and Join rows go under More for N; Requirement level joins Mark as at every width | here | Design SHOULD on #1057 |
 | D-532 | 2026-11-16 | Goes in for the picked rows on Requirements: each picked heading and question takes the place as its own, in one press, and the toast's Undo takes the press back | here | Amends D-243 |
 | D-531 | 2026-11-16 | Start is the first page of a Lite RFP: one line on where the RFP stands, one button, and its files | here | Lite Start page |
+| D-529 | 2026-11-16 | The send reads the checks made at approval: one Submit check (Submission instructions read) and an unread addendum stop it, an approved answer stops it only when the checks never read it or its Library text changed after approval, no pricing or signed-form row, and no written condition passes a blank (Signet Lite B11 to B14), behind one switch that ships off | here | Lite B11, B12, B13, B14; amends D-151, D-423 |
 | D-528 | 2026-11-16 | Final QA starts by itself: the approval or tied file that makes the last question done moves the RFP to final QA in the same act, and its way back moves it back; the sign-off note is optional; the Draft and Review checks and open mandatory rows stop the send, not the start or the sign-off (Signet Lite B9, B10, B15, B16), behind one switch | here | Lite B9, B10, B15, B16; amends D-151, D-030 |
->>>>>>> origin/main
 | D-530 | 2026-11-16 | Clean means nothing in the answer can hurt TSI in a batch; Approve clean also works one section at a time (Signet Lite B4) | here | |
 | D-527 | 2026-11-16 | Expert questions is the Sign-off page: By person (default) groups the asks under each expert with "N of M answered"; By document keeps the RFP order; one pure grouping in `lib/review/by-expert.ts` | here | Lite Sign-off page |
 | D-525 | 2026-11-14 | A best guess for price, legal, contract, certification, insurance and licence questions: labels and blanks only, held to one rule in code, with no likely values; behind one switch, approved off | here | Signet Lite A6 |
@@ -3269,7 +3267,6 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Not in this step.** The link acts on a group's head (Copy link, Word file, Remind) stay on Reviewer packets until Design places them; "Approve without expert input" is B5 (the Lite screens thread) and joins the open row when it lands. Who answered on the expert's own link is D-471 (B7), unowned.
 - No migration, schema, enum, event or policy change. Tests: `src/lib/review/by-expert.test.ts`.
 
-<<<<<<< HEAD
 ## D-533 · 2026-11-16 · Add a submitted proposal takes Excel and PDF as well as Word
 - **Why.** Connor and Nikki's call of 16 Nov: many proposals TSI sends are filled Excel questionnaires or PDFs, and Add a submitted proposal took only a Word .docx. "We really just want to be giving it question and answer pairings."
 - **One registry, one gate.** `retrieve/import/proposal-formats.ts` names a reader per file type (`.docx`, `.xlsx`, `.pdf`), each cutting its file into D-254's `ProposalPiece`s. Everything after the cut is D-254's own and unchanged: pricing left out, the checksum refusal, the five-gram match, `matchBid`, From RFPs and D-380's approval. The picker's list (`PROPOSAL_TYPES`, `library/upload-types.ts`) and the registry are held together by a test. The old `.doc` and `.xls` formats are refused with the way out: save them as `.docx` or `.xlsx` first.
@@ -3280,7 +3277,6 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Ask.** `library_add_proposal` and `library_add_approved_proposal` take the same three types (R-336 if replays move).
 - **Not here.** A workbook's pricing is found by the sheet name and question text, as Word's is; a sheet named "Cost" or "Commercial" is not caught by that rule yet, and widening the shared rule (with a Word test) is a follow-up. Several files per press (D-390); the past-year folder import; reading facts out of a proposal's narrative. Carrying Word's style names on passages, so one splitter serves all three types, is a separate proposal for Connor.
 - No migration, schema, enum, event type or policy change. Tests: `src/lib/retrieve/import/proposal-formats.test.ts`, `src/lib/library/proposal-upload.test.ts`, `src/lib/attached/actions.test.ts`.
-=======
 ## D-528 · 2026-11-16 · Final QA starts by itself when the last question is done (Signet Lite B9, B10, B15, B16)
 
 Built overnight on 16 Nov from the Lite plan (item 5: B9, B10, B15 and B16 behind `policy.final_qa.starts_itself`); the switch waits for Connor. The Nov 11 walk puts these rules on Send; the Sign-off tab is the expert questions page (D-527).
@@ -3294,4 +3290,13 @@ Built overnight on 16 Nov from the Lite plan (item 5: B9, B10, B15 and B16 behin
 - **The switch.** `policy.final_qa.starts_itself` ships pending and off: Connor decides whether to turn it on. Env `FINAL_QA_START=itself` turns it on; off, a person presses Start, the Draft checks hold the start, the Review checks and open mandatory rows hold the sign-off, and the note is required. The D-481 pins run under the old way.
 - **When it goes on.** The PR that turns the switch on also changes Help's final QA answer (it still names Start final QA, which is true while the switch is off) and re-records the Ask replays that change moves, and adds the What is new line.
 - **Tests.** `final-qa-start.test.ts`: the last approval moves the state; Send back of it moves it back; another Send back does not; after the sign-off nothing moves; two page loads write nothing; an expert reply moves nothing; B10, B15, B16; the switch off. `exhibits.test.ts`: the last tie, its Undo this turn, Untie, and Undo of an Untie.
->>>>>>> origin/main
+
+## D-529 · 2026-11-16 · The send reads the checks made at approval (Signet Lite B11 to B14)
+
+Built overnight on 16 Nov from the Lite plan (item 6) behind `policy.submission.checks_at_approval`, which ships pending and off: Connor decides whether to turn it on. Env `SEND_CHECKS=at_approval` turns it on; `all` keeps it off. Each rule changes one item's stops, or one row, inside open work (D-481), so Send, Final QA, Today and the Overview move together. Code: `src/lib/export/send-rules.ts`, `rfp/open-work.ts`, `export/submission.ts`.
+
+- **B11, one Submit check.** The Submit item is open only while Submission instructions read is not confirmed; its row reads "Submission instructions read", with who and when ("Read by Nikki Parker, Nov 1.") or "Not read yet." Package complete and the Draft and Review stage checks stop nothing (with D-528 on, they leave the Send list too); they stay on Files and checks. One exception, from B10: an unread addendum is an item that stops the send, row "Buyer updates (addenda) read". Whether unread Q&A answers stop it the same way waits for Nikki's answer.
+- **B12, checks at approval.** Send never re-runs checks. An approved answer stops the send when the checks never read its approved words (older rows) or when the Library text it uses was changed or taken out (archived, replaced or rejected) after it was approved (`sourceChanges`, both kinds). A red flag approved with a person's written reason does not stop it, as today.
+- **B13, form rows.** No pricing or signed-form row. Neither row ever read a filled copy; the forms the buyer requires are required-artifact rows ("Forms the buyer requires must be there", kept on purpose).
+- **B14, blanks.** No written condition passes an open [To confirm] blank at authorization (D-423): "1 blank must be filled in before sending: 1.01 (1 blank). A written reason does not close a blank." The receipt already needs an authorization. "Ready to send", "It went out" and one act at a time are the Send page (S5).
+- **Tests.** `send-rules.test.ts`: each rule on, rows equal `stopping(work, "send")`, and the switch off as before. The D-481 pins run with the switch at its default.
