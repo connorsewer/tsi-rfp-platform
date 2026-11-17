@@ -140,6 +140,19 @@ describe("gates to their experts (D-235)", () => {
   });
 });
 
+describe("Ask sends a gate only to its expert (D-302, D-537)", () => {
+  it("takes the expert a person chose over the subject area's suggestion", () => {
+    const { db, rfp, dana, lee, row } = seed();
+    db.insert(domain_owners).values({ person_id: dana.person_id, domain: "legal", role_type: "primary" }).run();
+    const r = row("4.1", null);
+    const plan = (to: string) => planGateAsk(db, { rfp_id: rfp.rfp_id, requirement_ids: [r.requirement_id], sme_person_id: to, suggested_only: true });
+    expect(plan(dana.person_id)).toMatchObject({ ok: true, skipped: [] });
+    db.update(requirements).set({ expert_person_id: lee.person_id, expert_set_by: "nikki.parker", expert_set_at: "2026-11-17T00:00:00Z" }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+    expect(plan(dana.person_id)).toMatchObject({ ok: true, items: [], skipped: [{ label: "4.1", why: "not_suggested" }] });
+    expect(plan(lee.person_id)).toMatchObject({ ok: true, skipped: [] });
+  });
+});
+
 describe("gate_ask_experts", () => {
   afterEach(() => vi.unstubAllEnvs());
   it("says who gets what on the card before anything goes", async () => {

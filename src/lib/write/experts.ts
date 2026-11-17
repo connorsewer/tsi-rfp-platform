@@ -1,6 +1,7 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { departments, people, requirements } from "@/lib/domain/schema";
+import { contactOf, type Contact } from "@/lib/people/directory";
 import { label as areaLabel } from "@/lib/rfp/labels";
 import { coverLookup } from "./owners";
 
@@ -44,6 +45,33 @@ export function questionExperts(db: Db, rfp_id: string): (row: Row) => QuestionE
     }
     const c = cover(row);
     return c?.ask ? { kind: "person", id: c.ask.person_id, name: c.ask.name, area: c.subject ?? areaLabel(c.domain), suggested: true } : null;
+  };
+}
+
+/**
+ * D-537. The expert a person chose for a row, the one every ask uses: a person (with how to reach them, or no
+ * contact when they are no longer on People), a department, or "No expert". Null while nobody chose and
+ * Signet's subject-area suggestion stands. Answers' Expert line and `recipientFor` both read this.
+ */
+export type ChosenExpert =
+  | { kind: "person"; id: string; name: string; contact: Contact | null }
+  | { kind: "department"; id: string; name: string }
+  | { kind: "none" };
+
+/** One RFP's lookup of chosen experts; each person is read once. */
+export function chosenExperts(db: Db, rfp_id: string): (row: Row) => ChosenExpert | null {
+  const expertOf = questionExperts(db, rfp_id);
+  const contacts = new Map<string, Contact | null>();
+  return (row) => {
+    // Unchosen rows stop here, before the suggestion is worked out.
+    if (!row.expert_set_by) return null;
+    const e = expertOf(row);
+    if (!e || e.suggested) return null;
+    if (e.kind === "person") {
+      if (!contacts.has(e.id)) contacts.set(e.id, contactOf(db, e.id));
+      return { kind: "person", id: e.id, name: e.name, contact: contacts.get(e.id)! };
+    }
+    return e.kind === "department" ? { kind: "department", id: e.id, name: e.name } : { kind: "none" };
   };
 }
 
