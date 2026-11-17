@@ -1,4 +1,5 @@
 import { countLocale } from "@/lib/format/count";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
@@ -6,7 +7,6 @@ import { formatDateTime, formatDeadlineTime } from "@/components/rfp/dates";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { label } from "@/components/rfp/labels";
 import { RailBlock, StageColumns } from "@/components/rfp/stage-columns";
-import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
 import { SectionKeys } from "@/components/tsi/section-keys";
 import { TextLink } from "@/components/tsi/text-link";
@@ -28,8 +28,8 @@ import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { stageOfState } from "@/lib/rfp/stages";
-import { notDrafted } from "@/lib/write/not-drafted";
 import { InfoTip } from "@/components/tsi/info-tip";
+import { sendPage } from "@/lib/export/send-page";
 
 /** What happens when the app and the CRM disagree on a field, in words (DESIGN.md: a person never reads an enum). */
 const CONFLICT_WORDS: Record<string, string> = {
@@ -100,7 +100,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   const page = exportPage(db, rfp_id);
   if (!page) notFound();
-  const { questionnaires, questions, open, undrafted, emptySlots, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
+  const { questionnaires, questions, open, marks, docx, filled, copyOut, csv, preview, uploads, approvedCount, places, separate } = page;
   // The Word copies and the filled workbooks are a writer's or a super admin's to take; a viewer reads the answers on the page.
   const word = takesWord((await me()).role);
   // D-419: the files that go apart from the Word response, each under the name the proposal lists it by.
@@ -114,46 +114,50 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   // D-263: the download stays open, and says how many fields the file would still show as a [bracket]; Draft › Proposal names them.
   // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
   const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
-  const openHref = undrafted > 0 ? `/rfps/${rfp_id}/drafting?filter=todraft` : `/rfps/${rfp_id}/review/approve`;
+  // S5a: what stops the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
+  const send = closed ? null : sendPage(db, rfp_id);
+  const checklistHref = `/rfps/${rfp_id}/submission`;
 
-  const rail = (
+  // S5a: an open RFP's Export leads with what stops the send, so it has no rail; the lines the stop list does not say sit under it.
+  const readyToSend = !!send && send.stops.length === 0 && !send.authorized;
+  const hasNotes = places.toConfirm > 0 || marks.unmarked > 0 || marks.no_cost > 0;
+  const sendNotes = (
     <>
-      <RailBlock id="preflight-h" label={closed ? "When it closed" : "Before you export"}>
+      {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
+      {places.toConfirm > 0 && (
+        <Quiet>
+          {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
+          <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
+        </Quiet>
+      )}
+      {/* D-451: the buyer's X columns. Neither line blocks the download. */}
+      {marks.unmarked > 0 && (
+        <Quiet>
+          {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark. A row with no mark goes out with its mark cells empty.
+        </Quiet>
+      )}
+      {marks.no_cost > 0 && (
+        <Quiet>
+          {countLocale(marks.no_cost, "row")} {marks.no_cost === 1 ? "has" : "have"} a mark but no additional cost answer. An empty answer leaves that cell empty.
+        </Quiet>
+      )}
+    </>
+  );
+  // A closed RFP's export is a record: the rail says what went out, and that Signet never sent it.
+  const rail = send ? null : (
+    <>
+      <RailBlock id="preflight-h" label="When it closed">
         {questions === 0 ? (
           <p className="text-table font-semibold text-muted-foreground">No questions extracted yet</p>
         ) : (
-          <>
-            {/* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. */}
-            <p className="text-table font-semibold tabular-nums">
-              {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
-              {!closed && emptySlots > 0 ? ` · ${countLocale(emptySlots, "empty cell")}` : ""}
-            </p>
-            {!closed && <Meter value={approvedCount} max={questions} label="Questions approved" barClassName="w-full max-w-48" />}
-            {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
-            {!closed && places.toConfirm > 0 && (
-              <p className="text-table text-pretty text-muted-foreground">
-                {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
-                <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
-              </p>
-            )}
-            {/* D-451: the buyer's X columns. Neither line blocks the download. */}
-            {!closed && marks.unmarked > 0 && (
-              <p className="text-table text-pretty text-muted-foreground">
-                {countLocale(marks.unmarked, "row")} in the buyer&apos;s spreadsheet {marks.unmarked === 1 ? "has" : "have"} no mark. A row with no mark goes out with its mark cells empty.
-              </p>
-            )}
-            {!closed && marks.no_cost > 0 && (
-              <p className="text-table text-pretty text-muted-foreground">
-                {countLocale(marks.no_cost, "row")} {marks.no_cost === 1 ? "has" : "have"} a mark but no additional cost answer. An empty answer leaves that cell empty.
-              </p>
-            )}
-            {/* X-14: the primary is the buyer's file, in its row. While answers are open the route to approve is a link. */}
-            {!closed && open > 0 && <TextLink href={openHref}>{undrafted > 0 ? `Show the ${notDrafted(undrafted)}` : `Review the ${open.toLocaleString()} still to approve`}</TextLink>}
-          </>
+          /* X-12 (PR 6): a side card's first line is a value at 600, not the page's lead. */
+          <p className="text-table font-semibold tabular-nums">
+            {approvedCount.toLocaleString()} of {countLocale(questions, "question")} approved
+          </p>
         )}
       </RailBlock>
-      {/* The AI never submits: the one state line the page keeps. */}
-      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Signet never sends these files. A person does.</p>
+      {/* The AI never submits. A closed RFP has no Sending section, so the line stays here. */}
+      <p className="border-t border-divider pt-4 text-meta text-pretty text-muted-foreground">Signet never sends files. A person does.</p>
     </>
   );
 
@@ -172,7 +176,28 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       />
       <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
-          <Section n={1} id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
+          {send && (
+            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing stops the send." : `${countLocale(send.stops.length, "thing")} ${send.stops.length === 1 ? "stops" : "stop"} the send.`}>
+              {/* Clear and with no notes, the title is the whole card (Design). */}
+              {(send.stops.length > 0 || hasNotes) && (
+                <>
+                  {send.stops.length > 0 && (
+                    <ul className="flex flex-col">
+                      {send.stops.map((stop) => (
+                        <li key={stop.key} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 text-table first:border-t-0 first:pt-0">
+                          <span className="min-w-0 flex-1 basis-64 text-pretty">{stop.problem}</span>
+                          {stop.place && <TextLink href={stop.place.href} className="shrink-0">{stop.place.words}</TextLink>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {send.stops.length > 0 && <Quiet>You can make a draft copy of every file at any time.</Quiet>}
+                  {sendNotes}
+                </>
+              )}
+            </Section>
+          )}
+          <Section id="s-docx" title="For the buyer" ev={docx ? `event:${docx.sequence}` : undefined}>
             <ul className="flex flex-col">
               <FileRow
                 name="Word document"
@@ -186,7 +211,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 line={docx && <FileLine event={docx} counts={`${n(docx.metadata.approved_count)} approved, ${n(docx.metadata.not_yet_approved_count)} not yet approved`} />}
               >
                 {word && (
-                  <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: "default", size: "sm" })}>
+                  <a id="export-docx" href={`/rfps/${rfp_id}/export/word?copy=approved`} download className={buttonVariants({ variant: readyToSend ? "outline" : "default", size: "sm" })}>
                     Download the Word document
                   </a>
                 )}
@@ -340,7 +365,27 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
             )}
           </Section>
 
-          <Section n={2} id="s-word" title="For editing">
+          {send && (
+            <Section id="s-send" title="Sending">
+              {/* The AI never submits: the one state line the page keeps. */}
+              <p className="text-table text-pretty text-muted-foreground">Signet never sends files. A person does.</p>
+              {send.received ? (
+                <p className="text-table text-pretty">
+                  The receipt is on record. <TextLink inline href={checklistHref}>Open Checklist</TextLink>
+                </p>
+              ) : send.authorized ? (
+                <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>It went out</Link>
+              ) : (
+                // D-529 is pending Connor: while anything stops the send, an authorization still takes written conditions.
+                <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
+                  {send.stops.length ? "Authorize anyway, with a reason" : "Ready to send"}
+                </Link>
+              )}
+            </Section>
+          )}
+
+          {/* S5a: the copies to edit and the CRM file come after the send, out of its way. */}
+          <Section id="s-word" title="For editing">
             <ul className="flex flex-col">
               <FileRow name="Working copy"
                 tip="Turn Track Changes on if you like. Each changed answer comes back to accept or reject. A box marks each answer still unwritten.">
@@ -374,7 +419,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
           </Section>
 
           {/* Change 16: the CRM block is Section 3 in the same column, so its button ends where the others do. */}
-          <Section n={3} id="s-crm" title="For the CRM">
+          <Section id="s-crm" title="For the CRM">
             <ul className="flex flex-col">
               <FileRow
                 name="CRM fields"
