@@ -9,6 +9,8 @@ import type { WorkflowEventRow } from "@/lib/domain/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import { doneCounts } from "@/lib/review/question-done";
 import { span } from "@/lib/rfp/lifecycle";
+import { stageCard } from "@/lib/ingest/stage-checks";
+import { ADDENDA_CHECK, sendChecksAtApproval } from "./send-rules";
 
 /**
  * D-528 (B9). Final QA starts by itself: the person's act that makes the last question done (D-480),
@@ -24,6 +26,30 @@ import { span } from "@/lib/rfp/lifecycle";
 export function qaStartsItself(): boolean {
   const env = process.env.FINAL_QA_START?.trim();
   return env === "itself" || (env !== "press" && policy.final_qa.starts_itself.value);
+}
+
+/**
+ * The Draft and Review check cards Final QA shows, and whether they hold its own acts. D-151: the Draft
+ * checks stand before the start, the Review checks before the sign-off. D-528 (B16): while final QA starts by
+ * itself they stand before sending instead, so they show once final QA is ready and hold nothing here. D-529
+ * (B11): while the send reads the checks made at approval, only an unread addendum still stands.
+ */
+export function finalQaCards(db: Db, rfp_id: string, state: "not_ready" | "ready" | "in_qa" | "signed_off") {
+  const atApproval = sendChecksAtApproval();
+  const addenda = () => stageCard(db, rfp_id, "review", { before: "sending", only: [ADDENDA_CHECK] });
+  if (!qaStartsItself())
+    return {
+      draft: state === "ready" ? stageCard(db, rfp_id, "draft") : null,
+      // After the sign-off an unread addendum still stops the send, so its one check stays here to confirm.
+      review: state === "in_qa" ? stageCard(db, rfp_id, "review") : state === "signed_off" && atApproval ? addenda() : null,
+      hold: true,
+    };
+  if (state === "not_ready") return { draft: null, review: null, hold: false };
+  return {
+    draft: atApproval ? null : stageCard(db, rfp_id, "draft", { before: "sending" }),
+    review: atApproval ? addenda() : stageCard(db, rfp_id, "review", { before: "sending" }),
+    hold: false,
+  };
 }
 
 /** Final QA can start from here: drafting and the review states before it. */
