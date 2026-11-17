@@ -1,0 +1,83 @@
+{
+ "key": "0a2904c116b9ec0825eeb7d532628efa",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f20172fed2b5d31006afc20ca988887d1ac2306c3bb7d469f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f20172fed2b5d31006afc20ca988887d1ac2306c3bb7d469f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f20172fed2b5d31006afc20ca988887d1ac2306c3bb7d469f",
+   "delta": "The CEO’s approval of a proposal does not approve its answers for reuse in the Library. A writer or super admin must review and record the trust decision for the library entries. [[/content]]\n\nThe attached file is named *TSI capabilities statement 2026.pdf*. I have not read it, so I cannot identify it as the proposal or identify which answers you mean. If you want to add a proposal TSI already sent, use **Library → More → Add a submitted proposal** with the file that was sent and the buyer’s name. Its new and reworded answers then wait in **From RFPs**. [[/content]]\n\nIf you meant the attached PDF, tell me whether to add it as a library document instead.\n\n"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f20172fed2b5d31006afc20ca988887d1ac2306c3bb7d469f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f20172fed2b5d31006afc20ca988887d1ac2306c3bb7d469f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17038,
+     "noCache": 3,
+     "cacheRead": 16979,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17038,
+     "input_tokens_details": {
+      "cache_write_tokens": 56,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 56
+      },
+      "cached_tokens": 16979
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17192
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f20172fed2b5d31006afc20c9864887d1932f1cb0b62112e5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

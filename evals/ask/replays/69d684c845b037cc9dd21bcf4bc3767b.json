@@ -1,6 +1,6 @@
 {
  "key": "69d684c845b037cc9dd21bcf4bc3767b",
- "pages": "a8eb53f81314f675",
+ "pages": "b2a455c8101af857",
  "chunks": [
   {
    "type": "stream-start",
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd",
+   "id": "call_GvwvSFsr3dnj5NUHupowyzFb",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd",
+   "id": "call_GvwvSFsr3dnj5NUHupowyzFb",
    "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd"
+   "id": "call_GvwvSFsr3dnj5NUHupowyzFb"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_bV5Mp3Q5VnKTiDBk0Xc6eaRd",
+   "toolCallId": "call_GvwvSFsr3dnj5NUHupowyzFb",
    "toolName": "app_help",
    "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0f4b60cdbe6d346b006afbc03e50e887d1be579922766644ac"
+     "itemId": "fc_04dbe6421867724c006afc20bc829487d1a7dfe95c41951685"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8388,
+     "total": 8387,
      "noCache": 3,
      "cacheRead": 0,
-     "cacheWrite": 8385
+     "cacheWrite": 8384
     },
     "outputTokens": {
      "total": 23,
@@ -49,12 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8388,
+     "input_tokens": 8387,
      "input_tokens_details": {
-      "cache_write_tokens": 8385,
+      "cache_write_tokens": 8384,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 8385
+       "ttl_30m_tokens": 8384
       },
       "cached_tokens": 0
      },
@@ -62,12 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8411
+     "total_tokens": 8410
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0f4b60cdbe6d346b006afbc03d9dbc87d199d0d12900a2d6cc",
+     "responseId": "resp_04dbe6421867724c006afc20bbcdd887d19baddb04b64c4b46",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
