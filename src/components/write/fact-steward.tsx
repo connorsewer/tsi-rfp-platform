@@ -27,6 +27,8 @@ type Result = { ok: boolean; message: string; admin?: true };
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 const NOBODY = "__none";
+/** D-539: the answers a fact that cannot be deleted lists before "Show N more", so a figure many answers state stays short on a phone. */
+const FIRST_STATING = 3;
 
 /**
  * D-101. The fact drawer's stewardship: who keeps the fact true, when they last said it still
@@ -36,6 +38,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
   const zone = useZone();
   const { steward, fact } = data;
   const [editing, setEditing] = useState<"owner" | "value" | "details" | null>(null);
+  const [allStating, setAllStating] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
   const { offer } = useUndo();
@@ -136,7 +139,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
             <p className="text-meta text-muted-foreground">{data.delete_refused.why}</p>
             {data.delete_refused.answers.length > 0 && (
               <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
-                {data.delete_refused.answers.map((a) => (
+                {(allStating ? data.delete_refused.answers : data.delete_refused.answers.slice(0, FIRST_STATING)).map((a) => (
                   <li key={a.id} className="min-w-0">
                     <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
                       {a.title}
@@ -144,6 +147,11 @@ export function FactSteward({ data }: { data: FactEvidence }) {
                   </li>
                 ))}
               </ul>
+            )}
+            {!allStating && data.delete_refused.answers.length > FIRST_STATING && (
+              <button type="button" onClick={() => setAllStating(true)} className={cn(LINK, "self-start text-table")}>
+                Show {data.delete_refused.answers.length - FIRST_STATING} more
+              </button>
             )}
           </div>
         ) : (
