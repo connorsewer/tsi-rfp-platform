@@ -166,8 +166,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
           : qa.state === "in_qa"
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
-              ? "Every question is done. Final QA has not started."
-              : `Final QA has not started. ${qa.reason}`,
+              ? "Every question is done. Final QA is not started."
+              : `Final QA is not started. ${qa.reason}`,
     },
     ...(stopsSend("draft_checks")
       ? [{ key: "draft_checks", label: "The Draft checks are confirmed", ok: false, blocking: true, detail: checksDetail(draftChecks) }]

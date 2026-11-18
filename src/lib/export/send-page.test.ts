@@ -51,13 +51,13 @@ describe("S5a: the Send page's stops", () => {
     const on = finalQaCards(db, rfp_id, "in_qa");
     expect(on.draft).toBeNull();
     expect(on.review?.checks.map((c) => c.key)).toEqual(["addenda_checked"]);
-    expect(on.review?.note).toMatch(/^To check before sending\./);
+    expect(on.review?.note).toMatch(/^Usually checked before sending\./);
     vi.stubEnv("SEND_CHECKS", "all");
     const all = finalQaCards(db, rfp_id, "in_qa");
-    expect(all.draft?.note).toMatch(/^To check before sending\./);
+    expect(all.draft?.note).toMatch(/^Usually checked before sending\./);
     expect(all.review?.checks.length).toBeGreaterThan(1);
     vi.stubEnv("FINAL_QA_START", "press");
     expect(finalQaCards(db, rfp_id, "in_qa")).toMatchObject({ draft: null });
-    expect(finalQaCards(db, rfp_id, "in_qa").review?.note).toMatch(/^To check before signing off final QA\./);
+    expect(finalQaCards(db, rfp_id, "in_qa").review?.note).toMatch(/^Usually checked before signing off final QA\./);
   });
 });

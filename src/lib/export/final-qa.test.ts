@@ -154,10 +154,10 @@ describe("the checklist's final QA item", () => {
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, note: "The solicitation asks for the response only." });
 
     expect(item()).toMatchObject({ label: "Final QA is signed off", ok: false, blocking: true });
-    expect(item().detail).toBe("Final QA has not started. 1 of 2 questions is not done yet.");
+    expect(item().detail).toBe("Final QA is not started. 1 of 2 questions is not done yet.");
 
     approve(db, db.select().from(S.response_items).all().find((r) => r.status === "drafted")!.response_item_id);
-    expect(item().detail).toBe("Every question is done. Final QA has not started.");
+    expect(item().detail).toBe("Every question is done. Final QA is not started.");
     startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
     expect(item().detail).toBe(`Final QA started by ${NIKKI}. It needs a sign-off.`);
     signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: NOTE });
