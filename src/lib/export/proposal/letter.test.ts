@@ -221,7 +221,7 @@ describe("the letter back from Word", () => {
     const [row] = changeRows(db, pendingFor(db, rfp_id));
     expect(row).toMatchObject({ question: "Letter: what TSI will do", outside: false });
     const now = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, letter_body: BODY } } });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, letter_body: BODY } } });
     expect(acceptLineWords(db, { rfp_id, field: "outcome", words: "keep every account moving", actor_id: "nikki.parker" })).toMatchObject({ ok: false });
   });
 });

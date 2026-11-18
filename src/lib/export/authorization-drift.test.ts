@@ -34,7 +34,7 @@ describe("authorizationStale: the one test the dry run and the D-438 guard share
     expect(authorizationStale(db, a)).toBe("answers_changed");
     const withdrawn = rfp("Withdrawn draft", "submission_ready");
     const w = auth(withdrawn, AFTER);
-    event(withdrawn, "response_item.draft_withdrawn", "joanna.lee", "user");
+    event(withdrawn, "response_item.draft_withdrawn", "joana.lee", "user");
     expect(authorizationStale(db, w)).toBe("answers_changed");
   });
 });

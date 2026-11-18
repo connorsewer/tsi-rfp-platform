@@ -49,9 +49,9 @@ describe("key dates (D-259)", () => {
     db.update(S.rfp_opportunities).set({ submission_deadline: "2026-11-04T22:00:00.000Z" }).where(eq(S.rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     expect(deadlineConfirmation(db, reload())).toBeNull();
     // Typed in the RFP's details, it is that person's again.
-    const r = updateRfpDetails(db, { ...detailsOf(reload()), submission_deadline: "2026-11-05T17:00", actor_id: "joanna.neal" });
+    const r = updateRfpDetails(db, { ...detailsOf(reload()), submission_deadline: "2026-11-05T17:00", actor_id: "joana.neal" });
     expect(r.ok).toBe(true);
-    expect(deadlineConfirmation(db, reload())).toMatchObject({ by: "joanna.neal" });
+    expect(deadlineConfirmation(db, reload())).toMatchObject({ by: "joana.neal" });
   });
   it("reads a date confirmed as an exact instant on the RFP's clock in the brief and the model's context", () => {
     const { db, rfp, field } = seed();
