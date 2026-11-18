@@ -123,6 +123,14 @@ describe("adding a submitted proposal (D-254)", () => {
     expect(r.ok && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-02"));
   });
 
+  it("takes the day the file was saved on the team's clock, so a file saved in the evening is not refused as the future", async () => {
+    const { db } = library();
+    // 01:20 UTC on the 20th is 7:20 PM on the 19th in Central, the team's day when it is added ten minutes later.
+    const evening = new Date("2026-10-20T01:30:00Z");
+    const r = await addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer: await proposal(RESPONSE, "2026-10-20T01:20:00Z"), buyer: "Denver Health", sent_on: null, actor_id: "nikki.parker", storeDir: store }, evening);
+    expect(r.ok && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-19"));
+  });
+
   it("says what is wrong instead of adding", async () => {
     const { db } = library();
     const file = await proposal(RESPONSE);
