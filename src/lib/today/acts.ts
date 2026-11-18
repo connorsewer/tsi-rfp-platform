@@ -1082,7 +1082,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         objectLabel: `${short} · ${qa.started_by ? `started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission cannot be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The sign-off records who read it and what was still open.`,
         href: `${root}/review/final-qa`,
         stage: "Review › Final QA",
         formKind: "stage_form",
@@ -1090,8 +1090,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // authorize_submission, record_receipt. In final QA, authorizing waits for the sign-off.
-    if (authorizable && !checksOpen) {
+    // authorize_submission, record_receipt. Open Submit checks show beside it, never in its place (D-545).
+    if (authorizable) {
       if (!hasAuthorization(db, rfp.rfp_id)) {
         drafts.push({
           ...base,
@@ -1101,7 +1101,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
           objectLabel: `${short} · ${label(rfp.lifecycle_state).toLowerCase()}`,
           dueAt: rfp.submission_deadline,
           dueLabel: null,
-          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. Submitting needs a named person's authorization. Nothing is sent from this app.`,
+          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. The authorization records a named person. Nothing is sent from this app.${checks && checksOpen ? ` Still open: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}. The record keeps ${checks.open.length === 1 ? "it" : "them"}.` : ""}`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
           formKind: "stage_form",

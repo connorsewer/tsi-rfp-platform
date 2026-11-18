@@ -114,11 +114,11 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   // D-263: the download stays open, and says how many fields the file would still show as a [bracket]; Draft › Proposal names them.
   // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
   const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
-  // S5a: what stops the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
+  // S5a, D-545: what is still open before the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
   const send = closed ? null : sendPage(db, rfp_id);
   const checklistHref = `/rfps/${rfp_id}/submission`;
 
-  // S5a: an open RFP's Export leads with what stops the send, so it has no rail; the lines the stop list does not say sit under it.
+  // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
   const readyToSend = !!send && send.stops.length === 0 && !send.authorized;
   const hasNotes = places.toConfirm > 0 || marks.unmarked > 0 || marks.no_cost > 0;
   const sendNotes = (
@@ -177,7 +177,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
           {send && (
-            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing stops the send." : `${countLocale(send.stops.length, "thing")} ${send.stops.length === 1 ? "stops" : "stop"} the send.`}>
+            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing is open before the send." : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
               {/* Clear and with no notes, the title is the whole card (Design). */}
               {(send.stops.length > 0 || hasNotes) && (
                 <>
@@ -191,7 +191,8 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                       ))}
                     </ul>
                   )}
-                  {send.stops.length > 0 && <Quiet>You can make a draft copy of every file at any time.</Quiet>}
+                  {/* D-545: nothing here stops the send; the authorization and the receipt record what was open. */}
+                  {send.stops.length > 0 && <Quiet>None of these stops the send. Signet records what was open when it goes.</Quiet>}
                   {sendNotes}
                 </>
               )}
@@ -376,10 +377,15 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               ) : send.authorized ? (
                 <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>It went out</Link>
               ) : (
-                // D-529 is pending Connor: while anything stops the send, an authorization still takes written conditions.
-                <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
-                  {send.stops.length ? "Authorize anyway, with a reason" : "Ready to send"}
-                </Link>
+                // D-545: authorizing in Signet is a record, never a step the send waits on; a receipt can be recorded without one.
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {/* Rule 8: Signet never sends, so the press names the record it makes. */}
+                  {send.stops.length === 0 && <p className="w-full text-table text-pretty">Ready to send.</p>}
+                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
+                    {send.stops.length ? "Authorize anyway" : "Authorize the submission"}
+                  </Link>
+                  <TextLink href={`${checklistHref}#s-receipt`}>It already went out</TextLink>
+                </div>
               )}
             </Section>
           )}

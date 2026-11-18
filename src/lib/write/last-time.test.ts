@@ -202,9 +202,12 @@ describe("what was sent last time", () => {
     expect(receipt.ok).toBe(true);
     if (!receipt.ok) return;
     const oldRates = db.select().from(S.response_items).where(eq(S.response_items.rfp_id, old.rfp_id)).all().find((r) => r.response_text === "18% contingency.")!;
-    expect(new Set(receipt.value.shipped_response_item_ids)).toEqual(new Set([v1.response_item_id, oldRates.response_item_id]));
     const event = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "submission.receipt_recorded")).get()!;
-    expect(event.metadata).toMatchObject({ shipped_answers: 2 });
+    // D-545: a question never approved in Signet ships at its latest version, named as unapproved.
+    const unapproved = (event.metadata as { unapproved: string[] }).unapproved;
+    expect(unapproved).toHaveLength(1);
+    expect(new Set(receipt.value.shipped_response_item_ids)).toEqual(new Set([v1.response_item_id, oldRates.response_item_id, ...unapproved]));
+    expect(event.metadata).toMatchObject({ shipped_answers: 3 });
 
     // A later version, approved and even dated before the receipt, still isn't what shipped.
     db.insert(S.response_items).values({ rfp_id: old.rfp_id, requirement_id: oldExp.requirement_id, version: 2, response_text: "Edited after.", status: "approved", created_at: "2023-04-30T00:00:00.000Z" }).run();
