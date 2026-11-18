@@ -96,12 +96,13 @@ export async function rulesRead(file: string, format: ProposalFormat): Promise<P
   }
 }
 
+/** The question's own item number ("6.1"), which is not a figure. */
+const ITEM_NUMBER = /^\s*\d+(?:\.\d+)*\.?\s/;
+
 /**
  * A piece under a pricing question or section is never kept when it has a figure, whichever reader found it.
  * Text that only explains how TSI charges, with no figure, is kept (Connor, Nov 18: "figures stay out").
  */
-/** The question's own item number ("6.1"), which is not a figure. */
-const ITEM_NUMBER = /^\s*\d+(?:\.\d+)*\.?\s/;
 export const withoutPricing = (pieces: ProposalPiece[]): ProposalPiece[] => pieces.filter((p) => !PRICING.test(`${p.section} ${p.question}`) || (noPriceFigure(p.question.replace(ITEM_NUMBER, "")) && noPriceFigure(p.answer)));
 
 /** When the file was last saved, from its own properties, without reading it. */

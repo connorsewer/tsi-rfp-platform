@@ -67,6 +67,7 @@ describe("masked: what the model sees", () => {
     expect(masked("TSI charges twelve per loan placed.")).toBe("TSI charges [figure] per loan placed.");
     expect(priceLeft(masked("TSI charges twelve per loan placed."))).toBe(false);
     expect(priceLeft("Fees are ０．５％")).toBe(true);
+    expect(masked("TSI charges a dozen dollars a file.")).toBe("TSI charges a [figure] a file.");
   });
 
   it("replaces every amount of money and every figure beside a charge word, and keeps table cells apart", () => {

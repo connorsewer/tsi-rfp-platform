@@ -32,7 +32,7 @@ const BODY = 99;
 const CHARGE_RATE = /\b(?:proposed|contingency|commission|fee|billing|hourly|daily|flat|service|placement|blended|pricing|discount|unit|per[- ]account)\s+rates?\b|\brates?\s+(?:of|card|sheet|schedule)\b|\b(?:our|tsi['’]?s|its|their)\s+rates?\b|(?:^|\|)\s*rates?\s*(?:\||$)/im;
 const FEE_WORD = /\b(?:budgets?|fees?|bill(?:s|ed)?|commissions?|contingenc(?:y|ies)|costs?|charges?|charged|pric(?:e|es|ed|ing)|discounts?|compensation|billing|invoic(?:e|ed|ing)|surcharges?|markups?|frais|taux|co[uû]ts?|prix|tarifs?|honoraires)\b/i;
 const MONEY = /(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)\s?\d|\d\s?(?:\$|€|£)(?!\w)|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars?|cents?|euros?)\b/i;
-const NUMBER_WORD = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|quarter";
+const NUMBER_WORD = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|quarter|dozens?";
 const MONEY_WORDS = new RegExp(String.raw`\b(?:${NUMBER_WORD})\b[\s-]*(?:\w+[\s-]+){0,2}(?:dollars?|cents?|percent|per cent|pour cent)\b`, "i");
 const PERCENT = /\b\d{1,3}(?:[.,]\d+)?\s?%|\bpercent\b|\bper cent\b|\bpour cent\b/i;
 const PER_UNIT = /\bper (?:account|month|letter|call|hour|file|transaction|record|claim|placement|statement|item|minute|unit|piece|page|agent|seat|FTE|year|annum)\b|\bpar (?:compte|mois|lettre|appel|heure|dossier)\b/i;
@@ -109,7 +109,8 @@ export function holdBack(blocks: ProposalBlock[]): ProposalBlock[] {
   return blocks;
 }
 
-const NUMBER_OR_POINTS = new RegExp(`\\b(?:${NUMBER_WORD}|points?)\\b`, "i");
+/** A number word, "points", or a money word on its own ("a dozen dollars"). */
+const NUMBER_OR_POINTS = new RegExp(`\\b(?:${NUMBER_WORD}|points?|dollars?|cents?|euros?|pounds?)\\b`, "i");
 const BARE_NUMBER_WORD = new RegExp(`\\b(?:${NUMBER_WORD})\\b`, "gi");
 const WORDS_AMOUNT = new RegExp(`\\b(?:${NUMBER_WORD})\\b(?:[\\s-]+\\w+){0,5}?[\\s-]+(?:dollars?|cents?|percent|per cent|pour cent)\\b`, "gi");
 
@@ -135,7 +136,7 @@ export const priceLeft = (maskedText: string): boolean => /\p{Nd}/u.test(maskedT
 
 /**
  * Text under a pricing question that may still be kept: no figure of any kind, no number in words or
- * in any script, no "points", and no sentence that states a charge. It leans to dropping
+ * in any script, no "points" or money word, and no sentence that states a charge. It leans to dropping
  * (Connor, Nov 18: "figures stay out").
  */
 export function noPriceFigure(text: string): boolean {

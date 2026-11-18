@@ -219,7 +219,7 @@ describe("pricing pieces (Connor, Nov 18: figures stay out)", () => {
     const other = piece("Describe your licensing.", "TSI holds 50 state licenses.");
     expect(withoutPricing([how, fee, rate, words, other])).toEqual([how, other]);
     // Forms the figure rules miss are dropped too (builder's review).
-    const missed = ["TSI charges twelve per loan placed.", "Our fee is eighteen points of each recovery.", "Fees range from eight to twelve basis points.", "A flat fee of forty-five a debtor.", "Fees are ０．５％"];
+    const missed = ["TSI charges twelve per loan placed.", "Our fee is eighteen points of each recovery.", "Fees range from eight to twelve basis points.", "A flat fee of forty-five a debtor.", "Fees are ０．５％", "TSI charges a dozen dollars a file."];
     expect(withoutPricing(missed.map((a) => piece("Describe your pricing.", a)))).toEqual([]);
     expect(withoutPricing([piece("", "45 per debtor, billed monthly.")].map((p) => ({ ...p, section: "Pricing" })))).toEqual([]);
   });
