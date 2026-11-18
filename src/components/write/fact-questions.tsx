@@ -31,7 +31,9 @@ export function FactQuestions({ questions, canAnswer, mine, find = "" }: { quest
   const [answering, setAnswering] = useState<FactRequestRow | null>(null);
   const depts = [...new Map(questions.filter((q) => q.question?.department_id).map((q) => [q.question!.department_id!, q.question!.department ?? "No department"])).entries()];
   const opening = mine.find((d) => depts.some(([id]) => id === d)) ?? null;
-  const [dept, setDept] = useState<string | null>(opening);
+  const [chosen, setDept] = useState<string | null>(opening);
+  // A department whose last question was just answered drops out of the menu, so the list falls back to every department.
+  const dept = chosen && depts.some(([id]) => id === chosen) ? chosen : null;
   const [more, setMore] = useState(false);
   const words = find.trim().toLowerCase();
   const shown = questions.filter((q) => (!dept || q.question?.department_id === dept) && (!words || `${q.label} ${q.asked}`.toLowerCase().includes(words)));
@@ -126,9 +128,10 @@ function AnswerDialog({ question, pending, onClose, onSave }: { question: FactRe
   const [shown, setShown] = useState<string | null>(null);
   const [value, setValue] = useState("");
   // Fresh value for each question opened: the one the bids used most recently.
-  if (question && question.request_id !== shown) {
-    setShown(question.request_id);
-    setValue(question.asked);
+  // Closing forgets the edit, so the same question opened again (or again after Undo) starts fresh too.
+  if ((question?.request_id ?? null) !== shown) {
+    setShown(question?.request_id ?? null);
+    if (question) setValue(question.asked);
   }
   const seen = [...new Set((question?.question?.seen ?? []).map(seenValue))].filter((v) => v && v !== value).slice(0, 4);
   return (
