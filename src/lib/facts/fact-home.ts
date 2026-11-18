@@ -126,7 +126,7 @@ export function touchedFacts(db: Db, change_id: string): TouchedFact[] {
   });
 }
 
-export type FactHomeResult = { ok: true; message: string; /** D-513: the answer's correlation, for Undo on the page's toast. */ batch?: string } | { ok: false; message: string };
+export type FactHomeResult = { ok: true; message: string; /** D-513: the answer's correlation, for Undo on the page's toast. */ batch?: string } | { ok: false; message: string; /** D-513: the certification check flagged the value given; pressing again with `vouched` adds it. */ flagged?: string };
 
 function setValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string; value_text: string; value_number: number; reason: string; actor_id: string; rfp_id: string }) {
   const row = { value_text: input.value_text, value_number: input.value_number, reason: input.reason, set_by: input.actor_id, set_at: new Date().toISOString() };
@@ -229,6 +229,8 @@ export interface DecideInput {
   decision: "apply" | "dismiss";
   /** D-513: the value a person gives when they answer a question; the suggested value when left out. Only a question takes one. */
   value_text?: string | null;
+  /** D-513: the person has read the certification flag on their value and still vouches for it. */
+  vouched?: boolean | null;
   actor_id: string;
   /** The act's correlation and how it arrived, so Undo this turn finds the answer. */
   correlation_id?: string;
@@ -252,6 +254,9 @@ export function decideFactRequest(db: Db, input: DecideInput): FactHomeResult {
   const value = question && given ? given : r.value_text;
   if (input.decision === "apply" && question && !value) return { ok: false, message: `Give the value for ${question.label} first.` };
   const flag = input.decision === "apply" && question ? questionFlag(db, value) : null;
+  // A flagged claim is never added on one press: the person reads the flag, then vouches or changes the value. Never a
+  // refusal: "TSI does not hold HITRUST" is a true fact the check also flags.
+  if (flag && !input.vouched) return { ok: false, message: `The certification check flagged this value: ${flag} Change it, or add it anyway if you vouch for it.`, flagged: flag };
   const by = { actor_id: input.actor_id, correlation_id: input.correlation_id ?? randomUUID(), via: input.via ?? "button" };
 
   const out = db.transaction((t): FactHomeResult => {
@@ -517,6 +522,7 @@ export const FACT_HOME_ACTIONS = {
       request_id: z.string().min(1).describe("The request's id, from Facts."),
       decision: z.enum(["apply", "dismiss"]),
       value_text: z.string().trim().max(2000).nullish().describe("For a question only: the value the person gives, or null to keep the suggested value."),
+      vouched: z.boolean().nullish().describe("For a question only: true when the person has read the certification flag on the value and still adds it, or null when nothing was flagged."),
     }),
     editable: ["value_text"],
     refresh: () => ["/content/facts"],

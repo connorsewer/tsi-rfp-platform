@@ -31,6 +31,8 @@ export function FactQuestions({ questions, canAnswer, mine, find = "" }: { quest
   const router = useRouter();
   const [pending, start] = useTransition();
   const [answering, setAnswering] = useState<FactRequestRow | null>(null);
+  // The certification check's flag on the value last pressed, until the person vouches for it or changes it.
+  const [flagged, setFlagged] = useState<{ value: string; flag: string } | null>(null);
   const depts = questionDepartments(questions);
   // In the URL, so the page head's count line reads the same department (`shownDepartment`).
   const [param, setParam] = useQueryState("dept", parseAsString.withOptions({ history: "replace" }));
@@ -43,11 +45,13 @@ export function FactQuestions({ questions, canAnswer, mine, find = "" }: { quest
   const cols = deptColumn ? 4 : 3;
   const page = more ? shown : shown.slice(0, PAGE);
 
-  const run = (q: FactRequestRow, decision: "apply" | "dismiss", value?: string) =>
+  const run = (q: FactRequestRow, decision: "apply" | "dismiss", value?: string, vouched?: boolean) =>
     start(async () => {
-      const r = await decideFactRequestAct(q.request_id, decision, value ?? null);
+      const r = await decideFactRequestAct(q.request_id, decision, value ?? null, vouched);
+      if (!r.ok && "flagged" in r && r.flagged && value) return void setFlagged({ value, flag: r.flagged });
       if (!r.ok) return void toast.error(r.message);
       setAnswering(null);
+      setFlagged(null);
       const batch = "batch" in r ? r.batch : undefined;
       toast(r.message, batch ? { action: { label: "Undo", onClick: () => void undoFactAnswerAct(batch).then((u) => (u.ok ? toast(u.message) : toast.error(u.message), router.refresh())) } } : undefined);
       router.refresh();
@@ -120,20 +124,32 @@ export function FactQuestions({ questions, canAnswer, mine, find = "" }: { quest
           )}
         </TableBody>
       </Table>
-      <AnswerDialog question={answering} pending={pending} onClose={() => setAnswering(null)} onSave={(q, value) => run(q, "apply", value)} />
+      <AnswerDialog
+        question={answering}
+        pending={pending}
+        flagged={flagged}
+        onClose={() => {
+          setAnswering(null);
+          setFlagged(null);
+        }}
+        onSave={(q, value) => run(q, "apply", value, flagged?.value === value)}
+      />
     </>
   );
 }
 
-function AnswerDialog({ question, pending, onClose, onSave }: { question: FactRequestRow | null; pending: boolean; onClose: () => void; onSave: (q: FactRequestRow, value: string) => void }) {
+function AnswerDialog({ question, pending, flagged, onClose, onSave }: { question: FactRequestRow | null; pending: boolean; /** The check's flag on the value last pressed. */ flagged: { value: string; flag: string } | null; onClose: () => void; onSave: (q: FactRequestRow, value: string) => void }) {
   const [shown, setShown] = useState<string | null>(null);
   const [value, setValue] = useState("");
-  // Fresh value for each question opened: the one the bids used most recently.
+  // Fresh value for each question opened: the one the bids used most recently, unless the certification check flags
+  // it, when the box starts empty so one press never records a claim TSI may not make.
   // Closing forgets the edit, so the same question opened again (or again after Undo) starts fresh too.
+  const suggestedFlag = question?.question?.flag ?? null;
   if ((question?.request_id ?? null) !== shown) {
     setShown(question?.request_id ?? null);
-    if (question) setValue(question.asked);
+    if (question) setValue(suggestedFlag ? "" : question.asked);
   }
+  const warned = flagged && flagged.value === value.trim() ? flagged.flag : null;
   const seen = [...new Set((question?.question?.seen ?? []).map(seenValue))].filter((v) => v && v !== value).slice(0, 4);
   return (
     <Dialog open={!!question} onOpenChange={(open) => !open && onClose()}>
@@ -150,6 +166,12 @@ function AnswerDialog({ question, pending, onClose, onSave }: { question: FactRe
             if (question && value.trim()) onSave(question, value.trim());
           }}
         >
+          {suggestedFlag && (
+            <p className="text-meta text-pretty">
+              <span className="text-muted-foreground">The bids said “{question?.asked}”. </span>
+              <span className="text-attention">{suggestedFlag}</span>
+            </p>
+          )}
           <FormField
             label="Value"
             hint={
@@ -173,16 +195,20 @@ function AnswerDialog({ question, pending, onClose, onSave }: { question: FactRe
               </>
             }
           >
-            <Textarea value={value} onChange={(e) => setValue(e.target.value)} rows={3} />
+            <Textarea value={value} onChange={(e) => setValue(e.target.value)} rows={3} placeholder={suggestedFlag ? "Type the value you can vouch for" : undefined} aria-describedby={warned ? "answer-flag" : undefined} />
           </FormField>
-          {question?.question?.flag && <p className="text-meta text-attention text-pretty">{question.question.flag}</p>}
+          {warned && (
+            <p id="answer-flag" role="status" className="text-meta text-attention text-pretty">
+              {warned} Change the value, or add it anyway if you vouch for it.
+            </p>
+          )}
         </form>
         <DialogFooter>
           <Button variant="ghost" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" form="answer-question" disabled={pending || !value.trim()} pending={pending}>
-            Add as a fact
+            {warned ? "Add anyway" : "Add as a fact"}
           </Button>
         </DialogFooter>
       </DialogContent>

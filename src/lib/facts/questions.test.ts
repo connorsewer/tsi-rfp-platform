@@ -117,10 +117,15 @@ describe("answering a question (D-513)", () => {
     expect(db.select().from(facts_registry).all().some((f) => /^Held by/.test(f.value_text))).toBe(false);
   });
 
-  it("flags a certification claim at answer time, adds it on the person's word, and records the flag", () => {
+  it("flags a certification claim at answer time, adds nothing on the first press, adds it once the person vouches, and records the flag", () => {
     const db = seed();
     load(db, [q("ISO status", "ISO 27001 aligned")]);
-    const r = decideFactRequest(db, { request_id: open(db)[0]!.request_id, decision: "apply", value_text: "ISO 27001 certified", actor_id: "lisa.reese" });
+    const id = open(db)[0]!.request_id;
+    const first = decideFactRequest(db, { request_id: id, decision: "apply", value_text: "ISO 27001 certified", actor_id: "lisa.reese" });
+    expect(first).toMatchObject({ ok: false, flagged: expect.stringContaining("ISO 27001") });
+    expect(db.select().from(facts_registry).where(eq(facts_registry.label, "ISO status")).get()).toBeUndefined();
+    expect(open(db)).toHaveLength(1);
+    const r = decideFactRequest(db, { request_id: id, decision: "apply", value_text: "ISO 27001 certified", vouched: true, actor_id: "lisa.reese" });
     expect(r).toMatchObject({ ok: true, message: expect.stringContaining("The certification check flagged it") });
     expect(lastEvent(db, "fact.request_decided").metadata).toMatchObject({ flag: expect.stringContaining("ISO 27001") });
   });
