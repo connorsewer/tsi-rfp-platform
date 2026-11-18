@@ -54,6 +54,8 @@ const KEYS = {
  *   tier stays on GPT-6 Sol until a person switches it. There is no GPT-6.1 Luna on our key yet.
  *   GPT-6.1 Terra ($1 / $5, cached input $0.05, fetched 2026-11-02) sits between Luna and Sol, at half Sol's
  *   price. Picker only.
+ *   GPT-6.2 Sol ($2 / $10, cached input $0.10) and GPT-6.2 Astra ($8 / $40, cached $0.40), fetched 2026-11-18,
+ *   released 2026-11-17. Prompts over 272,000 tokens cost more; no Signet prompt is that long. Picker only.
  *   GPT-5 nano shuts down 2026-12-11 (OpenAI deprecations page, replacement GPT-5.6 Luna); no tier names it.
  * Azure deployment names are per account and Google has no seed, so both take a typed model id.
  */
@@ -79,12 +81,14 @@ export const MODEL_CATALOG: Record<AiProvider, CatalogModel[]> = {
     { model_id: "claude-fable-5-1", label: "Claude Fable 5.1", input_per_million_usd: 10, output_per_million_usd: 50, cache_read_per_million_usd: 0.25, cache_write_per_million_usd: 12.5 },
     { model_id: "claude-fable-5-2", label: "Claude Fable 5.2", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 10 },
   ],
-  // Cached input and cache writes from developers.openai.com/api/docs/pricing (Standard, short context), read 8 Oct 2026; GPT-6.1 Terra read 2 Nov 2026.
+  // Cached input and cache writes from developers.openai.com/api/docs/pricing (Standard, short context), read 8 Oct 2026; GPT-6.1 Terra read 2 Nov 2026; GPT-6.2 read 18 Nov 2026.
   openai: [
     { model_id: "gpt-6-luna", label: "GPT-6 Luna", input_per_million_usd: 0.1, output_per_million_usd: 0.5, cache_read_per_million_usd: 0.01, cache_write_per_million_usd: 0.125 },
     { model_id: "gpt-6-sol", label: "GPT-6 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.2, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-6.1-sol", label: "GPT-6.1 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
     { model_id: "gpt-6.1-terra", label: "GPT-6.1 Terra", input_per_million_usd: 1, output_per_million_usd: 5, cache_read_per_million_usd: 0.05, cache_write_per_million_usd: 1.25 },
+    { model_id: "gpt-6.2-sol", label: "GPT-6.2 Sol", input_per_million_usd: 2, output_per_million_usd: 10, cache_read_per_million_usd: 0.1, cache_write_per_million_usd: 2.5 },
+    { model_id: "gpt-6.2-astra", label: "GPT-6.2 Astra", input_per_million_usd: 8, output_per_million_usd: 40, cache_read_per_million_usd: 0.4, cache_write_per_million_usd: 10 },
     { model_id: "gpt-5-nano", label: "GPT-5 nano", input_per_million_usd: 0.05, output_per_million_usd: 0.4 },
   ],
   azure: [],
