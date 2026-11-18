@@ -31,8 +31,7 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 function onRow(r: DroppedRowView): string {
   const parts = [r.answer ?? "No answer"];
   if (r.questions) parts.push(r.questions === 1 ? "expert question open" : `${r.questions} expert questions open`);
-  if (r.gate) parts.push("gate");
-  return parts.join(", ");
+  return `${parts.join(", ")}${r.gate ? ". Has a gate." : ""}`;
 }
 
 /**
