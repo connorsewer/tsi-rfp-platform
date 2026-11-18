@@ -100,13 +100,13 @@ describe("D-528: final QA starts by itself when the last question is done", () =
     expect(finalQaStatus(db, rfp_id)).toMatchObject({ state: "in_qa", started_by: NIKKI });
   });
 
-  it("sending back another answer leaves final QA started, and the sign-off waits for it as before", () => {
+  it("sending back another answer leaves final QA started, and the sign-off records it as open (D-545)", () => {
     const { db, rfp_id, open } = seed();
     approve(db, open.response_item_id);
     const first = db.select().from(S.response_items).all().find((a) => a.response_item_id !== open.response_item_id)!;
     sendBack(db, { response_item_id: first.response_item_id, actor_id: NIKKI, reason: "Out of date." });
     expect(state(db, rfp_id)).toBe("final_qa");
-    expect(signOffRefusal(db, rfp_id)).toMatch(/^1 of 2 questions is no longer done/);
+    expect(signOffRefusal(db, rfp_id)).toBeNull();
   });
 
   it("after the sign-off, sending back the approval that started it moves nothing", () => {
@@ -186,15 +186,16 @@ describe("D-528: the sign-off and the send", () => {
 });
 
 describe("D-528 off (FINAL_QA_START=press): everything as before", () => {
-  it("the last approval moves nothing, and the start, the note and the sign-off check as before", () => {
+  it("the last approval moves nothing; a person starts it, with the open Draft checks recorded (D-545)", () => {
     vi.stubEnv("FINAL_QA_START", "press");
     const { db, rfp_id, open } = seed();
     approve(db, open.response_item_id);
     expect(state(db, rfp_id)).toBe("drafting");
     expect(events(db).filter((e) => e.event_type === "final_qa.started")).toEqual([]);
-    expect(startFinalQa(db, { rfp_id, started_by: NIKKI })).toMatchObject({ ok: false, error: expect.stringMatching(/^Confirm the Draft checks/) });
     const work = openWork(db, rfp_id, NOW);
     expect(stopping(work, "final_qa_start").map((i) => i.check)).toEqual(["draft_checks"]);
+    expect(startFinalQa(db, { rfp_id, started_by: NIKKI })).toMatchObject({ ok: true });
+    expect(events(db).find((e) => e.event_type === "final_qa.started")!.metadata).toMatchObject({ open: [{ check: "draft_checks" }] });
     expect(submissionChecklist(db, rfp_id, NOW).some((i) => i.key === "draft_checks" || i.key === "review_checks")).toBe(false);
   });
 });

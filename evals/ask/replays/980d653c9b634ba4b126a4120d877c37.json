@@ -1,0 +1,77 @@
+{
+ "key": "980d653c9b634ba4b126a4120d877c37",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f31a8e8b1712fa8006afdaef785d487d19d643a6403495aff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f31a8e8b1712fa8006afdaef785d487d19d643a6403495aff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f31a8e8b1712fa8006afdaef785d487d19d643a6403495aff",
+   "delta": "To assign the **RFP’s writer**, go to **Plan & assign** for that RFP. Under **Who works on it**, select **Change** and choose the writer. To give that writer specific questions, select **Assign questions** instead. [[/rfps/⟨id:4⟩/plan]]\n\nThe button below takes you to **Plan & assign** for SGI RFP 26-26, which is listed on Today. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f31a8e8b1712fa8006afdaef785d487d19d643a6403495aff",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f31a8e8b1712fa8006afdaef785d487d19d643a6403495aff",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15954,
+     "noCache": 3,
+     "cacheRead": 15583,
+     "cacheWrite": 368
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15954,
+     "input_tokens_details": {
+      "cache_write_tokens": 368,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 368
+      },
+      "cached_tokens": 15583
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16068
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f31a8e8b1712fa8006afdaef6a34487d1b97ccbb0b3b463f2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
