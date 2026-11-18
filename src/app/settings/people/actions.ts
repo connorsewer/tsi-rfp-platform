@@ -35,6 +35,7 @@ const person = (fd: FormData) => ({
   email: field(fd, "email"),
   phone: field(fd, "phone"),
   rfp_responsibility: field(fd, "rfp_responsibility"),
+  ...(fd.has("drafting_speed") ? { drafting_speed: field(fd, "drafting_speed") } : {}),
 });
 const area = (fd: FormData): AreaKey => ({ domain: field(fd, "domain"), subject: field(fd, "subject") || null, line_of_business: field(fd, "line_of_business") || null });
 
@@ -82,6 +83,13 @@ export const createSubjectArea = serverAction("area_create", (fd: FormData) => (
 export const renameArea = serverAction("area_rename", (fd: FormData) => ({ ...area(fd), subject: field(fd, "subject"), to: field(fd, "to") }));
 
 export const removeArea = serverAction("area_remove", (fd: FormData) => area(fd));
+
+/** D-408. Departments experts are asked in, each defined once in `lib/people/department-actions.ts`. */
+export const createDepartmentAction = serverAction("department_create", (fd: FormData) => ({ name: field(fd, "name") }));
+export const renameDepartmentAction = serverAction("department_rename", (fd: FormData) => ({ department_id: field(fd, "department_id"), to: field(fd, "to") }));
+export const archiveDepartmentAction = serverAction("department_archive", (fd: FormData) => ({ department_id: field(fd, "department_id") }));
+export const addDepartmentMember = serverAction("department_member_add", (fd: FormData) => ({ department_id: field(fd, "department_id"), person_id: field(fd, "person_id"), lob: field(fd, "lob") }));
+export const removeDepartmentMember = serverAction("department_member_remove", (fd: FormData) => ({ department_id: field(fd, "department_id"), person_id: field(fd, "person_id") }));
 
 /** D-273: a person's one expert link across RFPs, made again when they lost it, or stopped at once. */
 export const newExpertPageAction = serverAction("expert_page_new", (fd: FormData) => ({ person_id: field(fd, "person_id") }));

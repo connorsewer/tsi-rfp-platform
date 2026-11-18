@@ -5,7 +5,9 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { startStep } from "@/lib/chain/steps";
 import { EXHIBIT_PLACE, MILESTONE_STATUS, SUPPORT_TIER, TASK_STATUS } from "@/lib/domain/enums";
 import { setExhibitPlace } from "@/lib/exhibits/exhibit-place";
-import { startAutopilot } from "@/lib/draft/autopilot";
+import { firstDraftsLine, startFirstDrafts } from "@/lib/draft/autopilot";
+import { latestDraftingJob } from "@/lib/draft/batch";
+import { drafterLive } from "@/lib/extract/jobs";
 import { editForm, FORM_CONDITION_MAX, FORM_NAME_MAX, unmergeForm } from "@/lib/extract/form-edit";
 import { setFormKind, sortRequiredForms } from "@/lib/extract/required-forms";
 import { label } from "@/lib/rfp/labels";
@@ -82,7 +84,7 @@ export const PLAN_ACTIONS = {
     run: (i, { db, principal }): Said => setFormKind(db, { ...i, actor_id: principal.actor_id }),
   }),
 
-  /** D-250: whether an exhibit goes in the Word appendices or is a file uploaded to the buyer separately. */
+  /** D-250, D-419: whether an exhibit goes to the buyer as a separate file or inside the Word file. */
   exhibit_place_set: defineAction({
     name: "exhibit_place_set",
     title: "Set where an exhibit goes out",
@@ -93,7 +95,7 @@ export const PLAN_ACTIONS = {
     input: z.object({
       rfp_id,
       required_artifact_id: z.string().min(1).describe("The exhibit's id, from Plan & assign."),
-      goes_in: z.enum(EXHIBIT_PLACE).nullable().describe("appendix for a Word appendix, upload for a file we upload, or null for the suggested place."),
+      goes_in: z.enum(EXHIBIT_PLACE).nullable().describe("upload for a separate file, appendix for inside the Word file, or null for the suggested place (a separate file)."),
     }),
     preview: (i, { db }) => P.exhibitPlacePreview(db, i),
     rfp: onRfp,
@@ -174,9 +176,9 @@ export const PLAN_ACTIONS = {
           const redraw = startStep(db, gateway, i.rfp_id, "plan", { after: "tier_assigned", actor_id: principal.actor_id });
           return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it is back." : redraw.message}` };
         }
-        // First drafts of what the library covers start now, checked as they land.
-        const auto = await startAutopilot(db, gateway, i.rfp_id).catch(() => null);
-        const drafts = auto?.started ? ` First drafts are underway for ${auto.plan.fits} ${auto.plan.fits === 1 ? "question" : "questions"} the library covers${auto.plan.gaps.length ? `; ${auto.plan.gaps.length} need an expert` : ""}.` : "";
+        // D-506: first drafts start now if they are not already going, each checked as it lands.
+        const auto = await startFirstDrafts(db, gateway, i.rfp_id, "plan").catch(() => null);
+        const drafts = auto?.started ? ` ${firstDraftsLine(auto)}` : drafterLive(latestDraftingJob(db, i.rfp_id)) ? " Drafting is already underway." : "";
         const kickoff = result.plan.kickoff_waived ? " The missing kick-off is on the record." : "";
         return { ok: true, message: `${result.tier ? `${recorded} and the plan approved` : "Plan approved"}. The RFP moves to drafting.${kickoff}${drafts}` };
       } catch (err) {
@@ -242,7 +244,7 @@ export const PLAN_ACTIONS = {
     title: "Change the kick-off questions",
     describe: "Replaces the kick-off questions every plan asks, keeping a question's id when it stays.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     input: z.object({ questions: z.array(z.object({ id: z.string().nullable(), text: z.string() })) }),
     preview: (i, { db }) => P.kickoffQuestionsPreview(db, i),

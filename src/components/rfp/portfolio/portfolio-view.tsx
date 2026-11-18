@@ -27,6 +27,7 @@ import { STAGES, stageOfState } from "@/components/rfp/stages";
 import { AddRfpDialog } from "./add-rfp-dialog";
 import { HandoffSheet } from "./handoff-sheet";
 import { OPTIONAL_COLUMNS, OPTIONAL_LABELS, PortfolioList, PortfolioTable, type OptionalColumn, type RowActs } from "./portfolio-table";
+import { teamDay } from "@/lib/time/days";
 
 const PARAMS = {
   view: parseAsStringLiteral(PORTFOLIO_VIEW_KEYS).withDefault("all"),
@@ -92,7 +93,7 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `rfps-${nowIso.slice(0, 10)}.csv`;
+    a.download = `rfps-${teamDay(new Date(nowIso))}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }, [shown, nowIso]);
@@ -119,10 +120,11 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
 
   useKeys(
     [
-      { keys: "j", label: "Next RFP", run: () => move(1) },
-      { keys: "k", label: "Previous RFP", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next RFP", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous RFP", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected RFP",
         run: (e) => {
           if (!selected || (e.target as HTMLElement | null)?.closest?.("a[href], button, summary, [role=button], [role=menuitem]")) return false;
@@ -130,11 +132,11 @@ export function PortfolioView({ rows, roster, actorId, nowIso, facts, canWrite =
         },
       },
       // O opens, as it does on Today; assigning an owner is A.
-      { keys: "o", label: "Open the selected RFP", enabled: !!selected, run: () => void (selected && open(selected.rfp_id)) },
-      { keys: "h", label: "Open the handoff card", enabled: !!selected, run: () => void (selected && setHandoffId(selected.rfp_id)) },
+      { keys: "o", moves: true, label: "Open the selected RFP", enabled: !!selected, run: () => void (selected && open(selected.rfp_id)) },
+      { keys: "h", moves: true, label: "Open the handoff card", enabled: !!selected, run: () => void (selected && setHandoffId(selected.rfp_id)) },
       { keys: "a", label: "Assign a deal owner and lead", enabled: !!selected && canWrite, run: () => void (selected && setOwnerId(selected.rfp_id)) },
-      { keys: "n", label: "New RFP", enabled: canWrite, run: () => setAdding(true) },
-      { keys: "/", label: "Filter", run: () => void filterRef.current?.focus() },
+      { keys: "n", moves: true, label: "New RFP", enabled: canWrite, run: () => setAdding(true) },
+      { keys: "/", moves: true, label: "Filter", run: () => void filterRef.current?.focus() },
       ...viewKeys.map((v, i) => ({
         keys: String(i + 1),
         label: i === 0 ? `Switch view (1 to ${viewKeys.length})` : undefined,

@@ -18,7 +18,7 @@ describe("Ask's tools", () => {
   const tools = askTools({ db, principal: W1, turn_id: "ask.wendy.one.t" });
 
   it("are reads, plus open and one question", () => {
-    expect(Object.keys(tools).sort()).toEqual(["app_help", "app_search", "ask_clarify", "file_read", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"]);
+    expect(Object.keys(tools).sort()).toEqual(["app_help", "app_search", "ask_clarify", "file_read", "gates_file", "library_search", "page_open", "page_read", "spend_mine", "told_buyer", "word_copy"]);
   });
 
   it("say where something is from the app's own help, with who can do it (D-272)", async () => {
@@ -27,8 +27,8 @@ describe("Ask's tools", () => {
     expect(found.found[0].ways).toContainEqual(expect.objectContaining({ path: "/rfps/[rfp_id]", press: "More for this RFP › Change deal owner, lead or writer" }));
     expect(found.found[0]).not.toHaveProperty("not_you");
     // A writer is told who can, rather than how.
-    const view = (await run(tools.app_help, { words: "give someone a library cleanup list" })) as typeof found;
-    expect(view.found[0]).toMatchObject({ how: "How do I give someone a library cleanup list?", who: "a super admin", not_you: true });
+    const view = (await run(tools.app_help, { words: "invite a teammate" })) as typeof found;
+    expect(view.found[0]).toMatchObject({ how: "How do I invite a teammate?", who: "a super admin", not_you: true });
     // Nothing it knows: it says so, and names nothing.
     expect(await run(tools.app_help, { words: "teams notifications" })).toMatchObject({ ok: true, found: [] });
   });

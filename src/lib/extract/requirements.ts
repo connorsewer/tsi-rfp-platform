@@ -16,6 +16,8 @@ import { NONE_MARKED, requirementFiles } from "./sources";
 import { recordEvent } from "@/lib/domain/events";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { lessonsFor } from "./learned";
+import { rowWords, withoutStrayBullets, type RowPassage } from "./row-words";
+import { rowsAsWords } from "@/lib/text/rich";
 import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
 
@@ -74,6 +76,11 @@ export interface DecomposeResult {
 
 /** A failed or declined part is asked once more for the passages it left out. */
 const TRIES = 2;
+/** How many times a read looks again for files added while it ran, once the files it started with are done. */
+const LOOK_AGAIN = 2;
+const SECOND_READ_PART = 200;
+/** The model calls one file's read makes when every part is answered: the first read's parts, then the second read's. */
+export const plannedCalls = (candidates: PassageRow[]): number => (candidates.length ? parts(candidates).length + parts(candidates, { maxPassages: SECOND_READ_PART }).length : 0);
 
 export async function decomposeRequirements(
   db: Db,
@@ -84,8 +91,10 @@ export async function decomposeRequirements(
    * `replacing`: rows a re-read is about to replace, so the passages they hold don't count as already
    * listed. `maxChars`: the self-check's cap on what is read; what it leaves out is counted unread.
    * `package_item_ids`: read only these files (Read this file), not the ones requirements are read from.
+   * `onProgress`: called after each model call with the calls made and the calls the read expects in all,
+   * so a long read can say how far it is. The total grows when a retry or a file added during the read needs more.
    */
-  opts: { maxChars?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[] } = {},
+  opts: { maxChars?: number; replacing?: ReadonlySet<string>; package_item_ids?: string[]; onProgress?: (done: number, total: number) => void } = {},
 ): Promise<DecomposeResult> {
   const empty = { requirements_written: 0, by_kind: {}, already_listed: 0, artifacts_written: 0, answer_slots_set: 0, windows: 0, ai_run_ids: [], cost_usd: 0, files: [], complete: false, disagreements: 0 };
   if (!canStartExtraction(db, rfp_id)) {
@@ -95,8 +104,12 @@ export async function decomposeRequirements(
   // Only the files requirements are read from (sources.ts): a person's choice, else the RFP's questions by
   // type, else (before the inventory has typed anything) every file nobody marked Not read.
   const files = requirementFiles(db, rfp_id);
+  let pool: "chosen" | "fallback" = "chosen";
   let items = await readable(db, rfp_id, opts.package_item_ids ?? files.chosen);
-  if (!opts.package_item_ids && !items.some((i) => i.passages.length) && files.fallback.length > 0) items = await readable(db, rfp_id, files.fallback);
+  if (!opts.package_item_ids && !items.some((i) => i.passages.length) && files.fallback.length > 0) {
+    pool = "fallback";
+    items = await readable(db, rfp_id, files.fallback);
+  }
   if (!items.some((i) => i.passages.length)) {
     return { status: "skipped", reason: files.none_marked ? NONE_MARKED : "No questionnaire or solicitation text to decompose.", ...empty };
   }
@@ -130,20 +143,9 @@ export async function decomposeRequirements(
   let budget = opts.maxChars ?? Infinity;
   const seen_again = new Map<string, number>();
 
-  const call = async <I, O>(task: AiTask<I, O>, input: I) => {
-    windows++;
-    const run = await gateway.generate(task, input, { rfp_id, correlation_id });
-    ai_run_ids.push(run.ai_run_id);
-    cost_usd += run.usage.cost_usd ?? 0;
-    return run;
-  };
-
-  for (const item of items) {
-    const file = { name: item.name, type: item.document_type };
-    const all = item.passages;
-    const byShort = new Map(all.map((p) => [shortId(p), p] as const));
-    // Page furniture the reader marked is accounted for as it is; everything else is read.
-    let candidates = all.filter((p) => p.shape !== "furniture");
+  // Page furniture the reader marked is accounted for as it is; everything else is read, up to the self-check's cap.
+  const toRead = (item: ReadableFile) => {
+    let candidates = item.passages.filter((p) => p.shape !== "furniture");
     if (budget !== Infinity) {
       const kept: PassageRow[] = [];
       for (const p of candidates) {
@@ -153,6 +155,45 @@ export async function decomposeRequirements(
       }
       candidates = kept;
     }
+    return { item, candidates };
+  };
+  const queue = items.map(toRead);
+  const listed = new Set(items.map((i) => i.package_item_id));
+  let expected = queue.reduce((n, q) => n + plannedCalls(q.candidates), 0);
+
+  const call = async <I, O>(task: AiTask<I, O>, input: I) => {
+    const run = await gateway.generate(task, input, { rfp_id, correlation_id });
+    windows++;
+    ai_run_ids.push(run.ai_run_id);
+    cost_usd += run.usage.cost_usd ?? 0;
+    expected = Math.max(expected, windows);
+    opts.onProgress?.(windows, expected);
+    return run;
+  };
+
+  let lookedAgain = 0;
+  for (;;) {
+    const next = queue.shift();
+    if (!next) {
+      // D-518: a file that came in while this read ran (added on Files during the read) is read now. Left for later,
+      // it would be in no read at all when it came before the first rows. Once read here it is no addendum
+      // (addendaToCheck); one a person already checked as an addendum stays one.
+      if (opts.package_item_ids || lookedAgain++ >= LOOK_AGAIN) break;
+      const checked = checkedAsAddenda(db, rfp_id);
+      const added = (await readable(db, rfp_id, requirementFiles(db, rfp_id)[pool].filter((id) => !listed.has(id) && !checked.has(id)))).filter((i) => i.passages.length);
+      if (!added.length) break;
+      for (const i of added) {
+        listed.add(i.package_item_id);
+        const q = toRead(i);
+        queue.push(q);
+        expected += plannedCalls(q.candidates);
+      }
+      continue;
+    }
+    const { item, candidates } = next;
+    const file = { name: item.name, type: item.document_type };
+    const all = item.passages;
+    const byShort = new Map(all.map((p) => [shortId(p), p] as const));
 
     // The first read: what each passage is, part by part, with the headings in force carried over.
     const classes = new Map<string, PassageClass>();
@@ -203,7 +244,7 @@ export async function decomposeRequirements(
     let toCheck = candidates.filter((p) => classes.has(shortId(p)));
     const checkFailed = new Set<string>();
     for (let attempt = 0; attempt < TRIES && toCheck.length; attempt++) {
-      for (const part of parts(toCheck, { maxPassages: 200 })) {
+      for (const part of parts(toCheck, { maxPassages: SECOND_READ_PART })) {
         const ids = part.map(shortId);
         const run = await call(questionCheckerTask, { file, passage_ids: ids, passages: { source_object_type: "package_item", source_object_id: item.package_item_id, text: renderPart(part, []) } });
         const out = run.output;
@@ -229,6 +270,7 @@ export async function decomposeRequirements(
       const s = starts.get(id);
       if (s && (!offList.has(s) || second.get(s) === "question")) groups.set(s, [...(groups.get(s) ?? []), id]);
     }
+    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     const rowOf = new Map<string, string>();
     // Places in the reading order are given here, in the file's order, so a kept row met again stands among the new ones.
     const plan: Array<{ start: string; ids: string[]; requirement_id: string; fresh: boolean; at: number }> = [];
@@ -243,6 +285,14 @@ export async function decomposeRequirements(
           byWords.delete(sameKey(bodyOf(ids.map((id) => byShort.get(id)!))));
           db.update(requirements).set({ passage_ids }).where(eq(requirements.requirement_id, existing)).run();
         }
+        // D-451: a kept row with a cell takes its cell from this read of the spreadsheet, with this file's
+        // checksum, so reading a file again is what lets its fill run after the file changed.
+        if (layouts.length) {
+          const slot = answerSlotFor([...ids.map((id) => byShort.get(id)!.locator), byShort.get(ids[0])!.label ?? ""], layouts, item.checksum);
+          const kept = db.select({ answer_slot: requirements.answer_slot }).from(requirements).where(eq(requirements.requirement_id, existing)).get();
+          // A kept row this read finds no cell for loses its old one, so its fill never writes a stale cell.
+          if (kept?.answer_slot && JSON.stringify(kept.answer_slot) !== JSON.stringify(slot)) db.update(requirements).set({ answer_slot: slot }).where(eq(requirements.requirement_id, existing)).run();
+        }
         for (const p of passage_ids) owner.set(p, existing);
         for (const id of ids) rowOf.set(id, existing);
         // A row from before, met again: it takes this place in the reading order.
@@ -256,7 +306,6 @@ export async function decomposeRequirements(
       plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++ });
     }
 
-    const layouts = await layoutsFor(db, item.package_item_id, item.name);
     let fileDisagreements = 0;
     let readOnce = 0;
     // The rows of this file in reading order, as written: a lead-in is told by the row after it.
@@ -275,7 +324,7 @@ export async function decomposeRequirements(
       if (split) fileDisagreements++;
       // Where the reads differ, the row is a question until a person says otherwise: a question left
       // off Draft costs more than one a writer skips.
-      const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts);
+      const answer_slot = answerSlotFor([...ps.map((p) => p.locator), head.label ?? ""], layouts, item.checksum);
       if (answer_slot) answer_slots_set++;
       const text = bodyOf(ps);
       // A person's kind for the same words on another RFP settles what the reads would (lessonsFor). A row
@@ -375,6 +424,8 @@ export async function decomposeRequirements(
       .run();
   }
 
+  // The second read checks only what the first read classed, so it can take fewer parts than planned: the line ends whole.
+  if (windows) opts.onProgress?.(windows, windows);
   const complete = accounts.every((a) => a.complete);
   recordEvent(db, {
     correlation_id,
@@ -427,9 +478,22 @@ export function readSentence(files: Array<Pick<FileAccount, "name" | "passages" 
 interface ReadableFile {
   package_item_id: string;
   name: string;
+  checksum: string | null;
   document_type: string;
   coverage: FileCoverage;
   passages: PassageRow[];
+}
+
+/** Files a person checked as an addendum (checkAddendum). */
+function checkedAsAddenda(db: Db, rfp_id: string): Set<string> {
+  return new Set(
+    db
+      .select({ id: workflow_events.related_object_id })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.addendum_checked")))
+      .all()
+      .flatMap((e) => (e.id ? [e.id] : [])),
+  );
 }
 
 /** The files to read, questionnaire and solicitation first, each with its passages (read now if never read). */
@@ -440,17 +504,14 @@ async function readable(db: Db, rfp_id: string, ids: string[]): Promise<Readable
   const out: ReadableFile[] = [];
   for (const r of rows) {
     const coverage = await ensurePassages(db, r.package_item_id);
-    out.push({ package_item_id: r.package_item_id, name: r.original_filename ?? r.normalized_display_name, document_type: r.document_type, coverage, passages: coverage.status === "read" ? passagesOf(db, r.package_item_id) : [] });
+    out.push({ package_item_id: r.package_item_id, name: r.original_filename ?? r.normalized_display_name, checksum: r.checksum, document_type: r.document_type, coverage, passages: coverage.status === "read" ? passagesOf(db, r.package_item_id) : [] });
   }
   return out;
 }
 
-/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on. */
-export function bodyOf(ps: Array<Pick<PassageRow, "text" | "body_start">>): string {
-  return ps
-    .map((p, i) => (i === 0 ? p.text.slice(p.body_start) : p.text).trim())
-    .filter(Boolean)
-    .join(" ");
+/** A row's words: the first passage after the buyer's number (the Label column shows it), then the passages that carry it on; a buyer's table kept as one (D-407, `rowWords`). */
+export function bodyOf(ps: RowPassage[]): string {
+  return rowWords(ps);
 }
 
 /** Where a row's words are: the page for a PDF, the sheet row or paragraph otherwise, with the words themselves. */
@@ -564,7 +625,9 @@ const LEADING_LABEL = /^\s*\(?(?:(?:[A-Za-z]|\d+)(?:\.\d+)+[.):]?|\d+[.)])\s+(?=
 
 /** The key two runs agree on: one window writes "1.01 Describe your company", another "Describe your company". */
 export function sameKey(text: string): string {
-  return normalize(text.replace(LEADING_LABEL, ""));
+  // D-407: a kept table matches the same words read before tables were kept.
+  // Word's "o" bullets go too, so a row read with them matches the same row read without.
+  return normalize(withoutStrayBullets(rowsAsWords(text)).replace(LEADING_LABEL, ""));
 }
 
 /** The text without the row's own label in front: the Label column already shows it. */
@@ -592,7 +655,7 @@ async function layoutsFor(db: Db, package_item_id: string, name: string): Promis
 }
 
 /** "Mandatory Requirements row 12" or a label of "row 12" -> {sheet, cell: "D12"}. */
-function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[]): { sheet: string; cell: string } | null {
+function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[], checksum: string | null): NonNullable<(typeof requirements.$inferSelect)["answer_slot"]> | null {
   if (layouts.length === 0) return null;
   for (const candidate of candidates) {
     const row = rowNumber(candidate);
@@ -600,7 +663,11 @@ function answerSlotFor(candidates: string[], layouts: QuestionnaireLayout[]): { 
     const layout = layouts.find((l) => candidate.toLowerCase().includes(l.sheet.toLowerCase())) ?? (layouts.length === 1 ? layouts[0] : null);
     if (!layout || !layout.answer_column_letter) continue;
     if (!layout.question_rows.includes(row)) continue;
-    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}` };
+    // D-451: the slot names the exact file it was read from, so a fill of any other copy refuses.
+    // D-451: the row's X cells, where the sheet has the buyer's mark columns.
+    const m = layout.mark_columns;
+    const marks = m ? { partial: `${m.partial}${row}`, fully: `${m.fully}${row}`, no: `${m.no}${row}`, ...(m.cost ? { cost: `${m.cost}${row}`, cost_label: m.cost_label } : {}) } : null;
+    return { sheet: layout.sheet, cell: `${layout.answer_column_letter}${row}`, ...(checksum ? { checksum } : {}), ...(marks ? { marks } : {}) };
   }
   return null;
 }

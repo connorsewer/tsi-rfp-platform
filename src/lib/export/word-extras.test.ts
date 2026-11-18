@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import JSZip from "jszip";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
@@ -43,5 +44,19 @@ describe("what else a working copy brings back", () => {
     const { db, rfp } = seed();
     const copy = await answersWorkingCopy(db, rfp.rfp_id, {});
     expect(await readWordExtras(copy.buffer, appWords(db, rfp))).toEqual({ comments: [], loose: [] });
+  });
+
+  it("prints a heading without its trailing colon, and still knows a copy that printed it (D-416)", async () => {
+    const { db, rfp } = seed();
+    db.update(S.requirements).set({ requirement_text: "Security:" }).where(eq(S.requirements.source_label, "3")).run();
+    const copy = await answersWorkingCopy(db, rfp.rfp_id, {});
+    const xml = await (await JSZip.loadAsync(copy.buffer)).file("word/document.xml")!.async("string");
+    expect(xml).toContain(">3 Security<");
+    expect(xml).not.toContain("Security:");
+    // A copy downloaded before D-416 printed "3 Security:"; that line is still the app's, not a person's.
+    const before = await JSZip.loadAsync(copy.buffer);
+    before.file("word/document.xml", xml.replace(">3 Security<", ">3 Security:<"));
+    const old = await before.generateAsync({ type: "nodebuffer" });
+    expect(await readWordExtras(old, appWords(db, rfp))).toEqual({ comments: [], loose: [] });
   });
 });

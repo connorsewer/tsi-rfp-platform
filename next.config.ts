@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { UPLOAD_LIMIT_MB } from "./src/lib/ingest/upload-limits";
 
 /**
  * Sent with every response (D-052). Review links carry their token in the address, so no page
@@ -23,8 +24,8 @@ const nextConfig: NextConfig = {
   // build doesn't type-check a second time (D-237). Every other build, Railway's included, still does.
   typescript: { ignoreBuildErrors: process.env.CI_TYPECHECKED === "1" },
   experimental: {
-    serverActions: { bodySizeLimit: "50mb" },
-    proxyClientMaxBodySize: "50mb",
+    serverActions: { bodySizeLimit: `${UPLOAD_LIMIT_MB}mb` },
+    proxyClientMaxBodySize: `${UPLOAD_LIMIT_MB}mb`,
   },
   // Audit P6: People moved to its own top-level route to match the rail. D-135: Settings › Zoho
   // and the CSV download became CRM, so old bookmarks still land.

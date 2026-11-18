@@ -20,10 +20,19 @@ export const ACT_PAGE: Record<string, string> = {
   gate_record: "/rfps/[rfp_id]/requirements",
   gate_record_passes: "/rfps/[rfp_id]/requirements",
   gate_ask_experts: "/rfps/[rfp_id]/requirements",
+  // D-523: a tick is a person's word that they read the row; an agent may only ask them to tick it there.
+  requirement_check: "/rfps/[rfp_id]/requirements",
   // D-270: Send to an expert and a new link for a document, from Requirements.
   expert_document_send: "/rfps/[rfp_id]/requirements",
   expert_document_new_link: "/rfps/[rfp_id]/requirements",
   artifact_mark_provided: "/rfps/[rfp_id]/requirements",
+  // D-412: the person chooses the place and the expert on Forms and exhibits.
+  artifact_link: "/rfps/[rfp_id]/requirements",
+  form_send: "/rfps/[rfp_id]/requirements",
+  gate_make_one_choice: "/rfps/[rfp_id]/requirements",
+  gate_make_one_choice_undo: "/rfps/[rfp_id]/requirements",
+  use_expert_copy: "/rfps/[rfp_id]/review",
+  use_expert_copy_undo: "/rfps/[rfp_id]/review",
   rfp_requirements_confirm: "/rfps/[rfp_id]/requirements",
   requirement_words_confirm: "/rfps/[rfp_id]/requirements",
   answer_approve_clean: "/rfps/[rfp_id]/drafting",
@@ -34,6 +43,9 @@ export const ACT_PAGE: Record<string, string> = {
   requirement_join_undo: "/rfps/[rfp_id]/requirements",
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
+  destination_set_rows_undo: "/rfps/[rfp_id]/requirements",
+  // D-524: Undo on the toast after Take off the list, on Files and checks.
+  requirement_take_off_dropped_undo: "/rfps/[rfp_id]/package",
   change_accept_approve: "/rfps/[rfp_id]/drafting/changes",
   change_decide: "/rfps/[rfp_id]/drafting/changes",
   // D-233: a picture from a Word copy is decided on its upload's Changes from Word, never in Ask.
@@ -55,9 +67,17 @@ export const ACT_PAGE: Record<string, string> = {
   library_document_set_valid_through: "/content/[id]",
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
+  answer_approve_without_expert: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
+  answer_add_words: "/rfps/[rfp_id]/drafting",
+  // D-422: a rewrite proposed on an older version is redone on the latest words, from its card.
+  answer_redo: "/rfps/[rfp_id]/drafting/changes",
   answer_write: "/rfps/[rfp_id]/drafting",
   answer_choose_option: "/rfps/[rfp_id]/drafting",
+  // D-451: the spreadsheet's X marks, on the Draft row.
+  sheet_mark: "/rfps/[rfp_id]/drafting",
+  sheet_mark_clear: "/rfps/[rfp_id]/drafting",
+  sheet_cost: "/rfps/[rfp_id]/drafting",
   // D-204: comments are a person's own words, written and settled in the Document's margin.
   comment_add: "/rfps/[rfp_id]/drafting/document",
   comment_reply: "/rfps/[rfp_id]/drafting/document",
@@ -66,6 +86,7 @@ export const ACT_PAGE: Record<string, string> = {
   comment_reopen: "/rfps/[rfp_id]/drafting/document",
   comment_withdraw: "/rfps/[rfp_id]/drafting/document",
   sme_question_send: "/rfps/[rfp_id]/review",
+  sme_questions_send_to_expert: "/rfps/[rfp_id]/review",
   sme_question_expert_set: "/rfps/[rfp_id]/review",
   sme_answer_record: "/rfps/[rfp_id]/review",
   // D-337b2: a file an expert emailed, from a file attached in Ask.
@@ -96,6 +117,17 @@ export const ACT_PAGE: Record<string, string> = {
   area_set_cover: "/people",
   area_rename: "/people",
   area_remove: "/people",
+  department_create: "/people",
+  department_rename: "/people",
+  department_archive: "/people",
+  department_member_add: "/people",
+  department_member_remove: "/people",
+  // D-409: sent from a gate's Requirements; moved, re-dated, taken back and reminded about on the department's page.
+  department_send: "/rfps/[rfp_id]/requirements",
+  department_ask_move: "/people/departments/[department_id]",
+  department_ask_due: "/people/departments/[department_id]",
+  department_ask_take_back: "/people/departments/[department_id]",
+  department_reminder_copy: "/people/departments/[department_id]",
   // D-273: a person's expert link, from their dialog on People.
   expert_page_new: "/people",
   expert_page_stop: "/people",
@@ -146,6 +178,7 @@ const PAGE_NAME: Record<string, string> = {
   "/rfps/[rfp_id]/decision": "Decision",
   "/intake/[intake_event_id]": "Intake item",
   "/people": "People",
+  "/people/departments/[department_id]": "Department",
   "/rfps/[rfp_id]/review/final-qa": "Final QA",
   "/rfps/[rfp_id]/submission/debrief": "Debrief",
   "/rfps/[rfp_id]/extraction": "Fields",

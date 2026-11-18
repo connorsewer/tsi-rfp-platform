@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { addRequirement, splitRow } from "./edit";
+import { addRequirement, editRequirement, splitRow } from "./edit";
+import { splitPreview } from "./requirement-previews";
 import { inDocumentOrder } from "./outline";
 import { touchedRequirementIds } from "./reread";
 import { unsplitRow } from "./requirement-undo";
@@ -88,5 +89,38 @@ describe("splitRow", () => {
     db.update(requirements).set({ requirement_text: "Organizational Overview." }).where(eq(requirements.requirement_id, heading.requirement_id)).run();
     expect(unsplitRow(db, nikki, { rfp_id, batch: again.batch! })).toEqual({ ok: false, message: "A has changed since, so it stays as it is now." });
     expect(inDocumentOrder(db, rfp_id)).toHaveLength(4);
+  });
+});
+
+/** Joana's #377 (11-17): the reader keeps a buyer's long clause whole, so a row can hold more than a person may write. */
+describe("a row longer than a person may write", () => {
+  const clause = (n: number) => Array.from({ length: n }, (_, i) => `Clause ${i} binds the Receiving Party.`).join(" ");
+  function long() {
+    const { db, rfp_id } = setup();
+    const text = `${clause(400)} The Parties acknowledge a breach. ${clause(400)}`;
+    const row = db.insert(requirements).values({ rfp_id, ordinal: 3, requirement_text: text, normalized_requirement: text, category: "general", kind: "instruction", mandatory_level: "informational" }).returning().get();
+    return { db, rfp_id, row };
+  }
+
+  it("splits, though each part is still longer than a person may write, because a part is never longer than the row", () => {
+    const { db, rfp_id, row } = long();
+    expect(row.requirement_text.length).toBeGreaterThan(2 * 8000);
+    const input = { rfp_id, requirement_id: row.requirement_id, second_starts: "The Parties acknowledge", first_kind: "instruction", second_kind: "instruction" };
+    expect(splitPreview(db, input)).toHaveProperty("says");
+    expect(splitRow(db, { ...input, actor_id: "joana" }).ok).toBe(true);
+    const parts = inDocumentOrder(db, rfp_id).slice(3).map((r) => r.requirement_text);
+    expect(parts.map((t) => t.length > 8000)).toEqual([true, true]);
+    expect(parts.join(" ")).toBe(row.requirement_text);
+  });
+
+  it("takes a correction that does not make it longer, and refuses one that does", () => {
+    const { db, rfp_id, row } = long();
+    const edit = (text: string) => editRequirement(db, { rfp_id, requirement_id: row.requirement_id, actor_id: "joana", text, kind: "boilerplate", mandatory_level: "informational" });
+    expect(edit(row.requirement_text).ok).toBe(true);
+    expect(edit(`${row.requirement_text} More words.`).message).toBe("That is too long for one question. Split it into parts.");
+    // The page's form sends line breaks as \r\n: the same words are not longer.
+    const lines = row.requirement_text.replace(/\. /g, ".\n");
+    db.update(requirements).set({ requirement_text: lines }).where(eq(requirements.requirement_id, row.requirement_id)).run();
+    expect(edit(lines.replace(/\n/g, "\r\n")).ok).toBe(true);
   });
 });

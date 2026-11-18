@@ -45,7 +45,8 @@ export const qaView = defineView({
         logged_as: a.logged_question,
         draft_to_reread: a.drafted,
       })),
-      suggested: suggestions.open.map((s) => ({ key: s.key, about: s.label, question: outside("buyer_file", s.question), why: outside("buyer_file", s.why) })),
+      // D-397: a label made from a file name is the buyer's text.
+      suggested: suggestions.open.map((s) => ({ key: s.key, about: s.package_item_id && s.label ? outside("buyer_file", s.label) : s.label, question: outside("buyer_file", s.question), why: outside("buyer_file", s.why) })),
       suggesting: { running: suggestions.running, last_at: suggestions.last_at, failed: suggestions.failed, can_suggest: suggestions.can_suggest },
       to_send: qa.drafts.map(question),
       waiting_on_the_buyer: qa.sent.map((q) => ({ ...question(q), sent_at: q.sent_at })),

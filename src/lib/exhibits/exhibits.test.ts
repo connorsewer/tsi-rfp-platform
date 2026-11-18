@@ -13,7 +13,7 @@ import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { requirementsNeedingDraft } from "@/lib/draft/batch";
 import { exportPage } from "@/lib/export/export-page";
-import { questionApproval } from "@/lib/export/final-qa";
+import { doneCounts } from "@/lib/review/question-done";
 import { answerRows, filterOf } from "@/lib/write/answers";
 import { exhibitsOf, tiedRequirementIds, versionsOf } from "./read";
 import { exhibitFileProblem, versionBytes } from "./store";
@@ -135,7 +135,8 @@ describe("a File upload row (D-222)", () => {
     const id = add(s, "Audit.pdf", s.audit.requirement_id);
     expect([row().slot, filterOf(row())]).toEqual(["filled", "approved"]);
     expect(exportPage(s.db, s.rfp_id)!.approvedCount).toBe(1);
-    expect(questionApproval(s.db, s.rfp_id).unapproved).toBe(2);
+    const c = doneCounts(s.db, s.rfp_id);
+    expect(c.questions - c.done).toBe(2);
 
     // Taken off the RFP, its tie no longer fills the slot.
     takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, actor_id: "joanna.neal" });
@@ -231,5 +232,44 @@ describe("Undo this turn on exhibits", () => {
     const undone = undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-1" }, turn_id);
     expect(undone).toMatchObject({ ok: false });
     expect(s.db.select().from(S.exhibit_ties).where(eq(S.exhibit_ties.exhibit_id, id)).all().filter((t) => !t.untied_at)).toHaveLength(1);
+  });
+
+  it("D-528: the tie that fills the last slot starts final QA, and Undo this turn moves it back with the tie; untie and tie again do the same", async () => {
+    const s = setup();
+    vi.stubEnv("FINAL_QA_START", "itself");
+    const lifecycle = () => s.db.select().from(S.rfp_opportunities).where(eq(S.rfp_opportunities.rfp_id, s.rfp_id)).get()!.lifecycle_state;
+    for (const q of [s.security, s.reports]) s.db.insert(S.response_items).values({ rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: "Yes.", status: "approved" }).run();
+    const id = add(s, "Audit 2026.pdf");
+    const { turn_id, asAsk } = turnOf(s.db, s.rfp_id);
+    const logBefore = s.db.select().from(S.workflow_events).all().length;
+    await run(s.db, "exhibit_tie", asAsk, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id });
+    expect(lifecycle()).toBe("final_qa");
+    const wrote = s.db.select().from(S.workflow_events).all().slice(logBefore);
+    expect(wrote.map((e) => [e.event_type, e.actor_id])).toEqual([
+      ["exhibit.tied", "joanna.neal"],
+      ["final_qa.started", "joanna.neal"],
+    ]);
+
+    vi.stubEnv("ASK_ACTS", "");
+    expect(undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-1" }, turn_id)).toMatchObject({ ok: true, kept: [] });
+    expect(lifecycle()).toBe("drafting");
+    const reversals = s.db.select().from(S.workflow_events).all().slice(logBefore + wrote.length);
+    expect(reversals.map((e) => e.metadata.reverses).sort()).toEqual(wrote.map((e) => e.event_id).sort());
+
+    // Tied by a press, then untied: the untie moves it back, as Undo did.
+    tieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id, actor_id: "joanna.neal" });
+    expect(lifecycle()).toBe("final_qa");
+    untieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id, actor_id: "joanna.neal" });
+    expect(lifecycle()).toBe("drafting");
+
+    // Ask unties a tie that started final QA, and Undo this turn ties it again, which starts final QA again.
+    tieExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id, actor_id: "joanna.neal" });
+    const second = turnOf(s.db, s.rfp_id);
+    vi.stubEnv("ASK_ACTS", "on");
+    await run(s.db, "exhibit_untie", second.asAsk, { rfp_id: s.rfp_id, exhibit_id: id, requirement_id: s.audit.requirement_id });
+    expect(lifecycle()).toBe("drafting");
+    vi.stubEnv("ASK_ACTS", "");
+    expect(undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-2" }, second.turn_id)).toMatchObject({ ok: true, kept: [] });
+    expect(lifecycle()).toBe("final_qa");
   });
 });

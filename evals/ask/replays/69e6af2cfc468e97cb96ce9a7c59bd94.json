@@ -1,0 +1,73 @@
+{
+ "key": "69e6af2cfc468e97cb96ce9a7c59bd94",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dd07c53640d0e44006af6fc32128c87d1a0f1cbe0a747e59b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd07c53640d0e44006af6fc32128c87d1a0f1cbe0a747e59b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dd07c53640d0e44006af6fc32128c87d1a0f1cbe0a747e59b",
+   "delta": "**From RFPs shows 2 items already in the library and 8 answers waiting.** It does not name the 2 already added, so I cannot say which they were. [[/content/inbox]]\n\nThe newest waiting items are Xena Patel’s reply about hosted-system availability for Cedar Plains and her signed-form reply for Maple Ridge, both dated October 5. They are expert replies, not library entries yet. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]]\n\nAlso waiting are Cedar Plains answers about patient disputes and service locations, dated October 2. [[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]]\n\nThe September security answer from Saskatchewan is **held**: it contains a blocked HITRUST claim and a headcount that conflicts with the facts registry. [[response_item:⟨id:10⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dd07c53640d0e44006af6fc32128c87d1a0f1cbe0a747e59b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dd07c53640d0e44006af6fc32128c87d1a0f1cbe0a747e59b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20780,
+     "noCache": 3,
+     "cacheRead": 20559,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 278,
+     "text": 278,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20780,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cached_tokens": 20559
+     },
+     "output_tokens": 278,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21058
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dd07c53640d0e44006af6fc31269887d181140d5f052cd818",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

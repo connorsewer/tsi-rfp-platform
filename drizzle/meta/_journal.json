@@ -547,6 +547,76 @@
       "when": 1793915107168,
       "tag": "0080_expert_document_covers",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1793983692340,
+      "tag": "0082_departments",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1794058257735,
+      "tag": "0086_department_asks",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1794237122206,
+      "tag": "0087_job_claimed_at",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1794240090314,
+      "tag": "0088_gate_choices",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1794289141873,
+      "tag": "0089_sheet_marks",
+      "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "6",
+      "when": 1794444865397,
+      "tag": "0093_excel_round_trip",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "6",
+      "when": 1794492887258,
+      "tag": "0094_requirement_experts",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "6",
+      "when": 1794575354451,
+      "tag": "0097_form_work",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "6",
+      "when": 1794667533250,
+      "tag": "0099_rfp_view",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "6",
+      "when": 1794685725530,
+      "tag": "0100_drafting_speed",
+      "breakpoints": true
     }
   ]
 }

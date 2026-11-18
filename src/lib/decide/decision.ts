@@ -1,9 +1,10 @@
 import { and, desc, eq, sql } from "drizzle-orm";
+import { BEFORE_DECISION, span } from "@/lib/rfp/lifecycle";
 import type { Db } from "@/lib/domain/db";
 import { bid_decisions, pre_decision_work_authorizations, rfp_opportunities } from "@/lib/domain/schema";
 import * as E from "@/lib/domain/enums";
 import { emit, latestPackage, loadRfp, packageById, requireState, transition } from "./context";
-import { stageRefusal, stageStatus, triageAttested } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage, stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
 
 /**
  * WO-decide item 3. The pursue decision. AGENTS.md rule 12 and vault BR-002:
@@ -18,22 +19,22 @@ export type DecisionSource = (typeof E.DECISION_SOURCE)[number];
 export type BidDecisionRow = typeof bid_decisions.$inferSelect;
 
 /** A decision can be recorded while pre-decision work is running; that is the point of that state. */
-const DECIDABLE_STATES = ["decision_pending", "work_started_decision_pending"] as const;
+const DECIDABLE_STATES = span("decision_pending", "work_started_decision_pending");
 /** Whether the RFP waits on its pursue decision, so Decision offers the form (with a package; A5-07 below without one). */
 export const canDecide = (state: string) => (DECIDABLE_STATES as readonly string[]).includes(state);
 
 /**
  * Passing on a bid needs no decision package: a no-pursue can be recorded from any state
- * before the decision, package or not. Pursuing still rests on the package (and the Triage checks).
+ * before the decision, package or not. Pursuing still rests on the package, and on the Triage checks only while D-520's switch is turned back.
  */
-const PASSABLE_STATES = ["package_acquisition", "package_ready", "analysis_in_progress", "decision_package_ready", ...DECIDABLE_STATES] as const satisfies readonly E.RfpLifecycleState[];
+const PASSABLE_STATES = BEFORE_DECISION;
 export const canPassWithoutPackage = (state: string) => (PASSABLE_STATES as readonly string[]).includes(state);
 
 /**
  * D-091. A super admin may revise a recorded decision until the plan starts. Later, closing and
  * reopening the RFP is the way back. A revision is a new row; the one it replaces stays.
  */
-const REVISABLE_STATES = ["pursue_approved", "tier_assigned", "kickoff_pending", "no_pursue_closed"] as const satisfies readonly E.RfpLifecycleState[];
+const REVISABLE_STATES = [...span("pursue_approved", "kickoff_pending"), "no_pursue_closed"] as const satisfies readonly E.RfpLifecycleState[];
 export const canRevise = (state: string) => (REVISABLE_STATES as readonly string[]).includes(state);
 
 /** Where a revision lands: a pursue keeps its tier and kickoff, a reopened no-pursue starts at pursue approved. */
@@ -117,8 +118,8 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
     requireState(rfp, DECIDABLE_STATES, "A bid decision");
   }
 
-  // D-151: pursuing rests on a record of what the portal held. A no-pursue or a wait doesn't.
-  if ((input.decision === "pursue" || input.decision === "conditional_pursue") && !triageAttested(db, input.rfp_id)) {
+  // D-151, D-520: with the switch on, pursuing rests on a record of what the portal held. A no-pursue or a wait never does.
+  if ((input.decision === "pursue" || input.decision === "conditional_pursue") && pursueWaitsOnTriage(db, input.rfp_id)) {
     throw new Error(`${stageRefusal(stageStatus(db, input.rfp_id, "triage")) ?? "Confirm the Triage checks before recording a pursue decision."} They are on Triage › Files and checks.`);
   }
 

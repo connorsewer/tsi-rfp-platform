@@ -2,8 +2,9 @@ import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { practice_rfps, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { people, practice_rfps, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { decideGate } from "./gates";
+import { requirementsView } from "./requirements-view";
 import { markGate } from "./gate-mark";
 import { buildGatesExport, cellSafe, EXPORT_FAILED, exportError, RFP_NOT_FOUND, seesRfp, cleanChoice, exportGates, expertGroup, groupCounts, parseChoice, pickGates, recordGatesExport, sameWords } from "./gates-export";
 
@@ -71,6 +72,18 @@ describe("exportGates and pickGates (D-395)", () => {
     expect(decided).toMatchObject({ open: false, group: "compliance" });
   });
 
+  it("sends a buyer's table in a gate as its rows' words, never as stored table lines (D-407)", async () => {
+    const { db, rfp_id } = setup();
+    const t = "What percent will the Contractor charge?\n| New Accounts: |  |\n| Other: |  |";
+    const r = db.insert(requirements).values({ rfp_id, ordinal: 99, source_label: "17", category: "pricing", kind: "question", mandatory_level: "requested", requirement_text: t, normalized_requirement: t }).returning().get();
+    markGate(db, { rfp_id, requirement_id: r.requirement_id, gate_category: "pricing", actor_id: SARAH });
+    const gate = exportGates(db, rfp_id).find((g) => g.reference === "17")!;
+    expect(gate.text).toBe("What percent will the Contractor charge?\nNew Accounts:\nOther:");
+    const text = await buildGatesExport(db, rfp_id, { group: null, open: true, file: null }, "text", "Sarah Sanchez Anderson", SARAH);
+    expect(text.text).toContain("New Accounts:");
+    expect(text.text).not.toContain("|");
+  });
+
   it("picks open gates by default, and counts each group for the dialog", () => {
     const { db, rfp_id } = setup();
     const gates = exportGates(db, rfp_id);
@@ -78,6 +91,41 @@ describe("exportGates and pickGates (D-395)", () => {
     expect(pickGates(gates, { group: null, open: false, file: null })).toHaveLength(5);
     expect(pickGates(gates, { group: "finance", open: true, file: null })).toHaveLength(2);
     expect(groupCounts(gates, { open: true, file: null })).toEqual({ all: 4, finance: 2, compliance: 0, hr: 1, it: 0, other: 1 });
+  });
+});
+
+describe("Assigned to (Nikki, 11-08)", () => {
+  it("names the person assigned to each gate in Excel, Word and text, empty when nobody is, never the suggested expert", async () => {
+    const { db, rfp_id, rows } = setup();
+    const kelsey = db.insert(people).values({ name: "Kelsey Moore" }).returning().get();
+    db.update(requirements).set({ expert_person_id: kelsey.person_id, expert_set_by: SARAH, expert_set_at: new Date().toISOString() }).where(eq(requirements.requirement_id, rows.audit.requirement_id)).run();
+    const choice = { group: null, open: true, file: null };
+
+    const built = await buildGatesExport(db, rfp_id, choice, "xlsx", "Sarah Sanchez Anderson", SARAH);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(built.buffer! as unknown as ArrayBuffer);
+    const ws = wb.getWorksheet("Gates")!;
+    const col = (ws.getRow(1).values as unknown[]).indexOf("Assigned to");
+    expect(col).toBeGreaterThan(0);
+    const byRow = new Map<string, string>();
+    ws.eachRow((r, n) => n > 1 && byRow.set(String(r.getCell((ws.getRow(1).values as unknown[]).indexOf("Signet row")).value), String(r.getCell(col).value ?? "")));
+    expect(byRow.get("Row 2")).toBe("Kelsey Moore");
+    expect([...byRow.entries()].filter(([k]) => k !== "Row 2").every(([, v]) => v === "")).toBe(true);
+
+    const text = (await buildGatesExport(db, rfp_id, choice, "text", "Sarah Sanchez Anderson", SARAH)).text!;
+    expect(text.match(/Assigned to: /g)).toHaveLength(1);
+    expect(text).toContain(`${TERM}\nAssigned to: Kelsey Moore`);
+
+    const word = await buildGatesExport(db, rfp_id, choice, "docx", "Sarah Sanchez Anderson", SARAH);
+    const { default: JSZip } = await import("jszip");
+    const xml = await (await JSZip.loadAsync(word.buffer!)).file("word/document.xml")!.async("string");
+    expect(xml).toContain("Assigned to: Kelsey Moore");
+
+    // Signet's suggested expert is only a suggestion: a row with a suggestion and no owner goes out with nobody named.
+    const view = requirementsView(db, rfp_id).rows.map((r) => (r.gate && r.expert?.suggested !== false ? { ...r, expert: { kind: "person" as const, id: "x", name: "Suggested Person", area: "Finance", suggested: true } } : r));
+    const gates = exportGates(db, rfp_id, view);
+    expect(gates.filter((g) => g.assigned)).toEqual([expect.objectContaining({ assigned: "Kelsey Moore" })]);
+    expect(JSON.stringify(gates)).not.toContain("Suggested Person");
   });
 });
 

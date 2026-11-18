@@ -26,8 +26,13 @@ export type ActionClass = "do" | "show" | "confirm" | "line";
 /** Whether an act run on the server can be reversed by an appended event. D-100's hold is the button's own, on the device. */
 export type UndoKind = "reversed" | "none";
 
-/** Who may run it: anyone who can write (a writer or super admin), or a super admin alone. */
-export type Who = "writer" | "super_admin";
+/** D-488: the act that takes back an act Undo cannot reverse, or what left Signet when nothing can. */
+export type WayBack = { readonly act: string } | { readonly outside: string };
+
+/** Who may run it (D-536, `lib/auth/may`): anyone who edits, or a super admin alone. */
+export type { Who } from "@/lib/auth/may";
+import type { Who } from "@/lib/auth/may";
+import { mayRun } from "@/lib/auth/may";
 
 export interface ActionContext {
   db: Db;
@@ -77,6 +82,11 @@ export interface PersonField<K extends string = string> {
    * library entry's title; nothing for the person's own message), never Ask's text. The field itself stays the person's.
    */
   readonly fromSource?: true;
+  /**
+   * D-435: a required choice's thing in plain words ("line of business"), so a press with nothing chosen says "Choose a line of
+   * business, then press the button again." on the card, under the field.
+   */
+  readonly noun?: string;
 }
 
 export type PersonKind = "line" | "words" | "lines" | "number" | "check" | "choice" | "picks" | "leave_out";
@@ -99,6 +109,8 @@ export interface PersonOffer {
   readonly suggested?: string | null;
   /** False leaves the field off the card, so it is never sent. */
   readonly asked?: boolean;
+  /** For a field not asked, the one sentence the card says in its place: "They go at the end of the answer." */
+  readonly told?: string;
   /**
    * Picks the page counts as agreeing with the suggestion though they aren't it, such as a tier already assigned: a field
    * asked when the pick `differs` isn't asked for these.
@@ -111,7 +123,10 @@ export interface PersonOffer {
  * the one review, or what it left alone and why, in the app's words. `label` names the answer as
  * the page does ("3.2").
  */
-export type ProposeResult = { proposed: { change_id: string; label: string } } | { left: { label: string; why: string } };
+export type ProposeResult =
+  /** `unsaid`: what the drafter flagged its new words do not settle (its open questions on this run), so Ask never says the ask went in. */
+  | { proposed: { change_id: string; label: string; unsaid?: string[] } }
+  | { left: { label: string; why: string } };
 
 /**
  * What an act's card shows before anyone presses it, and what it read to
@@ -131,6 +146,8 @@ export interface ActionPreview {
    * alone, as `says` is; never stored as a value and never read by the model.
    */
   offers?: Readonly<Record<string, PersonOffer>>;
+  /** Plain lines the card shows above "Records as": how the app reads what Ask was given (D-422, a heading too long to be one). Drawn from the context alone. */
+  told?: readonly string[];
   /** The props the page's own form takes (`ActionDef.form`), drawn as its page draws them, for the card to draw that form. */
   form?: Readonly<Record<string, unknown>>;
   /**
@@ -181,6 +198,24 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    */
   readonly lasting?: string;
   /**
+   * D-451: a confirm act whose record a person can change again on its own page (a row's spreadsheet mark), though no
+   * Undo takes it back. Its always-human card says this in place of "Cannot be undone", which would be untrue.
+   */
+  readonly changeable?: string;
+  /**
+   * D-488: what a person does about a do or confirm act Undo this turn cannot reverse, since nothing
+   * is final until the RFP is sent. `act` names the registered act that undoes or changes it (the act
+   * itself where recording again replaces the record), which anyone who may run this act may run too;
+   * `outside` says, in one plain sentence, what left Signet and so cannot be called back.
+   * `way-back.test.ts` holds every such act to one of the two, or to the list of gaps (`undo-gaps.ts`).
+   */
+  readonly back?: WayBack;
+  /**
+   * D-398: a press that records nothing itself for this input (the file it hands over records when it downloads), so the
+   * decided card's line names no one as having recorded it.
+   */
+  readonly pressRecordsNothing?: (input: Record<string, unknown>) => boolean;
+  /**
    * Input only a person at the act's own button sends: a check on the parsed input that
    * refuses every other caller, Ask, an outside agent and a background run alike. It runs in
    * `checkAction`, so a card is never made for that input and no press or run gets past it.
@@ -230,6 +265,11 @@ export interface ActionDef<S extends z.ZodType = z.ZodType, R = unknown> {
    * passage for a field, a proposal's sources), so Ask names no `source` for it (2c, review addition 1).
    */
   readonly ownSource?: true;
+  /**
+   * D-421: the wording's only source is the person's own message on the card's turn, never a record Ask read, and the
+   * words must be theirs as they wrote them, trimmed at most. Such an act is never filed for a person by an outside agent.
+   */
+  readonly messageOnly?: true;
   run(input: z.output<S>, ctx: ActionContext): R | Promise<R>;
 }
 
@@ -240,6 +280,8 @@ export interface WordingField<K extends string = string> {
   readonly label: string;
   /** One line, or a few lines of words (the default). */
   readonly kind?: "line" | "words";
+  /** D-422: its first line may be a short heading; the card says, as the person types, how it goes in (`headingSaid`). */
+  readonly heading?: true;
 }
 
 /** The pages' own forms an always-human card draws in place of the generic fields. */
@@ -258,6 +300,8 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   if (def.closedOk && !closedOkAllowed(def.name)) throw new Error(`${def.name} cannot set closedOk: only reopen, debrief, outcome and the go/no-go summary work on a closed RFP (D-181).`);
   if (def.proposes && (def.class !== "show" || def.undo !== "none" || def.lasting || def.preview))
     throw new Error(`${def.name} cannot set proposes: only a show act with no reverse, no lasting consequence and no preview proposes words.`);
+  if (def.back && (def.undo !== "none" || (def.class !== "do" && def.class !== "confirm")))
+    throw new Error(`${def.name} cannot name a way back: only a do or confirm act Undo cannot reverse needs one (D-488).`);
   if (def.person || def.items) {
     if (def.class !== "confirm") throw new Error(`${def.name} cannot name person fields or items: only a confirm act has an always-human card (WO-ask step 3).`);
     const shape = def.input instanceof z.ZodObject ? (def.input.shape as Record<string, unknown>) : null;
@@ -279,6 +323,7 @@ export function defineAction<S extends z.ZodType, R>(def: ActionDef<S, R>): Acti
   }
   if (def.person?.some((f) => f.fromSource) && !def.wording) throw new Error(`${def.name} suggests a field from its wording's source, so it names wording.`);
   if (def.ownSource && !def.wording) throw new Error(`${def.name} holds its wording's source, so it names wording.`);
+  if (def.messageOnly && (!def.wording || def.ownSource)) throw new Error(`${def.name} takes its wording from the person's message, so it names wording and holds no source of its own.`);
   if (def.form && (def.class !== "confirm" || !def.person)) throw new Error(`${def.name} cannot draw a page's form: only a confirm act with person fields has an always-human card.`);
   return Object.freeze(def);
 }
@@ -326,8 +371,7 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
   if (!parsed.success) return refusal("input_misfit", { says: parsed.error.issues[0]?.message });
   const input = parsed.data as z.output<S>;
 
-  const allowed = def.who === "super_admin" ? principal.role === "super_admin" : principal.role === "super_admin" || principal.role === "writer";
-  if (!allowed) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
+  if (!mayRun(def.who, principal.role)) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
 
   const rfp_id = def.rfp?.(input);
   if (rfp_id) {

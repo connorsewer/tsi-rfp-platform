@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { ShownTurn } from "./use-ask";
+import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 
 /**
  * Ask's footprint on the page. A row a press points at, or a row an act Ask ran changed,
@@ -277,12 +278,14 @@ export function Landing({ turns, running }: { turns: readonly ShownTurn[]; runni
 
   useEffect(() => {
     let added = false;
+    let settled = false;
     for (const t of turns) {
       if (t.status === "running") {
         ran.current.add(t.turn_id);
         continue;
       }
       if (!ran.current.delete(t.turn_id)) continue;
+      settled = true;
       for (const { id, under } of landsIn(t)) {
         slots = [...slots.filter((s) => s.scroll || s.id !== id), { path: under, exact: false, id, scroll: false, until: Date.now() + KEEP_MS }];
         added = true;
@@ -291,6 +294,8 @@ export function Landing({ turns, running }: { turns: readonly ShownTurn[]; runni
     // A turn no longer shown (the pending stand-in renamed, another conversation) is let go.
     for (const id of ran.current) if (!turns.some((t) => t.turn_id === id)) ran.current.delete(id);
     if (added) arrive(window.location.pathname);
+    // A turn may have written what the evidence panel shows; reading it again costs one request.
+    if (settled) clearEvidenceCache();
   }, [turns]);
 
   useEffect(() => arrive(pathname), [pathname]);

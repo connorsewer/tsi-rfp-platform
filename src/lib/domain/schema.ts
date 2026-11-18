@@ -29,6 +29,10 @@ export const people = sqliteTable("people", {
   away_until: text(),
   /** D-164. The IANA zone this person reads times in; null follows the team's zone. */
   time_zone: text(),
+  /** D-515. The speed RFPs this person is deal owner on draft at, unless the RFP says otherwise. Null: Standard. */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
+  /** D-516. Lite or Full, this person's own choice; null follows the default, Full. */
+  rfp_view: text({ enum: E.RFP_VIEW }),
   created_at: now().notNull(),
 });
 
@@ -128,6 +132,69 @@ export const domain_owners = sqliteTable("domain_owners", {
   effective_to: text(),
 });
 
+/**
+ * D-408. The departments experts are asked in as a whole (Finance, HR, Compliance and legal, IT, Other). `key` is
+ * stable for the five seeded rows, so the gate-category suggestion keeps finding them after a rename; a department a
+ * super admin adds has none. Archived departments stay for the record.
+ */
+export const departments = sqliteTable(
+  "departments",
+  {
+    department_id: uuid().primaryKey(),
+    key: text(),
+    name: text().notNull(),
+    sort: integer().notNull().default(0),
+    archived_at: text(),
+    created_at: now().notNull(),
+  },
+  (t) => [uniqueIndex("departments_key").on(t.key)],
+);
+
+/** D-408. Who is in a department. A person can be in several; `only_for_lob` limits them to one line of business. Removal ends the row, never deletes it. */
+export const department_members = sqliteTable(
+  "department_members",
+  {
+    department_member_id: uuid().primaryKey(),
+    department_id: text().notNull().references(() => departments.department_id),
+    person_id: text().notNull().references(() => people.person_id),
+    only_for_lob: text({ enum: E.LINE_OF_BUSINESS }),
+    added_by: text().notNull(),
+    added_at: now().notNull(),
+    removed_at: text(),
+    removed_by: text(),
+  },
+  (t) => [index("department_members_department").on(t.department_id), index("department_members_person").on(t.person_id)],
+);
+
+/**
+ * D-409. A gate sent to a department as a whole: one row per gate per department. It counts as one party in the gate's
+ * roll-up until the department answers (D-410). Rows end (taken back, moved), never deleted; one open row per gate and
+ * department. `send_id` groups the rows of one press, so Download gates can give exactly that send.
+ */
+export const department_asks = sqliteTable(
+  "department_asks",
+  {
+    department_ask_id: uuid().primaryKey(),
+    send_id: text().notNull(),
+    department_id: text().notNull().references(() => departments.department_id),
+    rfp_id: text().notNull(),
+    requirement_id: text().notNull(),
+    state: text({ enum: E.DEPARTMENT_ASK_STATE }).notNull().default("open"),
+    sent_by: text().notNull(),
+    sent_at: now().notNull(),
+    due_at: text(),
+    moved_to: text(),
+    closed_by: text(),
+    closed_at: text(),
+  },
+  (t) => [
+    index("department_asks_department").on(t.department_id),
+    index("department_asks_rfp").on(t.rfp_id),
+    index("department_asks_send").on(t.send_id),
+    uniqueIndex("department_asks_one_open").on(t.requirement_id, t.department_id).where(sql`${t.state} = 'open'`),
+  ],
+);
+
 export const intake_events = sqliteTable("intake_events", {
   intake_event_id: uuid().primaryKey(),
   received_datetime: now().notNull(),
@@ -202,6 +269,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   risk_summary: text(),
   /** D-178. How every answer on this RFP should read: drafting and revising follow it. */
   drafting_notes: text(),
+  /** D-515. Standard or Full answers on this RFP. Null follows the deal owner's own setting (`draft/speed.ts`). */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),
@@ -511,7 +580,14 @@ export const requirements = sqliteTable(
     evaluation_weight: real(),
     source_label: text(),
     /** For XLSX fill-in-place: sheet name and cell of the answer slot. */
-    answer_slot: json<{ sheet: string; cell: string } | null>(),
+    answer_slot: json<{
+      sheet: string;
+      cell: string;
+      /** D-451: the workbook's checksum when the reader set the slot. */
+      checksum?: string;
+      /** D-451: the row's X cells, when the sheet has the buyer's mark columns; cost_label is that column's header, in the buyer's words. */
+      marks?: { partial: string; fully: string; no: string; cost?: string; cost_label?: string };
+    } | null>(),
     /**
      * D-243: where its answer goes, as a person set or confirmed it. Null: its heading's, or else the
      * app's suggestion (`lib/extract/destinations.ts`), which is never stored.
@@ -530,6 +606,15 @@ export const requirements = sqliteTable(
      */
     heading_print: text({ enum: E.HEADING_PRINT }),
     proposed_domain_owner_id: text(),
+    /**
+     * D-509: the expert a person chose for the row, a person or a department, never both. With `expert_set_by` null nobody
+     * chose and the row shows Signet's suggestion (`coverLookup`); with it set and both ids null, a person chose no expert.
+     * Read through `questionExperts` (`lib/write/experts.ts`), never directly.
+     */
+    expert_person_id: text().references(() => people.person_id),
+    expert_department_id: text().references(() => departments.department_id),
+    expert_set_by: text(),
+    expert_set_at: text(),
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),
     ai_run_id: text(),
@@ -562,6 +647,14 @@ export const requirements = sqliteTable(
      * from the question (`lib/write/checkbox-options.ts`). Null: no box marked.
      */
     options_chosen: json<string[]>(),
+    /** D-451. The X a person chose for the buyer's spreadsheet: one of its three columns. Null: not marked. */
+    sheet_mark: text({ enum: E.SHEET_MARK }),
+    sheet_mark_by: text(),
+    sheet_mark_at: text(),
+    /** D-451. The buyer's Additional cost column, as a person chose it. Null: not chosen, and the cell stays empty. */
+    sheet_cost: integer({ mode: "boolean" }),
+    sheet_cost_by: text(),
+    sheet_cost_at: text(),
     created_at: now().notNull(),
   },
   (t) => [index("requirements_rfp_idx").on(t.rfp_id, t.ordinal)],
@@ -744,6 +837,11 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   exhibit_id: text(),
   /** D-250: where a person said it goes out: a Word appendix, or a file we upload. Null takes the suggestion (exhibit-place.ts). */
   goes_in: text({ enum: E.EXHIBIT_PLACE }),
+  /**
+   * D-412: where a person said the form is in the RFP: the heading it sits under (null for a form that is its own
+   * file), the file, and its pages as they chose them. The pages are stored, so Read again never moves them.
+   */
+  form_place: json<{ requirement_id: string | null; package_item_id: string; from_page: number; to_page: number; by: string; at: string }>(),
 });
 
 export const requirement_gates = sqliteTable(
@@ -762,6 +860,11 @@ export const requirement_gates = sqliteTable(
     decided_at: text(),
     decision_notes: text(),
     ai_run_id: text(),
+    /**
+     * D-402: a "Select one" group a person made one gate. Every choice row, this gate's own first, in order; null on a
+     * gate with no choices. The other rows' gates are recorded Not a gate. The expert names which choice is true.
+     */
+    choice_requirement_ids: json<string[]>(),
   },
   (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
 );
@@ -1185,6 +1288,8 @@ export const sme_questions = sqliteTable(
     /** D-271: on a gate question, the expert's own verdict; the gate clears only when every expert asked says meets. */
     verdict: text({ enum: E.SME_VERDICT }),
     verdict_at: text(),
+    /** D-402: on a "We meet this", the choice the expert named for each one-choice gate the question covers ({gate row id: chosen row id}). */
+    gate_choices: json<Record<string, string>>(),
   },
   (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
 );
@@ -1460,11 +1565,13 @@ export const expert_documents = sqliteTable(
     mode: text({ enum: ["items", "whole_file"] }).notNull(),
     /**
      * What this person is asked. answer_and_confirm: the range's questions to answer and its gates to
-     * confirm, row by row. confirm_only: one "can TSI meet everything in this section?" for the whole
+     * confirm, row by row. complete_form (D-412): one form to fill in and send back, its pages to download. confirm_only: one "can TSI meet everything in this section?" for the whole
      * range, with the rows shown for context; their answer counts on every gate inside it (D-271).
      * Several people can hold the same file or section, one row each.
      */
-    ask_kind: text({ enum: ["answer_and_confirm", "confirm_only"] }).notNull().default("answer_and_confirm"),
+    ask_kind: text({ enum: E.EXPERT_ASK_KIND }).notNull().default("answer_and_confirm"),
+    /** D-412: for complete_form, the form on Forms and exhibits the person fills in and sends back. */
+    required_artifact_id: text(),
     /**
      * D-399: for confirm_only, the gate rows the range held when it was sent. The person's one answer counts on
      * these only, so a gate added under the heading later is never passed under their name. Null on a send made
@@ -1488,6 +1595,26 @@ export const expert_documents = sqliteTable(
  * document carries its id and version in a content control tag; the upload reads them back
  * and proposes one change per edited item. Nothing changes until a person accepts it.
  */
+/** D-505: what an Excel working copy brought back, beside the changes it proposed. */
+export interface ExcelBackCounts {
+  /** Answer cells cleared in Excel: listed, not proposed, since an answer cannot be empty. */
+  cleared: number;
+  /** Formula, date and number cells in an answer's place: listed, never proposed. */
+  not_text: number;
+  /** Rows the copy could not match to a question: listed, not guessed. */
+  unmatched: number;
+  /** Cells that changed outside Signet's answer cells; they will not be in the final file. */
+  outside: number;
+  /** Short Yes or No cells that no longer agree with their answer. */
+  short_disagrees: number;
+  /** Comments added in Excel; read in the kept file, never brought back. */
+  comments: number;
+  /** Edited answers whose words were already proposed (a file brought back twice): listed with that proposal, not proposed again. Absent on files brought back before it was counted. */
+  brought_before?: number;
+  /** Each listed cell, by place only: the words outside the answers stay in the kept file. A cell brought back before names the proposal its words already made. */
+  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
+}
+
 export const document_imports = sqliteTable(
   "document_imports",
   {
@@ -1503,7 +1630,11 @@ export const document_imports = sqliteTable(
     /** Items found, unchanged, changed, and tags the app no longer knows. */
     /** D-204: `comments` counts what the file's comments did to the threads (comments/word.ts). */
     /** D-277: `lines`, the branded proposal's own lines in the file (the summary, the letter's); `found` counts answers or entries. */
-    summary: json<{ found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number } }>().notNull(),
+    summary: json<{ found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: { replies: number; added: number; edited: number; resolved: number; kept_open: number }; excel?: ExcelBackCounts }>().notNull(),
+    /** D-505: what kind of copy came back: a Word copy, or an Excel working copy of one of the buyer's workbooks. */
+    kind: text({ enum: E.DOCUMENT_IMPORT_KIND }).notNull().default("word"),
+    /** D-505: for an Excel copy, the buyer's workbook it is a copy of. */
+    package_item_id: text().references(() => package_items.package_item_id),
   },
   (t) => [index("document_imports_rfp_idx").on(t.rfp_id, t.uploaded_at)],
 );
@@ -1830,6 +1961,9 @@ export const jobs = sqliteTable(
     attempts: integer().notNull().default(0),
     run_after: text(),
     heartbeat_at: text(),
+    // When the queue claimed it. Empty on a row a caller opened and runs itself (`startJob`):
+    // those count toward their kind's limit, not toward the queue's own places.
+    claimed_at: text(),
   },
   (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind)],
 );
@@ -2214,8 +2348,8 @@ export const exhibit_versions = sqliteTable(
     size_bytes: integer().notNull(),
     sha256: text().notNull(),
     stored_path: text().notNull(),
-    /** How it came: chosen on the page, copied from the library, or from a file attached in Ask. */
-    how: text({ enum: ["upload", "library", "ask_file", "word_import"] }).notNull(),
+    /** How it came: chosen on the page, copied from the library, from a file attached in Ask, from a Word copy, or (D-401) an expert's file put in for a form. */
+    how: text({ enum: ["upload", "library", "ask_file", "word_import", "expert_file"] }).notNull(),
     added_by: text().notNull(),
     added_at: now().notNull(),
   },

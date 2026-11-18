@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import ExcelJS from "exceljs";
 import JSZip from "jszip";
 import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
@@ -122,10 +123,19 @@ describe("adding a submitted proposal (D-254)", () => {
     expect(r.ok && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-02"));
   });
 
+  it("takes the day the file was saved on the team's clock, so a file saved in the evening is not refused as the future", async () => {
+    const { db } = library();
+    // 01:20 UTC on the 20th is 7:20 PM on the 19th in Central, the team's day when it is added ten minutes later.
+    const evening = new Date("2026-10-20T01:30:00Z");
+    const r = await addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer: await proposal(RESPONSE, "2026-10-20T01:20:00Z"), buyer: "Denver Health", sent_on: null, actor_id: "nikki.parker", storeDir: store }, evening);
+    expect(r.ok && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-19"));
+  });
+
   it("says what is wrong instead of adding", async () => {
     const { db } = library();
     const file = await proposal(RESPONSE);
-    expect(await add(db, file, { file_name: "TSI Response.pdf" })).toMatchObject({ ok: false, message: expect.stringContaining(".docx") });
+    expect(await add(db, file, { file_name: "TSI Response.xls" })).toMatchObject({ ok: false, message: expect.stringContaining("Save an older .doc or .xls file as .docx or .xlsx first.") });
+    expect(await add(db, file, { file_name: "TSI Response.pdf" })).toMatchObject({ ok: false, message: "That file could not be read as a PDF." });
     expect(await add(db, file, { buyer: "  " })).toMatchObject({ ok: false, message: "Say which buyer it went to." });
     expect(await add(db, file, { sent_on: "2026-11-30" })).toMatchObject({ ok: false, message: "The date it was sent cannot be in the future." });
     expect(await add(db, Buffer.from("not a zip"))).toMatchObject({ ok: false });
@@ -150,5 +160,50 @@ describe("adding a submitted proposal (D-254)", () => {
     ]);
     expect(isAddedBid("Government/Shelbyville")).toBe(false);
     expect(libraryInbox(db).open).toHaveLength(0);
+  });
+});
+
+async function workbook(rows: string[][], sheets: Record<string, string[][]> = {}): Promise<Buffer> {
+  const book = new ExcelJS.Workbook();
+  book.modified = new Date("2026-10-03T15:00:00Z");
+  for (const [name, r] of Object.entries({ Questionnaire: rows, ...sheets })) book.addWorksheet(name).addRows(r);
+  return Buffer.from(await book.xlsx.writeBuffer());
+}
+
+const FILLED = [
+  ["ID", "Question", "Response"],
+  ["1", "Describe your licensing.", LICENSES],
+  ["2", "Describe your security controls.", SECURITY_NOW],
+  ["3", "Describe your hospital billing team.", NEW_ANSWER],
+  ["4", "Describe your call recording.", ""],
+];
+
+describe("adding a submitted proposal from Excel (D-533)", () => {
+  it("runs the same gate as Word: match, pricing left out, kept by its hash as .xlsx, and says what it found", async () => {
+    const { db, lic } = library();
+    const r = await add(db, await workbook(FILLED, { Pricing: [["ID", "Question", "Response"], ["1", "State your fee.", PRICE], ["2", "State your terms.", PRICE]] }), { file_name: "TSI Response.xlsx" });
+    if (!r.ok) throw new Error(r.message);
+    expect(r.report).toMatchObject({ pieces: 3, by_match: { same: 1, newer: 1, new: 1 } });
+    expect(r.found).toBe("Found 3 questions with answers on 1 sheet. Left out: 2 pricing answers.");
+    expect(shippedEvidence(db).get(lic.content_item_id)?.bids).toBe(1);
+    expect(db.select().from(S.shipped_answers).all().some((x) => x.answer_text.includes("18 percent"))).toBe(false);
+    const event = db.select().from(S.workflow_events).all().find((e) => e.event_type === "content.shipped_imported")!;
+    const m = event.metadata as { checksum: string; format: string; file_path: string };
+    expect(m.format).toBe("workbook");
+    expect(fs.existsSync(path.join(store, `${m.checksum}.xlsx`))).toBe(true);
+  });
+
+  it("refuses the same workbook again, and takes the day it was saved when none is given", async () => {
+    const { db } = library();
+    const file = await workbook(FILLED);
+    const first = await add(db, file, { file_name: "TSI Response.xlsx", sent_on: null });
+    expect(first.ok && first.bid_key).toBe(addedBidKey("Denver Health", "2026-10-03"));
+    expect(await add(db, file, { file_name: "TSI Response.xlsx", buyer: "Denver Health Medical" })).toMatchObject({ ok: false, message: expect.stringContaining("already added") });
+  });
+
+  it("says how a workbook must look when it finds no answers", async () => {
+    const { db } = library();
+    const r = await add(db, await workbook([["Topic", "Owner", "Date"], ["Kickoff", "Nikki", "May"], ["Reports", "Joana", "June"]]), { file_name: "TSI Response.xlsx" });
+    expect(r).toMatchObject({ ok: false, message: expect.stringContaining("such as Question and Response") });
   });
 });

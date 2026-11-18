@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import { eq } from "drizzle-orm";
 import JSZip from "jszip";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -37,6 +38,7 @@ const full: ProposalFields = {
   closing_headline: "Let's talk",
   signer_name: "",
   signer_title: "",
+  letter_body: "",
 };
 
 const input = (template: (typeof TEMPLATE_IDS)[number], o: Partial<ProposalInput> = {}): ProposalInput => ({
@@ -58,6 +60,28 @@ const docOf = async (buffer: Buffer) => {
 };
 
 describe("filling Nikki's templates (D-177)", () => {
+  // D-418: the closing page's blue rule was drawn into its background picture, across the logo. It is a border under the logo now.
+  for (const id of TEMPLATE_IDS) {
+    it(`draws ${id}'s closing rule under the logo, not through it`, async () => {
+      const { zip, xml } = await docOf((await fillProposal(fs.readFileSync(templatePath(id)), input(id))).buffer);
+      const sections = xml.split("</w:sectPr>");
+      const closing = sections[sections.length - 2];
+      const paras = closing.match(/<w:p[ >](?:(?!<\/w:p>)[\s\S])*?<\/w:p>|<w:p\/>/g) ?? [];
+      const logo = paras.findIndex((p) => p.includes("<wp:inline"));
+      expect(logo).toBeGreaterThanOrEqual(0);
+      expect(paras[logo + 1]).toMatch(/<w:pBdr><w:top w:val="single"/);
+      const last = xml.slice(xml.lastIndexOf("<w:sectPr"));
+      const rid = /headerReference[^>]*r:id="(\w+)"/.exec(last)![1];
+      const rels = await zip.file("word/_rels/document.xml.rels")!.async("string");
+      const header = new RegExp(`Id="${rid}"[^>]*Target="([^"]+)"`).exec(rels)![1];
+      const media = /Target="(media\/[^"]+)"/.exec(await zip.file(`word/_rels/${header}.rels`)!.async("string"))![1];
+      const { data, info } = await sharp(await zip.file(`word/${media}`)!.async("nodebuffer")).raw().toBuffer({ resolveWithObject: true });
+      // Where the rule was (300 dpi, 1.57 in down), the background is one colour.
+      const at = (x: number, y: number) => data.subarray((y * info.width + x) * info.channels, (y * info.width + x) * info.channels + 3).join(",");
+      expect(new Set([250, 600, 1000].flatMap((x) => [470, 477, 484].map((y) => at(x, y))))).toEqual(new Set([at(100, 100)]));
+    });
+  }
+
   for (const id of TEMPLATE_IDS) {
     it(`fills ${id} with nothing left but what nobody said`, async () => {
       const template = fs.readFileSync(templatePath(id));

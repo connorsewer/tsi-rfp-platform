@@ -1,4 +1,6 @@
+import { mayEdit, mayRun } from "@/lib/auth/may";
 import { randomUUID } from "node:crypto";
+import { isAgentActor } from "@/lib/domain/actor-kind";
 import { and, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -24,7 +26,7 @@ import type { Principal, RationaleFrom } from "./principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "./refusal";
 import { closedRefusal, movedOn, refusal } from "./refusals";
 import { REGISTRY } from "./registry";
-import { MESSAGE, resolveSource, sameQuote, type SourceQuote } from "./wording";
+import { MESSAGE, resolveSource, sameQuote, theirWords, type SourceQuote } from "./wording";
 
 /**
  * A card is an act waiting for a person's press: a typed change, kept in
@@ -59,6 +61,9 @@ export type Pressed = {
   link?: { path: string; expires_at: string | null };
   /** The links an act made one per record (`links`) or one per owner (`packets`), each named, for the card's maker alone. */
   links?: PressedLink[];
+  /** D-398: a file the act made for the maker to download (its page route records the download), and words for them to copy. */
+  download?: { path: string; name: string };
+  copy?: string;
 };
 /** One of several links a press made, shown once in the maker's browser and stored nowhere. `label` names its record or its owner. */
 export type PressedLink = { path: string; expires_at: string | null; label: string | null };
@@ -153,6 +158,16 @@ function splitLink(result: unknown, labels: ReadonlyMap<string, string> = new Ma
   return { link, links, rest: Object.fromEntries(Object.entries(r).filter(([key]) => !(TOKEN_KEYS as readonly string[]).includes(key))) };
 }
 
+/** D-398: a file to download and words to copy, out of the result, for the card's maker alone. */
+function splitHanded(result: unknown, rfp_id: string | null): { download: Pressed["download"] | null; copy: string | null; kept: unknown } {
+  if (!result || typeof result !== "object" || Array.isArray(result)) return { download: null, copy: null, kept: result };
+  const { download: d, copy_text, ...kept } = result as Record<string, unknown>;
+  const file = d as { path?: unknown; name?: unknown } | undefined;
+  // Only a path on the card's own RFP, which the act built from its checked input; the route checks the person again.
+  const download = rfp_id && file && typeof file.path === "string" && file.path.startsWith(`/rfps/${encodeURIComponent(rfp_id)}/`) && typeof file.name === "string" ? { path: file.path, name: file.name } : null;
+  return { download, copy: typeof copy_text === "string" ? copy_text : null, kept };
+}
+
 /** Whether a card of this act can still be pressed: an act card, or Ask's always-human card. */
 const onCard = (def: ActionDef) => cardable(def) || confirmable(def);
 
@@ -219,6 +234,9 @@ export async function mintCard<S extends z.ZodType>(
     const source = def.wording ? (opts.source ?? null) : null;
     const quotes = def.wording ? quotesOf(db, drawn, source, principal.turn_id ?? principal.correlation_id, principal.actor_id) : null;
     if (def.wording && !quotes?.length) return refusal("card_no_source", { own: !!def.ownSource });
+    // D-421: the words are the person's own, from their message, never a record Ask read or Ask's rewording of them.
+    if (def.messageOnly && (source !== MESSAGE || !quotes!.every((q) => def.wording!.every((f) => typeof input[f.name] !== "string" || theirWords(input[f.name] as string, q.words)))))
+      return refusal("card_not_their_words");
     const card: Sealed = {
       proposed_change_id: randomUUID(),
       action: def.name,
@@ -291,7 +309,7 @@ export function pressGate(db: Db, card_id: string, lookup: (name: string) => Act
 }
 
 /** An outside agent made the card, through its key (D-189): `agent.<name>`. */
-const byAgent = (card: Pick<Card, "created_by">) => card.created_by.startsWith("agent.");
+const byAgent = (card: Pick<Card, "created_by">) => isAgentActor(card.created_by);
 
 /**
  * D-189. Who an outside agent's card was filed for, and the request that holds it, as the
@@ -356,7 +374,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (row.decision !== "pending") return refusal("card_decided", { decision: row.decision });
   // A press is a person's: an outside agent, a task or a routine never presses a card (D-181).
   if (principal.via !== "ask" && principal.via !== "button") return refusal("card_not_person");
-  if (principal.role !== "writer" && principal.role !== "super_admin") return refusal("role_writer");
+  if (!mayEdit(principal.role)) return refusal("role_writer");
 
   if (row.action === null) {
     const decision = body.decision;
@@ -370,7 +388,6 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
         edited_text: text,
         // The version the review showed them (its newer words, when the answer moved on), else the one it was proposed on.
         seen_version: body.seen_version ?? row.current_version,
-        who: { ids: [principal.person_id, principal.actor_id], role: principal.role },
       }),
     );
     if (!decided.ok) return refuse(decided.code ?? "invalid_input", decided.message);
@@ -475,7 +492,9 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     }
     const missing = (def.person ?? []).find((f) => f.required && f.kind !== "leave_out" && askedNow(f, edited, now.offers) && !filled(edited[f.name]));
     if (missing)
-      return missing.kind === "choice" || missing.kind === "picks"
+      return missing.kind === "choice" && missing.noun
+        ? refusal("card_person_unchosen", { noun: missing.noun })
+        : missing.kind === "choice" || missing.kind === "picks"
         ? refusal("card_person_unpicked", { field: missing.label })
         : missing.kind === "check"
           ? refusal("card_person_unticked", { field: missing.label })
@@ -523,7 +542,8 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
     : [];
   record("accepted", { edited: changed, said, ...(wrote.length ? { wrote } : {}), ...(from ? { rationale_from: from } : {}) });
   const { link, links, rest } = splitLink(result, new Map((itemsOf(now) ?? []).map((i) => [i.id, i.label] as const)));
-  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: rest, ...(link && mine ? { link } : {}), ...(links.length && mine ? { links } : {}) };
+  const { download, copy, kept } = splitHanded(rest, card.rfp_id);
+  return { ok: true, message: said, refresh: refreshOf(def, edited as z.output<z.ZodType>), result: kept, ...(link && mine ? { link } : {}), ...(links.length && mine ? { links } : {}), ...(download && mine ? { download } : {}), ...(copy !== null && mine ? { copy } : {}) };
 }
 
 /** A card whose records moved on, in the sentence its reader can act on: the maker makes a fresh one, anyone else hears who can. */
@@ -647,11 +667,14 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   fact_wording_undo: () => "/content/facts",
   proposal_save_choices: (r) => r && `/rfps/${r}/drafting/proposal`,
   proposal_summary_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
+  proposal_letter_redraft: (r) => r && `/rfps/${r}/drafting/proposal`,
   draft_all: (r) => r && `/rfps/${r}/drafting`,
   // D-298: drafting a matrix's notes and editing one row's notes land on the matrix.
   matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
   matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
+  take_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
+  put_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
   requirement_unlink_same: (r) => r && `/rfps/${r}/drafting`,
@@ -660,6 +683,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   owner_assign_scope: (r) => r && `/rfps/${r}/drafting`,
   go_no_go_make: (r) => r && `/rfps/${r}/decision`,
   rfp_read_again: (r) => r && `/rfps/${r}/requirements`,
+  gates_export: (r) => r && `/rfps/${r}/requirements`,
   rfp_read_file: (r) => r && `/rfps/${r}/package`,
   library_add_document: () => "/content",
   library_add_proposal: () => "/content/inbox",
@@ -672,6 +696,7 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   sme_statements_set: (r) => r && `/rfps/${r}/review`,
   requirement_read_coverage: (r) => r && `/rfps/${r}/requirements`,
   requirement_set_levels: (r) => r && `/rfps/${r}/requirements`,
+  gate_make_one_choice_undo: (r) => r && `/rfps/${r}/requirements`,
   answer_send_back: (r) => r && `/rfps/${r}/drafting`,
   buyer_questions_suggest: (r) => r && `/rfps/${r}/qa`,
   rfp_create: () => "/rfps",
@@ -695,6 +720,15 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   person_add: () => "/people",
   area_create: () => "/people",
   area_set_cover: () => "/people",
+  department_create: () => "/people",
+  department_rename: () => "/people",
+  department_archive: () => "/people",
+  department_member_remove: () => "/people",
+  department_send: (r) => r && `/rfps/${r}/requirements`,
+  department_ask_move: () => "/people",
+  department_ask_due: () => "/people",
+  department_ask_take_back: () => "/people",
+  department_reminder_copy: () => "/people",
   area_remove: () => "/people",
   // The CRM link is the RFP header's; its timeline records the new record.
   crm_create_record: (r) => r && `/rfps/${r}/timeline`,
@@ -771,6 +805,8 @@ export interface CardView {
   undo: ActionDef["undo"];
   /** What stays once it runs, beside "Can't be undone"; null for an act Undo this turn reverses. */
   lasting: string | null;
+  /** D-451: what the card says in place of "Cannot be undone" when a person can change the record again on its page. */
+  changeable?: string | null;
   /** Where words in `says` came from when nobody at TSI wrote them, in the app's words ("an RFP's own files"). */
   source: string | null;
   decision: Card["decision"];
@@ -808,7 +844,9 @@ export interface CardView {
    * The fields whose words are the record, as Ask worded them, for the person to read beside `quotes` and
    * change before pressing; null when the card has none. A press sends a field the person changed.
    */
-  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string }> | null;
+  wording: Array<{ name: string; label: string; kind: "line" | "words"; value: string; theirs: boolean; heading?: true }> | null;
+  /** What the card says in place of a field it does not ask, such as the one place some words can go; empty when none. */
+  told: string[];
   /** The words the wording came from, read from the record when the card was made; null when it has none. */
   quotes: SourceQuote[] | null;
 }
@@ -851,7 +889,7 @@ function listOf(def: ActionDef, preview: unknown): CardView["items"] {
 /** An always-human card's wording as Ask gave it: each field's value on the card's input. */
 function wordingOf(def: ActionDef, input: Record<string, unknown> | null): NonNullable<CardView["wording"]> {
   // A field Ask left empty keeps what the record has (an entry's title), so the card doesn't draw it.
-  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string }] : []));
+  return (def.wording ?? []).flatMap((f) => (typeof input?.[f.name] === "string" ? [{ name: f.name, label: f.label, kind: f.kind ?? "words", value: input[f.name] as string, theirs: !!def.messageOnly, ...(f.heading ? { heading: true as const } : {}) }] : []));
 }
 
 /** What a card says moved on when the words its wording came from changed since it was made. */
@@ -891,6 +929,18 @@ function personOf(def: ActionDef, offers: ActionPreview["offers"], from: string 
     const suggested = f.fromSource ? from : (offer?.suggested ?? null);
     return [{ name: f.name, label: f.label, kind: f.kind ?? "words", required: !!f.required, reasons: f.reasons ?? [], options: optionsOf(f, offers) ?? [], suggested, agrees: offer?.agrees ?? [], when: f.when ?? null }];
   });
+}
+
+/** What a card says in place of the fields its preview does not ask. */
+function toldOf(def: ActionDef, drawn: ActionPreview | null | undefined): string[] {
+  const offers = drawn?.offers;
+  return [
+    ...(def.person ?? []).flatMap((f) => {
+      const offer = offers?.[f.name];
+      return offer?.asked === false && offer.told ? [offer.told] : [];
+    }),
+    ...(drawn?.told ?? []),
+  ];
 }
 
 /**
@@ -956,7 +1006,7 @@ export async function cardViews(
   }
   const name = (actor_id: string | null | undefined) => deciderOf(db, actor_id);
   const records_as = nameOf(db, principal.actor_id, "you");
-  const writes = principal.role === "writer" || principal.role === "super_admin";
+  const writes = mayEdit(principal.role);
 
   const out: Record<string, CardView> = {};
   for (const row of rows) {
@@ -972,7 +1022,7 @@ export async function cardViews(
             ? refusal("ask_acts_off")
             : !writes
               ? refusal("role_writer")
-              : def.who === "super_admin" && principal.role !== "super_admin"
+              : !mayRun(def.who, principal.role)
                 ? refusal("role_super_admin")
                 : !mine
                   ? refusal("card_not_mine", { owner: makerOf(db, row.created_by) })
@@ -991,7 +1041,9 @@ export async function cardViews(
       const said = typeof last?.metadata.said === "string" && last.metadata.said ? last.metadata.said : "Done.";
       const wrote = Array.isArray(last?.metadata.wrote) ? (last.metadata.wrote as unknown[]).filter((id): id is string => typeof id === "string") : [];
       const undoer = wrote.map((id) => undoneBy.get(id)).find((a) => !!a);
-      decided = undoer ? { line: DECIDED.undone(said, name(row.decided_by), name(undoer)), ran: false } : { line: DECIDED.accepted(said, name(row.decided_by)), ran: true };
+      decided = undoer
+        ? { line: DECIDED.undone(said, name(row.decided_by), name(undoer)), ran: false }
+        : { line: def?.pressRecordsNothing?.(row.action_input ?? {}) ? ended(said) : DECIDED.accepted(said, name(row.decided_by)), ran: true };
     } else if (row.decision === "rejected" && !replaced_by) {
       decided = { line: typeof last?.metadata.undoes_turn === "string" ? DECIDED.left(name(last.actor_id)) : DECIDED.dismissed(name(row.decided_by)), ran: false };
     }
@@ -1005,6 +1057,7 @@ export async function cardViews(
       says: row.preview?.says ?? row.proposed_text,
       undo: def?.undo ?? "none",
       lasting: def?.undo === "none" ? (def.lasting ?? null) : null,
+      changeable: def?.changeable ?? null,
       source: sourceOf(row.preview),
       decision: row.decision,
       held,
@@ -1015,13 +1068,14 @@ export async function cardViews(
       stale: now?.stale ?? null,
       fresh: !!now?.fresh,
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
-      dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
+      dismiss: waiting && !!def && onCard(def) && askActsOn() && mayRun(def.who, principal.role) && mine,
       replaced_by,
       person: def && confirmable(def) ? personOf(def, drawn?.offers, def.wording ? sourceName(storedWording(row.preview).quotes) : null) : null,
       form: def && confirmable(def) && def.form && drawn?.form ? { kind: def.form, props: drawn.form, rfp_id: row.rfp_id, actor_id: principal.actor_id } : null,
       items: def && confirmable(def) ? listOf(def, row.preview) : null,
       wording: def && confirmable(def) && def.wording ? wordingOf(def, row.action_input) : null,
       quotes: def && confirmable(def) && def.wording ? storedWording(row.preview).quotes : null,
+      told: def && confirmable(def) ? toldOf(def, drawn) : [],
     };
   }
   return out;

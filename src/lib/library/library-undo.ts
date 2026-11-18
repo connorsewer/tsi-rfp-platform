@@ -1,4 +1,5 @@
 import { and, eq, gt, gte, ne, sql } from "drizzle-orm";
+import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { reverses, UNDID, type Reversal, type Reverser } from "@/lib/actions/reverse";
@@ -9,6 +10,7 @@ import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/ret
 import type { SetInApp } from "./bulk";
 import type { EntryCadence } from "./review-cadence";
 import { documentRowFor, sideNow, type DocumentSide } from "./document-details";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
 
 /**
  * The reverses of a library entry's field changes, for Undo this turn
@@ -85,6 +87,8 @@ const reverseRetag: Reverser = (db, e, by) => {
     .set({ [field]: value, metadata: inAppBack(item.metadata as Meta, field, m.set_in_app_before) })
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
+  // The type decides whether the entry is an answer the Facts registry counts.
+  if (field === "content_type") refreshAnswerLinks(db, [item.content_item_id]);
   appendEvent(db, by.principal, {
     event_type: "content.retagged",
     previous_state: now.join(",") || null,
@@ -227,7 +231,7 @@ function touched(db: Db, e: WorkflowEventRow, item: Item, m: Saved, demotion: Wo
   const since = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
-    .where(and(gt(workflow_events.sequence, e.sequence), ne(workflow_events.actor_type, "system"), eq(workflow_events.related_object_id, item.content_item_id), ...(demotion ? [ne(workflow_events.event_id, demotion.event_id)] : [])))
+    .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, item.content_item_id), ...(demotion ? [ne(workflow_events.event_id, demotion.event_id)] : [])))
     .get();
   if (since) return `Someone worked on ${t} since, so it stays as it is now.`;
   if (db.select({ id: proposed_changes.proposed_change_id }).from(proposed_changes).where(and(eq(proposed_changes.target_type, "content_item"), eq(proposed_changes.target_id, item.content_item_id), gte(proposed_changes.current_version, item.version))).get())
@@ -278,6 +282,7 @@ const reverseSave: Reverser = (db, e, by) => {
     .set({ title: before.title, content_text_or_reference: before.body, content_hash: before.content_hash, version, metadata, ...(back ? { trust_status: back as Item["trust_status"] } : {}) })
     .where(eq(content_items.content_item_id, item.content_item_id))
     .run();
+  refreshAnswerLinks(db, [item.content_item_id]);
   appendEvent(db, by.principal, {
     event_type: "content.edited",
     previous_state: String(item.version),

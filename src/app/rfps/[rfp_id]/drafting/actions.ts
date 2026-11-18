@@ -35,12 +35,18 @@ export const draftRemainingAnswers = serverAction("draft_all", (rfp_id: string) 
 
 /** Ends the drafting run after the draft in progress. What it drafted stays. */
 export const stopDraftingRun = serverAction("draft_all_stop", (rfp_id: string) => ({ rfp_id }));
+/** D-506 step 2: withdraws what the newest first-drafts run wrote that nobody changed since. */
+export const takeBackFirstDrafts = serverAction("take_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
+/** D-506b: brings back what Take back the first drafts withdrew, where the question has room for it. */
+export const putBackFirstDrafts = serverAction("put_back_first_drafts", (rfp_id: string) => ({ rfp_id }));
 
 /** D-025: matched questions start from what was sent to this client last time. No model call. */
 export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (rfp_id: string) => ({ rfp_id }));
 
 /** Approves every clean answer, each on its own record; re-read at the moment of approval. */
 export const approveCleanAnswersAction = serverAction("answer_approve_clean", (rfp_id: string) => ({ rfp_id }));
+/** D-530: one section's clean answers, from its heading on the Document page; held for Undo before it is sent. */
+export const approveSectionCleanAction = serverAction("answer_approve_clean", (rfp_id: string, section_id: string) => ({ rfp_id, section_id }));
 
 /** D-115. Revise with a note: the next version of the answer as it stands. The checks read it after, as after a draft. */
 export const reviseAnswer = serverAction("answer_revise_version", (rfp_id: string, fd: FormData) => ({ rfp_id, requirement_id: String(fd.get("requirement_id") ?? ""), note: String(fd.get("note") ?? "") }));
@@ -57,6 +63,9 @@ export const unlinkSameQuestionAction = serverAction("requirement_unlink_same", 
 /** D-178. The RFP's drafting notes: new drafts and revisions follow them. */
 export const saveDraftingNotes = serverAction("drafting_notes_save", (rfp_id: string, fd: FormData) => ({ rfp_id, notes: String(fd.get("notes") ?? "") }));
 
+/** D-515. The RFP's drafting speed, Standard or Full: new drafts and revisions follow it. */
+export const setDraftingSpeedAction = serverAction("drafting_speed_set", (rfp_id: string, speed: string) => ({ rfp_id, speed }));
+
 /** D-178. The consistency pass: every drafted answer read together, edits proposed. Approved answers are read, never edited. */
 export const checkConsistencyAction = serverAction("drafting_check_consistency", (rfp_id: string) => ({ rfp_id }));
 
@@ -68,6 +77,9 @@ export const applyDraftingNotesAction = serverAction("drafting_notes_apply", (rf
  * Each field is handed over on its own, and the page's RFP is the one decided on, whatever the request carries.
  */
 export const decideRfpChange = serverAction("change_decide", (rfp_id: string, sent: DecisionInput) => ({ rfp_id, change_id: sent?.change_id, decision: sent?.decision, edited_text: sent?.edited_text, seen_version: sent?.seen_version, resolve: sent?.resolve === true || undefined }));
+
+/** D-422: redo a rewrite whose answer changed since, on the latest words, as a new proposal the person still decides. */
+export const redoRfpChange = serverAction("answer_redo", (rfp_id: string, change_id: string) => ({ rfp_id, change_id }));
 
 /** D-250: "Accept and approve", one press for a change to an approved answer, from the changes page. */
 export const acceptApproveRfpChange = serverAction("change_accept_approve", (rfp_id: string, sent: { change_id?: unknown; seen_version?: unknown }) => ({
@@ -84,3 +96,13 @@ export const placeFactAction = serverAction("fact_place_change", (rfp_id: string
 
 /** D-333. Which boxes of a Checkbox question TSI marks, as the whole set; its Undo sends the set from before. */
 export const markOptionsAction = serverAction("answer_choose_option", (rfp_id: string, requirement_id: string, options: string[]) => ({ rfp_id, requirement_id, options }));
+
+/** D-423: a best guess for the parts of one question the library does not cover, as a proposed change a person keeps. */
+export const writeBestGuessAction = serverAction("answer_best_guess", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+
+/** D-451: the X marks in the buyer's spreadsheet, on the Draft row. */
+export const markSheetAction = serverAction("sheet_mark", (rfp_id: string, requirement_id: string, mark: "partial" | "fully" | "no") => ({ rfp_id, requirement_id, mark }));
+
+export const clearSheetMarkAction = serverAction("sheet_mark_clear", (rfp_id: string, requirement_id: string) => ({ rfp_id, requirement_id }));
+
+export const sheetCostAction = serverAction("sheet_cost", (rfp_id: string, requirement_id: string, cost: boolean | null) => ({ rfp_id, requirement_id, cost }));

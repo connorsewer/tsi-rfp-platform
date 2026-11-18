@@ -60,6 +60,7 @@ const full: ProposalFields = {
   closing_headline: "Let's talk",
   signer_name: "",
   signer_title: "",
+  letter_body: "",
 };
 
 const shape = (body: BodyItem[]) => body.map((b) => (b.kind === "heading" ? `H${b.level} ${b.text}` : b.kind === "matrix" ? "MATRIX" : b.label));

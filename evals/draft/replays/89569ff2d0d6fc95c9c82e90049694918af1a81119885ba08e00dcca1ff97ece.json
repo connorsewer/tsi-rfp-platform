@@ -1,0 +1,63 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "89569ff2d0d6fc95c9c82e90049694918af1a81119885ba08e00dcca1ff97ece",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:40.341Z",
+  "cost_usd": 0.0121,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI retains copies of debtor correspondence, financial transactions and other account-related documentation. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI maintains payment-transaction records for three years. [993272ea-1d07-4022-9ba1-a603e8142e79] To protect personal information during debt collection, TSI Canada limits access to customer information to associates who need to know it. [bab5c30e-7767-41ed-9eea-0ed00a0f0b84] TSI’s security and privacy measures are founded on policies and procedures applied across its operations. [a84c9493-34b6-4f46-89b2-2fa0869046de]",
+      "claims": [
+        {
+          "claim_text": "TSI retains copies of debtor correspondence, financial transactions and other account-related documentation.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI maintains payment-transaction records for three years.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI Canada limits access to customer information to associates who need to know it.",
+          "source_ids": [
+            "bab5c30e-7767-41ed-9eea-0ed00a0f0b84"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI’s security and privacy measures are founded on policies and procedures applied across its operations.",
+          "source_ids": [
+            "a84c9493-34b6-4f46-89b2-2fa0869046de"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.78,
+        "requirement_coverage": 0.42,
+        "freshness": 0.4,
+        "promise_risk": 0.17,
+        "overall": 0.49
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm that the stated three-year payment-transaction retention period applies to TSI Canada and SGI accounts."
+      ],
+      "open_questions": [
+        "What data elements does TSI store for SGI collection activities, including debtor contact information?",
+        "What data and documents does TSI require from SGI?",
+        "What experience and records can TSI provide to support evidence for court?",
+        "What are the applicable retention periods for non-payment records, and what are TSI’s storage and archiving policies for SGI data?",
+        "The requirement ends with 'and ability'; confirm the remaining requested capability."
+      ]
+    },
+    "failure": null
+  }
+}

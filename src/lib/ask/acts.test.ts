@@ -173,6 +173,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-222: the exhibit's row on Exhibits; one taken off is gone, so nothing lights.
   // D-270: the document's line under Sent to experts on Requirements, which stays, marked Closed.
   expert_document_close: { row: "the document sent to an expert", file: "src/components/extract/sent-to-experts.tsx", mark: "data-row={d.id}" },
+  // D-412: a form taken back is a closed send, whose line under Sent to experts stays, marked Closed.
+  form_take_back: { row: "the form's send to an expert", file: "src/components/extract/sent-to-experts.tsx", mark: "data-row={d.id}" },
   exhibit_add_from_library: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_tie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
   exhibit_untie: { row: "the exhibit", file: "src/components/exhibits/exhibits-view.tsx", mark: "data-row={e.exhibit_id}" },
@@ -196,6 +198,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   // D-210: a form corrected or separated lands on its row on Plan & assign.
   plan_edit_form: { row: "the form", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   plan_unmerge_form: { row: "the form listed on its own", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
+  artifact_choose_file: { row: "the exhibit", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   exhibit_place_set: { row: "the exhibit", file: "src/app/rfps/[rfp_id]/plan/page.tsx", mark: "data-row={a.id}" },
   requirement_add: { row: "the new requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_add_passage: { row: "the new row", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -225,12 +228,14 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   answer_figure_remove: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   answer_figure_move: { row: "the question", file: "src/components/write/answer-list.tsx", mark: "data-row={row.requirement_id}" },
   owner_assign_rows: { row: "the first requirement assigned", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_expert_set: { row: "the first requirement given an expert", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-209: a gate made, taken off or recategorised lands on its requirement's row.
   gate_add: { row: "the requirement made a gate", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_remove: { row: "the requirement taken off the gates", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   gate_set_category: { row: "the gate's requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-243: a place set lands on its heading's or question's row; a confirm on the first row it placed.
   destination_set: { row: "the heading or question", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  destination_set_rows: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   destinations_confirm: { row: "the first row placed", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // D-261: how a heading prints lands on the heading's row.
   heading_print_set: { row: "the heading", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
@@ -244,6 +249,8 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   destinations_read: null,
   // The drafting notes are the RFP's, not a row's, so nothing lights; the Draft page shows them above the list.
   drafting_notes_save: null,
+  // D-515: the speed is the RFP's too; the line under the answers shows it.
+  drafting_speed_set: null,
   // D-217: Insights marks no row for a kept table yet, so nothing lights; Insights, Mine, shows the change.
   insights_keep_table: null,
   insights_remove_table: null,
@@ -282,6 +289,9 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   package_missing_handle: null,
   package_missing_reopen: null,
   package_file_correct: null,
+  package_file_replaces: null,
+  // D-524 PR 2: the rows go to the Removed list on Requirements, which marks no row on Files and checks.
+  requirement_take_off_dropped: null,
   // People lists areas without a row mark; the rename shows in the area's own name.
   area_rename: null,
   // A library act lands on the Library, on the entry's row.

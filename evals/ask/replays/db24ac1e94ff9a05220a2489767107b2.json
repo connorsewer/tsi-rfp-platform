@@ -1,0 +1,73 @@
+{
+ "key": "db24ac1e94ff9a05220a2489767107b2",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_031a6f5c114d3933006af70103f1f887d1974f7f157f01829c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031a6f5c114d3933006af70103f1f887d1974f7f157f01829c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_031a6f5c114d3933006af70103f1f887d1974f7f157f01829c",
+   "delta": "Press the card to change the wording of the one library answer that the Facts list has prepared, as its next version. Nothing has changed yet. The Facts list leaves two other answers for expert review, so this card will not change them. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_031a6f5c114d3933006af70103f1f887d1974f7f157f01829c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_031a6f5c114d3933006af70103f1f887d1974f7f157f01829c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13286,
+     "noCache": 3,
+     "cacheRead": 12992,
+     "cacheWrite": 291
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13286,
+     "input_tokens_details": {
+      "cache_write_tokens": 291,
+      "cached_tokens": 12992
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13344
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_031a6f5c114d3933006af70102881c87d194c599f7ab3ec0d6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

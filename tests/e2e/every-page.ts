@@ -57,11 +57,37 @@ export async function open(page: Page, url: string) {
 export async function settle(page: Page) {
   for (let tries = 0; ; tries++) {
     try {
+      // Hydrated first: the server draws the wide layout (usePhone reads false there), and a phone read before React takes
+      // the page over sees the wide controls, so a check of sizes passes or fails with the runner's speed.
+      await page.waitForFunction(() => {
+        const main = document.querySelector("#main");
+        return !!main && Object.keys(main).some((k) => k.startsWith("__reactFiber$"));
+      });
+      // Every streamed part swapped in: until then it waits hidden in a div[id^="S:"], with its skeleton in place of a template[id^="B:"].
+      await page.waitForFunction(() => !document.querySelector('div[hidden][id^="S:"], template[id^="B:"]'));
       await page.waitForFunction(() => !document.querySelector('[data-slot="table-container"]:not([data-measured]), [data-slot="fit"]:not([data-measured])'));
       await page.evaluate(async () => {
         await Promise.all(Array.from(document.fonts).map((face) => face.load().catch(() => null)));
         await document.fonts.ready;
         await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        // Hydrated is not drawn for a phone yet: a control that reads usePhone draws the wide one first and swaps
+        // after hydration, later on a busy runner. So the read waits until the page has stopped changing for a
+        // moment, or 5 seconds have passed (a clock or a spinner never stops).
+        await new Promise<void>((done) => {
+          let quiet = window.setTimeout(finish, 300);
+          const cap = window.setTimeout(finish, 5_000);
+          const watch = new MutationObserver(() => {
+            window.clearTimeout(quiet);
+            quiet = window.setTimeout(finish, 300);
+          });
+          function finish() {
+            watch.disconnect();
+            window.clearTimeout(quiet);
+            window.clearTimeout(cap);
+            done();
+          }
+          watch.observe(document.body, { subtree: true, childList: true, attributes: true, characterData: true });
+        });
       });
       return;
     } catch (e) {

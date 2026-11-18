@@ -3,7 +3,7 @@
 import { Copy, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -21,6 +21,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
 import { LINK_INLINE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 type Act = (rfp_id: string, fd: FormData) => Promise<ActResult>;
 
@@ -216,7 +217,15 @@ function SuggestionRow({ rfpId, s, acts }: { rfpId: string; s: BuyerSuggestion; 
         </form>
       ) : (
         <>
-          <QuestionText q={{ label: s.label, question_text: s.question }} />
+          {s.package_item_id ? (
+            // D-397: a file and page is too long to lead the question, so it sits on its own line above it.
+            <div className="flex flex-col gap-0.5">
+              {s.label && <p className="text-meta text-muted-foreground break-words">{s.label}</p>}
+              <QuestionText q={{ label: null, question_text: s.question }} />
+            </div>
+          ) : (
+            <QuestionText q={{ label: s.label, question_text: s.question }} />
+          )}
           <p className="text-meta text-pretty text-muted-foreground">{s.why}</p>
           <div className="-ml-2 flex items-center gap-1 text-meta">
             <form action={(fd) => keep.run(fd, setError)}>
@@ -312,11 +321,7 @@ function AddendumAnswerRow({ rfpId, a, acts }: { rfpId: string; a: OpenAddendumA
 function SuggestLine({ rfpId, state, suggest }: { rfpId: string; state: SuggestionsState; suggest: BuyerQaActs["suggest"] }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  useEffect(() => {
-    if (!state.running) return;
-    const t = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(t);
-  }, [state.running, router]);
+  useRefreshWhile(state.running, 5000);
   if (state.running)
     return (
       <p role="status" className="inline-flex items-center gap-1.5 text-meta text-activity">

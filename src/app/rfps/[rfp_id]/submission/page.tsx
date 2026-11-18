@@ -4,6 +4,7 @@ import { Quiet, Section } from "@/components/decide/section";
 import { formatDateTime } from "@/components/rfp/dates";
 import { label } from "@/components/rfp/labels";
 import { AuthorizationForm, NoArtifactsForm, ReceiptForm } from "@/components/submission/forms";
+import { ReminderMark } from "@/components/submission/reminder-mark";
 import { Meter } from "@/components/tsi/meter";
 import { PageFrame } from "@/components/tsi/page-header";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -15,21 +16,22 @@ import { ComplianceMatrix } from "@/components/submission/compliance-matrix";
 import { lastEvent } from "@/lib/export/paths";
 import { submissionPage } from "@/lib/export/submission-page";
 import { blocksSubmission } from "@/lib/export/submission";
+import { REMINDERS } from "@/lib/export/reminders";
 import { cn } from "@/lib/utils";
 import { actorName } from "@/lib/shell/people";
 import { me as signedIn } from "@/lib/shell/me";
 import { confirmChecks, setMethodAction } from "../package/actions";
 import { StageChecks } from "@/components/package/stage-checks";
-import { confirmInstructionAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
+import { confirmInstructionAction, markReminderAction, suggestPlacementsAction, submitAuthorization, submitNoArtifacts, submitReceipt } from "./actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { isClosed, isDone } from "@/lib/rfp/lifecycle";
-import { and, eq } from "drizzle-orm";
-import { extracted_fields } from "@/lib/domain/schema";
+import { fieldRow, valueOf } from "@/lib/extract/field-value";
 import { submissionMethodsIn } from "@/lib/extract/submission-method";
 import { count } from "@/lib/format/count";
 import { pastDeadline } from "@/lib/rfp/past-deadline";
+import { crmSays, crmSentence } from "@/lib/rfp/crm-says";
 import { PastDeadlineForm } from "@/components/today/past-deadline-form";
 import { OpenOnHash } from "@/components/submission/open-on-hash";
 import { settlePastDeadlineAction } from "@/app/work/actions";
@@ -84,6 +86,9 @@ function Rest({ fold, line, children }: { fold: boolean; line: string; children:
   );
 }
 
+/** D-417: the reminders a person marks done on the row. */
+const REMINDER_KEYS: ReadonlySet<string> = new Set(REMINDERS);
+
 /**
  * docs/ui/pages/submit.md (WO-UI-26). Submit › Checklist: readiness, then the human acts around
  * submission in order, with a rail that holds the verdict, what is on the record and the next act.
@@ -91,6 +96,7 @@ function Rest({ fold, line, children }: { fold: boolean; line: string; children:
  * to them. Stays at /submission until the Wave 2 route move.
  * This app never submits (rule 8).
  */
+
 export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id]/submission">) {
   await showViewerTimes();
   const signed = await signedIn();
@@ -108,18 +114,15 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
   // Cohesion pick D1: "Did this go out?" links here from Overview, the stage bar and RFPs, so the page holds the same form
   // Today does while the deadline is behind an open RFP. It leads the page; the rest waits on its answer.
   const overdue = !record && pastDeadline(rfp, new Date());
-  const shift = overdue ? 1 : 0;
+  // D-497: before the deadline, the CRM says it went out or was passed. The same question leads, and the rest stays open.
+  const crm = !record && !overdue ? crmSays(db, [rfp]).get(rfp.rfp_id) : undefined;
+  const shift = overdue || crm ? 1 : 0;
   // Sent outside Signet: no authorization or receipt will ever be on record here, so those rows don't apply and aren't counted.
   const notApplicable = (item: { key: string }) => pastSubmission && ((item.key === "authorization" && !authorization) || (item.key === "receipt" && !receipt));
   const who = (id: string | null | undefined) => actorName(id, roster);
   const me = who(signed.actorId);
   // The method the package names, found on Fields: suggested in the form (never chosen for the person), with the package's words under it.
-  const methodField = db
-    .select({ human: extracted_fields.human_value, normalized: extracted_fields.normalized_value, extracted: extracted_fields.extracted_value })
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, "submission_method")))
-    .get();
-  const methodWords = methodField ? (methodField.human ?? methodField.normalized ?? methodField.extracted) : null;
+  const methodWords = valueOf(fieldRow(db, rfp_id, "submission_method"));
   const suggestedMethod = rfp.submission_method[0] ?? submissionMethodsIn(methodWords)[0];
 
   const finalQaHref = `/rfps/${rfp_id}/review/final-qa`;
@@ -183,7 +186,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
           <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : blocking ? (item.unchecked ? "not checked, blocking" : "not met, blocking") : item.unchecked ? "not checked" : "not yet"}</span>
           {isOpen && (!(blocking && !record) || item.unchecked) && (
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
-              {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
+              {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory && !REMINDER_KEYS.has(item.key) ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
           {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
@@ -204,7 +207,9 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
                       ? `${label(receipt.confirmation_type)} captured by ${who(receipt.submitted_by)}.`
                       : item.key === "required_artifacts" && item.confirmed
                         ? `${who(item.confirmed.by)} checked the solicitation on ${formatDateTime(item.confirmed.at)}: none are required.${item.confirmed.note ? ` “${item.confirmed.note}”` : ""}`
-                        : item.detail}
+                        : REMINDER_KEYS.has(item.key) && item.confirmed
+                          ? `Marked done by ${who(item.confirmed.by)}, ${formatDateTime(item.confirmed.at)}.`
+                          : item.detail}
             </span>
           )}
           {!record && item.key === "final_qa" && !item.ok && (
@@ -246,6 +251,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               <TextLink href={`/rfps/${rfp_id}/extraction`}>Confirm on Fields</TextLink>
             </span>
           )}
+          {canWrite && !record && REMINDER_KEYS.has(item.key) && <ReminderMark rfpId={rfp_id} reminder={item.key} done={item.ok} label={item.label} mark={markReminderAction} />}
           {canWrite && item.key === "required_artifacts" && item.unchecked && <NoArtifactsForm rfpId={rfp_id} actorName={me} submit={submitNoArtifacts} />}
           {showSubmitChecks && item.key === "submit_checks" && !item.ok && (
             <span className="mt-1 block">
@@ -291,13 +297,15 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       <SectionKeys
         acts={pastSubmission || overdue ? [] : [{ key: "a", label: "Authorize the submission", target: "#authorize-form" }]}
       />
-      {/* X-17: past the deadline the page's one act is card 1, so no rail stacks above it on a phone. */}
-      <StageColumns rail={overdue ? null : rail} railLabel="Readiness and the next act">
+      {/* X-17: past the deadline, or when the CRM says it went out (D-497), the page's one act is card 1, so no rail stacks above it on a phone. */}
+      <StageColumns rail={overdue || crm ? null : rail} railLabel="Readiness and the next act">
         <div className="flex flex-col gap-card-gap">
-        {overdue && (
+        {(overdue || crm) && (
           <Section n={1} id="s-sent" title="Did this go out?">
             {/* The header already says the deadline on both clocks (D-053), so this line doesn't repeat it on one. */}
-            <Quiet>The deadline has passed, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}.</Quiet>
+            <Quiet>
+              {overdue ? "The deadline has passed" : crmSentence(crm!.word)}, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}.
+            </Quiet>
             {signed.role === "super_admin" ? (
               <PastDeadlineForm inline rfpId={rfp_id} actorName={me} settle={settlePastDeadlineAction} />
             ) : (

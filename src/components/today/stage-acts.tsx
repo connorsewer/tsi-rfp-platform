@@ -36,6 +36,7 @@ import { DetailScroll } from "./act-parts";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { TextLink } from "@/components/tsi/text-link";
 import { ReqLabel } from "@/components/tsi/req-label";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * The acts whose form already exists on a stage page and finishes the act in one submit.
@@ -318,7 +319,7 @@ export function LinkPreview({ db, act, actorId }: { db: Db; act: Act; actorId: s
     const flags = item.governance_flags.filter((f) => f.verdict !== "green");
     return (
       <Context>
-        {req?.text && <p className="text-table text-pretty text-muted-foreground">{req.text}</p>}
+        {req?.text && <p className="text-table text-pretty text-muted-foreground">{rowsAsWords(req.text)}</p>}
         <div className="max-h-80 overflow-y-auto rounded-sm border border-border bg-surface px-3 py-2 font-reading text-reading text-pretty">
           <RichBlocks text={readableCitations(item.response_text)} blockClassName="mb-3 last:mb-0" />
         </div>

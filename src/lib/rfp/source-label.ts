@@ -86,6 +86,9 @@ function markedForm(label: string): RegExp {
 
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
 
+/** Labels in number order: "1.2" before "1.10". The Requirements list's own compare. */
+export const compareLabels = (a: string, b: string) => collator.compare(a, b);
+
 /**
  * Questionnaire order by label: "1.2" before "1.10", Section 2 before Section 3, whatever order the
  * sheets were read in. Rows without a label keep their place after the labelled ones.

@@ -1,6 +1,8 @@
 "use client";
 
-import { FileText } from "lucide-react";
+import { Ellipsis, FileText } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { openCommentForm } from "@/components/write/comment-store";
 import { AnswerFigures } from "@/components/exhibits/figure-slot";
 import Link from "next/link";
 import { useQueryState } from "nuqs";
@@ -14,6 +16,10 @@ import { DocumentEdit } from "@/components/write/document-edit";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { SectionHandOff } from "@/components/write/section-hand-off";
 import { cn } from "@/lib/utils";
+import { BestGuessBlock, type Decide, type Write } from "./best-guess";
+import { ChangesReview, RecordsAsProvider, type AcceptApprove, type Decide as DecideChange, type Place, type PlaceFact, type Redo } from "@/components/export/changes-review";
+import type { ChangeRow } from "@/lib/export/changes-view";
+import type { GuessView } from "@/lib/write/best-guess-view";
 import { citedIds, stripMarkersKeepLines } from "@/lib/write/citations";
 import type { AboutNote, DocumentAnswer, DocumentHeading, DocumentNote, DocumentSection, NoteTone } from "@/lib/write/document";
 import { firstOpen } from "@/lib/write/document-start";
@@ -23,7 +29,7 @@ import { Sheet } from "@/components/tsi/sheet";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
-import { CommentOnAnswer, CommentThreads, type CommentPerson } from "@/components/write/comment-threads";
+import { CommentThreads, type CommentPerson } from "@/components/write/comment-threads";
 import { useCommentDraft } from "@/components/write/comment-store";
 import type { ThreadView } from "@/lib/comments/comments";
 import { count as counted } from "@/lib/format/count";
@@ -33,6 +39,11 @@ import type { PlacementState } from "@/lib/export/compliance-suggest";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { EVERY_DRAFTED, notDrafted } from "@/lib/write/not-drafted";
 import { ANSWER_ONLY_LINE } from "@/lib/extract/question-print-words";
+import { isApprovedStatus } from "@/lib/review/approved";
+import { MARK_WORDS, markCounts, shows, type AnswerMark, type ShowFilter } from "@/lib/write/answer-mark";
+import { ApproveCleanDialog } from "@/components/write/approve-clean-dialog";
+import { Button } from "@/components/ui/button";
+import { ChoiceSelect } from "@/components/tsi/choice-select";
 
 type Mode = "writing" | "print";
 
@@ -65,6 +76,9 @@ const answerAnchor = (requirementId: string) => `q-${requirementId}`;
  * or notes, so the writer sees what the buyer will. While the right dock is open the notes
  * fold into a dot beside the answer; the dot opens the answer's sources in Evidence.
  */
+/** A Show menu value that goes to a section instead of filtering. */
+const GO_TO = "section:";
+
 export function DocumentView({
   rfpId,
   sections,
@@ -81,6 +95,10 @@ export function DocumentView({
   threads = {},
   me = "You",
   people = [],
+  marks,
+  guesses,
+  changes,
+  approve = null,
 }: {
   rfpId: string;
   sections: DocumentSection[];
@@ -107,7 +125,22 @@ export function DocumentView({
   me?: string;
   /** Who a comment can be for: everyone on People. */
   people?: CommentPerson[];
+  /** Lite Draft page: each question's one mark, from `answerMarks` (the same read as Approve N clean). */
+  marks?: Record<string, AnswerMark>;
+  /** Design, 14 Nov: Signet's best guess on each row marked Best guess, to read, edit and keep in place; null for a viewer. */
+  guesses?: { views: Record<string, GuessView>; me: string; cost: string | null; decide: Decide; write: Write } | null;
+  /** Design, 14 Nov: each row marked Change waiting shows its old and new words, decided in place with the changes page's own acts; null for a viewer. */
+  changes?: { rows: Record<string, ChangeRow[]>; decide: DecideChange; acceptApprove: AcceptApprove; redo: Redo; place: Place; placeFact: PlaceFact } | null;
+  /** Approve N clean answers, on the page's top row (the same dialog and act as Answers). */
+  approve?: { clean: number; run: (rfp_id: string) => Promise<{ ok: boolean; message: string }> } | null;
 }) {
+  const [show, setShow] = useState<ShowFilter>("all");
+  const [confirmClean, setConfirmClean] = useState(false);
+  const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
+  const counts = markCounts(markMap);
+  const approvedIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "approved").length;
+  // D-530: the section's "Approve N clean answers" counts the rows under it marked Clean, so the two always agree.
+  const cleanIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "clean").length;
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
   const someMine = sections.some((s) => s.mine) && sections.some((s) => !s.mine);
@@ -119,6 +152,8 @@ export function DocumentView({
   const outline = sections.length > 1;
   const total = sections.reduce((n, s) => n + s.total, 0);
   const drafted = sections.reduce((n, s) => n + s.drafted, 0);
+  // D-522: with marks, a question waiting on its best guess has that mark, not "not drafted", as the rows and Show say.
+  const waitingDraft = marks ? Object.values(marks).filter((m) => m === "not_drafted").length : total - drafted;
   const [editing, setEditing] = useState<string | null>(null);
   const mineAnswers = sections.flatMap((s) => s.blocks).filter((b): b is DocumentAnswer => b.kind === "answer" && b.mine);
   const yours = mineAnswers.length ? { count: mineAnswers.length, undrafted: mineAnswers.filter((a) => !a.item).length } : null;
@@ -142,10 +177,19 @@ export function DocumentView({
 
   const countLine = (
     <>
-      {print ? `${template} template` : total - drafted > 0 ? notDrafted(total - drafted) : EVERY_DRAFTED}
+      {print ? `${template} template` : waitingDraft > 0 ? notDrafted(waitingDraft) : EVERY_DRAFTED}
+      {/* Design, 14 Nov: the count and Draft all must agree, or say why not (a declined question, a list a person still confirms). */}
+      {!print && draftAll && !draftAll.running && waitingDraft > draftAll.remaining && ` · Draft all skips ${waitingDraft - draftAll.remaining} that ${waitingDraft - draftAll.remaining === 1 ? "needs" : "need"} a person first`}
       {!print && draftAll?.running && " · drafting the rest now"}
     </>
   );
+  const showOptions = [
+    { value: "all", label: `All ${counts.all}` },
+    ...(counts.best_guess ? [{ value: "best_guess", label: `Best guess ${counts.best_guess}` }] : []),
+    ...(counts.to_confirm ? [{ value: "to_confirm", label: `To confirm ${counts.to_confirm}` }] : []),
+    ...(counts.not_approved && counts.not_approved < counts.all ? [{ value: "not_approved", label: `Not approved ${counts.not_approved}` }] : []),
+    ...(someMine ? [{ value: "mine", label: "Only mine" }] : []),
+  ];
   return (
     <div className="@container flex w-full min-w-0 flex-col gap-4">
       {/* D-3, D-7: the count line says the norm once ("82 not drafted"); the stage bar owns the drafted count, so no "x of y". Rows that are not drafted say nothing of it. */}
@@ -168,11 +212,33 @@ export function DocumentView({
             { value: "print", label: "As in Word" },
           ]}
         />
+        {!print && marks && (
+          // At a phone's width the section list is gone, so the one Show menu also goes to a section and says how many are approved (Design, 14 Nov).
+          <>
+            <ChoiceSelect aria-label="Show" className={cn("w-auto", outline && "hidden @4xl:flex")} value={show} onValueChange={(v) => setShow(v as ShowFilter)} options={showOptions} />
+            {outline && (
+              <ChoiceSelect
+                aria-label="Show, or go to a section"
+                className="w-auto @4xl:hidden"
+                value={show}
+                onValueChange={(v) => (v.startsWith(GO_TO) ? document.getElementById(v.slice(GO_TO.length))?.scrollIntoView({ block: "start" }) : setShow(v as ShowFilter))}
+                options={showOptions}
+                more={{ label: "Go to section", options: listed.map((x) => ({ value: GO_TO + anchor(x), label: `${x.title ?? "Opening questions"} · ${approvedIn(x)} of ${x.total} approved` })) }}
+              />
+            )}
+          </>
+        )}
         {!print && canWrite && draftAll && !draftAll.running && draftAll.remaining > 0 && (
           <DraftAll rfpId={rfpId} remaining={draftAll.remaining} cost={draftAll.cost} draftAll={draftAll.run} />
         )}
         {desk && <div className="ml-auto">{desk}</div>}
+        {!print && canWrite && approve && approve.clean > 0 && (
+          <Button size="sm" className={cn(!desk && "ml-auto")} onClick={() => setConfirmClean(true)}>
+            Approve {counted(approve.clean, "clean answer")}
+          </Button>
+        )}
       </div>
+      {approve && <ApproveCleanDialog rfpId={rfpId} clean={approve.clean} approveClean={approve.run} open={confirmClean} onOpenChange={setConfirmClean} />}
       {!print && canWrite && draftAll?.scope && !draftAll.running && draftAll.remaining > 0 && <p className="-mt-2 text-meta text-tertiary">{draftAll.scope}</p>}
 
       <div className={cn("grid grid-cols-1 gap-8", outline && "@4xl:grid-cols-[200px_minmax(0,1fr)]")}>
@@ -180,22 +246,23 @@ export function DocumentView({
           <nav aria-label="Sections" className="hidden @4xl:block">
             <div className="sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col gap-3 overflow-y-auto">
               {brief && <WriterBriefCard bare brief={brief} yours={yours} className="border-b border-border px-2 pb-4" />}
+              {marks && <p className="px-2 text-meta text-tertiary">Approved by section</p>}
               <ol className="flex flex-col gap-0.5">
                 {listed.map((s) => (
                   <li key={anchor(s)}>
                     <a href={`#${anchor(s)}`} className="flex items-baseline gap-2 rounded-xs px-2 py-1 text-table hover:bg-surface-hover focus-visible:focus-ring">
                       <span className={cn("size-1.5 shrink-0 translate-y-[-1px] rounded-full", s.mine ? "bg-activity" : "bg-transparent")} aria-hidden />
                       <span className="flex min-w-0 flex-1 flex-col">
-                        <span className="truncate">{s.title ?? "Opening questions"}</span>
+                        <span className={marks ? "line-clamp-2 text-pretty" : "truncate"}>{s.title ?? "Opening questions"}</span>
                         {out[s.requirement_id ?? "opening"] && <span className="truncate text-meta text-activity">In Word with {outWho(out[s.requirement_id ?? "opening"])}</span>}
                         {openIn(s) > 0 && <span className="truncate text-meta text-tertiary">{counted(openIn(s), "open comment")}</span>}
                       </span>
-                      <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : `${s.drafted}/${s.total}`}</span>
+                      <span className="text-meta text-tertiary tabular-nums">{s.review?.state === "ready" ? "Ready" : marks ? `${approvedIn(s)} of ${s.total}` : `${s.drafted}/${s.total}`}</span>
                     </a>
                   </li>
                 ))}
               </ol>
-              {someMine && (
+              {someMine && !marks && (
                 <button
                   type="button"
                   aria-pressed={onlyMine}
@@ -220,7 +287,7 @@ export function DocumentView({
                     {s.title}
                     {!print && <PrintTag print={s.print} />}
                   </h2>
-                  {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} />}
+                  {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} clean={approve ? cleanIn(s) : 0} />}
                 </div>
               )}
               {!print && out[s.requirement_id ?? "opening"] && (
@@ -246,13 +313,21 @@ export function DocumentView({
                       {!print && b.label && <span className="mr-2 font-mono text-meta tabular-nums text-tertiary">{b.label}</span>}
                       {b.text}
                     </p>
-                  ) : (
+                  ) : !print && marks && !shows(show, markMap.get(b.requirement_id), b.mine) ? null : (
                     <Fragment key={b.requirement_id}>
                     {/* With no headings set, the labels' sections head the page as Answers names them; the Word file has no such heading, so As in Word leaves them out. */}
                     {!print && b.group && b.group !== groupBefore(s.blocks, i) && <h3 className="mt-2 font-reading text-title font-semibold">{b.group}</h3>}
                     <Answer
                       rfpId={rfpId}
                       a={b}
+                      mark={markMap.get(b.requirement_id)}
+                      waiting={print ? null : guesses?.views[b.requirement_id] ? (
+                        <BestGuessBlock rfpId={rfpId} requirementId={b.requirement_id} guess={guesses.views[b.requirement_id]} me={guesses.me} cost={guesses.cost} canWrite={canWrite} decide={guesses.decide} write={guesses.write} quiet={!b.item} />
+                      ) : changes?.rows[b.requirement_id]?.length ? (
+                        <RecordsAsProvider name={me}>
+                          <ChangesReview inline rows={changes.rows[b.requirement_id]} decide={changes.decide} acceptApprove={changes.acceptApprove} redo={changes.redo} place={changes.place} placeFact={changes.placeFact} resolves />
+                        </RecordsAsProvider>
+                      ) : null}
                       threads={threads[b.requirement_id] ?? []}
                       me={me}
                       people={people}
@@ -268,7 +343,7 @@ export function DocumentView({
                             responseItemId={b.item.response_item_id}
                             text={b.item.text}
                             version={b.item.version}
-                            approved={b.status === "approved"}
+                            approved={isApprovedStatus(b.status)}
                             sourceSet={b.item.sourceSet}
                             flagged={b.item.notes}
                             save={save}
@@ -294,6 +369,8 @@ export function DocumentView({
 function Answer({
   rfpId,
   a,
+  mark,
+  waiting,
   threads,
   me,
   people,
@@ -308,6 +385,10 @@ function Answer({
 }: {
   rfpId: string;
   a: DocumentAnswer;
+  /** Lite Draft page: the answer's one mark, and its one act on the row. */
+  mark?: AnswerMark;
+  /** Design, 14 Nov: what waits on the row (Signet's best guess, or a change's old and new words), shown to read and decide in place, so the row never asks to accept words it does not show. */
+  waiting?: React.ReactNode;
   threads: ThreadView[];
   me: string;
   people: CommentPerson[];
@@ -331,15 +412,23 @@ function Answer({
   // The margin holds the notes when there is room for them, and the comments always, out of As it prints.
   const showThreads = !print && (threads.length > 0 || drafting);
   const marked = useMemo(() => threads.flatMap((t) => (!t.resolved && t.words ? [{ phrase: t.words, thread: t.thread_id }] : [])), [threads]);
+  // The row's one act when its mark asks for one; what waits on the row has its own buttons instead.
+  const markAct = !!mark && !!MARK_WORDS[mark].act && canWrite && !editor && !waiting;
+  // While the row decides what waits on it, Edit lives in More too.
+  const quietAct = markAct || !!waiting;
   const firstSource = a.item ? (a.item.sourceSet?.[0]?.content_item_id ?? citedIds(a.item.text)[0] ?? null) : null;
   return (
     <div id={answerAnchor(a.requirement_id)} data-row={print ? undefined : a.requirement_id} className={cn("scroll-mt-4 grid gap-x-8 gap-y-2", !print && "@5xl:grid-cols-[minmax(0,68ch)_minmax(0,1fr)]")}>
       {/* The answer keeps the reading measure when the notes drop beneath it on a narrower page. */}
       <div className={cn("flex min-w-0 flex-col gap-1.5", !print && "max-w-[68ch]")}>
         {!print && <LeadInNote rows={a.lead_in} className="mb-1" />}
-        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "text-meta text-tertiary")}>
+        {!(print && a.answer_only) && <p className={cn("flex items-baseline gap-x-2", print ? "text-table font-semibold text-[color:var(--paper-ink)]" : "flex-wrap gap-y-1 text-meta text-tertiary")}>
           {!print && <span className="font-mono tabular-nums">{a.label}</span>}
-          <span className="min-w-0 text-pretty wrap-break-word">{a.question}</span>
+          {/* The mark leads: it is what to read first, with its one act beside it (Design, 14 Nov). */}
+          {!print && mark && MARK_WORDS[mark].mark && <MarkChip mark={mark} />}
+          {!print && markAct && <TextLink href={edit}>{MARK_WORDS[mark!].act}</TextLink>}
+          {/* On a narrow page the question takes its own full line under the number and mark. */}
+          <span className={cn("min-w-0 text-pretty wrap-break-word", !print && "order-last basis-full")}>{a.question}</span>
           {!print && (
             <span className="ml-auto flex shrink-0 items-baseline gap-2">
               {a.owner_name && <span className={a.mine ? "text-activity" : undefined}>{a.mine ? "You" : a.owner_name}</span>}
@@ -360,26 +449,31 @@ function Answer({
                     <span className={cn("size-1.5 rounded-full", dotTone)} aria-hidden />
                   </Link></Tip>
                 ))}
-              {canWrite && !editor && a.item && <CommentOnAnswer requirementId={a.requirement_id} responseItemId={a.item.response_item_id} />}
-              {a.item && onEdit && !editor ? (
+              {/* One act on a row, the rest in More (Design, 14 Nov): the mark's act leads, else Edit or Draft. */}
+              {canWrite && !editor && !quietAct && (a.item && onEdit ? (
                 <button type="button" onClick={onEdit} className={LINK_ALONE}>
                   Edit
                 </button>
               ) : (
-                // A viewer reads the page; there is nothing for them to open.
-                canWrite &&
-                !editor &&
-                (a.item || !start) && (
-                  <TextLink href={edit}>
-                    {a.item ? "Edit" : "Draft"}
-                  </TextLink>
-                )
+                (a.item || !start) && <TextLink href={edit}>{a.item ? "Edit" : "Draft"}</TextLink>
+              ))}
+              {canWrite && !editor && a.item && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger aria-label={`More for ${a.label}`} render={<Button variant="ghost" size="icon-sm" className="self-center text-muted-foreground data-popup-open:bg-surface-hover" />}>
+                    <Ellipsis aria-hidden />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-auto min-w-44">
+                    {quietAct && (onEdit ? <DropdownMenuItem onClick={onEdit}>Edit</DropdownMenuItem> : <DropdownMenuItem render={<Link href={edit} />}>Edit</DropdownMenuItem>)}
+                    <DropdownMenuItem onClick={() => openCommentForm({ requirementId: a.requirement_id, responseItemId: a.item!.response_item_id, quote: "" })}>Comment</DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </span>
           )}
         </p>}
         {!print && a.answer_only && <p className="text-meta text-muted-foreground">{ANSWER_ONLY_LINE}</p>}
-        {editor ?? (a.item ? (
+        {/* A waiting change shows its old and new words, and its words now when they moved on, so the answer is not shown twice. */}
+        {editor ?? (a.item && !(waiting && mark === "proposed_change") ? (
           // The selection bar acts on one answer's words, and finds the answer by these marks.
           <div data-answer={print ? undefined : a.requirement_id} data-item={print ? undefined : a.item.response_item_id}>
             <AnswerFigures requirementId={a.requirement_id} text={a.item.text} canWrite={canWrite && !print}>
@@ -395,8 +489,9 @@ function Answer({
             </AnswerFigures>
           </div>
         ) : (
-          (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>)
+          (waiting ? null : (start ?? <p className={cn("text-table italic", print ? "text-[color:var(--paper-ink)] opacity-50" : "text-tertiary")}>Not drafted yet</p>))
         ))}
+        {!editor && waiting}
       </div>
       {(showMargin || showThreads) && (
         <div className="flex max-w-[68ch] min-w-0 flex-col gap-3 @5xl:mt-6">
@@ -488,4 +583,10 @@ function groupBefore(blocks: DocumentSection["blocks"], i: number): string | und
 function PrintTag({ print }: { print: DocumentHeading["print"] }) {
   if (print === "contents") return null;
   return <span className="ml-2 align-baseline font-sans text-meta font-normal text-tertiary">{print === "hidden" ? "Not included" : "Not in the table of contents"}</span>;
+}
+
+/** One mark per answer, with no citation numbers (Lite walk, Draft note 6). A blank and a waiting decision read darker. */
+function MarkChip({ mark }: { mark: AnswerMark }) {
+  const strong = mark === "to_confirm" || mark === "question_changed" || mark === "proposed_change" || mark === "best_guess";
+  return <span className={cn("rounded-xs border px-1.5 text-meta", strong ? "border-foreground/40 text-foreground" : "border-border text-tertiary")}>{MARK_WORDS[mark].mark}</span>;
 }

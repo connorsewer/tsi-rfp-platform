@@ -9,6 +9,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { writingTeam } from "@/lib/write/owners";
 import { PERIOD_LABEL, PERIODS, type Period } from "./filter-words";
+import { DAY_MS } from "@/lib/time/day";
 
 export { PERIOD_LABEL, PERIODS, PREVIOUS_LABEL, type Period } from "./filter-words";
 
@@ -63,7 +64,6 @@ export function filterQuery(view: string, f: InsightsFilter): string {
   return q.toString();
 }
 
-const DAY = 86_400_000;
 
 /** The period's time span, or null for All time. A quarter is the chart's own quarter. */
 export function periodRange(period: Period, now: Date): Range | null {
@@ -72,7 +72,7 @@ export function periodRange(period: Period, now: Date): Range | null {
     const q = lastQuarters(now, 1)[0];
     return { start: q.start, end: now.getTime() + 1 };
   }
-  return { start: now.getTime() - 365 * DAY, end: now.getTime() + 1 };
+  return { start: now.getTime() - 365 * DAY_MS, end: now.getTime() + 1 };
 }
 
 /** The span just before the period, for its comparison line: the 12 months before, or the whole quarter before. */
@@ -82,7 +82,7 @@ export function previousRange(period: Period, now: Date): Range | null {
     const [prev, cur] = lastQuarters(now, 2);
     return { start: prev.start, end: cur.start };
   }
-  return { start: now.getTime() - 730 * DAY, end: now.getTime() - 365 * DAY };
+  return { start: now.getTime() - 730 * DAY_MS, end: now.getTime() - 365 * DAY_MS };
 }
 
 export function inRange(range: Range | null, at: string | null | undefined): boolean {

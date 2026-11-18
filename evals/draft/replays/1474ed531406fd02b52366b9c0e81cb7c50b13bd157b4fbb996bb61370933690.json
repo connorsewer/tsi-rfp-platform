@@ -1,0 +1,67 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "1474ed531406fd02b52366b9c0e81cb7c50b13bd157b4fbb996bb61370933690",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:58:19.415Z",
+  "cost_usd": 0.014065,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "# Higher-Education Student Accounts\n\nTSI has collected college and university student accounts since 1985, including first- and second-placement accounts, private student loans and state-funded loans. [eval-d424-student-accounts] TSI Canada provides third-party accounts receivable management services to the education sector and handles first- and second-placement portfolios. [1a1ac97e-ec63-422f-86f6-83c9c024ea93]\n\n# Historical Recovery Rates\n\nFor first-placement student accounts, TSI recovered 24.1% of dollars placed in 2022 and 19.3% in 2023. For second-placement accounts, TSI recovered 15.2% in 2022 and 10.4% in 2023. [eval-d424-student-accounts]\n\n# Calculation and Performance Factors\n\nTSI calculates each recovery rate as gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement. TSI compares results by debt type, balance, account age at placement and prior collection activity—factors that affect how recovery performance should be assessed. [eval-d424-student-accounts]",
+      "claims": [
+        {
+          "claim_text": "TSI has collected college and university student accounts since 1985, including first- and second-placement accounts, private student loans and state-funded loans.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI Canada serves the education sector and handles first- and second-placement portfolios.",
+          "source_ids": [
+            "1a1ac97e-ec63-422f-86f6-83c9c024ea93"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI's first-placement student-account recovery rates were 24.1% in 2022 and 19.3% in 2023; second-placement rates were 15.2% and 10.4%, respectively.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI calculates recovery rates using gross dollars collected divided by total dollars placed, multiplied by 100, over the first 12 months after placement.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        },
+        {
+          "claim_text": "TSI compares results by debt type, balance, account age at placement and prior collection activity.",
+          "source_ids": [
+            "eval-d424-student-accounts"
+          ],
+          "support_class": "direct_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.9,
+        "requirement_coverage": 1,
+        "freshness": 0.65,
+        "promise_risk": 0.15,
+        "overall": 0.84
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm the unreviewed historical recovery figures and calculation before submission.",
+        "Confirm whether the reported student-account results are applicable to TSI Canada's operations."
+      ],
+      "open_questions": [
+        "Were the reported student-account recovery rates achieved by TSI Canada or by another TSI operation?"
+      ]
+    },
+    "failure": null
+  }
+}

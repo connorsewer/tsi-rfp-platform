@@ -140,7 +140,7 @@ export type Sent = { ok: true; status: TurnStatus } | { ok: false; message: stri
  * How a press went. `link` is a link the act made, for the card's maker alone: shown once, in the
  * card, and never kept anywhere else.
  */
-export type Pressed = { ok: boolean; message: string; code?: string; link?: PressedLink; links?: PressedLinks };
+export type Pressed = { ok: boolean; message: string; code?: string; link?: PressedLink; links?: PressedLinks; download?: { path: string; name: string }; copy?: string };
 export type PressedLink = { path: string; expires_at: string | null; emailed_to: string | null };
 /** The links an act made one per record or one per owner, each named by it. */
 export type PressedLinks = Array<{ path: string; label: string | null }>;
@@ -531,7 +531,7 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
       // An always-human card's own fields come with its press, as the person filled them.
       const res = await fetch(`${ENDPOINT}/press`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ card_id, decision, ...(edits ? { edits } : {}) }) }).catch(() => null);
       if (!res) return { ok: false, message: "Signet could not be reached. Check your connection and press again." };
-      const body = await readJson<{ ok?: boolean; code?: string; message?: string; link?: { path?: unknown; expires_at?: unknown }; links?: unknown; result?: { emailed_to?: unknown } }>(res);
+      const body = await readJson<{ ok?: boolean; code?: string; message?: string; link?: { path?: unknown; expires_at?: unknown }; links?: unknown; download?: { path?: unknown; name?: unknown }; copy?: unknown; result?: { emailed_to?: unknown } }>(res);
       if (res.ok && body?.ok) {
         void load(idRef.current);
         const link =
@@ -541,7 +541,8 @@ export function useAsk(id: string | null, onNamed: (conversation_id: string) => 
         const links: PressedLinks = Array.isArray(body.links)
           ? body.links.flatMap((l: { path?: unknown; label?: unknown }) => (typeof l?.path === "string" ? [{ path: l.path, label: typeof l.label === "string" ? l.label : null }] : []))
           : [];
-        return { ok: true, message: body.message ?? "Done.", ...(link ? { link } : {}), ...(links.length ? { links } : {}) };
+        const download = typeof body.download?.path === "string" && body.download.path.startsWith("/") && typeof body.download.name === "string" ? { path: body.download.path, name: body.download.name } : null;
+        return { ok: true, message: body.message ?? "Done.", ...(link ? { link } : {}), ...(links.length ? { links } : {}), ...(download ? { download } : {}), ...(typeof body.copy === "string" ? { copy: body.copy } : {}) };
       }
       // A refusal for how things stand (anything but a form error) reads the card again, so its buttons match it.
       if (body?.code && !FORM_CODES.has(body.code)) void load(idRef.current);

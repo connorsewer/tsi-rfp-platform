@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "a0a2196ae5ad3c1c2dafdec7014d60cfc6e0cf836aeca32d875499b1db5f93a8",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:55.904Z",
+  "cost_usd": 0.01323,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada develops an individual collection work plan and process based on your requirements and the characteristics of your portfolio. [450ee2d1-5902-411d-857e-193a5c8ec52f] TSI’s collection procedures comply with applicable regulations and good business practices for account administration and management. [993272ea-1d07-4022-9ba1-a603e8142e79] TSI retains debtor correspondence, financial transactions and other documentation pertinent to each account. [993272ea-1d07-4022-9ba1-a603e8142e79]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada develops an individual collection work plan and process based on client requirements and portfolio characteristics.",
+          "source_ids": [
+            "450ee2d1-5902-411d-857e-193a5c8ec52f"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI’s collection procedures comply with applicable regulations and good business practices for account administration and management.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI retains debtor correspondence, financial transactions and other documentation pertinent to each account.",
+          "source_ids": [
+            "993272ea-1d07-4022-9ba1-a603e8142e79"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.87,
+        "requirement_coverage": 0.55,
+        "freshness": 0.45,
+        "promise_risk": 0.18,
+        "overall": 0.6
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Canadian collections compliance"
+      ],
+      "open_questions": [
+        "Confirm how TSI Canada identifies, implements and monitors applicable federal, provincial and local requirements and regulatory body decisions in each collection jurisdiction.",
+        "Confirm whether TSI Canada has jurisdiction-specific licensing, training or monitoring practices that should be described."
+      ]
+    },
+    "failure": null
+  }
+}

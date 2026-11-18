@@ -3,8 +3,9 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+import { clearEvidenceCache } from "@/components/evidence/evidence-cache";
 import { focusWhenReady } from "@/components/shell/focus";
-import { useKeys } from "@/components/shell/keymap";
+import { onKeyAct, useKeys } from "@/components/shell/keymap";
 
 /**
  * D-100, docs/ui/interaction.md "Undo". One Undo for the whole app, two ways to keep it:
@@ -21,6 +22,8 @@ import { useKeys } from "@/components/shell/keymap";
  */
 
 export const UNDO_MS = 6_000;
+/** How long a toast with an Undo button stays, unless the act sets its own length. */
+export const UNDO_TOAST_MS = 10_000;
 
 export interface Result {
   ok: boolean;
@@ -157,6 +160,7 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
           duration: 10_000,
           action: { label: "Open", onClick: () => goBack(p.held.back, p.held.key, p.held.data) },
         });
+      clearEvidenceCache();
       router.refresh();
     },
     [store, router, goBack],
@@ -191,6 +195,8 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
 
   const offer = useCallback(
     (r: Reversible) => {
+      // An act that offers Undo has just written.
+      clearEvidenceCache();
       let used = false;
       const undo = () => {
         if (used) return;
@@ -201,10 +207,11 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
           if (!u.ok) return void toast.error(u.message);
           toast(u.message, { duration: 2_500 });
           goBack(r.back, null, null);
+          clearEvidenceCache();
           router.refresh();
         });
       };
-      const duration = r.duration ?? 10_000;
+      const duration = r.duration ?? UNDO_TOAST_MS;
       const id = toast(r.message, { duration, action: { label: "Undo", onClick: undo } });
       store.setLast(undo);
       setTimeout(() => store.clearLast(undo), duration);
@@ -230,10 +237,39 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     };
   }, [store, flush]);
 
+  // A press that can write writes the held act first (D-522). Next sends server actions one at a time, in the order they
+  // start, so the held act lands before the act pressed: an Accept, then a Save on the same answer, or a Reject, then
+  // Accept all, land in that order. A press that only moves or opens keeps Undo: a link (the provider lives in the shell,
+  // and leaving the page writes it), a tab, a control that opens a menu or a fold, and a shortcut that only moves
+  // (`onlyMoves`). The toast's own Undo is not a press elsewhere, nor is Cmd+Z.
+  useEffect(() => {
+    const WRITES =
+      "button:not([aria-expanded]):not([aria-haspopup]):not([role=tab]), [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=switch], [role=checkbox], input[type=submit], input[type=checkbox], input[type=radio]";
+    const writes = (t: EventTarget | null) => t instanceof Element && !t.closest("[data-sonner-toaster]") && t.closest(WRITES) !== null;
+    const press = (e: Event) => {
+      if (store.pending.size && (e.type === "submit" ? !(e.target instanceof Element && e.target.closest("[data-sonner-toaster]")) : writes(e.target))) void flush();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (store.pending.size && (e.key === "Enter" || e.key === " ") && !e.metaKey && !e.ctrlKey && !e.altKey && writes(e.target)) void flush();
+    };
+    const off = onKeyAct(() => {
+      if (store.pending.size) void flush();
+    });
+    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("submit", press, true);
+    document.addEventListener("keydown", key, true);
+    return () => {
+      off();
+      document.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("submit", press, true);
+      document.removeEventListener("keydown", key, true);
+    };
+  }, [store, flush]);
+
   useKeys(
     [
       {
-        keys: "mod+z",
+        keys: "mod+z", moves: true,
         label: "Undo the last act",
         run: () => {
           if (!store.last) return false;

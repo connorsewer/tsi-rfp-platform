@@ -3,13 +3,14 @@ import { isBackground } from "./file-roles";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { latestResponses } from "@/lib/domain/latest-version";
-import { document_chunks, package_items, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { document_chunks, jobs, package_items, requirement_reads, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import type { AiGateway, JudgeQuestion } from "@/lib/ai-gateway/contracts";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { mapLimit } from "@/lib/concurrency";
-import { bestPassage, contentWords } from "@/lib/draft/sentences";
+import { bestPassageIn, contentWords, passageIndex, type PassageIndex } from "@/lib/draft/sentences";
+import { sha256Hex } from "@/lib/text/hash";
 import { sendBack } from "@/lib/review/states";
 import { parseLooseDate } from "@/lib/retrieve/import/document-classify";
 import { dayInZone, timeInZone, validZone, zonedWallToUtc, zoneOr } from "@/lib/time/zone";
@@ -168,11 +169,40 @@ export interface AddendumCandidate {
   state: { question: string; addendum_passage: string };
 }
 
+/** Files whose index is kept: the RFPs with unchecked addenda open at once. A 400-page file's index is about 7 MB, so 8 stay under 60 MB. */
+const INDEXES_KEPT = 8;
+const indexes = new Map<string, PassageIndex>();
+/** How many indexes were built, not served from memory. Tests read it. */
+export const addendumIndexStats = { built: 0 };
+
+/**
+ * D-466: a file's passage index, kept between requests. Today and every page's shell read the
+ * candidates of each unchecked addendum, and building the index is most of that work. The key is
+ * the words themselves, not the file and its read time: a scan's picture-read words join the page
+ * text later without a new read time, and a kept index must never miss them.
+ */
+export function addendumIndex(text: string): PassageIndex {
+  const key = `${PASSAGE_CHARS}:${sha256Hex(text)}`;
+  const kept = indexes.get(key);
+  if (kept) {
+    // Most recently used goes last, so the oldest is the first to go.
+    indexes.delete(key);
+    indexes.set(key, kept);
+    return kept;
+  }
+  const made = passageIndex(text, PASSAGE_CHARS);
+  addendumIndexStats.built++;
+  indexes.set(key, made);
+  if (indexes.size > INDEXES_KEPT) indexes.delete(indexes.keys().next().value!);
+  return made;
+}
+
 export function addendumCandidates(text: string, reqs: Array<{ requirement_id: string; requirement_text: string }>, named: Set<string>): AddendumCandidate[] {
   if (!text.trim()) return [];
+  const index = addendumIndex(text);
   return reqs
     .filter((r) => !named.has(r.requirement_id) && new Set(contentWords(r.requirement_text)).size >= 4)
-    .map((r) => ({ r, p: bestPassage(r.requirement_text, text, PASSAGE_CHARS) }))
+    .map((r) => ({ r, p: bestPassageIn(index, r.requirement_text) }))
     .filter(({ p }) => p.overlap >= CANDIDATE_OVERLAP)
     .sort((a, b) => b.p.overlap - a.p.overlap)
     .slice(0, MAX_CANDIDATES)
@@ -353,6 +383,19 @@ export function addendaToCheck(db: Db, rfp_id: string): AddendumImpact[] {
     // A background file is never checked as an addendum: it is read for nothing.
     .filter((i) => i.at > first.at && !isBackground(i));
   if (!later.length) return [];
+  // D-518: a file a read of the requirements took in while it ran (added on Files during the read) is part of the
+  // RFP, not an addendum: that read's job started before the file came. A file read later is still checked as one.
+  const at = new Map(later.map((i) => [i.id, i.at] as const));
+  const readAsRfp = new Set(
+    db
+      .select({ id: requirement_reads.package_item_id, started: jobs.started_at })
+      .from(requirement_reads)
+      .innerJoin(jobs, and(eq(jobs.correlation_id, requirement_reads.correlation_id), eq(jobs.rfp_id, rfp_id)))
+      .where(and(eq(requirement_reads.rfp_id, rfp_id), inArray(requirement_reads.package_item_id, later.map((i) => i.id))))
+      .all()
+      .filter((r) => !!r.started && r.started < at.get(r.id)!)
+      .map((r) => r.id),
+  );
   const checked = new Set(
     db
       .select({ id: workflow_events.related_object_id })
@@ -362,7 +405,7 @@ export function addendaToCheck(db: Db, rfp_id: string): AddendumImpact[] {
       .map((e) => e.id),
   );
   return later
-    .filter((i) => !checked.has(i.id))
+    .filter((i) => !checked.has(i.id) && !readAsRfp.has(i.id))
     .sort((a, b) => a.at.localeCompare(b.at))
     .map((i) => impactOf(db, rfp_id, i.id))
     .filter((x): x is AddendumImpact => x !== null);

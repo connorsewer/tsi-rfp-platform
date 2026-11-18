@@ -2,13 +2,14 @@ import { expertQuestionText } from "@/lib/governance/expert-text";
 import { expertStatementsFor } from "./statements";
 import { withCurrentProof } from "@/lib/governance/registry";
 import { asksAboutGate } from "./gate-verdicts";
+import { choiceLists } from "./gate-choice-ask";
 import { and, desc, eq, gt } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { frozenSourcesFor } from "@/lib/draft/sources";
 import { ownedDomains } from "./sme";
 import type { ReviewRequestRow } from "./review-links";
-import { plainText } from "@/lib/text/rich";
+import { plainText, rowsAsWords } from "@/lib/text/rich";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { leadInOf } from "@/lib/write/lead-in";
 import { isUntouchedAi } from "@/lib/draft/authorship";
@@ -47,7 +48,7 @@ export function reviewPacketFor(db: Db, request: ReviewRequestRow) {
     reviewer,
     rfp: rfp && { rfp_name: rfp.rfp_name, issuer_name: rfp.issuer_name, submission_deadline: rfp.submission_deadline, submission_timezone: rfp.submission_timezone },
     domains,
-    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: requirement.requirement_text, lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
+    requirement: requirement && { label: labelFixer(db, requirement.rfp_id)(requirement.source_label), text: rowsAsWords(requirement.requirement_text), lead_in: leadInOf(db, requirement.rfp_id, requirement.requirement_id) },
     // The version under review is the latest and still the drafter's words.
     answer: answer ? { title: null, text: answer.response_text, version: answer.version, claims: answer.claims, flags: withCurrentProof(db)(answer.governance_flags), untouched_ai: isUntouchedAi(db, answer.response_item_id) } : null,
     sources: (frozen?.used ?? []).map((s) => ({ rank: s.rank, content_item_id: s.content_item_id, title: s.title, trust_status: s.trust_status, excerpt: plainText(s.body).slice(0, 2000) })),
@@ -88,6 +89,9 @@ export function expertQuestionFor(db: Db, request: ReviewRequestRow) {
       // D-271: a gate asks "Can TSI meet this?", and the expert says so for themselves.
       gate: asksAboutGate(db, question),
       verdict: question.verdict ?? null,
+      // D-402: on a one-choice gate, the choices to name one of, and the one named.
+      choices: asksAboutGate(db, question) ? choiceLists(db, question) : [],
+      gate_choices: question.gate_choices ?? null,
       // D-338: the statements to check, with no source words; a gate has none.
       statements: expertStatementsFor(db, question.sme_question_id),
     },

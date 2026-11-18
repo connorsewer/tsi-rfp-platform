@@ -5,6 +5,8 @@ import { DOC_TYPE_LABELS, classifyDocument, versionDate, type DocType, type Enti
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { isListedForm, type RequiredFormTiming } from "@/lib/extract/listed-forms";
+import { tsiDay } from "@/lib/time/days";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-021. Matches an RFP's required artifacts ("Certificate of Insurance", "W-9") to the
@@ -20,7 +22,7 @@ const MATCHABLE = new Set<DocType>([
 
 /** Trust states a file can't be attached from: retired, replaced or refused. */
 
-/** How far ahead a valid-through date reads as "expiring". Matches the library's Expiring queue. */
+/** How far ahead a file's valid-through date reads as "expiring". */
 export const EXPIRING_DAYS = 30;
 
 export type DocState = "current" | "expiring" | "expired" | "replaced";
@@ -44,10 +46,8 @@ export interface AttachedDoc extends LibraryDoc {
   state: DocState;
 }
 
-const isoDay = (d: Date) => d.toISOString().slice(0, 10);
-
 export function addDays(day: string, days: number): string {
-  return isoDay(new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000));
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
 }
 
 /** Where a file stands today. `replaced` wins: a newer version is what should go out. */
@@ -136,7 +136,7 @@ export interface ArtifactLibraryState {
  * D-150: a row merged into another, or read as a requirement rather than a file, isn't one.
  */
 export function artifactLibraryStates(db: Db, rfp_id: string, now: Date = new Date()): ArtifactLibraryState[] {
-  const today = isoDay(now);
+  const today = tsiDay(now);
   const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.lob;
   const entity = entityForLob(lob);
   const docs = libraryDocuments(db);
@@ -168,7 +168,7 @@ export function artifactLibraryStates(db: Db, rfp_id: string, now: Date = new Da
  * what needs a renewal. Replaced and archived files are left out, since a newer one exists.
  */
 export function documentsToRenew(db: Db, now: Date = new Date()): AttachedDoc[] {
-  const today = isoDay(now);
+  const today = tsiDay(now);
   return libraryDocuments(db)
     .map((d) => ({ ...d, state: docState(d, today) }))
     .filter((d) => d.state === "expired" || d.state === "expiring")

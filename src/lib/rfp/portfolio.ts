@@ -1,5 +1,6 @@
 import { asksLive } from "./deadline-state";
 import { and, inArray, notInArray, sql } from "drizzle-orm";
+import { LAST_ROW_WINS_SQL, VALUE_SQL } from "@/lib/extract/field-value";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import type { Db } from "@/lib/domain/db";
 import { jobs, rfp_opportunities } from "@/lib/domain/schema";
@@ -41,7 +42,7 @@ export function portfolioRows(db: Db, now = new Date(), acts: readonly Act[] = [
   // The deadline as the package wrote it, so the list reads the same clock as the RFP header.
   const deadlineSource = new Map(
     db
-      .all<{ rfp_id: string; v: string | null }>(sql`select rfp_id, coalesce(human_value, normalized_value, extracted_value) as v from extracted_fields where field_name = 'submission_deadline'`)
+      .all<{ rfp_id: string; v: string | null }>(sql.raw(`select rfp_id, ${VALUE_SQL} as v from extracted_fields where field_name = 'submission_deadline' order by ${LAST_ROW_WINS_SQL}`))
       .map((r) => [r.rfp_id, r.v] as const),
   );
   const tracked = trackedOnlyRfpIds(db);

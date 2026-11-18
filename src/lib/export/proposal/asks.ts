@@ -468,7 +468,16 @@ export function undoAsksEdit(db: Db, input: { rfp_id: string; event_id: string; 
 
 /** What the RFP asks the summary to cover, in order, for Signet's summary writer (D-265): only what the words must say. */
 export function summaryCovers(db: Db, rfp_id: string): UntrustedText[] {
-  return partAsks(eventsOf(db, rfp_id), "summary")
+  return covers(db, rfp_id, "summary");
+}
+
+/** D-414. The same for the letter, for Signet's letter writer. */
+export function letterCovers(db: Db, rfp_id: string): UntrustedText[] {
+  return covers(db, rfp_id, "letter");
+}
+
+function covers(db: Db, rfp_id: string, part: AskPart): UntrustedText[] {
+  return partAsks(eventsOf(db, rfp_id), part)
     .filter((a) => a.kind === "content")
     .map((a) => ({ source_object_type: "rfp_ask", source_object_id: a.id, text: a.words }));
 }

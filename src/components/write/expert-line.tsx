@@ -7,6 +7,7 @@ import { label } from "@/components/rfp/labels";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import type { Contact, SubjectCover } from "@/lib/people/directory";
+import type { ChosenExpert } from "@/lib/write/experts";
 import { FormError } from "@/components/tsi/form-error";
 import { useCanWrite } from "@/components/shell/who-can";
 import { DatePicker } from "@/components/tsi/date-picker";
@@ -30,15 +31,19 @@ function Who({ c, role }: { c: Contact; role?: string }) {
 /**
  * D-022. One quiet line under a question's owner: the subject area, its team, the expert and
  * their backup. While the expert is away the line says the backup covers; marking someone
- * away or back is a small inline form, recorded under the actor's name.
+ * away or back is a small inline form, recorded under the actor's name. D-537: once a person
+ * chose the row's expert, the line names that choice alone; the subject area's people are a
+ * suggestion and never show over it.
  */
 export function ExpertLine({
   cover,
+  chosen = null,
   today,
   setAway,
   inline = false,
 }: {
-  cover: SubjectCover;
+  cover: SubjectCover | null;
+  chosen?: ChosenExpert | null;
   today: string;
   setAway: (fd: FormData) => Promise<{ ok: boolean; message: string }>;
   /** On the owner's line, the subject area moves to the hover. */
@@ -50,10 +55,12 @@ export function ExpertLine({
   const [editing, setEditing] = useState(false);
   const [until, setUntil] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { owner, backup } = cover;
+  // The person Away? applies to: the chosen expert, else the subject area's owner.
+  const owner = chosen ? (chosen.kind === "person" ? chosen.contact : null) : (cover?.owner ?? null);
+  const backup = chosen ? null : (cover?.backup ?? null);
   const away = owner?.away_until && owner.away_until >= today ? owner.away_until : null;
   const team = (owner ?? backup)?.department;
-  const area = [cover.subject ?? label(cover.domain), team].filter(Boolean).join(" · ");
+  const area = chosen || !cover ? null : [cover.subject ?? label(cover.domain), team].filter(Boolean).join(" · ");
 
   const send = (value: string | null) => {
     if (!owner || pending) return;
@@ -72,7 +79,19 @@ export function ExpertLine({
   };
 
   let who: React.ReactNode;
-  if (cover.why === "owner_away" && owner && backup) {
+  if (chosen && chosen.kind !== "person") {
+    who = chosen.kind === "department" ? `${chosen.name} department` : "No expert";
+  } else if (chosen && !owner) {
+    // Chosen, then left People: the name Triage shows, and nobody to mark away.
+    who = chosen.name;
+  } else if (chosen && owner) {
+    who = (
+      <>
+        <Who c={owner} />
+        {away && <> (away until {day(away)})</>}
+      </>
+    );
+  } else if (cover?.why === "owner_away" && owner && backup) {
     who = (
       <>
         <Who c={owner} /> is away until {day(away!)}. <Who c={backup} role="backup" /> covers.
@@ -102,10 +121,10 @@ export function ExpertLine({
 
   return (
     <div className={inline ? "contents" : "flex flex-col gap-1 text-table"}>
-      <Tip plain text={inline ? area : undefined}><div className={inline ? "flex min-w-0 items-baseline gap-2" : "flex items-baseline gap-3"}>
+      <Tip plain text={inline ? (area ?? undefined) : undefined}><div className={inline ? "flex min-w-0 items-baseline gap-2" : "flex items-baseline gap-3"}>
         <span className="shrink-0 text-muted-foreground">Expert</span>
         <span className="min-w-0 flex-1 text-pretty text-muted-foreground">
-          {!inline && <>{area} · </>}
+          {!inline && area && <>{area} · </>}
           {who}
           {owner && canWrite && !editing && (
             <>

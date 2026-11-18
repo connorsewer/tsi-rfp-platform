@@ -3,8 +3,6 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { exhibit_versions, rfp_exhibits } from "@/lib/domain/schema";
 import { exhibitsOf, type ExhibitKind } from "./read";
-import { versionBytes } from "./store";
-import { count } from "@/lib/format/count";
 
 /**
  * D-238 (SD-PR3). The exhibits that go out with the response: every exhibit tied to a requirement,
@@ -85,39 +83,4 @@ export function packageExhibits(db: Db, rfp_id: string): PackageExhibit[] {
       },
     ];
   });
-}
-
-/** The ones that go beside the Word document as files: everything but a picture, whose file is still on the volume. */
-export function besideTheDocument(exhibits: readonly PackageExhibit[]): Array<PackageExhibit & { bytes: Buffer }> {
-  return exhibits.flatMap((e) => {
-    if (e.kind === "image") return [];
-    const bytes = versionBytes(e);
-    return bytes ? [{ ...e, bytes }] : [];
-  });
-}
-
-/** "See Exhibit 2." / "See Exhibits 2 and 3." / "See Exhibits 1, 2 and 4.", or null for none. */
-export function seeExhibits(numbers: readonly number[]): string | null {
-  const ns = [...new Set(numbers)].sort((a, b) => a - b);
-  if (!ns.length) return null;
-  if (ns.length === 1) return `See Exhibit ${ns[0]}.`;
-  return `See Exhibits ${ns.slice(0, -1).join(", ")} and ${ns.at(-1)}.`;
-}
-
-/** The exhibit numbers each requirement refers to, for "See Exhibit N." after its answer. */
-export function exhibitNumbersByRequirement(exhibits: readonly PackageExhibit[]): Map<string, number[]> {
-  const out = new Map<string, number[]>();
-  for (const e of exhibits) for (const r of e.requirement_ids) out.set(r, [...(out.get(r) ?? []), e.number]);
-  return out;
-}
-
-/** What the Export page says the package does with its exhibits. */
-export function packageWords(exhibits: readonly PackageExhibit[]): string {
-  const file = exhibits.find((e) => e.kind !== "image");
-  const pictures = exhibits.some((e) => e.kind === "image");
-  const head = `${count(exhibits.length, "exhibit")} tied to questions. Each answer says \u201cSee Exhibit N.\u201d`;
-  if (!file) return `${head} The pictures go in the Word document.`;
-  const named = `named like \u201c${packageName(file.number, "name", file.file_name.split(".").pop() ?? "pdf")}\u201d`;
-  if (!pictures) return `${head} The files go in the .zip, ${named}.`;
-  return `${head} Pictures go in the Word document; other files go in the .zip, ${named}.`;
 }

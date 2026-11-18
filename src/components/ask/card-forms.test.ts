@@ -83,3 +83,11 @@ describe("which fields the card asks for now", () => {
     expect(askedOn(decision, {}, person)).toBe(true);
   });
 });
+
+describe("a pick the press needs", () => {
+  it("is asked for beside the button in the field's own words", async () => {
+    const { choosePrompt } = await import("./act-card");
+    expect(choosePrompt("Where the words go")).toBe("Choose where the words go.");
+    expect(choosePrompt("Keep this one instead")).toBe("Choose one for “Keep this one instead”.");
+  });
+});

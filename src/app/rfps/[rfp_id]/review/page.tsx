@@ -21,13 +21,14 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { addRoutePerson } from "@/app/intake/actions";
 import { routeChoices } from "@/lib/intake/intake-view";
-import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
+import { approveQuestionDispatch, sendQuestionsToExpert, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { seesSuperAdminEdits } from "@/lib/shell/me";
+import { rowsAsWords } from "@/lib/text/rich";
 
 export const metadata = { title: "Expert questions · Signet" };
 export const dynamic = "force-dynamic";
@@ -57,7 +58,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   // A viewer reads the due date; the act would refuse them anyway.
   const canEdit = await seesRfpEdits(db, rfp_id);
   // The tab's one act, the same menu on both tabs: a question, a review of an answer, or a document.
-  const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
+  const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} chosenTo={page.chosenTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
   if (!page.packets) {
     const { rows, roster } = page;
     const now = new Date();
@@ -69,6 +70,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         live={rfpAsksLive(db, rfp_id, now)}
         roster={roster}
         approve={approveQuestionDispatch}
+        sendAll={canEdit ? sendQuestionsToExpert : undefined}
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         reword={canEdit ? changeQuestionWords : undefined}
@@ -119,7 +121,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
                     }
                     bodyClassName="flex flex-col gap-2 p-4 text-table"
                   >
-                    <p className="text-pretty">{entry.requirement.requirement_text}</p>
+                    <p className="text-pretty whitespace-pre-line">{rowsAsWords(entry.requirement.requirement_text)}</p>
                     <h3 className={H3}>What they are asked to confirm</h3>
                     <ul className="flex list-disc flex-col gap-1 pl-4 marker:text-tertiary">
                       {entry.requested_action.map((a, i) => (

@@ -71,6 +71,8 @@ export function threadsForWord(db: Db, rfp_id: string, requirement_ids: readonly
 
 /** One comment as the file holds it (`word-extras.ts` reads it). */
 export interface CommentInFile {
+  /** D-414: on the cover or the letter of a branded copy. It lands on no answer; Changes from Word shows it. */
+  letter?: boolean;
   /** Its paragraph id, when Word kept one. */
   key: string | null;
   /** The paragraph id of the comment it replies to. */
@@ -235,8 +237,9 @@ export function commentsFromWord(
   };
 
   // Roots first, so a reply in the same file finds the thread a new comment started.
-  const roots = input.comments.filter((c) => !c.parent);
-  const replies = input.comments.filter((c) => c.parent);
+  // D-414: a comment on a branded copy's cover or letter lands on no answer; Changes from Word shows it.
+  const roots = input.comments.filter((c) => !c.parent && !c.letter);
+  const replies = input.comments.filter((c) => c.parent && !c.letter);
   for (const c of roots) {
     const text = clip(c.text.trim(), COMMENT_MAX);
     if (!text) continue;

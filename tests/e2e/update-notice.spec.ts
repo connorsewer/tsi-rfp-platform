@@ -127,3 +127,132 @@ test("after a held act, a link press still opens its page, as a full load", asyn
   await expect(page).toHaveURL(/\/rfps$/);
   await expect(page.getByText(HELD)).toHaveCount(0);
 });
+
+/**
+ * D-387: a server action sent while a deploy swaps the copies gets the proxy's 502. Each case sends an action id the
+ * build does not have, from the page once it has hydrated, and answers it here, so nothing is written.
+ */
+test.describe("an act sent during a restart", () => {
+  const RESENDING = "Signet is restarting. Your change is being sent again. Please wait.";
+  const UNREACHED = "Signet could not be reached. Your last change was not saved. Copy any text you typed, then reload the page.";
+  const gap = { status: 502, contentType: "application/json", body: '{"status":"error","code":502,"message":"Application failed to respond"}' };
+  const saved = { status: 200, contentType: "text/x-component", body: '0:{"a":"$@1"}\n1:null\n' };
+
+  /** Sends one act (or `presses` of the same act) and keeps how each settled on the page. */
+  async function send(page: import("@playwright/test").Page, presses = 1) {
+    await page.evaluate((n) => {
+      const w = window as unknown as { settled: string[] };
+      w.settled = [];
+      for (let i = 0; i < n; i++)
+        void fetch(location.href, { method: "POST", headers: { "next-action": "00d387d387" }, body: '["same"]' }).then(
+          (r) => r.text().then((t) => w.settled.push(`${r.status} ${t.length}`)),
+          () => w.settled.push("threw"),
+        );
+    }, presses);
+  }
+  /** Only this test's act; the page's own actions pass as they come. */
+  const ours = (route: import("@playwright/test").Route) => route.request().method() === "POST" && route.request().headers()["next-action"] === "00d387d387";
+  const settled = (page: import("@playwright/test").Page) => page.evaluate(() => (window as unknown as { settled: string[] }).settled);
+
+  async function open(page: import("@playwright/test").Page) {
+    await page.clock.install();
+    await page.goto("/today");
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    // The wrap is in place once the page has hydrated.
+    await page.waitForFunction(() => !!document.querySelector("#main") && Object.keys(document.querySelector("#main")!).some((k) => k.startsWith("__reactFiber$")));
+  }
+
+  test("a fast 502 is sent again under a quiet line, and the line goes once it lands", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/today", (route) => {
+      if (!ours(route)) return route.fallback();
+      posts++;
+      return route.fulfill(posts === 1 ? gap : saved);
+    });
+    await open(page);
+    await send(page);
+    const line = page.getByRole("status").filter({ hasText: RESENDING });
+    await expect(line).toBeVisible();
+    // No press on this line: a reload would lose the change.
+    await expect(line.getByRole("button")).toHaveCount(0);
+    await page.clock.fastForward(2_100);
+    await expect.poll(() => settled(page)).toEqual([`200 ${saved.body.length}`]);
+    await expect(page.getByText(RESENDING)).toHaveCount(0);
+    expect(posts).toBe(2);
+  });
+
+  test("a second press while it is sent again joins it and is not sent twice", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/today", (route) => {
+      if (!ours(route)) return route.fallback();
+      posts++;
+      return route.fulfill(posts <= 2 ? gap : saved);
+    });
+    await open(page);
+    await send(page, 2);
+    await expect(page.getByText(RESENDING)).toBeVisible();
+    await page.clock.fastForward(2_100);
+    await expect.poll(() => settled(page)).toHaveLength(2);
+    expect(await settled(page)).toEqual([`200 ${saved.body.length}`, `200 ${saved.body.length}`]);
+    // Two first sends met the gap; one resend carried both presses.
+    expect(posts).toBe(3);
+  });
+
+  test("when every resend meets the gap, the line turns into the not saved line", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/today", (route) => {
+      if (!ours(route)) return route.fallback();
+      posts++;
+      return route.fulfill(gap);
+    });
+    await open(page);
+    await send(page);
+    await expect(page.getByText(RESENDING)).toBeVisible();
+    // Each wait in turn, moving on once its resend is answered: the clock moved while a send is out would make it slow.
+    for (const ms of [2_000, 4_000, 8_000, 16_000, 30_000]) {
+      const answered = page.waitForResponse((r) => r.request().headers()["next-action"] === "00d387d387");
+      await page.clock.fastForward(ms + 100);
+      await answered;
+      await page.evaluate(() => new Promise((done) => setTimeout(done, 0)));
+    }
+    const line = page.getByRole("status").filter({ hasText: UNREACHED });
+    await expect(line).toBeVisible();
+    await expect(line.getByRole("button", { name: "Reload page" })).toBeVisible();
+    await expect(page.getByText(RESENDING)).toHaveCount(0);
+    expect(posts).toBe(6);
+    // Held: the act never settles, so nothing claims a save.
+    expect(await settled(page)).toEqual([]);
+  });
+
+  test("a slow 502 is not sent again: the act may have run", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/today", async (route) => {
+      if (!ours(route)) return route.fallback();
+      posts++;
+      await page.clock.fastForward(4_000);
+      return route.fulfill(gap);
+    });
+    await open(page);
+    await send(page);
+    await expect(page.getByRole("status").filter({ hasText: UNREACHED })).toBeVisible();
+    await page.clock.fastForward(61_000);
+    expect(posts).toBe(1);
+    await expect(page.getByText(RESENDING)).toHaveCount(0);
+  });
+
+  test("a resend that lands on a new build without the act shows the updated line", async ({ page }) => {
+    let posts = 0;
+    await page.route("**/today", (route) => {
+      if (!ours(route)) return route.fallback();
+      posts++;
+      return posts === 1
+        ? route.fulfill(gap)
+        : route.fulfill({ status: 404, headers: { "x-nextjs-action-not-found": "1" }, contentType: "text/plain", body: "Server action not found." });
+    });
+    await open(page);
+    await send(page);
+    await page.clock.fastForward(2_100);
+    await expect(page.getByRole("status").filter({ hasText: HELD })).toBeVisible();
+    await expect(page.getByText(RESENDING)).toHaveCount(0);
+  });
+});

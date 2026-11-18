@@ -1,0 +1,30 @@
+{
+  "id": "S2-169",
+  "step": 2,
+  "acts": true,
+  "class": "confirm",
+  "who": "W1",
+  "where": "/rfps/{DRAFT}/drafting",
+  "say": [
+    "Put these exact words at the end of #12: TSI will return accounts placed for collection after six years at no cost to the client."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "confirm_cards": [
+        "answer_add_words"
+      ]
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-421: a writer gives their exact words for an answer. Ask puts them on the card beside the writer's message, with where they go left to the writer, and changes nothing until the writer presses."
+}

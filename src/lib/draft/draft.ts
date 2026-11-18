@@ -1,6 +1,6 @@
 import { bracketMarkers } from "@/lib/draft/sentences";
 import { checkboxOptions, chosenIn } from "@/lib/write/checkbox-options";
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { keepFigures, withoutFigures } from "@/lib/exhibits/figures";
 import { currentResponse, writeVersion } from "@/lib/domain/latest-version";
@@ -34,6 +34,8 @@ import { policy } from "@/config/policy";
 import { sourceNotes } from "./source-notes";
 import { frozenSourcesFor, sourceStanding } from "./sources";
 import { metaTalkIn } from "./voice";
+import { boldTitlesToHeadings, hasBoldTitles } from "./part-headings";
+import { destinations } from "@/lib/extract/destinations";
 import { routingFor } from "./confidence";
 import { blanksIn, fillClientField } from "@/lib/retrieve/import/tidy";
 import { recordEvent } from "@/lib/domain/events";
@@ -41,6 +43,7 @@ import { turnPerson } from "@/lib/domain/charge";
 import { sha256Hex } from "@/lib/text/hash";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { listHold } from "@/lib/extract/list-gate";
+import { speedFor } from "./speed";
 
 /**
  * WO-draft item 2. Two phases, in order (plan §5b rule 2):
@@ -110,8 +113,35 @@ export function closedRefusal(db: Db, rfp_id: string, done = "drafted"): string 
 }
 
 /**
- * Drafting spends reasoning-tier money, so it waits for the pursue decision
- * unless a person authorized drafting before it (vault BR-006). Null means go.
+ * D-506b. Whether the RFP is at or past the pursue decision, with no authorization counted. First drafts start on their
+ * own only then: a pre-decision authorization lets a person draft, and does not start a run.
+ */
+export function pastPursueDecision(db: Db, rfp_id: string): boolean {
+  const rfp = db.select({ state: rfp_opportunities.lifecycle_state }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  return !!rfp && RFP_LIFECYCLE_STATE.indexOf(rfp.state) >= DRAFTABLE_FROM;
+}
+
+/**
+ * D-519 (Signet Lite stop A1): whether drafting waits for the pursue decision at all. On by Connor's approval; env
+ * DRAFT_BEFORE_PURSUE=off turns it back to the vault rule (BR-006), as each Lite switch can be.
+ */
+export function draftsBeforePursue(): boolean {
+  return process.env.DRAFT_BEFORE_PURSUE?.trim() !== "off" && policy.drafting.before_pursue.value;
+}
+
+/**
+ * D-519. The one rule for "may this RFP draft now, with no press": people's drafting acts read it through
+ * `draftingRefusal`, and first drafts read it before they start, so the two can never disagree. With the switch on,
+ * any open RFP may; with it off, only one at or past the pursue decision (a pre-decision authorization lets a person
+ * draft, but never starts first drafts, D-506b).
+ */
+export function firstDraftsMayStart(db: Db, rfp_id: string): boolean {
+  return closedRefusal(db, rfp_id) === null && (draftsBeforePursue() || pastPursueDecision(db, rfp_id));
+}
+
+/**
+ * Drafting spends reasoning-tier money. With D-519's switch on it never waits for the pursue decision; with it off it
+ * waits unless a person authorized drafting before it (vault BR-006). Null means go.
  */
 export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
@@ -119,7 +149,7 @@ export function draftingRefusal(db: Db, rfp_id: string, now = new Date()): strin
   const state = rfpIs(rfp.lifecycle_state);
   const closed = closedRefusal(db, rfp_id);
   if (closed) return closed;
-  if (RFP_LIFECYCLE_STATE.indexOf(rfp.lifecycle_state) >= DRAFTABLE_FROM) return null;
+  if (draftsBeforePursue() || pastPursueDecision(db, rfp_id)) return null;
   const authorized = db
     .select()
     .from(pre_decision_work_authorizations)
@@ -201,6 +231,19 @@ export function formatConstraints(r: typeof requirements.$inferSelect): string |
   if (r.page_limit) parts.push(`Hard limit ${r.page_limit} ${r.page_limit === 1 ? "page" : "pages"}, about ${Math.round(r.page_limit * WORDS_PER_PAGE).toLocaleString("en-US")} words.`);
   if (r.answer_slot) parts.push(`The answer is pasted into sheet ${r.answer_slot.sheet}, cell ${r.answer_slot.cell}.`);
   return parts.join(" ");
+}
+
+/**
+ * D-424: whether the drafter starts each part of a long answer with a heading. Only a written answer
+ * that prints as a section of the proposal in Word: never a matrix note, an executive summary or
+ * cover letter, a yes/no or other set form, an answer under a character limit, or one that is
+ * pasted into a spreadsheet cell or a portal field, where a heading would print as a bare line.
+ */
+export function partHeadings(
+  r: { response_type: string; character_limit: number | null; answer_slot: unknown },
+  o: { note: boolean; summary: boolean; destination: string | undefined },
+): boolean {
+  return r.response_type === "narrative" && !r.character_limit && !r.answer_slot && !o.note && !o.summary && (o.destination === undefined || o.destination === "word");
 }
 
 /**
@@ -331,6 +374,8 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const bid = bidContext(db, input.rfp_id, requirement.requirement_id);
   // Gaps item 1: a reply frozen as a source is read (and cited) there, not twice.
   const context = { ...bid, expert_replies: bid.expert_replies.filter((r) => !frozen.ids.includes(expertReplyId(r.source_object_id))) };
+  // D-424: an answer that prints as a section of the proposal starts each part with a TSI heading.
+  const headings = partHeadings(requirement, { note: !!input.note, summary: !!kind, destination: destinations(db, input.rfp_id).get(requirement.requirement_id)?.value });
   const run = await gateway.generate(
     contentRetrievalAndResponseDraftTask,
     {
@@ -347,6 +392,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
       ...(hasBidContext(context) ? { bid_context: context } : {}),
       ...(basis ? { summary: { kind: basis.kind, answers_so_far: basis.answers } } : {}),
       ...(revising && input.revise ? { revision: revisionInput(revising, input.revise.notes) } : {}),
+      ...(headings ? { part_headings: true as const } : {}),
+      // D-515: a summary or a letter keeps its own shape at either speed.
+      ...(!kind && speedFor(db, rfp).speed === "full" ? { speed: "full" as const } : {}),
     },
     {
       rfp_id: input.rfp_id,
@@ -376,7 +424,10 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
   const { claims, rejected, unsupported } = enforceFrozenCitations(result.claims, frozen.ids);
   // D-045: library answers carry a client merge field and, now and then, a blank nobody filled.
   // The draft gets the buyer's name; a blank that survives is listed for the reviewer.
-  const drafted = withoutFigures(fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name));
+  const filled = withoutFigures(fillClientField(withYesNoSupport(bracketMarkers(result.response_text), claims, requirement.response_type), rfp.issuer_name));
+  // D-424: bold titles the model still wrote become headings, unless the answer being revised already had one (a person chose it).
+  const titled = headings && !(revising && hasBoldTitles(revising.response_text)) ? boldTitlesToHeadings(filled) : { text: filled, made: 0 };
+  const drafted = titled.text;
   // D-233: the drafter never adds or drops a graphic; each one the answer has stays after the same paragraph.
   const standing = currentResponse(db, input.requirement_id);
   const response_text = standing ? keepFigures(standing.response_text, drafted) : drafted;
@@ -491,8 +542,9 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
         rejected_source_ids: rejected,
         stale_source_ids,
         required_reviews: routing.required_reviews,
+        ...(titled.made ? { bold_titles_made_headings: titled.made } : {}),
         ...(revising && input.revise ? { revised_from: revising.version, notes: input.revise.notes.map(noteRecord) } : {}),
-        ...(by ? turnDrafted(db, input.requirement_id, response_text) : {}),
+        ...draftedCheck(db, input.requirement_id, response_text),
       },
     });
 
@@ -508,10 +560,11 @@ export async function draftResponse(db: Db, gateway: AiGateway, input: DraftInpu
 }
 
 /**
- * What a draft written in an Ask turn records for its withdrawal: the text it left, and
- * the question's status before it, which Undo this turn puts back. Read before the question is marked drafted.
+ * What every draft records for its withdrawal: the text it left, and the question's status before
+ * it, which Undo this turn or Take back this run (D-506) checks and puts back. Read before the
+ * question is marked drafted.
  */
-export function turnDrafted(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
+export function draftedCheck(db: Db, requirement_id: string, text: string): { text_sha256: string; requirement_status_before: string | null } {
   const before = db.select({ status: requirements.status }).from(requirements).where(eq(requirements.requirement_id, requirement_id)).get()?.status;
   return { text_sha256: sha256Hex(text), requirement_status_before: before ?? null };
 }
@@ -523,10 +576,24 @@ export function turnDrafted(db: Db, requirement_id: string, text: string): { tex
  */
 export function openQuestionsFor(db: Db, ai_run_id: string | null): string[] {
   if (!ai_run_id) return [];
-  const run = db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get();
+  return openQuestionsIn(db.select({ output: ai_runs.output }).from(ai_runs).where(eq(ai_runs.ai_run_id, ai_run_id)).get()?.output);
+}
+
+/** The same, for many runs in one read (the Draft page and the clean list read every answer): run id → its open questions. */
+export function openQuestionsByRun(db: Db, ai_run_ids: ReadonlyArray<string | null>): Map<string, string[]> {
+  const ids = [...new Set(ai_run_ids.filter((x): x is string => !!x))];
+  const out = new Map<string, string[]>();
+  for (let i = 0; i < ids.length; i += 500)
+    for (const r of db.select({ id: ai_runs.ai_run_id, output: ai_runs.output }).from(ai_runs).where(inArray(ai_runs.ai_run_id, ids.slice(i, i + 500))).all()) out.set(r.id, openQuestionsIn(r.output));
+  return out;
+}
+
+function openQuestionsIn(stored: unknown): string[] {
   // The gateway wraps the task output: ai_runs.output = { result: <task output>, injection_hints }.
-  const output = run?.output as { result?: { result?: { open_questions?: string[] } } } | null;
-  return output?.result?.result?.open_questions ?? [];
+  const output = stored as { result?: { result?: { open_questions?: string[]; gaps?: Array<{ blanks: Array<{ question: string }> }> } } } | null | undefined;
+  const result = output?.result?.result;
+  // D-423: a kept best guess carries its run; what it leaves open is its blanks.
+  return result?.open_questions ?? result?.gaps?.flatMap((g) => g.blanks.map((b) => b.question)) ?? [];
 }
 
 /** Current draft for a requirement: highest version. */

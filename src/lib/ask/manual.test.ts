@@ -31,6 +31,8 @@ describe("Ask's manual", () => {
     expect(words).toContain("Some acts are always a person's own, whoever asks");
     // An answer's words are the drafter's, proposed for the person to accept.
     expect(words).toContain("Never write an answer's words yourself. To change one, propose new words with answer_revise");
+    // D-420: a person's yes is not a source, so Ask never asks for one to try again.
+    expect(words).toContain("A person's yes in this conversation is not a source: never ask them to confirm a fact or a commitment so you can propose it");
   });
 
   it("tells a writer to hand over a Word copy with word_copy, and a viewer that the copies are the writers' (oversight L1 on #390)", () => {
@@ -66,14 +68,15 @@ describe("Ask's manual", () => {
     // D-196: confirming a requirements list has no card, so it shares Requirements' line.
     expect(writer).toContain("- Undo a Confirm all, undo a read of the instructions, record the suggested passes, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
     expect(writer).not.toContain("Record a gate's decision");
-    expect(writer).toContain("- Change the kick-off questions: a super admin, on Plan & assign.");
+    // D-536: a writer changes the kick-off questions, so Ask takes it and it leaves the list.
+    expect(writer).not.toContain("Change the kick-off questions");
     // Approving an answer is on the card, so it is not on Answers' line.
     expect(writer).toContain("edit an answer's words or write an answer in your own words: a writer or a super admin, on Answers.");
     expect(writer).not.toContain("approve an answer");
-    // 2c put recording the buyer's answer and an addendum's on the card, so Q&A's line left; a fact's new value stays a super admin's.
+    // 2c put recording the buyer's answer and an addendum's on the card, so Q&A's line left. D-536: a fact's new value is any writer's, on its card.
     expect(writer).not.toContain("Record the buyer's answer");
     expect(writer).not.toContain("Confirm an extracted field");
-    expect(writer).toContain("change a fact's value");
+    expect(writer).not.toContain("change a fact's value");
     expect(writer).not.toContain("on To approve");
     // A super admin's act that Ask runs for a super admin isn't theirs to be told about.
     expect(whoDoesIt("super_admin")).not.toContain("Change the kick-off questions");

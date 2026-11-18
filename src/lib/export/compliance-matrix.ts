@@ -7,7 +7,7 @@ import { artifactLibraryStates } from "@/lib/library/artifact-match";
 import { onlyWhen } from "@/lib/extract/listed-forms";
 import { personnelStates } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
-import { plainText } from "@/lib/text/rich";
+import { plainText, rowsAsWords } from "@/lib/text/rich";
 import { recordEvent } from "./paths";
 import { textForMode } from "./word-tags";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -15,6 +15,7 @@ import { peopleNames } from "@/lib/people/roster";
 import { headingPaths, inDocumentOrder } from "@/lib/extract/outline";
 import { fileOfRows } from "@/lib/extract/list-confirm";
 import { sectionGates } from "@/lib/review/section-gate";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * D-030. The compliance matrix: every mandatory requirement and required document, where it
@@ -76,12 +77,12 @@ export function complianceMatrix(db: Db, rfp_id: string, now: Date = new Date())
   const cover = sectionCover(db, rfp_id, (x) => fix(x.source_label));
   const rows: MatrixRow[] = reqs.map((r) => {
     const ref = fix(r.source_label) ?? `#${r.ordinal + 1}`;
-    const base = { id: r.requirement_id, ref, requirement: r.requirement_text, limit: limitOf(r) };
+    const base = { id: r.requirement_id, ref, requirement: rowsAsWords(r.requirement_text), limit: limitOf(r) };
     if (r.kind === "question") {
       const a = latest.get(r.requirement_id);
       const where = r.answer_slot ? `${r.answer_slot.sheet}, cell ${r.answer_slot.cell}` : `Answer ${ref}`;
       if (!a) return { ...base, type: "Question", where, state: "open", note: "Not drafted" };
-      if (a.status !== "approved" && a.status !== "final") return { ...base, type: "Question", where, state: "open", note: "Not approved yet" };
+      if (!isApprovedStatus(a.status)) return { ...base, type: "Question", where, state: "open", note: "Not approved yet" };
       // D-060: counted as the buyer reads it, without formatting marks or citation markers.
       const shipped = textForMode(plainText(a.response_text), "s").length;
       if (r.character_limit && shipped > r.character_limit) {

@@ -1,4 +1,5 @@
-import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, or, getTableColumns } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -20,6 +21,7 @@ import { playbookSpec } from "./playbooks";
 import { hookFor, recentDeliveries, routinesFor } from "./routines";
 import { agentSpendToday } from "./spend";
 import { notPractice, practiceIds } from "@/lib/tour/practice-scope";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * The agent surface. One registry of operations that the MCP server (scripts/rfx-mcp.ts) and the
@@ -211,7 +213,7 @@ export const READ_OPS: Op[] = [
         .filter(({ r, answer }) => {
           if (only === "gates") return !!r.gate;
           if (only === "no_draft") return r.kind === "question" && !answer;
-          if (only === "not_approved") return r.kind === "question" && !["approved", "final"].includes(answer?.status ?? "");
+          if (only === "not_approved") return r.kind === "question" && !isApprovedStatus(answer?.status);
           return true;
         })
         .slice(0, limit)
@@ -396,7 +398,7 @@ export const READ_OPS: Op[] = [
     },
     run: ({ db }, { after_sequence = 0, rfp_id, limit = 100 }) => {
       const rows = db
-        .select()
+        .select({ ...getTableColumns(workflow_events), actor_type: typeByRule() })
         .from(workflow_events)
         // D-132: events on a practice RFP stay out (an rfp_id naming one is refused in runOp).
         .where(

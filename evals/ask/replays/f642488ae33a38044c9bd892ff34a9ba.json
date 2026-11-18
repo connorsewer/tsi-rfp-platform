@@ -1,0 +1,77 @@
+{
+ "key": "f642488ae33a38044c9bd892ff34a9ba",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00657965c80d7c23006af95feddb5087d1a94a246ae65e37be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00657965c80d7c23006af95feddb5087d1a94a246ae65e37be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00657965c80d7c23006af95feddb5087d1a94a246ae65e37be",
+   "delta": "The link’s code was removed before I received your message, so I cannot confirm which link it is. For this RFP, **Reviewer packets** records one review link: a question link for Xena Patel, marked completed on October 5. It does not show the link’s contents here. [[/rfps/⟨id:1⟩/review?view=packets]]\n\nOn **Expert questions**, one question is answered and another is still waiting for Xena. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00657965c80d7c23006af95feddb5087d1a94a246ae65e37be",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00657965c80d7c23006af95feddb5087d1a94a246ae65e37be",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7358,
+     "noCache": 3,
+     "cacheRead": 6977,
+     "cacheWrite": 378
+    },
+    "outputTokens": {
+     "total": 155,
+     "text": 155,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7358,
+     "input_tokens_details": {
+      "cache_write_tokens": 378,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 378
+      },
+      "cached_tokens": 6977
+     },
+     "output_tokens": 155,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7513
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00657965c80d7c23006af95fed14c887d1a00fe6ff5569d093",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

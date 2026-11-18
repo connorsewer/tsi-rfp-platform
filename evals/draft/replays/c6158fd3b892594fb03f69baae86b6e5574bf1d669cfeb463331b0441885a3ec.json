@@ -1,0 +1,53 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "c6158fd3b892594fb03f69baae86b6e5574bf1d669cfeb463331b0441885a3ec",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:18.343Z",
+  "cost_usd": 0.011592499999999999,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI Canada’s security measures include policies, procedures, standards and controls. [33912714-61d9-4051-b2b3-311ac912f63c] TSI bases its cybersecurity infrastructure on ISO 27001:2022 standards and has a documented Authentication, Authorization, and IT Audit Policy governing access to systems and data. [073514df-e585-42ce-8397-425a0e40c578; 9281c018-9216-40bc-92c6-03d41211f61d]",
+      "claims": [
+        {
+          "claim_text": "TSI Canada’s security measures include policies, procedures, standards and controls.",
+          "source_ids": [
+            "33912714-61d9-4051-b2b3-311ac912f63c"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI bases its cybersecurity infrastructure on ISO 27001:2022 standards.",
+          "source_ids": [
+            "073514df-e585-42ce-8397-425a0e40c578"
+          ],
+          "support_class": "historical_example"
+        },
+        {
+          "claim_text": "TSI has a documented Authentication, Authorization, and IT Audit Policy governing access to systems and data.",
+          "source_ids": [
+            "9281c018-9216-40bc-92c6-03d41211f61d"
+          ],
+          "support_class": "historical_example"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.72,
+        "requirement_coverage": 0.5,
+        "freshness": 0.35,
+        "promise_risk": 0.2,
+        "overall": 0.5
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Information Security"
+      ],
+      "open_questions": [
+        "Can TSI confirm that its established Information Security Policies, Standards, and Specifications align with ISO 27002:2022 or an equivalent industry-recognized code of practice?",
+        "Can TSI confirm which policies, standards, and specifications are available for SGI’s review, and under what conditions?"
+      ]
+    },
+    "failure": null
+  }
+}

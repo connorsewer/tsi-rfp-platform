@@ -12,7 +12,7 @@ import { txDb } from "@/lib/domain/tx";
 import { headingLevel, headingStyle, leadStyle, parseBlocks, spansToMd, tableMd, type Block, type HeadingLevel, type Span } from "@/lib/text/rich";
 import { normalizeText, parseFieldTag, parseTag, restoreMarkers, textForMode, type FieldTag, type Tag } from "./word-tags";
 import { lineFromWord } from "./proposal/build";
-import { isWordField } from "./proposal/word-fields";
+import { isWordField, LETTER_OUTSIDE } from "./proposal/word-fields";
 import { checkZip, ROUND_TRIP_LIMITS } from "@/lib/ingest/zip-guard";
 import { recordEvent } from "@/lib/domain/events";
 import { appWords, readWordExtras, type WordComment } from "./word-extras";
@@ -216,6 +216,32 @@ const isLead = (p: XNode) => {
   return !!styleNode && attr(styleNode, "val") === leadStyle.word;
 };
 
+/** Word's own limit on a table's columns; an uploaded file that claims more is read as this many. */
+const WORD_MAX_COLUMNS = 63;
+
+/** D-462: how many grid columns a `w:tcPr` or `w:trPr` setting covers, 0 when it is not set, never more than Word allows. */
+function gridCount(props: XNode | undefined, name: string): number {
+  const n = props && children(props).find((c) => isW(c, name));
+  return n ? Math.min(WORD_MAX_COLUMNS, Math.max(0, Number.parseInt(attr(n, "val"), 10) || 0)) : 0;
+}
+
+/**
+ * D-462: a row's cells, one for each grid column. A cell Word merged across columns keeps its words in
+ * its first column and leaves the columns it covers empty, as does a row Word starts or ends short,
+ * so every cell stays under its own column. (A cell merged down already comes back empty.)
+ */
+function rowCells(tr: XNode, authors: Set<string>): string[] {
+  const trPr = children(tr).find((c) => isW(c, "trPr"));
+  const out: string[] = Array.from({ length: gridCount(trPr, "gridBefore") }, () => "");
+  for (const tc of children(tr).filter((c) => isW(c, "tc"))) {
+    out.push(paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim());
+    const span = gridCount(children(tc).find((c) => isW(c, "tcPr")), "gridSpan");
+    for (let i = 1; i < span; i++) out.push("");
+  }
+  for (let i = 0; i < gridCount(trPr, "gridAfter"); i++) out.push("");
+  return out;
+}
+
 /**
  * D-278: a table in an answer as its stored lines. The first row is a header when Word repeats it on
  * each page or its look marks a header row in TSI Table, as the exports write it. A header cell or a
@@ -230,7 +256,7 @@ function tableText(tbl: XNode, authors: Set<string>): string {
   const trPr = rows[0] && children(rows[0]).find((c) => isW(c, "trPr"));
   const repeats = !!trPr && children(trPr).some((c) => isW(c, "tblHeader"));
   const header = repeats || (!!style && attr(style, "val") === "TSITable" && !!look && attr(look, "firstRow") === "1");
-  const cells = rows.map((r) => children(r).filter((c) => isW(c, "tc")).map((tc) => paragraphs(tc).map((p) => paragraphText(p, authors)).join("\n").trim()));
+  const cells = rows.map((r) => rowCells(r, authors));
   const width = Math.max(1, ...cells.map((r) => r.length));
   const plain = (cell: string) => {
     const m = /^\*\*([^*]+)\*\*$/.exec(cell);
@@ -415,15 +441,24 @@ export async function importEditedDocument(
   // Words an earlier upload already proposed for the same item count as unchanged, so the same
   // file uploaded twice doesn't list every change again.
   const seen = (target_id: string, uploaded: string) => proposedBefore(db, target_id, uploaded);
+  // D-204: the people's comments in an RFP's copy come back onto their threads. A file whose
+  // comments can't be read still brings its answers back. D-414: it also says what was typed in the letter outside its box.
+  const rfp = input.rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get() : undefined;
+  const extras = rfp ? await readWordExtras(input.buffer, appWords(db, rfp)).catch(() => null) : null;
+  const inFile: WordComment[] = extras?.comments ?? [];
   for (const item of read.lines) {
     // D-277: a line of the branded proposal, on this RFP only.
     if (!input.rfp_id || item.tag.rfp_id !== input.rfp_id || !isWordField(item.tag.field)) {
       unknown++;
       continue;
     }
+    // D-414: paragraphs typed in the letter beside its box make, with the box's own words, one letter
+    // for a person to choose ("Use as the letter body"), never two open replacements of the body.
+    const typedBeside = item.tag.field === "letter_body" && extras?.letter ? extras.letter : null;
+    const text = typedBeside ? [...typedBeside.before, item.text, ...typedBeside.after].filter((t) => t.trim()).join("\n\n") : item.text;
     const line = (() => {
       try {
-        return lineFromWord(db, item.tag, item.text, sameAnswer);
+        return lineFromWord(db, item.tag, text, sameAnswer);
       } catch {
         return undefined;
       }
@@ -436,7 +471,7 @@ export async function importEditedDocument(
       unchanged++;
       continue;
     }
-    proposals.push({ target_type: "proposal_field", ...line, authors: item.authors });
+    proposals.push({ target_type: "proposal_field", ...line, authors: item.authors, ...(typedBeside ? { reason: LETTER_OUTSIDE } : {}) });
   }
   for (const item of read.items) {
     if (item.tag.target_type === "response_item") {
@@ -513,12 +548,6 @@ export async function importEditedDocument(
   const safe = path.basename(input.file_name).replace(/[^\w.\- ()]+/g, "_").slice(-120) || "upload.docx";
   const file = path.join(dir, `${now.toISOString().replace(/[:.]/g, "-")}-${safe}`);
   fs.writeFileSync(file, input.buffer);
-
-  // D-204: the people's comments in an RFP's copy come back onto their threads. A file whose
-  // comments can't be read still brings its answers back.
-  let inFile: WordComment[] = [];
-  const rfp = input.rfp_id ? db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get() : undefined;
-  if (rfp) inFile = (await readWordExtras(input.buffer, appWords(db, rfp)).catch(() => null))?.comments ?? [];
 
   const lines_changed = proposals.filter((p) => p.target_type === "proposal_field").length;
   const summary: { found: number; lines?: number; unchanged: number; changed: number; unknown: number; comments?: FromWordCounts } = {

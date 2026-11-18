@@ -13,7 +13,7 @@ vi.mock("@/lib/domain/db", async (orig) => {
 import { getDb } from "@/lib/domain/db";
 import { practice_rfps, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { markGate } from "@/lib/extract/gate-mark";
-import { gatesExportText, recordGatesCopy } from "./actions";
+import { gatesExportText } from "./actions";
 
 function rfpWithGate(name: string) {
   const db = getDb();
@@ -30,23 +30,19 @@ const copies = (rfp_id: string) => getDb().select().from(workflow_events).where(
 const CHOICE = { group: null, open: true, file: null };
 
 describe("gates export acts (D-395)", () => {
-  it("gives the text and records the copy on an RFP the person can see", async () => {
+  it("gives the text, recording nothing, on an RFP the person can see (the copy is the act gates_export)", async () => {
     const rfp_id = rfpWithGate("Open RFP");
     expect(await gatesExportText(rfp_id, CHOICE)).toMatchObject({ ok: true, count: 1 });
-    expect(await recordGatesCopy(rfp_id, CHOICE)).toEqual({ ok: true });
-    expect(copies(rfp_id)).toHaveLength(1);
   });
 
-  it("refuses a second person's practice RFP as missing, and records nothing", async () => {
+  it("refuses a second person's practice RFP as missing", async () => {
     const rfp_id = rfpWithGate("Neil's practice RFP");
     getDb().insert(practice_rfps).values({ rfp_id, actor_id: "neil.brooks" }).run();
     expect(await gatesExportText(rfp_id, CHOICE)).toEqual({ ok: false, message: "That RFP cannot be found." });
-    expect(await recordGatesCopy(rfp_id, CHOICE)).toEqual({ ok: false });
     expect(copies(rfp_id)).toHaveLength(0);
   });
 
   it("refuses an RFP that is not there in the same words", async () => {
     expect(await gatesExportText("nope", CHOICE)).toEqual({ ok: false, message: "That RFP cannot be found." });
-    expect(await recordGatesCopy("nope", CHOICE)).toEqual({ ok: false });
   });
 });

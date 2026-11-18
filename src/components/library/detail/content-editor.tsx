@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ReviewLinkForm } from "@/components/write/review-link-form";
-import { plainText } from "@/lib/text/rich";
+import { plainText, FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { useUnsavedGuard } from "@/components/tsi/unsaved-guard";
 import { useKeys } from "@/components/shell/keymap";
 import { CopyAnswerButton, copyAnswerNow } from "../copy-answer";
@@ -40,6 +40,9 @@ export interface VersionLine {
 }
 
 type Result = { ok: boolean; message: string };
+
+/** Which save a press makes: the next version back to review, or the next version approved under the saver's name. */
+export type SaveMode = "review" | "approve";
 
 /**
  * The Content tab's words, and the editor behind E. Saving writes the next version and
@@ -92,6 +95,7 @@ export function ContentEditor({
   const [draftBody, setDraftBody] = useState(body);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   // Save stays live; pressed with nothing changed, it says so until there's something to save.
   const [early, setEarly] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -104,6 +108,7 @@ export function ContentEditor({
   const open = useCallback(() => {
     setDraftTitle(title);
     setDraftBody(body);
+    setHeadingProblem(null);
     setNote("");
     setError(null);
     setEarly(false);
@@ -114,6 +119,7 @@ export function ContentEditor({
   const restore = useCallback((l: VersionLine) => {
     setDraftTitle(l.title || title);
     setDraftBody(l.body);
+    setHeadingProblem(null);
     setNote(`Restored version ${l.version}`);
     setError(null);
     setShowHistory(false);
@@ -127,8 +133,12 @@ export function ContentEditor({
     setError(null);
   }, [dirty, ask]);
 
-  const submit = useCallback((approve = false) => {
+  // Only the Save and approve button passes "approve": ⌘↵ and the form's own submit save for review (rule 12).
+  const saveAs = useCallback((mode: SaveMode) => {
+    const approve = mode === "approve";
     if (pending) return;
+    // D-425: a heading that would come back as words is refused before anything else; the edits stay.
+    if (headingProblem) return setError(FIX_MARKED_HEADING);
     if (!dirty) return setEarly(true);
     setApproving(approve);
     start(async () => {
@@ -141,13 +151,13 @@ export function ContentEditor({
       setEditing(false);
       router.refresh();
     });
-  }, [dirty, pending, save, saveAndApprove, draftTitle, draftBody, note, version, router]);
+  }, [headingProblem, dirty, pending, save, saveAndApprove, draftTitle, draftBody, note, version, router]);
 
   const formRef = useRef<HTMLFormElement>(null);
-  useKeys([{ keys: "e", label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
-  useKeys([{ keys: "mod+enter", label: "Save the new version", enabled: editing, run: () => submit(false) }], { within: formRef, group: "Library entry" });
+  useKeys([{ keys: "e", moves: true, label: "Edit the entry", enabled: editable && !editing, run: open }], { group: "Library entry" });
+  useKeys([{ keys: "mod+enter", label: "Save the new version", enabled: editing, run: () => saveAs("review") }], { within: formRef, group: "Library entry" });
   // Esc leaves editing from anywhere on the page while the editor is open.
-  useKeys([{ keys: "escape", label: "Stop editing", enabled: editing, run: () => void cancel() }], { layer: "page", within: formRef, group: "Library entry" });
+  useKeys([{ keys: "escape", moves: true, label: "Stop editing", enabled: editing, run: () => void cancel() }], { layer: "page", within: formRef, group: "Library entry" });
   useUnsavedGuard(editing && dirty, "Discard your changes to this entry?", otherEntry);
 
   const latest = history.at(-1);
@@ -255,7 +265,7 @@ export function ContentEditor({
           }}
           onSubmit={(e) => {
             e.preventDefault();
-            submit(false);
+            saveAs("review");
           }}
         >
           <div className="flex flex-col gap-1.5">
@@ -268,7 +278,7 @@ export function ContentEditor({
             <label id={`${ids.body}-label`} htmlFor={ids.body} className="text-table">
               Answer
             </label>
-            <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={setDraftBody} />
+            <RichTextEditor id={ids.body} ariaLabelledBy={`${ids.body}-label`} autoFocus value={draftBody} onChange={(md, problem) => { setDraftBody(md); setHeadingProblem(problem); }} />
             <p className="text-meta text-tertiary tabular-nums">{plainText(draftBody).length.toLocaleString()} characters</p>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -298,7 +308,7 @@ export function ContentEditor({
                     Save for review
                   </Button>
                 </Tip>
-                <Button type="button" disabled={pending && !approving} pending={pending && approving} onClick={() => submit(true)}>
+                <Button type="button" disabled={pending && !approving} pending={pending && approving} onClick={() => saveAs("approve")}>
                   Save and approve
                 </Button>
               </>

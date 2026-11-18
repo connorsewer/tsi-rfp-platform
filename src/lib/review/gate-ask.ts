@@ -5,11 +5,12 @@ import { domain_owners, people, requirement_gates, requirements, sme_questions }
 import { recordEvent } from "@/lib/domain/events";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { rfpLob } from "@/lib/people/directory";
-import { coverLookup } from "@/lib/write/owners";
+import { questionExperts } from "@/lib/write/experts";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { makeExpertRequest, type DeskRow } from "./expert-desk";
 import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme";
 import { dueRefusal } from "./due-choice";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * D-235. Open gates to an expert, from Triage (Nikki, 10-15 call). Each gate becomes an
@@ -74,7 +75,7 @@ type Planned = { requirement: typeof requirements.$inferSelect; gate: typeof req
 /** What a press would send and leave out, read without writing: the card says it before anything goes. */
 export function planGateAsk(
   db: Db,
-  /** `suggested_only`: Ask and agents send a gate only to its suggested expert, never to someone the person didn't see suggested (D-302). */
+  /** `suggested_only`: Ask and agents send a gate only to its expert (the one chosen, else suggested), never to someone the person did not see there (D-302, D-537). */
   input: { rfp_id: string; requirement_ids: string[]; sme_person_id?: string | null; suggested_only?: boolean },
 ): { ok: true; items: Planned[]; skipped: GateAskSkipped[] } | { ok: false; message: string } {
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
@@ -99,7 +100,8 @@ export function planGateAsk(
       .map((g) => [g.requirement_id, g]),
   );
   const fix = labelFixer(db, input.rfp_id);
-  const suggestedOf = coverLookup(db, input.rfp_id);
+  // D-537: the row's expert, the one a person chose before Signet's suggestion.
+  const expertOf = questionExperts(db, input.rfp_id);
   const items: Planned[] = [];
   const skipped: GateAskSkipped[] = [];
   for (const r of rows) {
@@ -114,7 +116,8 @@ export function planGateAsk(
       continue;
     }
     const person = to;
-    if (input.suggested_only && suggestedOf(r)?.ask?.person_id !== person.person_id) {
+    const expert = expertOf(r);
+    if (input.suggested_only && (expert?.kind !== "person" || expert.id !== person.person_id)) {
       skipped.push({ label, why: "not_suggested" });
       continue;
     }
@@ -143,7 +146,7 @@ export function askOnGates(db: Db, input: { rfp_id: string; requirement_ids: str
   try {
     db.transaction(() => {
       for (const { requirement: r, gate: g, person, label } of plan.items) {
-        const words = gateQuestion(label, r.requirement_text);
+        const words = gateQuestion(label, rowsAsWords(r.requirement_text));
         const domain = domainFor(db, person.person_id, lob, g.gate_category);
         const drafted = db
           .insert(sme_questions)

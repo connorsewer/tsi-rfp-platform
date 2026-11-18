@@ -1,4 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+
+/** D-521: the holds on drafting are off by default; these tests turn them back on. */
+const holdsOn = () => {
+  vi.stubEnv("LIST_HOLD", "on");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_passages, draft_gate_exempt, package_items, requirement_reads, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -31,7 +39,17 @@ function readFile(db: Db, rfp_id: string, name: string, texts: string[]) {
 const noModel = new Proxy({}, { get: () => () => Promise.reject(new Error("no model call expected")) }) as unknown as AiGateway;
 
 describe("Draft waits on a confirmed list (D-196)", () => {
+  it("holds nothing while D-521's switch is at its default: every question read from a file may be drafted at once", () => {
+    const { db, rfp_id } = setup();
+    const a = readFile(db, rfp_id, "A.pdf", ["Describe your approach."]);
+    expect(draftHolds(db, rfp_id)).toBe(false);
+    expect(heldByList(db, rfp_id).size).toBe(0);
+    expect(listHold(db, rfp_id, a.rows[0])).toBeNull();
+    expect(requirementsNeedingDraft(db, rfp_id).map((r) => r.requirement_id)).toEqual(a.rows);
+  });
+
   it("holds a file's questions until its list is confirmed, never a hand-added one", async () => {
+    holdsOn(); // D-521: the hold, with its switch turned back
     const { db, rfp_id } = setup();
     const a = readFile(db, rfp_id, "A.pdf", ["Describe your approach."]);
     const b = readFile(db, rfp_id, "B.pdf", ["Name your tooling."]);

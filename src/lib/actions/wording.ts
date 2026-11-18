@@ -28,6 +28,46 @@ export interface SourceQuote {
 /** The person's own message on the card's turn: what they typed or pasted. */
 export const MESSAGE = "message";
 
+const tokens = (text: string): string[] => text.toLowerCase().match(/[\p{L}\p{N}$%]+/gu) ?? [];
+
+/**
+ * D-421: whether `words` are the person's own, as their message holds them: trimmed, or a typo fixed, never reworded.
+ * Their words run in the message's order. Within the run, a message word is skipped only where a corrected word stands
+ * in its place, so dropping "not" from "does not offer" is a rewording (Code review). A few words may be corrected.
+ */
+export function theirWords(words: string, message: string): boolean {
+  const said = tokens(message);
+  const used = tokens(words);
+  if (!used.length) return false;
+  const allowed = Math.max(1, Math.floor(used.length / 10));
+  // Each place the first matched word could start, read forward in order; the best reading decides.
+  for (let start = 0; start < said.length; start++) {
+    let at = start;
+    let missing = 0;
+    // Corrected words inside the run: only these may stand in for a skipped message word.
+    let corrected = 0;
+    let skipped = 0;
+    let begun = false;
+    for (const w of used) {
+      const i = said.indexOf(w, at);
+      if (i === -1 || (begun && i - at > allowed)) {
+        missing++;
+        if (begun) corrected++;
+        continue;
+      }
+      if (!begun && i !== start) {
+        missing = Infinity;
+        break;
+      }
+      if (begun) skipped += i - at;
+      begun = true;
+      at = i + 1;
+    }
+    if (begun && missing <= allowed && skipped <= corrected) return true;
+  }
+  return false;
+}
+
 const WORDS_CHARS = 600;
 const clipped = (text: string | null | undefined) => (text?.trim() ? clipAtWord(text.replace(/\s+/g, " ").trim(), WORDS_CHARS) : null);
 

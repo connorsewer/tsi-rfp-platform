@@ -18,7 +18,15 @@ export const planView = defineView({
     const name = (id: string | null) => (id ? actorName(id, p.names) : null);
     // A form's name and condition are the buyer's words, read from the RFP's files.
     // D-210: with the repeats the sort folded into it, each one plan_unmerge_form separates.
-    const form = (f: FormLine) => ({ id: f.id, name: outside("buyer_file", f.name), provided: f.provided, only_if: outside("buyer_file", f.condition), ...(f.merged.length ? { merged: f.merged.map((m) => ({ id: m.id, name: outside("buyer_file", m.name) })) } : {}) });
+    // D-419: an exhibit says how it goes to the buyer (exhibit_place_set changes it) and the file name it goes under, which carries the buyer's label.
+    const form = (f: FormLine) => ({
+      id: f.id,
+      name: outside("buyer_file", f.name),
+      provided: f.provided,
+      only_if: outside("buyer_file", f.condition),
+      ...(f.merged.length ? { merged: f.merged.map((m) => ({ id: m.id, name: outside("buyer_file", m.name) })) } : {}),
+      ...(f.place ? { goes: f.place.value === "upload" ? "separate_file" : "inside_word_file", goes_set_by: f.place.from === "own" ? f.place.by : null, file: outside("buyer_file", f.file_name) } : {}),
+    });
     return {
       rfp: {
         rfp_id: rfp.rfp_id,
@@ -40,8 +48,9 @@ export const planView = defineView({
         lead: name(rfp.rfp_lead_id),
         writers: rfp.proposal_writer_ids.map(name),
         questions: p.load.questions,
-        unowned: p.load.unowned,
-        people: p.load.people.map((l) => ({ name: name(l.person_id), writes: l.questions, approved: l.approved, expert_questions_open: l.asked, next_due: l.nextDue, instructions_to_confirm: l.confirms })),
+        unowned: p.load.unowned.questions,
+        unowned_done: p.load.unowned.done,
+        people: p.load.people.map((l) => ({ name: name(l.person_id), writes: l.questions, done: l.done, expert_questions_open: l.asked, next_due: l.nextDue, instructions_to_confirm: l.confirms })),
         // Who a task can go to, with the id the owner picker sends, so an assignment names a real person.
         team: p.roster.map((r) => ({ id: r.id, name: r.name })),
       },

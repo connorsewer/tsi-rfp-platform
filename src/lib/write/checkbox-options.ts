@@ -1,4 +1,5 @@
 import { printable } from "@/lib/text/printable";
+import { rowsAsWords } from "@/lib/text/rich";
 
 /**
  * D-333. A Checkbox question's options, read from the boxes in its own words: "All ☐ None ☐ Some ☐"
@@ -46,6 +47,8 @@ function fits(option: string): boolean {
 }
 
 function read(words: string): Read | null {
+  // D-407: a buyer's table is read as its rows' words, so a box in a cell reads as one.
+  words = rowsAsWords(words);
   // A Wingdings box at the very end would be dropped as a stray mark, so it is drawn first.
   const text = printable(words.replace(/\uf0a8/g, "\u2610"));
   const boxes = [...text.matchAll(BOX)].map((m) => ({ at: m.index, end: m.index + m[0].length, box: m[0] }));
@@ -135,7 +138,11 @@ export function boxesOf(q: { requirement_text: string; response_type: string; op
   return { options, marked, gone };
 }
 
-/** A question's words as every page and file prints them: a Checkbox question's marked boxes marked. */
+/**
+ * A question's words as every page and file prints them: a Checkbox question's marked boxes marked, a
+ * buyer's table as its rows' words (D-407: the answer sets the table out, filled in).
+ */
 export function questionWords(q: { requirement_text: string; response_type: string; options_chosen?: string[] | null }): string {
-  return q.response_type === "checkbox" ? withChoice(q.requirement_text, q.options_chosen) : printable(q.requirement_text);
+  const text = rowsAsWords(q.requirement_text);
+  return q.response_type === "checkbox" ? withChoice(text, q.options_chosen) : printable(text);
 }

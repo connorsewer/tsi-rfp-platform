@@ -9,7 +9,7 @@ import { FormError } from "@/components/tsi/form-error";
 import { RecordsAs } from "@/components/tsi/human-act";
 import { useToolbarAct } from "@/components/tsi/list-toolbar";
 import { Segmented } from "@/components/tsi/sub-nav";
-import { EXPERT_GROUPS, gatesOf, groupCounts, GROUP_WORDS, pickGates, type ExpertGroup, type ExportChoice } from "@/lib/extract/expert-groups";
+import { EXPERT_GROUPS, gatesOf, groupCounts, GROUP_WORDS, pickGates, type ExpertGroup, type ExportChoice, type GroupWords } from "@/lib/extract/expert-groups";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
 
@@ -20,9 +20,11 @@ const PRESS: Record<Format, string> = { xlsx: "Download Excel", docx: "Download 
 export interface GatesExportActs {
   text: (rfp_id: string, choice: ExportChoice) => Promise<{ ok: true; text: string; count: number } | { ok: false; message: string }>;
   recordCopy: (rfp_id: string, choice: ExportChoice) => Promise<{ ok: boolean }>;
+  /** D-408. Each group's department name as People shows it now. */
+  words?: GroupWords;
 }
 
-const gatesWord = (n: number, open: boolean, group: ExpertGroup | null) => `${n} ${open ? "open " : ""}${group ? `${GROUP_WORDS[group]} ` : ""}${n === 1 ? "gate" : "gates"}`;
+const gatesWord = (n: number, open: boolean, group: ExpertGroup | null, words: GroupWords) => `${n} ${open ? "open " : ""}${group ? `${words[group]} ` : ""}${n === 1 ? "gate" : "gates"}`;
 
 /**
  * D-395. The gates out of Signet, for one expert group or all, as Excel, Word or text to copy (Nikki, 11-05: Sarah
@@ -31,6 +33,7 @@ const gatesWord = (n: number, open: boolean, group: ExpertGroup | null) => `${n}
  */
 export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: string; rows: readonly RequirementView[]; file: string | null; actorName: string; acts: GatesExportActs }) {
   const gates = useMemo(() => gatesOf(rows), [rows]);
+  const words = acts.words ?? GROUP_WORDS;
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<ExpertGroup | "all">("all");
   const [onlyOpen, setOnlyOpen] = useState(true);
@@ -86,7 +89,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
       a.click();
       URL.revokeObjectURL(url);
       setOpen(false);
-      toast(`Downloaded ${gatesWord(picked.length, choice.open, choice.group)} as ${FORMAT_WORDS[format]}.`);
+      toast(`Downloaded ${gatesWord(picked.length, choice.open, choice.group, words)} as ${FORMAT_WORDS[format]}.`);
     });
 
   const copy = () => {
@@ -96,7 +99,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
       () => {
         void acts.recordCopy(rfpId, choice);
         setOpen(false);
-        toast(`Copied ${gatesWord(picked.length, choice.open, choice.group)}.`);
+        toast(`Copied ${gatesWord(picked.length, choice.open, choice.group, words)}.`);
       },
       () => setError("The browser did not let Signet copy the text."),
     );
@@ -132,7 +135,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
             </DialogHeader>
             <fieldset className="grid min-w-0 gap-1.5">
               <legend className="mb-1.5 text-meta text-muted-foreground">Group</legend>
-              <Segmented label="Group" value={group} onValueChange={setGroup} options={groups.map((g) => ({ value: g, label: g === "all" ? "All" : GROUP_WORDS[g], count: counts[g] }))} />
+              <Segmented label="Group" value={group} onValueChange={setGroup} options={groups.map((g) => ({ value: g, label: g === "all" ? "All" : words[g], count: counts[g] }))} />
             </fieldset>
             {both && (
               <fieldset className="grid min-w-0 gap-1.5">
@@ -153,7 +156,7 @@ export function ExportGates({ rfpId, rows, file, actorName, acts }: { rfpId: str
               <Segmented label="Format" value={format} onValueChange={setFormat} options={(["xlsx", "docx", "text"] as const).map((f) => ({ value: f, label: FORMAT_WORDS[f] }))} />
             </fieldset>
             <p className="text-table text-pretty">
-              {picked.length === 0 ? `No ${choice.open ? "open " : ""}gates${choice.group ? ` in ${GROUP_WORDS[choice.group]}` : ""}. Choose ${choice.open && both ? "Every gate or " : ""}another group.` : `${gatesWord(picked.length, choice.open, choice.group)}${file ? " from the file the list shows" : ""}.`}
+              {picked.length === 0 ? `No ${choice.open ? "open " : ""}gates${choice.group ? ` in ${words[choice.group]}` : ""}. Choose ${choice.open && both ? "Every gate or " : ""}another group.` : `${gatesWord(picked.length, choice.open, choice.group, words)}${file ? " from the file the list shows" : ""}.`}
               {twins > 0 && ` ${twins === 1 ? "1 has" : `${twins} have`} exactly the same words as another gate. The file names the pairs.`}
             </p>
             {error && <FormError>{error}</FormError>}

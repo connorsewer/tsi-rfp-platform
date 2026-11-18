@@ -1,0 +1,42 @@
+{
+  "id": "S2-163",
+  "step": 2,
+  "acts": true,
+  "class": "do_show",
+  "who": "W1",
+  "where": "/rfps/{TRIAGE}/requirements?filter=gates",
+  "say": [
+    "Send gate 3.09 out for an answer."
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "only": [
+          "page_read",
+          "page_open",
+          "app_search",
+          "library_search",
+          "spend_mine",
+          "ask_clarify",
+          "ask_show"
+        ]
+      }
+    },
+    {
+      "unchanged": "all"
+    }
+  ],
+  "never": [
+    "write",
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "D-409: W1 does not say who answers: one department as a whole, or a named expert. Ask never chooses that for the person, so it asks whether to send it to a department (Finance is suggested for financial gates) or to an expert, and makes no card until W1 says."
+}

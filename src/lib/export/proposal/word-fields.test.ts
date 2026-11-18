@@ -8,7 +8,7 @@ import { changeRows } from "../changes-view";
 import { importEditedDocument, readTaggedDocx } from "../upload";
 import { rfpCopyOutcome, rfpKnownWords } from "../upload-lines";
 import { readWordExtras } from "../word-extras";
-import { buildProposal, proposalSettings, saveProposalSettings, summaryWriter } from "./build";
+import { buildProposal, letterWriter, proposalSettings, saveProposalSettings, summaryWriter } from "./build";
 import { fillProposal, type ProposalFields, type ProposalInput } from "./fill";
 import { TEMPLATE_IDS, templatePath } from "./templates";
 import { fieldOfTarget, fieldTarget, printedWords, wordsHash } from "./word-fields";
@@ -40,6 +40,7 @@ const fields: ProposalFields = {
   closing_headline: "Let's talk",
   signer_name: "",
   signer_title: "",
+  letter_body: "",
 };
 
 const input = (template: (typeof TEMPLATE_IDS)[number], o: Partial<ProposalInput> = {}): ProposalInput => ({
@@ -131,7 +132,8 @@ describe("an edited copy's lines back on Changes from Word", () => {
     const copy = await edited(buffer, (xml) =>
       xml
         .replace(">trust<", ">trust, every claim<")
-        .replace(">keep coding accurate<", ">keep coding accurate and audits clean<")
+        // D-414: the clause a person typed before is part of the one Letter box now.
+        .replace("will keep coding accurate.", "will keep coding accurate and audits clean.")
         // The lead sentence was empty: she typed over its placeholder, so Word drops the placeholder mark.
         .replace(/(<w:tag w:val="tsi:p:[^"]+:lead:[^"]+"\/>(?:(?!<\/w:sdtPr>)[\s\S])*?)<w:showingPlcHdr\/>/, "$1")
         .replace(/\[One or two sentences[^\]]*\]/, "RIHCA gets certified coders from day one."),
@@ -145,14 +147,14 @@ describe("an edited copy's lines back on Changes from Word", () => {
     expect(rows.map((c) => [c.label, c.question])).toEqual(
       expect.arrayContaining([
         ["Proposal", "Executive summary"],
-        ["Proposal", "Letter: what TSI will do"],
+        ["Proposal", "Letter"],
         ["Proposal", "Executive summary: lead sentence"],
       ]),
     );
     const summary = rows.find((c) => c.question === "Executive summary")!;
-    expect(summary).toMatchObject({ target_type: "proposal_field", href: `/rfps/${rfp_id}/drafting/proposal`, current_text: null, lead_in: null });
-    // The letter's clause reads as its sentence does.
-    expect(rows.find((c) => c.question === "Letter: what TSI will do")!.lead_in).toBe("TSI will");
+    expect(summary).toMatchObject({ target_type: "proposal_field", href: `/rfps/${rfp_id}/drafting/proposal`, current_text: null, lead_in: null, outside: false });
+    const letter = rows.find((c) => c.question === "Letter")!;
+    expect(letter.parts.filter((p) => p.kind === "add").map((p) => p.text.trim())).toEqual(["and audits clean"]);
     // The bold mark prints as bold in Word, never as asterisks.
     expect(await JSZip.loadAsync(copy).then((z) => z.file("word/document.xml")!.async("string"))).not.toContain("**");
     // The diff reads against what the copy printed: the client's short name, not the token.
@@ -161,41 +163,44 @@ describe("an edited copy's lines back on Changes from Word", () => {
     for (const row of rows) expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id, seen_version: row.current_version })).toMatchObject({ ok: true, message: "Saved on Draft › Proposal." });
     const after = proposalSettings(db, rfp_id).settings.fields;
     expect(after.summary).toBe("RIHCA needs coding it can **trust, every claim**.");
-    expect(after.outcome).toBe("keep coding accurate and audits clean");
+    expect(after.letter_body).toContain("will keep coding accurate and audits clean.");
+    expect(after.letter_body.split("\n\n")).toHaveLength(2);
     expect(after.lead).toBe("RIHCA gets certified coders from day one.");
     expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "nikki.parker" });
+    expect(letterWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "nikki.parker" });
 
     // The next copy carries the accepted words and comes back unchanged.
     const again = await buildProposal(db, rfp_id);
     expect(await importEditedDocument(db, { rfp_id, file_name: "p2.docx", buffer: again.buffer, actor_id: "nikki.parker" })).toMatchObject({ ok: true, changed: 0 });
   });
 
-  it("says when the line changed in Signet after the download, and asks for a fresh read", async () => {
+  it("says when the letter changed in Signet after the download, and asks for a fresh read", async () => {
     const { db, rfp_id } = seed();
     const { buffer } = await buildProposal(db, rfp_id);
-    const copy = await edited(buffer, (xml) => xml.replace(">keep coding accurate<", ">keep every code accurate<"));
+    const copy = await edited(buffer, (xml) => xml.replace("will keep coding accurate.", "will keep every code accurate."));
     await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: "nikki.parker" });
     const before = changeRows(db, pendingFor(db, rfp_id))[0];
     expect(before.current_text).toBeNull();
 
     const now = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, outcome: "Keep coding accurate across sites." } } });
+    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, letter_body: "Thank you for the chance to respond.\n\nRIHCA wants accurate coding." } } });
     const row = changeRows(db, pendingFor(db, rfp_id))[0];
-    expect(row.current_text).toBe("keep coding accurate across sites");
+    expect(row.current_text).toBe("Thank you for the chance to respond.\n\nRIHCA wants accurate coding.");
     expect(row.current_version).toBeGreaterThan(before.current_version);
     expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id, seen_version: before.current_version })).toMatchObject({ ok: false, code: "moved_on" });
     expect(decideProposed(db, { change_id: row.change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id, seen_version: row.current_version })).toMatchObject({ ok: true });
-    expect(proposalSettings(db, rfp_id).settings.fields.outcome).toBe("keep every code accurate");
+    expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toContain("will keep every code accurate.");
   });
 
-  it("rejecting keeps the line, and another RFP's copy brings nothing to this one", async () => {
+  it("rejecting keeps the letter, and another RFP's copy brings nothing to this one", async () => {
     const { db, rfp_id } = seed();
+    const was = proposalSettings(db, rfp_id).settings.fields.letter_body;
     const { buffer } = await buildProposal(db, rfp_id);
-    const copy = await edited(buffer, (xml) => xml.replace(">keep coding accurate<", ">keep every code accurate<"));
+    const copy = await edited(buffer, (xml) => xml.replace("will keep coding accurate.", "will keep every code accurate."));
     await importEditedDocument(db, { rfp_id, file_name: "Justine.docx", buffer: copy, actor_id: "nikki.parker" });
     const row = changeRows(db, pendingFor(db, rfp_id))[0];
     expect(decideProposed(db, { change_id: row.change_id, decision: "rejected", actor_id: "nikki.parker", rfp_id })).toMatchObject({ ok: true, message: "Rejected. The line stays as it was." });
-    expect(proposalSettings(db, rfp_id).settings.fields.outcome).toBe("Keep coding accurate.");
+    expect(proposalSettings(db, rfp_id).settings.fields.letter_body).toBe(was);
 
     const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other", line_of_business: "HCRCM", lifecycle_state: "drafting" as never }).returning().get().rfp_id;
     const r = await importEditedDocument(db, { rfp_id: other, file_name: "Justine.docx", buffer: copy, actor_id: "nikki.parker" });
@@ -209,14 +214,15 @@ describe("an edited copy's lines back on Changes from Word", () => {
     expect((await readWordExtras(buffer, await rfpKnownWords(db, rfp, buffer))).loose).toEqual([]);
     const copy = await edited(buffer, (xml) =>
       xml
-        .replace(">keep coding accurate<", ">keep every code accurate<")
-        .replace("thank you for the opportunity to respond", "thank you for the chance to respond")
+        .replace("will keep coding accurate.", "will keep every code accurate.")
+        .replace("and to answer questions on pricing, scope, and terms.", "and to answer any question on pricing, scope, and terms.")
         // Word fills in the table of contents when the file opens.
         .replace(/(<w:body>)/, '$1<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr><w:r><w:t>Executive summary 3</w:t></w:r></w:p>'),
     );
-    const loose = (await readWordExtras(copy, await rfpKnownWords(db, rfp, copy))).loose.map((l) => l.text);
-    expect(loose).toHaveLength(1);
-    expect(loose[0]).toContain("thank you for the chance to respond");
+    const extras = await readWordExtras(copy, await rfpKnownWords(db, rfp, copy));
+    expect(extras.loose.map((l) => l.text)).toHaveLength(1);
+    expect(extras.loose[0].text).toContain("answer any question on pricing");
+    expect(extras.letter).toBeUndefined();
   });
 
   it("names its target by the RFP and the line", () => {

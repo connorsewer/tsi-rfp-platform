@@ -12,6 +12,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { RichTextEditor } from "@/components/tsi/rich-text-editor";
 import { Textarea } from "@/components/ui/textarea";
+import { FIX_MARKED_HEADING } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { DRAFTER_WORDS_LINE } from "@/lib/draft/authorship-words";
 import { FormError } from "@/components/tsi/form-error";
@@ -77,6 +78,7 @@ export function ReviewLinkForm({
   const [edited, setEdited] = useState(editable.text);
   const [domain, setDomain] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [headingProblem, setHeadingProblem] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
   const ids = { reason: useId(), cond: useId(), edit: useId(), domain: useId() };
@@ -106,6 +108,8 @@ export function ReviewLinkForm({
   const submit = (chosen: Action | "" = action) => {
     if (pending || chosen === "") return;
     if (chosen === action && missing) return;
+    // D-425: the edited words keep every heading, or nothing is recorded.
+    if (chosen === "edit_and_approve" && headingProblem) return setError(FIX_MARKED_HEADING);
     setError(null);
     start(async () => {
       const r =
@@ -233,7 +237,7 @@ export function ReviewLinkForm({
           <label id={`${ids.edit}-label`} htmlFor={ids.edit} className="text-table">
             {isLibraryItem ? "Your wording (saved as a new version of the entry; its owner approves it for use)" : "Your wording (saved as a new version of the answer)"}
           </label>
-          <RichTextEditor id={ids.edit} ariaLabelledBy={`${ids.edit}-label`} value={edited} onChange={setEdited} contentClassName="min-h-48" />
+          <RichTextEditor id={ids.edit} ariaLabelledBy={`${ids.edit}-label`} value={edited} onChange={(md, problem) => { setEdited(md); setHeadingProblem(problem); }} contentClassName="min-h-48" />
         </div>
       )}
       {action === "approve_with_conditions" && (

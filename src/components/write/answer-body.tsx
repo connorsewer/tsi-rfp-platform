@@ -1,7 +1,7 @@
 "use client";
 
 import { useQueryState } from "nuqs";
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { plainDetail } from "@/components/tsi/governance-map";
 import { RichBlocks, type Leaf } from "@/components/tsi/rich-text";
 import type { EditorMark } from "@/components/tsi/rich-text-editor";
@@ -53,6 +53,7 @@ const MARK_CLASS: Record<MarkTone, string> = {
   blocked: "bg-gov-contradicts-bg shadow-[inset_0_-2px_0_var(--gov-blocked)]",
   unbacked: "underline decoration-gov-unverified decoration-dashed decoration-1 underline-offset-4",
   comment: "underline decoration-tertiary decoration-dotted decoration-[1.5px] underline-offset-4",
+  blank: "rounded-[2px] bg-gov-unverified-bg px-0.5 shadow-[inset_0_-1.5px_0_var(--gov-unverified)]",
 };
 
 /** The body's check marks for the editor, so the words keep them while they are edited. */
@@ -185,18 +186,21 @@ export function AnswerBody({ text, responseItemId, sourceSet, flagged: checks, c
 /**
  * A flagged phrase and what the check found. The detail was a
  * `title`, out of reach of keyboard, touch and screen readers. The mark takes focus
- * (a tap focuses it too), shows the detail beside it, and describes itself with it.
+ * (a tap focuses it too), shows the detail beside it, and describes itself with it. A tap opens the detail too, since a
+ * touch screen has no hover.
  */
 function FlagMark({ tone, detail, children }: { tone: MarkTone; detail?: string; children: React.ReactNode }) {
   const id = useId();
+  const [open, setOpen] = useState(false);
   if (!detail) return <mark className={cn("bg-transparent text-inherit", MARK_CLASS[tone])}>{children}</mark>;
   // The shared tooltip, with the detail kept as the mark's description for screen readers.
   return (
-    <Tooltip>
+    <Tooltip open={open} onOpenChange={setOpen}>
       <TooltipTrigger
         render={
           <mark
             tabIndex={0}
+            onClick={() => setOpen((was) => !was)}
             aria-describedby={id}
             className={cn("rounded-[2px] bg-transparent text-inherit outline-none focus-visible:focus-ring", MARK_CLASS[tone])}
           >

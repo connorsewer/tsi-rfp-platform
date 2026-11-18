@@ -8,6 +8,7 @@ import { coverFor, rfpLob } from "@/lib/people/directory";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { confirmAddsGate, sectionGates } from "./expert-document";
+import { isReplaced, replacedIds } from "@/lib/ingest/replaces";
 
 /**
  * D-270. What "Send to an expert…" needs to say, before anything is sent, for any file or heading on
@@ -82,7 +83,8 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
     const g = gates.get(r.requirement_id);
     // As planDocumentSend reads it: an instruction is a gate once owned, Not a gate and decided gates stay off.
     if (g && (g.final_disposition === "not_a_gate" || g.final_disposition !== "unresolved" || g.decided_by)) continue;
-    const owner = r.proposed_domain_owner_id ? { id: r.proposed_domain_owner_id, name: names.get(r.proposed_domain_owner_id) ?? "someone else" } : null;
+    // D-509: an instruction's person is its expert; a question's own writer is not who it is sent to.
+    const owner = r.kind !== "question" && r.expert_person_id ? { id: r.expert_person_id, name: names.get(r.expert_person_id) ?? "someone else" } : null;
     items.push({
       id: r.requirement_id,
       label: fix(r.source_label) ?? `#${r.ordinal + 1}`,
@@ -113,7 +115,7 @@ export function sendTargets(db: Db, rfp_id: string, now: Date = new Date()): Sen
   }
   return {
     files: fileRows
-      .filter((f) => f.version_status !== "superseded")
+      .filter((f) => !isReplaced(f, replacedIds(fileRows)))
       .map((f) => ({ id: f.package_item_id, title: (f.normalized_display_name || f.original_filename || "the file").replace(/\.(pdf|docx?|xlsx?)$/i, ""), rows: counts.get(f.package_item_id) ?? 0 })),
     headings: all.filter((r) => r.kind === "heading").map((h) => ({ id: h.requirement_id, title: headingWords(h, (x) => fix(x.source_label)), name: headingWords(h, () => null), file: files.get(h.requirement_id) ?? null, section: sectionOf(h.requirement_id), confirm_adds: confirmAdds(h) })),
     items,

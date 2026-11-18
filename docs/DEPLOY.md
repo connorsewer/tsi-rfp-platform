@@ -25,7 +25,7 @@ That is a large change to the code being demoed on Friday 2026-09-25. A host wit
 | `CSP` (D-110, `src/lib/shell/csp.ts`) | The page script policy: only scripts carrying the page's nonce run. Unset, browsers report what the policy would block and nothing breaks. `enforce` blocks it; `off` sends no policy. Check the browser console on a few pages before setting `enforce`. |
 | `Dockerfile` | Two stages on Node 22 (the official image through `mirror.gcr.io`, which has no Docker Hub pull limit): `npm ci` and `next build` with the compiler toolchain, then a run image without the toolchain or the build cache. It keeps `node_modules` (tsx included), `src`, `scripts` and `drizzle`, so `railway ssh` can run scripts (as node, below). Data lives under `/app/data`; mount a volume there. The app runs as the image's `node` user (uid 1000), not root: `scripts/start-hosted.sh` starts as root only to hand `/app/data` and `.next/cache` to node, then starts again as node, and refuses to start if it can't (G-06b). `PORT` must be 1024 or above. |
 | `scripts/start-hosted.sh` | Starts as root only to hand `/app/data` and `.next/cache` to the `node` user, then starts again as node (it refuses to start, with a sentence, if it can't). Refuses to start without `SITE_PASSWORD`. Restores an uploaded snapshot, optionally seeds the UI fixture, then `next start`, all as node. |
-| `railway.json`, `/api/health` | Railway waits for `/api/health` (it opens the database, running migrations) before it sends traffic to a new deploy; a failing deploy is marked failed (D-107). |
+| `railway.json`, `/api/health` | Railway waits for `/api/health` (it opens the database, running migrations) before it sends traffic to a new deploy; a failing deploy is marked failed (D-107). A stopping copy gets 30 seconds to finish what it took (`drainingSeconds`, D-387); an open Ask stream can hold it that long, making the gap longer, which the page's 60 seconds of resends cover. |
 | `scripts/pack-hosted-data.ts` | On the laptop: packs a consistent copy of the db plus `data/packages` and `data/intake` into `data/hosted-data.tar.gz`. In the copy the spend window starts now, so laptop spend doesn't count against the hosted ceiling. |
 
 The spend ceiling works the same as on the laptop: the gateway refuses OpenAI calls once the hosted db's `ai_runs` total for the week passes `OPENAI_SPEND_CEILING_USD`. The week starts Monday 00:00 on TSI's clock, or when the last restored pack was made if that is later (D-158). The hosted db only sees hosted spend.
@@ -140,6 +140,20 @@ A script that opens the live database as root says so in one warning line. Files
 `SCAN_READ=on` makes the app read scanned PDF pages off their picture, in a background job of its own (`ocr`, two at once, each in a child process the app ends after the file). Unset, a PDF reads exactly as before. Turn it on once, in Railway's variables, after the Requirements screen for scans is live; turning it off stops new scans being read and leaves what was read as it is. The engine needs no network and no download: its words, core and language data are in the image (`Dockerfile` keeps the four core variants and loads each at build, so a missing one fails the build). A scan is read about 1 to 6 seconds a page and holds about 450 MB while it runs.
 
 The `check` job's 30-minute ceiling (`.github/workflows/ci.yml`) is for the scanned-page tests, which run the real engine (`vitest.config.ts` runs those two files one at a time in their own project). CI runs them as their own step (`vitest run --project scans`, 8-minute limit) after the rest (`--project unit`). If the scans step runs over about 3 minutes, or the `check` job's total passes 25 minutes (5 under the 30-minute ceiling), whichever step grew, act: move the scanned-page tests to a job of their own behind a path filter, or trim what the slower step runs. `npm test` still runs both projects for local runs.
+
+## The check after each deploy (D-428)
+
+After a merge deploys, the Railway thread runs, with a super admin's read-only key named "health" from Settings › Agents:
+
+```
+SIGNET_HEALTH_KEY=rfx_… npx tsx scripts/after-deploy.ts --commit <merge sha>
+```
+
+It waits up to 30 minutes for that commit to answer, watches it for 30 minutes, and prints "Passed" or "Failed" with one plain line per failure, for example "Commit 1c87c75 started 14:02 Central. Watched 30 minutes. No errors. Passed." It only reads, and it refuses a key that could change anything. Proxy 502s during the restart are not in it: read Railway's logs for those. Exit 0 passed, 1 failed, 2 could not check.
+
+## The weekly walk (D-428)
+
+The weekly walk is a weekly check of the main flows. `npm run walk` builds main and walks those flows in a browser on the fixture, in a folder of its own, never on live. It refuses to start with an AI provider key set (run it as `env -u OPENAI_API_KEY -u TYPESAFE_API_KEY npm run walk` where the shell has one) or with a `data/` folder in the repo. The report is `walk-results/report.txt`, with a screenshot per failure under `walk-results/`. It runs every Monday at 05:47 Central as a scheduled task, which starts its own thread in the project with the report. `--no-build` reuses the last build.
 
 ## Rolling back live (today, while live deploys `main`)
 

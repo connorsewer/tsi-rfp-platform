@@ -3,7 +3,7 @@ import { z } from "zod";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { keptOutcome } from "@/lib/actions/calls";
 import { cardable, confirmable, mintCard, type Minted } from "@/lib/actions/cards";
-import { contextInput, refreshOf, runAction, type ActionDef, type PersonField, type ProposeResult, type Who } from "@/lib/actions/define";
+import { contextInput, refreshOf, runAction, type ActionDef, type PersonField, type ProposeResult } from "@/lib/actions/define";
 import type { Principal, ToolCall } from "@/lib/actions/principal";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import { MESSAGE } from "@/lib/actions/wording";
@@ -64,7 +64,8 @@ export function actWay(def: Pick<ActionDef, "class" | "undo" | "preview" | "prop
 export { mayAct };
 
 /** Whether an act whose definition is for `who` is offered to someone of this role. */
-export const mayRun = (who: Who, role: Principal["role"]) => role === "super_admin" || (who === "writer" && role === "writer");
+import { mayRun } from "@/lib/auth/may";
+export { mayRun };
 
 /** A refusal a person reads in the panel as it is: the model says only what comes next. */
 const SHOWN = "The person sees this sentence under your answer, word for word. Do not repeat it, reword it or say you cannot: say in one sentence what they can do next, from its last sentence, and give them the page where it is done with page_open.";
@@ -169,7 +170,7 @@ export type ActResult =
   | { ok: false; code: string; error: string; fix: string }
   | { ok: true; card: { id: string; says: string | Outside | null; undo: ActionDef["undo"] }; waits: string }
   | { ok: true; did: string; said: string | null; undo: ActionDef["undo"]; opens: string | null; lands: string | null; recorded: { turn_id: string; via: "ask"; marked?: true } }
-  | { ok: true; proposed: { change_id: string; label: string }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
+  | { ok: true; proposed: { change_id: string; label: string; unsaid?: string[] }; waits: string; recorded: { turn_id: string; via: "ask"; marked?: true } }
   | { ok: true; left: { label: string; why: string } };
 
 /**
@@ -262,6 +263,7 @@ async function act(ctx: ActContext, def: ActionDef, way: Exclude<ActWay, null>, 
     const named = way === "confirm" && def.wording && !def.ownSource;
     const { source, ...rest } = (named ? input : {}) as { source?: unknown };
     if (named && (typeof source !== "string" || (source !== MESSAGE && !ctx.read?.has(source.toLowerCase())))) return failed(refusal("card_no_source"));
+    if (def.messageOnly && source !== MESSAGE) return failed(refusal("card_not_their_words"));
     const minted = await mintCard(ctx.db, def, principal, named ? rest : input, { idempotency_key, keep: (m) => keep(shown(m)), ...(named ? { source: source as string } : {}) });
     return isActionRefusal(minted) ? failed(minted) : shown(minted);
   }

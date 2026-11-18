@@ -117,11 +117,12 @@ export default async function OrgActivityPage({ searchParams }: PageProps<"/sett
             view.rows.map((r) => (
               <TableRow key={r.sequence}>
                 <Tip plain text={fullMoment(r.event_at)}><TableCell>{monthDayTime(r.event_at)}</TableCell></Tip>
-                <TableCell className="truncate" title={r.actor_id}>
-                  {r.who}
+                <TableCell>
+                  <span className="block truncate" title={r.actor_id}>{r.who}</span>
                 </TableCell>
                 <TableCell>
                   <span className="block truncate">{r.label}</span>
+                  {r.sub && <span className="block truncate text-meta text-muted-foreground">{r.sub}</span>}
                   {(r.previous_state || r.new_state) && (
                     <span className="block truncate text-meta text-muted-foreground">
                       {r.previous_state ?? "—"} → {r.new_state ?? "—"}

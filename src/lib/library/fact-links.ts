@@ -8,6 +8,8 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
+import { log } from "@/lib/log/logger";
 
 /**
  * D-085. The registry as the single source of a fact. The facts check (facts-check.ts) already
@@ -110,36 +112,71 @@ const sameLinks = (a: FactLink[], b: FactLink[]) => {
 };
 
 /**
- * Model-free, about a regex pass over the library: brings every answer's links up to its current
- * text. Answers the facts check never read link only their certification claims until it does.
+ * Model-free, about a regex pass over the answers: brings their links up to their current text,
+ * every answer's, or only `ids`'. Answers the facts check never read link only their certification
+ * claims until it does. Says which answers it changed. A retired answer keeps the links it had:
+ * the counts leave it out, and a restore reads it again.
  */
-export function refreshFactLinks(db: Db): { changed: number } {
+function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[] } {
   const client = rawClient(db);
   const cert = certificationsFact(db.select().from(facts_registry).all());
+  const rows = answerRows(db, ids ? [...ids] : undefined);
   const existing = new Map<string, Array<FactLink & { content_hash: string }>>();
-  for (const l of client.prepare(`SELECT content_item_id AS id, fact_id, mention, claim_text, verdict, content_hash FROM fact_links`).all() as Array<FactLink & { id: string; content_hash: string }>) {
-    (existing.get(l.id) ?? existing.set(l.id, []).get(l.id)!).push(l);
+  const where = ids ? `WHERE content_item_id IN (${rows.map(() => "?").join(", ")})` : "";
+  if (!ids || rows.length) {
+    for (const l of client.prepare(`SELECT content_item_id AS id, fact_id, mention, claim_text, verdict, content_hash FROM fact_links ${where}`).all(...(ids ? rows.map((r) => r.id) : [])) as Array<FactLink & { id: string; content_hash: string }>) {
+      (existing.get(l.id) ?? existing.set(l.id, []).get(l.id)!).push(l);
+    }
   }
-  let changed = 0;
-  for (const r of answerRows(db)) {
+  const changed: string[] = [];
+  for (const r of rows) {
     const had = existing.get(r.id) ?? [];
     const links = linksFor(r, cert);
     if (had.every((l) => l.content_hash === r.hash) && sameLinks(had, links)) continue;
     writeLinks(db, r.id, r.hash, links);
-    changed++;
+    changed.push(r.id);
   }
   return { changed };
 }
 
-const REFRESH_EVERY_MS = 60_000;
-const lastRefresh = new WeakMap<object, number>();
+/** Every answer's links, up to its current text. The sweep and `checkFactLinks` call it. */
+export function refreshFactLinks(db: Db): { changed: string[] } {
+  return bringLinksUpToDate(db);
+}
 
-/** refreshFactLinks at most once a minute per database, for a page that shows the counts. */
-export function maybeRefreshFactLinks(db: Db): void {
-  const key = rawClient(db);
-  if (Date.now() - (lastRefresh.get(key) ?? 0) < REFRESH_EVERY_MS) return;
-  lastRefresh.set(key, Date.now());
-  refreshFactLinks(db);
+/**
+ * The backstop, at start-up and every fifteen minutes. Every write keeps its answer's links up to
+ * date, so this should find nothing. When it does, a write missed its refresh: it brings those
+ * links up to date and records a failure that names the entries, so the write gets fixed.
+ */
+export function checkFactLinks(db: Db): { changed: string[] } {
+  const r = refreshFactLinks(db);
+  const problem = r.changed.length ? new Error(factLinksFinding(db, r.changed)) : null;
+  if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: r.changed });
+  if (problem) backgroundRunFailed(db, "fact_links", problem);
+  else backgroundRunWorked(db, "fact_links");
+  return r;
+}
+
+/** "Signet brought the fact links for 2 answers up to date. A save did not do it. Answers: “A”, “B”." */
+export function factLinksFinding(db: Db, ids: readonly string[]): string {
+  const shown = ids.slice(0, 5);
+  const titles = rawClient(db)
+    .prepare(`SELECT title FROM content_items WHERE content_item_id IN (${shown.map(() => "?").join(", ")}) ORDER BY title`)
+    .all(...shown) as Array<{ title: string }>;
+  const more = ids.length - shown.length;
+  const names = `${titles.map((t) => `“${t.title.trim()}”`).join(", ")}${more ? `, and ${more} more` : ""}`;
+  return `Signet brought the fact links for ${ids.length} ${ids.length === 1 ? "answer" : "answers"} up to date. A save did not do it. ${ids.length === 1 ? "Answer" : "Answers"}: ${names}.`;
+}
+
+/**
+ * The links of the answers a write just changed, read again in the same transaction. Every write
+ * to `content_items` that changes an answer's words, type, trust or facts read calls it, inside a
+ * transaction as `refreshAnswerLinks(txDb(tx), ids)`, so the Facts registry counts are right the
+ * moment the write commits and roll back with it.
+ */
+export function refreshAnswerLinks(db: Db, ids: readonly string[]): { changed: string[] } {
+  return ids.length ? bringLinksUpToDate(db, ids) : { changed: [] };
 }
 
 export interface FactLinkCount {
@@ -177,6 +214,15 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
  * opens those two entries rather than a filter that may hold none of them.
  */
 export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
+  return answersPerFact(db, true);
+}
+
+/** Per fact id, every answer counted in `factLinkCounts`, by id and title: what a fact that cannot be deleted lists (D-539). */
+export function statingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
+  return answersPerFact(db, false);
+}
+
+function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();
   for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
@@ -186,7 +232,7 @@ export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; titl
     .prepare(
       `SELECT DISTINCT l.fact_id, c.content_item_id AS id, c.title FROM fact_links l
        JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
-       WHERE l.verdict IN ('red', 'blocked') AND c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
+       WHERE ${onlyDisagreeing ? "l.verdict IN ('red', 'blocked') AND " : ""}c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
        ORDER BY c.title`,
     )
     .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; title: string }>;
@@ -212,7 +258,8 @@ export interface FanOutReport {
  * Compares the registry before and after a write (an import) and, for every fact whose value
  * changed, reads its linked answers again against the new value. One report per changed fact.
  */
-export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string }): FanOutReport[] {
+/** `undoes`: the turn or run an Undo takes back, when the reading is part of one (D-536), so the record of it says so. */
+export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport[] {
   const after = db.select().from(facts_registry).all();
   const was = new Map(effectiveFacts(before).map((c) => [c.label, c.fact] as const));
   const changed = effectiveFacts(after).filter((c) => {
@@ -236,7 +283,7 @@ function refreshFactLinksAgainst(db: Db, rows: FactRow[]): void {
   }
 }
 
-function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string }): FanOutReport {
+function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport {
   const candidate = effectiveFacts(rows).find((c) => c.label === label)!;
   const fact = candidate.fact;
   const cert = label === CERTIFICATIONS_LABEL;
@@ -283,11 +330,10 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
     correlation_id: opts.correlation_id ?? randomUUID(),
     rfp_id: null,
     event_type: "library.facts_changed",
-    actor_type: "system",
     actor_id: opts.actor_id,
     related_object_type: "fact",
     related_object_id: fact.fact_id,
-    metadata: { ...report },
+    metadata: { ...report, ...opts.undoes },
   });
   return report;
 }

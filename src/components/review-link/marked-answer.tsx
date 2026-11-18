@@ -18,13 +18,14 @@ export interface AnswerFlag {
 const SHOWN: Record<string, GovFamily> = { blocked: "blocked", red: "contradicts", amber: "unverified" };
 const WORD: Partial<Record<GovFamily, string>> = { blocked: "Blocked", contradicts: "Contradicts", unverified: "Unverified" };
 const TONE: Partial<Record<GovFamily, MarkTone>> = { blocked: "blocked", contradicts: "contradicts", unverified: "unbacked" };
-const FAMILY: Record<MarkTone, GovFamily> = { blocked: "blocked", contradicts: "contradicts", unbacked: "unverified", comment: "neutral" };
+const FAMILY: Record<MarkTone, GovFamily> = { blocked: "blocked", contradicts: "contradicts", unbacked: "unverified", comment: "neutral", blank: "unverified" };
 // The words a flag is about, in its family: blocked is the filled slab, contradicts red, unverified amber (DESIGN.md rule 1).
 const MARK: Record<MarkTone, string> = {
   blocked: "rounded-[2px] bg-gov-blocked px-0.5 text-on-gov-blocked box-decoration-clone",
   contradicts: "bg-gov-contradicts-bg text-inherit underline decoration-gov-contradicts decoration-wavy decoration-1 underline-offset-4",
   unbacked: "bg-transparent text-inherit underline decoration-gov-unverified decoration-dashed decoration-[1.5px] underline-offset-4",
   comment: "bg-transparent text-inherit",
+  blank: "rounded-[2px] bg-gov-unverified-bg px-0.5 text-inherit",
 };
 const ICON_CLASS: Partial<Record<GovFamily, string>> = { blocked: "text-on-gov-blocked", contradicts: "text-gov-contradicts", unverified: "text-gov-unverified" };
 

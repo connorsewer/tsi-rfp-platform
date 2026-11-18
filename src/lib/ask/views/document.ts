@@ -4,7 +4,7 @@ import { rfp_opportunities } from "@/lib/domain/schema";
 import { estimatedDraftCostUsd } from "@/lib/draft/batch";
 import { proposalSettings } from "@/lib/export/proposal/build";
 import { TEMPLATES } from "@/lib/export/proposal/templates";
-import { stripMarkers } from "@/lib/write/citations";
+import { stripMarkers, stripMarkersKeepLines } from "@/lib/write/citations";
 import { figureNamer } from "@/lib/exhibits/read";
 import { figuresAsWords, withoutFigures } from "@/lib/exhibits/figures";
 import { documentOf, type DocumentAnswer, type DocumentSection } from "@/lib/write/document";
@@ -71,7 +71,7 @@ export const documentView = defineView({
               owner: b.owner_name,
               status: b.status,
               declined: b.declined,
-              answer: b.item ? { version: b.item.version, text: stripMarkers(figuresAsWords(b.item.text, graphic)), margin: b.item.notes } : null,
+              answer: b.item ? { version: b.item.version, text: stripMarkersKeepLines(figuresAsWords(b.item.text, graphic)), margin: b.item.notes } : null,
               about: b.about.map(aboutNote),
               ...commentsOn(b.requirement_id),
             },

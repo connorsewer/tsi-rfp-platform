@@ -203,6 +203,7 @@ export const MATRIX_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "matrix_unlink" },
     input: z.object({ rfp_id, requirement_id, answered_by: z.string().min(1).describe("The answering question's or heading's id, from the RFP's Requirements page.") }),
     person: [],
     preview: (i, { db }) => linkPreview(db, i),

@@ -3,6 +3,7 @@
 import { Search, X } from "lucide-react";
 import { Children, createContext, forwardRef, Fragment, isValidElement, useCallback, useContext, useLayoutEffect, useRef, useState, type KeyboardEventHandler, type ReactNode } from "react";
 import { MoreMenu } from "@/components/tsi/more-menu";
+import { BarLayout } from "@/components/tsi/sub-nav";
 import { cn } from "@/lib/utils";
 
 /**
@@ -69,6 +70,28 @@ function flat(node: ReactNode): ReactNode[] {
   return Children.toArray(node).flatMap((c) => (isValidElement<{ children?: ReactNode }>(c) && c.type === Fragment ? flat(c.props.children) : [c]));
 }
 
+export type ToolbarFit = { need: number | null; stack: number | null };
+const UNFIT: ToolbarFit = { need: null, stack: null };
+
+/**
+ * D-305, D-400: what the bar does next, from one measure of its row. `need` is the width the whole row needed when it
+ * last ran past its edge (every act past the first then waits in More); `stack` is the width the one row still needed
+ * with those acts in More, Find at its narrowest and the track a select. Past that nothing is left to give, so the bar
+ * takes its two-row layout. Each comes back only once the bar is as wide as it needed, never at the width that sent it,
+ * so the bar cannot flip between two layouts at one width. While stacked, `need` stays set: the acts stay in More, as
+ * the bar's narrow two rows keep them, and come back only once the one row has their own width again.
+ */
+export function nextFit(s: ToolbarFit, seen: { width: number; across: boolean; content: number; narrow: boolean }): ToolbarFit {
+  // Below a tablet's width the bar is two rows by its own rule, and every act past the first is More's already.
+  if (seen.narrow) return s.need === null && s.stack === null ? s : UNFIT;
+  if (s.stack !== null) return seen.width >= s.stack ? { need: s.need, stack: null } : s;
+  if (!seen.across) return s;
+  const over = seen.content > seen.width + 1;
+  if (s.need === null) return over ? { need: seen.content, stack: null } : s;
+  if (seen.width >= s.need) return UNFIT;
+  return over ? { need: s.need, stack: seen.content } : s;
+}
+
 /**
  * One list toolbar (DESIGN.md rule 16). The list's count sits on its own line above it; the toolbar
  * holds, in this order, the views (a Segmented track), the facets, Find, then the secondary acts at
@@ -97,30 +120,51 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
       });
   }, []);
   const row = useRef<HTMLDivElement>(null);
-  // The width the whole row needed when it last ran past its edge; null while every act has its button. The acts come
-  // back only once the row is that wide again, never at the width that just sent them to More, so the bar can't flip
-  // between the two at one width.
-  const [need, setNeed] = useState<number | null>(null);
-  const fit = useCallback(() => {
-    const el = row.current;
-    if (!el) return;
-    if (getComputedStyle(el).flexDirection !== "row") return setNeed(null);
-    const width = el.clientWidth;
-    const content = el.scrollWidth;
-    setNeed((was) => (was === null ? (content > width + 1 ? content : null) : width >= was ? null : was));
-  }, []);
-  // The row's box resizes with the window; a chip that grows (a facet's value picked) only changes what is in it, so
-  // the row is measured again after every render too. Each measure sets state only when the answer changes.
+  const [state, setFit] = useState<ToolbarFit>(UNFIT);
+  const { need, stack } = state;
+  const now = useRef(state);
   useLayoutEffect(() => {
-    if (more.size > 0) fit();
+    now.current = state;
+  });
+  // A step to two rows waits one frame and measures again: a track that will not fit becomes a select in its own
+  // measure (sub-nav.tsx), which can come after this one, and the select has its turn first (rule 16's order).
+  const later = useRef(0);
+  const fit = useCallback(() => {
+    const seen = () => {
+      const el = row.current;
+      if (!el) return null;
+      // A tablet's width: the 48rem where the bar's own @3xl rules start.
+      const narrow = el.clientWidth < 48 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+      return { width: el.clientWidth, across: getComputedStyle(el).flexDirection === "row", content: el.scrollWidth, narrow };
+    };
+    const first = seen();
+    if (!first) return;
+    const next = nextFit(now.current, first);
+    cancelAnimationFrame(later.current);
+    if (next.stack !== null && now.current.stack === null) {
+      later.current = requestAnimationFrame(() => {
+        const again = seen();
+        if (again) setFit((t) => (t.stack === null ? nextFit(t, again) : t));
+      });
+      return;
+    }
+    if (next !== now.current) setFit(next);
+  }, []);
+  useLayoutEffect(() => () => cancelAnimationFrame(later.current), []);
+  // The row's box resizes with the window; a chip that grows (a facet's value picked) only changes what is in it, so
+  // the row is measured again after every render too. Each measure sets state only when the answer changes. A bar
+  // with no act for More is measured too: it can still run past its edge, and then it stacks (D-400).
+  useLayoutEffect(() => {
+    fit();
   });
   useLayoutEffect(() => {
     const el = row.current;
-    if (!el || more.size === 0) return;
+    if (!el) return;
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [fit, more.size]);
+  }, [fit]);
+  const stacked = stack !== null;
   const squeezed = need !== null;
   // D-376: with an act that always waits in More, the menu shows at every width, so which other items it holds follows
   // the bar's width here (a portal's items can't read the bar's container query).
@@ -185,22 +229,30 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
     );
   }
   return (
-    <div ref={bar} className={cn("@container/bar", className)}>
-      {/* On a phone Find shows first (column-reverse); the page order keeps the views first, as a wide bar shows them and
-          its keyboard users meet them. */}
-      <div ref={row} className="flex flex-col gap-2 @max-xl/bar:flex-col-reverse @3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center">
-        {filters && <PhoneRow>{filters}</PhoneRow>}
-        <div className="flex min-w-0 items-center gap-2 @3xl/bar:contents">
-          {find}
-          {list.length > 0 && (
-            <div className="flex shrink-0 items-center gap-2 @3xl/bar:contents">
-              {drawn}
-              {menu}
-            </div>
-          )}
+    <BarLayout.Provider value={stacked ? "stacked" : "row"}>
+      <div ref={bar} className={cn("@container/bar", className)}>
+        {/* On a phone Find shows first (column-reverse); the page order keeps the views first, as a wide bar shows them and
+            its keyboard users meet them. */}
+        <div
+          ref={row}
+          data-stacked={stacked || undefined}
+          data-fit={need === null ? "row" : stacked ? "stacked" : "more"}
+          className={cn("flex flex-col gap-2 @max-xl/bar:flex-col-reverse", !stacked && "@3xl/bar:flex-row @3xl/bar:flex-nowrap @3xl/bar:items-center")}
+        >
+          {filters && <PhoneRow stacked={stacked}>{filters}</PhoneRow>}
+          {/* Stacked (D-400), Find and the acts keep the wide row's place at the end: Find's own ml-auto takes them there. */}
+          <div className={cn("flex min-w-0 items-center gap-2", !stacked && "@3xl/bar:contents")}>
+            {find}
+            {list.length > 0 && (
+              <div className={cn("flex shrink-0 items-center gap-2", !stacked && "@3xl/bar:contents")}>
+                {drawn}
+                {menu}
+              </div>
+            )}
+          </div>
         </div>
       </div>
-    </div>
+    </BarLayout.Provider>
   );
 }
 
@@ -208,7 +260,7 @@ export function ListToolbar({ filters, find, acts, className }: { filters?: Reac
  * The views and facets. On a phone (D-285) one row that scrolls sideways; its edge fades while a chip is still out of
  * view that way, so the row says it scrolls (as the stage bar's does).
  */
-function PhoneRow({ children }: { children: ReactNode }) {
+function PhoneRow({ children, stacked }: { children: ReactNode; stacked: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const [fade, setFade] = useState({ start: false, end: false });
   useLayoutEffect(() => {
@@ -235,7 +287,8 @@ function PhoneRow({ children }: { children: ReactNode }) {
     <div
       ref={ref}
       className={cn(
-        "flex min-w-0 flex-wrap items-center gap-2 @3xl/bar:contents",
+        "flex min-w-0 flex-wrap items-center gap-2",
+        !stacked && "@3xl/bar:contents",
         PHONE_ROW,
         fade.end && !fade.start && "[mask-image:linear-gradient(to_right,black_calc(100%-32px),transparent)]",
         fade.start && !fade.end && "[mask-image:linear-gradient(to_left,black_calc(100%-32px),transparent)]",

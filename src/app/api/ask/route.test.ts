@@ -198,6 +198,7 @@ describe("/api/ask", () => {
       says: "Draw the plan for Quarry again, replacing its 1 task and 0 milestones",
       undo: "none",
       lasting: "Drafting runs a model, charged to you, and replaces the tasks and milestones already on the plan, with their owners and dates.",
+      changeable: null,
       source: null,
       decision: "pending",
       held: null,
@@ -216,6 +217,7 @@ describe("/api/ask", () => {
       // Nor Ask's wording beside the words it came from: those are an always-human card's whose words are the record.
       wording: null,
       quotes: null,
+      told: [],
     });
     expect(read.read_from).toBeNull();
     // The card is the turn's own: read back by the turn's id, it comes too.

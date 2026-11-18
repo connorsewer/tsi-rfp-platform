@@ -1,0 +1,73 @@
+{
+ "key": "3dbad51314401cd9394745d370af0c2a",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_jL1CCOzXiF0qlFIxCIq8fxCm",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_jL1CCOzXiF0qlFIxCIq8fxCm",
+   "delta": "{\"words\":\"set my personal time zone\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_jL1CCOzXiF0qlFIxCIq8fxCm"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_jL1CCOzXiF0qlFIxCIq8fxCm",
+   "toolName": "app_help",
+   "input": "{\"words\":\"set my personal time zone\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0b17aac115c934f3006af6fea1ad5487d1bf7fccf5f4c74c5a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5664,
+     "noCache": 3,
+     "cacheRead": 4804,
+     "cacheWrite": 857
+    },
+    "outputTokens": {
+     "total": 22,
+     "text": 22,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5664,
+     "input_tokens_details": {
+      "cache_write_tokens": 857,
+      "cached_tokens": 4804
+     },
+     "output_tokens": 22,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5686
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b17aac115c934f3006af6fea1032887d1b6eb38fd197c7481",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

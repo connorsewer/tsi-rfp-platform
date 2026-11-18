@@ -291,7 +291,7 @@ export function dropAddendumAnswer(db: Db, input: { rfp_id: string; key: string;
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, message: "Dropping an answer needs a named person." };
   const a = openAddendumAnswers(db, input.rfp_id).find((x) => x.key === input.key);
-  if (!a) return { ok: false, message: "That answer was already recorded or dropped." };
+  if (!a) return { ok: false, message: "That answer was already recorded or dropped. Reload to see where it stands." };
   emit(db, {
     rfp_id: input.rfp_id,
     correlation_id: `addendum-answer-drop-${a.key}`,

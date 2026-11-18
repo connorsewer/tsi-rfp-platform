@@ -30,7 +30,6 @@ export const PRESS_AREAS_LEFT: string[] = [
   "/rfps/[sgi]/drafting/library · span[role=checkbox][checkbox] 30px",
   "/rfps/[sgi]/drafting/library · span[role=checkbox][tooltip-trigger] 30px",
   "/rfps/[sgi]/drafting/proposal · button 40px",
-  "/rfps/[sgi]/drafting/proposal · summary 20px",
   "/rfps/[sgi]/drafting/registry · a[tooltip-trigger] 20px",
   "/rfps/[sgi]/drafting/registry · button[sheet-trigger] 42px",
   "/rfps/[sgi]/export · summary 22px",
@@ -51,8 +50,5 @@ export const PRESS_AREAS_LEFT: string[] = [
   "/settings/agents · summary 20px",
   "/settings/system · a[tooltip-trigger] 28px",
   "/settings/system · summary 20px",
-  "/today · a 34px",
-  "/today · button 28px",
-  "/today · button 34px",
   "/today · button[button] 42px",
 ];

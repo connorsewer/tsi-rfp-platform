@@ -4,7 +4,10 @@ import { createGoogleGenerativeAI } from "@ai-sdk/google";
 import { createOpenAI } from "@ai-sdk/openai";
 import type { LanguageModel } from "ai";
 import type { AiProvider } from "@/lib/domain/enums";
+import { installSdkWarnings } from "./sdk-warnings";
 import { streamingFetch, streamingOn } from "./stream-fetch";
+
+installSdkWarnings();
 
 /**
  * Provider registry (work order item 1). Keys come from env only, read lazily

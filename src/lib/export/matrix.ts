@@ -6,7 +6,9 @@ import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { MATRIX_COMPLY, WorkflowEventType } from "@/lib/domain/enums";
 import { requirement_gates, requirement_links, requirements, rfp_opportunities } from "@/lib/domain/schema";
+import { withoutTrailingColon } from "@/lib/extract/heading-words";
 import { labelFixer } from "@/lib/rfp/source-label";
+import { rowsAsWords } from "@/lib/text/rich";
 import { latestNotes } from "./matrix-notes";
 
 /**
@@ -319,7 +321,7 @@ export function buyerMatrix(db: Db, rfp_id: string): BuyerMatrix {
       ref: ref(r),
       labelled: fix(r.source_label) != null,
       section,
-      requirement: r.requirement_text,
+      requirement: rowsAsWords(r.requirement_text),
       kind: r.kind as "question" | "instruction",
       print: printsRow(r),
       print_default: r.matrix_print === null,
@@ -465,7 +467,8 @@ export function printedMatrix(db: Db, rfp_id: string): { after_requirement_id: s
         section: r.labelled ? r.ref : "",
         requirement: r.requirement,
         comply: r.comply && !r.comply_stale ? complyWords(r.comply) : null,
-        where: r.kind === "question" ? [{ ref: r.ref, target_id: r.id }] : r.links.map((l) => ({ ref: l.ref, target_id: l.answered_by })),
+        // D-416: a heading prints without the RFP's trailing colon, here as in the response.
+        where: r.kind === "question" ? [{ ref: r.ref, target_id: r.id }] : r.links.map((l) => ({ ref: l.kind === "heading" ? withoutTrailingColon(l.ref) : l.ref, target_id: l.answered_by })),
         notes: r.note?.status === "approved" && (r.place === "notes" || r.comply === "exception") ? r.note.text : null,
       })),
   };

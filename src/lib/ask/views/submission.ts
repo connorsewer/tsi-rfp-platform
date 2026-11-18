@@ -1,3 +1,4 @@
+import { REMINDERS } from "@/lib/export/reminders";
 import type { ChecklistItem } from "@/lib/export/submission";
 import { submissionPage } from "@/lib/export/submission-page";
 import { actorName } from "@/lib/shell/people";
@@ -7,6 +8,8 @@ import { linesOf } from "./lines";
 
 /** Readiness lines that name the buyer's forms and files. */
 const NAMES_BUYER_FILES = new Set(["required_artifacts", "pricing_form", "signed_forms"]);
+/** D-417: the reminders only a person marks done. */
+const REMINDER_KEYS: ReadonlySet<string> = new Set(REMINDERS);
 
 /**
  * Submit › Checklist: readiness, the list of mandatory requirements (D-030, D-332), the authorization and the receipt. This app never submits.
@@ -27,6 +30,9 @@ export const submissionView = defineView({
       blocking: i.blocking,
       detail: NAMES_BUYER_FILES.has(i.key) ? outside("buyer_file", i.detail) : i.detail,
       confirmed: i.confirmed ? { by: name(i.confirmed.by), at: i.confirmed.at, note: i.confirmed.note } : null,
+      // Only on advisory rows, so a view with none reads as before.
+      ...(i.advisory ? { advisory: true } : {}),
+      ...(REMINDER_KEYS.has(i.key) ? { marked_by: "A person presses Mark done on this page. Ask never marks it done." } : {}),
     });
     const { qa, authorization: a, receipt: r, outcome } = p;
     // A form the matrix lists isn't a requirement, so its name stays the buyer's.

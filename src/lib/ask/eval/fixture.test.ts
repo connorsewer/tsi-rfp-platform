@@ -79,8 +79,13 @@ describe("DRAFT", () => {
     const byState = (state: string) => Object.values(fx.questions).filter((q) => q.state === state);
     expect([byState("clean").length, byState("flagged").length, byState("empty").length, byState("approved").length]).toEqual([8, 3, 5, 4]);
 
-    // As the app reads them: one-click approval takes exactly the clean ones.
-    expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual(byState("clean").map((q) => q.answer_id).sort());
+    // As the app reads them: one-click approval takes exactly the clean ones, except #32, whose change waits for a person
+    // (an approval would land on the version that change is about to replace).
+    // D-530: #33's only flag is a low freshness score, which shows on its mark and no longer keeps it out; with
+    // clean_strict on it stays out, as before.
+    const strictClean = byState("clean").filter((q) => q !== fx.questions["#32"]).map((q) => q.answer_id);
+    expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual([...strictClean, fx.questions["#33"].answer_id].sort());
+    expect(cleanAnswerIds(db, fx.rfps.DRAFT, true).sort()).toEqual(strictClean.sort());
     for (const q of byState("empty")) {
       expect(q.answer_id).toBeNull();
       expect(latestAnswer(q.requirement_id)).toBeUndefined();
@@ -266,10 +271,13 @@ describe("the reviewed question", () => {
   });
 });
 
+/** D-408: Finance, seeded by migration 0082 with a fixed id. */
+const FINANCE = "5d1f0a2e-4c6b-4f0e-9a01-000000000001";
+
 describe("Ask's views", () => {
   it("read DRAFT's pages for W1 without error", async () => {
     const w1 = principalFor(fx, "W1");
-    const ids: Record<string, string> = { rfp_id: fx.rfps.DRAFT, intake_event_id: fx.planted.intake_email.id, id: fx.planted.library_import.id, other: Object.values(fx.library)[0], import_id: fx.word_import, person_id: fx.people.X.person_id };
+    const ids: Record<string, string> = { rfp_id: fx.rfps.DRAFT, intake_event_id: fx.planted.intake_email.id, id: fx.planted.library_import.id, other: Object.values(fx.library)[0], import_id: fx.word_import, person_id: fx.people.X.person_id, department_id: FINANCE };
     // The library's own Word changes page reads an upload of library entries; the fixture's only upload is DRAFT's.
     for (const view of VIEWS.filter((v) => v.route !== "/content/changes/[import_id]")) {
       const page = view.route.replace(/\[(\w+)\]/g, (_, name: string) => ids[name]);
@@ -305,7 +313,7 @@ describe("two runs", () => {
     // The library's Word changes page has no upload of its own in the fixture (see above).
     const skipped = new Set(["/content/changes/[import_id]"]);
     const read = (f: AskFixture, d: Db) => {
-      const ids: Record<string, string> = { rfp_id: f.rfps.DRAFT, intake_event_id: f.planted.intake_email.id, id: f.planted.library_import.id, other: Object.values(f.library)[0], import_id: f.word_import, person_id: f.people.X.person_id };
+      const ids: Record<string, string> = { rfp_id: f.rfps.DRAFT, intake_event_id: f.planted.intake_email.id, id: f.planted.library_import.id, other: Object.values(f.library)[0], import_id: f.word_import, person_id: f.people.X.person_id, department_id: FINANCE };
       const pages = VIEWS.filter((v) => !skipped.has(v.route)).map((v) => v.route.replace(/\[(\w+)\]/g, (_, name: string) => ids[name]));
       pages.push(`/rfps/${f.rfps.DRAFT}/drafting?requirement=${f.questions["#48"].requirement_id}`, `/rfps/${f.rfps.CLOSED}/submission/debrief`, f.planted.buyer_file.page!);
       return Promise.all(pages.map((p) => readView(d, principalFor(f, "W1"), p)));

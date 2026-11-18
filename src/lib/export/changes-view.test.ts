@@ -38,7 +38,18 @@ describe("changeRows", () => {
     expect(decideProposed(db, { change_id: rows[0].change_id, decision: "rejected", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
     const after = batchRows(db, batch_id).sort((a, b) => a.editable.localeCompare(b.editable));
     expect(after[0]).toMatchObject({ decision: "rejected", current_text: null, blocked: [] });
-    expect(after[1]).toMatchObject({ decision: "pending", current_version: 2, current_text: "We use RBAC, reviewed quarterly.", blocked: [] });
+    expect(after[1]).toMatchObject({ decision: "pending", current_version: 2, current_text: "We use RBAC, reviewed quarterly.", blocked: [], redo: true });
+    expect(after[0].redo).toBe(false);
+  });
+
+  it("redoes only an AI rewrite that moved on, never a Word copy's change (D-422)", () => {
+    const { db, rfp_id, v1, words } = seed();
+    const word = propose(db, { rfp_id, source: "word", actor_id: "nikki.parker", proposals: [{ ...words, proposed_text: "We use RBAC daily." }] });
+    const chat = propose(db, { rfp_id, source: "chat", actor_id: "nikki.parker", proposals: [{ ...words, proposed_text: "We use role-based access." }] });
+    expect(batchRows(db, chat)[0].redo).toBe(false);
+    editResponse(db, { response_item_id: v1.response_item_id, response_text: "# **Access**\n\nWe use RBAC.", actor_id: "nikki.parker" });
+    expect(batchRows(db, chat)[0]).toMatchObject({ redo: true, no_redo: null });
+    expect(batchRows(db, word)[0].redo).toBe(false);
   });
 
   it("names the RFP, and says when an Ask conversation that read outside text proposed it (WO-ask step 2)", () => {

@@ -15,6 +15,7 @@ import { systemPrompt, userPrompt } from "./shared";
  * D-117 (version 1.2.0): it also drafts four kick-off answers from what the buyer wrote (the
  * background, objectives, volumes and scope extraction found): the problem, the pain points, what
  * the buyer asks TSI to provide, and the buyer's own phrases. Suggestions only, until a person saves them.
+ * Version 1.3.0 (11-14): the time to the deadline is counted in calendar days on the deadline's clock and said in the header's words, so "due later today" and "passed today" read apart.
  */
 export interface KickoffAndProjectPlanInput {
   submission_deadline: string;
@@ -55,7 +56,7 @@ export type ProjectPlanOutputT = z.infer<typeof ProjectPlanWithThemesOutput>;
 
 export const kickoffAndProjectPlanGeneratorTask: AiTask<KickoffAndProjectPlanInput, ProjectPlanOutputT> = {
   id: "AI-TASK-008",
-  version: "1.2.0",
+  version: "1.3.0",
   tier: "reasoning",
   temperature: 0.1,
   outputSchema: ProjectPlanWithThemesOutput,

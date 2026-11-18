@@ -9,6 +9,13 @@ import { Button } from "@/components/ui/button";
 import type { AddendumImpact } from "@/lib/ingest/addendum-impact";
 import { ADDENDUM_DATE_WORDS } from "@/lib/ingest/addendum-dates";
 import { useZone } from "@/components/shell/zone";
+import { rowsAsWords } from "@/lib/text/rich";
+
+/** A row's words, a buyer's table as its rows' words (D-407), cut at 280 characters. */
+const clipWords = (text: string) => {
+  const words = rowsAsWords(text);
+  return words.length > 280 ? `${words.slice(0, 280)}…` : words;
+};
 
 
 
@@ -121,7 +128,7 @@ export function AddendumCheck({
                             {q.mandatory_level === "mandatory" ? ", mandatory" : ""}
                           </span>
                         </span>
-                        <span className="text-meta text-muted-foreground">{q.requirement_text.length > 280 ? `${q.requirement_text.slice(0, 280)}…` : q.requirement_text}</span>
+                        <span className="text-meta text-muted-foreground">{clipWords(q.requirement_text)}</span>
                       </span>
                     </label>
                   </li>

@@ -1,0 +1,23 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "7b4bcc0d637e9343e582690bc362a9ef656bc4c5571cf70fb4d82a40efa73ec8",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:35.026Z",
+  "cost_usd": 0.008815,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish TSI Canada's customer support channels, hours, response times, availability of a live representative, or languages for customers contacted about debt recovery. A substantive answer would require inventing TSI facts.",
+      "missing_inputs": [
+        "Confirmed support channels, including whether toll-free telephone, email, or chat is available",
+        "Hours of availability and support response times",
+        "Whether customers can reach a live representative",
+        "Languages available for customer support"
+      ],
+      "required_human_action": "Obtain a current, approved TSI Canada description of debt-recovery customer support before drafting this response item."
+    }
+  }
+}

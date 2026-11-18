@@ -54,4 +54,10 @@ describe("one time format (D-359)", () => {
     expect(momentWords("2025-12-30T22:00:00Z", "America/Chicago", now)).toBe("Dec 30, 2025, 4:00 PM Central time");
     expect(momentWords("2026-09-22T04:54:00Z", "UTC", now)).toBe("Sep 22, 4:54 AM UTC");
   });
+
+  it("writes Decision times with the zone as a name (X-30)", async () => {
+    const { eventTime } = await import("@/lib/format/deadline");
+    expect(eventTime("2026-09-22T04:47:00Z", "America/Chicago")).toMatch(/^Sep 21, (2026, )?11:47 PM Central time$/);
+    expect(eventTime(null, "America/Chicago")).toBe("Not set");
+  });
 });

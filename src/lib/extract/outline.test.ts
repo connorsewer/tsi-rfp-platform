@@ -6,7 +6,7 @@ import { document_chunks, package_items, portal_checklists, requirement_reads, r
 import { answersWorkingCopy } from "@/lib/export/word";
 import { answerRows } from "@/lib/write/answers";
 import { addRequirement, changeRequirementKinds, joinWithNext } from "./edit";
-import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, questionLevel, type OutlineRow } from "./outline";
+import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, printedHeading, questionLevel, type OutlineRow } from "./outline";
 import { decomposeRequirements } from "./requirements";
 import { requirementsView } from "./requirements-view";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
@@ -96,6 +96,23 @@ describe("headingPaths", () => {
     expect(headingWords({ requirement_text: "Organizational Overview \uf0b7", source_label: "A" }, marked("A."))).toBe("A. Organizational Overview");
   });
 
+  it("prints a heading without the RFP's trailing colon, and keeps it in Signet's own words (D-416)", () => {
+    expect(printedHeading({ requirement_text: "Price:", source_label: null })).toBe("Price");
+    expect(printedHeading({ requirement_text: "Price :", source_label: "3." })).toBe("3. Price");
+    expect(printedHeading({ requirement_text: "Scope of Work::", source_label: "4" })).toBe("4 Scope of Work");
+    expect(printedHeading({ requirement_text: "Proposal Requirements:", source_label: "5" }, () => "5.")).toBe("5. Proposal Requirements");
+    // A colon inside the words stays; so does a heading that is only a colon.
+    expect(printedHeading({ requirement_text: "Section 3: Pricing", source_label: null })).toBe("Section 3: Pricing");
+    expect(printedHeading({ requirement_text: ":", source_label: null })).toBe(":");
+    // The colon goes after the words are made printable, so a stray mark after it does not keep it.
+    expect(printedHeading({ requirement_text: "Price: \uf0b7", source_label: null })).toBe("Price");
+    // A heading of more than eight words is a sentence the read ran on, and keeps its colon.
+    expect(printedHeading({ requirement_text: "Evaluation Criteria Proposals will be evaluated using the following criteria:", source_label: "6" })).toBe("6 Evaluation Criteria Proposals will be evaluated using the following criteria:");
+    expect(printedHeading({ requirement_text: "Required Forms and Certifications for the Responder:", source_label: "7" })).toBe("7 Required Forms and Certifications for the Responder");
+    // Section gates (D-312) match their stored rows by headingWords, so it keeps the RFP's words.
+    expect(headingWords({ requirement_text: "Price:", source_label: "3." })).toBe("3. Price:");
+  });
+
   it("writes each heading once, the first time a row under it is written", () => {
     const paths = headingPaths([row("A", "heading", 1), row("q1", "question"), row("q2", "question")]);
     const written = new Set<string>();
@@ -139,7 +156,7 @@ describe("structure a writer fixes in the app", () => {
     const { db, rfp_id } = setup();
     const [h, a, b, c] = rows(db, rfp_id, [["Areas to Cover", "heading"], ["Describe your dispute process."], ["Include timelines."], ["Describe your staffing."]]);
     expect(joinWithNext(db, { rfp_id, requirement_id: h.requirement_id, next_id: a.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
-    db.insert(response_items).values({ rfp_id, requirement_id: c.requirement_id, response_text: "Draft." }).run();
+    db.insert(response_items).values({ rfp_id, requirement_id: c.requirement_id, response_text: "Draft.", edited_by: "joana" }).run();
     expect(joinWithNext(db, { rfp_id, requirement_id: b.requirement_id, next_id: c.requirement_id, actor_id: "nikki.parker" }).ok).toBe(false);
 
     expect(joinWithNext(db, { rfp_id, requirement_id: a.requirement_id, next_id: b.requirement_id, actor_id: "nikki.parker" })).toMatchObject({ ok: true, message: "#3 joined into #2." });

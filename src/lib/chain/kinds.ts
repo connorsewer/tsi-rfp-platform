@@ -16,6 +16,7 @@ import "@/lib/retention/purge";
 import "@/lib/ingest/passages/ocr-job";
 import "@/lib/media/picture-job";
 import "@/lib/draft/proposal-summary";
+import "@/lib/draft/proposal-letter";
 import "@/lib/export/proposal/asks";
 import "@/lib/review/expert-file-link";
 

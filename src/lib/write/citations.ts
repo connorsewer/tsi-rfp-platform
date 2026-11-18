@@ -79,7 +79,8 @@ export function citationOrder(segments: BodySegment[]): CitationTarget[] {
 
 /** `unbacked`: a sentence no source was read as supporting, marked quietly for the reviewer. */
 /** A check's mark on the words, or a comment's (D-204), which carries its thread. */
-export type MarkTone = "contradicts" | "blocked" | "unbacked" | "comment";
+/** `blank`: a best guess's "[To confirm: …]" blank, which an expert fills (D-423). */
+export type MarkTone = "contradicts" | "blocked" | "unbacked" | "comment" | "blank";
 export type TextPiece = { text: string; mark?: MarkTone; detail?: string; thread?: string };
 
 /**

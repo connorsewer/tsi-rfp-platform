@@ -8,7 +8,7 @@ import { Meter } from "@/components/tsi/meter";
 import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { DueRow, LeadershipInsights } from "@/lib/insights/leadership";
-import { PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
+import { DUE_WINDOW_DAYS, PREVIOUS_LABEL, type Period } from "@/lib/insights/filter-words";
 import { NO_RESULT_AFTER_DAYS } from "@/lib/insights/no-result";
 import { SCHEDULE_WORD } from "@/lib/rfp/portfolio-views";
 import { RISK_EXPLAIN } from "@/lib/shell/prioritize";
@@ -73,7 +73,7 @@ export function LeadershipView({
           }
         />
         <Tile
-          label="Due in 30 days"
+          label={`Due in ${DUE_WINDOW_DAYS} days`}
           value={tile.due}
           sub={
             tile.due === 0 && tile.late === 0 ? (
@@ -153,8 +153,8 @@ export function LeadershipView({
         </div>
       )}
 
-      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} note={asOfToday ? "As of today" : undefined} table empty={d.due.length === 0 && "Nothing due"}>
-        <DueTable rows={d.due} own={own} label={tile.late > 0 ? "Late and due in the next 30 days" : "Due in the next 30 days"} />
+      <ChartCard download={{ view: "leadership", card: "due" }} title={tile.late > 0 ? `Late and due in the next ${DUE_WINDOW_DAYS} days` : `Due in the next ${DUE_WINDOW_DAYS} days`} note={asOfToday ? "As of today" : undefined} table empty={d.due.length === 0 && "Nothing due"}>
+        <DueTable rows={d.due} own={own} label={tile.late > 0 ? `Late and due in the next ${DUE_WINDOW_DAYS} days` : `Due in the next ${DUE_WINDOW_DAYS} days`} />
       </ChartCard>
     </div>
   );
@@ -172,7 +172,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
             State
           </TableHead>
           <TableHead hide="xl" className="w-[9rem]">
-            Answers approved
+            Questions done
           </TableHead>
           <TableHead className="w-[6.5rem]">Schedule</TableHead>
         </TableRow>
@@ -182,7 +182,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
           const late = r.late;
           const schedule = r.schedule;
           return (
-            <TableRow key={r.rfp_id}>
+            <TableRow key={r.rfp_id} className="[&>td]:align-top">
               <TableCell stack="lead" className="max-w-0">
                 <Link href={`/rfps/${r.rfp_id}`} className="block truncate rounded-xs outline-none hover:underline focus-visible:focus-ring max-sm:whitespace-normal" title={r.short_name}>
                   {r.short_name}
@@ -198,20 +198,27 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
                 ) : (
                   <span className="block text-meta whitespace-nowrap text-muted-foreground max-sm:inline max-sm:before:content-['_·_']">{dueWords(r.days)}</span>
                 )}
-                {/* When the State and Answers approved columns drop (the same widths), the row says them here, as one more line. */}
+                {/* When the State and Questions done columns drop (the same widths), the row says them here, as one more line. */}
                 <span className="hidden text-meta text-muted-foreground @max-2xl:block">
                   {r.lifecycle_state && <span className="after:content-['_·_'] @xl:after:content-none">{lifecycleWord(r.lifecycle_state)}</span>}
-                  <span className="@xl:hidden">{r.answers === 0 ? "No answers yet" : `${r.approved} of ${r.answers} answers approved`}</span>
+                  <span className="@xl:hidden">{r.questions === 0 ? "No questions yet" : `${r.done} of ${r.questions} questions done`}</span>
+                  {r.written > 0 && r.done !== r.approved && <span className="block @xl:hidden">Written answers approved: {r.approved} of {r.written}</span>}
                 </span>
               </TableCell>
               <TableCell hide="2xl">
                 <LifecyclePill state={r.lifecycle_state} />
               </TableCell>
               <TableCell hide="xl">
-                {r.answers === 0 ? (
-                  <span className="text-muted-foreground">No answers yet</span>
+                {r.questions === 0 ? (
+                  <span className="text-muted-foreground">No questions yet</span>
                 ) : (
-                  <Meter value={r.approved} max={r.answers} label={`${r.short_name}: answers approved`} valueText={`${r.approved} of ${r.answers}`} barClassName="w-16" />
+                  <>
+                    <Meter value={r.done} max={r.questions} label={`${r.short_name}: questions done`} valueText={`${r.done} of ${r.questions}`} barClassName="w-16" />
+                    {/* D-480: a filled slot is done with no approval; the written answers' own count shows only when the two differ. */}
+                    {r.written > 0 && r.done !== r.approved && (
+                      <span className="mt-0.5 block text-meta text-pretty text-muted-foreground">Written answers approved: {r.approved} of {r.written}</span>
+                    )}
+                  </>
                 )}
               </TableCell>
               <TableCell stack="meta">

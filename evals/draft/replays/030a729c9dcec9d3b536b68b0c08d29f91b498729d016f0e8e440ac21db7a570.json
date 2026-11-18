@@ -1,0 +1,38 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "030a729c9dcec9d3b536b68b0c08d29f91b498729d016f0e8e440ac21db7a570",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:23.259Z",
+  "cost_usd": 0.011040000000000001,
+  "output": {
+    "status": "ok",
+    "result": {
+      "response_text": "TSI states that it is PCI DSS compliant at Merchant Level 1 and Service Level 1. [a34f2156-24b3-4006-885a-b6cbd0347b64]",
+      "claims": [
+        {
+          "claim_text": "TSI states that it is PCI DSS compliant at Merchant Level 1 and Service Level 1.",
+          "source_ids": [
+            "a34f2156-24b3-4006-885a-b6cbd0347b64"
+          ],
+          "support_class": "normalized_source"
+        }
+      ],
+      "confidence_profile": {
+        "source_support": 0.7,
+        "requirement_coverage": 0.5,
+        "freshness": 0.3,
+        "promise_risk": 0.2,
+        "overall": 0.45
+      },
+      "unsupported_inferences": [],
+      "required_domain_reviews": [
+        "Confirm current PCI DSS compliance status and applicability to TSI Canada before submission."
+      ],
+      "open_questions": [
+        "Will TSI assess its Attestation of Compliance at an appropriate time before contract execution, and can the resulting assessment be provided as required?"
+      ]
+    },
+    "failure": null
+  }
+}

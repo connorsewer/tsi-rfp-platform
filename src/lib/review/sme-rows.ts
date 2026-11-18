@@ -50,7 +50,19 @@ export interface SmeRow {
   writerFiles?: WriterFiles;
   /** D-338: the short statements the expert checks, and whether Signet can make them now (before sending, with a draft). */
   statements?: { items: ShownStatement[]; can_make: boolean; draft: boolean; changeable: boolean };
-  fromFile?: { typed: string; by: "expert" | "writer"; files: Array<{ id: string; name: string; kept: boolean; lines: Array<{ where: string; text: string }>; added_by: string | null }> };
+  fromFile?: {
+    typed: string;
+    by: "expert" | "writer";
+    files: Array<{
+      id: string;
+      name: string;
+      kept: boolean;
+      lines: Array<{ where: string; text: string }>;
+      added_by: string | null;
+      /** D-401: where its copy is in the bid, or the forms not yet provided a person may choose, closest name first. Left out for a file taken out. */
+      copy?: { in_bid: { name: string; batch: string; exhibit_id: string } | null; choices: Array<{ id: string; name: string; best: boolean }> };
+    }>;
+  };
 }
 
 /**

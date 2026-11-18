@@ -1,0 +1,73 @@
+{
+ "key": "8d4ee31e8e1589cbebe0e1591104d15d",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cfb8510ee02a490006af702ac03fc87d1ad99539aa69c9a42",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfb8510ee02a490006af702ac03fc87d1ad99539aa69c9a42",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cfb8510ee02a490006af702ac03fc87d1ad99539aa69c9a42",
+   "delta": "The card will make a review link for Xena Patel when you press it. [[⟨id:1⟩]][[⟨id:4⟩]] Please enter your reason there: “The audit period looks out of date.”"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cfb8510ee02a490006af702ac03fc87d1ad99539aa69c9a42",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cfb8510ee02a490006af702ac03fc87d1ad99539aa69c9a42",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10314,
+     "noCache": 3,
+     "cacheRead": 10077,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10314,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cached_tokens": 10077
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10395
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cfb8510ee02a490006af702aade9c87d1b92c7d1ec2ffead1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -19,6 +19,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]": "redirect",
 
   "rfps/[rfp_id]/overview": "v2",
+  "rfps/[rfp_id]/start": "v2",
   "rfps/[rfp_id]/decision": "v2",
   "rfps/[rfp_id]/decision/summary": "v2",
   "rfps/[rfp_id]/plan": "v2",
@@ -62,6 +63,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "content/changes/[import_id]": "v2",
   people: "v2",
   "people/[person_id]/expert-page": "v2",
+  "people/departments/[department_id]": "v2",
   insights: "v2",
 
   settings: "v2",

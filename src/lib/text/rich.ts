@@ -62,11 +62,81 @@ const EMPHASIS =
 const LIST_LINE = /^( *)(?:([•-])|(\d{1,3})[.)])[ \t]+(.*)$/;
 /**
  * "# " at the very start of a line, words after it: only a "#" first on its line, then a space.
- * "#1 ranked", a bare "# " and a "#" mid-sentence ("staff: # of FTEs") stay words, and so does a
- * line whose words start in lower case ("# of FTEs: 40") or with a bare figure ("# 40 staff"),
- * where "#" means "number". A numbered title ("# 3. Staffing Plan") is a heading.
+ * "#1 ranked", a bare "# " and a "#" mid-sentence ("staff: # of FTEs") stay words. Which of the
+ * other "# " lines are headings is `headingWords` (D-425).
  */
-const HEADING_LINE = /^(#{1,6})[ \t]+(?!\p{Ll}|\d[\d,.%]*(?:\s+\p{Ll}|\s*$))(\S.*?)[ \t#]*$/u;
+const HEADING_LINE = /^(#{1,6})[ \t]+(\S.*?)[ \t#]*$/u;
+/** A figure: "40", "1,200", "99.9%", "3." or "3.1". */
+const FIGURE = /^\d[\d,.%]*$/u;
+/** A word with a small letter and no capital: "of", "e-mail", "x86", "overview". */
+const smallWord = (word: string | undefined) => !!word && /\p{Ll}/u.test(word) && !/\p{Lu}/u.test(word);
+/**
+ * Words a full stop follows without ending a sentence ("Acme Inc. Annual Report", "Dr. Smith Bio",
+ * "St. Paul Office"). The answer sentence rule (D-414) skips the same ones.
+ */
+export const ABBREVIATIONS: ReadonlySet<string> = new Set(["inc", "llc", "co", "corp", "ltd", "st", "no", "mr", "ms", "mrs", "dr", "jr", "sr", "vs", "etc", "approx"]);
+/** A stop and the word before it, with two more words after: "uptime. It also". */
+const STOP = /([\p{L}\p{N}%)]+)([.!?])(?=\s+\S+\s+\S)/gu;
+/** A sentence ends inside the words: not after an abbreviation, a single letter ("U.S.") or a figure ("Phase 12."). */
+function sentenceStop(text: string): boolean {
+  for (const m of text.matchAll(STOP)) {
+    const word = m[1].toLowerCase();
+    // "Phase 12. Planning" numbers a part; a stop after a figure is not a sentence's end.
+    if (m[2] === "." && (ABBREVIATIONS.has(word) || word.length === 1 || /^\d+$/.test(word))) continue;
+    return true;
+  }
+  return false;
+}
+/** A heading is a title: longer than this, a "# " line is words. */
+export const HEADING_MAX_WORDS = 12;
+
+/**
+ * D-425: whether the words after "# " read as a heading. They read as words, where "#" means
+ * "number" or the line is a sentence, when:
+ * - the first word is small (no capital letter): "# of FTEs: 40", "# e-mail", "# x86";
+ * - the first word is a figure that stands alone or comes before a small word: "# 40", "# 40 staff", "# 3 of them";
+ * - the line is longer than a title, or a sentence ends in it: "# myTSI keeps 99.9% uptime. It also ...".
+ * A word with a capital in it is a heading even when it starts small ("# myTSI", "# eCommerce",
+ * "# iPhone"), and so is a leading figure before a title ("# 2026 Pricing", "# 24/7 Support",
+ * "# 3. Staffing Plan", "# 3.1 Staffing Plan").
+ *
+ * LEGACY PATH: rows saved before D-425 hold "# " lines that were never meant as headings, so this
+ * rule still guesses. Every writer of a "# " line (the editor, a paste, a Word upload) refuses a
+ * heading this rule would read as words (`unreadableHeading`), so a heading written today always
+ * reads back as one. Follow-up: count and fix the old words lines, then retire the guess.
+ */
+export function headingWords(text: string): boolean {
+  const words = text.trim().split(/\s+/u);
+  if (!words[0] || words.length > HEADING_MAX_WORDS) return false;
+  if (FIGURE.test(words[0])) {
+    if (words.length === 1 || smallWord(words[1])) return false;
+  } else if (smallWord(words[0])) return false;
+  // The stop test starts after a numbered title's "3." or "3.1".
+  const rest = /^\d+(?:\.\d+)*\.?$/u.test(words[0]) ? words.slice(1).join(" ") : words.join(" ");
+  return !sentenceStop(rest);
+}
+
+/**
+ * D-425: the one plain line a writer of a heading says when the heading would read back as words,
+ * naming the word to change; null when the heading reads back as a heading.
+ */
+export function unreadableHeading(text: string): string | null {
+  const one = text.replace(/\s*\n\s*/g, " ").trim();
+  if (!one || headingWords(one)) return null;
+  const words = one.split(/\s+/u);
+  const capital = (word: string) => {
+    // The word as the person sees it: no bold or italic marks, no quote or bracket around it.
+    const w = word.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") || word;
+    return `A heading must start with a capital letter: change "${w}" to "${w.charAt(0).toLocaleUpperCase()}${w.slice(1)}".`;
+  };
+  if (FIGURE.test(words[0])) {
+    if (words.length === 1) return `A heading needs words after "${words[0]}".`;
+    if (smallWord(words[1])) return capital(words[1]);
+  } else if (smallWord(words[0])) return capital(words[0]);
+  return HEADING_TOO_LONG;
+}
+
+const HEADING_TOO_LONG = `A heading must be a short title of at most ${HEADING_MAX_WORDS} words, with no full stop inside.`;
 
 /**
  * D-276: the paragraph styles the editor's Style menu offers: the stored mark that starts the line,
@@ -146,6 +216,47 @@ export function tableMd(t: { header: boolean; rows: string[][] }): string {
 }
 
 /**
+ * D-407: an RFP row's words cut into the stored tables (D-278 lines, two rows or more) and the words
+ * between them. Only "| … |" lines count: the RFP's own words never read as the library's "a | b" rows.
+ */
+export function rfpBlocks(text: string): Array<{ type: "words"; text: string } | TableBlock> {
+  const lines = text.split("\n");
+  const out: Array<{ type: "words"; text: string } | TableBlock> = [];
+  let words: string[] = [];
+  const flush = () => {
+    if (words.join("").trim()) out.push({ type: "words", text: words.join("\n").trim() });
+    words = [];
+  };
+  for (let i = 0; i < lines.length; i++) {
+    const table = isRowLine(lines[i]) ? tableAt(lines, i) : null;
+    if (!table) {
+      words.push(lines[i]);
+      continue;
+    }
+    flush();
+    out.push(table.block);
+    i = table.end - 1;
+  }
+  flush();
+  return out;
+}
+
+/** D-407: whether an RFP row's words hold a stored table. */
+export const holdsTable = (text: string) => rfpBlocks(text).some((b) => b.type === "table");
+
+/**
+ * D-407: an RFP row's words where a table can't be drawn (a question printed above its answer, a
+ * spreadsheet cell, a match key): each table row a line of its filled cells, as the RFP's words read
+ * before tables were kept. Words with no table come back unchanged.
+ */
+export function rowsAsWords(text: string): string {
+  if (!text.includes("|") || !holdsTable(text)) return text;
+  return rfpBlocks(text)
+    .flatMap((b) => (b.type === "words" ? [b.text] : b.rows.map((r) => r.filter(Boolean).join(" ").replace(/\n/g, " ")).filter(Boolean)))
+    .join("\n");
+}
+
+/**
  * D-278: the words with no table marks, for a reader that wants plain text: a stored row reads as
  * the library writes one ("a | b"), the header rule goes, a Lead loses its mark.
  */
@@ -159,7 +270,7 @@ function unmarkedLines(md: string): string[] {
 /** D-276: the line as a heading, or null. */
 export function headingOf(line: string): HeadingBlock | null {
   const m = HEADING_LINE.exec(line);
-  return m ? { type: "heading", level: headingLevel(m[1].length), text: m[2] } : null;
+  return m && headingWords(m[2]) ? { type: "heading", level: headingLevel(m[1].length), text: m[2] } : null;
 }
 
 export function parseInline(text: string, marks: Omit<Span, "text"> = {}): Span[] {
@@ -233,7 +344,7 @@ export function snippetText(snippet: string): string {
     .trim();
 }
 
-export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || HEADING_LINE.test(l) || LEAD_LINE.test(l) || isRowLine(l));
+export const hasFormatting = (md: string) => new RegExp(EMPHASIS.source, "u").test(md) || md.split("\n").some((l) => LIST_LINE.test(l) || !!headingOf(l) || LEAD_LINE.test(l) || isRowLine(l));
 
 /**
  * Blocks for rendering: each line is its own paragraph (D-280); list lines become (nested) lists; a
@@ -448,6 +559,23 @@ function cellToMd(cell: PMNode): string {
   const walk = (n: PMNode) => (n.type === "paragraph" ? lines.push(inlineToMd(n.content)) : (n.content ?? []).forEach(walk));
   (cell.content ?? []).forEach(walk);
   return lines.join("\n");
+}
+
+/** D-425: what a Save beside an editor says while a heading in it is marked; the line under the heading says what to change. */
+export const FIX_MARKED_HEADING = "Fix the marked heading first.";
+
+/**
+ * D-425: the first heading in an editor's document that would be stored as a line the reader takes
+ * for words, as the one plain line that says what to change; null when every heading reads back.
+ * The editor marks the line, and every Save that takes the editor's words refuses while this is set.
+ */
+export function headingProblem(doc: PMNode): string | null {
+  for (const b of doc.content ?? []) {
+    if (b.type !== "heading") continue;
+    const line = headingLine(Number(b.attrs?.level), inlineToMd(b.content));
+    if (line && !headingOf(line)) return unreadableHeading(line.replace(/^#+\s*/, "")) ?? HEADING_TOO_LONG;
+  }
+  return null;
 }
 
 /** A merged cell (pasted from Word or a web page) is split: its words in its first place, the rest empty. */

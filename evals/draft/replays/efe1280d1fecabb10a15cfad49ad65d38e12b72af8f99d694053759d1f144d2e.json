@@ -1,0 +1,22 @@
+{
+  "task_id": "AI-TASK-009",
+  "task_version": "1.12.0",
+  "prompt_hash": "efe1280d1fecabb10a15cfad49ad65d38e12b72af8f99d694053759d1f144d2e",
+  "provider": "openai",
+  "recorded_at": "2026-11-07T18:57:50.591Z",
+  "cost_usd": 0.007379999999999999,
+  "output": {
+    "status": "cannot_complete_safely",
+    "result": null,
+    "failure": {
+      "reason_code": "missing_source",
+      "summary": "The supplied sources do not establish TSI’s remittance process, a proposed remittance schedule, or how TSI handles commission invoice disputes. Answering the requirement would require inventing TSI commitments.",
+      "missing_inputs": [
+        "TSI’s process for remitting collected debt",
+        "An authorized proposed remittance schedule",
+        "TSI’s commission invoice dispute-handling process"
+      ],
+      "required_human_action": "Provide approved TSI information covering all three items before drafting this response."
+    }
+  }
+}

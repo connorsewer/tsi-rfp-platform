@@ -97,7 +97,10 @@ export const KEPT_OPS: Readonly<Record<string, string>> = {
   feedback_reply: "Answers a person's feedback note as Signet (D-239): a note to the sender about the app, not an act on a record.",
 };
 
-/** The ops a definition serves in place of while the switch is on, and what an agent calls instead. */
+/**
+ * The ops a definition serves in place of while the switch is on, and what an agent calls instead. With the switch
+ * off the op is served and does these acts, so `acts.test.ts` holds each to an act an agent may take (D-440).
+ */
 export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   draft_answer: ["answer_draft"],
   revise_answer: ["answer_revise"],
@@ -106,12 +109,45 @@ export const RETIRED_OPS: Readonly<Record<string, readonly string[]>> = {
   run_checks: ["answer_run_checks"],
   draft_sme_question: ["sme_question_draft"],
   set_question_owner: ["owner_assign", "owner_assign_scope"],
-  // A person's word: an agent asks its person for it with ask_person, naming the act.
-  confirm_field: ["extracted_field_confirm"],
-  // A person's own words are theirs (line acts), so an agent proposes words instead, and asks its person to record an expert's reply on its page.
-  edit_answer: ["answer_revise"],
-  write_answer: ["answer_draft"],
-  record_sme_reply: ["sme_answer_record"],
+  // confirm_field, record_sme_reply, edit_answer and write_answer did a person's own act, so they are gone in both modes (PERSON_ONLY_OPS).
+};
+
+/** What a call to a person-only op is told: the words, the ops it names, and the act it may ask a person for by name. */
+export type PersonOnlyAdvice = { says: string; use: readonly string[]; asks?: string };
+
+/**
+ * D-440. The ops D-079 served that did a person's own act: confirming a field and recording an expert's reply are
+ * always-human (confirm acts), and an answer's own words are a person's (line acts). An agent never does them,
+ * with AGENT_ACTS on or off. A call to one gets the words for the mode it is served in: what to do instead.
+ */
+export const PERSON_ONLY_OPS: Readonly<Record<string, { off: PersonOnlyAdvice; on: PersonOnlyAdvice }>> = {
+  confirm_field: {
+    off: { says: "Only a person confirms a field. Ask your person with ask_person, and they confirm it on the RFP's page.", use: ["ask_person"] },
+    on: {
+      says: 'Only a person confirms a field. Ask your person for it with ask_person, kind "act", act "extracted_field_confirm". They confirm it on the RFP\'s page.',
+      use: ["ask_person"],
+      asks: "extracted_field_confirm",
+    },
+  },
+  record_sme_reply: {
+    off: { says: "Only a person records what an expert said. Ask your person with ask_person, and they record it on the RFP's page.", use: ["ask_person"] },
+    on: {
+      says: 'Only a person records what an expert said. Ask your person for it with ask_person, kind "act", act "sme_answer_record". They record it on the RFP\'s page.',
+      use: ["ask_person"],
+      asks: "sme_answer_record",
+    },
+  },
+  edit_answer: {
+    off: {
+      says: "Only a person writes an answer's words. Use revise_answer with your note: it drafts the next version, which waits for a person to approve it.",
+      use: ["revise_answer"],
+    },
+    on: { says: "Only a person writes an answer's words. Use answer_revise: your words wait as a proposed change that a writer accepts or rejects.", use: ["answer_revise"] },
+  },
+  write_answer: {
+    off: { says: "Only a person writes an answer's words. Use draft_answer to draft it from the library, or ask your person with ask_person.", use: ["draft_answer", "ask_person"] },
+    on: { says: "Only a person writes an answer's words. Use answer_draft to draft it from the library, or ask your person with ask_person.", use: ["answer_draft", "ask_person"] },
+  },
 };
 
 /** What every act tool takes beside the act's own input. */
@@ -282,8 +318,9 @@ export async function pressActRequest(db: Db, principal: Principal, request_id: 
  * it on (`ACT_PAGE`): a confirm act is a person's word, so the request only opens that page. A super
  * admin's act is never asked for by name, and a line act never (it is a person's own).
  */
-export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describe">): boolean {
-  return def.class === "confirm" && def.who === "writer" && !!def.describe && !!ACT_PAGE[def.name];
+export function askable(def: Pick<ActionDef, "name" | "class" | "who" | "describe" | "messageOnly">): boolean {
+  // D-421: an act whose words are the person's own message is never filed for them by an agent.
+  return def.class === "confirm" && def.who === "writer" && !!def.describe && !!ACT_PAGE[def.name] && !def.messageOnly;
 }
 
 const ASK_ACT = (names: string[]) =>

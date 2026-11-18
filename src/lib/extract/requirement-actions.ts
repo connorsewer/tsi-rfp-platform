@@ -9,17 +9,20 @@ import { startStep } from "@/lib/chain/steps";
 import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
-import { attachLibraryDocument, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
+import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
+import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
 import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
+import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
+import { makeOneGate, separateGates } from "./gate-group";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
-import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
+import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, setDestinations, undoPlacesRead, undoSetDestinations } from "./destinations";
 import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
 import { PRINT_WORDS, setHeadingPrint } from "./heading-print";
 import { setQuestionPrint } from "./question-print";
@@ -133,6 +136,50 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => unmarkGate(db, { ...i, actor_id: principal.actor_id }),
   }),
 
+  /**
+   * D-402: a "Select one" group a person makes one gate: the first row keeps its gate and lists every choice, and the
+   * others are recorded Not a gate under the person's name. The person names the rows, so it is a card they press.
+   */
+  gate_make_one_choice: defineAction({
+    name: "gate_make_one_choice",
+    title: "Make choose-one gates one gate",
+    describe: "Makes gates that are choices of one Select one item into one gate that lists each choice, and records the others Not a gate.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    back: { act: "gate_make_one_choice_undo" },
+    input: z.object({
+      rfp_id,
+      requirement_ids: z
+        .array(z.string().min(1))
+        .min(2)
+        .max(12)
+        .describe("Each choice row's id, from the RFP's Requirements page: the rows the person named or selected, all open gates under one heading. Never guess which rows are choices."),
+    }),
+    preview: (i, { db }) => P.oneGatePreview(db, i),
+    person: [],
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }) => makeOneGate(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-402: "Undo: make 4 gates again", on the gate and in Ask, while no expert is asked about the one gate. */
+  gate_make_one_choice_undo: defineAction({
+    name: "gate_make_one_choice_undo",
+    title: "Make a one-choice gate separate gates again",
+    describe: "Makes a gate that lists choices into separate gates again, each open, while no expert is asked about it.",
+    lasting: "The gates stay separate until someone makes them one gate again.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "gate_make_one_choice" },
+    input: z.object({ rfp_id, gate_id }),
+    preview: (i, { db }) => P.separateGatesPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => separateGates(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
   /** D-209: a gate's category, the system's or a person's. */
   gate_set_category: defineAction({
     name: "gate_set_category",
@@ -167,6 +214,40 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.destinationPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => setDestination(db, principal, i),
+  }),
+
+  /** D-532: where the picked headings' and questions' answers go, from the pick bar's Goes in; null hands each back. */
+  destination_set_rows: defineAction({
+    name: "destination_set_rows",
+    title: "Set where answers go on several rows",
+    describe: "Sets where the answers go for several headings and questions at once, such as Word first and then the buyer's spreadsheet.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).max(5000).describe("Each heading's or question's id, from the RFP's Requirements page."),
+      destination: z
+        .string()
+        .nullable()
+        .describe(`One of ${ANSWER_DESTINATION.map((d) => `${d} (${DESTINATION_WORDS[d]})`).join(", ")}; null hands each row back to its heading's place or the suggestion.`),
+    }),
+    preview: (i, { db }) => P.destinationRowsPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }) => setDestinations(db, principal, i),
+  }),
+
+  /** D-532: the page's Undo on Goes in's toast, the whole press at once; Ask's Undo this turn reverses each place through its event. */
+  destination_set_rows_undo: defineAction({
+    name: "destination_set_rows_undo",
+    title: "Undo a Goes in on several rows",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
   }),
 
   /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */
@@ -320,6 +401,28 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => attachLibraryDocument(db, { ...i, actor_id: principal.actor_id }),
   }),
 
+  /**
+   * D-419: the RFP exhibit a person chose as a buyer's exhibit's file, the one the .zip carries under the buyer's name.
+   * The person names the file; a file's name is never their word on which exhibit it is (R-322).
+   */
+  artifact_choose_file: defineAction({
+    name: "artifact_choose_file",
+    title: "Choose which exhibit goes out for a buyer's exhibit",
+    describe: "Sets which of the RFP's own exhibits goes out for one of the buyer's exhibits, under the buyer's name for it.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      required_artifact_id,
+      exhibit_id: z.string().min(1).describe("The RFP exhibit file the person named, by its id from Exhibits. When they named none, ask which file first; never choose one by its name."),
+    }),
+    preview: (i, { db }) => P.chooseFilePreview(db, i),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/plan`, `/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/export`],
+    run: (i, { db, principal }): Said => chooseArtifactExhibit(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
   /** D-021: provided some other way (a signed form, a notarized page). The person's word is the record (fork 2: confirm). */
   artifact_mark_provided: defineAction({
     name: "artifact_mark_provided",
@@ -328,6 +431,7 @@ export const REQUIREMENT_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "artifact_clear" },
     input: z.object({ rfp_id, required_artifact_id }),
     preview: (i, { db }) => P.markProvidedPreview(db, i),
     // The press is the person's word; there is nothing else for them to fill.
@@ -347,6 +451,45 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.clearPreview(db, i),
     rfp: onRfp,
     run: (i, { db, principal }): Said => clearArtifact(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /**
+   * D-401: the file an expert sent back, put in the bid for the form the person chose: a copy goes in Exhibits,
+   * the form points at it, and the form is marked provided. The person chooses the form, so it is a card (fork 2).
+   */
+  use_expert_copy: defineAction({
+    name: "use_expert_copy",
+    title: "Put an expert's file in the bid for a form",
+    describe: "Adds the file an expert sent back to Exhibits as a copy, links it to the form the person chose, and marks that form provided.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    input: z.object({
+      rfp_id,
+      expert_file_read_id: z.string().min(1).describe("The expert's file, by its id from Review › Expert questions (files sent with an answer)."),
+      // S2-152: the person names the form; a file's name is never their word on which form it fills.
+      required_artifact_id: required_artifact_id.describe("The form the person named for this file, by its id from Requirements › Forms and exhibits. When they named none, ask which form first; never choose one for them."),
+    }),
+    preview: (i, { db }) => P.expertCopyPreview(db, i),
+    // The press is the person's word that this is the form; there is nothing else for them to fill.
+    person: [],
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/content/review`],
+    run: (i, { db, principal }) => putExpertCopy(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
+  /** D-401: "Use this copy" taken back from its own Undo: the form is not provided and the copy is off Exhibits. */
+  use_expert_copy_undo: defineAction({
+    name: "use_expert_copy_undo",
+    title: "Undo putting an expert's file in the bid",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, `/rfps/${i.rfp_id}/exhibits`, `/rfps/${i.rfp_id}/content/review`],
+    run: (i, { db, principal }): Said => undoExpertCopy(db, principal, i),
   }),
 
   /** D-024: the people whose resumes or bios go in, one current file each. */
@@ -413,7 +556,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.editPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => editRequirement(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => editRequirement(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   requirement_set_kinds: defineAction({
@@ -432,7 +575,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.kindsPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => changeRequirementKinds(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => changeRequirementKinds(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /**
@@ -551,7 +694,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.removePreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => removeRequirement(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => removeRequirement(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /** D-352: a row taken off the list goes back as it was. */
@@ -569,6 +712,41 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => putBackRow(db, principal, i),
   }),
 
+  /**
+   * D-524 PR 2: the questions the buyer's new version dropped (every citation on a file Signet no longer reads) come off
+   * the list in one act, with their open expert questions and department asks. Drafts stay; Put back brings each back.
+   */
+  requirement_take_off_dropped: defineAction({
+    name: "requirement_take_off_dropped",
+    title: "Remove questions the new version dropped",
+    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions, while none has a gate; their drafts stay.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(requirement_id).min(1).max(1000).describe("The rows to remove, from `dropped` on Files and checks: each must come only from a file Signet no longer reads and have no gate."),
+    }),
+    preview: (i, { db }) => P.takeOffDroppedPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => takeOffList(db, principal, i),
+  }),
+
+  /** D-524 PR 2: Take off the list taken back from its toast: the rows and their asks come back. */
+  requirement_take_off_dropped_undo: defineAction({
+    name: "requirement_take_off_dropped_undo",
+    title: "Undo removing the questions the new version dropped",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => undoTakeOff(db, principal, i),
+  }),
+
   /** D-174: one question the extraction split in two, joined back into the row above. */
   requirement_join_next: defineAction({
     name: "requirement_join_next",
@@ -581,7 +759,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.joinPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => joinWithNext(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /** D-282: a run of rows picked on the page, next to each other in one file, made one row. */
@@ -599,7 +777,7 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.joinRowsPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
   }),
 
   /** D-282: a join taken back from its toast on the page: the rows are separate again. */

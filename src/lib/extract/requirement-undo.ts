@@ -1,13 +1,15 @@
+import { putBackQuestions } from "./withdrawn-questions";
 import { and, desc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
+import { putBackSetAside } from "@/lib/draft/untouched";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
-import { reverses, UNDID, type Reversal, type Reverser, type Reversing } from "@/lib/actions/reverse";
+import { alreadyReversed, reverses, UNDID, type Reversal, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { txDb } from "@/lib/domain/tx";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import type { Principal } from "@/lib/actions/principal";
-import { answer_comments, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
+import { answer_comments, department_asks, answer_outcome_marks, matrix_notes, required_artifacts, requirement_gates, requirement_links, requirements, response_items, rfp_opportunities, sme_questions, source_references, workflow_events } from "@/lib/domain/schema";
 import { provisionOf, providedState, type ProvidedState } from "@/lib/library/artifacts";
 import { DETAIL_FIELDS } from "./details";
 import { reverseMoved } from "./move";
@@ -44,6 +46,7 @@ function workOn(db: Db, id: string): boolean {
   return (
     any(db.select({ id: response_items.response_item_id }).from(response_items).where(eq(response_items.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: sme_questions.sme_question_id }).from(sme_questions).where(eq(sme_questions.requirement_id, id)).limit(1).all()) ||
+    any(db.select({ id: department_asks.department_ask_id }).from(department_asks).where(eq(department_asks.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: answer_comments.comment_id }).from(answer_comments).where(eq(answer_comments.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: requirement_gates.gate_id }).from(requirement_gates).where(eq(requirement_gates.requirement_id, id)).limit(1).all()) ||
     any(db.select({ id: matrix_notes.note_id }).from(matrix_notes).where(eq(matrix_notes.requirement_id, id)).limit(1).all()) ||
@@ -126,6 +129,8 @@ const reverseEdited: Reverser = (db, e, by) => {
   if (row.kind === "question" && before.kind !== "question" && workOn(db, id)) return { ok: false, why: `${named(row)} has work on it now, so it stays a question.` };
   const back = Object.fromEntries(fields.map((f) => [f, before[f] ?? null])) as Partial<Requirement>;
   db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
+  // D-521: Signet's draft a retype set aside comes back when the row is a question again.
+  if (back.kind === "question") putBackSetAside(db, id, { principal: by.principal, correlation_id: e.correlation_id });
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.edited",
@@ -159,6 +164,8 @@ function bringBack(db: Db, e: WorkflowEventRow, by: Pick<Reversing, "principal" 
   if (typeof m.kind !== "string" || typeof m.status !== "string" || !Object.hasOwn(m, "heading_level")) return unread(named(row));
   const back = { kind: m.kind as Requirement["kind"], status: m.status as Requirement["status"], heading_level: (m.heading_level ?? null) as Requirement["heading_level"] };
   db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
+  // D-521: Signet's draft the removal set aside comes back with the row.
+  putBackSetAside(db, id, { principal: by.principal, correlation_id: e.correlation_id });
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.added",
@@ -228,9 +235,10 @@ const reverseProvision: Reverser = (db, e, by) => {
   const before = m.before as ProvidedState | undefined;
   const after = m.after as ProvidedState | undefined;
   if (!before || !after) return unread(formNamed(e, a));
-  if (canonical(providedState(a)) !== canonical(after)) return stays(formNamed(e, a));
-  db.update(required_artifacts).set(before).where(eq(required_artifacts.required_artifact_id, id)).run();
-  const common = { rfp_id: e.rfp_id, reason: UNDID, related_object_type: "required_artifact", related_object_id: id } as const;
+  // An event written before D-401 has no exhibit_id in its states: the form had none then.
+  if (canonical(providedState(a)) !== canonical(providedState(after))) return stays(formNamed(e, a));
+  db.update(required_artifacts).set(providedState(before)).where(eq(required_artifacts.required_artifact_id, id)).run();
+  const common = { rfp_id: e.rfp_id, reason: by.reason ?? UNDID, related_object_type: "required_artifact", related_object_id: id } as const;
   if (!before.provided) {
     appendEvent(db, by.principal, {
       ...common,
@@ -261,9 +269,10 @@ const reverseProvision: Reverser = (db, e, by) => {
 
 /**
  * A person's word that a form is provided outside the library is theirs to take back on its page: the
- * act is confirm-class (fork 2), so a mark pressed on a turn's card is never Undo this turn's.
+ * act is confirm-class (fork 2), so a mark pressed on a turn's card is never Undo this turn's. So is
+ * an expert's copy put in for a form (D-401): the person chose the form.
  */
-reverseProvision.takes = (e) => provisionOf(e.metadata) !== "outside_library";
+reverseProvision.takes = (e) => provisionOf(e.metadata) !== "outside_library" && provisionOf(e.metadata) !== "expert_file";
 
 /** Each Requirements event Undo this turn can reverse, by type: what the Requirements acts Ask runs write. */
 export const REQUIREMENT_REVERSERS = {
@@ -295,12 +304,7 @@ export function unsplitRow(db: Db, principal: Principal, input: { rfp_id: string
   const added = events.find((e) => e.event_type === "requirement.added" && typeof meta(e).split_from === "string");
   const edited = events.find((e) => e.event_type === "requirement.edited" && typeof meta(e).split_into === "string");
   if (!added || !edited) return { ok: false, message: "There is no split to undo." };
-  const undone = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${added.event_id}`))
-    .get();
-  if (undone) return { ok: false, message: "That split is already undone." };
+  if (alreadyReversed(db, input.rfp_id, added.event_id)) return { ok: false, message: "That split is already undone." };
   const by = { principal, undoes_turn: input.batch, reason: UNSPLIT };
   // A reverse that stays throws, so the transaction takes back the one that ran before it.
   class Stays extends Error {}
@@ -336,12 +340,7 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
   const edited = events.find((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).joined));
   const removed = events.filter((e) => e.event_type === "requirement.removed" && typeof meta(e).joined_into === "string");
   if (!edited || !removed.length) return { ok: false, message: "There is no join to undo." };
-  const undone = db
-    .select({ id: workflow_events.event_id })
-    .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, input.rfp_id), sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${edited.event_id}`))
-    .get();
-  if (undone) return { ok: false, message: "That join is already undone." };
+  if (alreadyReversed(db, input.rfp_id, edited.event_id)) return { ok: false, message: "That join is already undone." };
   const by = { principal, undoes_turn: input.batch, reason: UNJOINED };
   // A reverse that stays throws, so the transaction takes back the ones that ran before it.
   class Stays extends Error {}
@@ -406,6 +405,8 @@ export function putBackRow(db: Db, principal: Principal, input: { rfp_id: string
   const { row, removal } = c;
   const done = bringBack(db, removal, { principal, reason: PUT_BACK }, { put_back_of: removal.event_id });
   if (!done.ok) return { ok: false, message: done.why };
+  // D-524: a row Remove from the list removed comes back with the expert questions it withdrew.
+  putBackQuestions(db, { principal, reason: PUT_BACK }, removal);
   const words = row.requirement_text.length > 60 ? `${row.requirement_text.slice(0, 60).replace(/\s+\S*$/, "")}…` : row.requirement_text;
   return { ok: true, message: `Put back: ${words}`, requirement_id: row.requirement_id };
 }

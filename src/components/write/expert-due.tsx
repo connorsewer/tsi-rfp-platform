@@ -25,7 +25,7 @@ export function useUsualDueDay(): string {
  * D-343: the named days are the next 1, 2 and 3 working days, shown as their dates, so nobody counts. A
  * policy outside 1 to 3 adds its own day as a fourth choice. A picked Saturday or Sunday gets a quiet line.
  */
-export function ExpertDue({ value, onChange }: { value: string; onChange: (day: string) => void }) {
+export function ExpertDue({ value, onChange, label = "Due" }: { value: string; onChange: (day: string) => void; /** D-409: "Reply by" for a department. */ label?: string }) {
   const usual = usePolicy("question_due_days").value;
   const deadline = useRfpDeadline();
   const id = useId();
@@ -37,13 +37,15 @@ export function ExpertDue({ value, onChange }: { value: string; onChange: (day: 
   const at = value ? dueAtFor(value) : null;
   const weekend = weekendNote(value);
   const late = at && deadline && Date.parse(at) > Date.parse(deadline);
+  // The lines under the field use its own words: "Due by" for an expert, "Reply by" for a department.
+  const by = label === "Due" ? "Due by" : label;
   return (
     <fieldset className="flex min-w-0 flex-col gap-1.5">
-      <legend className="mb-1.5 text-table">Due</legend>
+      <legend className="mb-1.5 text-table">{label}</legend>
       {/* Its own row, so the lines under it don't count as beside it (Segmented's fit). */}
       <div className="min-w-0">
       <Segmented
-        label="Due"
+        label={label}
         wide
         className="max-w-md"
         value={choice}
@@ -58,20 +60,21 @@ export function ExpertDue({ value, onChange }: { value: string; onChange: (day: 
       {picking && (
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={id} className="text-table text-muted-foreground">
-            Due by the end of
+            {by} the end of
           </label>
           <DatePicker id={id} min={firstDueDay()} value={value} onChange={onChange} className="w-44" />
         </div>
       )}
       <p className="text-meta text-pretty text-muted-foreground" aria-live="polite">
         {/* Picking, the field names the day, so the line says only when it ends. */}
-        {picking ? `Pick today or a later day. The answer is due by 11:59 PM ${zoneLabel(TSI_ZONE)} time on that day.` : at ? (
+        {picking ? `Pick today or a later day. ${label === "Due" ? "The answer is due" : "The reply is due"} by 11:59 PM ${zoneLabel(TSI_ZONE)} time on that day.` : at ? (
           <>
             {/* The same moment on the team's clock, on hover, the way a deadline shows both (D-290). */}
             <Tip plain text={teamZone() === TSI_ZONE ? undefined : `${weekdayMonthDay(at, teamZone())}, ${timeOfDay(at, teamZone())} ${zoneLabel(teamZone())} time`}>
-              <span>Due by {dueWords(at)}{named ? ` (${workdays(named)})` : ""}.</span>
+              {/* A department's field already shows the day, so its line says only when it ends. */}
+              <span>{label === "Due" ? `Due by ${dueWords(at)}${named ? ` (${workdays(named)})` : ""}.` : `Ends 11:59 PM ${zoneLabel(TSI_ZONE)} time.`}</span>
             </Tip>
-            {named ? " Saturdays and Sundays are not counted." : null}
+            {named ? (label === "Due" ? " Saturdays and Sundays are not counted." : " Weekends are not counted.") : null}
           </>
         ) : null}
       </p>

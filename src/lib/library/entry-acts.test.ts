@@ -36,11 +36,11 @@ describe("an entry's own acts", () => {
 
   it("refuses an unknown tag, no change, and a document's type", () => {
     const { db, id, add } = seed();
-    expect(setEntryTags(db, { content_item_id: id, field: "topic", values: ["astrology"], actor_id: "n" }).ok).toBe(false);
-    expect(setEntryTags(db, { content_item_id: id, field: "topic", values: [], actor_id: "n" }).ok).toBe(false);
+    expect(setEntryTags(db, { content_item_id: id, field: "topic", values: ["astrology"], actor_id: "neil.brooks" }).ok).toBe(false);
+    expect(setEntryTags(db, { content_item_id: id, field: "topic", values: [], actor_id: "neil.brooks" }).ok).toBe(false);
     const doc = add("SOC 2 report", "", { content_type: "source_document", origin: "document_library" });
-    expect(setEntryType(db, { content_item_id: doc, content_type: "fact", actor_id: "n" }).ok).toBe(false);
-    expect(setEntryType(db, { content_item_id: id, content_type: "source_document", actor_id: "n" }).ok).toBe(false);
+    expect(setEntryType(db, { content_item_id: doc, content_type: "fact", actor_id: "neil.brooks" }).ok).toBe(false);
+    expect(setEntryType(db, { content_item_id: id, content_type: "source_document", actor_id: "neil.brooks" }).ok).toBe(false);
   });
 
   it("adds the tagging pass's open suggestions", () => {
@@ -73,16 +73,16 @@ describe("an entry's own acts", () => {
   it("retires an entry as replaced by a newer one, and links it", () => {
     const { db, id, add } = seed({ trust_status: "approved_trusted" });
     const newer = add("MFA (2026)", "We use phishing-resistant MFA.", { trust_status: "approved_trusted" });
-    expect(replaceEntry(db, { content_item_id: id, replacement_id: id, actor_id: "n" }).ok).toBe(false);
+    expect(replaceEntry(db, { content_item_id: id, replacement_id: id, actor_id: "neil.brooks" }).ok).toBe(false);
     expect(replaceEntry(db, { content_item_id: id, replacement_id: newer, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
     const item = itemOf(db, id);
     expect(item.trust_status).toBe("superseded");
     expect(item.metadata).toMatchObject({ replaced_by: { id: newer, by: "nikki.parker" } });
     const last = db.select().from(S.verification_ledger).where(eq(S.verification_ledger.content_item_id, id)).all().at(-1)!;
     expect(last.note).toContain("MFA (2026)");
-    promoteContentItem(db, { content_item_id: newer, to: "archived", actor_id: "n", note: "gone" });
+    promoteContentItem(db, { content_item_id: newer, to: "archived", actor_id: "neil.brooks", note: "gone" });
     const third = add("Other", "Other words.");
-    expect(replaceEntry(db, { content_item_id: third, replacement_id: newer, actor_id: "n" }).ok).toBe(false);
+    expect(replaceEntry(db, { content_item_id: third, replacement_id: newer, actor_id: "neil.brooks" }).ok).toBe(false);
   });
 });
 
@@ -118,12 +118,12 @@ describe("an entry's recheck date and cadence", () => {
 
   it("refuses no change, a bad date, an unknown cadence, a document and an empty actor", () => {
     const { db, id, add } = seed({ trust_status: "approved_trusted", next_review_due_at: "2026-10-01T12:00:00.000Z" });
-    expect(setEntryRecheck(db, { content_item_id: id, date: "2026-10-01", actor_id: "n" })).toMatchObject({ ok: false, message: "Nothing changed." });
-    expect(setEntryRecheck(db, { content_item_id: id, date: "next week", actor_id: "n" }).ok).toBe(false);
-    expect(setEntryRecheck(db, { content_item_id: id, cadence: "per_use", actor_id: "n" }).ok).toBe(false);
+    expect(setEntryRecheck(db, { content_item_id: id, date: "2026-10-01", actor_id: "neil.brooks" })).toMatchObject({ ok: false, message: "Nothing changed." });
+    expect(setEntryRecheck(db, { content_item_id: id, date: "next week", actor_id: "neil.brooks" }).ok).toBe(false);
+    expect(setEntryRecheck(db, { content_item_id: id, cadence: "per_use", actor_id: "neil.brooks" }).ok).toBe(false);
     expect(setEntryRecheck(db, { content_item_id: id, date: "2026-12-01", actor_id: " " }).ok).toBe(false);
     const doc = add("Insurance certificate", "", { content_type: "attachment", origin: "document_library" });
-    expect(setEntryRecheck(db, { content_item_id: doc, date: "2026-12-01", actor_id: "n" }).ok).toBe(false);
+    expect(setEntryRecheck(db, { content_item_id: doc, date: "2026-12-01", actor_id: "neil.brooks" }).ok).toBe(false);
     expect(db.select().from(S.workflow_events).all()).toHaveLength(0);
   });
 

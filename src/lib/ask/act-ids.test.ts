@@ -20,7 +20,7 @@ const SEARCH = "src/lib/ask/tools.ts";
 
 const SOURCES: Record<string, Source[]> = {
   required_artifact_id: [
-    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{ id: f\.id,/ },
+    { file: `${VIEW}/plan.ts`, returns: /const form = \(f: FormLine\) => \(\{\s+id: f\.id,/ },
     { file: `${VIEW}/requirements.ts`, returns: /const form = \(a: ArtifactView\) => \(\{\n  id: a\.id,/ },
   ],
   task_id: [
@@ -94,6 +94,8 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ },
     { file: `${VIEW}/expert-questions.ts`, returns: /function openQuestion\([^]*?return \{\n    id: r\.id,/ },
   ],
+  // Signet Lite B5 and B6: expert questions the page showed, the same ids the expert questions view returns.
+  sme_question_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ }],
   // An RFP's lead and writers, and the person an expert-directory act names, come from the People list.
   lead_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
@@ -103,6 +105,11 @@ const SOURCES: Record<string, Source[]> = {
     // The expert map's suggested owners, on Suggested owners.
     { file: `${VIEW}/library-owners.ts`, returns: /experts: s\.groups\.map\(\(g\) => \(\{ person_id: g\.person_id,/ },
   ],
+  // D-409. A department's open items, on its page.
+  department_ask_id: [{ file: `${VIEW}/department.ts`, returns: /open_items: items\.map\(\(it\) => \(\{\n        department_ask_id: it\.department_ask_id,/ }],
+  to_department_id: [{ file: `${VIEW}/department.ts`, returns: /can_move_to: activeDepartments\(db\)\.filter\(\(x\) => x\.department_id !== d\.department_id\)\.map\(\(x\) => \(\{ department_id: x\.department_id,/ }],
+  // D-408. People's departments.
+  department_id: [{ file: `${VIEW}/people.ts`, returns: /departments: departmentsView\(db\)\.map\(\(d\) => \(\{\n        department_id: d\.department_id,/ }],
   intake_event_id: [{ file: `${VIEW}/intake.ts`, returns: /items: rows[^]*?return \{\n            id: r\.id,/ }],
   // The always-human card: who a link goes to comes from the People list, as an owner does.
   reviewer_person_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
@@ -139,6 +146,7 @@ const SOURCES: Record<string, Source[]> = {
   link_id: [{ file: `${VIEW}/matrix.ts`, returns: /links: r\.links\.map\(\(l\) => \(\{ link_id: l\.link_id,/ }],
   // D-337b2: files a writer added on an open expert question, as Expert questions' open question lists them.
   expert_file_read_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /files: w\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
+  expert_file_read_id: [{ file: `${VIEW}/expert-questions.ts`, returns: /sent_files: r\.fromFile\.files\.map\(\(f\) => \(\{ expert_file_read_id: f\.id,/ }],
   // D-349: a passage a file's read left off the list, as Requirements' not_listed gives it.
   passage_id: [{ file: `${VIEW}/requirements.ts`, returns: /passages: shown\.map\(\(p\) => \(\{ id: p\.passage_id,/ }],
   note_id: [{ file: `${VIEW}/settings.ts`, returns: /const line = \(\{ note_id, text \}: \{ note_id: string; text: string \}\) => \(\{ note_id, text \}\);/ }],

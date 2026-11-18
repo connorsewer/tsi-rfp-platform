@@ -12,13 +12,15 @@ import { labelFixer, printedLabels } from "@/lib/rfp/source-label";
 import { printable } from "@/lib/text/printable";
 import { destinations, fillsSheet } from "@/lib/extract/destinations";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
-import { headingLevels, headingPaths, headingsToWrite, headingWords, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
+import { headingLevels, headingPaths, headingsToWrite, printedHeading, inDocumentOrder, isHeading, levelOf, questionLevel } from "@/lib/extract/outline";
 import { AI_UNTOUCHED_LINE, untouchedAi } from "@/lib/draft/authorship";
 import { findQuote } from "@/lib/comments/anchor";
 import { initialsOf, threadsForWord } from "@/lib/comments/word";
 import { APP_AUTHOR } from "./word-extras";
 import { figureOf } from "@/lib/exhibits/figures";
 import { figureAlt, figureFiles, shownSize, type FigureFile } from "@/lib/exhibits/figure-files";
+import { teamDay } from "@/lib/time/days";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * Branded Word documents whose answers can come back. Brand tokens and the logo rule come
@@ -307,7 +309,7 @@ const STATUS_WORDS: Record<string, string> = {
 export const COMMENTS_LINE = "Comments from the team are on the words they are about; reply, add or resolve them in Word and they come back when the file is uploaded to the RFP.";
 
 const safeName = (s: string) => s.replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
-const day = () => new Date().toISOString().slice(0, 10);
+const day = () => teamDay();
 
 /**
  * A working copy of an RFP's answers for editing outside the app: every question in order,
@@ -357,7 +359,7 @@ export async function answersWorkingCopy(
     const answer = latest.get(q.requirement_id);
     const label = fix(q.source_label) ?? `#${q.ordinal + 1}`;
     const path = paths.get(q.requirement_id) ?? [];
-    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(headingWords(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
+    for (const h of headingsToWrite(path, written)) body.push(sectionHeading(printedHeading(h, printed), levels.get(h.requirement_id) ?? levelOf(h)));
     const lead = leadInToWrite(leads, q.requirement_id, leadsWritten);
     if (lead) body.push(para([lead.label, printable(lead.text)].filter(Boolean).join(" ")));
     // The app's note sits on the question, outside the answer's box, so it never becomes part of the words that come back.
@@ -465,7 +467,7 @@ export async function portalAnswers(db: Db, rfp_id: string, requirement_ids: rea
   let approved = 0;
   for (const q of questions) {
     const answer = latest.get(q.requirement_id);
-    const ok = answer?.status === "approved" || answer?.status === "final";
+    const ok = isApprovedStatus(answer?.status);
     if (ok) approved++;
     const words = answer ? textForMode(plainText(answer.response_text), "s").trim() : "";
     const length = words.length;
