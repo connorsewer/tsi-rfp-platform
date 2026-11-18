@@ -6,7 +6,7 @@ import { count } from "@/lib/format/count";
 import { columnShown, openWorkbook, shownText } from "@/lib/ingest/text/workbook";
 import { sheetLayout } from "@/lib/ingest/text/xlsx";
 import { dayInZone, teamZone } from "@/lib/time/zone";
-import { docxSavedOn, readProposalDoc, type ProposalPiece } from "./proposals";
+import { docxSavedOn, readProposalDoc, savedDay, type ProposalPiece } from "./proposals";
 
 /**
  * D-533. The file types a submitted proposal can come in, in one place: each reader cuts its file
@@ -172,14 +172,14 @@ export async function splitPdf(filePath: string): Promise<ProposalSplit> {
  */
 export function pdfSavedOn(filePath: string, today: string = dayInZone(new Date(), teamZone())): string | null {
   const text = readFileSync(filePath).toString("latin1");
-  const dates = [...text.matchAll(/\/ModDate\s*\(D:(\d{4})(\d{2})(\d{2})|<xmp:ModifyDate>(\d{4})-(\d{2})-(\d{2})/g)].map((m) =>
-    m[1] ? `${m[1]}-${m[2]}-${m[3]}` : `${m[4]}-${m[5]}-${m[6]}`,
-  );
-  const real = dates.filter((d) => {
-    const t = new Date(`${d}T12:00:00Z`);
-    // A day after today is a wrong clock, never the day it was sent.
-    return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d && d <= today;
+  const stamps = [...text.matchAll(/\/ModDate\s*\(D:(\d{4})(\d{2})(\d{2})(?:(\d{2})(\d{2})(\d{2})?)?(Z|[+-]\d{2}'?\d{2}'?)?|<xmp:ModifyDate>([^<]+)</g)].map((m) => {
+    if (m[8]) return m[8];
+    const time = m[4] ? `T${m[4]}:${m[5]}:${m[6] ?? "00"}` : "";
+    const zone = m[4] && m[7] && m[7] !== "Z" ? m[7].replace(/'/g, "") : m[4] ? "Z" : "";
+    return `${m[1]}-${m[2]}-${m[3]}${time}${zone}`;
   });
+  // A day after today is a wrong clock, never the day it was sent.
+  const real = stamps.map((s) => savedDay(s)).filter((d): d is string => d !== null && d <= today);
   return real.sort().at(-1) ?? null;
 }
 
