@@ -87,18 +87,18 @@ export function SentBeforeBand({
           </span>
           {ready.length > 0 ? (
             <Button type="button" size="sm" onClick={() => setOpen(true)}>
-              Confirm {whose(owner)} {fmt(Math.min(ready.length, max))}…
+              Confirm {answers(Math.min(ready.length, max))}…
             </Button>
           ) : (
             <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
-              Review {whose(owner)} {fmt(total)}…
+              Review {answers(total)}…
             </Button>
           )}
         </div>
       )}
       {canWrite && last && (
         <p className="text-meta text-muted-foreground">
-          {last.who} confirmed {answers(last.entries)} on {bidDay(last.at.slice(0, 10), false)}.{" "}
+          {last.who} approved {answers(last.entries)} on {bidDay(last.at.slice(0, 10), false)}.{" "}
           <button type="button" className={cn(LINK_ALONE, "disabled:opacity-60")} disabled={pending} onClick={undoLast}>
             Undo
           </button>
@@ -115,11 +115,12 @@ export function SentBeforeBand({
               note={note}
               viewer={viewer}
               onClose={() => setOpen(false)}
-              onDone={(r) => {
+              onDone={(r, tried) => {
                 setOpen(false);
                 const batch = r.batch_id;
-                const held = r.held?.length ? ` ${fmt(r.held.length)} held back by a check.` : "";
-                if (batch) offer({ message: `${r.message.replace(/\.$/, "")}.${held}`, undo: () => undoBulk(batch), duration: 12_000 });
+                const held = r.held?.length ?? 0;
+                const message = `${answers(tried - held)} approved.${held ? ` ${fmt(held)} held back by a check.` : ""}`;
+                if (batch) offer({ message, undo: () => undoBulk(batch), duration: 12_000 });
                 else toast(r.message);
                 router.refresh();
               }}
@@ -148,7 +149,7 @@ function BatchSheet({
   note: string;
   viewer: string;
   onClose: () => void;
-  onDone: (r: BulkActionResult) => void;
+  onDone: (r: BulkActionResult, tried: number) => void;
 }) {
   const [picked, setPicked] = useState(() => new Set(ready.slice(0, max).map((i) => i.id)));
   const [error, setError] = useState<string | null>(null);
@@ -178,7 +179,7 @@ function BatchSheet({
       setError(null);
       const r = await bulkDecision({ ids: now, choice: "approve_trusted", note });
       if (!r.ok) return void setError(r.message);
-      onDone(r);
+      onDone(r, now.length);
     });
 
   return (
