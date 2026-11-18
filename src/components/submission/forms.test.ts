@@ -22,8 +22,9 @@ describe("AuthorizationForm", () => {
   });
 
   it("puts the unmet items and the checksum on top, with no resting missing line", () => {
-    expect(html).toContain("1 blocking item is not met");
+    expect(html).toContain("1 check is still open");
     expect(html).toContain("3f9c3f9c3f9c3f9c");
+    // D-545: only the missing method holds the press, never an open check.
     expect(html).toMatch(disabledSubmit);
     expect(html).not.toContain("Choose how it&#x27;s being submitted.");
     expect(html).toContain("Records as");
@@ -33,7 +34,7 @@ describe("AuthorizationForm", () => {
     const linked = renderToStaticMarkup(
       createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }], unmetListedAt: "#s-ready", checksum: "3f9c".repeat(16), files: [], submit }),
     );
-    expect(linked).not.toContain("blocking item is not met");
+    expect(linked).not.toContain('<p class="font-semibold">1 check is still open</p>');
     expect(linked).not.toContain("82 of 83 open.");
   });
 
@@ -45,15 +46,15 @@ describe("AuthorizationForm", () => {
     expect(html).toContain("for the files listed above");
   });
 
-  it("says the blocker rule once, over the checks it names, with Conditions left empty (S-17)", () => {
+  it("says once that open checks do not stop it, over the checks it names, with Conditions left empty (S-17, D-545)", () => {
     const listed = renderToStaticMarkup(
       createElement(AuthorizationForm, { rfpId: "r", methods: SUBMISSION_METHOD, unmet: [{ label: "Every question is approved", detail: "82 of 83 open." }, { label: "Final QA is signed off", detail: "Not started." }], unmetListedAt: "#s-ready", checksum: "3f9c".repeat(16), files: [], submit }),
     );
-    expect(listed).toContain("2 checks are not met. To authorize anyway, write who agreed to submit without them, and how.");
-    expect(listed.match(/agreed to submit without/g)).toHaveLength(1);
+    expect(listed).toContain("2 checks are still open. You can authorize now: the record keeps them.");
+    expect(listed.match(/the record keeps/g)).toHaveLength(1);
     expect(listed).toContain("Final QA is signed off");
     expect(listed).toMatch(/<textarea[^>]*placeholder="Who agreed, and how"[^>]*><\/textarea>/);
-    expect(listed).toContain("Why submit without them");
+    expect(listed).toContain("Why it can go now");
     expect(listed).not.toContain("Why it is ready");
   });
 
