@@ -135,16 +135,25 @@ export function RfpMoreMenu({
       else toast(r.message);
     });
 
+  const reopenForm = () => {
+    const fd = new FormData();
+    fd.set("rfp_id", rfpId);
+    fd.set("reopen", "1");
+    return fd;
+  };
+
   const run = (fd: FormData, done?: () => void) => {
     if (!close) return;
     setError(null);
+    const reopening = fd.get("reopen") === "1";
     start(async () => {
-      const r = await withAdmin(fd.get("reopen") === "1" ? close.reopen : close.close)(fd);
+      const r = await withAdmin(reopening ? close.reopen : close.close)(fd);
       if (!r.ok) {
         if (!done) toast.error(r.message);
         return setError(r.message);
       }
-      toast(r.message);
+      // Undo a close by reopening it where it was.
+      toast(r.message, reopening ? undefined : { action: { label: "Undo", onClick: () => run(reopenForm()) } });
       done?.();
       router.refresh();
     });
@@ -217,12 +226,7 @@ export function RfpMoreMenu({
           {canReopen && (
             <DropdownMenuItem
               disabled={pending}
-              onClick={() => {
-                const fd = new FormData();
-                fd.set("rfp_id", rfpId);
-                fd.set("reopen", "1");
-                run(fd);
-              }}
+              onClick={() => run(reopenForm())}
             >
               Reopen
             </DropdownMenuItem>

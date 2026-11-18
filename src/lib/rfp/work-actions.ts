@@ -334,8 +334,9 @@ export const WORK_ACTIONS = {
       if (!rfp) return refusal("act_rfp_missing");
       if (!isClosed(rfp.lifecycle_state)) return nope(`${rfp.rfp_name} is open.`);
       const closed = closedFrom(db, rfp.rfp_id);
-      if (!closed) return nope("Signet has no record of where this RFP was before it closed, so it cannot reopen it.");
-      return { says: `Reopen ${rfp.rfp_name} at ${label(closed.from).toLowerCase()}`, versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state } };
+      if (!closed) return nope(`${rfp.rfp_name} is open.`);
+      const at = label(closed.from).toLowerCase();
+      return { says: closed.recorded ? `Reopen ${rfp.rfp_name} at ${at}` : `Reopen ${rfp.rfp_name} at ${at}. Signet has no record of where it was.`, versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state } };
     },
     run: (i, { db, principal }): Said => reopenRfp(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id }),
   }),

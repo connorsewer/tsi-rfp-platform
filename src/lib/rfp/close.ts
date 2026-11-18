@@ -6,6 +6,7 @@ import { notPractice } from "@/lib/tour/practice-scope";
 import { blanksFrom, crmFields, personMatcher, recordCrmLink, sameIssuer, toRecord } from "./zoho-import";
 import { transition } from "@/lib/decide/context";
 import { isClosed } from "./lifecycle";
+import { label } from "./labels";
 import { txDb } from "@/lib/domain/tx";
 import type { CrmAdapter } from "@/lib/crm/adapter";
 import { log } from "@/lib/log/logger";
@@ -157,21 +158,31 @@ export function handClose(db: Db, rfp_id: string) {
 }
 
 /**
- * D-545. Where a closed RFP left off: the open state the last change put it in a closed state from, by
- * hand or by an outcome. Null when it is open, or no recorded change closed it.
+ * Where an RFP closed with no closing change on record (a CRM import) reopens: a won or lost RFP, or one
+ * that went out, at awaiting its outcome; any other at the bid decision.
  */
-export function closedFrom(db: Db, rfp_id: string): { from: RfpLifecycleState; by_hand: boolean } | null {
+function defaultReopen(rfp: { lifecycle_state: string; submission_state: string }): RfpLifecycleState {
+  const sent = rfp.lifecycle_state === "won_closed" || rfp.lifecycle_state === "lost_closed" || rfp.submission_state === "confirmed";
+  return sent ? "awaiting_outcome" : "decision_pending";
+}
+
+/**
+ * D-545. Where a closed RFP left off: the open state the last change into its closed state came from,
+ * whatever made that change (a hand close, a recorded outcome, a passed deadline). When no change is on
+ * record, as for an RFP the CRM import made closed, a stated default, with `recorded` false.
+ */
+export function closedFrom(db: Db, rfp_id: string): { from: RfpLifecycleState; by_hand: boolean; recorded: boolean } | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp || !isClosed(rfp.lifecycle_state)) return null;
-  const rows = db
+  const last = db
     .select()
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "rfp.state_changed")))
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.new_state, rfp.lifecycle_state)))
     .orderBy(desc(workflow_events.sequence))
-    .all();
-  const last = rows.find((e) => e.previous_state && !isClosed(e.previous_state));
-  if (!last) return null;
-  return { from: last.previous_state as RfpLifecycleState, by_hand: !!(last.metadata as { by_hand?: boolean } | null)?.by_hand };
+    .all()
+    .find((e) => e.previous_state && !isClosed(e.previous_state));
+  if (!last) return { from: defaultReopen(rfp), by_hand: false, recorded: false };
+  return { from: last.previous_state as RfpLifecycleState, by_hand: !!(last.metadata as { by_hand?: boolean } | null)?.by_hand, recorded: true };
 }
 
 export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): CloseResult {
@@ -180,7 +191,7 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): 
   if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (!isClosed(rfp.lifecycle_state)) return { ok: false, message: `${rfp.rfp_name} is open.` };
   const closed = closedFrom(db, rfp.rfp_id);
-  if (!closed) return { ok: false, message: "Signet has no record of where this RFP was before it closed, so it cannot reopen it." };
+  if (!closed) return { ok: false, message: `${rfp.rfp_name} is open.` };
   try {
     transition(db, {
       rfp_id: rfp.rfp_id,
@@ -190,10 +201,11 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): 
       actor_id: input.actor_id,
       actor_type: "user",
       reason: "Reopened by hand.",
-      metadata: { by_hand: true, reopened: true, ...(closed.by_hand ? {} : { closed_by_outcome: true }) },
+      metadata: { by_hand: true, reopened: true, ...(closed.by_hand ? {} : { closed_by_outcome: true }), ...(closed.recorded ? {} : { default_stage: true }) },
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
+  if (!closed.recorded) return { ok: true, message: `Signet has no record of where this was, so it reopened at ${label(closed.from).toLowerCase()}.` };
   return { ok: true, message: closed.by_hand ? "Reopened where it left off." : "Reopened where it left off. The outcome stays on the record." };
 }

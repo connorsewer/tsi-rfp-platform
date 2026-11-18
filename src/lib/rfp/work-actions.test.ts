@@ -6,6 +6,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { matchDecisions, openMatchSuggestions } from "@/lib/crm/match";
 import { openDb } from "@/lib/domain/db";
+import { recordOutcome } from "@/lib/export/submission";
 import * as S from "@/lib/domain/schema";
 
 // The RFP list's and header's acts, and Today's directory acts, as Ask and a button run them.
@@ -72,12 +73,24 @@ describe("closing and reopening an RFP by hand (any writer's word, D-545)", () =
     expect(rfpOf()?.lifecycle_state).toBe("drafting");
   });
 
-  it("reopens an RFP closed by its outcome, keeping the outcome on the record (D-545)", async () => {
-    const { db, rfp_id, rfpOf } = setup();
-    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
-    db.insert(S.workflow_events).values({ rfp_id, correlation_id: "c", event_type: "rfp.state_changed", actor_id: "nikki.parker", actor_type: "user", previous_state: "submitted", new_state: "lost_closed", metadata: {} } as never).run();
+  it("reopens an RFP closed by its outcome where it was, keeping the outcome on the record (D-545)", async () => {
+    const { db, rfp_id, rfpOf } = setup({ lifecycle_state: "awaiting_outcome", submission_state: "confirmed" });
+    expect(recordOutcome(db, { rfp_id, deal_status: "Lost", final_outcome: "lost", outcome_reason: "Price.", confirmed_by: "nikki.parker" }).ok).toBe(true);
+    expect(rfpOf()?.lifecycle_state).toBe("lost_closed");
     expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id }, { db })).toMatchObject({ ok: true, message: "Reopened where it left off. The outcome stays on the record." });
-    expect(rfpOf()?.lifecycle_state).toBe("submitted");
+    expect(rfpOf()?.lifecycle_state).toBe("awaiting_outcome");
+    expect(recordOutcome(db, { rfp_id, deal_status: "Won", final_outcome: "won", confirmed_by: "nikki.parker" }).ok).toBe(true);
+    expect(rfpOf()?.lifecycle_state).toBe("won_closed");
+  });
+
+  it("reopens an RFP the CRM import closed at a stated stage, since nothing records where it was (D-545)", async () => {
+    const won = setup({ lifecycle_state: "won_closed", submission_state: "confirmed" });
+    expect(await def("rfp_reopen").preview!({ rfp_id: won.rfp_id }, { db: won.db, principal: ADMIN })).toMatchObject({ says: expect.stringMatching(/at awaiting.*no record of where it was\.$/i) });
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id: won.rfp_id }, { db: won.db })).toMatchObject({ ok: true, message: expect.stringMatching(/^Signet has no record of where this was, so it reopened at /) });
+    expect(won.rfpOf()?.lifecycle_state).toBe("awaiting_outcome");
+    const passed = setup({ lifecycle_state: "no_pursue_closed" });
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id: passed.rfp_id }, { db: passed.db })).toMatchObject({ ok: true });
+    expect(passed.rfpOf()?.lifecycle_state).toBe("decision_pending");
   });
 
   it("asks why it closes, and never takes a reason it does not know", async () => {
