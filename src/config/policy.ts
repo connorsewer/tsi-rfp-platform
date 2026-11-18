@@ -128,8 +128,9 @@ export const policy = {
     /** D3: certification claims that may never appear as asserted. */
     blocked_certification_claims: pending(
       ["HITRUST certified", "HITRUST CSF certified", "ISO 27001 certified"],
-      "Budish (Compliance)",
-      "D3 overlay, pending Budish sign-off. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
+      // Andrew Budish has left TSI; Lisa Reese keeps Compliance's facts and confirms these (Nikki, 2026-11-06).
+      "Lisa Reese (Compliance)",
+      "D3 overlay, pending Compliance sign-off. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
     ),
   },
   sme: {
