@@ -221,7 +221,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
 
           <section aria-labelledby="read-h" className="flex flex-col gap-2 border-t border-border pt-4">
             <h3 id="read-h" className={H2}>
-              What the system read
+              What Signet read
             </h3>
             {failure ? (
               <div className="flex flex-col gap-1 text-table text-pretty">

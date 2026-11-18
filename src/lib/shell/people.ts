@@ -9,7 +9,7 @@ export const isErased = (p: { name: string; email: string | null }) => p.name.st
 /**
  * Display names for actor ids. Humans are `first.last` (AGENTS.md); people rows
  * use uuids, so a roster lookup comes first and the id is prettified otherwise.
- * System actors (`module.function`) read as "System".
+ * Signet's own actors (`module.function`) keep their id.
  */
 export function actorName(actorId: string | null | undefined, roster?: Map<string, string>): string {
   if (!actorId) return "Nobody";
