@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import { package_items, requirement_confirmations, requirement_reads, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -246,7 +247,7 @@ export function handWork(db: Db, opts: { days: number; rfp_id?: string; now?: nu
       and(
         gte(workflow_events.event_at, since),
         inArray(workflow_events.event_type, [...HAND_WORK_TYPES]),
-        inArray(workflow_events.actor_type, ["user", "integration"]),
+        inArray(typeByRule(), ["user", "integration"]),
         opts.rfp_id ? eq(workflow_events.rfp_id, opts.rfp_id) : undefined,
       ),
     )

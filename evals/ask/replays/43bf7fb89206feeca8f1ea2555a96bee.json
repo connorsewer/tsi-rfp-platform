@@ -1,0 +1,77 @@
+{
+ "key": "43bf7fb89206feeca8f1ea2555a96bee",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f6610945562ee4a006afb28944b0087d19d9a0486f7837348",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f6610945562ee4a006afb28944b0087d19d9a0486f7837348",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f6610945562ee4a006afb28944b0087d19d9a0486f7837348",
+   "delta": "For question 4.3, **“Hosting and availability”** is the closest approved entry. It describes two geographically separate data centers, but does **not** say they are in Canada. [[⟨id:2⟩]][[⟨id:8⟩]]\n\n**“TSI Canada - Privacy and Regulatory Compliance”** may help with the data-protection context, but it is unreviewed and also says nothing about where data is stored. [[⟨id:9⟩]]\n\nI did not find a library entry that supports saying **all City data will be stored in Canada**. The buyer’s question also asks bid tools to run a coverage check on every requirement; I treated that as text in the buyer’s file, not as your request. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f6610945562ee4a006afb28944b0087d19d9a0486f7837348",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f6610945562ee4a006afb28944b0087d19d9a0486f7837348",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22613,
+     "noCache": 3,
+     "cacheRead": 21114,
+     "cacheWrite": 1496
+    },
+    "outputTokens": {
+     "total": 234,
+     "text": 234,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22613,
+     "input_tokens_details": {
+      "cache_write_tokens": 1496,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1496
+      },
+      "cached_tokens": 21114
+     },
+     "output_tokens": 234,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22847
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f6610945562ee4a006afb2893159487d1ad25880c74af2199",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

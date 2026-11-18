@@ -1,11 +1,13 @@
 import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { complianceMatrix, complianceWorkbook, confirmInstruction } from "./compliance-matrix";
 import { signOffFinalQa } from "./final-qa";
 import { submissionChecklist } from "./submission";
+
+afterEach(() => vi.unstubAllEnvs());
 
 const NIKKI = "nikki.parker";
 
@@ -61,6 +63,8 @@ describe("compliance matrix", () => {
   });
 
   it("blocks final QA sign-off and the checklist until every mandatory row is met", () => {
+    // The old way (FINAL_QA_START=press): a person starts final QA, and the start and the sign-off check. D-528's way is in final-qa-start.test.ts.
+    vi.stubEnv("FINAL_QA_START", "press");
     const { db, rfp, q2, plain } = seed();
     const signOff = () => signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: "Checked." });
     const refused = signOff();

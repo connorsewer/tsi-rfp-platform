@@ -30,7 +30,7 @@ describe("Conversations", () => {
     const panel = src("src/components/ask/ask-panel.tsx");
     expect(panel).toMatch(/<Conversations\b/);
     expect(panel).not.toMatch(/Your conversations<\/DropdownMenuLabel>/);
-    expect(panel).toMatch(/keys: "g c", label: "Your conversations"/);
+    expect(panel).toMatch(/keys: "g c", moves: true, label: "Your conversations"/);
     expect(panel).not.toMatch(/mod\+shift\+o/i);
   });
 });

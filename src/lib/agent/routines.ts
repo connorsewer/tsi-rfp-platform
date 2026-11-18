@@ -11,6 +11,7 @@ import { instructionsOf, playbookSpec, type Playbook, type WakeEvent } from "./p
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
 import { needsSeal, openSecret, sealSecret } from "@/lib/shell/secrets";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-103. Routines wake an agent; the agent does the work. A person gives a key one wake address
@@ -212,7 +213,7 @@ const isoWeekday = (date: string) => {
 export function nextFireAt(at_time: string, days: readonly number[], after: Date): Date | null {
   if (!days.length) return null;
   for (let i = 0; i <= 8; i++) {
-    const date = dayInZone(new Date(after.getTime() + i * 86_400_000), teamZone());
+    const date = dayInZone(new Date(after.getTime() + i * DAY_MS), teamZone());
     if (!days.includes(isoWeekday(date))) continue;
     const at = zonedWallToUtc(date, at_time, teamZone());
     if (at > after) return at;
@@ -456,7 +457,7 @@ function eventsAfter(db: Db, routine: RoutineRow, key: AgentKeyRow, now: Date): 
     .all();
   let mine = rows.length ? wakeFilter(db, routine.wake_on as WakeEvent, key, rows) : rows;
   // After a long pause (the switch was off, the server was down) old events don't wake the agent.
-  const cutoff = new Date(now.getTime() - 24 * 3_600_000).toISOString();
+  const cutoff = new Date(now.getTime() - DAY_MS).toISOString();
   mine = mine.filter((r) => r.event_at >= cutoff);
   // D-132: nothing on a practice RFP wakes an agent.
   const practice = practiceIds(db);

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChosenTo } from "@/lib/review/sme";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -30,7 +31,7 @@ interface Picked {
   below: boolean;
 }
 
-export type AnswerExperts = Record<string, { domain: string; name: string | null } | null>;
+export type AnswerExperts = Record<string, { domain: string | null; name: string | null } | null>;
 
 /** The answer a node sits in, as the Document marks it. */
 const answerOf = (n: Node | null) => (n instanceof Element ? n : n?.parentElement)?.closest<HTMLElement>("[data-answer]") ?? null;
@@ -76,6 +77,7 @@ export function SelectionBar({
   undo,
   domains,
   askTo,
+  chosenTo,
   draft,
   link,
 }: {
@@ -88,6 +90,7 @@ export function SelectionBar({
   undo: (rfp_id: string, response_item_id: string) => Promise<Result>;
   domains: string[];
   askTo: Record<string, string>;
+  chosenTo?: ChosenTo;
   draft: Act;
   link: Act;
 }) {
@@ -206,7 +209,7 @@ export function SelectionBar({
               )}
               <Sep />
               <BarButton
-                title={expert?.name ? `Draft a question about these words for ${expert.name}. You read it before anything sends.` : "Draft a question about these words for the subject area's owner. You read it before anything sends."}
+                title={expert?.name ? `Draft a question about these words for ${expert.name}. You read it before anything sends.` : "Draft a question about these words for an expert. You read it before anything sends."}
                 onClick={() => {
                   setAsking({ prefill: { question: expertPrefill(picked.passage), domain: expert?.domain ?? null }, requirementId: picked.requirementId, responseItemId: picked.responseItemId });
                   setPicked(null);
@@ -242,6 +245,7 @@ export function SelectionBar({
         onClose={() => setAsking(null)}
         domains={domains}
         askTo={askTo}
+        chosenTo={chosenTo}
         fields={asking ? { requirement_id: asking.requirementId, response_item_id: asking.responseItemId } : {}}
         action={draft}
         link={link}

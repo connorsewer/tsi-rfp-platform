@@ -14,7 +14,7 @@ import { FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, quality
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { withCurrentProof } from "@/lib/governance/registry";
-import { jevCostUsd } from "@/lib/ai-gateway/spend";
+import { estimateInputTokens, jevCostUsd } from "@/lib/ai-gateway/spend";
 import type { JudgeFeature, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
 import { searchContent } from "@/lib/retrieve/search";
@@ -470,8 +470,9 @@ const JEV_QUESTION_TOKENS = 300;
  */
 export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
   const slice = inboxReadTodo(db).slice(0, INBOX_READ_CAP);
-  const tokens = slice.reduce((sum, { raw, match }) => sum + Math.ceil(JSON.stringify(pairState(match!, raw)).length / 4) + JEV_QUESTION_TOKENS, 0);
-  return { calls: slice.length, usd: jevCostUsd(tokens) };
+  // Each read priced on its own, as it is charged: a set price per call counts once per read.
+  const usd = slice.reduce((sum, { raw, match }) => sum + jevCostUsd(estimateInputTokens(JSON.stringify(pairState(match!, raw))) + JEV_QUESTION_TOKENS), 0);
+  return { calls: slice.length, usd };
 }
 
 export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {

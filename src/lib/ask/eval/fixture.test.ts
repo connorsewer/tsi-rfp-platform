@@ -79,8 +79,13 @@ describe("DRAFT", () => {
     const byState = (state: string) => Object.values(fx.questions).filter((q) => q.state === state);
     expect([byState("clean").length, byState("flagged").length, byState("empty").length, byState("approved").length]).toEqual([8, 3, 5, 4]);
 
-    // As the app reads them: one-click approval takes exactly the clean ones.
-    expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual(byState("clean").map((q) => q.answer_id).sort());
+    // As the app reads them: one-click approval takes exactly the clean ones, except #32, whose change waits for a person
+    // (an approval would land on the version that change is about to replace).
+    // D-530: #33's only flag is a low freshness score, which shows on its mark and no longer keeps it out; with
+    // clean_strict on it stays out, as before.
+    const strictClean = byState("clean").filter((q) => q !== fx.questions["#32"]).map((q) => q.answer_id);
+    expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual([...strictClean, fx.questions["#33"].answer_id].sort());
+    expect(cleanAnswerIds(db, fx.rfps.DRAFT, true).sort()).toEqual(strictClean.sort());
     for (const q of byState("empty")) {
       expect(q.answer_id).toBeNull();
       expect(latestAnswer(q.requirement_id)).toBeUndefined();

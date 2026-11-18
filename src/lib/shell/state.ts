@@ -1,3 +1,4 @@
+import type { RfpView } from "@/lib/domain/enums";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { label } from "@/lib/rfp/labels";
 import { rfpShortName } from "@/lib/rfp/short-name";
@@ -54,6 +55,8 @@ export interface ShellState {
   railRfpsAll: boolean;
   /** The rail's "Conversations", the person's last few, pinned first. Empty while Ask is off. */
   railConversations: RailConversation[];
+  /** D-516: Lite or Full, this person's own choice, so the breadcrumb names an RFP's place as its bar does. */
+  rfpViewChoice: RfpView;
 }
 
 /** A conversation row in the rail: its name, and whether something in it waits on the person (`askWaiting`'s rule). */
@@ -75,7 +78,7 @@ function railConversations(db: Db, actor_id: string, waitingIds: string[]): Rail
   }));
 }
 
-export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null): ShellState {
+export function shellState(db: Db, path: string, actorId: string | Viewer, acts?: Act[], me?: Pick<Me, "actorId" | "role">, watch?: string | null, rfpViewChoice: RfpView = "full"): ShellState {
   const asking = !!me && askOn();
   const started = me ? onboardingFor(db, me.actorId) : FRESH;
   const rfpId = /^\/rfps\/([^/?#]+)/.exec(path)?.[1] ?? null;
@@ -120,5 +123,6 @@ export function shellState(db: Db, path: string, actorId: string | Viewer, acts?
     railRfps: railRfps(db, actorId, mine, now),
     railRfpsAll: asViewer(actorId).keeper,
     railConversations: asking ? railConversations(db, me.actorId, waiting) : [],
+    rfpViewChoice,
   };
 }

@@ -14,6 +14,7 @@ import { assignQuestionOwners, writerRefusal } from "@/lib/write/owners";
 import { writeExpertFor } from "@/lib/write/expert-undo";
 
 import { leaversWithWork, nameSubjectPerson, setAway } from "./directory";
+import { DAY_MS } from "@/lib/time/day";
 
 const onTeam = (db: Db, person_id: string, actor_id: string) => !writerRefusal(db, person_id, actor_id, [{ kind: "question" }]);
 const notWriter = (leaver: string, successor: string) => `${successor} covers ${leaver}'s area as an expert, not as a writer, so ${leaver}'s questions need a writer from the writing team. Give them one on each RFP's Plan.`;
@@ -178,7 +179,7 @@ export const DIRECTORY_ACTIONS = {
       const requested_by = principal.actor_id;
       const r = createRecheckPacket(db, { owner_id: i.owner_id, requested_by });
       if (!r.ok) return r;
-      const mailed = await emailLink(db, { kind: "recheck", person_id: i.owner_id, path: r.path, requested_by, review_ids: r.review_ids, count: r.count, expires_at: r.expires_at, due_at: new Date(Date.now() + 7 * 86_400_000).toISOString() });
+      const mailed = await emailLink(db, { kind: "recheck", person_id: i.owner_id, path: r.path, requested_by, review_ids: r.review_ids, count: r.count, expires_at: r.expires_at, due_at: new Date(Date.now() + 7 * DAY_MS).toISOString() });
       // The link is the button's alone (TOKEN_KEYS): Ask and an agent never get `path`.
       return { ok: true, message: `Link made for ${r.count} ${r.count === 1 ? "entry" : "entries"}. ${linkNote(mailed, "Nothing was sent.")}`, path: r.path, emailed_to: mailed.sent ? mailed.to : null };
     },

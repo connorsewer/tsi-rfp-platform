@@ -43,37 +43,37 @@ describe("addLibraryDocument", () => {
 
   it("refuses an unknown type, an empty file, and no person", async () => {
     const { db, storeDir } = setup();
-    expect((await addLibraryDocument(db, { file_name: "run.exe", buffer: txt("x"), actor_id: "a", storeDir })).ok).toBe(false);
-    expect((await addLibraryDocument(db, { file_name: "a.pdf", buffer: Buffer.alloc(0), actor_id: "a", storeDir })).ok).toBe(false);
+    expect((await addLibraryDocument(db, { file_name: "run.exe", buffer: txt("x"), actor_id: "neil.brooks", storeDir })).ok).toBe(false);
+    expect((await addLibraryDocument(db, { file_name: "a.pdf", buffer: Buffer.alloc(0), actor_id: "neil.brooks", storeDir })).ok).toBe(false);
     expect((await addLibraryDocument(db, { file_name: "a.txt", buffer: txt("x"), actor_id: " ", storeDir })).ok).toBe(false);
   });
 
   it("points at the copy already there when the same bytes come again", async () => {
     const { db, storeDir } = setup();
-    const a = await addLibraryDocument(db, { file_name: "W9 TSI 2026.txt", buffer: txt("W-9 form"), actor_id: "a", storeDir }, NOW);
-    const b = await addLibraryDocument(db, { file_name: "copy of w9.txt", buffer: txt("W-9 form"), actor_id: "a", storeDir }, NOW);
+    const a = await addLibraryDocument(db, { file_name: "W9 TSI 2026.txt", buffer: txt("W-9 form"), actor_id: "neil.brooks", storeDir }, NOW);
+    const b = await addLibraryDocument(db, { file_name: "copy of w9.txt", buffer: txt("W-9 form"), actor_id: "neil.brooks", storeDir }, NOW);
     expect(b).toMatchObject({ ok: true, duplicate: true });
     expect(a.ok && b.ok && a.id === b.id).toBe(true);
   });
 
   it("retires the document it replaces, and the folder's version rule leaves that call alone", async () => {
     const { db, storeDir } = setup();
-    const old = await addLibraryDocument(db, { file_name: "PCI AOC TSI - exp 2027-06-30.txt", buffer: txt("old attestation"), actor_id: "a", storeDir }, NOW);
+    const old = await addLibraryDocument(db, { file_name: "PCI AOC TSI - exp 2027-06-30.txt", buffer: txt("old attestation"), actor_id: "neil.brooks", storeDir }, NOW);
     if (!old.ok) throw new Error(old.message);
-    const next = await addLibraryDocument(db, { file_name: "AOC signed.txt", buffer: txt("new attestation"), actor_id: "a", replaces: old.id, storeDir }, NOW);
+    const next = await addLibraryDocument(db, { file_name: "AOC signed.txt", buffer: txt("new attestation"), actor_id: "neil.brooks", replaces: old.id, storeDir }, NOW);
     if (!next.ok) throw new Error(next.message);
     const was = item(db, old.id);
     expect(was.trust_status).toBe("superseded");
     expect(was.metadata).toMatchObject({ superseded_by: next.id });
     expect(item(db, next.id).trust_status).toBe("imported_unreviewed");
     // The old one's later valid-through date doesn't flip it back to current.
-    await addLibraryDocument(db, { file_name: "unrelated.txt", buffer: txt("x"), actor_id: "a", storeDir }, NOW);
+    await addLibraryDocument(db, { file_name: "unrelated.txt", buffer: txt("x"), actor_id: "neil.brooks", storeDir }, NOW);
     expect(item(db, old.id).trust_status).toBe("superseded");
   });
 
   it("a folder import of the same bytes keeps the copy added in the app", async () => {
     const { db, storeDir } = setup();
-    const up = await addLibraryDocument(db, { file_name: "scan.txt", title: "Org chart", doc_type: "org_chart", buffer: txt("CEO, CFO"), actor_id: "a", storeDir }, NOW);
+    const up = await addLibraryDocument(db, { file_name: "scan.txt", title: "Org chart", doc_type: "org_chart", buffer: txt("CEO, CFO"), actor_id: "neil.brooks", storeDir }, NOW);
     if (!up.ok) throw new Error(up.message);
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "sp-"));
     fs.writeFileSync(path.join(root, "random name.txt"), "CEO, CFO");

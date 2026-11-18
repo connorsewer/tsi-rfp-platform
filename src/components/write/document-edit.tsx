@@ -104,7 +104,7 @@ export function DocumentEdit({
   useKeys(
     [
       { keys: "mod+enter", label: `Save as version ${next}`, run: () => formRef.current?.requestSubmit() },
-      { keys: "escape", label: "Stop editing", run: () => void cancel() },
+      { keys: "escape", moves: true, label: "Stop editing", run: () => void cancel() },
     ],
     { layer: "page", within: formRef, group: "Draft › Document" },
   );

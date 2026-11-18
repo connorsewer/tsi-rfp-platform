@@ -35,7 +35,7 @@ Nikki and writers, daily while drafting. Acts: approve a dispatch (a named act, 
 |        |                                   | Records as Nikki Parker  [Record answer ⌘↵]|                |
 +--------+-----------------------------------+------------------------------------------+-----------------+
 ```
-- List (360): `Item` rows, grouped by status filter; selected row `surface-selected`.
+- List (360): `Item` rows; selected row `surface-selected`. D-527: the toolbar's first control is By person (default) or By document. By person draws one group per expert (late first, then most open, then name; "No expert yet" last), each head with the name, department and "N of M answered", and the page line "6 asks to 3 people. 1 answered." under the toolbar. By document is the RFP order with the expert on each row. The status filter narrows the rows under either. In Lite this page is the Sign-off tab.
 - Detail: question, routing, linked answer, body, dispatch act, answer act.
 - Reviewer packets view: list of people on the left, the packet preview on the right with a link to their `/r/[review_id]` packet.
 

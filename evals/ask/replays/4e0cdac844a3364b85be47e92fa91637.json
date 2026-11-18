@@ -1,0 +1,77 @@
+{
+ "key": "4e0cdac844a3364b85be47e92fa91637",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ec89bee1882dcef006afc63d606f887d1a638a42d56a54092",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec89bee1882dcef006afc63d606f887d1a638a42d56a54092",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ec89bee1882dcef006afc63d606f887d1a638a42d56a54092",
+   "delta": "Your exact sentence is on the card for #45. If you press it, the sentence will be added as a new answer version that waits for expert review. It has no supporting source yet; the card leaves that decision to you. [[⟨id:16⟩]][[⟨id:30⟩]]\n\nYou can also ask a pricing expert to confirm the fee."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ec89bee1882dcef006afc63d606f887d1a638a42d56a54092",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ec89bee1882dcef006afc63d606f887d1a638a42d56a54092",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27183,
+     "noCache": 3,
+     "cacheRead": 26966,
+     "cacheWrite": 214
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27183,
+     "input_tokens_details": {
+      "cache_write_tokens": 214,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 214
+      },
+      "cached_tokens": 26966
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27297
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ec89bee1882dcef006afc63d4cc7c87d1b6ba489023486c95",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

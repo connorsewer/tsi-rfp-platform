@@ -1,5 +1,6 @@
 import { dayInZone, teamZone, zoneLabel } from "@/lib/time/zone";
 import { shownZone } from "@/lib/time/request-zone";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * Moments for display (D-052). Every helper reads the instant in one named zone, so
@@ -85,7 +86,7 @@ export function plannedOverdue(iso: string, now: Date, zone: string = teamZone()
 export function plannedLateDays(iso: string, now: Date, zone: string = teamZone()): number | null {
   if (!plannedOverdue(iso, now, zone)) return null;
   const day = BARE_DAY.test(iso) ? iso.slice(0, 10) : dayInZone(new Date(iso), zone);
-  return Math.max(0, Math.round((Date.parse(dayInZone(now, zone)) - Date.parse(day)) / 86_400_000));
+  return Math.max(0, Math.round((Date.parse(dayInZone(now, zone)) - Date.parse(day)) / DAY_MS));
 }
 
 /**

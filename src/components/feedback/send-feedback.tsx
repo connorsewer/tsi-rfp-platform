@@ -15,6 +15,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { withinLimit } from "./within-limit";
+import { PICTURE_MAX_BYTES, PICTURE_MAX_MB } from "@/lib/feedback/limits";
+
+export const PICTURE_REFUSED = `A screenshot is a PNG or JPEG of ${PICTURE_MAX_MB} MB or less.`;
 
 /**
  * D-239. Send feedback: a note to the team about Signet, from any page. Opening it takes a picture of
@@ -33,7 +36,6 @@ const KINDS = [
 ] as const;
 type Kind = (typeof KINDS)[number]["value"];
 const PICTURE_TYPES = ["image/png", "image/jpeg"];
-const MAX_BYTES = 10 * 1024 * 1024;
 /** Opens the box from anywhere in the shell (the person menu, the palette). */
 export function openFeedback() {
   window.dispatchEvent(new Event(OPEN_EVENT));
@@ -73,7 +75,7 @@ async function pictureOfPage(): Promise<Blob | null> {
   }, CAPTURE_MS);
   // A load still hanging when time ran out is let go, so the next press asks the server again.
   if (!codeLoaded) screenshotCode = null;
-  return blob && blob.size > 0 && blob.size <= MAX_BYTES ? blob : null;
+  return blob && blob.size > 0 && blob.size <= PICTURE_MAX_BYTES ? blob : null;
 }
 
 type Sent = { ok: true; note_id: string } | { ok: false; message: string };
@@ -145,7 +147,7 @@ export function SendFeedback() {
 
   const takeFile = (file: File | null | undefined) => {
     if (!file) return;
-    if (!PICTURE_TYPES.includes(file.type) || file.size > MAX_BYTES) return setError("A screenshot is a PNG or JPEG of 10 MB or less.");
+    if (!PICTURE_TYPES.includes(file.type) || file.size > PICTURE_MAX_BYTES) return setError(PICTURE_REFUSED);
     setError(null);
     ownPicture(file);
   };

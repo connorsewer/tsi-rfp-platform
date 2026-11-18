@@ -1,4 +1,5 @@
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { ClockAlert, Scale } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -43,7 +44,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { monthDay } from "@/lib/format/date";
 import { packageDaysLeft } from "@/lib/decide/package-words";
 import { actorName } from "@/lib/shell/people";
-import { triageAttested } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { submitTier } from "../plan/actions";
 import { addPackageNote, runDecisionPackage, runTierRecommendation, reviseBidDecision, submitBidDecision, submitPreDecisionAuthorization } from "./actions";
 import { AddPackageNote } from "@/components/decide/add-package-note";
@@ -99,6 +100,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
+  const actedBy = whoActedOn(db, v.events, roster);
   const notes = teamNotes(db, rfp_id);
   const closed = rfp.lifecycle_state.endsWith("_closed");
   // The pursue form's props, as the always-human card on Ask draws them too.
@@ -312,7 +314,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <h2 id="pursue-h" className="text-title-sm font-semibold">
             Record pursue decision
           </h2>
-          {!triageAttested(db, rfp_id) && (
+          {pursueWaitsOnTriage(db, rfp_id) && (
             <Quiet>
               A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue does not.
             </Quiet>
@@ -431,7 +433,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 {pkg.decision_due_at ? `Decide by ${eventTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
               </p>
-              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay, slaPending: sla.status === "pending_approval" })}</Quiet>
+              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay, zone: rfp.submission_timezone, slaPending: sla.status === "pending_approval" })}</Quiet>
               {auth && (
                 <p className="text-table">
                   Pre-decision work: <span className="font-semibold">{auth.effort_cap_hours} hours</span>
@@ -623,7 +625,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                       </TextLink>
                       <span className="text-muted-foreground">
                         {" "}
-                        · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {eventTime(e.event_at)}
+                        · {actorLabel(actedBy(e))} · {eventTime(e.event_at)}
                       </span>
                     </li>
                   ))}

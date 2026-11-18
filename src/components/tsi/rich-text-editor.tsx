@@ -17,33 +17,9 @@ import { addPictureFiles, figureNode, missedLine, picturePaste, PictureTool, Edi
 import { docToMd, hasMergedCells, headingLevel, headingProblem, mdToDoc, PARAGRAPH_STYLES, type AtomSplit, type HeadingLevel, type ParagraphStyleId, type PMNode } from "@/lib/text/rich";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
+import { Citation } from "@/components/tsi/citation-node";
+import { UNDO_TOAST_MS } from "@/components/shell/undo";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-
-/**
- * D-060. A citation marker in the Write editor: one pill that moves and deletes as a whole,
- * so a person can't break a marker by editing inside it.
- */
-const Citation = Node.create({
-  name: "citation",
-  group: "inline",
-  inline: true,
-  atom: true,
-  selectable: true,
-  addAttributes: () => ({ raw: { default: "" }, label: { default: "" } }),
-  parseHTML: () => [{ tag: "span[data-citation]", getAttrs: (el) => ({ raw: (el as HTMLElement).dataset.raw ?? "", label: (el as HTMLElement).textContent ?? "" }) }],
-  renderHTML: ({ node, HTMLAttributes }) => [
-    "span",
-    mergeAttributes(HTMLAttributes, {
-      "data-citation": "",
-      "data-raw": node.attrs.raw,
-      title: "Citation. It moves and deletes as one piece.",
-      class:
-        "mx-px inline-flex h-[18px] min-w-[18px] -translate-y-px items-center justify-center rounded-xs border border-border-strong bg-surface px-1 align-middle font-sans text-label-xs leading-none font-medium tabular-nums text-muted-foreground",
-    }),
-    node.attrs.label || "source",
-  ],
-  renderText: ({ node }) => node.attrs.raw,
-});
 
 /** Words the editor draws a mark over, as the page draws them in read mode: a check's verdict on a claim. */
 export interface EditorMark {
@@ -407,7 +383,7 @@ function TableBar({ editor }: { editor: Editor }) {
   };
   const remove = () => {
     chain().deleteTable().run();
-    toast("Table deleted.", { duration: 10_000, action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
+    toast("Table deleted.", { duration: UNDO_TOAST_MS, action: { label: "Undo", onClick: () => editor.chain().focus().undo().run() } });
   };
   return (
     <BubbleMenu

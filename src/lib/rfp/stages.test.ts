@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { currentStage, lensFor, locate, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type StageFacts } from "./stages";
+import { readdirSync } from "node:fs";
+import { join } from "node:path";
+import { currentStage, lensFor, LITE_LANDING, LITE_TABS, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
+const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview", "start"];
 
-const F: StageFacts = { state: "final_qa", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, done: 1, approved: 1, toApprove: 82, submitted: false, hasOutcome: false, hasOwner: true };
+const F: StageFacts = { state: "final_qa", triageWaits: false, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, done: 1, approved: 1, toApprove: 82, submitted: false, hasOutcome: false, hasOwner: true };
 
 describe("stages", () => {
   it("maps every existing tab route onto Nikki's stages, the Overview and Activity apart", () => {
     const expected: Record<string, string | null> = {
       package: "triage", extraction: "triage", requirements: "triage", qa: "plan", exhibits: "submit", decision: "triage", plan: "plan",
       drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
-      export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null,
+      export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null, start: null,
     };
     for (const tab of ALL_TABS) expect(locate(tab.split("/")).stage?.key ?? null).toBe(expected[tab]);
   });
@@ -49,10 +51,11 @@ describe("stages", () => {
     expect(stageProgress("debrief", { ...F, state: "awaiting_outcome" }).done).toBe(false);
     expect(nextStagePath(F)).toBe("review/approve");
     expect(nextStagePath({ ...F, done: 83 })).toBe("review/final-qa");
-    // D-151: the Triage checks hold the landing on Files only until a bid decision; unread files always do.
+    // D-151 with D-520: the Triage checks hold the landing on Files until a bid decision only while a pursue waits on them; unread files always do.
     const triage = { ...F, state: "decision_pending" };
-    expect(nextStagePath({ ...triage, attested: false, hasDecision: false })).toBe("package");
-    expect(nextStagePath({ ...triage, attested: false })).toBe("decision");
+    expect(nextStagePath({ ...triage, hasDecision: false })).toBe("decision");
+    expect(nextStagePath({ ...triage, triageWaits: true, hasDecision: false })).toBe("package");
+    expect(nextStagePath({ ...triage, triageWaits: true })).toBe("decision");
     expect(nextStagePath({ ...triage, extracted: false })).toBe("package");
     expect(nextStagePath({ ...F, state: "no_pursue_closed" })).toBe("decision");
     // A pursue lands on Plan & assign.
@@ -88,7 +91,7 @@ describe("stages", () => {
   });
 
   it("lands a writer on the Document once there are questions in Draft or Review; everyone else on the stage", () => {
-    const f = (state: string, questions = 4) => ({ state, attested: true, extracted: true, hasDecision: true, hasTier: true, questions, drafted: 1, done: 0, approved: 0, toApprove: 1, submitted: false, hasOutcome: false, hasOwner: true });
+    const f = (state: string, questions = 4) => ({ state, triageWaits: false, extracted: true, hasDecision: true, hasTier: true, questions, drafted: 1, done: 0, approved: 0, toApprove: 1, submitted: false, hasOutcome: false, hasOwner: true });
     expect(lensFor("writer", f("drafting"))).toEqual({ landing: "drafting/document#start", background: ["triage", "plan"] });
     expect(lensFor("writer", f("owner_review")).landing).toBe("drafting/document#start");
     expect(lensFor("writer", f("drafting", 0)).landing).toBeNull();
@@ -96,5 +99,43 @@ describe("stages", () => {
     expect(lensFor("writer", f("submission_ready")).landing).toBeNull();
     expect(lensFor("super_admin", f("drafting")).landing).toBeNull();
     expect(lensFor("viewer", f("drafting")).landing).toBeNull();
+  });
+});
+
+/** Every page under /rfps/[id]/, read from disk, so a new page with no Lite tab fails here. A dynamic segment reads as "x". */
+function rfpPages(dir = join(process.cwd(), "src/app/rfps/[rfp_id]"), at: string[] = []): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? rfpPages(join(dir, e.name), [...at, e.name.startsWith("[") ? "x" : e.name]) : e.name === "page.tsx" ? [at.join("/")] : [],
+  );
+}
+
+describe("Lite tabs (D-516)", () => {
+  it("lights exactly the expected Lite tab for every RFP page on disk", () => {
+    const expected: Record<string, LiteTabKey> = {
+      "": "start", start: "start", overview: "start", timeline: "start",
+      package: "plan", requirements: "plan", extraction: "plan", plan: "plan", qa: "plan",
+      drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", "drafting/changes": "draft", "review/approve": "draft",
+      review: "signoff",
+      export: "send", "export/changes/x": "send", exhibits: "send", submission: "send", "review/final-qa": "send", "submission/debrief": "send",
+      decision: "decide", "decision/summary": "decide",
+    };
+    const pages = rfpPages();
+    expect(pages.length).toBeGreaterThan(20);
+    for (const page of pages) expect(locateLiteTab(page ? page.split("/") : []).tab?.key, page).toBe(expected[page]);
+    expect(locateLiteTab(["review"], "view=packets").tab?.key).toBe("signoff");
+  });
+
+  it("opens each Lite tab on a view that lights that same tab, and lists that view first or among its views", () => {
+    for (const tab of LITE_TABS) {
+      const [path, search = ""] = tab.path.split("?");
+      const { tab: lit, sub } = locateLiteTab(path.split("/"), search);
+      expect(lit?.key, tab.key).toBe(tab.key);
+      expect(liteTabViews(tab.key)).toContain(sub);
+    }
+  });
+
+  it("gives every Full view a Lite tab, so the two bars cannot drift", () => {
+    for (const v of STAGES.flatMap((s) => s.sub)) expect(LITE_TABS.map((p) => p.key)).toContain(v.lite);
+    expect(LITE_LANDING).toBe(LITE_TABS[0].path);
   });
 });

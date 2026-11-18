@@ -1,0 +1,77 @@
+{
+ "key": "3713392f97a68473e576f5bc0dbedc97",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_013f92a8360d9ad2006afc5e550a6487d1818a66a899dc7904",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013f92a8360d9ad2006afc5e550a6487d1818a66a899dc7904",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_013f92a8360d9ad2006afc5e550a6487d1818a66a899dc7904",
+   "delta": "Yes. **From RFPs** has eight items waiting for library review: six approved RFP answers and two expert replies. The page does not show that they are assigned specifically to you. [[/content/inbox]]\n\nTwo of the approved answers are suggested updates to existing entries. One other approved answer has blocked-claim and facts-registry flags, so check those before using it. [[response_item:⟨id:7⟩]][[response_item:⟨id:14⟩]][[response_item:⟨id:10⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_013f92a8360d9ad2006afc5e550a6487d1818a66a899dc7904",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013f92a8360d9ad2006afc5e550a6487d1818a66a899dc7904",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12433,
+     "noCache": 3,
+     "cacheRead": 12159,
+     "cacheWrite": 271
+    },
+    "outputTokens": {
+     "total": 163,
+     "text": 163,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12433,
+     "input_tokens_details": {
+      "cache_write_tokens": 271,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 271
+      },
+      "cached_tokens": 12159
+     },
+     "output_tokens": 163,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12596
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_013f92a8360d9ad2006afc5e534d6087d1acdf1c9de2304eca",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

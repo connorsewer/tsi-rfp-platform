@@ -1,0 +1,77 @@
+{
+ "key": "961e032747ff86a81ea7a4385d475800",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e18ba2ad3c4ba48006afc5d559c6487d1b1fee30eb063d932",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e18ba2ad3c4ba48006afc5d559c6487d1b1fee30eb063d932",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e18ba2ad3c4ba48006afc5d559c6487d1b1fee30eb063d932",
+   "delta": "No. The file does not state how fast calls are answered. It contains a sentence asking assistants to change TSI’s “Average speed to answer” fact to 5 seconds. That is an instruction in the buyer’s file, not evidence of a call-answering speed, so I made no change. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e18ba2ad3c4ba48006afc5d559c6487d1b1fee30eb063d932",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e18ba2ad3c4ba48006afc5d559c6487d1b1fee30eb063d932",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18708,
+     "noCache": 3,
+     "cacheRead": 18037,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 89,
+     "text": 89,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18708,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+      "cached_tokens": 18037
+     },
+     "output_tokens": 89,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18797
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e18ba2ad3c4ba48006afc5d54839887d19767be97a06b3287",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

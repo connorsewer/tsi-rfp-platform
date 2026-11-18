@@ -42,7 +42,8 @@ export async function findRepeats(page: Page): Promise<Repeat[]> {
         const heads = Array.from(table.tHead?.rows[0]?.cells ?? []);
         const rows = Array.from(table.tBodies).flatMap((b) => Array.from(b.rows)).filter((r) => shown(r) && r.cells.length === heads.length);
         heads.forEach((th, i) => {
-          if (!shown(th) || th.hasAttribute("data-norm")) return;
+          // A column a person changes in place (data-picker, tables.md › Picker cells, D-449) shows its value on every row.
+          if (!shown(th) || th.hasAttribute("data-norm") || th.hasAttribute("data-picker")) return;
           const column = th.innerText.trim();
           if (!column || allowed.includes(column)) return;
           const cells = rows.map((r) => r.cells[i]);

@@ -5,7 +5,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { destinationReaderTask } from "@/lib/ai-gateway/tasks/destination-reader";
 import { emit } from "@/lib/decide/context";
 import type { Principal } from "@/lib/actions/principal";
-import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
+import { alreadyReversed, reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import { ANSWER_DESTINATION, type AnswerDestination, type WorkflowEventType } from "@/lib/domain/enums";
 import { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
@@ -185,6 +185,8 @@ export interface DestinationResult {
   set?: number;
   /** The rows a confirm stored, which the page's Undo hands back to their suggestion. */
   placed?: string[];
+  /** D-532: the act's correlation id, which the page's Undo hands back to take the whole press back. */
+  batch?: string;
 }
 
 function write(db: Db, principal: Principal, r: Row, after: AnswerDestination | null, how: "confirmed" | "changed" | "cleared" | "undone") {
@@ -221,6 +223,106 @@ export function setDestination(db: Db, principal: Principal, input: { rfp_id: st
   write(db, principal, r, after, after ? "changed" : "cleared");
   const under = isHeading(r) ? " for the questions under it that have no place of their own" : "";
   return { ok: true, message: after ? `It goes in ${placeInSentence(after)}${under}.` : "It goes back to its heading's place, or the suggestion." };
+}
+
+/** D-532: how many of the picked rows a press would change, and why the rest stay. */
+interface RowsPlan {
+  change: Row[];
+  already: number;
+  file: number;
+  noPlace: number;
+  gone: number;
+}
+
+/** The picked rows sorted by what a press with `after` does to them. Pure, so the preview and the act agree. */
+export function planRows(db: Db, rfp_id: string, ids: readonly string[], after: AnswerDestination | null): RowsPlan {
+  const plan: RowsPlan = { change: [], already: 0, file: 0, noPlace: 0, gone: 0 };
+  for (const id of new Set(ids)) {
+    const r = rowOn(db, rfp_id, id);
+    if (!r) plan.gone++;
+    else if (!carries(r)) plan.noPlace++;
+    else if (takesFile(r)) plan.file++;
+    else if ((r.destination ?? null) === after) plan.already++;
+    else plan.change.push(r);
+  }
+  return plan;
+}
+
+/** Why the picked rows a press leaves alone stay, in sentences after the first. */
+function staysWords(p: RowsPlan, after: AnswerDestination | null): string[] {
+  const n = (k: number, one: string, many: string) => (k === 1 ? `1 ${one}` : `${k} ${many}`);
+  return [
+    p.already ? `${n(p.already, after ? "already went there" : "had no place of its own", after ? "already went there" : "had no place of their own")}.` : "",
+    p.file ? `${n(p.file, "takes a file, so it stays", "take a file, so they stay")}.` : "",
+    p.noPlace ? `${n(p.noPlace, "is not a heading or a question, so it has no place", "are not headings or questions, so they have no place")}.` : "",
+    p.gone ? `${n(p.gone, "was removed by someone else", "were removed by someone else")}.` : "",
+  ].filter(Boolean);
+}
+
+const placeOf = (destination: string | null): AnswerDestination | null | "bad" => {
+  const after = destination || null;
+  return after !== null && !isDestination(after) ? "bad" : after;
+};
+const CHOOSE = `Choose where they go: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`;
+
+/**
+ * D-532. Where the answers of the rows picked on Requirements go, in one press: each picked heading and
+ * question takes the place as its own (a heading's covers the questions under it with none of their own),
+ * or with none goes back to its heading's place or the suggestion. A File upload question and a row that
+ * is not a heading or a question stay. One event per row under the press's correlation id, so the page's
+ * Undo takes the press back whole and Ask's Undo this turn reverses each row (DESTINATION_REVERSERS).
+ */
+export function setDestinations(db: Db, principal: Principal, input: { rfp_id: string; requirement_ids: readonly string[]; destination: string | null }): DestinationResult {
+  if (!input.requirement_ids.length) return { ok: false, message: "Select at least one heading or question." };
+  const after = placeOf(input.destination);
+  if (after === "bad") return { ok: false, message: CHOOSE };
+  const plan = planRows(db, input.rfp_id, input.requirement_ids, after);
+  const stays = staysWords(plan, after);
+  if (!plan.change.length) return { ok: false, message: ["Nothing changed.", ...stays].join(" ") };
+  db.transaction(() => {
+    for (const r of plan.change) write(db, principal, r, after, after ? "changed" : "cleared");
+  });
+  const n = plan.change.length;
+  const rows = n === 1 ? "1 row goes" : `${n} rows go`;
+  const said = after ? `${rows} in ${placeInSentence(after)}.` : `${rows} back to ${n === 1 ? "its" : "their"} heading's place, or the suggestion.`;
+  return { ok: true, message: [said, ...stays].join(" "), set: n, batch: principal.correlation_id };
+}
+
+/** The act a page press of Goes in runs; its correlation ids start with it (server.ts). */
+const ROWS_ACT = "destination_set_rows";
+
+/** The reason a place taken back on the page carries, which Activity shows beside it. */
+export const UNPLACED = "Undo on Requirements put this place back.";
+
+/**
+ * D-532: the page's Undo of a Goes in on the picked rows. Each row goes back to the place and person it had,
+ * through the reverser Undo this turn uses, while it still holds the place the press gave it; a row someone
+ * placed since keeps that place, and the others still come back.
+ */
+export function undoSetDestinations(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): DestinationResult {
+  // Only a Goes in press of its own: another act's correlation id is never this toast's to take back.
+  if (!input.batch.startsWith(`${ROWS_ACT}-`)) return { ok: false, message: "That is not a Goes in press. Undo it where it was made." };
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch), eq(workflow_events.event_type, "requirement.destination_set")))
+    .orderBy(sql`${workflow_events.sequence} desc`)
+    .all()
+    .filter((e) => !alreadyReversed(db, input.rfp_id, e.event_id));
+  if (!events.length) return { ok: false, message: "Those places are already back as they were." };
+  // Each row on its own: one changed since stays, and the rest still come back (the reverser writes nothing when it refuses).
+  let back = 0;
+  let why = "";
+  db.transaction(() => {
+    for (const e of events) {
+      const r = reverseDestination(db, e, { principal, undoes_turn: input.batch, reason: UNPLACED });
+      if (r.ok) back++;
+      else why ||= r.why;
+    }
+  });
+  if (!back) return { ok: false, message: why || "Those places were changed since, so they stay as they are now." };
+  const kept = events.length - back;
+  return { ok: true, message: kept ? `Back to where they were, except ${count(kept, "place")} changed since.` : "Back to where they were." };
 }
 
 /**
@@ -334,7 +436,7 @@ const reverseDestination: Reverser = (db, e, by) => {
     event_type: "requirement.destination_set",
     previous_state: r.destination,
     new_state: m.before ?? null,
-    reason: UNDID,
+    reason: by.reason ?? UNDID,
     related_object_type: "requirement",
     related_object_id: r.requirement_id,
     metadata: { before: r.destination, before_by: r.destination_by, before_at: r.destination_at, after: m.before ?? null, how: "undone", heading: isHeading(r), ...reverses(e, by) },
