@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-18", place: "People", text: "A deal owner's edit window now fits the screen after you choose Full for Answer length. The field shows Standard or Full, and the list says what each one means.", topic: "drafting-speed", ...admins },
+  { date: "2026-11-18", place: "People", text: "Pop-up windows now stay inside the screen when you choose a long value. On People, Answer length shows Standard or Full, and the list says what each one means.", topic: "drafting-speed", ...admins },
   { date: "2026-11-18", place: "Library", text: "The cleanup list in the View menu now spells Joana's name correctly.", topic: "assign-view", ...admins },
   { date: "2026-11-18", place: "Final QA", text: "Final QA starts by itself when the last question is approved or its file is tied. You can still start it, sign it off, authorize and record the receipt at any time, with no note needed.", topic: "final-qa", ...writers },
   { date: "2026-11-17", place: "Export", text: "Send lists fewer things: answers whose checks never read them or whose Library source changed after approval, Submission instructions read, an unread addendum and missing required files.", topic: "final-qa", ...writers },
