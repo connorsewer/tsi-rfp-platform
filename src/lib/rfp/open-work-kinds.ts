@@ -34,7 +34,8 @@ export interface OpenWorkReads {
   writerOf: (requirement_id: string) => string | null;
   /**
    * D-481 step 3: who a row's gate waits on, its expert as D-509 reads it (`questionExperts`): a person's id,
-   * a department as `dept:<id>`, or null for no expert.
+   * a department as `dept:<id>`, or null for no expert. While nobody chose, it is Signet's suggested expert,
+   * the same one Requirements shows.
    */
   expertOf: (requirement_id: string) => string | null;
 }
