@@ -9,6 +9,7 @@ import { withAdmin } from "@/components/shell/admin-prompt";
 import { useUndo } from "@/components/shell/undo";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
+import { InfoTip } from "@/components/tsi/info-tip";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
@@ -63,9 +64,8 @@ export function FactCompanies({ data }: { data: FactEvidence }) {
             <div key={c.company} className="contents">
               <dt className="text-muted-foreground">{c.name}</dt>
               <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-                <span className="tabular-nums" title={c.reason ?? undefined}>
-                  {c.value_text}
-                </span>
+                <span className="tabular-nums">{c.value_text}</span>
+                {c.reason && <InfoTip label={`Where the ${c.name} value comes from`} text={c.reason} />}
                 <button type="button" onClick={() => setEditing(c.company)} disabled={pending} className={LINK} aria-label={`Change the ${c.name} value`}>
                   Change
                 </button>
