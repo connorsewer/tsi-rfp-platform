@@ -26,7 +26,7 @@ import { hasSectionBreak, splitBody, textOf } from "./ooxml";
 
 /**
  * D-269. What the RFP asks the proposal's letter and executive summary to say, beside the boxes on
- * Draft › Proposal, so a rewrite can't drop one unseen (Nikki, 10-21: Joanna pastes these words into
+ * Draft › Proposal, so a rewrite can't drop one unseen (Nikki, 10-21: Joana pastes these words into
  * Word as comments today). Everything here is advisory: nothing blocks, and nothing is a fact.
  *
  * - The asks are Signet's split of the RFP's own words (AI-TASK-041), read once per version of those

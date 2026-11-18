@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-18", place: "Decision", text: "Nothing waits on Signet's runs any more. Record the pursue decision without a decision package, confirm the tier and plan before the plan is drafted, and take the branded proposal at every stage.", topic: "pursue", ...writers },
+  { date: "2026-11-18", place: "Library", text: "The cleanup list in the View menu now spells Joana's name correctly.", topic: "assign-view", ...admins },
   { date: "2026-11-18", place: "Final QA", text: "Final QA starts by itself when the last question is approved or its file is tied. You can still start it, sign it off, authorize and record the receipt at any time, with no note needed.", topic: "final-qa", ...writers },
   { date: "2026-11-17", place: "Export", text: "Send lists fewer things: answers whose checks never read them or whose Library source changed after approval, Submission instructions read, an unread addendum and missing required files.", topic: "final-qa", ...writers },
   { date: "2026-11-17", place: "Library", text: "Facts shows each fact once, with the figure TSI uses now. An older figure it replaced no longer shows in the list.", topic: "facts", ...anyone },

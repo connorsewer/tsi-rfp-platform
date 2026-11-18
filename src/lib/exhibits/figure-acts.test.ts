@@ -34,7 +34,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4z8AARAAI/gH/xp559wAAAABJRU5ErkJggg==", "base64");
 const PDF = Buffer.from("%PDF-1.4\n%fake\n");
 const WORDS = "TSI runs a written security program.\n\nIt is audited every year.";
@@ -42,15 +42,15 @@ const WORDS = "TSI runs a written security program.\n\nIt is audited every year.
 /** An RFP in drafting with an answer of two paragraphs, a File upload row, and a picture on the RFP. */
 function setup() {
   const db = openDb(":memory:");
-  db.insert(S.people).values([{ person_id: "p-joanna", name: "Joanna Neal" }]).run();
-  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "FAU RFP", issuer_name: "FAU", lifecycle_state: "drafting", proposal_writer_ids: ["joanna.neal"] }).returning().get().rfp_id;
+  db.insert(S.people).values([{ person_id: "p-joana", name: "Joana Neal" }]).run();
+  const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "FAU RFP", issuer_name: "FAU", lifecycle_state: "drafting", proposal_writer_ids: ["joana.neal"] }).returning().get().rfp_id;
   const q = (ordinal: number, label: string, text: string, response_type: "narrative" | "file_upload" = "narrative") =>
     db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text, category: "other", kind: "question", source_label: label, response_type, status: "drafted" }).returning().get();
   const security = q(0, "3.1", "Describe your security program.");
   const audit = q(1, "3.2", "Upload your latest audit.", "file_upload");
   db.insert(S.response_items).values({ rfp_id, requirement_id: security.requirement_id, version: 1, response_text: WORDS, status: "drafted" }).run();
   const add = (name: string, bytes: Buffer) => {
-    const r = addExhibit(db, { rfp_id, actor_id: "joanna.neal", name, bytes, how: "upload" });
+    const r = addExhibit(db, { rfp_id, actor_id: "joana.neal", name, bytes, how: "upload" });
     if (!r.ok) throw new Error(r.message);
     return r.exhibit_id!;
   };
@@ -59,10 +59,10 @@ function setup() {
 }
 
 const text = (s: ReturnType<typeof setup>) => currentResponse(s.db, s.security.requirement_id)!.response_text;
-const put = (s: ReturnType<typeof setup>, after: number | null = 1) => putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: s.chart, after, actor_id: "joanna.neal" });
+const put = (s: ReturnType<typeof setup>, after: number | null = 1) => putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: s.chart, after, actor_id: "joana.neal" });
 
 function turnOf(db: Db, rfp_id: string): { turn_id: string; asAsk: Principal } {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Graphics" });
   if (!opened.ok) throw new Error(opened.message);
   const started = startTurn(db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Put the org chart in 3.1." }], tier: "fast" });
@@ -78,7 +78,7 @@ const run = async (db: Db, name: keyof typeof REGISTRY, principal: Principal, in
 };
 
 async function pages(db: Db, rfp_id: string) {
-  const reader: Principal = { ...JOANNA, via: "ask", correlation_id: "read" };
+  const reader: Principal = { ...JOANA, via: "ask", correlation_id: "read" };
   const out: Record<string, unknown> = {};
   for (const p of [`/rfps/${rfp_id}/exhibits`, `/rfps/${rfp_id}/drafting`, `/rfps/${rfp_id}`]) {
     const read = await readView(db, reader, p);
@@ -101,8 +101,8 @@ describe("a graphic in an answer", () => {
   it("refuses what is not a picture, a File upload row, and a graphic already in the answer", () => {
     const s = setup();
     const pdf = s.add("Audit.pdf", PDF);
-    expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: pdf, after: null, actor_id: "joanna.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("is not a picture") });
-    expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.audit.requirement_id, exhibit_id: s.chart, after: null, actor_id: "joanna.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("takes a file") });
+    expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: pdf, after: null, actor_id: "joana.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("is not a picture") });
+    expect(putFigure(s.db, { rfp_id: s.rfp_id, requirement_id: s.audit.requirement_id, exhibit_id: s.chart, after: null, actor_id: "joana.neal" })).toMatchObject({ ok: false, message: expect.stringContaining("takes a file") });
     put(s);
     expect(put(s)).toMatchObject({ ok: false, message: expect.stringContaining("already in") });
   });
@@ -110,7 +110,7 @@ describe("a graphic in an answer", () => {
   it("reads as [Graphic: name] in Ask, and counts only the words", async () => {
     const s = setup();
     put(s, null);
-    const read = await readView(s.db, { ...JOANNA, via: "ask", correlation_id: "read" }, `/rfps/${s.rfp_id}/drafting?requirement=${s.security.requirement_id}`);
+    const read = await readView(s.db, { ...JOANA, via: "ask", correlation_id: "read" }, `/rfps/${s.rfp_id}/drafting?requirement=${s.security.requirement_id}`);
     const answer = (read as { data: { open: { answer: { text: string; characters: number } } } }).data.open.answer;
     expect(answer.text).toContain("[Graphic: Org chart.png]");
     expect(answer.text).not.toContain("[[figure:");
@@ -120,17 +120,17 @@ describe("a graphic in an answer", () => {
   it("comes out of every answer when its exhibit is taken off the RFP, and goes back where it was", () => {
     const s = setup();
     put(s);
-    const off = takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: s.chart, actor_id: "joanna.neal" });
+    const off = takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: s.chart, actor_id: "joana.neal" });
     expect(off).toMatchObject({ ok: true, message: expect.stringContaining("out of 3.1's answer") });
     expect(text(s)).toBe(WORDS);
-    expect(putBackExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: s.chart, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(putBackExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: s.chart, actor_id: "joana.neal" })).toMatchObject({ ok: true });
     expect(text(s)).toBe(`TSI runs a written security program.\n\n${figureLine(s.chart)}\n\nIt is audited every year.`);
   });
 
   it("moves one block and is taken out by its acts, each saying what it did", async () => {
     const s = setup();
     put(s);
-    const by: Principal = { ...JOANNA, via: "button", correlation_id: "page-1" };
+    const by: Principal = { ...JOANA, via: "button", correlation_id: "page-1" };
     await run(s.db, "answer_figure_move", by, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: s.chart, way: "down" });
     expect(text(s).endsWith(figureLine(s.chart))).toBe(true);
     await run(s.db, "answer_figure_remove", { ...by, correlation_id: "page-2" }, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: s.chart });
@@ -162,7 +162,7 @@ describe("Undo this turn on a graphic's acts", () => {
       expect(text(s)).not.toBe(textBefore);
 
       vi.stubEnv("ASK_ACTS", "");
-      const undone = undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-1" }, turn_id);
+      const undone = undoTurn(s.db, { ...JOANA, via: "button", correlation_id: "undo-1" }, turn_id);
       expect(undone).toMatchObject({ ok: true, kept: [] });
       expect(text(s)).toBe(textBefore);
       expect(await pages(s.db, s.rfp_id)).toEqual(before);
@@ -175,7 +175,7 @@ describe("Undo this turn on a graphic's acts", () => {
     await run(s.db, "answer_figure_insert", asAsk, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, exhibit_id: s.chart, after: null });
     const latest = currentResponse(s.db, s.security.requirement_id)!;
     s.db.update(S.response_items).set({ response_text: `${latest.response_text}\n\nOne more line.` }).where(eq(S.response_items.response_item_id, latest.response_item_id)).run();
-    const undone = undoTurn(s.db, { ...JOANNA, via: "button", correlation_id: "undo-1" }, turn_id);
+    const undone = undoTurn(s.db, { ...JOANA, via: "button", correlation_id: "undo-1" }, turn_id);
     expect(undone).toMatchObject({ ok: false });
     expect(text(s)).toContain(figureLine(s.chart));
   });
@@ -184,7 +184,7 @@ describe("Undo this turn on a graphic's acts", () => {
 // D-459: an edit save holds the same rules for a graphic as Put a picture in, so the editor can put one in.
 describe("a graphic saved with an edit", () => {
   const edit = (s: ReturnType<typeof setup>, response_text: string) =>
-    runAction(REGISTRY.answer_edit as unknown as ActionDef, { ...JOANNA, via: "button", correlation_id: "edit" }, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, version: currentResponse(s.db, s.security.requirement_id)!.version, response_text }, { db: s.db });
+    runAction(REGISTRY.answer_edit as unknown as ActionDef, { ...JOANA, via: "button", correlation_id: "edit" }, { rfp_id: s.rfp_id, requirement_id: s.security.requirement_id, version: currentResponse(s.db, s.security.requirement_id)!.version, response_text }, { db: s.db });
 
   it("keeps a picture on the RFP", async () => {
     const s = setup();
@@ -199,7 +199,7 @@ describe("a graphic saved with an edit", () => {
     expect(await edit(s, `${WORDS}\n\n${figureLine("not-on-this-rfp")}`)).toMatchObject({ ok: false, message: expect.stringContaining("not on this RFP") });
     expect(await edit(s, `${figureLine(s.chart)}\n\n${WORDS}\n\n${figureLine(s.chart)}`)).toMatchObject({ ok: false, message: expect.stringContaining("only once") });
     const off = s.add("Old chart.png", Buffer.concat([PNG, Buffer.from([0])]));
-    takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: off, actor_id: "joanna.neal" });
+    takeOffExhibit(s.db, { rfp_id: s.rfp_id, exhibit_id: off, actor_id: "joana.neal" });
     expect(await edit(s, `${WORDS}\n\n${figureLine(off)}`)).toMatchObject({ ok: false, message: expect.stringContaining("not on this RFP") });
     expect(currentResponse(s.db, s.security.requirement_id)!.version).toBe(1);
   });
@@ -218,9 +218,9 @@ describe("a picture saved by any way in", () => {
     const pdf = s.add("Audit.pdf", PDF);
     const a = currentResponse(s.db, s.security.requirement_id)!;
     expect(editResponse(s.db, { response_item_id: a.response_item_id, response_text: `${WORDS}\n\n${figureLine(pdf)}`, actor_id: "agent.key" })).toMatchObject({ ok: false, error: expect.stringContaining("is not a picture") });
-    expect(changeFigures(s.db, { response_item_id: a.response_item_id, response_text: `${WORDS}\n\n${figureLine("elsewhere")}`, actor_id: "joanna.neal", change: { figure: "inserted", exhibit_id: "elsewhere", exhibit: "x" } })).toMatchObject({ ok: false, error: expect.stringContaining("not on this RFP") });
+    expect(changeFigures(s.db, { response_item_id: a.response_item_id, response_text: `${WORDS}\n\n${figureLine("elsewhere")}`, actor_id: "joana.neal", change: { figure: "inserted", exhibit_id: "elsewhere", exhibit: "x" } })).toMatchObject({ ok: false, error: expect.stringContaining("not on this RFP") });
     const q = s.db.insert(S.requirements).values({ rfp_id: s.rfp_id, ordinal: 2, requirement_text: "Describe staffing.", normalized_requirement: "Describe staffing.", category: "other", kind: "question", source_label: "3.3", response_type: "narrative", status: "drafted" }).returning().get();
-    expect(writeResponse(s.db, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: `Words.\n\n${figureLine(pdf)}`, actor_id: "joanna.neal" })).toMatchObject({ ok: false, error: expect.stringContaining("is not a picture") });
-    expect(writeResponse(s.db, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: `Words.\n\n${figureLine(s.chart)}`, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(writeResponse(s.db, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: `Words.\n\n${figureLine(pdf)}`, actor_id: "joana.neal" })).toMatchObject({ ok: false, error: expect.stringContaining("is not a picture") });
+    expect(writeResponse(s.db, { rfp_id: s.rfp_id, requirement_id: q.requirement_id, response_text: `Words.\n\n${figureLine(s.chart)}`, actor_id: "joana.neal" })).toMatchObject({ ok: true });
   });
 });

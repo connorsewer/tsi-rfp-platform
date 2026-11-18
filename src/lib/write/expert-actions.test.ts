@@ -19,8 +19,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
-const atPage: Principal = { ...JOANNA, via: "button", correlation_id: "b-1" };
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
+const atPage: Principal = { ...JOANA, via: "button", correlation_id: "b-1" };
 
 function setup() {
   const db = openDb(":memory:");
@@ -43,7 +43,7 @@ const rowOf = (s: Setup, id: string) => s.db.select().from(S.requirements).where
 const gateOn = (s: Setup, id: string) => s.db.select().from(S.requirement_gates).where(eq(S.requirement_gates.requirement_id, id)).get();
 
 function turnOf(s: Setup): { turn_id: string; asAsk: Principal } {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(s.db, base, { scope: "rfp", rfp_id: s.rfp_id, title: "Requirements" });
   if (!opened.ok) throw new Error(opened.message);
   const started = startTurn(s.db, base, { conversation_id: opened.conversation.conversation_id, message: [{ type: "text", text: "Legal takes 1.2." }], tier: "fast" });
@@ -88,7 +88,7 @@ describe("requirement_expert_set", () => {
     const r = await run(s, atPage, { rfp_id: s.rfp_id, requirement_ids: [s.question.requirement_id, s.instruction.requirement_id], person_id: s.neil.person_id });
     expect(r).toMatchObject({ ok: true, message: "Neil Carter is now the expert for 2 requirements." });
     for (const id of [s.question.requirement_id, s.instruction.requirement_id]) {
-      expect(rowOf(s, id)).toMatchObject({ expert_person_id: s.neil.person_id, expert_department_id: null, expert_set_by: JOANNA.actor_id, proposed_domain_owner_id: null });
+      expect(rowOf(s, id)).toMatchObject({ expert_person_id: s.neil.person_id, expert_department_id: null, expert_set_by: JOANA.actor_id, proposed_domain_owner_id: null });
     }
     const events = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "requirement.expert_set")).all();
     expect(events.map((e) => [e.related_object_id, e.previous_state, e.new_state]).sort()).toEqual(
