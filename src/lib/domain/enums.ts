@@ -372,8 +372,13 @@ export const DOCUMENT_CHANGE_DECISION = ["pending", "accepted", "rejected"] as c
 /** D-178. Where a proposed change came from: a Word copy back, the RFP's drafting notes, the consistency pass, or chat. D-423: `best_guess`, a best guess for the parts the library does not cover. D-505: `excel`, an Excel working copy back. */
 export const PROPOSED_CHANGE_SOURCE = ["word", "notes", "consistency", "chat", "writer", "best_guess", "excel"] as const;
 /** What a proposed change changes: an answer's or entry's words, or an act a person presses (a typed change). */
-/** Writer view W2: where a fact holds a value other than the registry's. A line of business's value outranks the registry; an RFP's outranks both. */
-export const FACT_VALUE_SCOPE = ["rfp", "line_of_business"] as const;
+/**
+ * Writer view W2: where a fact holds a value other than the registry's. An RFP's value outranks all others.
+ * D-547: `entity` is a value for one TSI company other than TSI (TSI Canada, DebtNext, VetVantage), with the
+ * company as `scope_id`; it outranks the registry on that company's bids and entries. A line of business's
+ * value counts on TSI's own bids. The registry value is TSI's.
+ */
+export const FACT_VALUE_SCOPE = ["rfp", "line_of_business", "entity"] as const;
 export const FACT_REQUEST_STATUS = ["open", "applied", "dismissed"] as const;
 /** D-277: `proposal_field`, a line of the branded proposal a person writes on Draft › Proposal (the summary, the letter's clauses). */
 export const PROPOSED_CHANGE_TARGET = [...REVIEW_TARGET_TYPE, "action", "proposal_field"] as const;

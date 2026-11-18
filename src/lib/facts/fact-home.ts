@@ -9,8 +9,10 @@ import { recordEvent } from "@/lib/domain/events";
 import { fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
 import { candidatesFor, extractNumbers, matchesFact, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
-import { factsFor, REGISTRY_SUBJECT, subjectOfRfp, type FactRow } from "@/lib/facts/resolve";
+import { companyName, factsFor, isFactCompany, REGISTRY_SUBJECT, subjectOfRfp, type FactCompany, type FactRow } from "@/lib/facts/resolve";
+import { FACT_VALUE_SCOPE as FACT_VALUE_SCOPES } from "@/lib/domain/enums";
 import { editChanges } from "@/lib/library/edit-proposals";
+import { fanOutCompanyValue } from "@/lib/library/fact-links";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
 import { addFact, APP_SOURCE, changeFactValue } from "./stewardship";
@@ -39,10 +41,10 @@ export interface TouchedFact {
   /** What the RFP's answers were read against before, and the figure the answer now states. */
   was: string;
   now: string;
-  /** The RFP's line of business, for "Add a scoped fact". Null hides it. */
-  line_of_business: string | null;
-  /** direct: the person writes it; kb: it changes in the KB file. */
-  update: "direct" | "kb";
+  /** Whom "Add a scoped fact" reads it for: the RFP's company when it keeps its own values (D-547), else its line of business ("ARM"). Null hides it. */
+  scoped_for: string | null;
+  /** direct: the person writes it; kb: it changes in the KB file; none: the RFP is another company's, so TSI's value is not offered. */
+  update: "direct" | "kb" | "none";
   steward_name: string | null;
 }
 
@@ -50,7 +52,27 @@ interface Found {
   change: typeof proposed_changes.$inferSelect;
   rfp_id: string;
   lob: string | null;
+  /** D-547: the company the RFP bids as, when it keeps its own values. Its scoped values are that company's, not the line's. */
+  company: FactCompany | null;
   facts: Array<{ fact: FactRow; was: string; now: NumberMention }>;
+}
+
+type FactValueScope = (typeof FACT_VALUE_SCOPES)[number];
+
+/** Why TSI's own value is not changed from another company's bid. */
+const companyRefusal = (company: FactCompany) => `This RFP is for ${companyName(company)}. Keep the figure for this RFP or for ${companyName(company)}, so TSI's own value stays as it is.`;
+
+/** Where "Add a scoped fact" keeps the figure: the RFP's company, or on a TSI bid its line of business. */
+function scopedHome(found: Found): { scope: FactValueScope; scope_id: string; where: string } | null {
+  if (found.company) return { scope: "entity", scope_id: found.company, where: `every ${companyName(found.company)} RFP and entry` };
+  return found.lob ? { scope: "line_of_business", scope_id: found.lob, where: `every ${lobLabel(found.lob)} RFP` } : null;
+}
+
+/** What a kept value is for, in words: the RFP's name, "every ARM RFP" or "every TSI Canada RFP and entry". */
+function valueWhere(scope: string, scope_id: string, rfpName: (id: string) => string): string {
+  if (scope === "rfp") return rfpName(scope_id);
+  if (scope === "entity") return `every ${isFactCompany(scope_id) ? companyName(scope_id) : scope_id} RFP and entry`;
+  return `every ${lobLabel(scope_id)} RFP`;
 }
 
 /** The words a new figure leaves for the registry: its unit word goes when the fact keeps the unit apart. */
@@ -64,7 +86,8 @@ function acceptedChange(db: Db, change_id: string): Found | null {
   const change = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, change_id)).get();
   if (!change || change.target_type !== "response_item" || change.decision !== "accepted" || !change.rfp_id) return null;
   const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get()?.lob ?? null;
-  const candidates = factsFor(db, subjectOfRfp(change.rfp_id));
+  const subject = subjectOfRfp(db, change.rfp_id);
+  const candidates = factsFor(db, subject);
   // The row a value is kept against: the one the number check reads everywhere (an overlay over the registry).
   const rows = new Map(factsFor(db, REGISTRY_SUBJECT).map((c) => [c.label, c.fact] as const));
   // The facts the old version's number check named, to settle a figure two facts could state.
@@ -92,7 +115,7 @@ function acceptedChange(db: Db, change_id: string): Found | null {
       facts.push({ fact, was: hit.fact.value_text, now: next });
     });
   }
-  return { change, rfp_id: change.rfp_id, lob: lob && lob !== "OTHER" ? lob : null, facts };
+  return { change, rfp_id: change.rfp_id, lob: lob && lob !== "OTHER" ? lob : null, company: subject.company, facts };
 }
 
 const roster = (db: Db) => peopleNames(db);
@@ -115,8 +138,8 @@ export function touchedFacts(db: Db, change_id: string): TouchedFact[] {
       label: fact.label,
       was,
       now: valueWords(now, fact.unit),
-      line_of_business: found.lob,
-      update: updateKind(fact),
+      scoped_for: found.company ? companyName(found.company) : found.lob ? lobLabel(found.lob) : null,
+      update: found.company ? "none" : updateKind(fact),
       steward_name: owner ? actorName(owner, names) : null,
     };
   });
@@ -124,7 +147,7 @@ export function touchedFacts(db: Db, change_id: string): TouchedFact[] {
 
 export type FactHomeResult = { ok: true; message: string } | { ok: false; message: string };
 
-function setValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string; value_text: string; value_number: number; reason: string; actor_id: string; rfp_id: string }) {
+function setValue(db: Db, input: { fact_id: string; scope: FactValueScope; scope_id: string; value_text: string; value_number: number; reason: string; actor_id: string; rfp_id: string }) {
   const row = { value_text: input.value_text, value_number: input.value_number, reason: input.reason, set_by: input.actor_id, set_at: new Date().toISOString() };
   // The value and its event land together.
   db.transaction((tx) => {
@@ -163,10 +186,14 @@ export function placeFact(db: Db, input: { change_id: string; fact_id: string; h
     return { ok: true, message: `Kept ${value_text} for ${fact.label} on this RFP. The registry still says ${fact.value_text}.` };
   }
   if (input.home === "scoped") {
-    if (!found.lob) return { ok: false, message: "This RFP has no line of business to scope the fact to." };
-    setValue(db, { ...base, scope: "line_of_business", scope_id: found.lob });
-    return { ok: true, message: `Every ${lobLabel(found.lob)} RFP now reads ${fact.label} as ${value_text}. The registry still says ${fact.value_text} elsewhere.` };
+    const home = scopedHome(found);
+    if (!home) return { ok: false, message: "This RFP has no line of business to scope the fact to." };
+    setValue(db, { ...base, scope: home.scope, scope_id: home.scope_id });
+    if (home.scope === "entity") fanOutCompanyValue(db, { fact_id: fact.fact_id, company: home.scope_id as FactCompany, actor_id: input.actor_id });
+    const now = home.where.charAt(0).toUpperCase() + home.where.slice(1);
+    return { ok: true, message: `${now} now reads ${fact.label} as ${value_text}. The registry still says ${fact.value_text} elsewhere.` };
   }
+  if (found.company) return { ok: false, message: companyRefusal(found.company) };
 
   if (updateKind(fact) === "kb") return { ok: false, message: `${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.` };
   const r = changeFactValue(db, { fact_id: fact.fact_id, value_text, where: reason, actor_id: input.actor_id });
@@ -240,7 +267,7 @@ export function decideFactRequest(db: Db, input: { request_id: string; decision:
 export interface FactValueRow {
   fact_id: string;
   label: string;
-  scope: "rfp" | "line_of_business";
+  scope: FactValueScope;
   scope_id: string;
   /** The RFP's name, or the line of business. */
   where: string;
@@ -255,8 +282,9 @@ export interface FactValueRow {
 export function factValues(db: Db, rfp_id: string | null = null): FactValueRow[] {
   let rows = db.select().from(fact_values).orderBy(asc(fact_values.set_at)).all();
   if (rfp_id) {
-    const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()?.lob ?? null;
-    rows = rows.filter((r) => (r.scope === "rfp" ? r.scope_id === rfp_id : r.scope_id === lob));
+    // The values the RFP reads (facts/resolve.ts): its own, its company's when it keeps its own, else its line's.
+    const { company, line } = subjectOfRfp(db, rfp_id);
+    rows = rows.filter((r) => (r.scope === "rfp" ? r.scope_id === rfp_id : r.scope === "entity" ? r.scope_id === company : !company && r.scope_id === line));
   }
   if (!rows.length) return [];
   const facts = new Map(db.select().from(facts_registry).where(inArray(facts_registry.fact_id, rows.map((r) => r.fact_id))).all().map((f) => [f.fact_id, f]));
@@ -266,13 +294,13 @@ export function factValues(db: Db, rfp_id: string | null = null): FactValueRow[]
   return rows.flatMap((r) => {
     const f = facts.get(r.fact_id);
     if (!f) return [];
-    const where = r.scope === "rfp" ? (rfps.get(r.scope_id) ?? "a deleted RFP") : `every ${lobLabel(r.scope_id)} RFP`;
+    const where = valueWhere(r.scope, r.scope_id, (id) => rfps.get(id) ?? "a deleted RFP");
     return [{ fact_id: r.fact_id, label: f.label, scope: r.scope, scope_id: r.scope_id, where, value_text: r.value_text, registry: f.value_text, reason: r.reason, set_by: actorName(r.set_by, names), set_at: r.set_at }];
   });
 }
 
 /** Back to the registry's value, for anyone who edits (D-536). */
-export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string; actor_id: string }): FactHomeResult {
+export function removeFactValue(db: Db, input: { fact_id: string; scope: FactValueScope; scope_id: string; actor_id: string }): FactHomeResult {
   const where = and(eq(fact_values.fact_id, input.fact_id), eq(fact_values.scope, input.scope), eq(fact_values.scope_id, input.scope_id));
   const row = db.select().from(fact_values).where(where).get();
   if (!row) return { ok: false, message: "That value was already taken back." };
@@ -289,6 +317,8 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" |
       metadata: { scope: input.scope, scope_id: input.scope_id, value_text: null, removed: row.value_text },
     });
   });
+  // A company's entries read TSI's value again (D-547).
+  if (input.scope === "entity" && isFactCompany(input.scope_id)) fanOutCompanyValue(db, { fact_id: input.fact_id, company: input.scope_id, actor_id: input.actor_id });
   return { ok: true, message: "Back to the registry's value." };
 }
 
@@ -314,20 +344,22 @@ export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: str
   const shows = { fact: fact.label, registry: fact.value_text, figure: value, home: input.home };
   if (input.home === "keep") return { says: `Keep ${value} for ${fact.label} on this RFP, while the registry still says ${fact.value_text}`, shows, versions };
   if (input.home === "scoped") {
-    if (!found.lob) return nope("This RFP has no line of business to scope the fact to.");
-    return { says: `Read ${fact.label} as ${value} on every ${lobLabel(found.lob)} RFP`, shows, versions };
+    const home = scopedHome(found);
+    if (!home) return nope("This RFP has no line of business to scope the fact to.");
+    return { says: `Read ${fact.label} as ${value} on ${home.where}`, shows, versions };
   }
+  if (found.company) return nope(companyRefusal(found.company));
   if (updateKind(fact) === "kb") return nope(`${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.`);
   return { says: `Change ${fact.label} from ${fact.value_text} to ${value} in the registry, for every RFP`, shows, versions };
 }
 
 /** A card for taking back a value kept for one RFP or one line of business. */
-export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string }): Preview {
+export function removeValuePreview(db: Db, input: { fact_id: string; scope: FactValueScope; scope_id: string }): Preview {
   const row = db.select().from(fact_values).where(and(eq(fact_values.fact_id, input.fact_id), eq(fact_values.scope, input.scope), eq(fact_values.scope_id, input.scope_id))).get();
   if (!row) return nope("That value was already taken back.");
   const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, input.fact_id)).get();
   if (!fact) return nope("No registry fact with this id.");
-  const where = input.scope === "rfp" ? (db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.scope_id)).get()?.name ?? "this RFP") : `every ${lobLabel(input.scope_id)} RFP`;
+  const where = valueWhere(input.scope, input.scope_id, (id) => db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, id)).get()?.name ?? "this RFP");
   return {
     says: `Take back ${row.value_text} for ${fact.label} on ${where}, so it reads the registry's ${fact.value_text} again`,
     shows: { fact: fact.label, kept: row.value_text, registry: fact.value_text, where },
@@ -390,7 +422,7 @@ export const FACT_HOME_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ fact_id: z.string().min(1).describe("The fact's id, from Facts."), scope: z.enum(["rfp", "line_of_business"]), scope_id: z.string().min(1).describe("The RFP's id, or the line of business, the value was set for.") }),
+    input: z.object({ fact_id: z.string().min(1).describe("The fact's id, from Facts."), scope: z.enum(FACT_VALUE_SCOPES), scope_id: z.string().min(1).describe("The RFP's id, the line of business, or the company (TSI_CANADA, DEBTNEXT, VETVANTAGE) the value was set for.") }),
     // A value kept for an RFP is that RFP's, so a closed one refuses the take-back like any other write on it.
     rfp: (i) => (i.scope === "rfp" ? i.scope_id : ""),
     refresh: (i) => ["/content/facts", ...(i.scope === "rfp" ? [`/rfps/${i.scope_id}`] : [])],

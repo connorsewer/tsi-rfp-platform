@@ -12,7 +12,6 @@ import type { ChangeRow, DiffPart } from "@/lib/export/changes-view";
 import { markedParts, type MarkedPart } from "@/lib/export/diff-marks";
 import type { ChangeHome, TouchedEntry } from "@/lib/library/change-home";
 import type { FactHome, TouchedFact } from "@/lib/facts/fact-home";
-import { lobLabel } from "@/lib/library/labels";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -198,8 +197,8 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
         note: f.update === "kb" ? "This fact comes from the registry file, so a new value goes in there." : undefined,
         choices: [
           { label: "Keep for this RFP", run: () => placeFact(changeId, f.fact_id, "keep") },
-          ...(f.line_of_business ? [{ label: `Add a scoped fact for ${lobLabel(f.line_of_business)}`, run: () => placeFact(changeId, f.fact_id, "scoped") }] : []),
-          ...(f.update === "kb" ? [] : [{ label: "Update the fact", run: () => placeFact(changeId, f.fact_id, "update") }]),
+          ...(f.scoped_for ? [{ label: `Add a scoped fact for ${f.scoped_for}`, run: () => placeFact(changeId, f.fact_id, "scoped") }] : []),
+          ...(f.update === "direct" ? [{ label: "Update the fact", run: () => placeFact(changeId, f.fact_id, "update") }] : []),
         ],
       }))
     : [];

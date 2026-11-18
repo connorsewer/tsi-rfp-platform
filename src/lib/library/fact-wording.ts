@@ -2,7 +2,7 @@ import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, content_item_versions, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
-import { certificationsFact } from "@/lib/facts/resolve";
+import { certificationsFact, COMPANY_VALUE, FACT_COMPANIES, factsFor, forSubject, isCompanyValue, subjectOfEntry } from "@/lib/facts/resolve";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { actorName } from "@/lib/shell/people";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -73,7 +73,7 @@ export interface WordingPreview {
 }
 
 type Fact = typeof facts_registry.$inferSelect;
-type Entry = { id: string; title: string; body: string; version: number; trust_status: string; usage_count: number | null };
+type Entry = { id: string; title: string; body: string; version: number; trust_status: string; usage_count: number | null; tags?: string[] };
 
 const YEAR = /\b(1[89]\d\d|20\d\d)\b/;
 const FOUNDED = /\b(?:founded|founding|established|in business since)\b/i;
@@ -226,6 +226,17 @@ function foundedRules(facts: Fact[]): RuleSet[] {
   ];
 }
 
+/**
+ * D-547: TSI Canada's own founding year, kept as the company's value of a founding fact, reads to the rules as a
+ * row whose label names TSI Canada, so it comes before a year written into TSI's row ("1970 (TSI) · 1964 (TSI Canada)").
+ */
+function canadaFounded(db: Db, all: Fact[]): Fact[] {
+  const founding = new Set(all.filter((f) => FOUNDED.test(f.label)).map((f) => f.fact_id));
+  return factsFor(db, { rfp_id: null, company: "TSI_CANADA", line: null })
+    .filter((c) => founding.has(c.fact.fact_id) && c.fact.source === `${COMPANY_VALUE}TSI_CANADA`)
+    .map((c) => ({ ...all.find((f) => f.fact_id === c.fact.fact_id)!, label: `${c.label} (TSI Canada)`, value_text: c.fact.value_text }));
+}
+
 /** Only a fact a person has confirmed on Facts gives its rules: the new words rest on it. */
 function ruleSets(db: Db): RuleSet[] {
   const steward = factStewardship(db);
@@ -233,12 +244,15 @@ function ruleSets(db: Db): RuleSet[] {
   const confirmed = (f: Fact) => !!steward.get(f.fact_id)?.checked_by;
   // The overlay's certifications row wins, as the certification check reads it; it gives rules only once confirmed.
   const cert = certificationsFact(all);
-  return [...(cert && confirmed(cert) ? [certificationRules(cert)] : []), ...foundedRules(all.filter(confirmed))];
+  // D-547: a company that keeps its own certifications is not reworded to TSI's.
+  const ownCerts = new Set(cert ? FACT_COMPANIES.filter((company) => isCompanyValue(forSubject(db, [{ label: cert.label, fact: cert, superseded: null }], { rfp_id: null, company, line: null })[0])) : []);
+  const certRules = cert && confirmed(cert) ? [{ ...certificationRules(cert), applies: (e: Entry) => { const c = subjectOfEntry(e.tags).company; return !c || !ownCerts.has(c); } }] : [];
+  return [...certRules, ...foundedRules([...canadaFounded(db, all), ...all].filter(confirmed))];
 }
 
 function entries(db: Db, ids?: readonly string[]): Entry[] {
   return db
-    .select({ id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, version: content_items.version, trust_status: content_items.trust_status, usage_count: content_items.usage_count })
+    .select({ id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, version: content_items.version, trust_status: content_items.trust_status, usage_count: content_items.usage_count, tags: content_items.line_of_business_tags })
     .from(content_items)
     .where(and(notInArray(content_items.trust_status, [...RETIRED_TRUST]), sql`${content_items.origin} <> 'document_library'`, ids ? inArray(content_items.content_item_id, [...ids]) : undefined))
     .all();

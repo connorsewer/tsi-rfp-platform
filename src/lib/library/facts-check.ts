@@ -6,7 +6,7 @@ import { content_items, type GovernanceFlag } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { extractNumbers, numberCheck } from "@/lib/governance/numbers";
-import { CERTIFICATIONS_LABEL, factsFor, REGISTRY_SUBJECT, type FactCandidate } from "@/lib/facts/resolve";
+import { certificationsFor, factsFor, REGISTRY_SUBJECT, subjectOfEntry, type FactCandidate, type FactRow, type FactSubject } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { linksFromFlags, writeLinks, type FactLink } from "./fact-links";
 
@@ -104,14 +104,17 @@ export async function checkLibraryFacts(
   const now = (opts.now ?? new Date()).toISOString();
   const maxJudge = opts.maxJudgeCalls ?? 3_000;
   const report: FactsCheckReport = { correlation_id, considered: 0, checked: 0, already: 0, refiltered: 0, flagged: 0, red: 0, blocked: 0, amber: 0, judge_calls: 0, stopped: null, fallback: false };
-  // The library is read against the registry: TSI's values (D-547 gives each entry its own subject next).
-  const facts = factsFor(db, REGISTRY_SUBJECT);
-  const keywords = factKeywords(facts);
-  const certFact = facts.find((c) => c.label === CERTIFICATIONS_LABEL)?.fact;
-  const row = certFact?.value_text;
+  // Which sentences are worth a read comes from the facts' words, the same for every company.
+  const keywords = factKeywords(factsFor(db, REGISTRY_SUBJECT));
+  // D-547: each entry is read for its own subject (TSI, or the one company it is about); the certifications per company.
+  const certs = new Map<string | null, FactRow | undefined>();
+  const certFor = (subject: FactSubject) => {
+    if (!certs.has(subject.company)) certs.set(subject.company, certificationsFor(db, subject));
+    return certs.get(subject.company);
+  };
 
   const rows = db
-    .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata })
+    .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata, tags: content_items.line_of_business_tags })
     .from(content_items)
     .where(inArray(content_items.content_type, [...ANSWER_TYPES]))
     .all()
@@ -144,6 +147,9 @@ export async function checkLibraryFacts(
       const meta = (parse(r.meta) ?? {}) as Record<string, unknown>;
       const body = r.body ?? "";
       const hash = textHash(body);
+      const subject = subjectOfEntry(r.tags);
+      const certFact = certFor(subject);
+      const row = certFact?.value_text;
       const prev = meta.facts_check as FactsCheckMark | undefined;
       if (prev?.text_hash === hash && prev.rules === FACTS_CHECK_RULES) {
         report.already++;
@@ -161,8 +167,8 @@ export async function checkLibraryFacts(
         report.stopped = "judge_cap";
         return;
       }
-      const certs = certificationCheck(body, row);
-      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, REGISTRY_SUBJECT, "library_facts");
+      const certClaims = certificationCheck(body, row);
+      const numbers = await numberCheck(db, (gateway ?? noJudge) as AiGateway, factSentences(body, keywords), correlation_id, subject, "library_facts");
       report.judge_calls += numbers.calls;
       if (numbers.fallback && gateway) {
         // Jev stopped answering (often the day's limit). Nothing is stamped, so the next
@@ -171,7 +177,7 @@ export async function checkLibraryFacts(
         report.stopped = "judge_unavailable";
         return;
       }
-      const all = [...certs, ...numbers.flags];
+      const all = [...certClaims, ...numbers.flags];
       const flags = keptFlags(all);
       const links = linksFromFlags(numbers.flags, undefined);
       const mark: FactsCheckMark = {
@@ -183,7 +189,7 @@ export async function checkLibraryFacts(
         links,
       };
       record(r.id, meta, mark);
-      writeLinks(db, r.id, r.hash, [...links, ...linksFromFlags(certs, certFact?.fact_id)]);
+      writeLinks(db, r.id, r.hash, [...links, ...linksFromFlags(certClaims, certFact?.fact_id)]);
       report.checked++;
       if (report.checked % 200 === 0) opts.onProgress?.(`${report.checked} checked, ${report.flagged} flagged, ${report.judge_calls} the fact checker calls`);
     }

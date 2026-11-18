@@ -4,7 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
 import { extractNumbers, flagFor, type NumberMention } from "@/lib/governance/numbers";
-import { CERTIFICATIONS_LABEL, certificationsFact, certificationsFor, effectiveFacts, factsFor, REGISTRY_SUBJECT, type FactRow } from "@/lib/facts/resolve";
+import { CERTIFICATIONS_LABEL, effectiveFacts, factsFor, forSubject, isCompanyValue, REGISTRY_SUBJECT, subjectOfEntry, type FactCandidate, type FactCompany, type FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
@@ -40,7 +40,8 @@ const quoted = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?
 export function linksFromFlags(flags: GovernanceFlag[], certFactId: string | undefined): FactLink[] {
   const out = new Map<string, FactLink>();
   for (const f of flags) {
-    if (f.kind === "number_check" && f.fact_id && (f.verdict === "green" || f.verdict === "red")) {
+    // Amber with a fact: TSI's value read for a company that keeps none of its own (D-547). It links, and is never proposed as an edit.
+    if (f.kind === "number_check" && f.fact_id && f.verdict !== "blocked") {
       const mention = quoted(f);
       if (mention) out.set(`${f.fact_id}\u0000${mention}`, { fact_id: f.fact_id, mention, claim_text: f.claim_text, verdict: f.verdict });
     } else if (f.kind === "d3_certification" && certFactId) {
@@ -69,14 +70,30 @@ interface Row {
   body: string;
   hash: string;
   meta: string;
+  /** The entry's line of business tags (JSON): its subject (facts/resolve.ts `subjectOfEntry`). */
+  tags: string;
 }
+
+const subjectOfRow = (r: Row) => subjectOfEntry(JSON.parse(r.tags || "[]") as string[]);
+
+/** Each fact from `facts` as one subject reads it, read once per company. */
+function perCompany(db: Db, facts: FactCandidate[]): (r: Row) => FactCandidate[] {
+  const read = new Map<FactCompany | null, FactCandidate[]>();
+  return (r) => {
+    const subject = subjectOfRow(r);
+    if (!read.has(subject.company)) read.set(subject.company, forSubject(db, facts, subject));
+    return read.get(subject.company)!;
+  };
+}
+
+const certificationsOf = (facts: FactCandidate[]) => facts.find((c) => c.label === CERTIFICATIONS_LABEL)?.fact;
 
 function answerRows(db: Db, ids?: string[]): Row[] {
   if (ids && ids.length === 0) return [];
   const where = ids ? `AND content_item_id IN (${ids.map(() => "?").join(", ")})` : "";
   return rawClient(db)
     .prepare(
-      `SELECT content_item_id AS id, coalesce(content_text_or_reference, '') AS body, content_hash AS hash, coalesce(metadata, '{}') AS meta FROM content_items
+      `SELECT content_item_id AS id, coalesce(content_text_or_reference, '') AS body, content_hash AS hash, coalesce(metadata, '{}') AS meta, coalesce(line_of_business_tags, '[]') AS tags FROM content_items
        WHERE content_type IN (${ANSWER_TYPES.map(() => "?").join(", ")}) AND trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")}) ${where}`,
     )
     .all(...ANSWER_TYPES, ...RETIRED_TRUST, ...(ids ?? [])) as Row[];
@@ -113,7 +130,7 @@ const sameLinks = (a: FactLink[], b: FactLink[]) => {
  */
 function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[] } {
   const client = rawClient(db);
-  const cert = certificationsFor(db, REGISTRY_SUBJECT);
+  const factsOf = perCompany(db, factsFor(db, REGISTRY_SUBJECT));
   const rows = answerRows(db, ids ? [...ids] : undefined);
   const existing = new Map<string, Array<FactLink & { content_hash: string }>>();
   const where = ids ? `WHERE content_item_id IN (${rows.map(() => "?").join(", ")})` : "";
@@ -125,7 +142,7 @@ function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[
   const changed: string[] = [];
   for (const r of rows) {
     const had = existing.get(r.id) ?? [];
-    const links = linksFor(r, cert);
+    const links = linksFor(r, certificationsOf(factsOf(r)));
     if (had.every((l) => l.content_hash === r.hash) && sameLinks(had, links)) continue;
     writeLinks(db, r.id, r.hash, links);
     changed.push(r.id);
@@ -253,7 +270,7 @@ export interface FanOutReport {
  * changed, reads its linked answers again against the new value. One report per changed fact.
  */
 /** `undoes`: the turn or run an Undo takes back, when the reading is part of one (D-536), so the record of it says so. */
-export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport[] {
+export function fanOutFactChanges(db: Db, before: FactRow[], opts: FanOutOpts): FanOutReport[] {
   const after = db.select().from(facts_registry).all();
   const was = new Map(effectiveFacts(before).map((c) => [c.label, c.fact] as const));
   const changed = effectiveFacts(after).filter((c) => {
@@ -268,39 +285,73 @@ export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: s
 
 /** refreshFactLinks, with the certification read made against a given registry. */
 function refreshFactLinksAgainst(db: Db, rows: FactRow[]): void {
-  const cert = certificationsFact(rows);
+  const factsOf = perCompany(db, effectiveFacts(rows));
   for (const r of answerRows(db)) {
     const had = linksOf(db, r.id);
     if (had.length && had.every((l) => l.content_hash === r.hash)) continue;
-    const links = linksFor(r, cert);
+    const links = linksFor(r, certificationsOf(factsOf(r)));
     if (links.length || had.length) writeLinks(db, r.id, r.hash, links);
   }
 }
 
-function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport {
+type FanOutOpts = { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> };
+
+function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: FanOutOpts): FanOutReport {
   const candidate = effectiveFacts(rows).find((c) => c.label === label)!;
-  const fact = candidate.fact;
-  const cert = label === CERTIFICATIONS_LABEL;
   const ids = new Set([...rows.filter((r) => r.label === label).map((r) => r.fact_id), old.fact_id]);
+  // D-547: a company that keeps its own value for this fact is not reached by a change to TSI's.
+  return reread(db, candidate, ids, { from: old.value_text, to: candidate.fact.value_text, skip: isCompanyValue }, opts);
+}
+
+/**
+ * D-547. A company's own value for a fact was set or taken back: that company's answers that state the
+ * fact are read again against what they now read (the new value, or TSI's in its place). Model-free.
+ */
+export function fanOutCompanyValue(db: Db, input: { fact_id: string; company: FactCompany; actor_id: string; correlation_id?: string }): FanOutReport | null {
+  const registry = effectiveFacts(db.select().from(facts_registry).all());
+  const candidate = registry.find((c) => c.fact.fact_id === input.fact_id || c.superseded?.fact_id === input.fact_id);
+  if (!candidate) return null;
+  const ids = new Set([candidate.fact.fact_id, ...(candidate.superseded ? [candidate.superseded.fact_id] : [])]);
+  const now = forSubject(db, [candidate], { rfp_id: null, company: input.company, line: null })[0];
+  return reread(db, candidate, ids, { from: candidate.fact.value_text, to: now.fact.value_text, only: input.company }, input);
+}
+
+/**
+ * Reads the answers that state a fact again, each against the fact's value for its own subject, and
+ * records it. `only` keeps one company's answers; `skip` leaves out answers whose value did not change.
+ */
+function reread(
+  db: Db,
+  candidate: FactCandidate,
+  ids: Set<string>,
+  how: { from: string; to: string; only?: FactCompany; skip?: (c: FactCandidate) => boolean },
+  opts: FanOutOpts,
+): FanOutReport {
+  const { label, fact } = candidate;
+  const cert = label === CERTIFICATIONS_LABEL;
   const client = rawClient(db);
   // A certification the new row no longer allows was a claim no flag (and so no link) named: read every answer's claims again. It is a regex pass.
   const linkedIds = cert ? undefined : (client.prepare(`SELECT DISTINCT content_item_id AS id FROM fact_links WHERE fact_id IN (${[...ids].map(() => "?").join(", ")})`).all(...ids) as Array<{ id: string }>).map((r) => r.id);
-  const report: FanOutReport = { label, from: old.value_text, to: fact.value_text, answers: 0, now_disagree: 0, now_agree: 0 };
+  const report: FanOutReport = { label, from: how.from, to: how.to, answers: 0, now_disagree: 0, now_agree: 0 };
   const at = new Date().toISOString();
   const update = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
+  const readFor = perCompany(db, [candidate]);
 
   for (const r of answerRows(db, linkedIds)) {
+    if (how.only && subjectOfRow(r).company !== how.only) continue;
+    const mineFact = readFor(r)[0];
+    if (how.skip?.(mineFact)) continue;
     const all = linksOf(db, r.id).filter((l) => l.content_hash === r.hash);
     const mine = all.filter((l) => ids.has(l.fact_id));
     const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
     const hash = textHashOf(r.body);
     const stored = meta.facts_check?.text_hash === hash ? meta.facts_check : undefined;
-    // This fact read again: the certification check, or each linked figure against the new value.
+    // This fact read again: the certification check, or each linked figure against the value it now reads.
     const fresh: GovernanceFlag[] = cert
-      ? certificationCheck(r.body, fact.value_text)
+      ? certificationCheck(r.body, mineFact.fact.value_text)
       : mine.flatMap((l) => {
           const m = extractNumbers(l.mention)[0];
-          return m ? [flagFor({ ...m, context: l.claim_text }, candidate)] : [];
+          return m ? [flagFor({ ...m, context: l.claim_text }, mineFact)] : [];
         });
     if (!mine.length && !fresh.length) continue;
     const isThisFact = (f: GovernanceFlag) => (cert ? f.kind === "d3_certification" : f.kind === "number_check" && !!f.fact_id && ids.has(f.fact_id));
@@ -313,7 +364,7 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
       links: [...(stored?.links ?? []).filter((l) => !ids.has(l.fact_id)), ...(cert ? [] : newLinks)],
       at,
     };
-    update.run(JSON.stringify({ ...meta, facts_check, fact_change: { label, from: old.value_text, to: fact.value_text, at } }), r.id);
+    update.run(JSON.stringify({ ...meta, facts_check, fact_change: { label, from: how.from, to: how.to, at } }), r.id);
     writeLinks(db, r.id, r.hash, [...others, ...newLinks]);
     report.answers++;
     if (fresh.some((f) => f.verdict === "red" || f.verdict === "blocked")) report.now_disagree++;
@@ -327,7 +378,7 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
     actor_id: opts.actor_id,
     related_object_type: "fact",
     related_object_id: fact.fact_id,
-    metadata: { ...report, ...opts.undoes },
+    metadata: { ...report, ...(how.only ? { company: how.only } : {}), ...opts.undoes },
   });
   return report;
 }

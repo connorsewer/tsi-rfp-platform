@@ -110,7 +110,7 @@ export function FactEdits({ groups, decide }: { groups: FactEditGroup[]; decide:
     <Card id="fact-edits" title="Figures the registry says differently" meta={total}>
       <ul className="divide-y divide-divider">
         {shown.map((g) => (
-          <Group key={g.fact_id} g={g} decide={decide} onDone={(ids) => setGone((s) => new Set([...s, ...ids]))} />
+          <Group key={`${g.fact_id}:${g.company ?? ""}`} g={g} decide={decide} onDone={(ids) => setGone((s) => new Set([...s, ...ids]))} />
         ))}
       </ul>
     </Card>
