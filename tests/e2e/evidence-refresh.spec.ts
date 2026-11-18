@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { JOANA, signInJoana } from "./second-person";
+import { JOANNA, signInJoanna } from "./second-person";
 
 /**
  * The evidence panel after a save on the page (evidence-cache.ts). With Evidence open on a fact, a
@@ -7,15 +7,15 @@ import { JOANA, signInJoana } from "./second-person";
  * and only once, and it never goes empty while it does. The name is put back at the end.
  *
  * The renames are acts, and an act by the e2e person retires Today's welcome (onboarding.ts
- * welcomeRetired), which press-areas.spec.ts counts. So these run as a second super admin, Joana,
+ * welcomeRetired), which press-areas.spec.ts counts. So these run as a second super admin, Joanna,
  * signed in from the invite the seed made (second-person.ts): the first one's record is untouched.
  */
 
 const SGI = "5b693d30-acbe-468a-ab5b-bca094fb4b80";
 const FACT = "operational-scale-agents";
 const NAME = "Operational scale — agents";
-test.beforeAll(({ browser }) => signInJoana(browser));
-test.use({ storageState: JOANA });
+test.beforeAll(({ browser }) => signInJoanna(browser));
+test.use({ storageState: JOANNA });
 
 async function rename(page: Page, to: string) {
   const panel = page.getByRole("complementary", { name: "Evidence" });
