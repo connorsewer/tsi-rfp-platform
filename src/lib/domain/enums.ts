@@ -121,6 +121,9 @@ export const RFX_TYPE = ["rfp", "rfi", "rfq", "ifb", "itb", "itn", "sources_soug
 export type RfxType = (typeof RFX_TYPE)[number];
 /** The CRM's own words for each, in its picklist's order. */
 export const RFX_TYPE_CRM: Record<RfxType, string> = { ifb: "IFB", itb: "ITB", itn: "ITN", rfi: "RFI", rfp: "RFP", rfq: "RFQ", sources_sought: "Sources Sought", other: "Other" };
+/** D-515. How fully a first draft answers: Standard is short and direct, Full answers every part in depth. */
+export const DRAFTING_SPEED = ["standard", "full"] as const;
+export type DraftingSpeed = (typeof DRAFTING_SPEED)[number];
 export const COMPLEXITY = ["unknown", "low", "moderate", "high", "exceptional"] as const;
 export const SUPPORT_TIER = ["white_glove", "standard", "automated"] as const;
 export const RFP_LIFECYCLE_STATE = [
@@ -403,6 +406,8 @@ export const SME_QUESTION_STATUS = [
 export const SME_VERDICT = ["meets", "cannot", "not_ours"] as const;
 
 /** D-337: who put a file in for Signet to read against expert questions: the expert on their link, or a writer with a file the expert emailed. */
+/** What a send to an expert asks (D-270, D-271, D-412); the rules of each are in src/lib/review/ask-kinds.ts. */
+export const EXPERT_ASK_KIND = ["answer_and_confirm", "confirm_only", "complete_form"] as const;
 export const EXPERT_FILE_VIA = ["expert_link", "writer"] as const;
 /** D-337: a reading of an expert's file. A failed one names why in `failure`. D-337b1: `kept` is a file sent with a gate verdict, kept and never read. D-337b2: `removed` is a writer's file taken out of the reading; an answer recorded with it keeps it. */
 export const EXPERT_FILE_READ_STATUS = ["reading", "read", "failed", "kept", "removed"] as const;
@@ -453,7 +458,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "package_item.captured", "package_item.superseded", "package_item.addendum_checked", "package_item.addendum_requirements_read", "package_item.addendum_answers_read", "package_item.text_extracted", "package_item.scan_read", "package.inventory_recorded",
   "portal_checklist.attested", "package.completeness_changed", "package.missing_handled", "package.missing_reopened",
   "extraction.run_started", "extraction.field_recorded", "extraction.field_confirmed", "extraction.requirements_recorded",
-  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement_gate.choices_set", "requirement.destination_set", "requirement.heading_print_set", "requirement.question_print_set", "requirement.owner_assigned", "requirement.expert_set", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "requirement.matrix_link_confirmed", "requirement.matrix_link_removed", "requirement.matrix_print_set", "requirement.matrix_comply_set", "requirement.sheet_mark_set", "requirement.sheet_cost_set", "requirement.options_chosen_set", "rfp.matrix_switched", "matrix_note.drafted", "matrix_note.edited", "matrix_note.approved", "required_artifact.provided", "required_artifact.cleared", "required_artifact.none_confirmed",
+  "requirement_gate.disposition_recorded", "requirement_gate.added", "requirement_gate.removed", "requirement_gate.category_changed", "requirement_gate.choices_set", "requirement.destination_set", "requirement.heading_print_set", "requirement.question_print_set", "requirement.owner_assigned", "requirement.expert_set", "requirement.checked", "requirement.compliance_confirmed", "requirement.compliance_reopened", "requirement.compliance_suggested", "requirement.matrix_link_confirmed", "requirement.matrix_link_removed", "requirement.matrix_print_set", "requirement.matrix_comply_set", "requirement.sheet_mark_set", "requirement.sheet_cost_set", "requirement.options_chosen_set", "rfp.matrix_switched", "matrix_note.drafted", "matrix_note.edited", "matrix_note.approved", "required_artifact.provided", "required_artifact.cleared", "required_artifact.placed", "required_artifact.none_confirmed",
   "requirement.added", "requirement.edited", "requirement.removed", "requirement.moved", "requirement.text_confirmed", "requirements.reread", "requirements.ligatures_fixed", "requirements.reordered", "requirements.lost_letters_filled", "requirements.confirmed", "requirements.places_read", "requirement.reworded_unlinked", "required_artifact.added", "required_artifact.removed", "required_artifact.sorted", "required_artifact.kind_changed", "required_artifact.edited", "required_artifact.unmerged", "exhibit.place_set", "package_item.corrected",
   "decision_package.generated", "bid_decision.recorded", "bid_decision.revised", "predecision_work.authorized", "support_tier.assigned", "support_tier.overridden", "decision.team_note_added", "decision.team_note_withdrawn",
   "project_plan.generated", "milestone.status_changed", "kickoff.waived", "kickoff.answers_recorded", "kickoff.questions_changed", "task.owner_assigned", "task.status_changed",
@@ -474,9 +479,9 @@ export const WORKFLOW_EVENT_TYPES = [
   "go_no_go.summary_made", "go_no_go.summary_exported", "crm.note_added",
   "content.import_completed", "content.trust_status_changed", "content.owner_assigned", "content.created", "content.edited", "content.candidate_dismissed", "content.rechecked",
   "content.retagged", "content.review_date_set", "content.review_cadence_set", "content.restricted_set", "content.one_client_set", "content.document_details_set", "content.deleted", "content.shipped_imported", "library.coverage_read", "library.facts_changed", "library.swept",
-  "fact.added", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.new_proposed", "fact.new_withdrawn",
+  "fact.added", "fact.deleted", "fact.restored", "fact.value_changed", "fact.details_set", "fact.confirmed", "fact.owner_set", "fact.proposal_dismissed", "fact.value_kept", "fact.update_requested", "fact.request_decided", "fact.new_proposed", "fact.new_withdrawn",
   "document_import.uploaded", "document_import.change_accepted", "document_import.change_rejected",
-  "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "proposed_change.put_back", "drafting.notes_saved", "drafting.stopped",
+  "proposed_change.proposed", "proposed_change.accepted", "proposed_change.rejected", "proposed_change.put_back", "drafting.notes_saved", "drafting.speed_set", "drafting.stopped",
   "submission.authorized", "submission.receipt_recorded", "submission.reminder_marked", "outcome.recorded",
   "outcome.debrief_recorded", "outcome.debrief_edited", "response_item.outcome_marked", "outcome.notes_read",
   "ai_run.completed", "rfp.state_changed", "rfp.owner_assigned", "rfp.details_edited", "rfp.next_step_set", "rfp.deleted", "rfp.exported",
@@ -502,11 +507,15 @@ export const WORKFLOW_EVENT_TYPES = [
 export type WorkflowEventType = (typeof WORKFLOW_EVENT_TYPES)[number];
 
 /**
- * D-089. What a signed-in person may do. A super admin also changes people, roles, RFP details
- * and closes; a writer does the RFP and Library work; a viewer sees everything and changes nothing.
+ * D-089, D-536. What a signed-in person may do. A writer edits RFPs, the Library and facts; a super
+ * admin also changes people, roles and policy, and closes or deletes; a viewer sees everything and changes nothing.
  * SMEs need no account: they answer through review links (D-018).
  */
 export const ACCOUNT_ROLE = ["super_admin", "writer", "viewer"] as const;
+
+/** D-516. How a person sees an RFP: Lite (five tabs) or Full (the stages). Null on their People row means Full. */
+export const RFP_VIEW = ["lite", "full"] as const;
+export type RfpView = (typeof RFP_VIEW)[number];
 
 /** Agent lanes (D-079). There is no lane for the always-human list. */
 export const AGENT_LANE = ["read", "work", "propose", "ask"] as const;

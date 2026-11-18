@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -183,6 +184,7 @@ describe("importDocuments", () => {
     const root = await folder();
     const store = fs.mkdtempSync(path.join(os.tmpdir(), "library-store-"));
     const db = openDb(":memory:");
+    clearFixturePeople(db);
     const now = new Date("2026-09-23T12:00:00Z");
     const r = await importDocuments(db, { root, storeDir: store, now });
 

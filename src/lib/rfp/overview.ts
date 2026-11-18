@@ -41,6 +41,7 @@ import { daysLeft, dayInZone, teamZone } from "@/lib/time/zone";
 import { compareActs, isMyMove, rfpActs, type Act, type ActGroup } from "@/lib/today/acts";
 import { peopleNames } from "@/lib/people/roster";
 import { keyDates } from "@/lib/rfp/key-dates";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-193. The RFP Overview: the record read for someone walking in cold (leadership first), in the
@@ -51,7 +52,6 @@ import { keyDates } from "@/lib/rfp/key-dates";
  * has nothing to say, so the page draws only what holds something.
  */
 
-const DAY = 86_400_000;
 /** At most this many findings and open acts, so the page stays calm. */
 const FINDINGS_SHOWN = 3;
 const NEXT_SHOWN = 5;
@@ -281,7 +281,7 @@ const sentences = (text: string, n: number): string => {
   return parts.slice(0, n).join(" ").trim();
 };
 const lower = (v: string | null | undefined) => labelInSentence(v);
-const dayIndex = (start: string, day: string) => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / DAY);
+const dayIndex = (start: string, day: string) => Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / DAY_MS);
 
 /** The Overview as the records stand now. Null for an RFP that isn't there. */
 export function rfpOverview(db: Db, rfp_id: string, opts: OverviewOptions = {}): RfpOverview | null {
@@ -452,7 +452,7 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
   if (closed) {
     const receipt = db.select({ at: submission_receipts.submitted_at }).from(submission_receipts).where(eq(submission_receipts.rfp_id, rfp.rfp_id)).orderBy(asc(submission_receipts.submitted_at)).get();
     if (receipt) {
-      const days = Math.max(0, Math.round((startOf(receipt.at) - startOf(rfp.created_at)) / DAY));
+      const days = Math.max(0, Math.round((startOf(receipt.at) - startOf(rfp.created_at)) / DAY_MS));
       out.push({ key: "days", figure: n(days), of: null, label: "Days, intake to submit", sub: `submitted ${monthDay(receipt.at)}`, href: `${root}/timeline`, aria: `${count(days, "day")} from intake to submission` });
     }
   }
@@ -509,7 +509,7 @@ function measures(db: Db, frame: RfpFrame, spend: RfpOverview["spend"], now: Dat
     if (answered) out.push({ key: "experts", figure: n(answered), of: null, label: "Expert questions answered", sub: null, href: `${root}/review`, aria: `${count(answered, "expert question")} answered` });
   } else {
     const oldest = db.get<{ at: string | null }>(sql`select min(coalesce(dispatch_approved_at, created_at)) as at from sme_questions where rfp_id = ${rfp.rfp_id} and status not in ('answered', 'withdrawn', 'draft')`)?.at ?? null;
-    const age = oldest ? Math.max(0, Math.floor((now.getTime() - Date.parse(oldest)) / DAY)) : null;
+    const age = oldest ? Math.max(0, Math.floor((now.getTime() - Date.parse(oldest)) / DAY_MS)) : null;
     if (counts.sme > 0 || facts.questions > 0)
       out.push({
         key: "experts",
@@ -674,7 +674,7 @@ function runSentence(i: {
   if (i.closed) {
     const receipt = [...i.events].reverse().find((e) => e.event_type === "submission.receipt_recorded");
     if (receipt && rfp.submission_deadline) {
-      const early = Math.round((startOf(rfp.submission_deadline) - startOf(receipt.event_at)) / DAY);
+      const early = Math.round((startOf(rfp.submission_deadline) - startOf(receipt.event_at)) / DAY_MS);
       const lead = early > 0 ? `Submitted ${early === 1 ? "a day" : `${early} days`} early.` : early === 0 ? "Submitted on the due day." : `Submitted ${count(-early, "day")} after the due date.`;
       return { lead, rest: i.total > 0 ? (i.done >= i.total ? "Every question was done." : `${i.done} of ${count(i.total, "question")} were done.`) : null };
     }
@@ -682,7 +682,7 @@ function runSentence(i: {
     return { lead: `${ended}${i.frame.closedAt ? `, ${monthDay(i.frame.closedAt)}` : ""}.`, rest: null };
   }
   const started = i.starts.get(i.here) ?? rfp.created_at;
-  const dayN = Math.max(1, Math.floor((startOf(i.now.toISOString()) - startOf(started)) / DAY) + 1);
+  const dayN = Math.max(1, Math.floor((startOf(i.now.toISOString()) - startOf(started)) / DAY_MS) + 1);
   if (!i.frame.decision) return { lead: `${stageLabel(i.here)}, day ${dayN}.`, rest: "The plan is drawn once a pursue decision is recorded." };
   if (i.pace && i.today !== null && i.total > 0) {
     const share = Math.max(0, Math.min(1, (i.today - i.pace.from) / Math.max(1, i.pace.to - i.pace.from)));

@@ -6,7 +6,7 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities } from "@/lib/domain/schema";
 import { monthDay } from "@/lib/format/date";
-import { triageAttested } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { label } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { latestPackage, requireState, type DecisionPackageRow } from "./context";
@@ -63,7 +63,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   const form = pursueForm({ pkg, roster: decisionRoster(db) });
   const from = pkg ? `, from its decision package of ${monthDay(pkg.generated_at)}` : " without a decision package";
   // The page's note above its form: a pursue rests on the Triage checks (D-151), so the card says so before the person picks one.
-  const waits = pkg && !triageAttested(db, i.rfp_id) ? "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue does not." : null;
+  const waits = pkg && pursueWaitsOnTriage(db, i.rfp_id) ? "A pursue waits on the Triage checks. Confirm them on Triage › Files and checks; a no-pursue does not." : null;
   return {
     says: revises
       ? `Record a revised pursue decision on ${rfp.rfp_name} in place of ${quoted(label(final!.decision))}, which stays on the record${from}, under your name`

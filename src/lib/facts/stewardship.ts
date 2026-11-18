@@ -5,10 +5,11 @@ import { fact_stewardship, facts_registry, people } from "@/lib/domain/schema";
 import { extractNumbers, type FactRow } from "@/lib/governance/numbers";
 import { fanOutFactChanges } from "@/lib/library/fact-links";
 import { factEdits } from "./edits";
-import { APP_SOURCE, DEFAULT_REVIEW_DAYS } from "./terms";
+import { APP_SOURCE, DEFAULT_REVIEW_DAYS, REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 import { recordEvent } from "@/lib/domain/events";
 import { DAY_MS } from "@/lib/time/day";
 import { tsiDay } from "@/lib/time/days";
+import { monthDayYear } from "@/lib/format/date";
 
 /**
  * D-101. Every registry fact has a person who keeps it true and a date they last said it still
@@ -40,9 +41,9 @@ export interface FactActResult {
   fact_id?: string;
 }
 
-/** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. */
+/** A date-only as_of ("2026-06-30") or an ISO time, as epoch ms. A day is read at noon UTC, so it is the same day in every US zone (D-534). */
 const at = (s: string | null | undefined) => {
-  const t = s ? Date.parse(s.length === 10 ? `${s}T00:00:00Z` : s) : NaN;
+  const t = s ? Date.parse(s.length === 10 ? `${s}T12:00:00Z` : s) : NaN;
   return Number.isFinite(t) ? t : null;
 };
 
@@ -85,9 +86,13 @@ export function stewardCounts(db: Db, now = Date.now()): StewardCounts {
   return { facts: all.length, due: all.filter((s) => s.state === "due").length, unowned: all.filter((s) => s.state === "unowned").length };
 }
 
-function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string) {
-  recordEvent(db, { correlation_id: randomUUID(), event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason });
+function event(db: Db, event_type: "fact.added" | "fact.value_changed" | "fact.confirmed" | "fact.owner_set", actor_id: string, fact_id: string, metadata: Record<string, unknown>, reason?: string, correlation_id: string = randomUUID()) {
+  recordEvent(db, { correlation_id, event_type, actor_type: "user", actor_id, related_object_type: "fact", related_object_id: fact_id, metadata, reason });
 }
+
+/** The fields a value change sets, which its Undo puts back (D-536). */
+export type FactValue = Pick<typeof facts_registry.$inferSelect, "value_text" | "value_number" | "unit" | "as_of" | "note">;
+export const valueOf = (f: FactValue): FactValue => ({ value_text: f.value_text, value_number: f.value_number, unit: f.unit, as_of: f.as_of, note: f.note });
 
 const factRow = (db: Db, fact_id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, fact_id)).get();
 
@@ -98,6 +103,20 @@ function upsertSteward(db: Db, fact_id: string, set: Partial<typeof fact_steward
     .onConflictDoUpdate({ target: fact_stewardship.fact_id, set: { ...set, updated_at } })
     .run();
   return updated_at;
+}
+
+/**
+ * D-536. The check a confirm or a value change replaces, and when the steward row last changed (null
+ * when there was no row), kept on its event so Undo puts the row back as it was.
+ */
+export interface StewardWas {
+  previous_confirmed_at: string | null;
+  previous_confirmed_by: string | null;
+  updated_at_before: string | null;
+}
+function stewardWas(db: Db, fact_id: string): StewardWas {
+  const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact_id)).get();
+  return { previous_confirmed_at: row?.confirmed_at ?? null, previous_confirmed_by: row?.confirmed_by ?? null, updated_at_before: row ? row.updated_at : null };
 }
 
 const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id }).from(people).where(eq(people.person_id, id)).get();
@@ -115,7 +134,7 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
   if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
   const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
-  if (!Number.isInteger(days) || days < 7 || days > 730) return { ok: false, message: "Check it every 7 to 730 days." };
+  if (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX) return { ok: false, message: REVIEW_RANGE_WORDS };
   const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
   const updated_at = upsertSteward(db, input.fact_id, { owner_id: input.owner_id, backup_id: input.backup_id, review_every_days: days });
   event(db, "fact.owner_set", input.actor_id, input.fact_id, {
@@ -132,14 +151,29 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
   return { ok: true, message: input.owner_id ? "Owner saved." : "Owner cleared.", fact_id: input.fact_id };
 }
 
-/** The owner (or an admin) says the value still holds today. */
-export function confirmFact(db: Db, input: { fact_id: string; actor_id: string }): FactActResult {
+/**
+ * The day a check is said to have happened, or why it can't be: a real day, today or earlier (D-534). Null means today.
+ * A past day is kept at noon UTC, so it reads as the same day in every US zone.
+ */
+export function checkedOn(on: string | null | undefined, today = tsiDay()): { at: string; day: string | null } | { refused: string } {
+  if (!on || on === today) return { at: new Date().toISOString(), day: null };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || Number.isNaN(Date.parse(`${on}T12:00:00Z`)) || new Date(`${on}T12:00:00Z`).toISOString().slice(0, 10) !== on) return { refused: "Choose the day it was checked." };
+  if (on > today) return { refused: "A check cannot be dated after today." };
+  return { at: `${on}T12:00:00.000Z`, day: on };
+}
+
+/** The owner (or an admin) says the value still holds: today, or on the day they checked it (D-534). */
+export function confirmFact(db: Db, input: { fact_id: string; actor_id: string; on?: string | null }): FactActResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A named person confirms a fact." };
   const fact = factRow(db, input.fact_id);
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  upsertSteward(db, input.fact_id, { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
-  event(db, "fact.confirmed", input.actor_id, input.fact_id, { value_text: fact.value_text });
-  return { ok: true, message: "Confirmed as still true.", fact_id: input.fact_id };
+  const when = checkedOn(input.on);
+  if ("refused" in when) return { ok: false, message: when.refused };
+  // The check it replaces stays on the record, so a day picked by mistake can be read back and set again.
+  const was = stewardWas(db, input.fact_id);
+  const updated_at = upsertSteward(db, input.fact_id, { confirmed_at: when.at, confirmed_by: input.actor_id });
+  event(db, "fact.confirmed", input.actor_id, input.fact_id, { label: fact.label, value_text: fact.value_text, ...(when.day ? { checked_on: when.day } : {}), confirmed_at: when.at, ...was, updated_at });
+  return { ok: true, message: when.day ? `Checked ${monthDayYear(when.at)}.` : "Confirmed as still true.", fact_id: input.fact_id };
 }
 
 /** The number check's numeric form of a written value: "10,000+" is 10000, "$44B" is 44e9. */
@@ -197,13 +231,24 @@ export function changeFactValue(db: Db, input: { fact_id: string; value_text: st
   if (!input.where.trim()) return { ok: false, message: "Say where the new value comes from." };
   const before = db.select().from(facts_registry).all();
   const parsed = numericValue(value_text);
-  db.update(facts_registry)
-    .set({ value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() })
-    .where(eq(facts_registry.fact_id, fact.fact_id))
-    .run();
-  upsertSteward(db, fact.fact_id, { confirmed_at: new Date().toISOString(), confirmed_by: input.actor_id });
-  event(db, "fact.value_changed", input.actor_id, fact.fact_id, { from: fact.value_text, to: value_text }, input.where.trim());
-  const [report] = fanOutFactChanges(db, before, { actor_id: input.actor_id });
+  const after: FactValue = { value_text, value_number: parsed.value, unit: fact.unit ?? parsed.unit, as_of: tsiDay(), note: input.where.trim() };
+  const was = stewardWas(db, fact.fact_id);
+  const confirmed_at = new Date().toISOString();
+  // The value and the answers it reads again are one change, so Undo takes them back together.
+  const correlation_id = randomUUID();
+  db.update(facts_registry).set(after).where(eq(facts_registry.fact_id, fact.fact_id)).run();
+  const updated_at = upsertSteward(db, fact.fact_id, { confirmed_at, confirmed_by: input.actor_id });
+  // D-536: what Undo puts back, the value as it was and the check it replaced.
+  event(
+    db,
+    "fact.value_changed",
+    input.actor_id,
+    fact.fact_id,
+    { label: fact.label, from: fact.value_text, to: value_text, before: valueOf(fact), after, confirmed_at, ...was, updated_at },
+    input.where.trim(),
+    correlation_id,
+  );
+  const [report] = fanOutFactChanges(db, before, { actor_id: input.actor_id, correlation_id });
   const reread = report?.answers ? ` ${report.answers} library ${report.answers === 1 ? "answer was" : "answers were"} read again${report.now_disagree ? `; ${report.now_disagree} now disagree` : ""}.` : "";
   // D-123: the answers that now disagree come with their edits in the Library Inbox.
   const edits = factEdits(db).find((g) => g.fact_id === fact.fact_id)?.edits.length ?? 0;

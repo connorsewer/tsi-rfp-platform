@@ -22,7 +22,7 @@ export type ExpertPerson = { id: string; name: string; department: string | null
 export type ExpertDepartment = { id: string; name: string; members: number };
 
 /** "person:<id>", "department:<id>" or "none": what the act takes, and what the picker's value is. */
-export const expertValue = (e: QuestionExpert | null): string => (!e ? "" : e.kind === "none" ? "none" : `${e.kind}:${e.id}`);
+export { expertValue } from "@/lib/extract/row-filter";
 
 /** The words for a row's expert: "Neil Carter", "Legal department", "No expert · writer drafts it". */
 export function expertLabel(e: QuestionExpert | null): string {

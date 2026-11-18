@@ -61,6 +61,7 @@ describe("server action gates", () => {
       "app/r/[token]/actions.ts saveDocumentAnswerAction",
       "app/r/[token]/actions.ts sendFileAction",
       "app/r/[token]/actions.ts sendGateFilesAction",
+      "app/settings/rfp-view-actions.ts saveMyRfpViewAction",
       "app/settings/zone-actions.ts saveMyZoneAction",
       "app/sign-in/actions.ts acceptInviteAction",
       "app/sign-in/actions.ts firstAdminAction",
@@ -92,7 +93,7 @@ describe("server action gates", () => {
   });
 
   it("reads the gate of `serverAction(\"name\", …)` from the definition it serves", () => {
-    const code = `"use server";\nexport const a = serverAction(\n  "plan_add_task",\n  (rfp_id: string) => ({ rfp_id }),\n);\nexport const b = serverAction("plan_set_kickoff_questions", () => ({ questions: [] }));\nexport const c = serverAction("no_such_action", () => ({}));\n`;
+    const code = `"use server";\nexport const a = serverAction(\n  "plan_add_task",\n  (rfp_id: string) => ({ rfp_id }),\n);\nexport const b = serverAction("rfp_reopen", () => ({ rfp_id: "r" }));\nexport const c = serverAction("no_such_action", () => ({}));\n`;
     expect([...gatesIn(code, definitionGates)]).toEqual([
       ["a", ["writer"]],
       ["b", ["superAdmin"]],

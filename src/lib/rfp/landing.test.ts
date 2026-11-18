@@ -3,7 +3,7 @@ import type { Act } from "@/lib/today/acts";
 import { rfpLanding } from "./landing";
 import type { StageFacts } from "./stages";
 
-const F: StageFacts = { state: "drafting", attested: true, extracted: true, hasDecision: true, hasTier: true, questions: 10, drafted: 2, done: 0, approved: 0, toApprove: 2, submitted: false, hasOutcome: false, hasOwner: true };
+const F: StageFacts = { state: "drafting", triageWaits: false, extracted: true, hasDecision: true, hasTier: true, questions: 10, drafted: 2, done: 0, approved: 0, toApprove: 2, submitted: false, hasOutcome: false, hasOwner: true };
 
 const act = (href: string): Act =>
   ({ id: "a-1", kind: "draft_answer", title: "Draft", objectLabel: "", rfpId: "r-1", rfpName: "R", dueAt: null, dueLabel: null, group: "now", evidenceSummary: "", href, formKind: "link", stage: "Draft", priority: "normal", dueText: "No deadline", dueNow: false }) as unknown as Act;
@@ -34,5 +34,10 @@ describe("rfpLanding's last clause (D-193)", () => {
   it("lands everyone on the Overview once the RFP is closed", async () => {
     const closed = { ...F, state: "won_closed", hasOutcome: true, submitted: true };
     for (const role of ["super_admin", "writer", "viewer"]) expect(await rfpLanding("r-1", closed, role, () => [])).toBe("/rfps/r-1/overview");
+  });
+
+  it("lands Lite on Start, whatever the stage and the acts (D-516)", async () => {
+    expect(await rfpLanding("r-1", F, "writer", () => [act("/rfps/r-1/drafting")], "?ask=c-1", "lite")).toBe("/rfps/r-1/start?ask=c-1");
+    expect(await rfpLanding("r-1", F, "writer", () => [], "", "full")).toBe("/rfps/r-1/drafting/document#start");
   });
 });

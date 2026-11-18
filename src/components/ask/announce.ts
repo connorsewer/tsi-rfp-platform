@@ -5,6 +5,7 @@ import type { MySpend } from "@/lib/ask/spend";
 import type { FailedWrote } from "@/lib/ask/undo";
 import type { Part, ShownTurn } from "./use-ask";
 import { isTool, toolName, type ToolPart } from "./work-line";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * What a turn says in words, for the panel's one polite live
@@ -66,7 +67,7 @@ export function pausedWords(spend: Pick<MySpend, "resets_at" | "period">, zone: 
   if (spend.period === "day") return "Signet is paused until tomorrow.";
   const reset = new Date(spend.resets_at);
   const day = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: zone });
-  return `Signet is paused until ${day(reset) === day(new Date(now.getTime() + 86_400_000)) ? "tomorrow" : reset.toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}.`;
+  return `Signet is paused until ${day(reset) === day(new Date(now.getTime() + DAY_MS)) ? "tomorrow" : reset.toLocaleDateString("en-US", { weekday: "long", timeZone: zone })}.`;
 }
 
 /** What a "Needs you" ending asks for, and where to go: the last page the turn linked or read, else the page the question was asked on. */

@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
+import { clearFixturePeople } from "@/test/people";
 
 // D-509, migration 0094: an instruction's person becomes its expert, once, and a question's writer stays.
 const SQL = fs.readFileSync(path.join(process.cwd(), "drizzle/0094_requirement_experts.sql"), "utf8");
@@ -13,6 +14,7 @@ const copy = SQL.split("--> statement-breakpoint").filter((s) => !s.includes("AL
 describe("migration 0094", () => {
   it("moves an instruction's person to its expert, maps a sign-in name, leaves questions and strangers, and moves nothing twice", () => {
     const db = openDb(":memory:");
+    clearFixturePeople(db); // the migration maps a sign-in name to People; only Neil Carter is on it here (D-447)
     const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "RFP", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
     const neil = db.insert(S.people).values({ name: "Neil Carter" }).returning().get();
     const row = (ordinal: number, kind: "question" | "instruction", owner: string | null) =>

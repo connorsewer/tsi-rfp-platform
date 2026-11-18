@@ -17,9 +17,13 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { usd } from "@/lib/format/money";
 import { SelectionBar, type AnswerExperts } from "@/components/write/selection-bar";
 import { askOn } from "@/lib/ask/flag";
-import { rfpLob } from "@/lib/people/directory";
-import { ownedDomains, routeToOwner } from "@/lib/review/sme";
-import { draftRemainingAnswers, reviseAnswer, undoRevision } from "../actions";
+import { askRouting } from "@/lib/review/sme";
+import { acceptApproveRfpChange, approveCleanAnswersAction, decideRfpChange, draftRemainingAnswers, placeChangeAction, placeFactAction, redoRfpChange, reviseAnswer, undoRevision, writeBestGuessAction } from "../actions";
+import { pendingFor } from "@/lib/changes/proposed";
+import { changeRows, type ChangeRow } from "@/lib/export/changes-view";
+import { answerMarks } from "@/lib/write/answer-marks";
+import { guessView } from "@/lib/write/best-guess-view";
+import type { GuessView } from "@/lib/write/best-guess-view";
 import { uploadEditedCopy } from "../../export/actions";
 import { WordDesk, type WordScopeOption } from "@/components/write/word-desk";
 import type { SectionOut } from "@/components/write/document-view";
@@ -60,6 +64,22 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
   // D-204: the threads on each answer, for the margin.
   const threads = Object.fromEntries(threadsByQuestion(db, rfp_id, [signed.personId, signed.actorId]));
   const remaining = canWrite ? requirementsNeedingDraft(db, rfp_id).length : 0;
+  // D-522: one read gives each answer's mark and the clean count.
+  const marked = answerMarks(db, rfp_id);
+  // Design, 14 Nov: a Best guess row shows Signet's words to read and keep. Read only for the rows that carry the mark.
+  const now = new Date();
+  const guesses: Record<string, GuessView> = {};
+  for (const s of sections) for (const b of s.blocks) if (b.kind === "answer" && marked.marks.get(b.requirement_id) === "best_guess") {
+    const g = guessView(db, b.requirement_id, b.item?.version ?? null, now);
+    if (g) guesses[b.requirement_id] = g;
+  }
+  // A Change waiting row shows the change's old and new words, decided with the changes page's own acts. Read only for the rows with that mark.
+  const changes: Record<string, ChangeRow[]> = {};
+  if (canWrite) {
+    const waiting = pendingFor(db, rfp_id).filter((c) => c.target_type === "response_item" && marked.marks.get(c.target_id) === "proposed_change");
+    const target = new Map(waiting.map((c) => [c.proposed_change_id, c.target_id]));
+    for (const row of changeRows(db, waiting)) (changes[target.get(row.change_id)!] ??= []).push(row);
+  }
   return (
     <FiguresProvider rfpId={rfp_id} figures={figuresOf(db, rfp_id)}>
     <div className={poppins.variable}>
@@ -75,6 +95,10 @@ export default async function DocumentPage({ params }: PageProps<"/rfps/[rfp_id]
         threads={threads}
         me={signed.name}
         people={canWrite ? commentPeople(db, [signed.personId, signed.actorId]) : []}
+        marks={Object.fromEntries(marked.marks)}
+        guesses={canWrite ? { views: guesses, me: signed.name, cost: perDraft ? `About ${usd(perDraft)}.` : null, decide: decideRfpChange, write: writeBestGuessAction } : null}
+        changes={canWrite ? { rows: changes, decide: decideRfpChange.bind(null, rfp_id), acceptApprove: acceptApproveRfpChange.bind(null, rfp_id), redo: redoRfpChange.bind(null, rfp_id), place: placeChangeAction.bind(null, rfp_id), placeFact: placeFactAction.bind(null, rfp_id) } : null}
+        approve={canWrite ? { clean: marked.clean, run: approveCleanAnswersAction } : null}
         instructions={canWrite ? { state: placementState(db, rfp_id), check: suggestPlacementsAction } : null}
         draftAll={canWrite ? { remaining, cost: perDraft && remaining ? `about ${usd(perDraft * remaining)}` : null, running: isJobLive(latestDraftingJob(db, rfp_id)), run: draftRemainingAnswers, scope: libraryScopeLine(db, rfp_id) } : null}
         {...(canWrite && wordDeskOn() ? desk(rfp_id, sections, [signed.personId, signed.actorId]) : {})}
@@ -90,14 +114,8 @@ function Bar({ rfpId, sections, cost }: { rfpId: string; sections: ReturnType<ty
   const db = getDb();
   const experts: AnswerExperts = {};
   for (const s of sections) for (const b of s.blocks) if (b.kind === "answer" && b.item) experts[b.requirement_id] = b.expert;
-  const domains = ownedDomains(db);
-  const lob = rfpLob(db, rfpId);
-  const askTo: Record<string, string> = {};
-  for (const d of domains) {
-    const to = routeToOwner(db, d, { lob });
-    if (to.person_id) askTo[d] = to.name;
-  }
-  return <SelectionBar rfpId={rfpId} ask={askOn()} cost={cost} experts={experts} revise={reviseAnswer} undo={undoRevision} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfpId)} link={approveQuestionDispatch.bind(null, rfpId)} />;
+  const { domains, askTo, chosenTo } = askRouting(db, rfpId);
+  return <SelectionBar rfpId={rfpId} ask={askOn()} cost={cost} experts={experts} revise={reviseAnswer} undo={undoRevision} domains={domains} askTo={askTo} chosenTo={chosenTo} draft={draftQuestion.bind(null, rfpId)} link={approveQuestionDispatch.bind(null, rfpId)} />;
 }
 
 /** "1, 2 and 5". */

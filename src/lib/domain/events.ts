@@ -4,6 +4,7 @@ import { currentCharge } from "./charge";
 import type { Db } from "./db";
 import type { Via } from "./enums";
 import type { Tx } from "./tx";
+import { storedActorType } from "./actor-kind";
 
 /**
  * The one writer for the record (AGENTS.md rule 6: append-only, never updated or deleted).
@@ -18,7 +19,12 @@ import type { Tx } from "./tx";
  */
 export type WorkflowEventRow = typeof workflow_events.$inferSelect;
 
-export interface WorkflowEventInput extends Omit<typeof workflow_events.$inferInsert, "sequence"> {
+export interface WorkflowEventInput extends Omit<typeof workflow_events.$inferInsert, "sequence" | "actor_type"> {
+  /**
+   * D-447: the writer stores the type the actor id gives. A caller that knows it may pass it, and a word
+   * that disagrees fails under test. A caller that cannot know (a proposal run, a job) leaves it out.
+   */
+  actor_type?: (typeof workflow_events.$inferInsert)["actor_type"];
   /** How the act arrived (D-181). Stored in the metadata; inside an act, the act's own. */
   via?: Via;
 }
@@ -52,8 +58,8 @@ function chained(db: Db | Tx, inputs: WorkflowEventInput[]) {
   return inputs.map(({ via, metadata, ...rest }) => {
     const row = {
       ...rest,
-      // An outside agent is an integration whoever writes its event (AGENTS.md, D-189): never a Person in Activity.
-      actor_type: rest.actor_id.startsWith("agent.") ? ("integration" as const) : rest.actor_type,
+      // D-447: the type comes from the actor id (an agent is an integration whoever writes it, D-189), never the caller's word.
+      actor_type: storedActorType(db, rest.actor_id, rest.actor_type, rest.event_type),
       sequence: next++,
       event_id: rest.event_id ?? crypto.randomUUID(),
       event_at: rest.event_at ?? new Date().toISOString(),

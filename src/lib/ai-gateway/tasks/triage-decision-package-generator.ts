@@ -6,6 +6,7 @@ import { systemPrompt, userPrompt } from "./shared";
 /**
  * AI-TASK-006 triage_decision_package_generator. Vault: 05_AI/prompts/P006_Triage_Decision_Package.md.
  * Purpose: synthesize a decision package that supports a human pursue/no-pursue decision.
+ * Version 1.1.0 (11-14): the time to the deadline is counted in calendar days on the deadline's clock and said in the header's words, so "due later today" and "passed today" read apart.
  */
 export interface TriageDecisionPackageInput {
   package_completeness_summary: string;
@@ -25,7 +26,7 @@ export type TriageDecisionPackageOutputT = z.infer<typeof TriageDecisionPackageO
 
 export const triageDecisionPackageGeneratorTask: AiTask<TriageDecisionPackageInput, TriageDecisionPackageOutputT> = {
   id: "AI-TASK-006",
-  version: "1.0.0",
+  version: "1.1.0",
   tier: "reasoning",
   temperature: 0.1,
   outputSchema: TriageDecisionPackageOutput,

@@ -1,11 +1,13 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { doneCounts } from "@/lib/review/question-done";
 import { finalQaStatus, questionsNotDrafted, signOffFinalQa, startFinalQa } from "./final-qa";
 import { authorizeSubmission, confirmNoArtifacts, submissionChecklist } from "./submission";
 import { confirmStageChecks, stageStatus } from "@/lib/ingest/stage-checks";
+
+afterEach(() => vi.unstubAllEnvs());
 
 const NIKKI = "nikki.parker";
 const NOTE = "Read every answer against the questionnaire and the pricing appendix.";
@@ -122,6 +124,8 @@ describe("signOffFinalQa", () => {
   }
 
   it("needs a person and a note, and only happens in final QA", () => {
+    // The old way (FINAL_QA_START=press): a person starts final QA, and the start and the sign-off check. D-528's way is in final-qa-start.test.ts.
+    vi.stubEnv("FINAL_QA_START", "press");
     const { db, rfp, open } = seed();
     approve(db, open.response_item_id);
     expect(signOffFinalQa(db, { rfp_id: rfp.rfp_id, signed_off_by: NIKKI, note: NOTE }).ok).toBe(false);
@@ -180,6 +184,8 @@ describe("the checklist's final QA item", () => {
 
 describe("the stage checks as gates (D-151)", () => {
   it("refuses to start final QA until the Draft checks are confirmed, and to sign off until the Review checks are", () => {
+    // The old way (FINAL_QA_START=press): a person starts final QA, and the start and the sign-off check. D-528's way is in final-qa-start.test.ts.
+    vi.stubEnv("FINAL_QA_START", "press");
     const { db, rfp, open } = seed({ checks: false });
     approve(db, open.response_item_id);
     const start = startFinalQa(db, { rfp_id: rfp.rfp_id, started_by: NIKKI });
