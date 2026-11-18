@@ -269,7 +269,7 @@ export interface DebriefAnswer {
   mark: MarkRow | null;
 }
 
-/** Every approved answer in question order, with its current mark. */
+/** Every answer that shipped, approved or not, in question order, with its current mark. */
 export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
   // D-545: the versions that shipped, approved or not.
   const shipped = latestResponses(db, rfp_id);
