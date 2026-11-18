@@ -28,7 +28,10 @@ export interface LibraryRow {
   lastUsed: string | null;
   lastReviewed: string | null;
   nextReview: string | null;
+  /** The Expert (D-554), stored as `owner_id`. */
   owner: string | null;
+  /** D-554. The Writer, who keeps the entry current. */
+  writer?: string | null;
   origin: string;
   type: string;
   length: number;

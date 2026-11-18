@@ -2,7 +2,7 @@ import { and, gte, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { fact_stewardship, facts_registry, workflow_events } from "@/lib/domain/schema";
 import { DEFAULT_REVIEW_DAYS } from "@/lib/facts/terms";
-import { DAY_MS } from "@/lib/time/day";
+import { dueAt } from "./keeping-terms";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { tsiDay } from "@/lib/time/days";
 import { startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
@@ -26,8 +26,8 @@ export const DONE_EVENTS: Record<NeedReason, readonly WorkflowEventType[]> = {
   sent_before: ["content.trust_status_changed"],
 };
 
-/** Choosing an owner settles an item that waited on nobody. */
-const OWNER_EVENTS: readonly WorkflowEventType[] = ["content.owner_assigned", "fact.owner_set"];
+/** Naming an expert or a writer (D-554) settles an item that waited on nobody. */
+const OWNER_EVENTS: readonly WorkflowEventType[] = ["content.owner_assigned", "fact.owner_set", "content.writer_assigned", "fact.writer_set"];
 
 const ALL_EVENTS = [...new Set([...NEED_REASONS.flatMap((r) => DONE_EVENTS[r]), ...OWNER_EVENTS])];
 
@@ -52,10 +52,9 @@ function factDueReader(db: Db): FactDue {
   const asOf = new Map(db.select({ id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all().map((f) => [f.id, f.as_of] as const));
   const every = new Map(db.select({ id: fact_stewardship.fact_id, days: fact_stewardship.review_every_days }).from(fact_stewardship).all().map((s) => [s.id, s.days] as const));
   return (fact_id, previous) => {
-    const from = previous ?? asOf.get(fact_id) ?? null;
-    if (!from) return null;
-    const t = Date.parse(from.length === 10 ? `${from}T12:00:00Z` : from);
-    return Number.isFinite(t) ? t + (every.get(fact_id) ?? DEFAULT_REVIEW_DAYS) * DAY_MS : null;
+    // D-554: the one due-date sum every Library item uses.
+    const due = dueAt(previous ?? asOf.get(fact_id) ?? null, { days: every.get(fact_id) ?? DEFAULT_REVIEW_DAYS });
+    return due === null ? null : Date.parse(due);
   };
 }
 
@@ -67,6 +66,8 @@ function settles(r: Row, factDue: FactDue): boolean {
   if (r.event === "content.trust_status_changed") return (!!r.previous && WAITING_TRUST.has(r.previous)) || r.previous === r.next;
   if (r.event === "content.owner_assigned") return !r.previous;
   if (r.event === "fact.owner_set") return !(r.metadata as { previous_owner_id?: string | null } | null)?.previous_owner_id;
+  if (r.event === "content.writer_assigned") return !r.previous;
+  if (r.event === "fact.writer_set") return !(r.metadata as { previous_writer_id?: string | null } | null)?.previous_writer_id;
   if (r.event === "fact.confirmed" || r.event === "fact.value_changed") {
     // Only a fact that was due when it was confirmed: confirming a current fact is routine.
     const due = factDue(r.id!, (r.metadata as { previous_confirmed_at?: string | null } | null)?.previous_confirmed_at ?? null);

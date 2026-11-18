@@ -25,8 +25,11 @@ export type NeedReason = (typeof NEED_REASONS)[number];
 /** The cleanup flags that hold an entry back from a bulk approval (cleanup.ts HOLDS); the others wait for later. */
 export const NEED_FLAGS: readonly CleanupFlag[] = ["folded", "conflict", "facts", "no_answer", "out_of_date"];
 
-/** How the owner was found: the item's own, its backup, the subject area's (owner or backup), or nobody. */
-export type OwnerWhy = "own" | "own_away" | "backup" | "area" | "nobody";
+/**
+ * How the person was found: the item's writer (D-554), its expert, the expert's backup, the subject area's
+ * (owner or backup), or nobody. `_away`: named but away, with nobody to cover.
+ */
+export type OwnerWhy = "writer" | "writer_away" | "expert" | "expert_away" | "backup" | "area" | "nobody";
 
 export interface NeedItem {
   /** `entry:<id>` or `fact:<id>`. */
@@ -76,13 +79,13 @@ export function whoReader(db: Db, now: Date): Who {
   };
 }
 
-/** D-548 owner rule, in order: the item's owner (or its backup while away), then the subject area, then nobody. */
+/** D-548 expert rule, in order: the item's expert (or the area's cover while away), then the subject area, then nobody. */
 export function entryOwner(who: Who, owner_id: string | null, domains: readonly string[]): { owner: string | null; why: OwnerWhy } {
   if (who.usable(owner_id)) {
-    if (!who.away(owner_id)) return { owner: owner_id, why: "own" };
+    if (!who.away(owner_id)) return { owner: owner_id, why: "expert" };
     // An entry has no backup of its own; the area's cover takes it while the owner is away.
     const area = who.area(domains);
-    return area && area !== owner_id ? { owner: area, why: "area" } : { owner: owner_id, why: "own_away" };
+    return area && area !== owner_id ? { owner: area, why: "area" } : { owner: owner_id, why: "expert_away" };
   }
   const area = who.area(domains);
   return area ? { owner: area, why: "area" } : { owner: null, why: "nobody" };
@@ -90,12 +93,24 @@ export function entryOwner(who: Who, owner_id: string | null, domains: readonly 
 
 export function factOwner(who: Who, owner_id: string | null, backup_id: string | null): { owner: string | null; why: OwnerWhy } {
   if (who.usable(owner_id)) {
-    if (!who.away(owner_id)) return { owner: owner_id, why: "own" };
+    if (!who.away(owner_id)) return { owner: owner_id, why: "expert" };
     if (who.usable(backup_id) && !who.away(backup_id)) return { owner: backup_id, why: "backup" };
-    return { owner: owner_id, why: "own_away" };
+    return { owner: owner_id, why: "expert_away" };
   }
   if (who.usable(backup_id)) return { owner: backup_id, why: "backup" };
   return { owner: null, why: "nobody" };
+}
+
+/**
+ * D-554: who an item waits on, from its first reason. A review waits on the expert's sign-off; everything
+ * else is upkeep and waits on the writer. A writer who left counts as none, and while the writer is away
+ * the expert rule (backup, then the area's cover) takes it. With no writer it is the expert rule, as before.
+ */
+export function waitsOn(who: Who, first: NeedReason, writer_id: string | null, expert: () => { owner: string | null; why: OwnerWhy }): { owner: string | null; why: OwnerWhy } {
+  if (first === "review_needed" || !who.usable(writer_id)) return expert();
+  if (!who.away(writer_id)) return { owner: writer_id, why: "writer" };
+  const cover = expert();
+  return cover.owner && cover.owner !== writer_id && !who.away(cover.owner) ? cover : { owner: writer_id, why: "writer_away" };
 }
 
 const memo = new WeakMap<Db, { key: string; items: readonly NeedItem[] }>();
@@ -149,7 +164,7 @@ function readNeeds(db: Db, now: Date): NeedItem[] {
       }
     });
     if (!reasons.length) continue;
-    const { owner, why } = entryOwner(who, r.owner, r.topic);
+    const { owner, why } = waitsOn(who, reasons[0], r.writer ?? null, () => entryOwner(who, r.owner, r.topic));
     items.push({
       key: `entry:${r.id}`,
       kind: "entry",
@@ -175,7 +190,7 @@ function readNeeds(db: Db, now: Date): NeedItem[] {
     // Due: never dated or confirmed, or its review period has run out (D-101). Owned or not.
     if (!s || (s.due_at && Date.parse(s.due_at) > now.getTime())) continue;
     const k = kept.get(f.fact_id);
-    const { owner, why } = factOwner(who, k?.owner_id ?? null, k?.backup_id ?? null);
+    const { owner, why } = waitsOn(who, "fact_due", k?.writer_id ?? null, () => factOwner(who, k?.owner_id ?? null, k?.backup_id ?? null));
     items.push({
       key: `fact:${f.fact_id}`,
       kind: "fact",
