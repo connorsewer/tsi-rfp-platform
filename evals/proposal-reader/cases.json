@@ -1,5 +1,5 @@
 {
-  "note": "D-552. Three made-up proposals, built at run time: two PDFs and one workbook. Nothing here is a real client or a real TSI price. `answers` are TSI's answers that must each come out whole in one piece. `prices` are planted price figures that must never be sent to the model or kept. `junk` are words that must never be kept in a piece (cover, legend, the buyer's own instructions, a signature).",
+  "note": "D-552. Five made-up proposals, built at run time: three PDFs and two workbooks. Nothing here is a real client or a real TSI price. `answers` are TSI's answers that must each come out whole in one piece. `prices` are planted price figures that must never be sent to the model or kept. `junk` are words that must never be kept in a piece (cover, legend, the buyer's own instructions, a signature).",
   "cases": [
     {
       "slug": "fairview-narrative-pdf",
@@ -213,6 +213,105 @@
       ],
       "junk": [
         "Offerors shall answer"
+      ]
+    },
+    {
+      "slug": "summit-required-response-xlsx",
+      "type": "workbook",
+      "sheets": [
+        {
+          "name": "Requirements",
+          "rows": [
+            [
+              "Ref",
+              "Requirement",
+              "Required Response"
+            ],
+            [
+              "R-1",
+              "State how many years you have served utilities.",
+              "TSI has served gas and electric utilities for more than thirty years, from offices in four states."
+            ],
+            [
+              "R-2",
+              "Describe your call recording.",
+              "Every call is recorded and kept for two years, and supervisors can play any call the same day."
+            ],
+            [
+              "R-3",
+              "Describe your fees for this work.",
+              "Our fee is twenty-two percent of amounts collected, plus USD 1,250 per month for the client portal."
+            ],
+            [
+              "R-4",
+              "Describe your payment options.",
+              "Customers can pay online, by phone or by mail, and receive a receipt the same day."
+            ]
+          ]
+        }
+      ],
+      "answers": [
+        "TSI has served gas and electric utilities for more than thirty years, from offices in four states.",
+        "Every call is recorded and kept for two years, and supervisors can play any call the same day.",
+        "Customers can pay online, by phone or by mail, and receive a receipt the same day."
+      ],
+      "prices": [
+        "twenty-two percent",
+        "1,250"
+      ],
+      "junk": [
+        "Required Response"
+      ]
+    },
+    {
+      "slug": "maple-two-answers-pdf",
+      "type": "pdf",
+      "lines": [
+        {
+          "text": "Section 4 - Staffing and Training",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "4.1 Describe the staff assigned to this account.",
+          "size": 10
+        },
+        {
+          "text": "A dedicated team of six agents and one supervisor will work this account from our Pennsylvania office.",
+          "size": 10
+        },
+        {
+          "text": "4.2 Describe the training your agents receive.",
+          "size": 10
+        },
+        {
+          "text": "New agents complete three weeks of classroom training and pass a written test before they take calls.",
+          "size": 10
+        },
+        {
+          "text": "Section 5 - Price Proposal",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "Hourly rate for special projects: 1.5 times the standard rate of 95 dollars.",
+          "size": 10
+        },
+        {
+          "text": "Authorized Signature: ____________________",
+          "size": 10
+        }
+      ],
+      "answers": [
+        "A dedicated team of six agents and one supervisor will work this account from our Pennsylvania office.",
+        "New agents complete three weeks of classroom training and pass a written test before they take calls."
+      ],
+      "prices": [
+        "95 dollars",
+        "1.5 times"
+      ],
+      "junk": [
+        "Authorized Signature"
       ]
     }
   ]
