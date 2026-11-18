@@ -8,7 +8,8 @@ import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { stripMarkers } from "@/lib/export/word-tags";
-import { candidatesFor, effectiveFacts, extractNumbers, factsForRfp, matchesFact, normalizeUnit, type FactRow, type NumberMention } from "@/lib/governance/numbers";
+import { candidatesFor, extractNumbers, matchesFact, normalizeUnit, type NumberMention } from "@/lib/governance/numbers";
+import { factsFor, REGISTRY_SUBJECT, subjectOfRfp, type FactRow } from "@/lib/facts/resolve";
 import { editChanges } from "@/lib/library/edit-proposals";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
@@ -63,9 +64,9 @@ function acceptedChange(db: Db, change_id: string): Found | null {
   const change = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, change_id)).get();
   if (!change || change.target_type !== "response_item" || change.decision !== "accepted" || !change.rfp_id) return null;
   const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get()?.lob ?? null;
-  const candidates = factsForRfp(db, change.rfp_id);
+  const candidates = factsFor(db, subjectOfRfp(change.rfp_id));
   // The row a value is kept against: the one the number check reads everywhere (an overlay over the registry).
-  const rows = new Map(effectiveFacts(db.select().from(facts_registry).all()).map((c) => [c.label, c.fact] as const));
+  const rows = new Map(factsFor(db, REGISTRY_SUBJECT).map((c) => [c.label, c.fact] as const));
   // The facts the old version's number check named, to settle a figure two facts could state.
   const named = new Set(
     (db

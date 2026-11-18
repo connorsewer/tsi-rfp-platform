@@ -1,6 +1,7 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
+import { factsFor, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
 import type { AiGateway, UntrustedText } from "@/lib/ai-gateway/contracts";
 import { GATE_FINAL_DISPOSITION } from "@/lib/domain/enums";
 import { gateAssessorTask } from "@/lib/ai-gateway/tasks/gate-assessor";
@@ -183,10 +184,13 @@ export async function assessGates(db: Db, gateway: AiGateway, rfp_id: string, co
  * the registry row with the same label (D-009), and says so.
  */
 export function registryFacts(db: Db): UntrustedText[] {
-  const rows = db.select().from(facts_registry).all();
-  const overlayLabels = new Set(rows.filter((r) => r.source === "demo_overlay").map((r) => r.label));
-  return rows
-    .filter((r) => r.source === "demo_overlay" || !overlayLabels.has(r.label))
+  // The rows that count (D-547 resolver), in the registry's own order.
+  const counted = new Set(factsFor(db, REGISTRY_SUBJECT).map((c) => c.fact.fact_id));
+  return db
+    .select()
+    .from(facts_registry)
+    .all()
+    .filter((r) => counted.has(r.fact_id))
     .map((r) => ({
       source_object_type: "facts_registry",
       source_object_id: r.fact_id,

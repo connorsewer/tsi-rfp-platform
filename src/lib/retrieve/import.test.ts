@@ -17,7 +17,7 @@ import { attachedFilesOf, statusOf } from "./import/responsive-docs";
 import { mapHeader, toRecord, type ResponsiveRecord } from "./import/responsive";
 import { demoOverlayRows, fixtureRegistryRows, parseFactsRegistry, readFactsRegistry } from "./import/facts-registry";
 import { importAll, kbContentType, kbTrustStatus, lobTagsFor } from "./import";
-import { effectiveFacts } from "@/lib/governance/numbers";
+import { effectiveFacts } from "@/lib/facts/resolve";
 
 const p = (style: string | null, text: string, drawing = false) =>
   `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}` +

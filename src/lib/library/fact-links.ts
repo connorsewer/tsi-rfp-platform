@@ -3,7 +3,8 @@ import { textHash32 } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { effectiveFacts, extractNumbers, flagFor, type FactRow, type NumberMention } from "@/lib/governance/numbers";
+import { extractNumbers, flagFor, type NumberMention } from "@/lib/governance/numbers";
+import { CERTIFICATIONS_LABEL, certificationsFact, certificationsFor, effectiveFacts, factsFor, REGISTRY_SUBJECT, type FactRow } from "@/lib/facts/resolve";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
@@ -21,8 +22,6 @@ import { log } from "@/lib/log/logger";
  *   flags are replaced, so the Library's Facts filter and the approval check see the change.
  */
 
-const CERTIFICATIONS_LABEL = "Certifications";
-
 export interface FactLink {
   fact_id: string;
   mention: string;
@@ -36,11 +35,6 @@ const textHashOf = textHash32;
 
 /** The words a number flag is about: its detail opens with them in quotes. */
 const quoted = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
-
-/** The certifications fact as the checks read it: the overlay row when there is one. */
-export function certificationsFact(rows: FactRow[]): FactRow | undefined {
-  return effectiveFacts(rows).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact;
-}
 
 /** Links from a facts read: figures matched to a fact (either way), and every certification claim. */
 export function linksFromFlags(flags: GovernanceFlag[], certFactId: string | undefined): FactLink[] {
@@ -119,7 +113,7 @@ const sameLinks = (a: FactLink[], b: FactLink[]) => {
  */
 function bringLinksUpToDate(db: Db, ids?: readonly string[]): { changed: string[] } {
   const client = rawClient(db);
-  const cert = certificationsFact(db.select().from(facts_registry).all());
+  const cert = certificationsFor(db, REGISTRY_SUBJECT);
   const rows = answerRows(db, ids ? [...ids] : undefined);
   const existing = new Map<string, Array<FactLink & { content_hash: string }>>();
   const where = ids ? `WHERE content_item_id IN (${rows.map(() => "?").join(", ")})` : "";
@@ -188,7 +182,7 @@ export interface FactLinkCount {
 /** Per fact id, the answers in use that state it, on their current text. A superseded row's links count toward the row that replaced it. */
 export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
   const effective = new Map<string, string>();
-  for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
+  for (const c of factsFor(db, REGISTRY_SUBJECT)) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
     if (c.superseded) effective.set(c.superseded.fact_id, c.fact.fact_id);
   }
@@ -224,7 +218,7 @@ export function statingAnswers(db: Db): Map<string, Array<{ id: string; title: s
 
 function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();
-  for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
+  for (const c of factsFor(db, REGISTRY_SUBJECT)) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
     if (c.superseded) effective.set(c.superseded.fact_id, c.fact.fact_id);
   }

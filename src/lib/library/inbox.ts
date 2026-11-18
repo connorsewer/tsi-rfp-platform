@@ -3,7 +3,8 @@ import { createHash } from "node:crypto";
 import { diffWords } from "diff";
 import { and, desc, eq, inArray, isNotNull, like, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, facts_registry, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { content_items, people, requirements, response_items, rfp_opportunities, shipped_answers, sme_questions, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
+import { certificationsText, REGISTRY_SUBJECT } from "@/lib/facts/resolve";
 import { isAnswerWords } from "@/lib/review/verdict-words";
 import { certificationCheck } from "@/lib/governance/certifications";
 import type { DiffPart } from "@/lib/export/changes-view";
@@ -150,11 +151,6 @@ export function openClaimFlags(text: string, stored: GovernanceFlag[], certifica
     return f.kind === "promise_expansion" && !!f.claim_text && text.includes(f.claim_text.trim());
   });
   return [...blocked, ...held];
-}
-
-function certificationsRow(db: Db): string | undefined {
-  const rows = db.select().from(facts_registry).where(eq(facts_registry.label, "Certifications")).all();
-  return (rows.find((r) => r.source === "demo_overlay") ?? rows[0])?.value_text;
 }
 
 /** The latest version of each requirement's answer, when that version is approved or final. */
@@ -403,7 +399,7 @@ function asCandidate(raw: Raw, match: InboxMatch | null, certifications: string 
 export function approvedCandidate(db: Db, response_item_id: string): (InboxCandidate & { cited: string[] }) | null {
   const raw = approvedAnswers(db, [response_item_id])[0];
   if (!raw || qualityFlags(raw.text).length) return null;
-  return { ...asCandidate(raw, closestFor(db)(raw), certificationsRow(db)), cited: raw.cited };
+  return { ...asCandidate(raw, closestFor(db)(raw), certificationsText(db, REGISTRY_SUBJECT)), cited: raw.cited };
 }
 
 export function libraryInbox(db: Db): Inbox {
@@ -414,7 +410,7 @@ export function libraryInbox(db: Db): Inbox {
   let in_library = 0;
   let unread = 0;
   const open: InboxCandidate[] = [];
-  const certifications = certificationsRow(db);
+  const certifications = certificationsText(db, REGISTRY_SUBJECT);
   const closest = closestFor(db);
   for (const raw of raws) {
     const match = closest(raw);

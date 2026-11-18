@@ -7,6 +7,7 @@ import { demoOverlayRows } from "@/lib/retrieve/import/facts-registry";
 import { policy } from "@/config/policy";
 import { applyPolicyValues, resetPolicy } from "@/lib/policy/values";
 import { extractNumbers, numberCheck } from "./numbers";
+import { subjectOfRfp } from "@/lib/facts/resolve";
 import { certificationCheck, versionCheck } from "./certifications";
 import { trustFlags } from "./trust";
 import { promiseCheck } from "./promises";
@@ -102,7 +103,7 @@ describe("numberCheck", () => {
   it("is green when the number matches the fact the judge picked", async () => {
     const { db, rfp_id } = seed();
     const gateway = stubGateway({ choices: ["Managed receivables"] });
-    const { flags } = await numberCheck(db, gateway, "TSI manages $60B+ in receivables.", "test", rfp_id);
+    const { flags } = await numberCheck(db, gateway, "TSI manages $60B+ in receivables.", "test", subjectOfRfp(rfp_id));
     expect(flags).toHaveLength(1);
     expect(flags[0]).toMatchObject({ kind: "number_check", verdict: "green", fact_id: "managed-receivables" });
   });

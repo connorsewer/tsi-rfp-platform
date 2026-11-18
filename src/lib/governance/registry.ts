@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, requirements, response_items } from "@/lib/domain/schema";
 import { APP_SOURCE } from "@/lib/facts/terms";
-import { effectiveFacts, sourceLabel, type FactRow } from "./numbers";
+import { sourceLabel } from "./numbers";
+import { effectiveFacts, type FactRow } from "@/lib/facts/resolve";
 
 /**
  * WO-governance item 6. The facts table as the number check reads it: overlay
