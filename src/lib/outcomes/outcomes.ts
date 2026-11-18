@@ -213,11 +213,14 @@ export interface MarkInput {
   marked_by: string;
 }
 
-/** Marks the answer that shipped: the latest version, when it is approved. A note on what to rework helps, and is optional (D-545). */
+/**
+ * Marks the answer that shipped: the latest version, approved or not, since a bid can go out with answers
+ * nobody approved in Signet (D-545). A note on what to rework helps, and is optional.
+ */
 export function markAnswer(db: Db, input: MarkInput): Result<MarkRow> {
   if (!input.marked_by.trim()) return { ok: false, error: "Name the person marking this answer." };
-  const answer = latestResponses(db, input.rfp_id, { approvedOnly: true }).get(input.requirement_id);
-  if (!answer) return { ok: false, error: "Only an approved answer can be marked." };
+  const answer = latestResponses(db, input.rfp_id).get(input.requirement_id);
+  if (!answer || !answer.response_text.trim()) return { ok: false, error: "This question has no answer to mark." };
   const note = clean(input.note);
 
   const row = db
@@ -241,7 +244,7 @@ export function markAnswer(db: Db, input: MarkInput): Result<MarkRow> {
     reason: note,
     related_object_type: "response_item",
     related_object_id: answer.response_item_id,
-    metadata: { requirement_id: input.requirement_id, mark: input.mark, version: answer.version, source_content_item_ids: answer.source_content_item_ids },
+    metadata: { requirement_id: input.requirement_id, mark: input.mark, version: answer.version, approved: answer.status === "approved", source_content_item_ids: answer.source_content_item_ids },
   });
   return { ok: true, value: row };
 }
@@ -268,7 +271,8 @@ export interface DebriefAnswer {
 
 /** Every approved answer in question order, with its current mark. */
 export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
-  const approved = latestResponses(db, rfp_id, { approvedOnly: true });
+  // D-545: the versions that shipped, approved or not.
+  const shipped = latestResponses(db, rfp_id);
   const marks = currentMarks(db, rfp_id);
   return db
     .select()
@@ -277,9 +281,10 @@ export function debriefAnswers(db: Db, rfp_id: string): DebriefAnswer[] {
     .orderBy(asc(requirements.ordinal))
     .all()
     .flatMap((q) => {
-      const a = approved.get(q.requirement_id);
+      const a = shipped.get(q.requirement_id);
       if (!a) return [];
       const text = proseText(a.response_text).replace(/\s+/g, " ").trim();
+      if (!text) return [];
       return [
         {
           requirement_id: q.requirement_id,

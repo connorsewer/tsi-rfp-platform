@@ -74,6 +74,23 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
 
   // Debrief is the one page where a closed RFP's record is still changed, so it
   // lifts the layout's record frame: its forms and "Only … can" lines stay.
+  // D-545: the debrief is the primary once the outcome is on record; before that, Record outcome is.
+  const debriefForm = (
+    <DebriefForm
+      key={readKey}
+      rfpId={rfp_id}
+      actorName={me}
+      won={outcome?.final_outcome === "won"}
+      submit={submitDebrief}
+      primary={!!outcome}
+      suggested={
+        notes?.debrief && p
+          ? { what_worked: p.what_worked || null, what_to_change: p.what_to_change || null, awarded_to: p.awarded_to, award_value: p.award_value ?? null, award_price: p.award_price ?? null, award_bidders: p.award_bidders ?? null }
+          : undefined
+      }
+      from={notes?.debrief && p && hasAward(p) ? (fromRead(notes.read) ?? undefined) : undefined}
+    />
+  );
   return (
     <RecordFrame closed={false}>
     <div className="@container grid w-full items-start @4xl:grid-cols-[minmax(0,1fr)_20rem] @4xl:gap-card-gap">
@@ -186,6 +203,8 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
                         ],
                       ] as Array<[string, React.ReactNode]>)
                     : []),
+                  // D-545: a debrief can come before the outcome, so it says so rather than read as a loss.
+                  ...(outcome ? [] : ([["Outcome", "No outcome recorded yet"]] as Array<[string, string]>)),
                   ["Recorded by", `${who(d.recorded_by)}, ${formatDateTime(d.recorded_at)}`],
                 ]}
               />
@@ -208,23 +227,15 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           {!canEdit ? (
             !debrief && <WhoCan action="app/rfps/[rfp_id]/submission/debrief/actions.ts submitDebrief" act="record the debrief" />
           ) : (
-            <details key={readKey} open={!debrief || !!notes?.debrief} className="group/later">
-              <summary className={cn(OPENER, "group-open/later:mb-3")}>
-                {debrief ? "Record a new debrief" : "Record the debrief"}
-              </summary>
-              <DebriefForm
-                rfpId={rfp_id}
-                actorName={me}
-                won={outcome?.final_outcome === "won"}
-                submit={submitDebrief}
-                suggested={
-                  notes?.debrief && p
-                    ? { what_worked: p.what_worked || null, what_to_change: p.what_to_change || null, awarded_to: p.awarded_to, award_value: p.award_value ?? null, award_price: p.award_price ?? null, award_bidders: p.award_bidders ?? null }
-                    : undefined
-                }
-                from={notes?.debrief && p && hasAward(p) ? (fromRead(notes.read) ?? undefined) : undefined}
-              />
-            </details>
+            // With no debrief yet the form is open and needs no opener; a later one folds under "Record a new debrief".
+            !debrief ? (
+              debriefForm
+            ) : (
+              <details key={readKey} open={!!notes?.debrief} className="group/later">
+                <summary className={cn(OPENER, "group-open/later:mb-3")}>Record a new debrief</summary>
+                {debriefForm}
+              </details>
+            )
           )}
         </Section>
 
@@ -236,7 +247,7 @@ export default async function DebriefPage({ params, searchParams }: PageProps<"/
           aside={answers.length ? <span className="text-meta text-muted-foreground">{marked} of {answers.length} marked. A mark moves the answer&rsquo;s library sources up or down in search.{canEdit ? "" : " Only writers mark answers."}</span> : null}
         >
           {answers.length === 0 ? (
-            <EmptyState icon={ThumbsUp} className="py-0" title="No approved answers on this RFP, so there is nothing to mark." />
+            <EmptyState icon={ThumbsUp} className="py-0" title="No answers on this RFP, so there is nothing to mark." />
           ) : (
             <ul className="flex flex-col divide-y divide-border border-y border-border">
               {answers.map((a) => (

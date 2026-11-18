@@ -94,18 +94,18 @@ describe("editDebrief", () => {
 });
 
 describe("markAnswer", () => {
-  it("marks only approved answers, and the latest mark wins", () => {
+  it("marks the answer that shipped, approved or not (D-545), and the latest mark wins", () => {
     const db = openDb(":memory:");
     const { rfp, reqs } = rfpWith(db, "SGI collections", "SGI", [{ sources: [] }, { sources: [], status: "drafted" }]);
-    expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[1].requirement_id, mark: "reuse", marked_by: "nikki.parker" })).toMatchObject({ ok: false });
+    expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[1].requirement_id, mark: "reuse", marked_by: "nikki.parker" }).ok).toBe(true);
     expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[0].requirement_id, mark: "reuse", marked_by: "nikki.parker" }).ok).toBe(true);
     expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[0].requirement_id, mark: "rework", note: "Update the SOC 2 date.", marked_by: "nikki.parker" }).ok).toBe(true);
 
     const answers = debriefAnswers(db, rfp.rfp_id);
-    expect(answers).toHaveLength(1);
+    expect(answers).toHaveLength(2);
     expect(answers[0].label).toBe("4.01");
     expect(answers[0].mark?.mark).toBe("rework");
-    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "response_item.outcome_marked")).all()).toHaveLength(2);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "response_item.outcome_marked")).all()).toHaveLength(3);
   });
 });
 

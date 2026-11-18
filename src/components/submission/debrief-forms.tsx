@@ -37,10 +37,13 @@ export function DebriefForm({
   initial,
   suggested,
   from,
+  primary = true,
 }: {
   rfpId: string;
   actorName?: string;
   won: boolean;
+  /** False while another act on the page is its one primary (the outcome, before one is recorded): the button is outlined and shows no key. */
+  primary?: boolean;
   submit: Submit;
   initial?: DebriefDraft;
   /** D-118: a new debrief filled in from the notes a person pasted. */
@@ -177,6 +180,8 @@ export function DebriefForm({
       </details>
       <ActFooter
         act={initial ? "Save debrief" : "Record debrief"}
+        primary={primary}
+        variant={primary ? undefined : "outline"}
         actorName={actorName}
         pending={pending}
         missing={missing}

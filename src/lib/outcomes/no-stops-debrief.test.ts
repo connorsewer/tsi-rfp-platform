@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { recordOutcome } from "@/lib/export/submission";
-import { markAnswer, recordDebrief } from "./outcomes";
+import { debriefAnswers, markAnswer, recordDebrief } from "./outcomes";
 
 /** D-545: the post-mortem never waits. A bid sent outside Signet has no receipt here, and the lessons may come before the outcome. */
 describe("Debrief for any RFP", () => {
@@ -30,5 +30,15 @@ describe("Debrief for any RFP", () => {
   it("marks an answer to rework with no note", () => {
     const { db, rfp_id, requirement_id } = seed();
     expect(markAnswer(db, { rfp_id, requirement_id, mark: "rework", note: "", marked_by: "joana.reyes" }).ok).toBe(true);
+  });
+
+  it("marks the answer that shipped when nobody approved it in Signet", () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const latest = db.insert(S.response_items).values({ rfp_id, requirement_id, response_text: "Yes, with a change.", status: "drafted", version: 2 }).returning().get();
+    expect(debriefAnswers(db, rfp_id)).toMatchObject([{ requirement_id, response_item_id: latest.response_item_id, version: 2 }]);
+    const r = markAnswer(db, { rfp_id, requirement_id, mark: "reuse", note: null, marked_by: "joana.reyes" });
+    expect(r.ok && r.value.response_item_id).toBe(latest.response_item_id);
+    const e = db.select().from(S.workflow_events).all().find((x) => x.event_type === "response_item.outcome_marked")!;
+    expect(e.metadata).toMatchObject({ version: 2, approved: false });
   });
 });

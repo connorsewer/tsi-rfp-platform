@@ -80,8 +80,9 @@ function editPreview(db: Db, i: { rfp_id: string; debrief_id: string } & Words):
 }
 
 function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; mark: (typeof ANSWER_OUTCOME_MARK)[number]; note: string }): ActionPreview | ActionRefusal {
-  const answer = latestResponses(db, i.rfp_id, { approvedOnly: true }).get(i.requirement_id);
-  if (!answer) return nope("Only an approved answer can be marked.");
+  // D-545: the version that shipped, approved or not.
+  const answer = latestResponses(db, i.rfp_id).get(i.requirement_id);
+  if (!answer || !answer.response_text.trim()) return nope("This question has no answer to mark.");
   const now = currentMarks(db, i.rfp_id).get(i.requirement_id);
   if (now && now.mark === i.mark && (now.note ?? null) === clean(i.note)) return refusal("act_no_change", { what: "The answer's mark" });
   return {
