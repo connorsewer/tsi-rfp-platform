@@ -137,6 +137,38 @@ describe("a filled workbook (D-533)", () => {
     });
     expect((await splitWorkbook(file)).pieces).toEqual([]);
   });
+
+  // The shapes of two questionnaires TSI sent that gave no answers before (Santander and Panacea, Nov 2026);
+  // the buyers' own files stay out of the repository, so their headers and layout are copied here.
+  it("reads a Santander layout: Response Type says what kind of answer is wanted, and the vendor's column holds it", async () => {
+    const file = await workbook("santander.xlsx", (book) => {
+      book.addWorksheet("Vendor Info").addRow(["Vendor name", "Transworld Systems Inc."]);
+      const s = book.addWorksheet("Questionnaire");
+      s.addRow(["ID", "Category", "Question", "Response Type", "Required", "Y/N/N/A", "Vendor Response (Narrative/Table)", "Attachment(s) / URL(s)"]);
+      s.addRow(["1", "Company", "Provide a brief overview of your company.", "Narrative", "Yes", "", "TSI has served clients since 1970.", ""]);
+      s.addRow(["2", "Fraud", "Do you screen new accounts for fraud?", "Y/N + Narrative", "Yes", "Y", "Every new account is screened before work starts.", ""]);
+      s.addRow(["3", "Fraud", "Describe your fraud reporting.", "Narrative", "No", "", "", ""]);
+    });
+    const split = await splitWorkbook(file);
+    expect(split.pieces.map((p) => [p.question, p.answer])).toEqual([
+      ["1 Provide a brief overview of your company.", "TSI has served clients since 1970."],
+      ["2 Do you screen new accounts for fraud?", "Every new account is screened before work starts."],
+    ]);
+  });
+
+  it("reads a Panacea layout: no header names the question, and TSI's long answers are never taken as the questions", async () => {
+    const file = await workbook("panacea.xlsx", (book) => {
+      const s = book.addWorksheet("Servicer RFP");
+      s.addRow(["Category", "Response", "Other relevant information (links, visuals, etc)"]);
+      s.addRow(["Company Overview & Experience", "", ""]);
+      s.addRow(["Describe your company's history servicing student loans.", "Established in 1969, UAS was the first company to focus on servicing loans for schools, and it has grown with its clients every year since.", ""]);
+      s.addRow(["What is your current portfolio?", "UAS services an active portfolio of loans for schools across the country, with balances of every size and age.", "Client reference available on request."]);
+      s.addRow(["How do you handle borrower complaints?", "", ""]);
+    });
+    const split = await splitWorkbook(file);
+    expect(split.pieces.map((p) => p.question)).toEqual(["Describe your company's history servicing student loans.", "What is your current portfolio?"]);
+    expect(split.pieces[0].answer).toMatch(/^Established in 1969/);
+  });
 });
 
 describe("a PDF (D-533)", () => {

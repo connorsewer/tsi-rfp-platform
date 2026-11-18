@@ -173,3 +173,24 @@ describe("cellText number formats (Write test pass: 1.10 read as 1.1)", () => {
     expect(cellText(ws.getCell("A2"))).toBe("1.1");
   });
 });
+
+describe("a blank questionnaire with a Response Type column (Santander shape)", () => {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "xlsx-santander-")), "q.xlsx");
+  beforeAll(async () => {
+    const ExcelJS = (await import("exceljs")).default;
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet("Questionnaire");
+    ws.addRow(["ID", "Category", "Question", "Response Type", "Required", "Y/N/N/A", "Vendor Response (Narrative/Table)"]);
+    ws.addRow(["1", "Company", "Provide a brief overview of your company.", "Narrative", "Yes"]);
+    ws.addRow(["2", "Fraud", "Do you screen new accounts for fraud?", "Y/N + Narrative", "Yes"]);
+    await wb.xlsx.writeFile(file);
+  });
+  afterAll(() => fs.rmSync(path.dirname(file), { recursive: true, force: true }));
+
+  it("writes the answer in the vendor's column, never in Response Type", async () => {
+    const [l] = await questionnaireLayoutForFile(file);
+    expect(l.question_column_letter).toBe("C");
+    expect(l.answer_column_letter).toBe("G");
+    expect(l.answer_by).toBe("header");
+  });
+});
