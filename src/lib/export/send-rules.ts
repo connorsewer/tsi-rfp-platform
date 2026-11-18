@@ -1,15 +1,14 @@
 import { policy } from "@/config/policy";
 
 /**
- * D-529 (B11 to B14). The send reads what was checked at approval, not every answer again: an
- * approved version stops it only when the checks never read it or its cited Library text changed
- * after approval. One Submit check, "Submission instructions read", and an unread addendum stop it;
+ * D-529 (B11 to B14). Send lists what was checked at approval, not every answer again: an
+ * approved version is listed only when the checks never read it or its cited Library text changed
+ * after approval. One Submit check, "Submission instructions read", and an unread addendum are listed;
  * the other portal checks stay on Files and checks. The pricing and signed-form rows go: a form the
- * buyer sent is a required file, and its own row stops the send. No written condition passes a [To confirm] blank.
+ * buyer sent is a required file, with its own row. D-545: nothing on the list stops the send.
  *
- * Off (`policy.submission.checks_at_approval`, pending Connor; env `SEND_CHECKS=at_approval` turns it on,
- * `all` keeps it off), every portal check and both
- * form rows stop the send as before, and a condition can pass a blank.
+ * On since 18 Nov (`policy.submission.checks_at_approval`, Connor). Env `SEND_CHECKS=all` turns it off,
+ * and Send lists every portal check and both form rows as before.
  */
 export function sendChecksAtApproval(): boolean {
   const env = process.env.SEND_CHECKS?.trim();

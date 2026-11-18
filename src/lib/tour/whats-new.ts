@@ -31,7 +31,8 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-18", place: "Changes from Word", text: "Pictures Word keeps in its older form now come back. A picture or chart Signet cannot show is named in the line after the upload, not offered to accept.", topic: "word-changes", ...writers },
-  { date: "2026-11-18", place: "Final QA", text: "Final QA now starts by itself when the last question is approved or its file is tied. Sending that answer back moves it back. The sign-off note is optional.", topic: "final-qa", ...writers },
+  { date: "2026-11-18", place: "Final QA", text: "Final QA starts by itself when the last question is approved or its file is tied. You can still start it, sign it off, authorize and record the receipt at any time, with no note needed.", topic: "final-qa", ...writers },
+  { date: "2026-11-17", place: "Export", text: "Send lists fewer things: answers whose checks never read them or whose Library source changed after approval, Submission instructions read, an unread addendum and missing required files.", topic: "final-qa", ...writers },
   { date: "2026-11-17", place: "Library", text: "Facts shows each fact once, with the figure TSI uses now. An older figure it replaced no longer shows in the list.", topic: "facts", ...anyone },
   { date: "2026-11-17", place: "Facts", text: "Every writer can now add, change and confirm facts, edit RFP details, update a Library entry from an answer, and assign or archive any saved view. Undo takes each change back.", topic: "facts", ...writers },
   { date: "2026-11-17", place: "Answers", text: "The expert you choose for a question on Requirements is now the expert on Answers. Ask an expert drafts the question to that person, not to the person Signet suggested.", topic: "row-expert", ...writers },

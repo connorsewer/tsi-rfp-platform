@@ -534,6 +534,15 @@ describe("owners and final QA", () => {
     expect(authorizeIn()).toBe(true);
     expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "sign_off_final_qa")).toBe(false);
   });
+
+  it("shows Authorize beside open Submit checks, naming them, never in their place (D-545)", () => {
+    const { db } = seed();
+    const ready = db.insert(S.rfp_opportunities).values({ rfp_name: "Ready", issuer_name: "Issuer", lifecycle_state: "submission_ready", opportunity_owner_id: NIKKI, submission_method: ["portal"] }).returning().get();
+    const acts = openActs(db, NIKKI, NOW).filter((a) => a.rfpId === ready.rfp_id);
+    expect(acts.some((a) => a.kind === "stage_checks")).toBe(true);
+    const authorize = acts.find((a) => a.kind === "authorize_submission")!;
+    expect(authorize.evidenceSummary).toMatch(/Still open: .+\. The record keeps (it|them)\./);
+  });
 });
 
 describe("recheck_override", () => {
