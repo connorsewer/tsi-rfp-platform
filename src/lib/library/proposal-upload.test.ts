@@ -98,8 +98,8 @@ describe("adding a submitted proposal (D-254)", () => {
 
   it("shows on the RFP it matched, even one the CRM moved past submission", async () => {
     const { db } = library();
-    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Denver Health - Billing", issuer_name: "Denver Health", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-10-01" }).returning().get();
-    const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "City of Springfield", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-10-01" }).returning().get();
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Denver Health - Billing", issuer_name: "Denver Health", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-10-01T16:00:00.000Z" }).returning().get();
+    const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Other", issuer_name: "City of Springfield", lifecycle_state: "awaiting_outcome", submission_deadline: "2026-10-01T16:00:00.000Z" }).returning().get();
     expect(addedProposalsFor(db, rfp.rfp_id)).toEqual([]);
     await add(db, await proposal(RESPONSE));
     expect(addedProposalsFor(db, rfp.rfp_id)).toEqual([

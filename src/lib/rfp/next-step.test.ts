@@ -12,7 +12,7 @@ function seed() {
   const db = openDb(":memory:");
   const rfp = db
     .insert(rfp_opportunities)
-    .values({ rfp_name: "SGI collections", issuer_name: "Saskatchewan Government Insurance", lifecycle_state: "drafting", submission_deadline: "2026-10-22T20:00:00.000Z", next_action: "Draft the responses", next_action_due_at: "2026-10-01" })
+    .values({ rfp_name: "SGI collections", issuer_name: "Saskatchewan Government Insurance", lifecycle_state: "drafting", submission_deadline: "2026-10-22T20:00:00.000Z", next_action: "Draft the responses", next_action_due_at: "2026-10-01T16:00:00.000Z" })
     .returning()
     .get();
   const row = () => db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!;
@@ -23,7 +23,7 @@ describe("an RFP's next step in a person's words (D-213)", () => {
   it("sets the line and due day, keeps the one it replaced, and takes it off back to that", () => {
     const { db, rfp, row } = seed();
     expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: "  Waiting on the buyer's addendum. ", due: "2026-10-30", actor_id: "nikki.parker" })).toMatchObject({ ok: true });
-    expect(row()).toMatchObject({ next_action: "Waiting on the buyer's addendum", next_action_set: { text: "Waiting on the buyer's addendum", by: "nikki.parker", was: { next_action: "Draft the responses", next_action_due_at: "2026-10-01" } } });
+    expect(row()).toMatchObject({ next_action: "Waiting on the buyer's addendum", next_action_set: { text: "Waiting on the buyer's addendum", by: "nikki.parker", was: { next_action: "Draft the responses", next_action_due_at: "2026-10-01T16:00:00.000Z" } } });
     expect(row().next_action_due_at).toMatch(/^2026-10-3[01]T/);
 
     // A second change keeps the app's line as the one to go back to, and its due day when none is given.
@@ -33,7 +33,7 @@ describe("an RFP's next step in a person's words (D-213)", () => {
     expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: "Call the buyer", actor_id: "neil.brooks" })).toMatchObject({ ok: false, message: "That is the next step already." });
 
     expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: null, actor_id: "nikki.parker" })).toMatchObject({ ok: true });
-    expect(row()).toMatchObject({ next_action: "Draft the responses", next_action_due_at: "2026-10-01", next_action_set: null });
+    expect(row()).toMatchObject({ next_action: "Draft the responses", next_action_due_at: "2026-10-01T16:00:00.000Z", next_action_set: null });
     expect(setNextStep(db, { rfp_id: rfp.rfp_id, text: null, actor_id: "nikki.parker" }).ok).toBe(false);
     expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "rfp.next_step_set")).all()).toHaveLength(3);
   });

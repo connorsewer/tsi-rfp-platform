@@ -108,7 +108,8 @@ describe("a recheck due on a day", () => {
     const db = openDb(":memory:");
     const add = (title: string, next_review_due_at: string) =>
       db.insert(S.content_items).values({ title, content_type: "fact", content_text_or_reference: title, content_hash: title, origin: "kb_wiki", trust_status: "approved_trusted", next_review_due_at }).run();
-    add("Picked day", "2026-11-07");
+    // A picked day, as the library stores one (recheck-day.ts): midday UTC.
+    add("Picked day", "2026-11-07T12:00:00.000Z");
     // 10 PM Eastern on Nov 6: Nov 7 in UTC.
     add("Late instant", "2026-11-07T03:00:00.000Z");
     return Object.fromEntries(rechecksDue(db, now).map((i) => [i.title, i.overdue]));

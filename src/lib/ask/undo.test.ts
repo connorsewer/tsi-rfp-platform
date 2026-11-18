@@ -485,7 +485,7 @@ async function certificate(s: Setup) {
       content_hash: contentHash("Certificate of insurance", "Certificate of liability insurance."),
       trust_status: "imported_unreviewed",
       origin: "document_library",
-      next_review_due_at: "2026-12-31",
+      next_review_due_at: "2026-12-31T12:00:00.000Z",
       line_of_business_tags: ["OTHER"],
       metadata: { file: "COI_TSI_2026.pdf", valid_through: "2026-12-31", entity: "TSI", review_due_basis: "valid-through date in the file name" },
     })

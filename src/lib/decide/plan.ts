@@ -9,6 +9,7 @@ import { decisionInputs, emit, latestPackage, loadRfp, requireState, timeToDeadl
 import { assignTier, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
 import { keepWinThemes, pastBidNotes, scoringText, winThemeInputs, type WinTheme } from "./win-themes";
 import { buyerContext, keepKickoffDrafts } from "./kickoff-drafts";
+import { instantMs, readInstant, storedInstant } from "@/lib/time/zone";
 
 /**
  * WO-decide items 6. AI-TASK-008 back-plans from the submission deadline; this
@@ -82,8 +83,10 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   if (!planned) return skipped("There is no support tier to plan for yet. The tier suggestion did not come back; run it again from Decision.", cost);
   const tier = planned.tier;
 
-  const deadline = inputs.rfp.submission_deadline;
-  if (!deadline || Number.isNaN(new Date(deadline).getTime())) {
+  // The deadline as the one reader reads it, on the RFP's own clock (primitive obsession PR 3); every date the plan stores is an instant.
+  const zone = inputs.rfp.submission_timezone;
+  const deadline = storedInstant(inputs.rfp.submission_deadline, zone);
+  if (!deadline) {
     return skipped("There is no submission deadline to plan backward from. Confirm the deadline on the extraction page first.", cost);
   }
 
@@ -91,7 +94,8 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   const buyer = buyerContext(db, rfp_id);
   const deadlineField = inputs.fields.find((f) => f.field_name === "submission_deadline");
   const taskInput: KickoffAndProjectPlanInput = {
-    submission_deadline: deadline,
+    // The stored text, as the model has always seen it.
+    submission_deadline: inputs.rfp.submission_deadline!,
     deadline_source: deadlineField
       ? `${deadlineField.status}${deadlineField.confirmed_by ? ` by ${deadlineField.confirmed_by}` : ""}; source_reference_ids: ${deadlineField.source_reference_ids.join(", ") || "none"}`
       : "from the application record (typed or confirmed on the RFP)",
@@ -115,11 +119,12 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   const plan = out.result;
   const win_themes = keepWinThemes(plan.win_themes, themeInputs);
   const kickoff_drafts = keepKickoffDrafts(plan.kickoff_drafts, buyer);
-  const deadlineMs = new Date(deadline).getTime();
+  const deadlineMs = Date.parse(deadline);
   let clamped = 0;
   /** No date in the plan may sit past the deadline. An unparseable one becomes the deadline. */
   const backPlanned = (iso: string): string => {
-    const t = new Date(iso).getTime();
+    // A time the model writes with no zone is on the RFP's clock, as the deadline is.
+    const t = readInstant(iso, zone)?.getTime() ?? NaN;
     if (Number.isNaN(t) || t > deadlineMs) {
       clamped += 1;
       return deadline;
@@ -176,8 +181,8 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
   const taskRows: TaskRow[] = [];
   for (const t of plan.tasks) {
     const due_at = backPlanned(t.due_at);
-    const startMs = new Date(t.start_at).getTime();
-    const start_at = Number.isNaN(startMs) || startMs > new Date(due_at).getTime() ? due_at : new Date(startMs).toISOString();
+    const startMs = readInstant(t.start_at, zone)?.getTime() ?? NaN;
+    const start_at = Number.isNaN(startMs) || startMs > instantMs(due_at) ? due_at : new Date(startMs).toISOString();
     taskRows.push(
       db
         .insert(tasks)

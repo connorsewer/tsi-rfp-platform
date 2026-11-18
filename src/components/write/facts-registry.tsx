@@ -1,5 +1,6 @@
 "use client";
 
+import { instantMs } from "@/lib/time/zone";
 import { parseAsString, useQueryStates } from "nuqs";
 import { useRef, useState } from "react";
 import { useKeys } from "@/components/shell/keymap";
@@ -35,7 +36,7 @@ const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unown
 function checkLine(s: Stewardship): { text: string; due: boolean } {
   if (s.state === "current") return { text: `Checked ${monthDay(s.checked_at!)}`, due: false };
   if (!s.due_at) return { text: "Never checked", due: s.state === "due" };
-  const since = Date.parse(s.due_at) <= Date.now();
+  const since = instantMs(s.due_at) <= Date.now();
   return { text: since ? `Due since ${monthDay(s.due_at)}` : `Checked ${monthDay(s.checked_at!)}`, due: since && s.state === "due" };
 }
 

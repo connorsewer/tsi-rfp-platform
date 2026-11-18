@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { ClipboardList } from "lucide-react";
 import { planGoTo } from "@/lib/decide/plan-go-to";
 import Link from "next/link";
@@ -579,7 +580,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     status: m.status,
                     source_deadline: m.source_deadline,
                     roleText: m.owner_role ? roleLabel(m.owner_role) : null,
-                    afterDeadline: deadlineMs !== null && Date.parse(m.planned_at) > deadlineMs,
+                    afterDeadline: deadlineMs !== null && instantMs(m.planned_at) > deadlineMs,
                     late: allMilestonesLate ? null : (milestoneLate.get(m.milestone_id) ?? null),
                     goTo: planGoTo("milestone", m.milestone_type, rfp_id),
                   }}

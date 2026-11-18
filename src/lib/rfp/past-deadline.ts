@@ -1,3 +1,4 @@
+import { instantMs } from "@/lib/time/zone";
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { RfpLifecycleState } from "@/lib/domain/enums";
@@ -16,9 +17,9 @@ import { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-
 export { PAST_DEADLINE_CHOICES, type PastDeadlineChoice } from "./past-deadline-choices";
 
 /** Open, with a submission deadline already behind us. */
-export function pastDeadline(rfp: { lifecycle_state: string; submission_deadline: string | null }, now: Date): boolean {
+export function pastDeadline(rfp: { lifecycle_state: string; submission_deadline: string | null; submission_timezone?: string | null }, now: Date): boolean {
   if (isDone(rfp.lifecycle_state) || !rfp.submission_deadline) return false;
-  const due = new Date(rfp.submission_deadline).getTime();
+  const due = instantMs(rfp.submission_deadline, rfp.submission_timezone);
   return Number.isFinite(due) && due < now.getTime();
 }
 

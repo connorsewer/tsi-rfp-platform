@@ -188,11 +188,11 @@ export function startOfDayIn(at: Date, zone: string = teamZone(), days = 0): Dat
 /**
  * The one "days left" count: whole calendar days from `now` to `due`, both read on one clock.
  * Due today is 0, tomorrow 1, yesterday -1. The clock is `zone` when it names one, else TSI's,
- * so the answer never depends on the server's zone. A string is read like any stored deadline
- * (`readInstant`, a zone-less wall clock in `zone`). Null when there is nothing to count to.
+ * so the answer never depends on the server's zone. The due time is read like any stored one (`readInstant`, a zone-less
+ * wall clock in `zone`), never as a `Date` a caller already parsed on some other clock. Null when there is nothing to count to.
  */
-export function daysLeft(due: string | Date | null | undefined, now: Date = new Date(), zone?: string | null): number | null {
-  const at = due instanceof Date ? due : readInstant(due, zone);
+export function daysLeft(due: string | null | undefined, now: Date = new Date(), zone?: string | null): number | null {
+  const at = readInstant(due, zone);
   return at && !Number.isNaN(at.getTime()) ? calendarDaysBetween(now, at, zoneOr(zone)) : null;
 }
 
@@ -218,6 +218,16 @@ export function instantOrNull(value: string, zone?: string | null): string | nul
   return zonedWallToUtc(`${y}-${mo}-${d}`, `${h}:${mi}:${s}`, zoneOr(zone)).toISOString();
 }
 
+/** A date and time that carries its own zone: Z or an offset. Seconds and milliseconds are optional. */
+export const INSTANT_TEXT = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?\s*(?:Z|[+-]\d{2}:?\d{2})$/i;
+
+/**
+ * How a due time is stored (primitive obsession PR 3): only as a real instant that carries its zone, so every reader, `new Date`
+ * included, reads the same moment. A bare day or a clock time with no zone is not one: turn it into an instant first, on the
+ * clock it belongs to (`instantOrNull`, `endOfDayIn`, `readInstant(...).toISOString()`).
+ */
+export const isStoredInstant = (value: string): boolean => INSTANT_TEXT.test(value.trim()) && instantOrNull(value) !== null;
+
 /**
  * An instant from what a row stores: an ISO instant, a wall clock with no offset (read in
  * `zone`), or a bare day (noon in `zone`, so the day never slips). Null when unreadable.
@@ -230,6 +240,15 @@ export function readInstant(value: string | null | undefined, zone?: string | nu
   const at = /^\d{4}-\d{2}-\d{2}$/.test(text) ? zonedWallToUtc(text, "12:00", zoneOr(zone)) : new Date(text);
   return Number.isNaN(at.getTime()) ? null : at;
 }
+
+/**
+ * What to store for a due time that a person, a document or an import gives (primitive obsession PR 3): the moment `readInstant`
+ * reads, as an instant with Z, so the stored value reads the same on every clock and in every reader. Null when it reads nothing.
+ */
+export const storedInstant = (value: string | null | undefined, zone?: string | null): string | null => readInstant(value, zone)?.toISOString() ?? null;
+
+/** A stored due time's moment in milliseconds, read as `readInstant` reads it; NaN when it reads nothing. For sorting and comparing. */
+export const instantMs = (value: string | null | undefined, zone?: string | null): number => readInstant(value, zone)?.getTime() ?? Number.NaN;
 
 /** A picked day ("2026-10-01") as the end of that day on TSI's Eastern clock, so it reads as that day on every US clock (D-164); null for anything else. */
 export const endOfDayOrNull = (date: string | null | undefined): string | null =>

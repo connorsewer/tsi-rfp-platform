@@ -34,9 +34,9 @@ export function planPage(db: Db, rfp_id: string, viewer: Pick<Me, "actorId" | "n
   const shownTier = tier ?? planned ?? suggested;
   // The header's reading of the deadline, offset included, so the two never disagree.
   const deadlineSource = frame(db, rfp_id)?.deadlineSource ?? null;
-  const deadlineMs = rfp.submission_deadline ? Date.parse(rfp.submission_deadline) : null;
   // The deadline day on the RFP's clock is the latest day a plan date picker offers.
   const deadlineAt = readInstant(rfp.submission_deadline, rfp.submission_timezone);
+  const deadlineMs = deadlineAt ? deadlineAt.getTime() : null;
   const lastDay = deadlineAt ? dayInZone(deadlineAt, zoneOr(rfp.submission_timezone)) : null;
   // A viewer sees the plan without the row menus; the acts refuse them anyway.
   const canEdit = viewer.role !== "viewer";

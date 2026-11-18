@@ -1,7 +1,7 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
-import { dayInZone, daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
+import { dayInZone, daysLeft, instantMs, startOfDayIn, teamZone } from "@/lib/time/zone";
 import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
@@ -53,7 +53,7 @@ import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts"
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
 import { CRITICAL_FIELDS, dateToConfirm, fieldLabel } from "./fields";
-import { formatDeadlineTime } from "@/lib/rfp/dates";
+import { formatDeadlineTime, isPast } from "@/lib/rfp/dates";
 import { intakeDueAt, stepLateWords } from "@/lib/rfp/deadline-state";
 import { checkedVersions } from "@/lib/governance/run";
 import { trackedOnlyRfpIds } from "@/lib/rfp/crm-tracked";
@@ -231,25 +231,31 @@ const weekdayDate = weekdayMonthDay;
 
 function groupFor(dueAt: string | null, now: Date): ActGroup {
   if (!dueAt) return "anytime";
-  const days = daysLeft(new Date(dueAt), now, teamZone());
+  const days = daysLeft(dueAt, now, teamZone());
   if (days === null) return "anytime";
   // Late work is its own group, above today's; on the day itself once its moment has gone by (D-332), as its words say.
-  if (days < 0 || (days === 0 && Date.parse(dueAt) <= now.getTime())) return "overdue";
+  if (days < 0 || (days === 0 && isPast(dueAt, now))) return "overdue";
   if (days === 0) return "due_today";
   if (days <= 7) return "this_week";
   return "later";
 }
 
+/** A day after a stored due time, as an instant; null when there is none to read. */
+function oneDayPast(due: string | null, zone: string | null): string | null {
+  const at = instantMs(due, zone);
+  return Number.isNaN(at) ? null : new Date(at + DAY_MS).toISOString();
+}
+
 /** D-148: a "same RFP?" question is due a day after it was asked, or at the bid's deadline if sooner. */
 function matchDue(asked: string, ...deadlines: Array<string | null>): string {
-  const times = [new Date(asked).getTime() + DAY_MS, ...deadlines.map((d) => (d ? new Date(d).getTime() : NaN))].filter(Number.isFinite);
+  const times = [new Date(asked).getTime() + DAY_MS, ...deadlines.map((d) => instantMs(d))].filter(Number.isFinite);
   return new Date(Math.min(...times)).toISOString();
 }
 
 function dueTextFor(dueAt: string | null, dueLabel: string | null, now: Date): { dueText: string; dueNow: boolean; late: boolean } {
   if (dueLabel) return { dueText: dueLabel, dueNow: false, late: false };
   if (!dueAt) return { dueText: "No deadline", dueNow: false, late: false };
-  const days = daysLeft(new Date(dueAt), now, teamZone());
+  const days = daysLeft(dueAt, now, teamZone());
   if (days === null) return { dueText: weekdayDate(dueAt), dueNow: false, late: false };
   // D-332, D-355: late in the app's one way ("Late 7 days"), read by the one helper RFPs' Next action reads too.
   const late = stepLateWords(dueAt, now);
@@ -313,8 +319,8 @@ const PRIORITY_ORDER = new Map(PRIORITIES.map((p, i) => [p, i] as const));
 export function compareActs(a: Act, b: Act): number {
   const g = (GROUP_ORDER.get(a.group) ?? 0) - (GROUP_ORDER.get(b.group) ?? 0);
   if (g) return g;
-  const ta = a.dueAt ? new Date(a.dueAt).getTime() : Number.POSITIVE_INFINITY;
-  const tb = b.dueAt ? new Date(b.dueAt).getTime() : Number.POSITIVE_INFINITY;
+  const ta = a.dueAt ? instantMs(a.dueAt) : Number.POSITIVE_INFINITY;
+  const tb = b.dueAt ? instantMs(b.dueAt) : Number.POSITIVE_INFINITY;
   if (ta !== tb) return ta < tb ? -1 : 1;
   const p = (PRIORITY_ORDER.get(a.priority) ?? 0) - (PRIORITY_ORDER.get(b.priority) ?? 0);
   if (p) return p;
@@ -397,7 +403,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     ? db.select().from(project_milestones).where(inArray(project_milestones.rfp_id, rfpIds)).orderBy(asc(project_milestones.planned_at)).all()
     : [];
   const openMilestones = milestones.filter((m) => m.status !== "complete");
-  const nextMilestone = (rfpId: string) => openMilestones.find((m) => m.rfp_id === rfpId && new Date(m.planned_at).getTime() >= today) ?? null;
+  const nextMilestone = (rfpId: string) => openMilestones.find((m) => m.rfp_id === rfpId && instantMs(m.planned_at) >= today) ?? null;
 
   const liveJobs = rfpIds.length
     ? db.select().from(jobs).where(and(inArray(jobs.rfp_id, rfpIds), inArray(jobs.status, ["queued", "running"]))).all()
@@ -441,7 +447,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
 
     // assign_owner: past package acquisition (the package act comes first), nobody accountable.
     if (!rfp.opportunity_owner_id && rfp.lifecycle_state !== "package_acquisition") {
-      const when = next ? (new Date(next.planned_at).getTime() < startOfDayIn(now, teamZone(), 1).getTime() ? "today" : shortDate(next.planned_at)) : null;
+      const when = next ? (instantMs(next.planned_at) < startOfDayIn(now, teamZone(), 1).getTime() ? "today" : shortDate(next.planned_at)) : null;
       drafts.push({
         ...base,
         id: `assign_owner:${rfp.rfp_id}`,
@@ -912,7 +918,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     // due by the questions deadline; the sent ones wait on the buyer until an answer is recorded.
     const buyer = buyerQa(db, rfp.rfp_id);
     const due = buyer.questions_deadline;
-    const passed = !!due && new Date(due).getTime() < now.getTime();
+    const dueMs = instantMs(due, rfp.submission_timezone);
+    const passed = !!due && dueMs < now.getTime();
     // D-120: suggested questions count here too while the buyer still takes questions.
     const suggested = passed ? 0 : openSuggestions(db, rfp.rfp_id).length;
     if (buyer.drafts.length || suggested) {
@@ -937,12 +944,12 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
+        priority: due && !passed && dueMs - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // D-259: with nothing written for the buyer, the questions deadline is still worth a reminder in its last days.
     const asked = buyer.drafts.length + buyer.sent.length + buyer.answered.length;
-    if (!suggested && !asked && due && !passed && new Date(due).getTime() - now.getTime() <= QUESTIONS_NOTICE * DAY_MS) {
+    if (!suggested && !asked && due && !passed && dueMs - now.getTime() <= QUESTIONS_NOTICE * DAY_MS) {
       drafts.push({
         ...base,
         id: `send_buyer_questions:${rfp.rfp_id}`,
@@ -957,7 +964,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
+        priority: dueMs - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // pre_bid_meeting (D-259): a reminder in the week before the buyer's meeting, until it starts.
@@ -1279,7 +1286,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
         priority: "overdue_decision",
         mine: true,
       });
-    } else if (link?.state === "open" && (!link.due_at || new Date(link.due_at).getTime() > now.getTime())) {
+    } else if (link?.state === "open" && (!link.due_at || instantMs(link.due_at) > now.getTime())) {
       drafts.push({
         ...base,
         title: `${route.person}: ${subject}`,
@@ -1774,7 +1781,7 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     kind: "record_receipt",
     title: "Record the submission receipt",
     objectLabel: `${short} · submitted, no receipt yet`,
-    dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY_MS).toISOString() : null,
+    dueAt: oneDayPast(rfp.submission_deadline, rfp.submission_timezone),
     dueLabel: null,
     evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
     href: `${root}/submission`,

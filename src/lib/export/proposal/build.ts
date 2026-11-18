@@ -21,7 +21,7 @@ import { crmBuyerContact, crmDealOwner } from "@/lib/rfp/crm-tracked";
 import { foundField } from "@/lib/decide/kickoff";
 import { personMatcher } from "@/lib/rfp/zoho-import";
 import { leadIns, leadInToWrite } from "@/lib/write/lead-in";
-import { zoneOr } from "@/lib/time/zone";
+import { readInstant, zoneOr } from "@/lib/time/zone";
 import { printedMatrix } from "../matrix";
 import { exportKey, lastEvent, recordEvent } from "../paths";
 import { formatTag, normalizeText, textForMode, type FieldTag } from "../word-tags";
@@ -173,8 +173,8 @@ export const NO_PERSON_SALUTATION = "Evaluation Committee";
 /** "October 19, 2026", the date in the RFP's own zone. */
 export function proposalDate(deadline: string | null, zone: string | null): string {
   if (!deadline) return "";
-  const at = new Date(deadline);
-  if (Number.isNaN(at.getTime())) return "";
+  const at = readInstant(deadline, zone);
+  if (!at) return "";
   return new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: zoneOr(zone) }).format(at);
 }
 

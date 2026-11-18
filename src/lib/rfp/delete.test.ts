@@ -93,8 +93,8 @@ function addRfp(db: Db, name: string, extra: Partial<typeof S.rfp_opportunities.
       rfp_id: rfp.rfp_id,
       task_type: "draft",
       title: "Draft",
-      start_at: "2026-09-01",
-      due_at: "2026-09-30",
+      start_at: "2026-09-01T16:00:00.000Z",
+      due_at: "2026-09-30T16:00:00.000Z",
     })
     .run();
   db.insert(S.workflow_events)
