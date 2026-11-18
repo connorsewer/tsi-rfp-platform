@@ -59,6 +59,8 @@ describe("the AI reader of a proposal TSI sent (D-552)", () => {
     expect(answers).not.toContain("22%");
     expect(r.left_out).toContain("1 block with a price figure, never sent to the AI");
     expect(r.ai_run_ids).toEqual(["run-1"]);
+    // The file's own name never goes: it often names the client.
+    expect(sent.every((s) => s.file.name === "proposal.xlsx" && s.blocks.source_object_id === "proposal.xlsx")).toBe(true);
   });
 
   it("refuses ids outside the part, and asks once more for the ids the model left out", async () => {

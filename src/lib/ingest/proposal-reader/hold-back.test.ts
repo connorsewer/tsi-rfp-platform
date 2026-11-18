@@ -77,7 +77,8 @@ describe("masked: what the model sees", () => {
 
   it("masks every figure, priced or not, so no number leaves the app (Code review, Nov 18)", () => {
     expect(masked("TSI recovered 95% of the accounts it located since 1970.")).toBe("TSI recovered [figure] of the accounts it located since [figure].");
-    for (const t of ["Primary placements were paid 18% of collections.", "Tier 2 | 22.5% | 30%", "See Section 4.2.1 and COVID19 notes."]) {
+    expect(masked("Our fee is eighteen and a half per cent of recoveries.")).not.toMatch(/eighteen|per cent/);
+    for (const t of ["TSI will be paid 18% of all amounts recovered on placed accounts.", "Primary placements | 22.5% | Secondary placements | 30%", "Tier 2 | 22.5% | 30%", "See Section 4.2.1 and COVID19 notes."]) {
       const out = masked(t);
       expect(out, t).not.toMatch(/\d/);
       expect(priceLeft(out), t).toBe(false);
@@ -87,7 +88,7 @@ describe("masked: what the model sees", () => {
 
   it("holds every row with a figure on a sheet named for prices, however long the sheet", () => {
     const rows = Array.from({ length: 40 }, (_, i) => row(i + 2, `Placement type ${i + 1} | ${10 + i}%`));
-    const blocks = holdBack([{ id: 1, kind: "sheet", text: "Pricing", level: 1 }, ...rows]);
-    expect(blocks.slice(1).every((b) => b.held)).toBe(true);
+    const blocks = holdBack([{ id: 1, kind: "sheet", text: "Pricing", level: 1 }, row(2, "Exhibit B | Placement tiers"), ...rows.map((r) => ({ ...r, id: r.id + 1 }))]);
+    expect(blocks.slice(2).every((b) => b.held)).toBe(true);
   });
 });

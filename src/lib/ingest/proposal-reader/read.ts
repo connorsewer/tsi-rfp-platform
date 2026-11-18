@@ -73,6 +73,7 @@ export async function readProposalWithAi(filePath: string, file: { name: string;
   // The last guard: no money and no figure beside a charge word leaves the app, whatever the rules above missed.
   if (blocks.some((b) => !b.held && priceLeft(masked(b.text)))) return { fallback: "a price figure was left in what would be sent" };
 
+  const shownFile = { name: file.type === "pdf" ? "proposal.pdf" : "proposal.xlsx", type: file.type };
   const labels = new Map<number, Labelled>();
   const ai_run_ids: string[] = [];
   const ask = async (ids: number[]) => {
@@ -82,7 +83,8 @@ export async function readProposalWithAi(filePath: string, file: { name: string;
     const text = [...(context.length ? ["Blocks before this part, for context only:", ...context.map(shownBlock), "", "This part:"] : []), ...ids.map((id) => shown[id - 1])].join("\n");
     const run = await ctx.gateway.generate(
       proposalBlockLabellerTask,
-      { file, first_id: ids[0], last_id: ids[ids.length - 1], blocks: { source_object_type: "proposal_file", source_object_id: file.name, text } },
+      // The file's name often names the client and the bid, so the model sees only its type.
+      { file: shownFile, first_id: ids[0], last_id: ids[ids.length - 1], blocks: { source_object_type: "proposal_file", source_object_id: shownFile.name, text } },
       { rfp_id: null, correlation_id: ctx.correlation_id, spend_owner: ctx.spend_owner },
     );
     ai_run_ids.push(run.ai_run_id);

@@ -32,7 +32,8 @@ const BODY = 99;
 const CHARGE_RATE = /\b(?:proposed|contingency|commission|fee|billing|hourly|daily|flat|service|placement|blended|pricing|discount|unit|per[- ]account)\s+rates?\b|\brates?\s+(?:of|card|sheet|schedule)\b|\b(?:our|tsi['’]?s|its|their)\s+rates?\b|(?:^|\|)\s*rates?\s*(?:\||$)/im;
 const FEE_WORD = /\b(?:budgets?|fees?|bill(?:s|ed)?|commissions?|contingenc(?:y|ies)|costs?|charges?|charged|pric(?:e|es|ed|ing)|discounts?|compensation|billing|invoic(?:e|ed|ing)|surcharges?|markups?|frais|taux|co[uû]ts?|prix|tarifs?|honoraires)\b/i;
 const MONEY = /(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)\s?\d|\d\s?(?:\$|€|£)(?!\w)|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars?|cents?|euros?)\b/i;
-const MONEY_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b[\s-]*(?:\w+[\s-]+){0,2}(?:dollars?|cents?|percent|per cent|pour cent)\b/i;
+const NUMBER_WORD = "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|half|quarter";
+const MONEY_WORDS = new RegExp(String.raw`\b(?:${NUMBER_WORD})\b[\s-]*(?:\w+[\s-]+){0,2}(?:dollars?|cents?|percent|per cent|pour cent)\b`, "i");
 const PERCENT = /\b\d{1,3}(?:[.,]\d+)?\s?%|\bpercent\b|\bper cent\b|\bpour cent\b/i;
 const PER_UNIT = /\bper (?:account|month|letter|call|hour|file|transaction|record|claim|placement|statement|item|minute|unit|piece|page|agent|seat|FTE|year|annum)\b|\bpar (?:compte|mois|lettre|appel|heure|dossier)\b/i;
 const BLANK_FIGURE = /\$\s?_{2,}|_{3,}\s?%/;
@@ -107,6 +108,8 @@ export function holdBack(blocks: ProposalBlock[]): ProposalBlock[] {
   return blocks;
 }
 
+const WORDS_AMOUNT = new RegExp(`\\b(?:${NUMBER_WORD})\\b(?:[\\s-]+\\w+){0,5}?[\\s-]+(?:dollars?|cents?|percent|per cent|pour cent)\\b`, "gi");
+
 /**
  * What the model sees of a block it may read: every number becomes "[figure]", with its % or currency,
  * and so does an amount written in words. The model only says what each block is, which no figure
@@ -114,7 +117,8 @@ export function holdBack(blocks: ProposalBlock[]): ProposalBlock[] {
  */
 export function masked(text: string): string {
   return text
-    .replace(new RegExp(MONEY_WORDS.source, "gi"), "[figure]")
+    // An amount in words, from its first number word ("eighteen and a half per cent").
+    .replace(WORDS_AMOUNT, "[figure]")
     .replace(/(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)?\s?\d+(?:[.,]\d+)*(?:\s?(?:%|percent\b|per cent\b|pour cent\b|[KMB]\b|thousand\b|million\b|billion\b|dollars?\b|cents?\b|euros?\b|\$|€|£))?/gi, (m) => (/^\s/.test(m) ? " [figure]" : "[figure]"));
 }
 
