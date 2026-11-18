@@ -66,13 +66,14 @@ test.describe("pictures in the answer editor", () => {
   });
 
   test("words and pictures pasted from Word bring the words, and a line says what did not come in until Picture", async ({ page }) => {
+    await page.clock.install();
     const editor = await openEditor(page);
     await paste(page, { html: WORD_HTML });
     await expect(editor).toContainText("Barb's words about the team.");
     const line = page.getByRole("status").filter({ hasText: "2 pictures did not come in. Use Picture to add them." });
     await expect(line).toBeVisible();
-    // It stays: no timeout takes it away.
-    await page.waitForTimeout(6_000);
+    // It stays: no timeout takes it away, however long the page's clock runs.
+    await page.clock.runFor(60_000);
     await expect(line).toBeVisible();
 
     await page.getByRole("button", { name: "Picture", exact: true }).click();

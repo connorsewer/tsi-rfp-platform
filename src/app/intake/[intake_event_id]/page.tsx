@@ -105,7 +105,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </>
               }
             />
-            {/* No loose "Not read" under the title: the System read block below says it once, with its act. */}
+            {/* No loose "Not read" under the title: the Signet's read block below says it once, with its act. */}
             {(classified || row.duplicate_of_intake_event_id || detail.demo || convertedName) && (
             <div className="flex flex-wrap items-center gap-2">
               {classified && <ClassificationChip classification={row.classification} />}

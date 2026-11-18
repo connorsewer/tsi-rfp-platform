@@ -10,6 +10,7 @@ test.beforeAll(({ browser }) => signInJoana(browser));
 test.use({ viewport: { width: 400, height: 900 }, hasTouch: true, storageState: JOANA });
 
 test("an info tip opens and closes on a tap, and the act beside it still works", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/rfps");
   const href = await page.locator("#main a", { hasText: "FAU College of Medicine" }).first().getAttribute("href");
   await page.goto(`/rfps/${/\/rfps\/([^/?#]+)/.exec(href ?? "")![1]}/export`);
@@ -21,8 +22,8 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
 
   await icon.tap();
   await expect(tip).toBeVisible();
-  // It stays open: the tap's own focus and emulated mouse events must not close it.
-  await page.waitForTimeout(500);
+  // It stays open: the tap's own focus and emulated mouse events must not close it, nor any close delay they start.
+  await page.clock.runFor(2_000);
   await expect(tip).toBeVisible();
   await expect(icon).toHaveAttribute("aria-expanded", "true");
   const box = await tip.boundingBox();
