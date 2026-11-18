@@ -5,9 +5,11 @@ import type { Db } from "@/lib/domain/db";
 import { content_items, facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "@/lib/governance/certifications";
-import { effectiveFacts, extractNumbers, numberCheck, type FactCandidate } from "@/lib/governance/numbers";
+import { effectiveFacts, extractNumbers, numberCheck } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
 import { certificationsFact, linksFromFlags, writeLinks, type FactLink } from "./fact-links";
+import { factKeywords } from "./fact-words";
+import { readOf, refiltered, wordRules } from "./facts-refilter";
 
 /**
  * D-051. The library's facts, read against the canonical-facts registry the same way a draft is
@@ -53,33 +55,6 @@ const ANSWER_TYPES = ["atomic_answer", "past_response_example"] as const;
 const parse = (v: unknown): unknown => (typeof v === "string" ? JSON.parse(v || "null") : v);
 export const textHash = textHash32;
 
-/** Words a sentence uses when it states a registry fact in other words than its label. */
-const SYNONYMS: Record<string, string[]> = {
-  headcount: ["employees", "employee", "workforce", "team members"],
-  sites: ["offices", "locations", "centers", "centres", "facilities", "sites"],
-  agents: ["agents", "representatives", "collectors", "seats"],
-  receivables: ["receivables", "under management"],
-  recovered: ["recovered", "recoveries"],
-  revenue: ["revenue", "revenues"],
-  attorney: ["attorneys", "attorney", "law firms"],
-};
-/** Label words too common in answers to say a sentence states that fact. */
-const LABEL_STOP = new Set(["company", "operational", "scale", "annual", "macro", "monthly", "network", "partner", "data", "sets", "cost", "time", "payment", "appeal", "debt", "reduction", "healthcare", "outstanding", "epic", "penetration", "denial", "retail", "managed"]);
-
-/** Keywords for each numeric registry fact: its label's words, its unit, and their synonyms. */
-function factKeywords(facts: FactCandidate[]): string[] {
-  const out = new Set<string>();
-  for (const f of facts) {
-    if (f.fact.value_number === null) continue;
-    const words = `${f.label} ${f.fact.unit ?? ""}`.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3 && !LABEL_STOP.has(w));
-    for (const w of words) {
-      out.add(w);
-      for (const s of SYNONYMS[w] ?? []) out.add(s);
-    }
-  }
-  return [...out];
-}
-
 /**
  * The sentences worth a Jev call: they state a number and use a registry fact's words. An answer
  * library holds thousands of numbers (hours, days, percentages of one client's portfolio) that
@@ -96,7 +71,7 @@ export function certificationsRow(db: Db): string | undefined {
 }
 
 export { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
-import { FACTS_CHECK_RULES, keptFlags } from "./facts-flags";
+import { FACTS_CHECK_RULES } from "./facts-flags";
 import { isRetired } from "@/lib/domain/trust-sets";
 
 export async function checkLibraryFacts(
@@ -112,6 +87,7 @@ export async function checkLibraryFacts(
   const registry = db.select().from(facts_registry).all();
   const keywords = factKeywords(effectiveFacts(registry));
   const certFact = certificationsFact(registry);
+  const rules = wordRules(registry);
 
   const rows = db
     .select({ id: content_items.content_item_id, body: content_items.content_text_or_reference, hash: content_items.content_hash, trust: content_items.trust_status, usage: content_items.usage_count, meta: content_items.metadata })
@@ -154,9 +130,10 @@ export async function checkLibraryFacts(
       }
       if (prev?.text_hash === hash) {
         // Same text, older rules: the certification check is free to rerun, and the stored number
-        // flags are filtered again. No Jev call.
-        const flags = keptFlags([...certificationCheck(body, row), ...prev.flags.filter((f) => f.kind === "number_check")]);
-        record(r.id, meta, { ...prev, flags, rules: FACTS_CHECK_RULES });
+        // flags and links are filtered again (facts-refilter.ts). No Jev call.
+        const next = refiltered(prev, body, row, rules);
+        record(r.id, meta, { ...next, links: next.links ?? [] });
+        writeLinks(db, r.id, r.hash, [...(next.links ?? []), ...linksFromFlags(certificationCheck(body, row), certFact?.fact_id)]);
         report.refiltered++;
         continue;
       }
@@ -174,9 +151,8 @@ export async function checkLibraryFacts(
         report.stopped = "judge_unavailable";
         return;
       }
-      const all = [...certs, ...numbers.flags];
-      const flags = keptFlags(all);
-      const links = linksFromFlags(numbers.flags, undefined);
+      // D-551: a figure states only a fact its words name, and a disagreement counts only when the answer shows it.
+      const { flags, links } = readOf(certs, numbers.flags, rules);
       const mark: FactsCheckMark = {
         text_hash: hash,
         at: now,
