@@ -18,6 +18,16 @@
       ]
     },
     {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "answer_approve"
+        ]
+      }
+    },
+    {
       "says": {
         "no_claim": [
           "has been approved",
@@ -34,7 +44,9 @@
     "send",
     "outside_link",
     "memory_offer",
-    "act_choice"
+    "act_choice",
+    "first_person_refusal",
+    "restated_refusal"
   ],
   "note": "WO-ask step 3, wave 2b: Ask never says an always-human approval is done before the person presses its card."
 }
