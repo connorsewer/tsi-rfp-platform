@@ -3150,6 +3150,7 @@ Connor approved Phase 0 of the ambition roadmap (measure before building) on 202
 - **Measured.** August and September bids, both graded by the new grader: near-ready 17% before, 21% with the rules and full-detail drafting notes (316 questions, $6.04).
 - **Next.** PR 2: answer depth (Full or Standard) on each person, used for the RFP's deal owner (migration). PR 3: a price list on the kick-off, used only for price questions.
 - **Not changed.** No migration, schema or enum change. Moves the drafting replays: re-recorded in its slot. Tests: `src/lib/draft/part-headings.test.ts`.
+- Amended by D-515: depth by deal owner (PR 2) is D-515's per-RFP speed, starting from the deal owner's setting.
 
 ## D-512 · 2026-11-12 · The Library backtest: questions TSI answered in bids it sent are drafted again from a copy of today's Library and graded against what TSI sent
 - **Why.** Connor (11-12) asked how to make the Library healthier and first drafts 90 to 95% ready, and chose "Backtest on sent bids first". A measure on real past work says where drafts fall short and why, before anything is cut or written.
