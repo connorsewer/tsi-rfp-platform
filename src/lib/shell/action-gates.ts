@@ -230,6 +230,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     dismissProposalAct: ["writer"],
     setFactDetailsAct: ["writer"],
     setFactOwnerAct: ["writer"],
+    undoFactAnswerAct: ["writer"],
     setFactKeepingAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/review-link-actions.ts": {

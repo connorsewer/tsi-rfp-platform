@@ -136,7 +136,7 @@ function AnswerDialog({ question, pending, onClose, onSave }: { question: FactRe
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Add {question?.label} as a fact</DialogTitle>
-          <DialogDescription>Give the value you can vouch for. You keep the fact, checked today, and every draft reads it from now on.</DialogDescription>
+          <DialogDescription>Give the value you vouch for: you keep the fact, and every draft reads it from now on.</DialogDescription>
         </DialogHeader>
         <form
           id="answer-question"
