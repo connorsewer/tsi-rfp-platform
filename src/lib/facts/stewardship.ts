@@ -233,7 +233,7 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   for (let n = 2; factRow(db, fact_id); n++) fact_id = `${APP_SOURCE}-${slug(label)}-${n}`;
   const today = tsiDay();
   db.insert(facts_registry)
-    .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: "verified", as_of: today, note: where })
+    .values({ fact_id, label, value_text, value_number: parsed.value, unit: input.unit?.trim() || parsed.unit, source: APP_SOURCE, governance: "verified", as_of: input.confirm === false ? null : today, note: where })
     .run();
   if (input.certification) writeCertification(db, fact_id, input.certification);
   // `confirm: false` for a fact a script adds on someone else's word: the keeper confirms it on Facts.

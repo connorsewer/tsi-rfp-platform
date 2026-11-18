@@ -73,7 +73,7 @@ function seedLines(db: Db, input: { owner_id: string | null; actor_id: string; a
       const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === standard.name.toLowerCase());
       return clash ? { standard: standard.name, outcome: "refused", value_text, why: `The registry already has "${clash.label}".` } : { standard: standard.name, outcome: "add", value_text };
     }
-    const r = setCertification(db, { ...c, where: "One fact per certification (D-553), from the Certifications list as it stood on 2026-11-18. Lisa Reese confirms.", owner_id: input.owner_id, actor_id: input.actor_id, confirm: false, reread: false });
+    const r = setCertification(db, { ...c, where: "From the Certifications list as it stood on Nov 18, 2026. Lisa Reese confirms each one.", owner_id: input.owner_id, actor_id: input.actor_id, confirm: false, reread: false });
     return r.ok ? { standard: standard.name, outcome: "add", value_text } : { standard: standard.name, outcome: "refused", value_text, why: r.message };
   });
 }
