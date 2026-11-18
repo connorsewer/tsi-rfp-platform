@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { DAY_MS } from "@/lib/time/day";
 import type { Db } from "@/lib/domain/db";
-import { content_items, proposed_changes, response_items } from "@/lib/domain/schema";
+import { content_items, proposed_changes, required_artifacts, response_items } from "@/lib/domain/schema";
 import { isRetired } from "@/lib/domain/trust-sets";
 import { bulkTrustDecision } from "./bulk";
 import { neverUsed } from "./cleanup";
@@ -19,7 +19,8 @@ import { bidsByEntry, lastAppEdits } from "./shipped";
  *     count until July 2026, the bids sent since), not an answer added weeks before the count stopped. On
  *     Nov 12 every never-used entry had been added in 2026. An entry with no Responsive date is kept;
  *   - no past bid repeats or rewords it, and no sent RFP cites it (`bidsByEntry`, shipped.ts);
- *   - no answer in any RFP cites it, sent or still being drafted, so no bid in progress loses a source;
+ *   - no answer in any RFP cites it, sent or still being drafted, and no RFP attaches it as a required file
+ *     (D-021), so no bid in progress loses a source;
  *   - nobody has edited it in Signet, and no change to it waits for a person;
  *   - the latest backtest did not name it: cited, closest to what TSI sent, or repeating a sent answer.
  * Retiring is the Library's own Retire (archived), as one bulk batch, so Undo on the batch puts every
@@ -31,12 +32,12 @@ export type KeepReason = (typeof KEEP_REASONS)[number];
 
 export const KEEP_WORDS: Record<KeepReason, string> = {
   retired: "already retired",
-  not_imported: "written in Signet, not imported",
+  not_imported: "not from an import with a use count",
   reviewed: "a person has reviewed it",
   used: "used in a bid (Responsive's count)",
   recent: "added to Responsive less than a year ago",
   sent: "a past bid repeats or rewords it",
-  cited: "an RFP answer cites it",
+  cited: "an RFP answer cites it, or an RFP attaches it as a required file",
   edited: "edited in Signet",
   proposed: "a change to it waits for a person",
   backtest: "the backtest drafted from it, found it closest, or found it repeats what TSI sent",
@@ -103,6 +104,7 @@ interface RuleInput {
 function signals(db: Db, opts: RuleInput): Signals {
   const cited = new Set<string>();
   for (const r of db.select({ s: response_items.source_content_item_ids }).from(response_items).all()) for (const id of r.s ?? []) cited.add(id);
+  for (const r of db.select({ id: required_artifacts.content_item_id }).from(required_artifacts).all()) if (r.id) cited.add(r.id);
   const proposed = new Set(
     db
       .select({ id: proposed_changes.target_id })

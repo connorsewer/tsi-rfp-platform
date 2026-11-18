@@ -103,8 +103,9 @@ async function apply() {
   const saved = JSON.parse(fs.readFileSync(at, "utf8")) as SavedList;
   if (!saved.backtest_ids) fail("That list was made without the backtest's ids. Make it again with --keep <file>.");
   await backUp("retire-unused");
+  const started = Date.now();
   const r = retireListed(db, { ids: saved.ids, actor_id: actor! });
-  console.log(r.message);
+  console.log(`${r.message} (${((Date.now() - started) / 1000).toFixed(1)} s)`);
   for (const x of r.left) console.log(`- kept ${x.id}: ${x.reason === "not_found" ? "no longer in the Library" : KEEP_WORDS[x.reason]}`);
   if (!r.ok) process.exit(1);
   console.log(`Batch ${r.batch_id}. To put every entry back: --undo ${r.batch_id} --actor <first.last>.`);

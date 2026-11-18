@@ -70,6 +70,14 @@ describe("Retire by rule (D-546)", () => {
     expect(retireReview(db, { now: NOW }).candidates.map((c) => c.id)).toContain(ids.unused);
   });
 
+  it("keeps a document an RFP attaches as a required file", () => {
+    const { db } = library();
+    const doc = entry(db, "insurance certificate");
+    const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "NJNG", issuer_name: "NJNG", lifecycle_state: "drafting" }).returning().get().rfp_id;
+    db.insert(S.required_artifacts).values({ rfp_id, name: "Certificate of insurance", content_item_id: doc }).run();
+    expect(retireReview(db, { now: NOW }).candidates.map((c) => c.id)).not.toContain(doc);
+  });
+
   it("retires the approved list as one batch, and Undo on the batch puts every entry back", () => {
     const { db, ids } = library();
     const second = entry(db, "unused too");
