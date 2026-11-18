@@ -18,7 +18,7 @@ export const DONE_EVENTS: Record<NeedReason, readonly WorkflowEventType[]> = {
   expert_verdict: ["content.trust_status_changed"],
   // A changed value confirms the fact too (changeFactValue confirms through upsertSteward).
   fact_due: ["fact.confirmed", "fact.value_changed", "fact.value_kept"],
-  cleanup: ["content.trust_status_changed", "content.edited"],
+  cleanup: ["content.trust_status_changed"],
   recheck: ["content.rechecked", "content.trust_status_changed"],
   review_needed: ["content.trust_status_changed"],
   sent_before: ["content.trust_status_changed"],
@@ -38,15 +38,31 @@ export function weekStart(now: Date): Date {
 
 const keyOf = (type: string, id: string) => (type === "fact" ? `fact:${id}` : `entry:${id}`);
 
+/** Trust states an entry waits in for a person. Approving one out of them, or approving an approved entry again (a recheck), settles it. */
+const WAITING_TRUST = new Set(["review_needed", "imported_unreviewed", "stale"]);
+
+type Row = { type: string | null; event: string; previous: string | null; next: string | null; metadata: unknown };
+
+/**
+ * Whether the event settled something that was waiting on a person, so routine library work does not count:
+ * a trust change out of a waiting state or an approval again, an owner chosen where there was none.
+ */
+function settles(r: Row): boolean {
+  if (r.event === "content.trust_status_changed") return (!!r.previous && WAITING_TRUST.has(r.previous)) || r.previous === r.next;
+  if (r.event === "content.owner_assigned") return !r.previous;
+  if (r.event === "fact.owner_set") return !(r.metadata as { previous_owner_id?: string | null } | null)?.previous_owner_id;
+  return true;
+}
+
 /** How many library items these ids (a person's actor id and People row) settled this week. */
 export function doneThisWeek(db: Db, ids: readonly string[], now: Date = new Date(), open: readonly NeedItem[] = libraryNeeds(db, now)): number {
   if (!ids.length) return 0;
   const still = new Set(open.map((i) => i.key));
   const rows = db
-    .select({ type: workflow_events.related_object_type, id: workflow_events.related_object_id })
+    .select({ type: workflow_events.related_object_type, id: workflow_events.related_object_id, event: workflow_events.event_type, previous: workflow_events.previous_state, next: workflow_events.new_state, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(inArray(workflow_events.actor_id, [...ids]), inArray(workflow_events.event_type, ALL_EVENTS), gte(workflow_events.event_at, weekStart(now).toISOString())))
     .all();
-  const done = new Set(rows.filter((r) => (r.type === "fact" || r.type === "content_item") && r.id).map((r) => keyOf(r.type!, r.id!)));
+  const done = new Set(rows.filter((r) => (r.type === "fact" || r.type === "content_item") && r.id && settles(r)).map((r) => keyOf(r.type!, r.id!)));
   return [...done].filter((k) => !still.has(k)).length;
 }

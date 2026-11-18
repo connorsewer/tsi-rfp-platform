@@ -44,3 +44,21 @@ describe("D-548 done this week", () => {
     expect(doneThisWeek(db, ids)).toBe(1);
   });
 });
+
+describe("D-548 done this week leaves routine work out", () => {
+  it("does not count approving an entry that waited on nobody, nor naming an owner where there was one", async () => {
+    const { assignContentOwner } = await import("./owner");
+    const db = openDb(":memory:");
+    const ana = db.insert(S.people).values({ name: "Ana Owner" }).returning().get().person_id;
+    const ben = db.insert(S.people).values({ name: "Ben Other" }).returning().get().person_id;
+    const entry = db
+      .insert(S.content_items)
+      .values({ title: "Office hours", content_type: "atomic_answer", content_text_or_reference: "Nine to five.", content_hash: "h2", origin: "responsive_export", trust_status: "approved_trusted", owner_id: ana, last_reviewed_at: new Date().toISOString() })
+      .returning()
+      .get().content_item_id;
+    expect(libraryNeeds(db)).toEqual([]);
+    expect(assignContentOwner(db, { content_item_id: entry, owner_id: ben, actor_id: ana }).ok).toBe(true);
+    expect(recordTrustDecisionCore(db, { content_item_id: entry, choice: "reference_only", note: "Old", actor_id: ana }).ok).toBe(true);
+    expect(doneThisWeek(db, [ana])).toBe(0);
+  });
+});
