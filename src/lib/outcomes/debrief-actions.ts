@@ -55,13 +55,13 @@ const stored = (v: string | number | null | undefined) => (typeof v === "string"
 
 function recordPreview(db: Db, i: { rfp_id: string } & Words): ActionPreview | ActionRefusal {
   const outcome = latestOutcome(db, i.rfp_id);
-  if (!outcome) return nope("Record the outcome first. The debrief is about that result.");
   const why = debriefInputError(i);
   if (why) return nope(why);
+  // D-545: a debrief never waits for the outcome.
   return {
-    says: `Record the debrief on the ${label(outcome.final_outcome ?? "unknown").toLowerCase()} outcome`,
+    says: outcome ? `Record the debrief on the ${label(outcome.final_outcome ?? "unknown").toLowerCase()} outcome` : "Record the debrief, before any outcome is on record",
     shows: Object.fromEntries(FIELDS.map((k) => [k, stored(i[k])]).filter(([, v]) => v !== null)),
-    versions: { [`outcome:${i.rfp_id}`]: digest(outcome.outcome_record_id) },
+    versions: { [`outcome:${i.rfp_id}`]: digest(outcome?.outcome_record_id ?? null) },
   };
 }
 
@@ -82,7 +82,6 @@ function editPreview(db: Db, i: { rfp_id: string; debrief_id: string } & Words):
 function markPreview(db: Db, i: { rfp_id: string; requirement_id: string; mark: (typeof ANSWER_OUTCOME_MARK)[number]; note: string }): ActionPreview | ActionRefusal {
   const answer = latestResponses(db, i.rfp_id, { approvedOnly: true }).get(i.requirement_id);
   if (!answer) return nope("Only an approved answer can be marked.");
-  if (i.mark === "rework" && !clean(i.note)) return nope("Say what to rework, so the next writer knows.");
   const now = currentMarks(db, i.rfp_id).get(i.requirement_id);
   if (now && now.mark === i.mark && (now.note ?? null) === clean(i.note)) return refusal("act_no_change", { what: "The answer's mark" });
   return {

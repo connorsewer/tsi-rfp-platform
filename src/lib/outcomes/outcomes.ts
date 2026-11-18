@@ -103,13 +103,15 @@ export function debriefInputError(i: AwardInput & { what_worked?: string | null;
 const saysSomething = (d: { what_worked: string | null; what_to_change: string | null; awarded_to: string | null; award_value: string | null; award_price: string | null; award_bidders: number | null }) =>
   !!(d.what_worked || d.what_to_change || d.awarded_to || d.award_value || d.award_price || d.award_bidders !== null);
 
-/** A person's debrief. It hangs off the latest outcome, so the outcome comes first. */
+/**
+ * A person's debrief. It hangs off the latest outcome when there is one; D-545: a debrief never waits for the outcome,
+ * since the team may hold the lessons before the buyer says anything. Its event says which outcome it read, or none.
+ */
 export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, error: "No such RFP." };
   if (!input.recorded_by.trim()) return { ok: false, error: "Name the person recording the debrief." };
-  const outcome = latestOutcome(db, input.rfp_id);
-  if (!outcome) return { ok: false, error: "Record the outcome first. The debrief is about that result." };
+  const outcome = latestOutcome(db, input.rfp_id) ?? null;
   const what_worked = clean(input.what_worked);
   const what_to_change = clean(input.what_to_change);
   const awarded_to = clean(input.awarded_to);
@@ -121,7 +123,7 @@ export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
     .insert(debriefs)
     .values({
       rfp_id: input.rfp_id,
-      outcome_record_id: outcome.outcome_record_id,
+      outcome_record_id: outcome?.outcome_record_id ?? null,
       what_worked,
       what_to_change,
       awarded_to,
@@ -141,8 +143,8 @@ export function recordDebrief(db: Db, input: DebriefInput): Result<DebriefRow> {
     related_object_type: "debrief",
     related_object_id: row.debrief_id,
     metadata: {
-      outcome_record_id: outcome.outcome_record_id,
-      final_outcome: outcome.final_outcome,
+      outcome_record_id: outcome?.outcome_record_id ?? null,
+      final_outcome: outcome?.final_outcome ?? null,
       awarded_to: row.awarded_to,
       ...(saysAward(row) ? { award: { value: row.award_value, price: row.award_price, bidders: row.award_bidders, source_event_id: row.award_source_event_id } } : {}),
     },
@@ -211,13 +213,12 @@ export interface MarkInput {
   marked_by: string;
 }
 
-/** Marks the answer that shipped: the latest version, when it is approved. Rework needs a reason. */
+/** Marks the answer that shipped: the latest version, when it is approved. A note on what to rework helps, and is optional (D-545). */
 export function markAnswer(db: Db, input: MarkInput): Result<MarkRow> {
   if (!input.marked_by.trim()) return { ok: false, error: "Name the person marking this answer." };
   const answer = latestResponses(db, input.rfp_id, { approvedOnly: true }).get(input.requirement_id);
   if (!answer) return { ok: false, error: "Only an approved answer can be marked." };
   const note = clean(input.note);
-  if (input.mark === "rework" && !note) return { ok: false, error: "Say what to rework, so the next writer knows." };
 
   const row = db
     .insert(answer_outcome_marks)

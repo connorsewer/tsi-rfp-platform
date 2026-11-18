@@ -32,7 +32,6 @@ import {
   authorizeSubmission,
   confirmNoArtifacts,
   latestOutcome,
-  latestReceipt,
   mismatchResolution,
   noArtifactsConfirmation,
   recordOutcome,
@@ -175,14 +174,14 @@ const OUTCOME_OPTIONS: readonly PersonOption[] = FINAL_OUTCOME.filter((o) => o !
 const outcomeVersion = (o: ReturnType<typeof latestOutcome>) => digest(o?.outcome_record_id ?? null, o?.final_outcome ?? null, o?.rfp_disposition ?? null, o?.deal_status ?? null, o?.reconciliation_status ?? null, o?.confirmed_at ?? null);
 
 /**
- * BR-010: the outcome, offered as Debrief offers its form: once the receipt is in, and again once one is on the record. Before
- * one is, an award or regret notice read from pasted notes (D-118) suggests the outcome, as the form fills it in.
+ * BR-010: the outcome, offered as Debrief offers its form: on any RFP (D-545: a bid sent outside Signet has no receipt
+ * here), and again once one is on the record. Before one is, an award or regret notice read from pasted notes (D-118)
+ * suggests the outcome, as the form fills it in.
  */
 function outcomePreview(db: Db, id: string): Preview {
   const name = rfpName(db, id);
   if (!name) return refusal("act_rfp_missing");
   const o = latestOutcome(db, id);
-  if (!o && !latestReceipt(db, id)) return nope("No outcome yet: it is recorded on Debrief once the receipt is in. Record the receipt on Submit › Checklist first.");
   const crm = crmLine(db, id)?.disposition ?? null;
   const read = o ? null : pendingNotes(db, id);
   const suggested = read?.outcome && OUTCOME_OPTIONS.some((x) => x.value === read.proposal.final_outcome) ? read.proposal.final_outcome : null;
