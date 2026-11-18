@@ -245,7 +245,15 @@ export function readInstant(value: string | null | undefined, zone?: string | nu
  * What to store for a due time that a person, a document or an import gives (primitive obsession PR 3): the moment `readInstant`
  * reads, as an instant with Z, so the stored value reads the same on every clock and in every reader. Null when it reads nothing.
  */
-export const storedInstant = (value: string | null | undefined, zone?: string | null): string | null => readInstant(value, zone)?.toISOString() ?? null;
+export const storedInstant = (value: string | null | undefined, zone?: string | null): string | null =>
+  value && /^\d{4}-\d{2}-\d{2}$/.test(value.trim()) && !isRealDay(value.trim()) ? null : (readInstant(value, zone)?.toISOString() ?? null);
+
+/** Whether "2026-02-30" names a day the calendar has: no Feb 30, no month 13. */
+export function isRealDay(day: string): boolean {
+  const [y, m, d] = day.split("-").map(Number);
+  const at = new Date(Date.UTC(y, m - 1, d));
+  return at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d;
+}
 
 /** A stored due time's moment in milliseconds, read as `readInstant` reads it; NaN when it reads nothing. For sorting and comparing. */
 export const instantMs = (value: string | null | undefined, zone?: string | null): number => readInstant(value, zone)?.getTime() ?? Number.NaN;

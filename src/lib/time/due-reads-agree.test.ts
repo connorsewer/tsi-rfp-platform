@@ -11,6 +11,7 @@ import { pastDeadline } from "@/lib/rfp/past-deadline";
 import { railRfps } from "@/lib/shell/rail-rfps";
 import { daysLeft, isStoredInstant, readInstant, storedInstant } from "./zone";
 import { DUE_COLUMNS } from "./zoneless-count";
+import { recheckDueIso } from "@/lib/library/recheck-day";
 
 /**
  * Primitive obsession PR 3: one stored due time, one moment, on every page. A bare-day deadline ("2026-11-17", an older row or
@@ -100,6 +101,12 @@ describe("only an instant with its zone is stored", () => {
     expect(isStoredInstant("2026-02-30T12:00:00Z")).toBe(false);
     expect(storedInstant(BARE, ZONE)).toBe("2026-11-17T20:00:00.000Z");
     expect(storedInstant("2026-11-17T14:00", ZONE)).toBe("2026-11-17T22:00:00.000Z");
+    // A day that does not exist is not stored as some other day.
+    expect(storedInstant("2026-02-30", ZONE)).toBeNull();
+    expect(storedInstant("2025-13-01")).toBeNull();
+    expect(recheckDueIso("2025-02-30")).toBeNull();
+    expect(recheckDueIso("2025-13-01")).toBeNull();
+    expect(recheckDueIso("2027-01-31")).toBe("2027-01-31T12:00:00.000Z");
   });
 
   it("refuses a day or a clock time with no zone in every due-time column, on insert and on update", () => {

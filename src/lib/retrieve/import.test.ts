@@ -260,7 +260,7 @@ describe("trust status mapping", () => {
   });
 });
 
-async function fixtures(dir: string, address = "500 Virginia Drive") {
+async function fixtures(dir: string, address = "500 Virginia Drive", nextReview = "2027-01-01") {
   const responsive = path.join(dir, "responsive.xlsx");
   const workbook = new ExcelJS.Workbook();
   const sheet = workbook.addWorksheet("Answer Library");
@@ -305,7 +305,7 @@ async function fixtures(dir: string, address = "500 Virginia Drive") {
               ["Star Rating", "4"],
               ["Status", "ACTIVE"],
               ["Last Used Date", "2026-05-01"],
-              ["Next Review Date", "2027-01-01"],
+              ["Next Review Date", nextReview],
               ["Last Reviewed Date", "2026-01-01"],
             ] as Array<[string, string]>).map(
               ([k, v]) => new TableRow({ children: [new TableCell({ children: [new Paragraph(k)] }), new TableCell({ children: [new Paragraph(v)] })] }),
@@ -323,6 +323,20 @@ async function fixtures(dir: string, address = "500 Virginia Drive") {
 }
 
 describe("importAll", () => {
+  it("imports an entry whose Next Review Date names no real day, with no recheck date, instead of stopping (primitive obsession PR 3)", { timeout: 30_000 }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
+    try {
+      const db = openDb(":memory:");
+      clearFixturePeople(db);
+      await importAll(db, await fixtures(dir, "500 Virginia Drive", "2025-02-30"));
+      const mfa = db.select().from(content_items).all().find((r) => r.origin_ref === "bbb222");
+      expect(mfa).toBeDefined();
+      expect(mfa?.next_review_due_at).toBeNull();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("imports every source, keeps imported rows unreviewed, and is idempotent", { timeout: 30_000 }, async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
     try {
