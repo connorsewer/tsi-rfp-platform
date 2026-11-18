@@ -40,8 +40,8 @@ describe("migration 0094", () => {
     expect(get(stranger.requirement_id)).toMatchObject({ expert_person_id: null, expert_set_by: null, proposed_domain_owner_id: "someone.gone" });
 
     // A person changes the expert, then the migration runs again: their choice stays.
-    db.update(S.requirements).set({ expert_person_id: null, expert_set_by: "joanna.neal" }).where(eq(S.requirements.requirement_id, instruction.requirement_id)).run();
+    db.update(S.requirements).set({ expert_person_id: null, expert_set_by: "joana.neal" }).where(eq(S.requirements.requirement_id, instruction.requirement_id)).run();
     apply();
-    expect(get(instruction.requirement_id)).toMatchObject({ expert_person_id: null, expert_set_by: "joanna.neal" });
+    expect(get(instruction.requirement_id)).toMatchObject({ expert_person_id: null, expert_set_by: "joana.neal" });
   });
 });

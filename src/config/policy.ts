@@ -128,8 +128,8 @@ export const policy = {
     /** D3: certification claims that may never appear as asserted. */
     blocked_certification_claims: pending(
       ["HITRUST certified", "HITRUST CSF certified", "ISO 27001 certified"],
-      "Budish (Compliance)",
-      "D3 overlay, pending Budish sign-off. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
+      "Compliance and legal",
+      "D3. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
     ),
   },
   sme: {
@@ -233,11 +233,11 @@ export const policy = {
   },
   final_qa: {
     /** D-528 (B9, B10, B15, B16): final QA starts by itself when the last question is done, its sign-off note is optional, and the portal checks and open mandatory rows stop the send, not the start or the sign-off. Env FINAL_QA_START=itself turns it on, FINAL_QA_START=press keeps it off. */
-    starts_itself: pending(false, "Connor Laughlin", "Built overnight on 16 Nov for the Lite plan (B9, B10, B15, B16). Off until Connor says to turn it on: the last approval or tied file would start final QA, its way back would move it back, the sign-off note would be optional, and the portal checks and open mandatory rows would stop the send instead of the start or the sign-off."),
+    starts_itself: approved(true, "Connor Laughlin", "2026-11-18T02:27:34Z", "Lite plan B9, B10, B15, B16, built on 16 Nov and turned on by Connor on 18 Nov: the last approval or tied file starts final QA, its way back moves it back, the sign-off note is optional, and the portal checks and open mandatory rows are listed on Send instead of holding the start or the sign-off."),
   },
   submission: {
-    /** D-529 (B11 to B14): the send reads the checks made at approval and stops on a changed source, not on every answer; one Submit check, "Submission instructions read", and an unread addendum; no separate pricing or signed-form rows, since a form the buyer sent is a required file and stops the send on the row for that file; no written condition passes a blank. Env SEND_CHECKS=at_approval turns it on, SEND_CHECKS=all keeps it off. */
-    checks_at_approval: pending(false, "Connor Laughlin", "Built overnight on 16 Nov for the Lite plan (B11 to B14). Off until Connor says to turn it on: one Submit check, Submission instructions read, and an unread addendum would stop the send; answers would stop it only when never checked or when their Library source changed after approval; no separate pricing or signed-form rows, since a form the buyer sent is a required file and stops the send on the row for that file; no written reason would pass a blank."),
+    /** D-529 (B11 to B14), on since 18 Nov: Send lists the checks made at approval and a changed source, not every answer; one Submit check, "Submission instructions read", and an unread addendum; no separate pricing or signed-form rows, since a form the buyer sent is a required file with its own row. D-545: nothing on the list stops the send. Env SEND_CHECKS=all turns it back off. */
+    checks_at_approval: approved(true, "Connor Laughlin", "2026-11-18T02:27:34Z", "Lite plan B11 to B14. Connor approved turning it on with the Lite readiness recommendations on 18 Nov. Send lists one Submit check (Submission instructions read), an unread addendum, answers never checked or whose Library source changed after approval, and a missing required file. Nothing on the list stops the send (D-545)."),
   },
   export: {
     /** Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */

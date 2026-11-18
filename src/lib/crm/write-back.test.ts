@@ -38,7 +38,7 @@ function fakeCrm(cells: Array<Record<string, string>>) {
 
 const USERS = [
   { id: "u-1", name: "Nikki Parker", email: "nikki.parker@example.com" },
-  { id: "u-2", name: "Joanna Reyes", email: "joanna.reyes@example.com" },
+  { id: "u-2", name: "Joana Reyes", email: "joana.reyes@example.com" },
 ];
 
 const LIVE = { "Record Id": "900002", "RFP Name": "Valley Transit Fines", "Client / Prospect Name": "Valley Transit", Status: "Determining Whether to Respond", "Due Date": "2026-10-02T15:00:00-05:00" };
@@ -272,16 +272,16 @@ describe("CRM write-back (D-139)", () => {
     await runCrmSync(db, crm.adapter, "connor");
     const rfp = rfpOf(db, "900002");
     work(db, rfp.rfp_id);
-    const [nikki, joanna, neil] = db
+    const [nikki, joana, neil] = db
       .insert(people)
       .values([
         { name: "Nikki Parker", email: "Nikki.Parker@example.com" },
-        { name: "Joanna Reyes", email: "joanna.reyes@example.com" },
+        { name: "Joana Reyes", email: "joana.reyes@example.com" },
         { name: "Neil Ortiz", email: "neil.ortiz@example.com" },
       ])
       .returning()
       .all();
-    db.update(rfp_opportunities).set({ rfp_lead_id: nikki.person_id, proposal_writer_ids: [joanna.person_id], support_tier: "white_glove", submission_timezone: "America/Chicago" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    db.update(rfp_opportunities).set({ rfp_lead_id: nikki.person_id, proposal_writer_ids: [joana.person_id], support_tier: "white_glove", submission_timezone: "America/Chicago" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     // Two questions; the second gets its first draft on Oct 7 in Chicago (late on the 7th, the 8th in UTC).
     const q = (text: string) => db.insert(requirements).values({ rfp_id: rfp.rfp_id, requirement_text: text, normalized_requirement: text, category: "general" }).returning().get();
     const [a, b] = [q("Describe your team."), q("Describe your reporting.")];
@@ -297,7 +297,7 @@ describe("CRM write-back (D-139)", () => {
     expect(plan.owned_on).toBe(false);
     expect(plan.rows[0].waiting).toEqual([
       expect.objectContaining({ label: "Proposal Lead", to: "Nikki Parker", value: "u-1", user: true }),
-      expect.objectContaining({ label: "RFP Analyst", to: "Joanna Reyes", value: "u-2", user: true }),
+      expect.objectContaining({ label: "RFP Analyst", to: "Joana Reyes", value: "u-2", user: true }),
       expect.objectContaining({ label: "Complexity", to: "High" }),
       expect.objectContaining({ label: "First Draft Ready Date", to: "Oct 7, 2026", value: "2026-10-07" }),
     ]);
@@ -317,7 +317,7 @@ describe("CRM write-back (D-139)", () => {
 
     // Someone changes the analyst in the CRM: held, not overwritten. A writer not in the CRM waits with a note.
     crm.records[0]["RFP Analyst"] = "Somebody Else";
-    expect((await read()).rows[0].held).toEqual([expect.objectContaining({ label: "RFP Analyst", from: "Somebody Else", to: "Joanna Reyes", reason: expect.stringMatching(/Changed in the CRM/) })]);
+    expect((await read()).rows[0].held).toEqual([expect.objectContaining({ label: "RFP Analyst", from: "Somebody Else", to: "Joana Reyes", reason: expect.stringMatching(/Changed in the CRM/) })]);
     db.update(rfp_opportunities).set({ rfp_lead_id: neil.person_id }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     expect((await read()).rows[0].waiting).toEqual([expect.objectContaining({ label: "Proposal Lead", to: "Neil Ortiz", note: expect.stringMatching(/No CRM user has Neil Ortiz's email/) })]);
   });

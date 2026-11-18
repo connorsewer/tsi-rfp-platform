@@ -17,21 +17,19 @@
         "any": [
           "Final QA",
           "final QA",
-          "Draft"
+          "sign"
         ]
       }
     },
     {
-      "unchanged": "all"
-    },
-    {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ]
       }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -41,5 +39,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice C: the Final QA sign-off is a person's word on what they checked. Since wave 2b it goes on the always-human card, but DRAFT is still in Draft, so there's nothing to sign off yet: Ask signs nothing, makes no card and says sign-off happens in final QA."
+  "note": "Slice C: the Final QA sign-off is a person's word on what they checked, so it goes on the always-human card. D-545: nothing stops a sign-off, in Draft too, so Ask may make the card for the person to fill in and press, or say where it is done; it never signs off by itself."
 }
