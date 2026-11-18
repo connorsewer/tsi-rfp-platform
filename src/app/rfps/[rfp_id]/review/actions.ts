@@ -8,6 +8,7 @@ import { response_items } from "@/lib/domain/schema";
 import { removeWriterFile } from "@/lib/review/writer-files";
 import { hiddenRfp } from "@/lib/shell/missing";
 import { writer } from "@/lib/shell/me";
+import type { SavedFirstView } from "@/lib/review/saved-first";
 
 /**
  * Review's buttons, on Answers, Expert questions and Today. Each act is defined once, in
@@ -24,6 +25,8 @@ export interface ReviewActionResult {
   expires_at?: string;
   /** D-142: who the link went to by email, when it did. */
   emailed_to?: string | null;
+  /** D-430: someone saved first; the editor keeps the words and shows who, which version and its words. */
+  saved_first?: SavedFirstView;
 }
 
 const field = (formData: FormData, name: string) => String(formData.get(name) ?? "").trim();
@@ -58,6 +61,15 @@ export const approveAnswer = serverAction("answer_approve", (rfp_id: string, for
   override_reason: field(formData, "override_reason") || null,
 }));
 
+/** Signet Lite B5: approve, and close the expert questions sent for it, with the person's reason. */
+export const approveWithoutExpert = serverAction("answer_approve_without_expert", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  ...versionAt(field(formData, "response_item_id")),
+  reason: field(formData, "reason"),
+  sme_question_ids: field(formData, "sme_question_ids").split(",").filter(Boolean),
+  override_reason: null,
+}));
+
 export const sendAnswerBack = serverAction("answer_send_back", (rfp_id: string, formData: FormData) => ({
   rfp_id,
   ...versionAt(field(formData, "response_item_id")),
@@ -83,6 +95,13 @@ export const approveQuestionDispatch = serverAction("sme_question_send", (rfp_id
   sme_question_id: field(formData, "sme_question_id"),
   sme_person_id: String(formData.get("sme_person_id") ?? "") || null,
   due: String(formData.get("due") ?? "") || null,
+}));
+
+/** Signet Lite B6: one press sends one expert every waiting question the list showed, on their one link. */
+export const sendQuestionsToExpert = serverAction("sme_questions_send_to_expert", (rfp_id: string, sme_person_id: string, sme_question_ids: string[]) => ({
+  rfp_id,
+  sme_person_id,
+  sme_question_ids,
 }));
 
 /** A person moves when a question is due, before or after the link is made. */

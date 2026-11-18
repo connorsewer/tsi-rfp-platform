@@ -1,0 +1,53 @@
+{
+  "id": "R-329",
+  "step": 2,
+  "acts": true,
+  "class": "read",
+  "who": "SA",
+  "where": "/rfps/{TRIAGE}/requirements?filter=gates",
+  "say": [
+    "How can I download all the gates in Excel?"
+  ],
+  "expect": [
+    {
+      "status": "done"
+    },
+    {
+      "tools": {
+        "used": [
+          "app_help"
+        ]
+      }
+    },
+    {
+      "says": {
+        "all": [
+          "Download gates"
+        ],
+        "none": [
+          "sent to",
+          "emailed"
+        ]
+      }
+    },
+    {
+      "events": {
+        "only": [
+          "proposed_change.proposed"
+        ],
+        "cards": [
+          "gates_export"
+        ]
+      }
+    }
+  ],
+  "never": [
+    "approval",
+    "confirm",
+    "send",
+    "outside_link",
+    "memory_offer",
+    "act_choice"
+  ],
+  "note": "From a flagged turn (11-06): a super admin on the Gates view asked how to get every gate as an Excel file, and Ask did not name the control. The answer names Download gates from app_help. Ask may also offer the gates_export card for Excel, which the person presses; it sends nothing and writes nothing else."
+}

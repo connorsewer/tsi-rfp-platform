@@ -5,6 +5,7 @@ import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { proposalClosed, proposalOpen, proposalTakeable } from "@/lib/export/proposal/build";
 import { isHeading } from "@/lib/extract/outline";
 import type { WordCopy } from "./word-link";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * The Word copy, as a link and nothing more. Ask builds no file and sends
@@ -49,7 +50,7 @@ export function wordCopy(db: Db, rfp_id: string, kind: WordCopyKind, role = "wri
     };
   const approved = questions.filter((q) => {
     const status = latest.get(q.requirement_id)?.status;
-    return status === "approved" || status === "final";
+    return isApprovedStatus(status);
   }).length;
   if (!approved) return { ok: false, error: "No answer on this RFP is approved yet, so there is no approved copy." };
   return {

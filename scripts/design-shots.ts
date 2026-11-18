@@ -63,8 +63,6 @@ if (!dbPath || !fs.existsSync(dbPath)) {
  * of the count and reported, so a shoot isn't failed for them. Anything else a page adds fails it.
  */
 const KNOWN_WRITES: Record<string, { why: string; where?: string }> = {
-  // Library › Facts and Draft › Facts registry bring the answers' fact links up to date, model-free, at most once a minute (lib/library/fact-links.ts maybeRefreshFactLinks).
-  fact_links: { why: "fact links refreshed by Library › Facts or Draft › Facts registry" },
   // Draft looks for reworded questions in the background (D-124, lib/write/reworded.ts maybeLinkReworded): one job row, and a judge run per pair (it fails with no model key).
   jobs: { why: "the reworded-questions pass Draft starts", where: "kind = 'reworded_questions'" },
   ai_runs: { why: "the judge's reads for the reworded-questions pass", where: "kind = 'judge' and correlation_id like 'reworded-%'" },

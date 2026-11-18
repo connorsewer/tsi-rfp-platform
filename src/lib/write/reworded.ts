@@ -1,4 +1,4 @@
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
 import { policy } from "@/config/policy";
 import { createHash, randomUUID } from "node:crypto";
@@ -8,13 +8,14 @@ import { readNoul } from "@/lib/ai-gateway/judge-read";
 import type { Db } from "@/lib/domain/db";
 import { currentResponse, writeVersion, type ResponseItem } from "@/lib/domain/latest-version";
 import { jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
-import { draftingRefusal, turnDrafted } from "@/lib/draft/draft";
+import { draftingRefusal, draftedCheck } from "@/lib/draft/draft";
 import { turnPerson } from "@/lib/domain/charge";
 import { recordEvent } from "@/lib/export/paths";
 import { meaningOn, unit } from "@/lib/retrieve/embeddings";
 import { plainText } from "@/lib/text/rich";
 import { questionSimilarity, questionWords, wordSimilarity } from "./last-time";
 import { listHold } from "@/lib/extract/list-gate";
+import { otherFieldsOfOneQuestion } from "@/lib/extract/form-fields";
 
 /**
  * D-124 (AI review item 10). The same question asked twice in one RFP, in other words: "Describe
@@ -88,8 +89,14 @@ export function questionsOf(db: Db, rfp_id: string): QuestionText[] {
     .all();
 }
 
-/** A question and the sub-question under it are never "the same question". */
-const related = (a: QuestionText, b: QuestionText) => a.parent_requirement_id === b.requirement_id || b.parent_requirement_id === a.requirement_id;
+/**
+ * Never "the same question": a question and the sub-question under it, and two fields of one form
+ * question (PECO's "Please identify one individual… ⇥ Contact Person" and "… ⇥ Position Title").
+ */
+const neverSame = (a: QuestionText, b: QuestionText) =>
+  a.parent_requirement_id === b.requirement_id ||
+  b.parent_requirement_id === a.requirement_id ||
+  otherFieldsOfOneQuestion(a.text, b.text);
 
 function stored(db: Db, rfp_id: string): Stored | null {
   const row = db
@@ -132,7 +139,7 @@ function wordLinks(qs: QuestionText[]): Link[] {
   const words = qs.map((q) => questionWords(q.text));
   for (let i = 0; i < qs.length; i++)
     for (let j = i + 1; j < qs.length; j++) {
-      if (related(qs[i], qs[j])) continue;
+      if (neverSame(qs[i], qs[j])) continue;
       const s = wordSimilarity(words[i], words[j]);
       if (s >= WORDS_ALONE) out.push({ a: qs[i].requirement_id, b: qs[j].requirement_id, p: Math.round(s * 1000) / 1000, via: "words" });
     }
@@ -158,7 +165,7 @@ export function sameQuestions(db: Db, rfp_id: string): Map<string, SameQuestion>
   const current = (l: Link) => {
     const a = byId.get(l.a);
     const b = byId.get(l.b);
-    return !!a && !!b && (rec?.hash === setHash(qs) || rec?.verdicts[pairKey(a, b)] !== undefined);
+    return !!a && !!b && !neverSame(a, b) && (rec?.hash === setHash(qs) || rec?.verdicts[pairKey(a, b)] !== undefined);
   };
   const cut = unlinked(db, rfp_id);
   const links = [...(rec?.links ?? []).filter(current), ...wordLinks(qs)].filter((l) => !cut.has([l.a, l.b].sort().join("|")));
@@ -231,7 +238,7 @@ export async function linkReworded(db: Db, gateway: AiGateway, rfp_id: string, c
   const verdicts: Record<string, number> = { ...(rec?.verdicts ?? {}) };
   const candidates = new Map<string, [QuestionText, QuestionText]>();
   const add = (a: QuestionText, b: QuestionText) => {
-    if (a.requirement_id === b.requirement_id || related(a, b)) return;
+    if (a.requirement_id === b.requirement_id || neverSame(a, b)) return;
     const [x, y] = a.ordinal <= b.ordinal ? [a, b] : [b, a];
     candidates.set(pairKey(x, y), [x, y]);
   };
@@ -300,7 +307,8 @@ export function maybeLinkReworded(db: Db, gateway: AiGateway, rfp_id: string): v
     .then((r) => {
       // Stopping at the cap is the budget working; a judge that never answers is a failure.
       const noJudge = r.stopped?.startsWith("no judge") ?? false;
-      recordBackgroundRun(db, "reworded", !noJudge, noJudge ? r.stopped : undefined);
+      if (noJudge) backgroundRunFailed(db, "reworded", r.stopped);
+      else backgroundRunWorked(db, "reworded");
       if (!r.stopped) return stoppedAt.delete(rfp_id);
       stoppedAt.set(rfp_id, Date.now());
       log.warn("reworded", "stopped early", { rfp_id, judged: r.judged, candidates: r.candidates, stopped: r.stopped });
@@ -308,7 +316,7 @@ export function maybeLinkReworded(db: Db, gateway: AiGateway, rfp_id: string): v
     .catch((err) => {
       stoppedAt.set(rfp_id, Date.now());
       log.error("reworded", "stopped", { rfp_id, err });
-      recordBackgroundRun(db, "reworded", false, err);
+      backgroundRunFailed(db, "reworded", err);
     })
     .finally(() => running.delete(rfp_id));
 }
@@ -425,7 +433,7 @@ export function copySameAnswer(
         from_requirement_id: g.primary_id,
         from_response_item_id: from.response_item_id,
         from_version: from.version,
-        ...(by ? turnDrafted(db, input.requirement_id, from.response_text) : {}),
+        ...draftedCheck(db, input.requirement_id, from.response_text),
       },
     });
     db.update(requirements).set({ status: "drafted" }).where(eq(requirements.requirement_id, input.requirement_id)).run();

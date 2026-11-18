@@ -1,5 +1,6 @@
 import type { RfxType } from "@/lib/domain/enums";
 import { PORTAL_FETCH_INIT, type PortalNotice, type PortalSource } from "../types";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-146. SEAO, Quebec's public tender system, through its open data on Données Québec (Open
@@ -51,7 +52,7 @@ function weekEnd(name: string): string | null {
 
 /** The weekly files to read: those ending in the last READ_WEEKS weeks, oldest first. */
 export function weeklyFiles(resources: CkanResource[], now: Date): Array<{ end: string; url: string }> {
-  const from = new Date(now.getTime() - READ_WEEKS * 7 * 86_400_000).toISOString().slice(0, 10);
+  const from = new Date(now.getTime() - READ_WEEKS * 7 * DAY_MS).toISOString().slice(0, 10);
   return resources
     .map((r) => ({ end: weekEnd(r.name ?? ""), url: r.url ?? "" }))
     .filter((r): r is { end: string; url: string } => !!r.end && !!r.url && r.end >= from)

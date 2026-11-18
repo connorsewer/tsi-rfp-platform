@@ -4,18 +4,23 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { holdForVerdict } from "@/lib/library/expert-verdicts";
-import { content_items, expert_desks, expert_pages, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { content_items, expert_desks, expert_pages, intake_events, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
 import { recordAnswer } from "./sme";
 import { asksAboutGate, MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
+import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices } from "./gate-choice-ask";
-import { editResponse } from "./states";
+import { CLOSED_BY_APPROVAL, editResponse } from "./states";
 import { answerStatements, choicesProblem, sentLine, statementLines, type StatementChoice } from "./statements";
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
+
+/** D-430: an expert's edit refused because the answer changed at TSI after the link was made. */
+export const EXPERT_SAVED_FIRST = "This answer was changed at TSI after your link was made. Your words are still in the box. Copy them, and ask the person who sent the link for a new one.";
 /**
  * D-018 review links. Until Entra, a link is the credential for one review: 32 random
  * bytes, stored only as a sha256 hash, scoped to one target at one version, and spent
@@ -39,7 +44,6 @@ export const REVIEWER_ACTION_LABEL: Record<ReviewerAction, string> = {
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 export const reviewPath = (token: string) => `/r/${token}`;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 function event(
   db: Db,
@@ -257,7 +261,8 @@ export function recordReview(
   if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "This review is already recorded. A new review needs a new link." };
-  if (link.superseded) return { ok: false, message: `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
+  // D-430: an expert who typed an edit keeps it in the box; copying it and asking for a new link is their only way.
+  if (link.superseded) return { ok: false, message: input.action === "edit_and_approve" ? EXPERT_SAVED_FIRST : `The answer changed after this link was made. Version ${link.superseded.latest_version} needs a new link.` };
 
   if (link.request.target_type === "intake_event") return { ok: false, message: "This link asks whether to pursue an opportunity. Answer it on its page." };
   if (link.request.target_type === "go_no_go_summary") return { ok: false, message: "This link shares a summary to read. There is nothing to record on it." };
@@ -282,6 +287,9 @@ export function recordReview(
     if (!edited.trim()) return { ok: false, message: "An edit needs text." };
     if (request.target_type === "response_item") {
       const edit = editResponse(db, { response_item_id: request.target_id, response_text: edited, actor_id: reviewer });
+      // D-430: someone at TSI saved a newer version after the link was made. The expert cannot see Signet, so the words
+      // stay in their box and they ask for a new link; copying them is their only way, and nothing says Reload.
+      if (!edit.ok && edit.saved_first) return { ok: false, message: EXPERT_SAVED_FIRST };
       if (!edit.ok) return { ok: false, message: edit.error };
       resultId = edit.response_item.response_item_id;
     } else {
@@ -343,11 +351,24 @@ export function recordReview(
  * may run for a link, to read a file the expert sent (charged to who asked, ten a day); its reading
  * is shown as Signet's, and `expert_file_read_ids` name the files on the event (D-337b1: up to five).
  */
+/** Signet Lite B5: a question the writer closed by approving without it. An expert who answers from an open tab is told so, not that the link was withdrawn. */
+function closedByApprovalWords(db: Db, sme_question_id: string): string | null {
+  const q = db.select({ status: sme_questions.status }).from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
+  if (q?.status !== "withdrawn") return null;
+  const last = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.related_object_type, "sme_question"), eq(workflow_events.related_object_id, sme_question_id), eq(workflow_events.event_type, "sme_question.withdrawn")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  return last?.metadata?.reason === CLOSED_BY_APPROVAL ? "No longer needed. The answer was approved without this question, so nothing was recorded. Thank you." : null;
+}
+
 export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; gate_choices?: Record<string, string> | null; expert_file_read_ids?: readonly string[]; statements?: readonly StatementChoice[]; now?: Date }): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
   if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
-  if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
+  if (link.state === "revoked") return { ok: false, message: closedByApprovalWords(db, link.request.target_id) ?? "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "Your answer is already recorded. A new answer needs a new link." };
   const request = link.request;
@@ -355,7 +376,8 @@ export function recordExpertAnswer(db: Db, input: { token: string; answer_text: 
   const verdict = input.verdict ?? null;
   const question = verdict ? db.select().from(sme_questions).where(eq(sme_questions.sme_question_id, request.target_id)).get() : undefined;
   if (verdict && (!question || !asksAboutGate(db, question))) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer_text.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  const missing = wordsMissing(verdict, input.answer_text);
+  if (missing) return { ok: false, message: missing };
   // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.
   const lists = question && verdict ? choiceLists(db, question) : [];
   const unchosen = choiceProblem(lists, verdict, input.gate_choices);

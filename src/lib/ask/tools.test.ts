@@ -27,8 +27,8 @@ describe("Ask's tools", () => {
     expect(found.found[0].ways).toContainEqual(expect.objectContaining({ path: "/rfps/[rfp_id]", press: "More for this RFP › Change deal owner, lead or writer" }));
     expect(found.found[0]).not.toHaveProperty("not_you");
     // A writer is told who can, rather than how.
-    const view = (await run(tools.app_help, { words: "give someone a library cleanup list" })) as typeof found;
-    expect(view.found[0]).toMatchObject({ how: "How do I give someone a library cleanup list?", who: "a super admin", not_you: true });
+    const view = (await run(tools.app_help, { words: "invite a teammate" })) as typeof found;
+    expect(view.found[0]).toMatchObject({ how: "How do I invite a teammate?", who: "a super admin", not_you: true });
     // Nothing it knows: it says so, and names nothing.
     expect(await run(tools.app_help, { words: "teams notifications" })).toMatchObject({ ok: true, found: [] });
   });

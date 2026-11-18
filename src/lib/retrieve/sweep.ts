@@ -74,7 +74,7 @@ export async function runLibrarySweep(db: Db, opts: { actor_id?: string; correla
             OR NOT EXISTS (SELECT 1 FROM facts_registry r WHERE r.fact_id = fact_links.fact_id)`,
       )
       .run().changes;
-    fixed.fact_links += refreshFactLinks(db).changed;
+    fixed.fact_links += refreshFactLinks(db).changed.length;
   }
 
   let edits: SweepReport["edits"] = null;

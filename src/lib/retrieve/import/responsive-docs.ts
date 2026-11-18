@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { rawClient } from "../fts";
 import { parseLibraryDoc, type LibraryDocRecord } from "./library-doc";
 import { isRetired } from "@/lib/domain/trust-sets";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
 
 /**
  * D-039. The full Responsive library as Word exports ("Set 1" is
@@ -150,5 +151,6 @@ export function retireMissing(
       flagged.push(r.content_item_id);
     }
   }
+  refreshAnswerLinks(db, [...archived, ...restored]);
   return { archived, flagged, restored, refused };
 }

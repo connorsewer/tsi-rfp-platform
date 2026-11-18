@@ -1,4 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+
+/** D-521: the holds on drafting are off by default; these tests turn them back on. */
+const holdsOn = () => {
+  vi.stubEnv("LIST_HOLD", "on");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 import { openDb, type Db } from "@/lib/domain/db";
 import { document_passages, document_reads, draft_gate_exempt, package_items, requirement_reads, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
@@ -71,6 +79,7 @@ describe("what Requirements shows of scanned pages (parsing step 4, PR 2)", () =
   });
 
   it("tells the Draft hold apart: scanned rows wait on their words, a typed row on its file's list, and an exempt RFP's typed row on nothing", () => {
+    holdsOn(); // D-521: the hold, with its switch turned back
     const { db, rfp_id, rows } = setup();
     const holds = holdsByRow(db, rfp_id);
     // A scanned row in a file whose list also waits holds on both: checking the words alone doesn't free it (D-200).

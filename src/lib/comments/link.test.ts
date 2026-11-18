@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import { answer_comments, content_items, people, requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
@@ -24,7 +24,7 @@ beforeEach(() => {
   rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Retention", issuer_name: "Lakeview County", line_of_business: "ARM", lifecycle_state: "drafting" }).returning().get().rfp_id;
   q1 = db.insert(requirements).values({ rfp_id, requirement_text: "Describe data retention.", normalized_requirement: "x", category: "security", source_label: "3.3.1" }).returning().get().requirement_id;
   q2 = db.insert(requirements).values({ rfp_id, requirement_text: "Describe backups.", normalized_requirement: "y", category: "security", source_label: "3.3.2" }).returning().get().requirement_id;
-  db.insert(people).values([{ person_id: "p-nikki", name: "Nikki Parker" }, { person_id: "p-ryan", name: "Ryan Hale" }, { person_id: "p-dani", name: "Dani Smathers" }]).run();
+  db.insert(people).values([{ person_id: "p-nikki", name: "Nikki Parker" }, { person_id: "p-ryan", name: "Ryan Hale" }, { person_id: "p-dani", name: "Dani Smathers" }]).onConflictDoUpdate({ target: people.person_id, set: { name: sql`excluded.name` } }).run();
   answer = db.insert(response_items).values({ rfp_id, requirement_id: q1, version: 1, response_text: "We destroy it within 30 days of written instruction.", status: "drafted" }).returning().get().response_item_id;
   db.insert(response_items).values({ rfp_id, requirement_id: q2, version: 1, response_text: "Backups rotate every 35 days.", status: "drafted" }).run();
 });

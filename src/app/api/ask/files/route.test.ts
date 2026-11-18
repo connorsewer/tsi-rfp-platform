@@ -94,11 +94,11 @@ describe("POST /api/ask/files", () => {
   it("sits behind the proxy's guards: another site's write, one naming no page, and a body past the upload limit are refused before it", () => {
     expect(isAgentPath(PATH) || isReviewPath(PATH)).toBe(false);
     const exempt = false;
-    expect(crossSiteRefusal("POST", new Headers({ host: "tsi.example", origin: "https://elsewhere.example" }), exempt, true)).toMatchObject({ status: 403 });
-    expect(crossSiteRefusal("POST", new Headers({ host: "tsi.example" }), exempt, true)).toMatchObject({ status: 403 });
-    expect(crossSiteRefusal("POST", new Headers({ host: "tsi.example", origin: "https://tsi.example" }), exempt, true)).toBeNull();
+    expect(crossSiteRefusal("POST", new Headers({ host: "tsi.example", origin: "https://elsewhere.example" }), { exempt, signedIn: true })).toMatchObject({ status: 403 });
+    expect(crossSiteRefusal("POST", new Headers({ host: "tsi.example" }), { exempt, signedIn: true })).toMatchObject({ status: 403 });
+    expect(crossSiteRefusal("POST", new Headers({ host: "tsi.example", origin: "https://tsi.example" }), { exempt, signedIn: true })).toBeNull();
     const multipart = (length: number) => new Headers({ "content-type": "multipart/form-data; boundary=x", "content-length": String(length) });
-    expect(sizeRefusal("POST", PATH, multipart(REQUEST_LIMITS.uploadBytes + 1), false)).toMatchObject({ status: 413 });
-    expect(sizeRefusal("POST", PATH, multipart(REQUEST_LIMITS.uploadBytes), false)).toBeNull();
+    expect(sizeRefusal("POST", PATH, multipart(REQUEST_LIMITS.uploadBytes + 1), { review: false })).toMatchObject({ status: 413 });
+    expect(sizeRefusal("POST", PATH, multipart(REQUEST_LIMITS.uploadBytes), { review: false })).toBeNull();
   });
 });

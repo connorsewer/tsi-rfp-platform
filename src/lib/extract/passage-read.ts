@@ -19,6 +19,9 @@ const SHAPE_WORD: Record<string, string> = { heading: "heading", list_item: "lis
 /** A passage's words, as long as a reader needs to say what it is. The row still copies the whole passage. */
 const READ_UP_TO = 1_500;
 
+/** A dropdown's choices, as many as a reader needs to see what the cell asks for. */
+const DROPDOWN_UP_TO = 20;
+
 /** One line per passage: `[P12; page 4; list item; no. 1; bold title "EXECUTION OF PROPOSAL:"] 1. EXECUTION OF…`. */
 export function renderPassage(p: PassageRow): string {
   const s = p.style ?? {};
@@ -32,7 +35,7 @@ export function renderPassage(p: PassageRow): string {
     s.lead ? `bold title "${s.lead}"` : null,
     s.level ? `heading level ${s.level}` : null,
     s.list ? `Word ${s.list.ordered ? "numbered" : "bulleted"} list, level ${s.list.level + 1}, item ${s.list.index}` : null,
-    s.hidden ? "hidden sheet" : null,
+    ...(s.choices ?? []).map((c) => `dropdown in ${c.column}: ${c.options.slice(0, DROPDOWN_UP_TO).join(" / ")}${c.options.length > DROPDOWN_UP_TO ? " / …" : ""}`),
   ].filter(Boolean);
   const words = p.text.replace(/\t/g, " | ");
   return `[${meta.join("; ")}] ${words.length > READ_UP_TO ? `${words.slice(0, READ_UP_TO - 1)}…` : words}`;

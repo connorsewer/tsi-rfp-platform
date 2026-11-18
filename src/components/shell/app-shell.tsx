@@ -275,18 +275,18 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   useKeys(
     [
-      { keys: "mod+k", label: "Search RFPs, answers and acts", run: () => setPaletteOpen(true) },
+      { keys: "mod+k", moves: true, label: "Search RFPs, answers and acts", run: () => setPaletteOpen(true) },
       // ⌘/ opens the sheet even with single-key shortcuts turned off, so the switch can be turned back on.
-      { keys: "? | mod+/", label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
-      { keys: "[", label: "Collapse or expand the rail", run: toggleCollapsed },
-      { keys: "]", label: "Move into the panel on the right, or back to the page", run: intoDock },
-      { keys: "mod+\\", label: "Open or close the evidence panel", run: () => evidenceToggle() },
-      { keys: "mod+shift+d", label: "Compact or comfortable rows", run: toggleDensity },
+      { keys: "? | mod+/", moves: true, label: "The keys that work on this page", run: () => setShortcutsOpen(true) },
+      { keys: "[", moves: true, label: "Collapse or expand the rail", run: toggleCollapsed },
+      { keys: "]", moves: true, label: "Move into the panel on the right, or back to the page", run: intoDock },
+      { keys: "mod+\\", moves: true, label: "Open or close the evidence panel", run: () => evidenceToggle() },
+      { keys: "mod+shift+d", moves: true, label: "Compact or comfortable rows", run: toggleDensity },
       // Listed here; the capture listener below runs it first, so an editor that keeps its keys can't swallow it.
-      { keys: "mod+j", label: "Open or close Ask", enabled: ask, run: () => toggleAsk() },
-      { keys: "mod+shift+j", label: "Ask at full size, or back to the panel", enabled: ask, run: () => fullAsk() },
+      { keys: "mod+j", moves: true, label: "Open or close Ask", enabled: ask, run: () => toggleAsk() },
+      { keys: "mod+shift+j", moves: true, label: "Ask at full size, or back to the panel", enabled: ask, run: () => fullAsk() },
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         run: () => {
           if (!evShown || !document.activeElement?.closest('[data-dock-tab="evidence"], aside[aria-label=Evidence]')) return false;
           closePanel();

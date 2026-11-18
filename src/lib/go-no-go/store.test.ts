@@ -192,7 +192,8 @@ describe("summary words", () => {
     const w = summaryWords(made.version.summary, { at: "2026-10-09T12:00:00.000Z", by: "neil.brooks" }, () => "Neil Brooks", "America/Chicago");
     expect(w.headline).toBe("The system suggests pursue.");
     expect(w.sub).toBe("High confidence. Not decided yet. Decision due Oct 10 from Neil Brooks.");
-    expect(w.glance[0]).toMatchObject({ label: "Responses due", note: "11 days left" });
+    // Oct 9 to Oct 19 on the deadline's clock: 10 calendar days, as the header says (it was 11, hours over 24 rounded up).
+    expect(w.glance[0]).toMatchObject({ label: "Responses due", note: "Due in 10 days" });
     expect(w.parts.find((p) => p.id === "value")!.rows[0]).toMatchObject({ label: "Estimated annual value", value: "$1.2M" });
     expect(w.footer).toEqual(["Made from decision package version 1 of Oct 8, 2026.", "Made by Neil Brooks on Oct 9, 2026.", "Prepared from the RFP's own documents and TSI's records. Not a decision."]);
     expect(w.stale).toBeNull();

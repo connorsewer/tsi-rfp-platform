@@ -186,7 +186,7 @@ describe("Make a gate on a row recorded Not a gate (D-240)", () => {
     const { db, rfp_id, question } = setup();
     const { gate_id } = markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: NIKKI });
     decideGate(db, { gate_id: gate_id!, final_disposition: "not_a_gate", decided_by: NIKKI, notes: "No." });
-    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: "someone.else" }).ok).toBe(true);
+    expect(markGate(db, { rfp_id, requirement_id: question.requirement_id, actor_id: "neil.brooks" }).ok).toBe(true);
     expect(madeByPerson(db, rfp_id).get(gate_id!)).toMatchObject({ by: NIKKI, via: "row" });
   });
 

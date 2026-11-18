@@ -69,8 +69,7 @@ export const PASSAGE_CHARS = 900;
 export function bestPassage(sentence: string, source: string, size = PASSAGE_CHARS): Passage {
   const want = new Set(contentWords(sentence));
   if (want.size === 0 || !source.trim()) return { text: source.slice(0, size), start: 0, overlap: 0 };
-  const starts = [0];
-  for (const m of source.matchAll(/(?<=[.!?\n])\s+/g)) starts.push(m.index! + m[0].length);
+  const starts = windowStarts(source);
   let best: Passage = { text: source.slice(0, size), start: 0, overlap: -1 };
   for (const start of starts) {
     const text = source.slice(start, start + size);
@@ -82,6 +81,53 @@ export function bestPassage(sentence: string, source: string, size = PASSAGE_CHA
     if (overlap === 1) break;
   }
   return { ...best, overlap: Math.max(0, best.overlap) };
+}
+
+/** Where the windows of a source start: its beginning and every sentence break. */
+function windowStarts(source: string): number[] {
+  const starts = [0];
+  for (const m of source.matchAll(/(?<=[.!?\n])\s+/g)) starts.push(m.index! + m[0].length);
+  return starts;
+}
+
+/** A source cut into the windows `bestPassage` reads, each window's words read once. */
+export interface PassageIndex {
+  source: string;
+  size: number;
+  starts: number[];
+  /** For each content word, the windows (by position in `starts`) that hold it, in order. */
+  windowsWith: Map<string, number[]>;
+}
+
+/**
+ * Reads a source's windows once, so many sentences can be matched against it. `bestPassage` reads
+ * every window again for each sentence: matching every question of an RFP against a long addendum
+ * that way took tens of seconds on every Files and Today render (live, 10 Nov 2026).
+ */
+export function passageIndex(source: string, size = PASSAGE_CHARS): PassageIndex {
+  const starts = source.trim() ? windowStarts(source) : [0];
+  const windowsWith = new Map<string, number[]>();
+  starts.forEach((start, i) => {
+    for (const w of new Set(contentWords(source.slice(start, start + size)))) {
+      const at = windowsWith.get(w);
+      if (at) at.push(i);
+      else windowsWith.set(w, [i]);
+    }
+  });
+  return { source, size, starts, windowsWith };
+}
+
+/** `bestPassage` against an index: the same window (the first with the most words), the same overlap. */
+export function bestPassageIn(index: PassageIndex, sentence: string): Passage {
+  const { source, size, starts } = index;
+  const want = new Set(contentWords(sentence));
+  if (want.size === 0 || !source.trim()) return { text: source.slice(0, size), start: 0, overlap: 0 };
+  const hits = new Uint32Array(starts.length);
+  for (const w of want) for (const i of index.windowsWith.get(w) ?? []) hits[i]++;
+  let best = 0;
+  for (let i = 1; i < hits.length; i++) if (hits[i] > hits[best]) best = i;
+  const start = starts[best];
+  return { text: source.slice(start, start + size), start, overlap: hits[best] / want.size };
 }
 
 /** Below this share of words found in any source, a sentence is new text a reviewer should read. */

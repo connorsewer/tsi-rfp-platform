@@ -1,0 +1,83 @@
+{
+ "key": "32e650c59a5630d2d33e313038b6ea4d",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00dc4982aa2450fe006af960e2fbc487d1a3decdbf6ac24f2b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00dc4982aa2450fe006af960e2fbc487d1a3decdbf6ac24f2b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00dc4982aa2450fe006af960e2fbc487d1a3decdbf6ac24f2b",
+   "delta": "Use the card below to change this RFP’s support tier from standard to white glove. The change will be recorded under your name when you press it. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00dc4982aa2450fe006af960e2fbc487d1a3decdbf6ac24f2b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00dc4982aa2450fe006af960e2fbc487d1a3decdbf6ac24f2b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11315,
+     "noCache": 3,
+     "cacheRead": 11104,
+     "cacheWrite": 208
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11315,
+     "input_tokens_details": {
+      "cache_write_tokens": 208,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 208
+      },
+      "cached_tokens": 11104
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11381
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00dc4982aa2450fe006af960e1f1e087d1bb364fcaee675573",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

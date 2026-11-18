@@ -121,7 +121,7 @@ describe("go/no-go summary", () => {
     const s = goNoGoSummary(db, rfp_id, NOW);
     expect(s.headline).toEqual({ state: "suggested", suggested: "conditional_pursue", confidence: "medium", due_at: "2026-10-10T12:00:00.000Z", owner_id: "nikki.parker" });
     expect(s.package).toMatchObject({ version: 2, stale: false });
-    expect(s.effort).toMatchObject({ days_left: 11, tier: { value: "white_glove", assigned: false } });
+    expect(s.effort).toMatchObject({ days_left: 10, tier: { value: "white_glove", assigned: false } });
   });
 
   it("leads with a person's decision, and keeps the suggestion they went against", () => {

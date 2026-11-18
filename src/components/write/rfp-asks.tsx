@@ -2,13 +2,14 @@
 
 import { Check, ChevronRight, Circle, Minus, X } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /**
  * D-269. What the RFP asks a part of the proposal (the letter, the executive summary) to say, beside
@@ -75,11 +76,7 @@ export function RfpAsks({ view, part, rfpId, acts }: { view: RfpAsksView; part: 
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<{ id: string | null; key: string; words: string }[]>([]);
   // While Signet checks, the page reads again every few seconds; the check is a background run.
-  useEffect(() => {
-    if (!view.running) return;
-    const t = setInterval(() => router.refresh(), REFRESH_MS);
-    return () => clearInterval(t);
-  }, [view.running, router]);
+  useRefreshWhile(view.running, REFRESH_MS);
   const run = (work: () => Promise<Result>, after?: (r: Result) => void, quiet = false) =>
     start(async () => {
       let r: Result;

@@ -1,6 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { accounts, workflow_events as recordedEvents, expert_documents, expert_file_reads, people, requirement_gates, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { accounts, workflow_events as recordedEvents, expert_documents, expert_file_reads, package_items, people, required_artifacts, requirement_gates, review_requests, rfp_opportunities, sme_questions } from "@/lib/domain/schema";
+import { pagesWords } from "@/lib/forms/form-place";
 import { recordEvent } from "@/lib/domain/events";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
@@ -14,9 +15,11 @@ import { expertLinkByToken, linkCovers, pageLapsed } from "./expert-page";
 import type { ExpertDocumentRow } from "./expert-document";
 import { entryRef } from "./review-links";
 import { MEETS_WORDS, recordVerdict, settleRfp, type Verdict } from "./gate-verdicts";
+import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices, sameChoices, type ChoiceList } from "./gate-choice-ask";
 import { recordAnswer } from "./sme";
 import { rowsAsWords } from "@/lib/text/rich";
+import { askKind } from "./ask-kinds";
 
 /**
  * D-270. What the expert's link shows for a document sent whole, and the acts on it: an answer saved
@@ -30,7 +33,8 @@ export interface DocItem {
   review_id: string;
   /** The item's own address under the person's link. */
   entry: string;
-  kind: "gate" | "question";
+  /** D-412: "form" is the one item of a form sent to fill in: done when a copy is sent back, or the expert says it is not theirs. */
+  kind: "gate" | "question" | "form";
   answer: string | null;
   answered_at: string | null;
   /** D-271: on a gate, the expert's own "We meet this" or "We cannot meet this as written"; a gate item is done only with one. */
@@ -73,6 +77,8 @@ export interface DocPage {
   confirm: DocItem | null;
   /** D-399: the files kept with the confirm item; names are as the sender gave them. */
   files: Array<{ id: string; name: string }>;
+  /** D-412: a form to fill in: its pages, as the sender linked them, and the file they are in. */
+  form: { pages: string; file: string } | null;
 }
 
 /** The documents sent to the person on the link's RFP, newest first. */
@@ -94,11 +100,11 @@ export function senderOf(db: Db, actor_id: string): { name: string; email: strin
 export const ANSWERABLE = new Set(["awaiting_response", "overdue", "answered", "approved_for_dispatch"]);
 
 /** D-271: a question is done when answered; a gate only when the expert said whether TSI meets it. */
-export const itemDone = (item: { kind: "gate" | "question"; answer: string | null; verdict: Verdict | null }) => (item.kind === "gate" ? !!item.verdict : !!item.answer?.trim());
+export const itemDone = (item: { kind: DocItem["kind"]; answer: string | null; verdict: Verdict | null }) => (item.kind === "gate" ? !!item.verdict : item.kind === "form" ? !!item.verdict || !!item.answer?.trim() : !!item.answer?.trim());
 
 /** The questions among these that ask about a gate: on a gate's row, or the one item of an "only confirm" send. */
 function gateQuestions(db: Db, qs: Array<typeof sme_questions.$inferSelect>, docs: ExpertDocumentRow[]): Set<string> {
-  const confirming = new Set(docs.filter((d) => d.ask_kind === "confirm_only").map((d) => d.expert_document_id));
+  const confirming = new Set(docs.filter((d) => askKind(d.ask_kind).coversGates).map((d) => d.expert_document_id));
   const rows = qs.map((q) => q.requirement_id).filter((x): x is string => !!x);
   const gated = new Set(
     rows.length
@@ -135,12 +141,12 @@ function itemsOf(db: Db, doc: ExpertDocumentRow, token: string): Map<string, Doc
     const r = reviews.get(q.sme_question_id);
     // A question passed to someone else leaves this person's document.
     if (!r || q.sme_person_id !== doc.person_id) continue;
-    if (!q.requirement_id && doc.ask_kind !== "confirm_only") continue;
+    if (!q.requirement_id && askKind(doc.ask_kind).rowByRow) continue;
     out.set(q.requirement_id ?? WHOLE, {
       sme_question_id: q.sme_question_id,
       review_id: r.review_id,
       entry: entryRef(token, r.review_id),
-      kind: gates.has(q.sme_question_id) ? "gate" : "question",
+      kind: askKind(doc.ask_kind).form ? "form" : gates.has(q.sme_question_id) ? "gate" : "question",
       answer: q.answer_text,
       answered_at: q.answered_at,
       verdict: q.verdict ?? null,
@@ -158,7 +164,8 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
   if (!doc || doc.rfp_id !== desk.rfp_id || doc.person_id !== desk.person_id) return null;
   const found = itemsOf(db, doc, token);
   // Confirm only: the one item stands above the range, and its rows are there to read.
-  const confirm = doc.ask_kind === "confirm_only" ? ([...found.values()][0] ?? null) : null;
+  // D-412: a form to fill in is one item the same way, with the section's rows to read beside it.
+  const confirm = !askKind(doc.ask_kind).rowByRow ? ([...found.values()][0] ?? null) : null;
   const items = confirm ? new Map<string, DocItem>() : found;
   const all = inDocumentOrder(db, doc.rfp_id);
   const fix = labelFixer(db, doc.rfp_id);
@@ -232,8 +239,17 @@ export function documentPage(db: Db, desk: DeskScope, token: string, expert_docu
     closed: !!doc.closed_at,
     file: !!doc.package_item_id,
     confirm,
+    form: askKind(doc.ask_kind).form ? formOfSend(db, doc) : null,
     files: confirm ? documentFiles(db, { rfp_id: doc.rfp_id, person_id: doc.person_id, sme_question_id: confirm.sme_question_id }).map((f) => ({ id: f.expert_file_read_id, name: f.file_name })) : [],
   };
+}
+
+/** D-412: the pages of the form a send is for, as stored when the sender linked it. */
+function formOfSend(db: Db, doc: ExpertDocumentRow): DocPage["form"] {
+  const form = doc.required_artifact_id ? db.select({ place: required_artifacts.form_place }).from(required_artifacts).where(eq(required_artifacts.required_artifact_id, doc.required_artifact_id)).get() : undefined;
+  if (!form?.place) return null;
+  const file = doc.package_item_id ? db.select({ name: package_items.normalized_display_name }).from(package_items).where(eq(package_items.package_item_id, doc.package_item_id)).get()?.name : null;
+  return { pages: pagesWords(form.place), file: (file ?? "the RFP").replace(/\.pdf$/i, "") };
 }
 
 /** D-399: the files kept with an "only confirm" send's one question, oldest first. */
@@ -286,8 +302,12 @@ export function saveDocumentAnswer(db: Db, input: { token: string; expert_docume
   if (!q || q.expert_document_id !== found.doc.expert_document_id || q.sme_person_id !== found.desk.person_id) return { ok: false, message: "That item is not on this document." };
   if (!ANSWERABLE.has(q.status)) return { ok: false, message: "That one was taken off your list." };
   const verdict = input.verdict ?? null;
-  if (verdict && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
-  if (verdict === "cannot" && !input.answer.trim()) return { ok: false, message: "Say in a line why TSI cannot meet it as written." };
+  // D-412: the kind says which verdicts its one item takes; otherwise a verdict goes only on a gate's question.
+  const allowed = askKind(found.doc.ask_kind).verdicts;
+  if (verdict && allowed && !allowed.only.includes(verdict)) return { ok: false, message: allowed.refusal };
+  if (verdict && !allowed && !gateQuestions(db, [q], [found.doc]).has(q.sme_question_id)) return { ok: false, message: "This one asks for an answer, not whether TSI meets it." };
+  const missing = wordsMissing(verdict, input.answer);
+  if (missing) return { ok: false, message: missing };
   // D-402: a "We meet this" on a one-choice gate names the choice that is true for TSI.
   const lists = verdict ? choiceLists(db, q) : [];
   const unchosen = choiceProblem(lists, verdict, input.gate_choices);

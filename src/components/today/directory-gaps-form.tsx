@@ -118,10 +118,10 @@ export function DirectoryGapsForm({
                   <span className="min-w-0 flex-1">
                     {l.name}{" "}
                     <span className="text-muted-foreground">
-                      · {[l.questions.length && count(l.questions.length, "open question"), l.sme_questions && `${count(l.sme_questions, "expert question")} waiting`].filter(Boolean).join(", ")}
+                      · {[l.questions.length && count(l.questions.length, "open question"), l.expert_rows.length && `expert for ${count(l.expert_rows.length, "requirement")}`, l.sme_questions && `${count(l.sme_questions, "expert question")} waiting`].filter(Boolean).join(", ")}
                     </span>
                   </span>
-                  {l.successor && l.questions.length > 0 ? (
+                  {l.successor && (l.questions.length > 0 || l.expert_rows.length > 0) ? (
                     <Button
                       type="button"
                       size="xs"

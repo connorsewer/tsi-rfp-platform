@@ -211,7 +211,7 @@ export function dropSuggestion(db: Db, input: { rfp_id: string; key: string; act
   const actor_id = input.actor_id.trim();
   if (!actor_id) return { ok: false, message: "Dropping a suggestion needs a named person." };
   const s = openSuggestions(db, input.rfp_id).find((x) => x.key === input.key);
-  if (!s) return { ok: false, message: "That suggestion was already added or dropped." };
+  if (!s) return { ok: false, message: "That suggestion was already added or dropped. Reload to see where it stands." };
   emit(db, {
     rfp_id: input.rfp_id,
     correlation_id: `buyer-suggest-drop-${s.key}`,

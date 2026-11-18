@@ -71,6 +71,7 @@ export const DEPARTMENT_ASK_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "department_ask_take_back" },
     input: z.object({
       rfp_id,
       requirement_ids: z.array(z.string().min(1)).min(1, { error: "Choose at least one gate." }).max(200).describe("The gates' requirement ids, from the RFP's requirements page."),
@@ -162,6 +163,7 @@ export const DEPARTMENT_ASK_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { outside: "The reminder is copied out of Signet, and the record only notes it." },
     input: z.object({ department_id }),
     preview: (i, { db, principal }): Preview => {
       const d = departmentRow(db, i.department_id);

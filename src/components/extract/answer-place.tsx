@@ -88,7 +88,7 @@ function placedLine(row: RequirementView, goes: Goes, zone: string): string {
 }
 
 /** The sheet's line: the place, a menu to change it, and Confirm while it is a suggestion. */
-export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: RequirementView; place?: Act; confirm?: Act }) {
+export function PlaceLine({ rfpId, row, place, confirm, picked = 0 }: { rfpId: string; row: RequirementView; place?: Act; confirm?: Act; /** D-532: rows picked on the list; then this line says it changes this row only. */ picked?: number }) {
   const zone = useZone();
   const { pending, run } = useRun(rfpId, place);
   const goes = row.goes;
@@ -129,7 +129,10 @@ export function PlaceLine({ rfpId, row, place, confirm }: { rfpId: string; row: 
           </Button>
         )}
       </div>
-      <p className="max-w-measure text-meta text-pretty text-muted-foreground">{placedLine(row, goes, zone)}</p>
+      <p className="max-w-measure text-meta text-pretty text-muted-foreground">
+        {placedLine(row, goes, zone)}
+        {changeable && picked > 0 && ` This row only. To set ${picked === 1 ? "the selected row" : `the ${picked} selected rows`}, use Goes in on the bar.`}
+      </p>
     </div>
   );
 }
@@ -184,6 +187,53 @@ export function ConfirmPlaces({ rfpId, waiting, suggested, said, instructions, c
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-72">
         {body}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * D-532: Goes in for the rows picked, on the pick bar beside "Expert for N". Each picked heading and question
+ * takes the place as its own; a File upload question and other rows stay, and the toast says so. Its Undo takes
+ * the whole press back, each row to the place and person it had.
+ */
+export function PlacePicked({ rfpId, ids, own, place, unplace, onDone }: { rfpId: string; ids: string[]; /** Picked rows a person placed, which "Back to the suggestions" hands back. */ own: number; place: Act; unplace?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone: () => void }) {
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  const { offer } = useUndo();
+  // Rule 9: the trigger never greys out; a press while one runs does nothing.
+  const go = (destination: string) => {
+    if (pending) return;
+    start(async () => {
+      const r = (await place(rfpId, form({ requirement_ids: ids.join(","), destination }))) as Awaited<ReturnType<Act>> & { batch?: string };
+      const batch = r.batch;
+      if (r.ok && unplace && batch) offer({ message: r.message, undo: async () => { const u = await unplace(rfpId, batch); router.refresh(); return u; } });
+      else if (r.ok) toast(r.message);
+      else toast.error(r.message);
+      if (r.ok) onDone();
+      router.refresh();
+    });
+  };
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-busy={pending || undefined} className={buttonVariants({ size: "sm", variant: "outline" })}>
+        Goes in for {ids.length}
+        <ChevronDown aria-hidden />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-auto min-w-56">
+        {ANSWER_DESTINATION.map((d) => (
+          <DropdownMenuItem key={d} onClick={() => go(d)} className="pointer-coarse:min-h-11">
+            {DESTINATION_WORDS[d]}
+          </DropdownMenuItem>
+        ))}
+        {own > 0 && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={() => go("")} className="pointer-coarse:min-h-11">
+              Back to the suggestions
+            </DropdownMenuItem>
+          </>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

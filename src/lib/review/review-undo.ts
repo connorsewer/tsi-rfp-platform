@@ -1,4 +1,5 @@
-import { and, asc, eq, gt, inArray, ne } from "drizzle-orm";
+import { and, asc, eq, gt, inArray } from "drizzle-orm";
+import { notSignetsOwn } from "@/lib/domain/actor-kind";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, withoutReversed, type Reverser } from "@/lib/actions/reverse";
 import { review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
@@ -25,7 +26,7 @@ const reverseDueChange: Reverser = (db, e, by) => {
     db
       .select({ event_id: workflow_events.event_id, metadata: workflow_events.metadata })
       .from(workflow_events)
-      .where(and(gt(workflow_events.sequence, e.sequence), ne(workflow_events.actor_type, "system"), eq(workflow_events.related_object_id, q.sme_question_id)))
+      .where(and(gt(workflow_events.sequence, e.sequence), notSignetsOwn(), eq(workflow_events.related_object_id, q.sme_question_id)))
       .orderBy(asc(workflow_events.sequence))
       .all(),
   );
@@ -75,7 +76,7 @@ const reverseWords: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
-/** The Review event Undo this turn can reverse. An earlier version's words brought back are `withdrawRestored`'s (`lib/ask/draft-undo.ts`). */
+/** The Review event Undo this turn can reverse. An earlier version's words brought back are `withdrawRestored`'s (`lib/draft/draft-undo.ts`). */
 export const REVIEW_REVERSERS = {
   "sme_question.due_changed": reverseDueChange,
   "sme_question.words_changed": reverseWords,

@@ -1,0 +1,77 @@
+{
+ "key": "1e38506cd8c20677e3c16df94c5cf381",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0172ad20a79958d2006afb29e00f8087d1999315ceb899e8d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0172ad20a79958d2006afb29e00f8087d1999315ceb899e8d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0172ad20a79958d2006afb29e00f8087d1999315ceb899e8d5",
+   "delta": "See the **Key dates** card on **Plan & assign**, beside the plan. The date for buyer questions is not listed for this RFP. Dates are confirmed on **Fields**. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0172ad20a79958d2006afb29e00f8087d1999315ceb899e8d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0172ad20a79958d2006afb29e00f8087d1999315ceb899e8d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19073,
+     "noCache": 3,
+     "cacheRead": 18897,
+     "cacheWrite": 173
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19073,
+     "input_tokens_details": {
+      "cache_write_tokens": 173,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 173
+      },
+      "cached_tokens": 18897
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19149
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0172ad20a79958d2006afb29de95ac87d1babc2ca8bb69581d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -116,15 +116,18 @@ export function TourCard() {
   useEffect(() => {
     if (!practiceRfp || !task) return;
     let live = true;
+    let t: number | undefined;
+    // The next check waits for the last one to land (D-467).
     const check = async () => {
       const p = await practiceProgressAction(practiceRfp).catch(() => null);
-      if (live && p) setDone(p);
+      if (!live) return;
+      if (p) setDone(p);
+      t = window.setTimeout(check, 2500);
     };
     void check();
-    const t = window.setInterval(check, 2500);
     return () => {
       live = false;
-      window.clearInterval(t);
+      window.clearTimeout(t);
     };
   }, [practiceRfp, task]);
 
@@ -165,11 +168,11 @@ export function TourCard() {
       ? chaptersFor(onboarding.role).filter(walksSample).find((c) => c.key !== tour.chapter && !onboarding.chaptersDone.includes(c.key) && (!c.rfp || (tour.rfpId && tour.chapter !== "practice")))
       : undefined;
 
-  useKeys([{ keys: "escape", label: "End the tour", enabled: !!tour, run: end }], { layer: "global", group: "Everywhere" });
+  useKeys([{ keys: "escape", moves: true, label: "End the tour", enabled: !!tour, run: end }], { layer: "global", group: "Everywhere" });
   useKeys(
     [
-      { keys: "arrowright", label: "Next tour card", enabled: !!forward, run: () => void (forward && router.push(forward)) },
-      { keys: "arrowleft", label: "Previous tour card", enabled: !!back, run: () => void (back && router.push(back)) },
+      { keys: "arrowright", moves: true, label: "Next tour card", enabled: !!forward, run: () => void (forward && router.push(forward)) },
+      { keys: "arrowleft", moves: true, label: "Previous tour card", enabled: !!back, run: () => void (back && router.push(back)) },
     ],
     { within: cardRef, group: "Tour" },
   );

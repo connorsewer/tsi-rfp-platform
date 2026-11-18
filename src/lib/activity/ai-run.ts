@@ -1,4 +1,5 @@
 import { and, asc, eq, gt, inArray } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import {
   ai_runs,
@@ -222,7 +223,7 @@ export function runDetail(db: Db, run: Run): RunDetail {
     ? db
         .select()
         .from(workflow_events)
-        .where(and(eq(workflow_events.rfp_id, run.rfp_id), eq(workflow_events.actor_type, "user"), gt(workflow_events.event_at, run.generated_at)))
+        .where(and(eq(workflow_events.rfp_id, run.rfp_id), eq(typeByRule(), "user"), gt(workflow_events.event_at, run.generated_at)))
         .orderBy(asc(workflow_events.sequence))
         .all()
         .filter((e) => (e.related_object_id && objects.includes(e.related_object_id)) || followers.includes(e.event_type))

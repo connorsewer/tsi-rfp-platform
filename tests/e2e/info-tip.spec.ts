@@ -1,10 +1,13 @@
 import { expect, test } from "@playwright/test";
+import { JOANNA, signInJoanna } from "./second-person";
 
 /**
  * D-371. An info icon opens its words on a tap, at phone width with touch on: a second tap closes
  * it, a tap outside closes it, and the act beside it still works through the icon's larger press area.
+ * Downloading the Word document is an act, so this runs as the second super admin (second-person.ts).
  */
-test.use({ viewport: { width: 400, height: 900 }, hasTouch: true });
+test.beforeAll(({ browser }) => signInJoanna(browser));
+test.use({ viewport: { width: 400, height: 900 }, hasTouch: true, storageState: JOANNA });
 
 test("an info tip opens and closes on a tap, and the act beside it still works", async ({ page }) => {
   await page.goto("/rfps");
@@ -44,15 +47,19 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
   await page.getByRole("heading", { level: 1 }).first().tap();
   await expect(next).toHaveAttribute("aria-expanded", "false");
 
-  // Enter on the focused icon opens and closes it; Escape closes it.
+  // Enter on the focused icon opens and closes it; Escape closes it. Whether a focus() from a script
+  // opens the tip depends on the browser's focus-visible rules after the taps above, so the test waits
+  // two frames for that to settle and then toggles from whatever state it finds.
   await icon.focus();
-  const before = await icon.getAttribute("aria-expanded");
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const before = (await icon.getAttribute("aria-expanded")) === "true" ? "true" : "false";
   const after = before === "true" ? "false" : "true";
   await page.keyboard.press("Enter");
   await expect(icon).toHaveAttribute("aria-expanded", after);
   await page.keyboard.press("Enter");
-  await expect(icon).toHaveAttribute("aria-expanded", before!);
+  await expect(icon).toHaveAttribute("aria-expanded", before);
   if (before !== "true") await page.keyboard.press("Enter");
+  await expect(icon).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
 

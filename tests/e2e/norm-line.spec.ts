@@ -40,19 +40,16 @@ test("To review's Most used view says its own not-reviewed count too", async ({ 
   await expect(rows.filter({ hasText: /Unreviewed/ })).toHaveCount(0);
 });
 
-test("Plan's task table says its usual status once in the count line, and a different status fits whole at 400 px (D-394, E-35)", async ({ page }) => {
+test("Plan's task table shows its status on every row and the count line does not repeat it (D-449, X-33)", async ({ page }) => {
   await page.setViewportSize({ width: 400, height: 900 });
   await page.goto(`/rfps/${SGI}/plan`, { waitUntil: "load" });
   const card = page.getByRole("region", { name: "Proposal gaps and assignments" });
-  await expect(card.getByText(/none started|\d+ not started/).first()).toBeVisible();
+  // Status is a picker: every row says its value, so the count line says only the count and the late word.
+  await expect(card.getByText(/none started|\d+ not started/)).toHaveCount(0);
   const table = card.getByRole("table");
-  // The usual status is said once in the count line, and the header's tip says it too.
-  await expect(table.locator("thead th[data-norm]")).toContainText("Status");
-  // A status that differs fits whole: the picker's value area is as wide as the longest pill the list offers. Nothing is changed.
-  const first = table.getByRole("combobox", { name: /^Status of / }).first();
-  const room = await first.locator('[data-slot="select-value"]').evaluate((el) => el.getBoundingClientRect().width);
-  await first.click();
-  const widths = await page.getByRole("option").evaluateAll((els) => els.map((el) => (el.querySelector('span') as HTMLElement | null)?.scrollWidth ?? 0));
-  await page.keyboard.press("Escape");
-  expect(Math.max(...widths), "the longest status word fits the picker").toBeLessThanOrEqual(Math.ceil(room) + 1);
+  const pickers = table.getByRole("combobox", { name: /^Status of / }).filter({ visible: true });
+  expect(await pickers.count(), "every task shows its status").toBe(await table.locator("tbody tr[data-row]").count());
+  // Under the name the picker is as wide as its words, so a status is never cut.
+  const cut = await pickers.evaluateAll((els) => els.filter((el) => { const v = el.querySelector<HTMLElement>('[data-slot="select-value"]'); return !!v && v.scrollWidth > v.clientWidth + 1; }).length);
+  expect(cut, "no status word is cut at 400 px").toBe(0);
 });

@@ -14,7 +14,7 @@ import { checkInBackground } from "@/lib/draft/check-answer";
 import { draftResponse } from "@/lib/draft/draft";
 import { openActs } from "@/lib/today/acts";
 import { assignQuestionOwners } from "@/lib/write/owners";
-import { agentDoor, askable, KEPT_OPS, pressActRequest, RETIRED_OPS } from "./acts";
+import { agentDoor, askable, KEPT_OPS, PERSON_ONLY_OPS, pressActRequest, RETIRED_OPS } from "./acts";
 import { agentForKey, createAgentKey } from "./keys";
 import type { AgentIdentity, OpKind } from "./ops";
 import { LANES, runOp, servedOps } from "./registry";
@@ -148,14 +148,50 @@ describe("the tools a key is served (D-189)", () => {
     for (const def of definitions().filter((d) => d.class === "confirm" || d.class === "line" || d.who === "super_admin")) expect(lane.has(def.name), def.name).toBe(false);
   });
 
-  // A person's own words are theirs, and an expert's reply is recorded by a person on Expert questions.
-  it("tells an agent calling a retired op what it is now, and how to ask for one only a person does", async () => {
-    const { db } = seed();
-    const agent = key(db, [...LANES]);
-    await expect(call(db, agent, "edit_answer", { response_item_id: "x", text: "t" })).rejects.toThrow(/^edit_answer is answer_revise now\.$/);
-    await expect(call(db, agent, "write_answer", { requirement_id: "x", text: "t" })).rejects.toThrow(/^write_answer is answer_draft now\.$/);
-    await expect(call(db, agent, "record_sme_reply", { sme_question_id: "x", answer_text: "t" })).rejects.toThrow('record_sme_reply is sme_answer_record now. A person does it on its page: ask them for it with ask_person, kind "act".');
-    expect(askable(byName("sme_answer_record"))).toBe(true);
+  // D-440: a person's own words are theirs, and an expert's reply and a field's value are a person's word.
+  it("tells an agent calling an op only a person does what to do instead, in the words of the mode it is served in", async () => {
+    const byDef = new Map(definitions().map((d) => [d.name, d] as const));
+    for (const mode of ["on", "off"] as const) {
+      vi.stubEnv("AGENT_ACTS", mode);
+      const { db } = seed();
+      const agent = key(db, [...LANES]);
+      const served = new Set(servedOps(db, agent).map((o) => o.name));
+      for (const [name, advice] of Object.entries(PERSON_ONLY_OPS)) {
+        const { says, use, asks } = advice[mode];
+        expect(served.has(name), `${mode}: ${name} is not served`).toBe(false);
+        await expect(call(db, agent, name, {}), `${mode}: ${name}`).rejects.toThrow(`${name} is not available to agents. ${says}`);
+        // What it names is there to call in this mode, and an act it says to ask for is one a person does on its page.
+        for (const op of use) {
+          expect(served.has(op), `${mode}: ${name} names ${op}, which is served`).toBe(true);
+          expect(says, `${mode}: ${name} names ${op}`).toContain(op);
+        }
+        if (asks) {
+          expect(mode, `${name} asks for ${asks} by name only where ask_person takes an act`).toBe("on");
+          expect(byDef.has(asks) && askable(byDef.get(asks)!), `${name}: ${asks} is a person's act with a page`).toBe(true);
+          expect(says).toContain(asks);
+        }
+      }
+    }
+  });
+
+  it("serves no op that does a confirm or line act, with AGENT_ACTS on or off (D-181, D-440)", () => {
+    const byDef = new Map(definitions().map((d) => [d.name, d] as const));
+    for (const mode of ["on", "off"]) {
+      vi.stubEnv("AGENT_ACTS", mode);
+      const { db } = seed();
+      const served = servedOps(db, key(db, [...LANES])).filter((o) => o.kind !== "read");
+      expect(served.length, `${mode}: the key is served ops that change things`).toBeGreaterThan(0);
+      for (const op of served) {
+        // An act tool is the definition itself; one of the surface's own ops is kept (not an act) or names the acts that replace it.
+        const acts = byDef.has(op.name) ? [op.name] : Object.hasOwn(RETIRED_OPS, op.name) ? RETIRED_OPS[op.name] : Object.hasOwn(KEPT_OPS, op.name) ? [] : undefined;
+        expect(acts, `${mode}: ${op.name} is a definition, in RETIRED_OPS or in KEPT_OPS`).toBeDefined();
+        for (const act of acts!) {
+          const def = byDef.get(act);
+          expect(def, `${mode}: ${op.name} does ${act}, which is defined`).toBeDefined();
+          expect(["confirm", "line"], `${mode}: ${op.name} does ${act}, a ${def!.class} act`).not.toContain(def!.class);
+        }
+      }
+    }
   });
 
   it("puts on a card what a key without the work lane may not run, and asks the agent why", () => {
@@ -183,7 +219,7 @@ describe("the tools a key is served (D-189)", () => {
     const writer = names(db, key(db, [...LANES]));
     const admin = names(db, { ...key(db, [...LANES]), on_behalf_of: "connor.laughlin" });
     expect(admin).toEqual(writer);
-    expect(admin).not.toContain("fact_set_owner");
+    expect(admin).not.toContain("rfp_close");
   });
 
   it("promises no undo in any tool's words", () => {
@@ -488,6 +524,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-220: the tier on its own, after the plan.
       plan_set_tier: { ...any, tier: SUPPORT_TIER[0], override_reason: "" },
       gate_record: { ...any, gate_id: "g-1", final_disposition: "pass", notes: "Settled." },
+      // D-523: a tick, asked of the person on Requirements.
+      requirement_check: { ...any, requirement_ids: ["q-1"], checked: true },
       artifact_mark_provided: { ...any, required_artifact_id: "form-1" },
       answer_approve_clean: any,
       go_no_go_link: { ...any, person_id: "p-1", sequence: null },
@@ -498,9 +536,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
       answer_approve: { ...any, requirement_id: "q-1", version: 1, override_reason: null },
+      answer_approve_without_expert: { ...any, requirement_id: "q-1", version: 1, reason: "Nikki confirmed it on the call.", sme_question_ids: ["smeq-1"], override_reason: null },
       change_accept_approve: { ...any, change_id: "chg-1", seen_version: null },
       department_member_add: { department_id: "d-1", person_id: "p-1", lob: "all" },
       sme_question_send: { ...any, sme_question_id: "smeq-1", sme_person_id: null },
+      sme_questions_send_to_expert: { ...any, sme_person_id: "p-1", sme_question_ids: ["smeq-1"] },
       sme_question_expert_set: { ...any, sme_question_id: "smeq-1", sme_person_id: "p-1" },
       sme_answer_record: { ...any, sme_question_id: "smeq-1", answer_text: "18% on first placement." },
       buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
@@ -524,6 +564,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       use_expert_copy: { ...any, expert_file_read_id: "file-1", required_artifact_id: "form-1" },
       // D-298: Comply and a link on the compliance matrix are a person's word.
       matrix_comply: { ...any, requirement_id: "q-1", comply: "yes" },
+      sheet_mark: { ...any, requirement_id: "q-1", mark: "fully" },
       answer_choose_option: { ...any, requirement_id: "q-1", options: ["None"] },
       matrix_link: { ...any, requirement_id: "q-1", answered_by: "q-2" },
       outcome_record: { ...any, deal_status: null, final_outcome: "won", outcome_reason: "", client_feedback: "" },
@@ -540,6 +581,9 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-270: a file sent whole to an expert, and a new link for it, from Requirements.
       expert_document_send: { ...any, package_item_id: "f-1", heading_requirement_id: null, sme_person_id: "p-1", others: null, ask_kind: null },
       expert_document_new_link: { ...any, expert_document_id: "d-1" },
+      // D-412: a form linked to its pages, and sent to one expert to fill in, from Forms and exhibits.
+      artifact_link: { ...any, required_artifact_id: "form-1", package_item_id: "f-1", heading_requirement_id: null, from_page: 2, to_page: 3 },
+      form_send: { ...any, required_artifact_id: "form-1", sme_person_id: "p-1", due: null },
       // D-273: a person's expert link, from People.
       expert_page_new: { person_id: "p-1" },
       expert_page_stop: { person_id: "p-1" },
@@ -554,6 +598,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       library_review_packet_send: { content_item_ids: ["c-1"], reviewer_person_id: "p-1", note: "Check it.", due_at: null },
       // D-213: a document's date, on its own page.
       library_document_set_valid_through: { content_item_id: "c-1", valid_through: "2027-01-31" },
+      // D-536: a fact's confirm acts are every writer's, on Library › Facts.
+      fact_confirm: { fact_id: "f-1", on: null },
+      fact_change_value: { fact_id: "f-1", value_text: "99.5%", where: "Q3 ops report" },
+      fact_adopt_proposal: { key: "k-1", label: "Uptime", value_text: "99.9%", where: "Ops report", owner_id: null },
+      fact_wording_apply: { content_item_ids: ["c-1"], reason: null },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());
@@ -612,7 +661,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
   it("asks by name for no super admin's act, no line act, and no act with a tool of its own", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, [...LANES]);
-    expect(await ask(db, agent, "fact_confirm", { fact_id: "f-1" })).toEqual({ error: expect.stringContaining("is a super admin's") });
+    expect(await ask(db, agent, "bid_decision_revise", { rfp_id: rfp.rfp_id })).toEqual({ error: expect.stringContaining("is a super admin's") });
     expect(await ask(db, agent, "submission_authorize", { rfp_id: rfp.rfp_id })).toEqual({ error: expect.stringContaining("is a person's own") });
     expect(await ask(db, agent, "owner_assign", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, owner_id: dani.person_id })).toEqual({ error: "owner_assign is a tool of its own: call it, and it runs or goes on a card." });
     expect(await ask(db, agent, "approve_everything", {})).toEqual({ error: "No act named approve_everything." });

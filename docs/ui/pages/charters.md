@@ -34,6 +34,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions:** the numbered stages with their labels, Overview and Activity, and the one "Waiting on you" line.
 - **Budget at 1280:** With the rail open every stage keeps its label; only Overview and Activity may fold to their icons. Past that the bar folds in steps (counts, then other stages' labels) only when the pane really overflows, and the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
 
+### Lite bar (D-516)
+- **Job:** The same map as the stage bar for a person who chose Lite: five tabs (Start, Plan, Draft, Sign-off, Send), Go or no-go apart at the end, and Full to go back (also Use Full in the header More menu, so the way back is in view on a phone).
+- **Regions:** the tabs, the one working line, and under the tab on screen its views, until that tab's own page holds the work.
+- **Not here:** a stepper, a "the RFP is here" dot, counts. Start says where the RFP is.
+- **Budget:** All tabs keep their labels at 1280 with the rail open. On a phone the tabs scroll and Full stays in view.
+
 ### Ask dock
 - **Job:** The conversation with Signet beside the page.
 - **Budget:** Opening it never hides the page's primary act; the shell folds by rule 11.
@@ -182,10 +188,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Check a fact that needs verification (opens it). Nothing is pressed if every fact is verified.
 - **Regions, in order:**
   - Title row: Facts, "23 facts · 21 verified · 2 need verification".
-  - Toolbar on one row: Proof select, search.
-  - Full-bleed table: Fact, Value (with its unit), Source, Proof.
+  - Toolbar on one row: Proof, Check, Owner and Cycle facets, search; Sort, Export CSV and Add a fact at its end (D-534).
+  - Full-bleed table: Fact, Value (with its unit), Source, Proof, Owner, Last checked, Next check (with the cycle under it). A super admin changes Owner, Last checked and the cycle in place.
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
-- **Budget at 1280:** Four columns. Value gets priority width and Proof a narrow fixed one. One line per row except Source's note. "No owner" is not in the count line while it is true of every fact.
+- **Budget at 1280:** Six columns: Source steps aside below 80rem and its word and note go under the fact's name. Value gets the width left after the fixed ones; Proof, Owner, Last checked and Next check are narrow fixed ones. Two lines per row (the name and its source; the next check and its cycle). "No owner" is not in the count line while it is true of every fact.
 
 ### Library: Suggested owners · `/content/owners`
 - **Job:** Match entries with no owner to the expert whose topics cover them, and let a writer assign them.
@@ -301,7 +307,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Who works on it: owner, lead and writer as one line with "Assign a deal owner and lead" when unset, three values and a people table once set; changing them is the header's More menu.
   - Project plan: milestones and tasks, "Draft the plan again" ("Replaces the current plan" in its tooltip), Key dates (questions due, then pre-bid meeting, answers posted and award expected when the RFP has them; one found and not confirmed is a dotted suggestion with one "Confirm on Fields" line, D-259) and submission method.
   - Kick-off questions: a count line that opens the form, with the answer fields inline.
-  - Proposal gaps and assignments: a table whose Task column keeps its width. The count line says the usual status once ("5 tasks, all late, none started", "5 tasks · 3 not started", "3 of 5 done"), and a task at that status reads it in quiet grey; a task that differs carries its pill, whole at 400 px (D-394, E-35, as D-391).
+  - Proposal gaps and assignments: a table whose Task column keeps its width. Status is a picker, so every row shows it, a task at the usual status in quiet grey and one that differs with its pill; the count line does not say it again ("5 tasks, all late", "3 of 5 done"; D-449 X-33). Below 36rem only the name and More stay in the row, and Due, Owner and Status come under the name, each whole (tables.md › Phone row, D-449 E-36).
   - Milestones (the card was "Timeline", which is Activity's old name).
   - Forms and exhibits: drawn only when forms exist; otherwise one sentence and a link to Exhibits.
 - **Not here:** Deadline, client and tier are the header's, and changing the tier is Decision's (Support tier, D-220): no "Confirmed: <tier> tier" line and no "Change the tier" here. Until the plan is confirmed, the "Confirm tier and plan" card confirms both (Export links to it); once confirmed the Project plan card says only "The plan is the plan of record.", or, for whoever may change the tier, only the link "Change the tier on Decision" (D-363) Exhibits are on Submit › Exhibits. Buyer Q&A is the second Plan & assign view (D-251), and the questions deadline here links to it.

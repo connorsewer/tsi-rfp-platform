@@ -3,7 +3,7 @@ import { and, asc, desc, eq, gt, inArray, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { WORKFLOW_EVENT_TYPES } from "@/lib/domain/enums";
 import { agent_deliveries, agent_hooks, agent_keys, agent_requests, agent_routines, requirements, workflow_events } from "@/lib/domain/schema";
-import { questionApproval } from "@/lib/export/final-qa";
+import { doneCounts } from "@/lib/review/question-done";
 import { eventLabel } from "@/lib/activity/events";
 import { dayInZone, teamZone, zonedWallToUtc } from "@/lib/time/zone";
 import { keyState, type AgentKeyRow } from "./keys";
@@ -11,6 +11,7 @@ import { instructionsOf, playbookSpec, type Playbook, type WakeEvent } from "./p
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
 import { needsSeal, openSecret, sealSecret } from "@/lib/shell/secrets";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-103. Routines wake an agent; the agent does the work. A person gives a key one wake address
@@ -212,7 +213,7 @@ const isoWeekday = (date: string) => {
 export function nextFireAt(at_time: string, days: readonly number[], after: Date): Date | null {
   if (!days.length) return null;
   for (let i = 0; i <= 8; i++) {
-    const date = dayInZone(new Date(after.getTime() + i * 86_400_000), teamZone());
+    const date = dayInZone(new Date(after.getTime() + i * DAY_MS), teamZone());
     if (!days.includes(isoWeekday(date))) continue;
     const at = zonedWallToUtc(date, at_time, teamZone());
     if (at > after) return at;
@@ -433,12 +434,12 @@ function wakeFilter(db: Db, wake_on: WakeEvent, key: AgentKeyRow, rows: EventRow
     });
   }
   if (wake_on === "all_approved") {
-    // One wake per RFP, and only while every question still has an approved answer.
+    // One wake per RFP, and only while every question is still done (D-480).
     const last = new Map<string, EventRow>();
     for (const r of rows) if (r.rfp_id) last.set(r.rfp_id, r);
     return [...last.values()].filter((r) => {
-      const { questions, unapproved } = questionApproval(db, r.rfp_id!);
-      return questions > 0 && unapproved === 0;
+      const { questions, done } = doneCounts(db, r.rfp_id!);
+      return questions > 0 && done === questions;
     });
   }
   return rows;
@@ -456,7 +457,7 @@ function eventsAfter(db: Db, routine: RoutineRow, key: AgentKeyRow, now: Date): 
     .all();
   let mine = rows.length ? wakeFilter(db, routine.wake_on as WakeEvent, key, rows) : rows;
   // After a long pause (the switch was off, the server was down) old events don't wake the agent.
-  const cutoff = new Date(now.getTime() - 24 * 3_600_000).toISOString();
+  const cutoff = new Date(now.getTime() - DAY_MS).toISOString();
   mine = mine.filter((r) => r.event_at >= cutoff);
   // D-132: nothing on a practice RFP wakes an agent.
   const practice = practiceIds(db);
