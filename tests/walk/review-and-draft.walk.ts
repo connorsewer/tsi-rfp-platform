@@ -76,14 +76,16 @@ flow("Draft: two tabs save the same answer", "When two tabs save the same answer
   await expect(a).toBeHidden({ timeout: 20_000 });
   await other.bringToFront();
   await other.getByRole("button", { name: /^Save as version/ }).click();
-  // The second save either lands as a newer version or says why it did not; it never vanishes.
-  await other.waitForTimeout(3_000);
+  // The second save either lands as a newer version (its editor closes) or says why it did not; it never vanishes.
+  const otherEditor = other.getByRole("textbox", { name: "Answer text" });
+  const notice = other.getByText(/(saved|drafted) version \d+ on .+, while you were (editing|writing)\./);
+  await expect.poll(async () => (await notice.count()) > 0 || !(await otherEditor.isVisible()), { timeout: 20_000 }).toBe(true);
   await page.bringToFront();
   await answer(page);
   const saved = page.getByText("Saved from the second tab.");
   // D-430: the tab says who saved first, by name, and keeps its own words in the editor.
-  const told = other.getByText(/(saved|drafted) version \d+ on .+, while you were (editing|writing)\./);
-  const kept = other.getByRole("textbox", { name: "Answer text" }).getByText("Saved from the second tab.");
+  const told = notice;
+  const kept = otherEditor.getByText("Saved from the second tab.");
   const toldAndKept = (await told.count()) > 0 && (await kept.count()) > 0;
   expect((await saved.count()) > 0 || toldAndKept, "the second tab's change was saved, or the tab said why and kept the words").toBe(true);
   if (toldAndKept) expect(await told.first().textContent(), "the notice names a person, not an account id").not.toMatch(/\b[a-z]+\.[a-z]+\b saved/);

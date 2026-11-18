@@ -25,7 +25,7 @@ test("on a phone, Facts and Policy are phone rows that say the norm once", async
   await expect(registry.locator('[data-slot="table-norms"]')).toHaveText("Proof is Verified unless the row says Needs verification");
   // A long value wraps whole rather than lose its end.
   const certs = registry.locator("tr", { hasText: "Certifications" });
-  await expect(certs.getByText(/HITRUST aligned/).first()).toBeVisible();
+  await expect(certs.getByText(/ISO 27001 aligned \(not certified\)/).first()).toBeVisible();
   await facts.context().close();
 
   const policy = await phone(browser, "/policy");

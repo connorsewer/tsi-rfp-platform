@@ -1,5 +1,5 @@
 import type { Db } from "@/lib/domain/db";
-import { proofOf, registryOverlayView } from "@/lib/governance/registry";
+import { factsInForce, proofOf } from "@/lib/governance/registry";
 import { disagreeingAnswers, factLinkCounts } from "@/lib/library/fact-links";
 import type { RegistryRow } from "./registry-list";
 import { factStewardship } from "./stewardship";
@@ -9,5 +9,5 @@ export function libraryFactRows(db: Db, now = Date.now()): RegistryRow[] {
   const library = factLinkCounts(db);
   const disagreeing = disagreeingAnswers(db);
   const steward = factStewardship(db, now);
-  return registryOverlayView(db).map((r) => ({ ...r, proof: proofOf(r), used: [], library: library.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), steward: steward.get(r.fact_id)! }));
+  return factsInForce(db).map((r) => ({ ...r, proof: proofOf(r), used: [], library: library.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), steward: steward.get(r.fact_id)! }));
 }

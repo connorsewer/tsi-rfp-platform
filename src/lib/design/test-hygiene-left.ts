@@ -162,11 +162,10 @@ export const RULE_GUARDS: Record<
   },
 };
 
-/** Browser tests and walk flows with fixed waits (`waitForTimeout`), with how many each has. */
+/**
+ * Browser tests and walk flows with fixed waits (`waitForTimeout`), with how many each has. The one left proves a
+ * second send did not happen, which nothing on the page shows, so it waits a bounded time on purpose.
+ */
 export const FIXED_WAITS_LEFT: Record<string, number> = {
-  "tests/e2e/answer-pictures.spec.ts": 1,
   "tests/e2e/app.spec.ts": 1,
-  "tests/e2e/info-tip.spec.ts": 1,
-  "tests/e2e/requirements-pages.spec.ts": 1,
-  "tests/walk/review-and-draft.walk.ts": 1,
 };
