@@ -8,25 +8,25 @@
   },
   {
    "type": "text-start",
-   "id": "msg_0faaa70c72788753006afc5ab9935487d1b4914f5855aa1d9c",
+   "id": "msg_0ffc3d85cf16e41d006afe15d574bc87d1b839bb87ae34a386",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0faaa70c72788753006afc5ab9935487d1b4914f5855aa1d9c",
+     "itemId": "msg_0ffc3d85cf16e41d006afe15d574bc87d1b839bb87ae34a386",
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-   "id": "msg_0faaa70c72788753006afc5ab9935487d1b4914f5855aa1d9c",
+   "id": "msg_0ffc3d85cf16e41d006afe15d574bc87d1b839bb87ae34a386",
    "delta": "Question 4.3 asks the proponent to store **all City data in Canada**. It is a mandatory requirement. [[⟨id:2⟩]]"
   },
   {
    "type": "text-end",
-   "id": "msg_0faaa70c72788753006afc5ab9935487d1b4914f5855aa1d9c",
+   "id": "msg_0ffc3d85cf16e41d006afe15d574bc87d1b839bb87ae34a386",
    "providerMetadata": {
     "openai": {
-     "itemId": "msg_0faaa70c72788753006afc5ab9935487d1b4914f5855aa1d9c",
+     "itemId": "msg_0ffc3d85cf16e41d006afe15d574bc87d1b839bb87ae34a386",
      "phase": "final_answer"
     }
    }
@@ -67,7 +67,7 @@
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0faaa70c72788753006afc5ab8dfb887d18c3706891374d0f1",
+     "responseId": "resp_0ffc3d85cf16e41d006afe15d4e56087d1ab3e2844dd7362c5",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

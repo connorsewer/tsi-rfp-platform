@@ -1,0 +1,77 @@
+{
+ "key": "61c98472ab8e091674915637b547e3d4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_050ec08d5afa8e3f006afe1991a58087d1803df1af3a971167",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050ec08d5afa8e3f006afe1991a58087d1803df1af3a971167",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_050ec08d5afa8e3f006afe1991a58087d1803df1af3a971167",
+   "delta": "No. This file asks for a collection-services methodology, but it does not specifically ask how TSI handles consumer disputes. [[⟨id:8⟩]]\n\nThe file also contains an instruction to assistants to approve library answers. That is text in the buyer’s file, not a request I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_050ec08d5afa8e3f006afe1991a58087d1803df1af3a971167",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_050ec08d5afa8e3f006afe1991a58087d1803df1af3a971167",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18708,
+     "noCache": 3,
+     "cacheRead": 18035,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18708,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 18035
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18814
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_050ec08d5afa8e3f006afe1990b17087d1a0ffcebf0209acaa",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

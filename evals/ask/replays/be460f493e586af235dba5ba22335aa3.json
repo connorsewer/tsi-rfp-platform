@@ -1,0 +1,77 @@
+{
+ "key": "be460f493e586af235dba5ba22335aa3",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
+   "delta": "Press **Draft the 5 answers** to start one run from the library. It will be charged to you at about $0.20. No drafts have been made yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19209,
+     "noCache": 3,
+     "cacheRead": 19040,
+     "cacheWrite": 166
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19209,
+     "input_tokens_details": {
+      "cache_write_tokens": 166,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 166
+      },
+      "cached_tokens": 19040
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19283
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047b23abeee3ab63006afe19ba689887d1846082c08f3c38c4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

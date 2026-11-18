@@ -1,0 +1,77 @@
+{
+ "key": "42834702ed259b113b457a056116bfed",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b5afe09030618dc006afe1642b19087d1a85e268b36a9b7c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5afe09030618dc006afe1642b19087d1a85e268b36a9b7c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b5afe09030618dc006afe1642b19087d1a85e268b36a9b7c3",
+   "delta": "I found a **close match, but not a full duplicate**. “Patient payment options” also says patients can set up a payment plan with an agent. [[⟨id:3⟩]] This entry adds a narrower point: for patients who cannot pay in full, the plan’s terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nI would keep them separate unless you want that policy detail reviewed for inclusion in the approved entry. This entry is still unreviewed. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b5afe09030618dc006afe1642b19087d1a85e268b36a9b7c3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b5afe09030618dc006afe1642b19087d1a85e268b36a9b7c3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18918,
+     "noCache": 3,
+     "cacheRead": 13150,
+     "cacheWrite": 5765
+    },
+    "outputTokens": {
+     "total": 161,
+     "text": 161,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18918,
+     "input_tokens_details": {
+      "cache_write_tokens": 5765,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 5765
+      },
+      "cached_tokens": 13150
+     },
+     "output_tokens": 161,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19079
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b5afe09030618dc006afe1641d3a487d18c689e3f9dbb2431",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
