@@ -80,24 +80,24 @@ describe("the proposal's letter, drafted from the answers (D-414)", () => {
     const { db, rfp_id } = seed();
     await draftProposalLetter(db, gatewayOf(ok()), { rfp_id, correlation_id: "c1" });
     const now = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, letter_body: `${now.fields.letter_body} Joanna's line.` } } });
-    expect(letterWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joanna.neal" });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, letter_body: `${now.fields.letter_body} Joana's line.` } } });
+    expect(letterWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joana.neal" });
     expect(letterDraftPlan(db, rfp_id).why).toMatch(/A person wrote the letter/);
     const gw = gatewayOf(ok());
     await letterAfterDrafting(db, gw, { rfp_id, correlation_id: "c2", drafted: 2 });
     expect(gw.calls).toHaveLength(0);
     const later = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...later, fields: { ...later.fields, letter_body: "" } } });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...later, fields: { ...later.fields, letter_body: "" } } });
     expect(letterDraftPlan(db, rfp_id).why).toBeNull();
   });
 
   it("is a person's once they confirm its words, which only a draft of Signet's takes", async () => {
     const { db, rfp_id } = seed();
-    expect(confirmLetterWords(db, { rfp_id, actor_id: "joanna.neal" }).ok).toBe(false);
+    expect(confirmLetterWords(db, { rfp_id, actor_id: "joana.neal" }).ok).toBe(false);
     await draftProposalLetter(db, gatewayOf(ok()), { rfp_id, correlation_id: "c1" });
     const drafted = body(db, rfp_id);
-    expect(confirmLetterWords(db, { rfp_id, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Confirmed. The letter's words are yours now." });
-    expect(letterWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joanna.neal" });
+    expect(confirmLetterWords(db, { rfp_id, actor_id: "joana.neal" })).toEqual({ ok: true, message: "Confirmed. The letter's words are yours now." });
+    expect(letterWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joana.neal" });
     expect(body(db, rfp_id)).toBe(drafted);
   });
 
@@ -105,10 +105,10 @@ describe("the proposal's letter, drafted from the answers (D-414)", () => {
     const { db, rfp_id } = seed();
     const gw = gatewayOf(ok(), () => {
       const now = proposalSettings(db, rfp_id).settings;
-      saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, letter_body: "Joanna's letter." } } });
+      saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, letter_body: "Joana's letter." } } });
     });
     expect(await draftProposalLetter(db, gw, { rfp_id, correlation_id: "c1" })).toMatchObject({ ok: false });
-    expect(body(db, rfp_id)).toBe("Joanna's letter.");
+    expect(body(db, rfp_id)).toBe("Joana's letter.");
   });
 
   it("isn't written when the RFP asks for its own cover letter, or too few answers exist", () => {
@@ -127,9 +127,9 @@ describe("the proposal's letter, drafted from the answers (D-414)", () => {
     await letterAfterDrafting(db, gw, { rfp_id, correlation_id: "c0", drafted: 0 });
     expect(gw.calls).toHaveLength(0);
     await chargeTo({ owner: "neil.carter", via: "button" }, () => letterAfterDrafting(db, gw, { rfp_id, correlation_id: "c1", drafted: 2 }));
-    expect(startLetterDraft(db, gw, { rfp_id, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(startLetterDraft(db, gw, { rfp_id, actor_id: "joana.neal" })).toMatchObject({ ok: true });
     await drain(db);
-    expect(owners).toEqual(["neil.carter", "joanna.neal"]);
+    expect(owners).toEqual(["neil.carter", "joana.neal"]);
     expect(db.select().from(S.jobs).get()).toMatchObject({ kind: "proposal_letter", status: "succeeded" });
     expect(lastLetterDraft(db, rfp_id)).toEqual({ ok: true, message: "Drafted the letter from 3 answers." });
   });

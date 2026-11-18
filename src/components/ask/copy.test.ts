@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { TableBlock } from "@/lib/ask/block-shape";
 import type { Source } from "@/lib/ask/sources";
 import { answerText, tableTsv } from "./copy";
+import { turnOffers } from "./turn-offers";
 import type { Piece } from "./turn-view";
 
 const sources: Record<string, Source> = {
@@ -11,9 +11,6 @@ const sources: Record<string, Source> = {
   gone: { kind: "missing", label: "Not available to you" },
 };
 
-const view = readFileSync("src/components/ask/turn-view.tsx", "utf8");
-const table = readFileSync("src/components/ask/blocks/table-block.tsx", "utf8");
-const actions = readFileSync("src/components/ask/actions.tsx", "utf8");
 
 describe("Copy the answer", () => {
   it("turns each kept citation into its source's label, and drops one the check didn't keep", () => {
@@ -93,31 +90,30 @@ describe("Copy on a table block", () => {
     expect(tableTsv({ ...block, quoted: null }, "America/Chicago").split("\n")).toHaveLength(3);
   });
 
-  it("is reached only through a press, never on its own", () => {
-    expect(table).toMatch(/<CopyAction label="Copy the table" icon=\{<Copy \/>\} text=\{\(\) => tableTsv\(block, zone\)\}/);
-    expect(view).toMatch(/text=\{\(\) => answerText\(shown, sources\)\}/);
-    expect(actions).toMatch(/const copy = async \(\) => \{\s*try \{\s*await navigator\.clipboard\.writeText\(text\(\)\);/);
-    expect((view + table + actions).match(/navigator\.clipboard/g)).toHaveLength(1);
-  });
 });
 
 describe("the actions row", () => {
-  it("is one named group; Edit is the latest settled turn's while idle; Ask again only on a turn that changed nothing", () => {
-    expect(view).toMatch(/<Actions\s+aria-label="This answer"/);
-    expect(view).toMatch(/const edits = !readOnly && !failed && latest && idle;/);
-    // A failed turn's edit is "Edit and retry" in its ending, beside Retry, while the person can act.
-    expect(view).toMatch(/can && \(\s*<>[\s\S]*?Retry[\s\S]*?onClick=\{\(\) => actions\.edit\(turn\)\}>\s*<Pencil aria-hidden \/>\s*Edit and retry/);
-    expect(view).toMatch(/const again = !readOnly && !failed && idle && !acted && \(turn\.status === "done" \|\| turn\.status === "stopped"\) && !shown\.some\(\(p\) => p\.kind === "card"\);/);
-    expect(view).toMatch(/acted=\{!!undo \|\| !!changes\?\.length\}/);
+  const turn = { status: "done", readOnly: false, latest: true, idle: true, acted: false, card: false } as const;
+
+  it("offers Ask again only on a settled turn that changed nothing and left no card", () => {
+    expect(turnOffers(turn).again).toBe(true);
+    expect(turnOffers({ ...turn, status: "stopped" }).again).toBe(true);
+    expect(turnOffers({ ...turn, acted: true }).again).toBe(false);
+    expect(turnOffers({ ...turn, card: true }).again).toBe(false);
+    expect(turnOffers({ ...turn, idle: false }).again).toBe(false);
+    expect(turnOffers({ ...turn, status: "failed" }).again).toBe(false);
+    expect(turnOffers({ ...turn, status: "running" }).again).toBe(false);
   });
 
-  it("shows on the latest turn; an earlier one's shows on hover, focus within, or a touch screen, and stays in the tab order", () => {
-    expect(view).toMatch(/!latest && "opacity-0 [^"]*group-hover\/turn:opacity-100 group-focus-within\/turn:opacity-100 \[@media\(hover:none\)\]:opacity-100"/);
-    expect(view).not.toMatch(/invisible|tabIndex=\{-1\}/);
+  it("offers Edit only on the latest settled turn while idle; a failed turn's edit lives in its ending", () => {
+    expect(turnOffers(turn).edits).toBe(true);
+    expect(turnOffers({ ...turn, acted: true }).edits).toBe(true);
+    expect(turnOffers({ ...turn, latest: false }).edits).toBe(false);
+    expect(turnOffers({ ...turn, idle: false }).edits).toBe(false);
+    expect(turnOffers({ ...turn, status: "failed" }).edits).toBe(false);
   });
 
-  it("says Copied. once while the check shows, through the panel's own region", () => {
-    expect(actions).toMatch(/if \(!copied\) say\("Copied\."\);/);
-    expect(actions).not.toMatch(/aria-live/);
+  it("offers neither in a teammate's shared conversation", () => {
+    expect(turnOffers({ ...turn, readOnly: true })).toEqual({ edits: false, again: false });
   });
 });

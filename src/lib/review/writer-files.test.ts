@@ -229,7 +229,7 @@ describe("Recording an answer with the files (D-337b2)", () => {
         throw new Error("not in this test");
       },
       async judge() {
-        removeWriterFile(db, { rfp_id: rfp.rfp_id, expert_file_read_id: id, actor_id: "joanna.cruz" });
+        removeWriterFile(db, { rfp_id: rfp.rfp_id, expert_file_read_id: id, actor_id: "joana.cruz" });
         throw new Error("not in this test");
       },
     } as unknown as AiGateway;

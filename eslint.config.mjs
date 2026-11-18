@@ -11,14 +11,24 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
     },
   },
-  // Server code never reaches into components: the pure helpers live in lib and components re-export
-  // them (foundation pass). `lib/import-boundary.test.ts` guards the same line in CI.
+  // Server code never reaches into components (AGENTS.md "Conventions"): the pure helpers live in lib and
+  // components re-export them. CI runs lint on every PR, so this rule is the one guard for that line.
   {
     files: ["src/lib/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": [
         "error",
         { patterns: [{ group: ["@/components/*", "**/components/*"], message: "lib must not import from components; move the helper into lib and re-export it from the component." }] },
+      ],
+    },
+  },
+  // Ask's composer takes the question; a turn's refusal, steps, answer and acts belong to the turn's own parts.
+  {
+    files: ["src/components/ask/composer.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["./turn-view", "./work-line", "./answer", "./act-card", "./turn-changes", "./undo-turn", "@/components/ask/turn-view", "@/components/ask/work-line", "@/components/ask/answer", "@/components/ask/act-card", "@/components/ask/turn-changes", "@/components/ask/undo-turn"], message: "The composer draws no part of a turn; that belongs to turn-view and its parts." }] },
       ],
     },
   },
