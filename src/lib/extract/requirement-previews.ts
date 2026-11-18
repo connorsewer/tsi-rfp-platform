@@ -424,11 +424,11 @@ export function attachPeoplePreview(db: Db, i: { rfp_id: string; required_artifa
 }
 
 /** D-545: what a read past scanned pages still being read adds to its card. */
-const scansAfter = (db: Db, rfp_id: string, anyway: boolean | undefined, file?: string) =>
+const scansAfter = (db: Db, rfp_id: string, anyway: boolean | null | undefined, file?: string) =>
   anyway && scanReadWaiting(db, rfp_id, file) ? ". Some scanned pages are still being read, and Signet reads their requirements when they finish" : "";
 
-export function rereadPreview(db: Db, i: { rfp_id: string; anyway?: boolean }): Preview {
-  const refusal = rereadRefusal(db, i.rfp_id, undefined, { anyway: i.anyway });
+export function rereadPreview(db: Db, i: { rfp_id: string; anyway?: boolean | null }): Preview {
+  const refusal = rereadRefusal(db, i.rfp_id, undefined, { anyway: !!i.anyway });
   if (refusal) return nope(refusal);
   const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
   if (jobs.some(isJobLive)) return nope("The files are being read now. Read again once that finishes.");
@@ -444,8 +444,8 @@ export function rereadPreview(db: Db, i: { rfp_id: string; anyway?: boolean }): 
 }
 
 /** Read this file: what the file's type calls for, and what stays. The refusals are the plan's, in its words. */
-export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: string; anyway?: boolean }): Preview {
-  const plan = readFilePlan(db, i.rfp_id, i.package_item_id, { anyway: i.anyway });
+export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: string; anyway?: boolean | null }): Preview {
+  const plan = readFilePlan(db, i.rfp_id, i.package_item_id, { anyway: !!i.anyway });
   if (plan.refusal) return nope(plan.refusal);
   const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
   if (jobs.some(isJobLive)) return nope("The files are being read now. Read this file once that finishes.");
