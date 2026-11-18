@@ -22,6 +22,16 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  // Ask's composer takes the question; a turn's refusal, steps, answer and acts belong to the turn's own parts.
+  {
+    files: ["src/components/ask/composer.tsx"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ group: ["./turn-view", "./work-line", "./answer", "./act-card", "./turn-changes", "./undo-turn", "@/components/ask/turn-view", "@/components/ask/work-line", "@/components/ask/answer", "@/components/ask/act-card", "@/components/ask/turn-changes", "@/components/ask/undo-turn"], message: "The composer draws no part of a turn; that belongs to turn-view and its parts." }] },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
