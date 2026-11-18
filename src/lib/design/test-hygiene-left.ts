@@ -162,11 +162,5 @@ export const RULE_GUARDS: Record<
   },
 };
 
-/** Browser tests and walk flows with fixed waits (`waitForTimeout`), with how many each has. */
-export const FIXED_WAITS_LEFT: Record<string, number> = {
-  "tests/e2e/answer-pictures.spec.ts": 1,
-  "tests/e2e/app.spec.ts": 1,
-  "tests/e2e/info-tip.spec.ts": 1,
-  "tests/e2e/requirements-pages.spec.ts": 1,
-  "tests/walk/review-and-draft.walk.ts": 1,
-};
+/** Browser tests and walk flows with fixed waits (`waitForTimeout`), with how many each has. None are left: keep it so. */
+export const FIXED_WAITS_LEFT: Record<string, number> = {};

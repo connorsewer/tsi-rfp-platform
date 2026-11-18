@@ -141,7 +141,8 @@ test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
   await close.click();
   await page.goBack();
   await expect(page.getByRole("textbox", { name: "Your question" })).toBeVisible();
-  await page.waitForTimeout(1_000);
+  // Once the page has gone quiet, a second send would already have reached the route.
+  await page.waitForLoadState("networkidle");
   expect(sent).toHaveLength(1);
   await close.click();
   await expect(field).toBeVisible();
