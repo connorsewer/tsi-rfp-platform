@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { recordBackgroundRun } from "./background-health";
+import { backgroundRunFailed } from "./background-health";
 import { deepHealth, diskByArea } from "./deep-health";
 
 const NOW = new Date("2026-10-09T12:00:00.000Z");
@@ -57,7 +57,7 @@ describe("deepHealth", () => {
 
   it("is not ok while a timer keeps failing or a keyed provider can't be reached", async () => {
     const db = openDb(":memory:");
-    for (let i = 0; i < 5; i++) recordBackgroundRun(db, "job_queue", false, new Error("database is locked for jane@buyer.gov"), NOW);
+    for (let i = 0; i < 5; i++) backgroundRunFailed(db, "job_queue", new Error("database is locked for jane@buyer.gov"), NOW);
     const r = await deepHealth(db, { now: NOW, env: { OPENAI_API_KEY: "x" }, probe: down as unknown as typeof fetch, dataDir: process.cwd(), disk, areas });
     expect(r.ok).toBe(false);
     expect(r.background.stalled).toEqual([expect.objectContaining({ task: "job_queue", failures: 5 })]);

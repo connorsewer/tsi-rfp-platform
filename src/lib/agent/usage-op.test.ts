@@ -42,7 +42,7 @@ function seed() {
   recordEvent(db, { correlation_id: "c6", event_type: "rfp.created", actor_type: "user", actor_id: "joanna.neal", rfp_id: "rfp-practice", metadata: {} });
   recordEvent(db, { correlation_id: "c1", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", metadata: { via: "ask" } });
   recordEvent(db, { correlation_id: "c2", event_type: "rfp.details_edited", actor_type: "user", actor_id: "joanna.neal", metadata: {} });
-  recordEvent(db, { correlation_id: "c3", event_type: "rfp.details_edited", actor_type: "integration", actor_id: "connor", metadata: {} });
+  recordEvent(db, { correlation_id: "c3", event_type: "rfp.details_edited", actor_type: "integration", actor_id: "agent.connor", metadata: {} });
   recordEvent(db, { correlation_id: "c4", event_type: "rfp.details_edited", actor_type: "integration", actor_id: "crm.sync", metadata: {} });
   return { db, turn_id: t.turn_id };
 }

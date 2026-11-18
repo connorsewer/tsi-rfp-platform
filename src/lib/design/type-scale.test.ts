@@ -83,9 +83,9 @@ describe("type scale", () => {
       "components/today/facet-chips.tsx",
       "components/today/queue.tsx",
       "components/today/welcome.tsx",
+      "components/tsi/citation-node.ts",
       "components/tsi/facet-menu.tsx",
       "components/tsi/identity-tag.tsx",
-      "components/tsi/rich-text-editor.tsx",
       "components/tsi/state-pill.tsx",
       // Cohesion batch 11 (X-6): QueueRow, the one title of every workbench list row, is 500.
       "components/tsi/workbench.tsx",
@@ -98,8 +98,9 @@ describe("type scale", () => {
       // D-222: an exhibit's name is its row's title cell; Upload's "Tie to a requirement" is a control label.
       "components/exhibits/answer-exhibits.tsx",
       "components/exhibits/exhibits-view.tsx",
-      // D-233: "Graphic" and "Place it after" are control labels; a picture row's title is its row's title cell.
-      "components/exhibits/put-graphic.tsx",
+      // D-233, D-459: "Picture" and "Place it after" are control labels; a picture row's title is its row's title cell.
+      "components/exhibits/put-picture.tsx",
+      "components/exhibits/picture-choice.tsx",
       "components/exhibits/word-pictures.tsx",
       "components/write/facts-registry.tsx",
       // Cohesion batch 1 (X-7): a row's title cell is 500 on every table: package files, plan tasks, library used.
@@ -118,6 +119,8 @@ describe("type scale", () => {
       "components/review-link/checked-statements.tsx",
       // D-451: Yes partly, Yes fully, No and the cost Yes and No are control labels on the same segmented radios.
       "components/write/sheet-marks.tsx",
+      // D-516: the Lite bar's tabs are control labels, 500 like the stage bar's.
+      "components/rfp/lite-bar.tsx",
       // PR 6: the control role is 500 by rule 8, so the roles file names it.
       "lib/design/roles.ts",
     ]);

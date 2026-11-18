@@ -102,6 +102,7 @@ export async function recommendTier(db: Db, gateway: AiGateway, rfp_id: string, 
     ].join(" "),
     complexity: `Complexity candidate: ${inputs.rfp.complexity_candidate}. ${inputs.counts.total} requirements across ${Object.keys(inputs.counts.by_category).length} categories; ${inputs.gates.length} gates, ${inputs.gates.filter((g) => g.final_disposition === "unresolved").length} unresolved.`,
     deadline_days_remaining: inputs.days_remaining,
+    deadline_words: inputs.deadline_words,
     capacity_snapshot: "No capacity system is connected, so treat team capacity as unknown and say what you assumed.",
     tier_policy_summary: tierPolicySummary(),
   };

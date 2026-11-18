@@ -11,6 +11,7 @@ import { createReviewRequest, resolveReviewLink, revokeReviewRequest, type Revie
 import { classificationFailures, intakeDetail, portalDocuments } from "./intake";
 import { decisionItem } from "./intake-view";
 import { recordEvent } from "@/lib/domain/events";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-176. Routing an intake item reaches the person it goes to, whoever they are. The router gets
@@ -45,7 +46,6 @@ export const ROUTE_ANSWER_OUTCOME: Record<RouteAnswer, string> = {
 
 /** How long the person has to answer before the router's Today asks again. */
 const ANSWER_DAYS = 2;
-const DAY = 86_400_000;
 
 /** Everything about the item a person needs to decide, in words. */
 export interface RouteBrief {
@@ -160,7 +160,7 @@ export function createRouteLink(db: Db, input: { intake_event_id: string; reques
     reviewer_person_id: person.person_id,
     requested_by: input.requested_by,
     requested_action: `Pursue, pass, or someone else should look: ${brief.subject}`,
-    due_at: new Date(now.getTime() + ANSWER_DAYS * DAY).toISOString(),
+    due_at: new Date(now.getTime() + ANSWER_DAYS * DAY_MS).toISOString(),
     now,
   });
   if (!made.ok) return made;

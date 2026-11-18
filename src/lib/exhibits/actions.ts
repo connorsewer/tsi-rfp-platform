@@ -302,7 +302,7 @@ export const EXHIBIT_ACTIONS = {
 
   answer_figure_insert: defineAction({
     name: "answer_figure_insert",
-    title: "Put a graphic in the answer",
+    title: "Put a picture in the answer",
     describe: "Puts one of the RFP's pictures inside an answer after a paragraph, as the answer's next version, leaving its words as they are.",
     class: "do",
     who: "writer",
@@ -321,7 +321,7 @@ export const EXHIBIT_ACTIONS = {
 
   answer_figure_remove: defineAction({
     name: "answer_figure_remove",
-    title: "Take a graphic out of the answer",
+    title: "Take a picture out of the answer",
     describe: "Takes a picture out of an answer as the answer's next version; the picture stays on the RFP.",
     class: "do",
     who: "writer",
@@ -335,7 +335,7 @@ export const EXHIBIT_ACTIONS = {
 
   answer_figure_move: defineAction({
     name: "answer_figure_move",
-    title: "Move a graphic in the answer",
+    title: "Move a picture in the answer",
     describe: "Moves a picture inside an answer one paragraph up or down, as the answer's next version.",
     class: "do",
     who: "writer",

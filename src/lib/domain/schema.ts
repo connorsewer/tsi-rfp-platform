@@ -29,6 +29,10 @@ export const people = sqliteTable("people", {
   away_until: text(),
   /** D-164. The IANA zone this person reads times in; null follows the team's zone. */
   time_zone: text(),
+  /** D-515. The speed RFPs this person is deal owner on draft at, unless the RFP says otherwise. Null: Standard. */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
+  /** D-516. Lite or Full, this person's own choice; null follows the default, Full. */
+  rfp_view: text({ enum: E.RFP_VIEW }),
   created_at: now().notNull(),
 });
 
@@ -265,6 +269,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   risk_summary: text(),
   /** D-178. How every answer on this RFP should read: drafting and revising follow it. */
   drafting_notes: text(),
+  /** D-515. Standard or Full answers on this RFP. Null follows the deal owner's own setting (`draft/speed.ts`). */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),
@@ -600,6 +606,15 @@ export const requirements = sqliteTable(
      */
     heading_print: text({ enum: E.HEADING_PRINT }),
     proposed_domain_owner_id: text(),
+    /**
+     * D-509: the expert a person chose for the row, a person or a department, never both. With `expert_set_by` null nobody
+     * chose and the row shows Signet's suggestion (`coverLookup`); with it set and both ids null, a person chose no expert.
+     * Read through `questionExperts` (`lib/write/experts.ts`), never directly.
+     */
+    expert_person_id: text().references(() => people.person_id),
+    expert_department_id: text().references(() => departments.department_id),
+    expert_set_by: text(),
+    expert_set_at: text(),
     status: text({ enum: E.REQUIREMENT_STATUS }).notNull().default("unreviewed"),
     source_reference_ids: json<string[]>().notNull().default([]),
     ai_run_id: text(),
@@ -822,6 +837,11 @@ export const required_artifacts = sqliteTable("required_artifacts", {
   exhibit_id: text(),
   /** D-250: where a person said it goes out: a Word appendix, or a file we upload. Null takes the suggestion (exhibit-place.ts). */
   goes_in: text({ enum: E.EXHIBIT_PLACE }),
+  /**
+   * D-412: where a person said the form is in the RFP: the heading it sits under (null for a form that is its own
+   * file), the file, and its pages as they chose them. The pages are stored, so Read again never moves them.
+   */
+  form_place: json<{ requirement_id: string | null; package_item_id: string; from_page: number; to_page: number; by: string; at: string }>(),
 });
 
 export const requirement_gates = sqliteTable(
@@ -1545,11 +1565,13 @@ export const expert_documents = sqliteTable(
     mode: text({ enum: ["items", "whole_file"] }).notNull(),
     /**
      * What this person is asked. answer_and_confirm: the range's questions to answer and its gates to
-     * confirm, row by row. confirm_only: one "can TSI meet everything in this section?" for the whole
+     * confirm, row by row. complete_form (D-412): one form to fill in and send back, its pages to download. confirm_only: one "can TSI meet everything in this section?" for the whole
      * range, with the rows shown for context; their answer counts on every gate inside it (D-271).
      * Several people can hold the same file or section, one row each.
      */
-    ask_kind: text({ enum: ["answer_and_confirm", "confirm_only"] }).notNull().default("answer_and_confirm"),
+    ask_kind: text({ enum: E.EXPERT_ASK_KIND }).notNull().default("answer_and_confirm"),
+    /** D-412: for complete_form, the form on Forms and exhibits the person fills in and sends back. */
+    required_artifact_id: text(),
     /**
      * D-399: for confirm_only, the gate rows the range held when it was sent. The person's one answer counts on
      * these only, so a gate added under the heading later is never passed under their name. Null on a send made
@@ -1587,8 +1609,10 @@ export interface ExcelBackCounts {
   short_disagrees: number;
   /** Comments added in Excel; read in the kept file, never brought back. */
   comments: number;
-  /** Each listed cell, by place only: the words outside the answers stay in the kept file. */
-  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment"; sheet: string; cell: string; requirement_id?: string }>;
+  /** Edited answers whose words were already proposed (a file brought back twice): listed with that proposal, not proposed again. Absent on files brought back before it was counted. */
+  brought_before?: number;
+  /** Each listed cell, by place only: the words outside the answers stay in the kept file. A cell brought back before names the proposal its words already made. */
+  items: Array<{ kind: "cleared" | "not_text" | "unmatched" | "outside" | "short_disagrees" | "comment" | "brought_before"; sheet: string; cell: string; requirement_id?: string; proposed_change_id?: string }>;
 }
 
 export const document_imports = sqliteTable(

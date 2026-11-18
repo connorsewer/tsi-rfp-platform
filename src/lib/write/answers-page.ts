@@ -1,4 +1,5 @@
 import { asksLive } from "@/lib/rfp/deadline-state";
+import { closedByApproval } from "@/lib/review/expert-desk";
 import { eq } from "drizzle-orm";
 import { pendingFor } from "@/lib/changes/proposed";
 import type { Db } from "@/lib/domain/db";
@@ -14,9 +15,8 @@ import { answeredElsewhere, summaryKind } from "@/lib/draft/summary";
 import { isJobLive } from "@/lib/extract/jobs";
 import { hasReadFiles } from "@/lib/extract/run";
 import { checkedVersions } from "@/lib/governance/run";
-import { rfpLob } from "@/lib/people/directory";
 import { answerReviewsFor } from "@/lib/review/review-links";
-import { ownedDomains, routeToOwner } from "@/lib/review/sme";
+import { askRouting } from "@/lib/review/sme";
 import { isOverdue, smeView } from "@/lib/review/sme-view";
 import { reviewRanks } from "@/lib/review/triage";
 import { answerNotes, notesContext } from "./answer-notes";
@@ -25,6 +25,7 @@ import { cleanAnswerIds } from "./clean-approve";
 import { contractTermFor } from "./contract-positions";
 import { lastTime, reusedFrom } from "./last-time";
 import { questionCover } from "./owners";
+import { chosenExperts, storedExperts } from "./experts";
 import { isUntouchedAi } from "@/lib/draft/authorship";
 import { holdsByRow } from "@/lib/extract/list-gate";
 
@@ -89,14 +90,8 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   const drafting = isJobLive(job);
   // Checks after a draft, an edit or Run checks go on in the background; re-read until they land.
   const checkingNow = item ? isChecking(db, item.response_item_id) : false;
-  const domains = ownedDomains(db);
-  const lob = rfpLob(db, rfp_id);
   // The sheet says who a question goes to before it is drafted.
-  const askTo: Record<string, string> = {};
-  for (const d of domains) {
-    const to = routeToOwner(db, d, { lob });
-    if (to.person_id) askTo[d] = to.name;
-  }
+  const { domains, askTo, chosenTo } = askRouting(db, rfp_id);
   const roster = db.select({ id: people.person_id, name: people.name, department: people.department }).from(people).orderBy(people.name).all();
   const unassigned = rows.filter((row) => !row.owner_id).length;
   // Expert questions first drafts wrote where the library covers a question only in part.
@@ -106,6 +101,9 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
 
   const r = detail.requirement;
   const cover = questionCover(db, { rfp_id, category: r.category, requirement_text: r.text }, now);
+  // D-537: the expert a person chose shows in place of the subject area's people, never under them.
+  const [stored] = storedExperts(db, [r.requirement_id]);
+  const chosen = stored ? chosenExperts(db, rfp_id)({ category: r.category, requirement_text: r.text, ...stored }) : null;
   // A question drafting already declined says so, with the saved reason.
   const decline = item ? undefined : declines.get(r.requirement_id);
   const sentBack = item?.status === "needs_source" ? sentBackNote(db, item.response_item_id) : null;
@@ -115,9 +113,11 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
   const revision = item && isLatest ? revisedFrom(db, item.response_item_id) : null;
   // The expert questions on this question, and what came back.
   const live = asksLive(rfp, now);
+  // Signet Lite B5: a question closed by "Approve without expert input" stays on the list, saying it is no longer needed and why.
+  const closed = closedByApproval(db, rfp_id);
   const asks = smeView(db, rfp_id)
-    .filter((q) => q.requirement_id === r.requirement_id && q.status !== "withdrawn")
-    .map((q) => ({ ...q, overdue: isOverdue(q, now, live) }));
+    .filter((q) => q.requirement_id === r.requirement_id && (q.status !== "withdrawn" || closed.has(q.id)))
+    .map((q) => ({ ...q, overdue: q.status !== "withdrawn" && isOverdue(q, now, live), closed: q.status === "withdrawn" ? (closed.get(q.id) ?? null) : null }));
   // A review link's verdict belongs under the question too, so a send-back isn't only in Reviewer packets.
   const reviews = answerReviewsFor(db, r.requirement_id, now);
   const questionsDue = rfp.questions_deadline;
@@ -155,12 +155,14 @@ export async function answersPage(db: Db, rfp_id: string, viewer: { personId: st
     checkingNow,
     domains,
     askTo,
+    chosenTo,
     roster,
     unassigned,
     waiting,
     last,
     reused,
     cover,
+    chosen,
     decline,
     sentBack,
     isLatest,

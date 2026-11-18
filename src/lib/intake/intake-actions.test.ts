@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cardViews, mintCard, press } from "@/lib/actions/cards";
@@ -139,6 +140,7 @@ describe("an intake outcome on Ask's always-human card (WO-ask step 3, 2b)", () 
 
   it("is drawn from the item alone, offering the outcomes and people the outcome form offers, the classifier's read only suggested", async () => {
     const s = setup();
+    clearFixturePeople(s.db);
     const ctx = { db: s.db, principal: JOANNA };
     const drawn = await review.preview!({ intake_event_id: s.id }, ctx);
     expect(drawn).toMatchObject({ says: 'Record an outcome for "RFP: claims services for Acme Health" under your name', from: "intake_email" });

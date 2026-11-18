@@ -67,11 +67,13 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     undoBulk: ["writer"],
   },
   "app/content/facts/wording-actions.ts": {
-    applyFactWordingAct: ["superAdmin"],
-    undoFactWordingAct: ["superAdmin"],
+    applyFactWordingAct: ["writer"],
+    undoFactWordingAct: ["writer"],
   },
   "app/content/facts/actions.ts": {
-    addFactAction: ["superAdmin"],
+    addFactAction: ["writer"],
+    deleteFactAction: ["writer"],
+    undoFactDeleteAction: ["writer"],
   },
   "app/content/review/actions.ts": {
     recordReview: ["writer"],
@@ -161,6 +163,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/drafting/actions.ts": {
     applyDraftingNotesAction: ["writer"],
     approveCleanAnswersAction: ["writer"],
+    approveSectionCleanAction: ["writer"],
     checkConsistencyAction: ["writer"],
     copySameAnswerAction: ["writer"],
     decideRfpChange: ["writer"],
@@ -172,8 +175,11 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     draftRemainingAnswers: ["writer"],
     reviseAnswer: ["writer"],
     saveDraftingNotes: ["writer"],
+    setDraftingSpeedAction: ["writer"],
     startFromLastTimeAction: ["writer"],
     stopDraftingRun: ["writer"],
+    takeBackFirstDrafts: ["writer"],
+    putBackFirstDrafts: ["writer"],
     undoRevision: ["writer"],
     unlinkSameQuestionAction: ["writer"],
     writeBestGuessAction: ["writer"],
@@ -218,12 +224,13 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/drafting/registry/actions.ts": {
     decideFactRequestAct: ["writer"],
     removeFactValueAct: ["writer"],
-    adoptProposalAct: ["superAdmin"],
-    changeFactValueAct: ["superAdmin"],
-    confirmFactAct: ["superAdmin"],
-    dismissProposalAct: ["superAdmin"],
-    setFactDetailsAct: ["superAdmin"],
-    setFactOwnerAct: ["superAdmin"],
+    adoptProposalAct: ["writer"],
+    changeFactValueAct: ["writer"],
+    confirmFactAct: ["writer"],
+    dismissProposalAct: ["writer"],
+    setFactDetailsAct: ["writer"],
+    setFactOwnerAct: ["writer"],
+    setFactKeepingAct: ["writer"],
   },
   "app/rfps/[rfp_id]/drafting/review-link-actions.ts": {
     createReviewLink: ["writer"],
@@ -246,6 +253,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     untieExhibitAction: ["writer"],
     uploadExhibitVersion: ["writer"],
     uploadExhibits: ["writer"],
+    uploadPicture: ["writer"],
     restoreExhibitVersion: ["writer"],
     // D-233: a graphic in an answer, and a picture from a Word copy.
     putFigureAction: ["writer"],
@@ -263,7 +271,10 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     inventory: ["writer"],
     readFileAction: ["writer"],
     reopenMissingAction: ["writer"],
+    replacesFileAction: ["writer"],
     setMethodAction: ["writer"],
+    takeOffDroppedAction: ["writer"],
+    undoTakeOffAction: ["writer"],
   },
   "app/rfps/[rfp_id]/plan/actions.ts": {
     moveFormAction: ["writer"],
@@ -274,7 +285,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     runPlanGeneration: ["writer"],
     sortFormsAction: ["writer"],
     submitKickoffAnswers: ["writer"],
-    submitKickoffQuestions: ["superAdmin"],
+    submitKickoffQuestions: ["writer"],
     submitMilestoneEdit: ["writer"],
     submitMilestoneStatus: ["writer"],
     submitNewTask: ["writer"],
@@ -305,6 +316,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     askGateExpertsAction: ["writer"],
     sendToDepartmentAction: ["writer"],
     assignRowOwnersAction: ["writer"],
+    setRowExpertsAction: ["writer"],
     addArtifactAction: ["writer"],
     addRequirementAction: ["writer"],
     addPassageRowAction: ["writer"],
@@ -312,11 +324,14 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     attachArtifactFile: ["writer"],
     attachKeyPersonnelAction: ["writer"],
     changeKindsAction: ["writer"],
+    checkRowsAction: ["writer"],
     clearArtifactAction: ["writer"],
     closeExpertDocumentAction: ["writer"],
     confirmDestinationsAction: ["writer"],
     undoConfirmPlacesAction: ["writer"],
     setDestinationAction: ["writer"],
+    setRowDestinationsAction: ["writer"],
+    undoRowDestinationsAction: ["writer"],
     setHeadingPrintAction: ["writer"],
     setQuestionPrintAction: ["writer"],
     readPlacesAction: ["writer"],
@@ -337,6 +352,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     unmoveRowsAction: ["writer"],
     markGateAction: ["writer"],
     newExpertDocumentLinkAction: ["writer"],
+    linkFormAction: ["writer"],
+    sendFormAction: ["writer"],
+    takeBackFormAction: ["writer"],
     confirmListAction: ["writer"],
     confirmWordsAction: ["writer"],
     markArtifactProvidedAction: ["writer"],
@@ -353,6 +371,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/rfps/[rfp_id]/review/actions.ts": {
     approveAnswer: ["writer"],
     approveQuestionDispatch: ["writer"],
+    approveWithoutExpert: ["writer"],
     changeQuestionDue: ["writer"],
     changeQuestionWords: ["writer"],
     changeQuestionExpert: ["writer"],
@@ -363,6 +382,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     restoreAnswer: ["writer"],
     saveEdit: ["writer"],
     sendAnswerBack: ["writer"],
+    sendQuestionsToExpert: ["writer"],
     writeAnswer: ["writer"],
   },
   "app/rfps/[rfp_id]/submission/actions.ts": {
@@ -477,6 +497,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     previewPortalWatch: ["writer"],
     runPortalWatch: ["writer"],
   },
+  "app/settings/rfp-view-actions.ts": {
+    saveMyRfpViewAction: [],
+  },
   "app/settings/zone-actions.ts": {
     saveMyZoneAction: [],
     saveTeamZoneAction: ["superAdmin"],
@@ -504,7 +527,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     createRfp: ["writer"],
     decideCrmMatchAction: ["writer"],
     reopenRfpAction: ["superAdmin"],
-    saveRfpDetails: ["superAdmin"],
+    saveRfpDetails: ["writer"],
     setNextStepAction: ["writer"],
     settlePastDeadlineAction: ["superAdmin"],
   },
@@ -539,7 +562,65 @@ export const OPEN: Record<string, string> = {
   "app/r/[token]/actions.ts sendGateFilesAction": "authenticated by the gate question's own link token, and scoped to files that person sent on it, kept and never read (D-337b1)",
   "app/r/[token]/actions.ts removeDocumentFileAction": "authenticated by the expert link's token, and scoped to files that person kept with an open \"only confirm\" send (D-399)",
   "app/settings/zone-actions.ts saveMyZoneAction": "a person's own time zone, for them alone (D-164)",
+  "app/settings/rfp-view-actions.ts saveMyRfpViewAction": "a person's own choice of Lite or Full, for them alone (D-516)",
 };
 
 /** Files whose every action is open, with the reason. D-131: getting started records only where each person is in it (who() checks site access). */
 export const OPEN_FILES: Record<string, string> = { "app/onboarding-actions.ts": "per-person onboarding state (D-131)" };
+
+/**
+ * D-536: why an act stays a super admin's when every writer may edit. Editing is every writer's; an
+ * act is a super admin's only for one of these reasons.
+ */
+export type AdminReason = "cannot_undo" | "trust" | "always_human" | "people" | "platform";
+
+/**
+ * D-536: every act only a super admin may run, with its reason. Keyed by the act's name when the
+ * action serves a definition, else `"<file> <action>"`. `admin-only.test.ts` fails on a super-admin
+ * gate missing here, so no edit stays a super admin's by accident, and on an entry here that is gone.
+ */
+export const ADMIN_ONLY: Record<string, AdminReason> = {
+  // Cannot be undone, or ends an RFP's life.
+  rfp_close: "cannot_undo",
+  rfp_reopen: "cannot_undo",
+  rfp_settle_past_deadline: "cannot_undo",
+  "app/work/delete-actions.ts deleteContentAction": "cannot_undo",
+  "app/work/delete-actions.ts deleteRfpAction": "cannot_undo",
+  // What TSI vouches for.
+  library_add_approved_proposal: "trust",
+  "app/content/actions.ts addProposal": "trust",
+  // AGENTS.md rule 12.
+  bid_decision_revise: "always_human",
+  // People, accounts and the directory.
+  person_add: "people",
+  person_add_file: "people",
+  area_create: "people",
+  area_set_cover: "people",
+  area_rename: "people",
+  area_remove: "people",
+  department_create: "people",
+  department_rename: "people",
+  department_archive: "people",
+  "app/intake/actions.ts addRoutePerson": "people",
+  "app/settings/people/account-actions.ts inviteAction": "people",
+  "app/settings/people/account-actions.ts setRoleAction": "people",
+  "app/settings/people/account-actions.ts signOutEverywhereAction": "people",
+  "app/settings/people/account-actions.ts turnOffAction": "people",
+  "app/settings/people/account-actions.ts erasePersonAction": "people",
+  "app/settings/people/account-actions.ts unlockAccountAction": "people",
+  "app/settings/people/actions.ts addPersonFile": "people",
+  "app/settings/people/actions.ts savePerson": "people",
+  "app/settings/people/actions.ts setPersonLeft": "people",
+  // The platform: policy (D-090), email, the team's zone, agents, Ask's flags.
+  "app/policy/actions.ts approvePolicyAction": "platform",
+  "app/policy/actions.ts changePolicyAction": "platform",
+  "app/policy/actions.ts resetPolicyAction": "platform",
+  "app/policy/actions.ts retentionPreviewAction": "platform",
+  "app/settings/agents/actions.ts revokeKeyAction": "platform",
+  "app/settings/agents/actions.ts setRoutineAction": "platform",
+  "app/settings/system/ask-flags/actions.ts labelFlagAction": "platform",
+  "app/settings/system/email-actions.ts sendTestEmailAction": "platform",
+  "app/settings/system/email-actions.ts setEmailOnAction": "platform",
+  "app/settings/system/email-actions.ts setEmailOwnerAction": "platform",
+  "app/settings/zone-actions.ts saveTeamZoneAction": "platform",
+};

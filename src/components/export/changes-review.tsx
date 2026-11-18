@@ -180,7 +180,7 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
         choices: [
           { label: "This RFP only", done: "Kept for this RFP only." },
           { label: "New variant", run: () => place(changeId, e.content_item_id, "variant") },
-          { label: e.can_update ? "Update the entry" : `Send to ${e.owner_name ?? "the owner"} to update`, run: () => place(changeId, e.content_item_id, "update") },
+          { label: "Update the entry", run: () => place(changeId, e.content_item_id, "update") },
         ],
       }))
     : [];
@@ -199,7 +199,7 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
         choices: [
           { label: "Keep for this RFP", run: () => placeFact(changeId, f.fact_id, "keep") },
           ...(f.line_of_business ? [{ label: `Add a scoped fact for ${lobLabel(f.line_of_business)}`, run: () => placeFact(changeId, f.fact_id, "scoped") }] : []),
-          ...(f.update === "kb" ? [] : [{ label: f.update === "direct" ? "Update the fact" : `Send to ${f.steward_name ?? "a super admin"} to update`, run: () => placeFact(changeId, f.fact_id, "update") }]),
+          ...(f.update === "kb" ? [] : [{ label: "Update the fact", run: () => placeFact(changeId, f.fact_id, "update") }]),
         ],
       }))
     : [];
@@ -244,6 +244,14 @@ function NoRedo({ said, href }: { said: string; href: string }) {
     </div>
   );
 }
+
+/** What a card says while its press waits with Undo (D-204), by what was pressed. */
+const HELD_LINE: Record<"accepted" | "rejected" | "resolve" | "letter", (threads: number) => string> = {
+  accepted: () => "Accepting. Undo keeps the answer as it is.",
+  rejected: () => "Rejecting. Undo keeps the change waiting.",
+  resolve: (n) => `Accepting, and resolving ${n === 1 ? "the comment on these words" : `${n} comments on these words`}. Undo takes back both.`,
+  letter: () => "Using these words as the letter body. Undo keeps the letter as it was.",
+};
 
 function RedoBox({ row, redo, reject, rejecting, busy, onDecide }: { row: ChangeRow; redo: Redo; reject: () => void; rejecting: boolean; busy: boolean; onDecide: (id: string, run: () => Promise<void>) => void }) {
   const recordsAs = useContext(RecordsAs);
@@ -302,9 +310,12 @@ function ChangeCard({
   resolves,
   acceptApprove,
   redo,
+  inline,
   children,
 }: {
   row: ChangeRow;
+  /** On its own answer's row (Draft's document): the row names the question, so the card does not. */
+  inline?: boolean;
   decide: Decide;
   acceptApprove?: AcceptApprove;
   redo?: Redo;
@@ -326,15 +337,27 @@ function ChangeCard({
   // The person can change the proposal in the preview before it is saved.
   const [text, setText] = useState(row.editable);
   const on = (d: "accepted" | "rejected" | "approved") => busy && chose === d;
+  // D-204: a press that waits with Undo writes nothing while the toast offers Undo; the card says what waits.
+  const { hold } = useUndo();
+  const heldKey = `change:${row.change_id}`;
+  const held = useHeld(heldKey);
+  const [heldAs, setHeldAs] = useState<"accepted" | "rejected" | "resolve" | "letter">("accepted");
+  // D-522: Accept and Reject wait UNDO_MS before they are written, as Accept and resolve does (D-100, D-204): Undo cancels the write.
   const act = (decision: "accepted" | "rejected") => {
-    setChose(decision);
-    onDecide(row.change_id, async () => {
-      const r = await decide({ change_id: row.change_id, decision, seen_version: row.current_version, ...(decision === "accepted" && editing ? { edited_text: text } : {}) });
-      if (r.ok) {
-        setEditing(false);
-        if (r.touched?.length || r.facts?.length) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
-        toast(r.message);
-      } else toast.error(r.message);
+    const edited = decision === "accepted" && editing ? { edited_text: text } : {};
+    setHeldAs(decision);
+    hold({
+      key: heldKey,
+      // Design: the toast names the act, so Undo is clear; the row itself says which question waits.
+      message: decision === "accepted" ? "Change accepted" : "Change rejected",
+      commit: async () => {
+        const r = await decide({ change_id: row.change_id, decision, seen_version: row.current_version, ...edited });
+        if (r.ok) {
+          setEditing(false);
+          if (r.touched?.length || r.facts?.length) onPlaced({ entries: r.touched ?? [], facts: r.facts ?? [] });
+        }
+        return r;
+      },
     });
   };
   // D-250: accepts, waits while the checks read the new words, then approves them where Approve would.
@@ -349,12 +372,10 @@ function ChangeCard({
       } else toast.error(r.message);
     });
   };
-  // D-204: "Accept and resolve" is one press and one Undo: nothing is written while the toast offers Undo.
-  const { hold } = useUndo();
-  const heldKey = `change:${row.change_id}`;
-  const held = useHeld(heldKey);
   const one = row.threads === 1;
-  const acceptAndResolve = () =>
+  // D-204: "Accept and resolve" is one press and one Undo.
+  const acceptAndResolve = () => {
+    setHeldAs("resolve");
     hold({
       key: heldKey,
       message: `Accepted ${row.label} and resolved ${one ? "the comment on its words" : `${row.threads} comments`}`,
@@ -364,13 +385,16 @@ function ChangeCard({
         return r;
       },
     });
+  };
   // D-414: the letter typed outside its box replaces the whole body, so its press waits with Undo before anything is written.
-  const takeAsLetter = () =>
+  const takeAsLetter = () => {
+    setHeldAs("letter");
     hold({
       key: heldKey,
       message: "Used as the letter body",
       commit: () => decide({ change_id: row.change_id, decision: "accepted", seen_version: row.current_version }),
     });
+  };
   const line = row.target_type === "proposal_field";
   const from = line ? "the downloaded copy" : row.base_version ? `version ${row.base_version}` : "a blank answer";
   const meta =
@@ -384,7 +408,7 @@ function ChangeCard({
   // A compact row opens to read; one being edited, or deciding, stays open.
   const shut = compact && !open && !editing && !busy;
   return (
-    <li className={cn("flex flex-col gap-2 border-t border-border first:border-t-0", compact ? "py-2.5" : "py-4")}>
+    <li className={cn("flex flex-col gap-2 border-t border-border first:border-t-0", compact ? "py-2.5" : inline ? "py-2 first:pt-0" : "py-4")}>
       {compact && (
         <button type="button" aria-expanded={!shut} onClick={() => setOpen((o) => !o)} className="flex w-full min-w-0 items-baseline gap-2 rounded-xs text-left hover:text-foreground focus-visible:focus-ring">
           <ChevronRight aria-hidden className={cn("size-3.5 shrink-0 self-center text-tertiary transition-transform", !shut && "rotate-90")} />
@@ -394,12 +418,12 @@ function ChangeCard({
       )}
       {!shut && (
         <>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <Link href={row.href} className="min-w-0 rounded-xs text-table font-semibold hover:underline focus-visible:focus-ring">
+      {(!inline || meta) && <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        {!inline && <Link href={row.href} className="min-w-0 rounded-xs text-table font-semibold hover:underline focus-visible:focus-ring">
           {title}
-        </Link>
+        </Link>}
         {meta && <span className="text-meta text-muted-foreground">{meta}</span>}
-      </div>
+      </div>}
       {row.marked && <p className="text-meta text-pretty text-tertiary">Proposed in a conversation that read text from outside TSI. Read it closely before accepting.</p>}
       {row.reason && <p className="text-table text-pretty text-muted-foreground">{row.reason}</p>}
       {row.over && row.decision === "pending" && <p className="text-table text-pretty font-semibold">Longer than the Letter box holds: only the first {row.over.toLocaleString()} characters are kept. Edit it to fit before you choose.</p>}
@@ -452,7 +476,7 @@ function ChangeCard({
         <p className="text-table text-muted-foreground">Waiting for a writer to accept or reject it.</p>
       ) : row.decision === "pending" && held ? (
         // The buttons' height, so the card doesn't jump while Undo is offered.
-        <p className="flex min-h-8 items-center text-table text-muted-foreground">{row.outside ? "Using these words as the letter body. Undo keeps the letter as it was." : <>Accepting, and resolving {one ? "the comment on these words" : `${row.threads} comments on these words`}. Undo takes back both.</>}</p>
+        <p className="flex min-h-8 items-center text-table text-muted-foreground">{HELD_LINE[heldAs](row.threads)}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
@@ -534,8 +558,11 @@ export function ChangesReview({
   also,
   acceptApprove,
   redo,
+  inline = false,
 }: {
   rows: ChangeRow[];
+  /** Lite Draft page: one answer's waiting changes on its own row, with no frame, count line or title (the row says them). */
+  inline?: boolean;
   decide: Decide;
   /** D-422: offered, in place of Accept, on an AI rewrite whose answer changed since. */
   redo?: Redo;
@@ -635,7 +662,7 @@ export function ChangesReview({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-3">
+      {!inline && <div className="flex flex-wrap items-center gap-3">
         {canWrite && ready.length + (also?.count ?? 0) > 1 && (
           <Button disabled={(pending && busy !== "all") || editing.size > 0} pending={pending && busy === "all"} onClick={acceptAll}>
             Accept all {ready.length + (also?.count ?? 0)}
@@ -645,7 +672,7 @@ export function ChangesReview({
         <span className="text-table text-muted-foreground">
           {open.length === 0 ? "Every change has been decided." : `${open.length} of ${rows.length} still to decide.${left.length ? ` Accept all leaves ${left.join(", and ")}.` : ""}`}
         </span>
-      </div>
+      </div>}
       {notAccepted.length > 0 && (
         <div role="status" className="flex flex-col gap-1 rounded-sm border border-gov-unverified-border bg-gov-unverified-bg px-3 py-2 text-table text-pretty">
           <p className="font-semibold">{notAccepted.length === 1 ? "1 change was not accepted" : `${notAccepted.length} changes were not accepted`}. Each still waits below.</p>
@@ -665,8 +692,8 @@ export function ChangesReview({
         </div>
       ))}
       {rows.length > 0 && (
-        <Framed on={framed}>
-        <ul className={cn(framed && "px-4")}>
+        <Framed on={framed && !inline}>
+        <ul className={cn(framed && !inline && "px-4")}>
           {rows.map((row) => (
             <ChangeCard
               key={row.change_id}
@@ -682,6 +709,7 @@ export function ChangesReview({
               resolves={resolves}
               acceptApprove={acceptApprove}
               redo={redo}
+              inline={inline}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>

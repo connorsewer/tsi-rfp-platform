@@ -1,0 +1,77 @@
+{
+ "key": "24f6bc10c71fc46334dd44b4061b61d4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00bc40ec3ab65946006afc610f306c87d18f7c027dbb46690f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bc40ec3ab65946006afc610f306c87d18f7c027dbb46690f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00bc40ec3ab65946006afc610f306c87d18f7c027dbb46690f",
+   "delta": "#34 is in section 3, **Information security**, after #33. It is assigned to you and has no draft yet. [[/rfps/⟨id:1⟩/drafting/document]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00bc40ec3ab65946006afc610f306c87d18f7c027dbb46690f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00bc40ec3ab65946006afc610f306c87d18f7c027dbb46690f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6746,
+     "noCache": 3,
+     "cacheRead": 6538,
+     "cacheWrite": 205
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6746,
+     "input_tokens_details": {
+      "cache_write_tokens": 205,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 205
+      },
+      "cached_tokens": 6538
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6812
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00bc40ec3ab65946006afc610e690487d1b9446e5bc8d8cee2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

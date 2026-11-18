@@ -17,7 +17,7 @@ type Field = "label" | "value" | "where";
 const NEEDED: Record<Field, string> = { label: "Name the fact.", value: "Give the value you can vouch for.", where: "Say where the value comes from." };
 
 /**
- * D-303. A super admin adds a fact the library doesn't propose: a founding year, a report's date.
+ * D-303, D-536. Anyone who edits adds a fact the library doesn't propose: a founding year, a report's date.
  * The button never greys out: Add says what is missing beside the field (rule 7).
  */
 export function AddFact({ people }: { people: Array<{ person_id: string; name: string }> }) {

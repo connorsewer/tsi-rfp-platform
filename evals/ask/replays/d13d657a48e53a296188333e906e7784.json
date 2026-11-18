@@ -1,0 +1,77 @@
+{
+ "key": "d13d657a48e53a296188333e906e7784",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_073f971e358a89e2006afb2824d5a487d1b913d120b1f644e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073f971e358a89e2006afb2824d5a487d1b913d120b1f644e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_073f971e358a89e2006afb2824d5a487d1b913d120b1f644e0",
+   "delta": "I drafted a question asking Xena Patel to confirm how availability is measured. It waits on Review for you to approve sending it. [[⟨id:28⟩]] Undo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_073f971e358a89e2006afb2824d5a487d1b913d120b1f644e0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073f971e358a89e2006afb2824d5a487d1b913d120b1f644e0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18721,
+     "noCache": 3,
+     "cacheRead": 18366,
+     "cacheWrite": 352
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18721,
+     "input_tokens_details": {
+      "cache_write_tokens": 352,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 352
+      },
+      "cached_tokens": 18366
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18783
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_073f971e358a89e2006afb2823d3f087d1adf154f59c2a53ad",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

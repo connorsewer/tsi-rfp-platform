@@ -1,9 +1,14 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
+import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { canonical } from "@/lib/actions/preview";
-import { fact_stewardship, facts_registry } from "@/lib/domain/schema";
+import { fact_stewardship, facts_registry, workflow_events } from "@/lib/domain/schema";
+import { fanOutFactChanges } from "@/lib/library/fact-links";
+import { peopleNames } from "@/lib/people/roster";
+import { actorName } from "@/lib/shell/people";
+import { valueOf, type FactValue, type StewardWas } from "./stewardship";
 import type { FactSide } from "./details";
 import { DEFAULT_REVIEW_DAYS } from "./terms";
 
@@ -75,7 +80,98 @@ const reverseFactDetails: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+
+
+type Checked = StewardWas & { confirmed_at?: string; updated_at?: string };
+
+/**
+ * D-536. The check a confirm or a value change wrote goes back to the one it replaced, while it is still the row's last
+ * check. A row the act made goes again when nothing else was set on it since; one changed since keeps its own time.
+ */
+function checkBack(db: Db, fact_id: string, e: WorkflowEventRow) {
+  const m = meta(e) as unknown as Checked;
+  const row = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact_id)).get();
+  if (!row || row.confirmed_at !== m.confirmed_at || row.confirmed_by !== e.actor_id) return;
+  const untouched = row.updated_at === m.updated_at;
+  if (untouched && m.updated_at_before === null && !row.owner_id && !row.backup_id) {
+    db.delete(fact_stewardship).where(eq(fact_stewardship.fact_id, fact_id)).run();
+    return;
+  }
+  db.update(fact_stewardship)
+    .set({ confirmed_at: m.previous_confirmed_at ?? null, confirmed_by: m.previous_confirmed_by ?? null, updated_at: untouched && m.updated_at_before ? m.updated_at_before : new Date().toISOString() })
+    .where(eq(fact_stewardship.fact_id, fact_id))
+    .run();
+}
+
+/**
+ * D-536. A fact's value goes back to what it was, with the check the change replaced, while the row
+ * still reads as the change left it. Every library answer that states it is read again, as the change
+ * read them. A value changed since stays, and Undo says who changed it.
+ */
+const reverseFactValue: Reverser = (db, e, by) => {
+  const m = meta(e) as unknown as Checked & { before?: FactValue; after?: FactValue };
+  const row = e.related_object_id ? db.select().from(facts_registry).where(eq(facts_registry.fact_id, e.related_object_id)).get() : undefined;
+  if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
+  if (!m.before || !m.after) return { ok: false, why: `${label(e)} cannot be checked against what was changed, so it stays.` };
+  if (canonical(valueOf(row)) !== canonical(m.after)) {
+    const last = db.select({ actor_id: workflow_events.actor_id }).from(workflow_events).where(and(eq(workflow_events.related_object_id, row.fact_id), eq(workflow_events.event_type, "fact.value_changed"))).orderBy(desc(workflow_events.sequence)).get();
+    const who = last && last.actor_id !== e.actor_id ? ` ${actorName(last.actor_id, peopleNames(db))} changed it since,` : " It has changed since,";
+    return { ok: false, why: `${label(e)} now reads ${row.value_text}.${who} so it stays as it is now.` };
+  }
+  const before = db.select().from(facts_registry).all();
+  db.update(facts_registry).set(m.before).where(eq(facts_registry.fact_id, row.fact_id)).run();
+  checkBack(db, row.fact_id, e);
+  appendEvent(db, by.principal, {
+    event_type: "fact.value_changed",
+    reason: UNDID,
+    related_object_type: "fact",
+    related_object_id: row.fact_id,
+    metadata: { label: row.label, from: m.after.value_text, to: m.before.value_text, before: m.after, after: m.before, ...reverses(e, by) },
+  });
+  // The answers are read again against the value put back; that reading reverses the change's first one.
+  const read = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "library.facts_changed"), eq(workflow_events.related_object_id, row.fact_id)))
+    .get();
+  fanOutFactChanges(db, before, { actor_id: by.principal.actor_id, undoes: read ? reverses(read, by) : by.undoes_run ? { undoes_run: by.undoes_run } : by.undoes_turn ? { undoes_turn: by.undoes_turn } : {} });
+  return { ok: true };
+};
+
+/** D-536. A check goes back to the one it replaced, while it is still the fact's last check (#1059's day picker included). */
+const reverseFactConfirmed: Reverser = (db, e, by) => {
+  const m = meta(e) as unknown as Checked;
+  const row = e.related_object_id ? db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, e.related_object_id)).get() : undefined;
+  if (!row) return { ok: false, why: `${label(e)} is no longer in the registry, so there is nothing to put back.` };
+  if (!m.confirmed_at || row.confirmed_at !== m.confirmed_at || row.confirmed_by !== e.actor_id) return { ok: false, why: `${label(e)} was checked again since, so the newer check stays.` };
+  checkBack(db, row.fact_id, e);
+  appendEvent(db, by.principal, {
+    event_type: "fact.confirmed",
+    reason: UNDID,
+    related_object_type: "fact",
+    related_object_id: row.fact_id,
+    metadata: { label: meta(e).label ?? null, confirmed_at: m.previous_confirmed_at ?? null, previous_confirmed_at: m.confirmed_at, previous_confirmed_by: e.actor_id, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
+/**
+ * D-536. A value change's reading of the answers is one change with it: the value's reverse reads them
+ * again and records that. Any other reading (an import, a later act) has no reverse here, so it refuses.
+ */
+const reverseFactsRead: Reverser = (db, e) => {
+  const change = db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.correlation_id, e.correlation_id), eq(workflow_events.event_type, "fact.value_changed"), eq(workflow_events.related_object_id, e.related_object_id ?? "")))
+    .get();
+  return change ? { ok: true } : { ok: false, why: "Signet read the answers again after this change, and that reading has no Undo of its own." };
+};
+
 export const REGISTRY_REVERSERS = {
   "fact.owner_set": reverseFactOwner,
   "fact.details_set": reverseFactDetails,
+  "fact.value_changed": reverseFactValue,
+  "fact.confirmed": reverseFactConfirmed,
+  "library.facts_changed": reverseFactsRead,
 } satisfies Record<string, Reverser>;

@@ -23,6 +23,9 @@ export function withExpiry(job: JobRow | undefined, now = Date.now()): JobRow | 
   return { ...job, status: "failed", error: job.error ?? STALE_MESSAGE, progress_message: job.progress_message ?? STALE_MESSAGE };
 }
 
+/** The background job that drafts every question still without an answer. */
+export const DRAFTING_KIND = "drafting";
+
 export const isJobLive = (job: JobRow | undefined): boolean => job?.status === "running" || job?.status === "queued";
 
 /**
@@ -31,7 +34,7 @@ export const isJobLive = (job: JobRow | undefined): boolean => job?.status === "
  * worker went quiet reads as stopped.
  */
 export const drafterLive = (job: JobRow | undefined): boolean =>
-  !!job && !job.finished_at && isJobLive(withExpiry(job.kind === "drafting" && job.status === "cancelled" ? { ...job, status: "running" } : job));
+  !!job && !job.finished_at && isJobLive(withExpiry(job.kind === DRAFTING_KIND && job.status === "cancelled" ? { ...job, status: "running" } : job));
 
 /**
  * Opens a running row for work the caller runs itself or hands to `runDetached`. The app's own

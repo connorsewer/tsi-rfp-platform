@@ -30,7 +30,9 @@ vi.mock("./check-answer", () => ({ checkAnswer: vi.fn(async () => ({ citations: 
 
 const MISSING: Record<string, string[]> = {};
 
-const { asksWaiting, startAutopilot } = await import("./autopilot");
+const { asksWaiting, startFirstDrafts } = await import("./autopilot");
+// Before step 2 of D-506: thin drafts ask an expert. Step 2 asks nothing (B3).
+process.env.AUTOPILOT = "plan";
 
 function gateway() {
   const asked: Array<{ requirement_id: string; open_question: string; domain: string }> = [];
@@ -84,8 +86,9 @@ describe("thin coverage asks the expert (AI plan 3.1)", () => {
     db.insert(S.sme_questions).values({ rfp_id: rfp.rfp_id, requirement_id: qs[3].requirement_id, domain: "information_security", subject: "s", body: "b", status: "awaiting_response" }).run();
 
     const { gw, asked } = gateway();
-    const start = await startAutopilot(db, gw, rfp.rfp_id);
-    expect(start).toMatchObject({ started: true, plan: { ask: [qs[1].requirement_id, qs[2].requirement_id], gaps: [qs[4].requirement_id] } });
+    const start = await startFirstDrafts(db, gw, rfp.rfp_id, "plan");
+    expect(start).toMatchObject({ started: true });
+    expect(db.select().from(S.jobs).get()!.payload).toMatchObject({ ask: [qs[1].requirement_id, qs[2].requirement_id], gaps: 1 });
     const job = await finished(db);
 
     expect(asked).toEqual([expect.objectContaining({ requirement_id: qs[1].requirement_id, open_question: "How long are call recordings kept?" })]);

@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { runAction } from "@/lib/actions/define";
 import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
@@ -13,6 +13,14 @@ import { reindexAll } from "@/lib/retrieve/fts";
 import { editResponse } from "@/lib/review/states";
 import { contentHash } from "@/lib/retrieve/import";
 import { blockedLeft, reviseAnswer } from "./answer-revise";
+
+/** D-519: drafting waits for the pursue decision again, for this test only. */
+const offBeforePursue = () => {
+  vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 
 // Ask proposes new words for an answer through the drafter, and never writes them.
 
@@ -147,6 +155,7 @@ describe("proposing new words for an answer", () => {
   });
 
   it("refuses a question on another RFP, and an RFP not yet decided, in the one shape", async () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, revise, requirement_id, rfp_id, drafter } = await seed(["Other words."]);
     const other = db.insert(rfp_opportunities).values({ rfp_name: "Other", issuer_name: "Other", lifecycle_state: "drafting" }).returning().get();
     expect(await reviseAnswer(db, neil, { rfp_id: other.rfp_id, requirement_id, note: "Shorter." }, drafter.draft)).toMatchObject({ ok: false, code: "invalid_input" });

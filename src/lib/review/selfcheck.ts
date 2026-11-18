@@ -27,6 +27,7 @@ import { triageQueue } from "./triage";
 import { openQuestionsFor } from "@/lib/draft/draft";
 import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner } from "./sme";
 import { reviewerPacket, reviewersWithPackets } from "./packets";
+import { DAY_MS } from "@/lib/time/day";
 
 const rule = (title: string) => console.log(`\n${"=".repeat(78)}\n${title}`);
 const say = (ok: boolean, text: string) => console.log(`  ${ok ? "ok    " : "refused"} ${text}`);
@@ -146,7 +147,7 @@ async function main() {
   // Silence is never approval: push the clock past the due date and let it lapse
   // before the answer arrives, so the overdue row is still open to answer.
   db.update(sme_questions)
-    .set({ due_at: new Date(Date.now() - 86_400_000).toISOString() })
+    .set({ due_at: new Date(Date.now() - DAY_MS).toISOString() })
     .where(eq(sme_questions.sme_question_id, drafted.question.sme_question_id))
     .run();
   const overdue = markOverdue(db);

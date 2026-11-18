@@ -1,3 +1,7 @@
+import { eq } from "drizzle-orm";
+import { REGISTRY } from "@/lib/actions/registry";
+import { runAction, type ActionDef } from "@/lib/actions/define";
+import { clearFixturePeople } from "@/test/people";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -142,6 +146,38 @@ describe("leaversWithWork with more than one leaver", () => {
   });
 });
 
+describe("a leaver's expert rows (D-509)", () => {
+  it("lists the rows a leaver is the chosen expert for on open RFPs, and not on closed ones", () => {
+    const { db } = seed();
+    const lee = person(db, "Lee Left");
+    owns(db, lee, "pricing", "contributor", "Pricing: rate cards", { effective_to: "2026-09-20T00:00:00Z" });
+    const open = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    const closed = db.insert(S.rfp_opportunities).values({ rfp_name: "Done", issuer_name: "I", lifecycle_state: "won_closed" }).returning().get();
+    const row = (rfp_id: string, i: number) =>
+      db.insert(S.requirements).values({ rfp_id, requirement_text: `I${i}`, normalized_requirement: `i${i}`, category: "pricing", kind: "instruction", ordinal: i, expert_person_id: lee.person_id, expert_set_by: NIKKI }).returning().get();
+    const mine = row(open.rfp_id, 0);
+    row(closed.rfp_id, 1);
+    const [l] = leaversWithWork(db);
+    expect(l).toMatchObject({ name: "Lee Left", questions: [] });
+    expect(l.expert_rows.map((r) => r.requirement_id)).toEqual([mine.requirement_id]);
+  });
+
+  it("gives the leaver's expert rows to the successor by name, and the gate stays", async () => {
+    const { db, shivam } = seed();
+    db.insert(S.accounts).values({ person_id: shivam.person_id, actor_id: "shivam.r", role: "writer" }).run();
+    const lee = person(db, "Lee Left");
+    owns(db, lee, "pricing", "contributor", "Pricing: rate cards", { effective_to: "2026-09-20T00:00:00Z" });
+    const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Live", issuer_name: "I", lifecycle_state: "drafting" }).returning().get();
+    const row = db.insert(S.requirements).values({ rfp_id: rfp.rfp_id, requirement_text: "Hold a licence.", normalized_requirement: "x", category: "pricing", kind: "instruction", ordinal: 0, expert_person_id: lee.person_id, expert_set_by: NIKKI }).returning().get();
+    db.insert(S.requirement_gates).values({ rfp_id: rfp.rfp_id, requirement_id: row.requirement_id, gate_category: "pricing", system_classification: "unresolved", system_rationale: "x", confidence: 0 }).run();
+    const principal = { person_id: "p-nikki", actor_id: NIKKI, role: "super_admin" as const, via: "button" as const, correlation_id: "b-1" };
+    const r = await runAction(REGISTRY.people_move_leaver_work as unknown as ActionDef, principal, { person_id: lee.person_id }, { db });
+    expect(r).toMatchObject({ ok: true });
+    expect(db.select().from(S.requirements).where(eq(S.requirements.requirement_id, row.requirement_id)).get()).toMatchObject({ expert_person_id: shivam.person_id, expert_set_by: NIKKI });
+    expect(db.select().from(S.requirement_gates).all()).toHaveLength(1);
+  });
+});
+
 describe("the expert line in Write", () => {
   it("reads the question's subject area for the RFP", () => {
     const { db } = seed();
@@ -233,6 +269,7 @@ describe("People page acts", () => {
 describe("pickerRoster", () => {
   it("lists everyone by name and marks who has a working writer or super admin sign-in", () => {
     const db = openDb(":memory:");
+    clearFixturePeople(db);
     const [zed, amy, vic, off] = ["Zed Writer", "amy Admin", "Vic Viewer", "Otto Off", "Bo Bare"].map((n) => person(db, n));
     const account = (p: { person_id: string }, role: "super_admin" | "writer" | "viewer", turned_off_at: string | null = null) =>
       db.insert(S.accounts).values({ person_id: p.person_id, actor_id: p.person_id, role, turned_off_at }).run();

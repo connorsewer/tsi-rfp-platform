@@ -9,7 +9,7 @@ import { fileOfRows } from "@/lib/extract/list-confirm";
 import { headingPaths, headingWords, inDocumentOrder } from "@/lib/extract/outline";
 import { closedRefusal } from "@/lib/draft/draft";
 import { labelFixer } from "@/lib/rfp/source-label";
-import { assignQuestionOwners } from "@/lib/write/owners";
+import { expertState, writeExpertFor } from "@/lib/write/expert-undo";
 import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
 import { OWNABLE_KINDS } from "@/lib/write/ownable";
 import { makeExpertRequest, openDeskFor } from "./expert-desk";
@@ -19,6 +19,7 @@ import { approveDispatch, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX } from "./sme"
 import { dueRefusal } from "./due-choice";
 import { sectionGates, wholeFileText } from "./section-gate";
 import { rowsAsWords } from "@/lib/text/rich";
+import { askKind } from "./ask-kinds";
 
 export { sectionGates, wholeFileText };
 
@@ -175,7 +176,8 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
     .from(expert_documents)
     .where(and(eq(expert_documents.rfp_id, input.rfp_id), eq(expert_documents.person_id, person.person_id)))
     .all()
-    .find((d) => !d.closed_at && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
+    // D-412: a form sent to fill in sits on its heading too, but is not a review of the section.
+    .find((d) => !d.closed_at && askKind(d.ask_kind).holdsRange && (range.heading ? d.heading_requirement_id === range.heading.requirement_id : !d.heading_requirement_id && d.package_item_id === range.package_item_id));
   if (held) return { ok: false, message: `${range.title} is already on ${person.name}'s link. Close that review first to send it again.` };
   const fix = labelFixer(db, input.rfp_id);
   const section_gates = Object.fromEntries(sectionGates(range.rows, (x) => fix(x.source_label)));
@@ -195,7 +197,7 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
   }
   // D-353: "only confirm" on a section with no gate and no gate row of its own asks one thing, on one gate row
   // added under its heading, as D-312 does; the compliance matrix then counts the section's mandatory rows by it.
-  if (input.ask_kind === "confirm_only" && range.heading && confirmAddsGate(range.rows, range.heading, gates, (x) => fix(x.source_label))) {
+  if (askKind(input.ask_kind).coversGates && range.heading && confirmAddsGate(range.rows, range.heading, gates, (x) => fix(x.source_label))) {
     const title = headingWords(range.heading, (x) => fix(x.source_label));
     return { ok: true, plan: { ...base, mode: "items", items: [], owned_elsewhere: [], already: [], decided: [], adds_gate: { text: wholeFileText(title), title }, one_ask: true, covers_section: true } };
   }
@@ -223,9 +225,9 @@ export function planDocumentSend(db: Db, input: { rfp_id: string; target: Docume
       plan.already.push({ requirement: r, label, kind });
       continue;
     }
-    // D-302: a question's owner is its Writer, which asking an expert never changes.
-    if (r.kind !== "question" && r.proposed_domain_owner_id && r.proposed_domain_owner_id !== person.person_id) {
-      plan.owned_elsewhere.push({ requirement: r, label, owner_id: r.proposed_domain_owner_id, owner: names.get(r.proposed_domain_owner_id) ?? "someone else" });
+    // D-302, D-509: a question's own writer never changes by asking an expert; an instruction's expert does, only when moved.
+    if (r.kind !== "question" && r.expert_person_id && r.expert_person_id !== person.person_id) {
+      plan.owned_elsewhere.push({ requirement: r, label, owner_id: r.expert_person_id, owner: names.get(r.expert_person_id) ?? "someone else" });
       continue;
     }
     plan.items.push({ requirement: r, label, kind });
@@ -270,7 +272,7 @@ export function sendDocument(
   const others = input.others ?? "add";
   // A section that goes as one gate row asks one thing whichever way it was sent (D-312).
   const ask_kind: AskKind = plan.one_ask ? "answer_and_confirm" : (input.ask_kind ?? "answer_and_confirm");
-  const confirming = ask_kind === "confirm_only" && plan.mode === "items";
+  const confirming = askKind(ask_kind).coversGates && plan.mode === "items";
   const moving = others !== "leave" ? plan.owned_elsewhere.map((o) => ({ requirement: o.requirement, label: o.label, kind: (o.requirement.kind === "question" ? "question" : "gate") as DocumentItem["kind"] })) : [];
   if (confirming && !plan.items.length && !plan.owned_elsewhere.length && !plan.already.length) return { ok: false, message: "Nothing there is open to confirm: every gate is decided." };
   if (plan.mode === "items" && !confirming && !plan.adds_gate && !plan.items.length && !moving.length && !plan.already.length) {
@@ -295,17 +297,16 @@ export function sendDocument(
         const row = db.select().from(requirements).where(eq(requirements.requirement_id, added.requirement_id)).get()!;
         items = [{ requirement: row, label: "Whole section", kind: "gate" }];
       }
-      // The owner first: an instruction routed to someone becomes the gate they confirm (D-209). A row
-      // with an owner keeps them unless it moves; a person asked only to confirm owns nothing. Boilerplate
-      // made a gate (D-284) takes no owner: it is asked on its gate alone. D-302: a question's owner is its
-      // Writer, so a question is only asked, never given to them.
+      // The expert first: an instruction routed to someone becomes the gate they confirm (D-209), and they are its
+      // expert (D-509). A row with an expert keeps them unless it moves; a person asked only to confirm becomes nobody's
+      // expert. Boilerplate made a gate (D-284) takes no expert: it is asked on its gate alone. D-302: a question is only
+      // asked here, never given to them.
       const owning = confirming
         ? []
-        : items.filter((i) => OWNABLE_KINDS.includes(i.requirement.kind) && i.requirement.kind !== "question" && (others === "move" || !i.requirement.proposed_domain_owner_id) && i.requirement.proposed_domain_owner_id !== plan.person.person_id).map((i) => i.requirement.requirement_id);
-      if (owning.length) {
-        const owned = assignQuestionOwners(db, { rfp_id: input.rfp_id, scope: { kind: "rows", requirement_ids: owning }, owner_id: plan.person.person_id, actor_id: input.actor_id, reason: `Sent to ${plan.person.name} with ${plan.title}` });
-        if (!owned.ok) throw new Error(owned.error);
-      }
+        : items.filter((i) => OWNABLE_KINDS.includes(i.requirement.kind) && i.requirement.kind !== "question" && (others === "move" || !i.requirement.expert_person_id) && i.requirement.expert_person_id !== plan.person.person_id).map((i) => i.requirement);
+      const to = `person:${plan.person.person_id}`;
+      const correlation_id = `experts-${input.rfp_id}-${Date.now()}`;
+      for (const r of owning) if (expertState(r) !== to) writeExpertFor(db, r, to, { actor_id: input.actor_id, correlation_id, reason: `Sent to ${plan.person.name} with ${plan.title}` });
       const document = db
         .insert(expert_documents)
         .values({

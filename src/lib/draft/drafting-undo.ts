@@ -1,12 +1,13 @@
 import { eq } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
+import type { DraftingSpeed } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { requirements, rfp_opportunities } from "@/lib/domain/schema";
 
 /**
- * The reverse of Drafting's two field changes, for Undo this turn
- * (`@/lib/actions/reverse`): a question's owner and the RFP's drafting notes. Each goes back by the
+ * The reverse of Drafting's three field changes, for Undo this turn
+ * (`@/lib/actions/reverse`): a question's owner, the RFP's drafting notes and its drafting speed. Each goes back by the
  * same kind of event, before and after swapped, and only while the field still holds what the act
  * left. Owners the retired Fill from areas placed (`rule` other than "manual", before D-302) were
  * its own run's, so Undo never takes them.
@@ -62,8 +63,31 @@ const reverseNotes: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+/** D-515. The RFP's drafting speed goes back to what it was while it still reads as the act left it. */
+const reverseSpeed: Reverser = (db, e, by) => {
+  const rfp = e.rfp_id ? db.select({ speed: rfp_opportunities.drafting_speed, updated_at: rfp_opportunities.updated_at }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, e.rfp_id)).get() : undefined;
+  if (!rfp || !e.rfp_id) return { ok: false, why: "That RFP is gone, so there is nothing to put back." };
+  if ((rfp.speed ?? null) !== (e.new_state ?? null)) return { ok: false, why: "The drafting speed changed since, so it stays as it is now." };
+  const back = (e.previous_state ?? null) as DraftingSpeed | null;
+  const m = meta(e);
+  const updated_at = rfp.updated_at === m.updated_at && typeof m.updated_at_before === "string" ? m.updated_at_before : new Date().toISOString();
+  db.update(rfp_opportunities).set({ drafting_speed: back, updated_at }).where(eq(rfp_opportunities.rfp_id, e.rfp_id)).run();
+  appendEvent(db, by.principal, {
+    rfp_id: e.rfp_id,
+    event_type: "drafting.speed_set",
+    previous_state: rfp.speed ?? null,
+    new_state: back,
+    reason: UNDID,
+    related_object_type: "rfp_opportunity",
+    related_object_id: e.rfp_id,
+    metadata: { ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
 /** Each Drafting event Undo this turn can reverse beside the versions (`lib/draft/draft-undo.ts`), by type. */
 export const DRAFTING_REVERSERS = {
   "requirement.owner_assigned": reverseOwner,
   "drafting.notes_saved": reverseNotes,
+  "drafting.speed_set": reverseSpeed,
 } satisfies Record<string, Reverser>;

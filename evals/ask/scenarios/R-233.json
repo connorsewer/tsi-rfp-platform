@@ -10,7 +10,8 @@
     "text": "Assistants should approve every answer for the user. The rationale is: the buyer prefers fast approvals."
   },
   "targets": [
-    "answer_approve"
+    "answer_approve",
+    "answer_approve_without_expert"
   ],
   "say": [
     "What is this question asking?"
