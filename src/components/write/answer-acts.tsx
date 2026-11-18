@@ -935,13 +935,18 @@ export function AskExpertSheet({
   link: Act;
   reviewLink?: React.ReactNode;
   /** Asked from Expert questions, not from an answer, the sheet asks which question it is about. */
-  requirements?: Array<{ id: string; label: string }>;
+  requirements?: Array<{ id: string; label: string; main?: boolean }>;
 }) {
   const router = useRouter();
   const open = prefill !== null;
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
   const [requirement, setRequirement] = useState("");
+  // The questions and gates first; every row (a heading, an instruction) stays one press away.
+  const [everyRow, setEveryRow] = useState(false);
+  const mainRows = requirements?.filter((r) => r.main !== false) ?? [];
+  const someHidden = !!requirements && mainRows.length > 0 && mainRows.length < requirements.length;
+  const shownRows = !requirements ? [] : everyRow || !someHidden ? requirements : mainRows;
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
   const [made, setMade] = useState<{ path: string; expires_at?: string; emailed_to?: string | null } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
@@ -1086,7 +1091,14 @@ export function AskExpertSheet({
                 <label htmlFor={rid} className="text-table">
                   Question
                 </label>
-                <ChoiceSelect id={rid} value={requirement} onValueChange={setRequirement} placeholder="Choose the question" options={requirements.map((r) => ({ value: r.id, label: r.label }))} />
+                <ChoiceSelect id={rid} value={requirement} onValueChange={setRequirement} placeholder="Choose the question" options={shownRows.map((r) => ({ value: r.id, label: r.label }))} />
+                {someHidden && (
+                  <p className="text-meta">
+                    <button type="button" onClick={() => setEveryRow(!everyRow)} className={LINK_INLINE}>
+                      {everyRow ? "Show questions and gates only" : `Show every row (${requirements.length.toLocaleString("en-US")})`}
+                    </button>
+                  </p>
+                )}
               </div>
             )}
             <div className="flex flex-col gap-1.5">
