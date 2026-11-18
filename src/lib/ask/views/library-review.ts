@@ -5,12 +5,16 @@ import { defineView } from "../view";
 import { entryWords } from "./library";
 import { flagOf } from "./library-inbox";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
+import { SENT_BEFORE_NOTE, sentBeforeBatch, type SentBeforeBatchItem } from "@/lib/library/sent-before-batch";
 
 /**
  * Library › To review (D-049), opened on `?v=`, `?owner=` and `?id=` as the page is: the queue's
  * counts, the stretch of it the column lists, and the open entry with its facts, its words and
  * what to check before approving. An unreviewed import's title and words, and the claims the
  * checks quote from them, come back marked.
+ *
+ * D-378 PR 2: on the Sent before view (`v=sent`) it also returns the owner's batch, the entries a person can
+ * confirm at once with library_bulk_decide_trust (choice approve, the note it gives), and the ones to read first.
  */
 export const libraryReviewView = defineView({
   route: "/content/review",
@@ -21,6 +25,9 @@ export const libraryReviewView = defineView({
     const name = (id: string | null | undefined) => (id ? actorName(id, p.names) : null);
     const sent = item ? queue.evidence.get(item.content_item_id) : undefined;
     const words = (text: string) => (item ? entryWords(item.trust_status, text) : null);
+    const proven = item ? queue.proven.get(item.content_item_id) : undefined;
+    const line = (i: SentBeforeBatchItem) => ({ id: i.id, title: entryWords("imported_unreviewed", i.title), used: i.used, bids: i.bids, ...(i.read_first ? { read_first: i.read_first } : {}) });
+    const batch = p.view === "sent" ? sentBeforeBatch(db, { owner: p.owner ?? undefined, proven: queue.proven }) : null;
     return {
       view: p.view,
       owner: name(p.owner),
@@ -43,6 +50,7 @@ export const libraryReviewView = defineView({
               lines_of_business: item.line_of_business_tags,
               used: usedOf(item, sentSinceCached(db).get(item.content_item_id)).total || item.usage_count,
               sent: sent ? { bids: sent.bids, won: sent.won, last: sent.last_shipped } : null,
+              sent_before: proven ? { bids: proven.bids, last: proven.last } : null,
               sources: detail.sources.length,
               last_checked: item.last_reviewed_at ? { at: item.last_reviewed_at, by: name(item.approver_id) } : null,
               conditions: detail.conditions,
@@ -62,6 +70,16 @@ export const libraryReviewView = defineView({
                 : null,
             }
           : null,
+      sent_before_batch: batch
+        ? {
+            owner: name(p.owner) ?? "everyone",
+            ready: batch.ready.map(line),
+            read_first: batch.read_first.map(line),
+            most_at_once: batch.max,
+            confirm_with: { act: "library_bulk_decide_trust", choice: "approve_trusted", note: SENT_BEFORE_NOTE },
+            per_owner: [...batch.per_owner].map(([id, n]) => ({ owner: id ? name(id) : "no owner", entries: n })),
+          }
+        : null,
       next: p.next,
       previous: p.prev,
     };

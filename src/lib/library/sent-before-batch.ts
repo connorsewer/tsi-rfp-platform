@@ -1,0 +1,114 @@
+import { and, eq, inArray } from "drizzle-orm";
+import type { Db } from "@/lib/domain/db";
+import { content_items, outcome_records, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
+import { policy } from "@/config/policy";
+import { sentBefore, type SentBefore } from "./sent-before";
+
+/**
+ * D-378 PR 2. One owner's batch of Sent before entries for a person to confirm at once, with the bids
+ * that sent each one. Use proves TSI sent the words, not that they are still true (Connor, Nov 4), so an
+ * entry that states a number, names a certification or a license, or sets a contract term is listed apart
+ * as "Read these first". It is shown, never taken out: a person may still confirm it. Nothing here
+ * approves; the batch is confirmed through the bulk trust decision, under the person's name, with Undo.
+ * Nothing waits on it either (D-545): drafting already uses Sent before entries.
+ */
+
+export interface SentBeforeBid {
+  /** The buyer's short name, or the RFP's name. */
+  name: string;
+  /** When it went (YYYY-MM-DD). */
+  at: string;
+  won: boolean;
+}
+
+export interface SentBeforeBatchItem {
+  id: string;
+  title: string;
+  used: number | null;
+  owner: string | null;
+  bids: SentBeforeBid[];
+  /** Why a person should read it before confirming; null when the batch can carry it. */
+  read_first: string | null;
+}
+
+export interface SentBeforeBatch {
+  /** The owner asked for; null is the entries with no owner; undefined is everyone's. */
+  owner: string | null | undefined;
+  ready: SentBeforeBatchItem[];
+  read_first: SentBeforeBatchItem[];
+  /** Sent before entries per owner id ("" for no owner), for the owner select. */
+  per_owner: Map<string, number>;
+  /** The most one batch may confirm: the bulk approval limit. */
+  max: number;
+}
+
+/** The checks behind "Read these first", in the order a reason is named. Plain words, one per line in the sheet. */
+const READ_FIRST: Array<[RegExp, string]> = [
+  [/\b(?:SOC\s?[12]|SSAE|ISO\s?\d{4,5}|HITRUST|PCI(?:\s?DSS)?|FISMA|FedRAMP|NIST|HIPAA|certifi(?:ed|cation))/i, "Names a certification"],
+  [/\blicen[cs]e(?:s|d)?\b.{0,40}?(?:number|no\.|#|\d{3,})|\bNMLS\b|\bbond(?:ed)?\b/i, "States licenses or bonds"],
+  [/\bindemnif|\blimitation of liability|\bliability insurance|\binsurance\b.{0,40}\$|\bwarrant(?:y|ies)\b|\btermination\b|\bpenalt(?:y|ies)\b|\bservice level agreement|\bliquidated damages/i, "Sets a contract term"],
+  [/\$\s?\d|\b\d+(?:\.\d+)?\s?(?:%|percent\b)|\b\d{1,3}(?:,\d{3})+\b|\b(?!(?:19|20)\d{2}\b)\d{2,}\b/i, "States a number"],
+];
+
+/** Why an answer should be read before a batch confirms it, or null. */
+export function readFirstReason(text: string): string | null {
+  for (const [re, why] of READ_FIRST) if (re.test(text)) return why;
+  return null;
+}
+
+/** Names and outcomes for the bids that Sent before counted. */
+function bidNames(db: Db, proven: ReadonlyMap<string, SentBefore>): Map<string, { name: string; won: boolean }> {
+  const keys = new Set([...proven.values()].flatMap((p) => p.went.map((w) => w.bid)));
+  const rfps = [...keys].filter((k) => !k.startsWith("download:"));
+  const downloads = [...keys].filter((k) => k.startsWith("download:")).map((k) => k.slice("download:".length));
+  const out = new Map<string, { name: string; won: boolean }>();
+  if (rfps.length) {
+    const won = new Set(
+      db.select({ rfp: outcome_records.rfp_id }).from(outcome_records).where(and(inArray(outcome_records.rfp_id, rfps), eq(outcome_records.final_outcome, "won"))).all().map((r) => r.rfp),
+    );
+    for (const r of db.select({ id: rfp_opportunities.rfp_id, short: rfp_opportunities.client_short_name, issuer: rfp_opportunities.issuer_name, name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(inArray(rfp_opportunities.rfp_id, rfps)).all())
+      out.set(r.id, { name: r.short?.trim() || r.issuer.trim() || r.name, won: won.has(r.id) });
+  }
+  if (downloads.length) {
+    for (const r of db.selectDistinct({ key: shipped_answers.bid_key, buyer: shipped_answers.buyer }).from(shipped_answers).where(inArray(shipped_answers.bid_key, downloads)).all())
+      if (!out.has(`download:${r.key}`)) out.set(`download:${r.key}`, { name: r.buyer.trim() || r.key.split("/").at(-1)!, won: false });
+  }
+  return out;
+}
+
+/**
+ * The batch for one owner (`owner` an id, null for no owner, undefined for everyone). Ready entries come
+ * most bids first, then most used; the read-first list follows the same order.
+ */
+export function sentBeforeBatch(db: Db, opts: { owner?: string | null; now?: Date; proven?: ReadonlyMap<string, SentBefore> } = {}): SentBeforeBatch {
+  const proven = opts.proven ?? sentBefore(db, { now: opts.now });
+  const max = policy.library.bulk_approve_max.value;
+  const per_owner = new Map<string, number>();
+  if (!proven.size) return { owner: opts.owner, ready: [], read_first: [], per_owner, max };
+  const rows = db
+    .select({ id: content_items.content_item_id, title: content_items.title, body: content_items.content_text_or_reference, owner: content_items.owner_id, used: content_items.usage_count })
+    .from(content_items)
+    .where(inArray(content_items.content_item_id, [...proven.keys()]))
+    .all();
+  for (const r of rows) per_owner.set(r.owner ?? "", (per_owner.get(r.owner ?? "") ?? 0) + 1);
+  const mine = opts.owner === undefined ? rows : rows.filter((r) => (r.owner ?? null) === opts.owner);
+  const names = bidNames(db, proven);
+  const items: SentBeforeBatchItem[] = mine
+    .map((r) => {
+      const p = proven.get(r.id)!;
+      return {
+        id: r.id,
+        title: r.title,
+        used: r.used ?? null,
+        owner: r.owner ?? null,
+        bids: p.went.map((w) => ({ at: w.at, ...(names.get(w.bid) ?? { name: w.bid.replace(/^download:/, "").split("/").at(-1)!, won: false }) })),
+        read_first: readFirstReason(`${r.title}\n${r.body}`),
+      };
+    })
+    .sort((a, b) => b.bids.length - a.bids.length || (b.used ?? 0) - (a.used ?? 0) || a.title.localeCompare(b.title));
+  return { owner: opts.owner, ready: items.filter((i) => !i.read_first), read_first: items.filter((i) => i.read_first), per_owner, max };
+}
+
+/** The note stored with each approval the batch records: the evidence, in words. */
+export const SENT_BEFORE_NOTE = "Confirmed from Sent before: TSI sent these words in 2 or more bids in the last 12 months.";
+

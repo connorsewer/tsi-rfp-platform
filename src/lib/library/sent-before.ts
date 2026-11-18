@@ -34,6 +34,8 @@ export interface SentBefore {
   bids: number;
   /** When the latest of them went (YYYY-MM-DD). */
   last: string;
+  /** Each of those bids, latest first: an RFP id, or `download:<bid_key>` for a proposal from the download. */
+  went: Array<{ bid: string; at: string }>;
 }
 
 /** The first day inside the window (YYYY-MM-DD). */
@@ -123,7 +125,8 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
 
   for (const [item, per] of bids) {
     if (per.size < SENT_BEFORE_BIDS) continue;
-    out.set(item, { bids: per.size, last: [...per.values()].sort().at(-1)! });
+    const went = [...per].map(([bid, at]) => ({ bid, at })).sort((a, b) => b.at.localeCompare(a.at) || a.bid.localeCompare(b.bid));
+    out.set(item, { bids: per.size, last: went[0].at, went });
   }
   return out;
 }

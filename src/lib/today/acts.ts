@@ -10,6 +10,7 @@ import type { DRAFTING_KIND } from "@/lib/extract/jobs";
 import type { StepKind } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import {
+  content_items,
   bid_decisions,
   extracted_fields,
   intake_events,
@@ -49,6 +50,7 @@ import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { inboxCount } from "@/lib/library/inbox";
+import { sentBefore } from "@/lib/library/sent-before";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
@@ -1308,7 +1310,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
   }
 
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.
-  const libraryAct = libraryReview(db, viewer);
+  const libraryAct = libraryReview(db, viewer, now);
   if (libraryAct) drafts.push(libraryAct);
 
   // X-2: a saved view someone else gave this person, for two weeks after it was given (D-264).
@@ -1848,7 +1850,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     });
 }
 
-function libraryReview(db: Db, viewer: Viewer): Draft | null {
+function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // Library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
@@ -1879,11 +1881,11 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
   const owners = sql.join(viewer.ids.map((id) => sql`${id}`), sql`, `);
   const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id in (${owners})`);
   if (mine === 0) {
-    // D-155: an owner's unreviewed entries that already went out in shipped bids are the batch worth confirming.
-    const sent = n(
-      sql`select count(distinct c.content_item_id) as n from content_items c join shipped_answers s on s.content_item_id = c.content_item_id
-          where c.owner_id in (${owners}) and c.trust_status in ('imported_unreviewed', 'stale') and s.match in ('same', 'newer', 'older')`,
-    );
+    // D-155, D-378 PR 2: an owner's Sent before entries (sent word for word in 2 or more bids this year) are the batch worth confirming.
+    const proven = [...sentBefore(db, { now }).keys()];
+    const sent = proven.length
+      ? db.select({ id: content_items.content_item_id }).from(content_items).where(and(inArray(content_items.content_item_id, proven), inArray(content_items.owner_id, viewer.ids))).all().length
+      : 0;
     if (sent === 0) return null;
     return {
       id: `library_review:sent:${viewer.ids[0]}`,
@@ -1895,7 +1897,7 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
       dueAt: target,
       dueLabel: "Weekly",
       group: "anytime",
-      evidenceSummary: `${count(sent, "library item")} you own went out in sent proposals but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
+      evidenceSummary: `${count(sent, "library item")} you own went out word for word in 2 or more bids this year but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, and one batch confirms them all.`,
       href: `/content/review?v=sent&owner=${encodeURIComponent(viewer.ids[0])}`,
       stage: "Library › To review",
       formKind: "library_review",
