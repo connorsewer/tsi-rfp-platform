@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, document_passages, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -465,6 +465,12 @@ describe("crmPreview", () => {
 });
 
 describe("submission", () => {
+  // The old way: a person starts final QA (D-528 off) and every portal check stops the send (D-529 off). The new way is in send-rules.test.ts and final-qa-start.test.ts.
+  beforeEach(() => {
+    vi.stubEnv("FINAL_QA_START", "press");
+    vi.stubEnv("SEND_CHECKS", "all");
+  });
+  afterEach(() => vi.unstubAllEnvs());
   it("names an approved answer the checks never read, and blocks on it", () => {
     const { db, rfp } = seed([{ text: "Approved." }, { text: "Also approved." }]);
     const latest = [...latestResponses(db, rfp.rfp_id).values()][1];
