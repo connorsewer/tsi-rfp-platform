@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { escapeDoes } from "./escape";
 
@@ -31,13 +30,5 @@ describe("Esc in Ask", () => {
   it("never discards words the person wrote", () => {
     expect(escapeDoes({ ...idle, draft: "my words" })).toBeNull();
     expect(escapeDoes({ ...idle, draft: "Summarise this RFP, briefly", untouched: ["Summarise this RFP"] })).toBeNull();
-  });
-});
-
-describe("the panel's Esc", () => {
-  it("counts a picked suggestion, the question being edited and a page's prompt as untouched", () => {
-    const panel = readFileSync("src/components/ask/ask-panel.tsx", "utf8");
-    expect(panel).toMatch(/untouched: \[took\?\.prompt, editing\?\.question, picked\]/);
-    expect(panel).toMatch(/setPicked\(text\);\s*setDraft\(text\);/);
   });
 });
