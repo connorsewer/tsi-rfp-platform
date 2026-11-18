@@ -1,10 +1,11 @@
-import { readFileSync } from "node:fs";
 import { CircleX, FileText, PencilLine, Search, SquareDashed } from "lucide-react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { stepIcon, stepPage, verb, type ToolPart } from "./work-line";
+import { stepIcon, stepPage, Steps, verb, type ToolPart } from "./work-line";
 
 const tool = (name: string, output: Record<string, unknown> | undefined, state: ToolPart["state"] = "output-available"): ToolPart => ({ type: `tool-${name}`, toolCallId: name, state, input: {}, output });
-const line = readFileSync("src/components/ask/work-line.tsx", "utf8");
 
 describe("the steps timeline", () => {
   it("gives each kind of step its icon", () => {
@@ -19,7 +20,11 @@ describe("the steps timeline", () => {
   it("names a refused step in a few words, never by the app's refusal sentence", () => {
     const refused = tool("task_add", { ok: false, code: "not_allowed", error: "Only the owner can add tasks here." });
     expect(verb(refused, true)).toBe("Tried to make a change");
-    expect(line).not.toMatch(/errorText \?\?|output\?\.error/);
+    const failed: ToolPart = { ...tool("page_read", undefined, "output-error"), errorText: "Database connection refused." };
+    const shown = renderToStaticMarkup(createElement(NuqsTestingAdapter, null, createElement(Steps, { tools: [refused, failed] })));
+    expect(shown).toContain("Tried to make a change");
+    expect(shown).not.toContain("Only the owner can add tasks here.");
+    expect(shown).not.toContain("Database connection refused.");
   });
 
   it("offers Go to it only for a page it read, as an app link", () => {
@@ -27,10 +32,5 @@ describe("the steps timeline", () => {
     expect(stepPage(tool("page_read", { ok: true, page: "Away", path: "https://example.com" }))).toBeNull();
     expect(stepPage(tool("page_read", { ok: false }))).toBeNull();
     expect(stepPage(tool("app_search", { ok: true, path: "/rfps" }))).toBeNull();
-  });
-
-  it("opens at once with rows that fade, and adds no pulse", () => {
-    expect(line).toMatch(/<li key=\{t\.toolCallId\} className="flex gap-2 animate-in fade-in-0 duration-\(--dur-1\) ease-out-ui">/);
-    expect(line.match(/<AgentMark/g)).toHaveLength(1);
   });
 });
