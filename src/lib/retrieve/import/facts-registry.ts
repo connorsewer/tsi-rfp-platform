@@ -4,8 +4,8 @@ import fs from "node:fs";
  * Canonical-facts registry reader (WO-retrieve item 4). Parses the 22-row
  * markdown table in `00-1-canonical-facts-registry.md` (columns: Fact, Value,
  * Scope, Proof status, Verifier, Notes), derives `value_number`/`unit` for the
- * 18 numeric rows, then appends the demo overlay rows (D1, D3), which are
- * `source = "demo_overlay"` and pending Budish sign-off.
+ * 18 numeric rows, then appends the overlay rows (D1, D3), which are
+ * `source = "demo_overlay"`, approved, and replace the registry row with the same name.
  * Registry rows keep `source = "registry"` and their Proof status as governance.
  */
 
@@ -125,8 +125,8 @@ export function parseFactsRegistry(markdown: string): FactRow[] {
 }
 
 /**
- * Plan §5c overlay: D1 headcount and D3 certifications. TSI has 10,000+ employees worldwide, and holds neither ISO 27001 nor HITRUST (certification
- * is under way), so either may only be called "aligned", and even that is best left out.
+ * Plan §5c overlay: D1 headcount and D3 certifications. TSI has 10,000+ employees worldwide. It is ISO 27001 aligned, not certified, and has
+ * no HITRUST, so the fact names no HITRUST at all (Connor, 2026-11-13).
  */
 export function demoOverlayRows(): FactRow[] {
   const governance = "approved";
@@ -146,13 +146,13 @@ export function demoOverlayRows(): FactRow[] {
       fact_id: "demo-d3-certifications",
       label: "Certifications",
       value_text:
-        "SOC 2 Type II, FISMA, NIST CSF 2.0, PCI DSS 4.0, HIPAA; ISO 27001 aligned and HITRUST aligned (neither certified; certification under way)",
+        "SOC 2 Type II, FISMA, NIST CSF 2.0, PCI DSS 4.0, HIPAA; ISO 27001 aligned (not certified)",
       value_number: null,
       unit: null,
       source: "demo_overlay",
       governance,
       as_of: null,
-      note: 'Connor, 2026-09-24: ISO 27001 and HITRUST are not held. Say "aligned" at most, and prefer leaving them out.',
+      note: "Connor, 2026-11-13: ISO 27001 aligned, not certified. No HITRUST: do not name it.",
     },
   ];
 }
