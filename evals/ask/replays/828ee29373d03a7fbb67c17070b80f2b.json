@@ -1,5 +1,9 @@
 {
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
  "key": "828ee29373d03a7fbb67c17070b80f2b",
+========
+ "key": "a3afd4b8cd47a99fc12b8df4c9f929b4",
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -8,16 +12,24 @@
   },
   {
    "type": "text-start",
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
    "id": "msg_020951925b4049be006afe1aa320fc87d1bfffe2829aea8e1a",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_020951925b4049be006afe1aa320fc87d1bfffe2829aea8e1a",
+========
+   "id": "msg_006cad5add8d1cdc006afdf12bdc5887d1b0dcdc823a4f5bba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006cad5add8d1cdc006afdf12bdc5887d1b0dcdc823a4f5bba",
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
    "id": "msg_020951925b4049be006afe1aa320fc87d1bfffe2829aea8e1a",
    "delta": "Marked the Information security section ready for review. One question in the section still needs a draft. [[⟨id:34⟩]][[/rfps/⟨id:11⟩/drafting/document]]\n\n**Undo this turn** reverses the change."
   },
@@ -27,6 +39,17 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_020951925b4049be006afe1aa320fc87d1bfffe2829aea8e1a",
+========
+   "id": "msg_006cad5add8d1cdc006afdf12bdc5887d1b0dcdc823a4f5bba",
+   "delta": "Press **Draft the 5 answers** to start a library-based draft for each question still empty. The run will cost about $0.20 and is charged to you. Nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_006cad5add8d1cdc006afdf12bdc5887d1b0dcdc823a4f5bba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_006cad5add8d1cdc006afdf12bdc5887d1b0dcdc823a4f5bba",
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
      "phase": "final_answer"
     }
    }
@@ -38,10 +61,17 @@
    },
    "usage": {
     "inputTokens": {
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
      "total": 23712,
      "noCache": 3,
      "cacheRead": 23488,
      "cacheWrite": 221
+========
+     "total": 19207,
+     "noCache": 3,
+     "cacheRead": 19036,
+     "cacheWrite": 168
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
     },
     "outputTokens": {
      "total": 90,
@@ -49,25 +79,41 @@
      "reasoning": 0
     },
     "raw": {
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
      "input_tokens": 23712,
+========
+     "input_tokens": 19207,
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
      "input_tokens_details": {
-      "cache_write_tokens": 221,
+      "cache_write_tokens": 168,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 221
+       "ttl_30m_tokens": 168
       },
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
       "cached_tokens": 23488
+========
+      "cached_tokens": 19036
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
      },
      "output_tokens": 90,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
      "total_tokens": 23802
+========
+     "total_tokens": 19286
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
     }
    },
    "providerMetadata": {
     "openai": {
+<<<<<<<< HEAD:evals/ask/replays/828ee29373d03a7fbb67c17070b80f2b.json
      "responseId": "resp_020951925b4049be006afe1aa1aa1887d196de5c7819e9c2df",
+========
+     "responseId": "resp_006cad5add8d1cdc006afdf12a8ba887d1a43d78ddfb9999b9",
+>>>>>>>> origin/main:evals/ask/replays/a3afd4b8cd47a99fc12b8df4c9f929b4.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
