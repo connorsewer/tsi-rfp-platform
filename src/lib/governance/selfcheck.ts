@@ -22,6 +22,7 @@ import { openDb } from "@/lib/domain/db";
 import { facts_registry, response_items, type GovernanceFlag } from "@/lib/domain/schema";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { certificationCheck } from "./certifications";
+import { certificationsFact } from "./certifications-fact";
 import { numberCheck } from "./numbers";
 import { promiseCheck } from "./promises";
 import { registryOverlayView } from "./registry";
@@ -86,7 +87,7 @@ async function main() {
     console.log(`  ${row.label}: ${row.value_text} (${row.source}${supersedes})`);
   }
 
-  const certifications = facts.find((f) => f.label === "Certifications" && f.source === "demo_overlay")?.value_text;
+  const certifications = certificationsFact(facts)?.value_text;
   const correlation_id = `governance-selfcheck-${Date.now()}`;
   let cost = 0;
 

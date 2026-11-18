@@ -3,6 +3,7 @@ import { textHash32 } from "@/lib/text/hash";
 import type { Db } from "@/lib/domain/db";
 import { facts_registry, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
+import { CERTIFICATIONS_LABEL, certificationsFact } from "@/lib/governance/certifications-fact";
 import { effectiveFacts, extractNumbers, flagFor, type FactRow, type NumberMention } from "@/lib/governance/numbers";
 import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
@@ -21,8 +22,6 @@ import { log } from "@/lib/log/logger";
  *   flags are replaced, so the Library's Facts filter and the approval check see the change.
  */
 
-const CERTIFICATIONS_LABEL = "Certifications";
-
 export interface FactLink {
   fact_id: string;
   mention: string;
@@ -36,11 +35,6 @@ const textHashOf = textHash32;
 
 /** The words a number flag is about: its detail opens with them in quotes. */
 const quoted = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?? "";
-
-/** The certifications fact as the checks read it: the overlay row when there is one. */
-export function certificationsFact(rows: FactRow[]): FactRow | undefined {
-  return effectiveFacts(rows).find((c) => c.label === CERTIFICATIONS_LABEL)?.fact;
-}
 
 /** Links from a facts read: figures matched to a fact (either way), and every certification claim. */
 export function linksFromFlags(flags: GovernanceFlag[], certFactId: string | undefined): FactLink[] {

@@ -5,6 +5,7 @@ import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { actorName } from "@/lib/shell/people";
 import { certificationCheck } from "@/lib/governance/certifications";
+import { certificationsFact } from "@/lib/governance/certifications-fact";
 import { newBatchId } from "./bulk";
 import { editContentItem } from "./edit";
 import { fixFacts } from "./fact-fix";
@@ -74,7 +75,6 @@ export interface WordingPreview {
 type Fact = typeof facts_registry.$inferSelect;
 type Entry = { id: string; title: string; body: string; version: number; trust_status: string; usage_count: number | null };
 
-const CERTIFICATIONS = "Certifications";
 const YEAR = /\b(1[89]\d\d|20\d\d)\b/;
 const FOUNDED = /\b(?:founded|founding|established|in business since)\b/i;
 const CANADA = /\bcanad/i;
@@ -231,9 +231,8 @@ function ruleSets(db: Db): RuleSet[] {
   const steward = factStewardship(db);
   const all = db.select().from(facts_registry).all();
   const confirmed = (f: Fact) => !!steward.get(f.fact_id)?.checked_by;
-  // The overlay's certifications row wins, as the certification check reads it; it gives rules only once confirmed.
-  const certs = all.filter((f) => f.label === CERTIFICATIONS);
-  const cert = certs.find((f) => f.source === "demo_overlay") ?? certs[0];
+  // The certifications fact the check reads; it gives rules only once confirmed.
+  const cert = certificationsFact(all);
   return [...(cert && confirmed(cert) ? [certificationRules(cert)] : []), ...foundedRules(all.filter(confirmed))];
 }
 
