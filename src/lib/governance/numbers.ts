@@ -162,7 +162,7 @@ export function flagFor(mention: NumberMention, candidate: FactCandidate, probab
   // D-547: TSI's value, read for a company that keeps none of its own. A person checks it; it is never red.
   if (borrowed_for) {
     const name = companyName(borrowed_for);
-    return { ...base, verdict: "amber", detail: `"${mention.text}" was read against TSI's value for ${fact.label}: ${fact.value_text} (${sourceLabel(fact)}). No ${name} value yet: check the figure for ${name}.` };
+    return { ...base, verdict: "amber", borrowed_for, detail: `"${mention.text}" was read against TSI's value for ${fact.label}: ${fact.value_text} (${sourceLabel(fact)}). No ${name} value yet: check the figure for ${name}.` };
   }
   return matchesFact(mention, fact)
     ? { ...base, verdict: "green", detail: `"${mention.text}" matches ${fact.label}: registry says ${fact.value_text} (${sourceLabel(fact)}).${supersedes}` }

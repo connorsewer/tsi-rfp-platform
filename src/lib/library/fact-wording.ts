@@ -2,7 +2,7 @@ import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, content_item_versions, facts_registry, people, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
-import { certificationsFact, COMPANY_VALUE, FACT_COMPANIES, factsFor, forSubject, isCompanyValue, subjectOfEntry } from "@/lib/facts/resolve";
+import { certificationsFact, COMPANY_VALUE, effectiveFacts, FACT_COMPANIES, forSubject, isCompanyValue, subjectOfEntry, type FactCandidate } from "@/lib/facts/resolve";
 import { factStewardship } from "@/lib/facts/stewardship";
 import { actorName } from "@/lib/shell/people";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -211,7 +211,8 @@ function foundedRules(facts: Fact[]): RuleSet[] {
   return [
     {
       fact: founded.find((f) => !CANADA.test(f.label)) ?? founded[0],
-      applies: () => true,
+      // D-547: the years are TSI's and TSI Canada's. A DebtNext or VetVantage answer is not given either.
+      applies: (e) => { const c = subjectOfEntry(e.tags).company; return !c || c === "TSI_CANADA"; },
       run: (body, e) =>
         bySentence(
           body,
@@ -230,9 +231,9 @@ function foundedRules(facts: Fact[]): RuleSet[] {
  * D-547: TSI Canada's own founding year, kept as the company's value of a founding fact, reads to the rules as a
  * row whose label names TSI Canada, so it comes before a year written into TSI's row ("1970 (TSI) · 1964 (TSI Canada)").
  */
-function canadaFounded(db: Db, all: Fact[]): Fact[] {
+function canadaFounded(db: Db, all: Fact[], registry: FactCandidate[]): Fact[] {
   const founding = new Set(all.filter((f) => FOUNDED.test(f.label)).map((f) => f.fact_id));
-  return factsFor(db, { rfp_id: null, company: "TSI_CANADA", line: null })
+  return forSubject(db, registry.filter((c) => founding.has(c.fact.fact_id)), { rfp_id: null, company: "TSI_CANADA", line: null })
     .filter((c) => founding.has(c.fact.fact_id) && c.fact.source === `${COMPANY_VALUE}TSI_CANADA`)
     .map((c) => ({ ...all.find((f) => f.fact_id === c.fact.fact_id)!, label: `${c.label} (TSI Canada)`, value_text: c.fact.value_text }));
 }
@@ -245,9 +246,10 @@ function ruleSets(db: Db): RuleSet[] {
   // The overlay's certifications row wins, as the certification check reads it; it gives rules only once confirmed.
   const cert = certificationsFact(all);
   // D-547: a company that keeps its own certifications is not reworded to TSI's.
+  const registry = effectiveFacts(all);
   const ownCerts = new Set(cert ? FACT_COMPANIES.filter((company) => isCompanyValue(forSubject(db, [{ label: cert.label, fact: cert, superseded: null }], { rfp_id: null, company, line: null })[0])) : []);
   const certRules = cert && confirmed(cert) ? [{ ...certificationRules(cert), applies: (e: Entry) => { const c = subjectOfEntry(e.tags).company; return !c || !ownCerts.has(c); } }] : [];
-  return [...certRules, ...foundedRules([...canadaFounded(db, all), ...all].filter(confirmed))];
+  return [...certRules, ...foundedRules([...canadaFounded(db, all, registry), ...all].filter(confirmed))];
 }
 
 function entries(db: Db, ids?: readonly string[]): Entry[] {

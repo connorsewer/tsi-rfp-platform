@@ -40,8 +40,9 @@ const quoted = (f: GovernanceFlag) => /^"([^"]+)"/.exec(f.detail)?.[1]?.trim() ?
 export function linksFromFlags(flags: GovernanceFlag[], certFactId: string | undefined): FactLink[] {
   const out = new Map<string, FactLink>();
   for (const f of flags) {
-    // Amber with a fact: TSI's value read for a company that keeps none of its own (D-547). It links, and is never proposed as an edit.
-    if (f.kind === "number_check" && f.fact_id && f.verdict !== "blocked") {
+    // An amber links only when it is TSI's value read for a company that keeps none of its own (D-547): it is
+    // about the fact, and it is never proposed as an edit. A pick the fact checker could not confirm does not link.
+    if (f.kind === "number_check" && f.fact_id && (f.verdict === "green" || f.verdict === "red" || (f.verdict === "amber" && !!f.borrowed_for))) {
       const mention = quoted(f);
       if (mention) out.set(`${f.fact_id}\u0000${mention}`, { fact_id: f.fact_id, mention, claim_text: f.claim_text, verdict: f.verdict });
     } else if (f.kind === "d3_certification" && certFactId) {
@@ -307,13 +308,13 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
  * D-547. A company's own value for a fact was set or taken back: that company's answers that state the
  * fact are read again against what they now read (the new value, or TSI's in its place). Model-free.
  */
-export function fanOutCompanyValue(db: Db, input: { fact_id: string; company: FactCompany; actor_id: string; correlation_id?: string }): FanOutReport | null {
+export function fanOutCompanyValue(db: Db, input: { fact_id: string; company: FactCompany; from: string; actor_id: string; correlation_id?: string }): FanOutReport | null {
   const registry = effectiveFacts(db.select().from(facts_registry).all());
   const candidate = registry.find((c) => c.fact.fact_id === input.fact_id || c.superseded?.fact_id === input.fact_id);
   if (!candidate) return null;
   const ids = new Set([candidate.fact.fact_id, ...(candidate.superseded ? [candidate.superseded.fact_id] : [])]);
   const now = forSubject(db, [candidate], { rfp_id: null, company: input.company, line: null })[0];
-  return reread(db, candidate, ids, { from: candidate.fact.value_text, to: now.fact.value_text, only: input.company }, input);
+  return reread(db, candidate, ids, { from: input.from, to: now.fact.value_text, only: input.company }, input);
 }
 
 /**

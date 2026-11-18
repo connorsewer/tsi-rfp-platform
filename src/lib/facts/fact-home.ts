@@ -85,7 +85,6 @@ export function valueWords(mention: NumberMention, factUnit: string | null): str
 function acceptedChange(db: Db, change_id: string): Found | null {
   const change = db.select().from(proposed_changes).where(eq(proposed_changes.proposed_change_id, change_id)).get();
   if (!change || change.target_type !== "response_item" || change.decision !== "accepted" || !change.rfp_id) return null;
-  const lob = db.select({ lob: rfp_opportunities.line_of_business }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, change.rfp_id)).get()?.lob ?? null;
   const subject = subjectOfRfp(db, change.rfp_id);
   const candidates = factsFor(db, subject);
   // The row a value is kept against: the one the number check reads everywhere (an overlay over the registry).
@@ -115,7 +114,7 @@ function acceptedChange(db: Db, change_id: string): Found | null {
       facts.push({ fact, was: hit.fact.value_text, now: next });
     });
   }
-  return { change, rfp_id: change.rfp_id, lob: lob && lob !== "OTHER" ? lob : null, company: subject.company, facts };
+  return { change, rfp_id: change.rfp_id, lob: subject.line && subject.line !== "OTHER" ? subject.line : null, company: subject.company, facts };
 }
 
 const roster = (db: Db) => peopleNames(db);
@@ -189,7 +188,7 @@ export function placeFact(db: Db, input: { change_id: string; fact_id: string; h
     const home = scopedHome(found);
     if (!home) return { ok: false, message: "This RFP has no line of business to scope the fact to." };
     setValue(db, { ...base, scope: home.scope, scope_id: home.scope_id });
-    if (home.scope === "entity") fanOutCompanyValue(db, { fact_id: fact.fact_id, company: home.scope_id as FactCompany, actor_id: input.actor_id });
+    if (home.scope === "entity") fanOutCompanyValue(db, { fact_id: fact.fact_id, company: home.scope_id as FactCompany, from: hit.was, actor_id: input.actor_id });
     const now = home.where.charAt(0).toUpperCase() + home.where.slice(1);
     return { ok: true, message: `${now} now reads ${fact.label} as ${value_text}. The registry still says ${fact.value_text} elsewhere.` };
   }
@@ -318,7 +317,7 @@ export function removeFactValue(db: Db, input: { fact_id: string; scope: FactVal
     });
   });
   // A company's entries read TSI's value again (D-547).
-  if (input.scope === "entity" && isFactCompany(input.scope_id)) fanOutCompanyValue(db, { fact_id: input.fact_id, company: input.scope_id, actor_id: input.actor_id });
+  if (input.scope === "entity" && isFactCompany(input.scope_id)) fanOutCompanyValue(db, { fact_id: input.fact_id, company: input.scope_id, from: row.value_text, actor_id: input.actor_id });
   return { ok: true, message: "Back to the registry's value." };
 }
 

@@ -301,7 +301,7 @@ export function decideFactEdits(db: Db, input: { ids: string[]; decision: FactEd
       actor_id: input.actor_id,
       via: "app",
       base_version: e.version,
-      note: `The registry says ${g.value_text} for ${g.label}; the answer said ${e.from}.`,
+      note: `${g.company ? `The ${g.company} value is` : "The registry says"} ${g.value_text} for ${g.label}; the answer said ${e.from}.`,
       candidate: e.id,
     });
     if (!r.ok) {

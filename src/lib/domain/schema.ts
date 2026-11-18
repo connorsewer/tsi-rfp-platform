@@ -1217,6 +1217,8 @@ export type GovernanceFlag = {
   source_id?: string;
   probability?: number;
   calibrated?: boolean;
+  /** D-547: a number check read against TSI's value for this company, which keeps no value of its own for the fact. */
+  borrowed_for?: string;
 };
 
 export const response_items = sqliteTable(

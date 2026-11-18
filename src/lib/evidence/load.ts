@@ -3,7 +3,7 @@ import { factDeletePreview, whyFactStays } from "@/lib/facts/delete";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import { exhibitsOf, questionsOf, versionsOf, type ExhibitView } from "@/lib/exhibits/read";
 import type { Db } from "@/lib/domain/db";
 import { objectHome } from "@/lib/activity/events";
@@ -428,7 +428,10 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
   const factIds = [...new Set(ri.governance_flags.map((f) => f.fact_id).filter((x): x is string => !!x))];
   // D-547: each fact as this answer's RFP reads it (its own, its company's or its line's value), the value its flags were read against.
   const ids = new Set(factIds);
-  const facts = factIds.length ? factsFor(db, subjectOfRfp(db, ri.rfp_id)).flatMap((c) => (ids.has(c.fact.fact_id) ? [c.fact] : c.superseded && ids.has(c.superseded.fact_id) ? [c.superseded] : [])) : [];
+  const read = factIds.length ? factsFor(db, subjectOfRfp(db, ri.rfp_id)).flatMap((c) => (ids.has(c.fact.fact_id) ? [c.fact] : c.superseded && ids.has(c.superseded.fact_id) ? [c.superseded] : [])) : [];
+  // A flag that names a row the read no longer chooses still shows that row, as the registry holds it.
+  const left = factIds.filter((id) => !read.some((f) => f.fact_id === id));
+  const facts = [...read, ...(left.length ? db.select().from(facts_registry).where(inArray(facts_registry.fact_id, left)).all() : [])];
   const run = ri.ai_run_id ? db.select().from(ai_runs).where(eq(ai_runs.ai_run_id, ri.ai_run_id)).get() : undefined;
   out.answer = {
     response_item_id: ri.response_item_id,
