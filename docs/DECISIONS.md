@@ -350,11 +350,8 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-393 | 2026-11-05 | A Requirements row says which file it came from, and a row whose words a person changed says so | here | Follows D-376, D-383 |
 | D-395 | 2026-11-05 | Download gates: Excel, Word or text for one expert group, to send by email | here | |
 | D-396 | 2026-11-05 | A registry figure is not offered as an edit for a sentence that names a client Signet knows | here | Follows D-389 |
-<<<<<<< HEAD
-=======
 | D-397 | 2026-11-05 | Questions for the buyer come from every file that is part of the RFP | here | Amends D-120 |
 | D-398 | 2026-11-06 | Ask can make the gate download too, on a card; Ask never sends it | here | Follows D-395, D-399 |
->>>>>>> origin/main
 | D-399 | 2026-11-05 | An "only confirm" section takes files back, kept and never read; its one answer counts only on the gates it was sent with | here | Amends D-271 |
 | D-394 | 2026-11-06 | Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter | here | Amends D-372; follows D-355, D-357, D-359 |
 | D-425 | 2026-11-06 | A heading whose first word has a capital in it (myTSI, eCommerce) is a heading; a heading that would come back as words is refused where it is written, naming the word | here | Amends D-276 |
@@ -2673,8 +2670,6 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not in this step.** Open expert questions for the same group in the same file. A "Sent to Finance on <date>" record. Reading the reply. An Ask act (flagged for the coordinator).
 - New event type `export.gates_exported` in `WORKFLOW_EVENT_TYPES` (coordinator approval). No migration or schema change. `src/lib/extract/expert-groups.ts`, `src/lib/extract/gates-export.ts` and its test, `src/app/rfps/[rfp_id]/requirements/gates-export/`, `src/components/extract/gates-export.tsx`, `src/components/extract/requirements-view.tsx`, `src/lib/activity/events.ts`, `src/lib/tour/whats-new.ts`.
 
-<<<<<<< HEAD
-=======
 ## D-414 · 2026-11-06 · The proposal letter is one Letter box that Signet drafts; Word text and comments beside it come back to the letter
 - **Why.** Nikki's call, 6 Nov (B1, B2, #14). The letter was two typed clauses inside the template's own sentences, so "This response maps …" could not be changed and the RFP read as its bare title. Comments next to the letter in a Word copy landed on the next answer.
 - **The body.** One field, `letter_body`: everything between "Dear …" and the template's "The individual below is authorized …", with real paragraphs (a blank line between them). The address block, Dear, the date, the authorized sentence, the contact block and the signer stay as they were. In the file the body is one locked block control (tag field `letter_body`) in place of the template's two opening paragraphs. Until anyone writes it, it is those two paragraphs as the file printed them before, with the clauses a person typed (`outcome`, `goal`) or their brackets, so a letter on live keeps its words. A blank body prints the old paragraphs. Amends D-177, D-277.
@@ -2722,15 +2717,12 @@ Connor approved the six picks from the 10-19 design-cohesion check-in ("All appr
 - **Not here.** A file added later does not start a new run on its own (unchanged since D-120): Suggest again reads it. Places are found file by file, so a conflict between two files is caught only when one file names the other.
 - AI-TASK-045 added to `contracts.ts` and `task-schemas.ts` (number from the coordinator). No migration, schema or enum change. `src/lib/rfp/file-spots.ts`, `src/lib/rfp/buyer-suggestions.ts`, `src/lib/ai-gateway/tasks/unclear-spot-reader.ts`, `src/lib/ai-gateway/tasks/buyer-question-proposer.ts`.
 
->>>>>>> origin/main
 ## D-396 · 2026-11-05 · A registry figure is not offered as an edit for a sentence that names a client Signet knows
 - **Why.** Connor, 5 Nov, chose "Yes, small fix now": no change is offered when the sentence names TSI Canada, a client or another subject. D-389 covered TSI Canada and TSI Healthcare; a sentence like "For Denver Health we staff 3 sites" could still be offered the company-wide "20+ sites".
 - **Now** (`src/lib/facts/edits.ts`, `knownClients`). The clients Signet knows are each RFP's issuer and short name and each shipped bid's buyer. When the answer's title, or any sentence that states the figure, names one of them and the fact does not, no edit is offered; the red flag stays. A name under six letters ("FAU") matches only in its own case as a whole word; a longer one in any case.
 - **Not in this decision.** CRM accounts that never had an RFP or a shipped bid in Signet are not known yet; facts with a subject belong to the smart library plan (D-381).
 - **Rows on live.** Nothing is rewritten. Offers for such sentences stop showing after the deploy.
 - No migration, schema, enum or contract change. `src/lib/facts/edits.ts` and its test, `src/lib/tour/whats-new.ts`.
-<<<<<<< HEAD
-=======
 
 ## D-394 · 2026-11-06 · Design check-in 11-05: a field still to fill is not an error, Decision times say their zone, Plan's task table says its usual status once, Help has a charter
 - **Amended by D-449:** Plan's count line no longer says the usual status (a picker cell says it on every row), and below 36rem Status goes under the task name with Due and Owner.
@@ -3358,4 +3350,3 @@ Built overnight on 16 Nov from the Lite plan (item 6) behind `policy.submission.
 - **Why.** Joana (17 Nov) could not split #377, a long contract clause: Split said "One part is too long for a row." The reader keeps a buyer's long clause whole, so a row can hold more than the 8,000 characters a person may write. Split checked each part against that cap, so a row over 16,000 characters could not be split at any word. Correct (Edit) refused any change to a row over 8,000 characters the same way, even a change of kind only (to a kind other than heading, which keeps its own 300-character limit).
 - **The rule.** One cap, `ROW_MAX_CHARS` (8,000), and one test, `tooLong(text, was)`: words are too long only when they are over the cap AND longer than the row's words now. Add and Join compare with nothing, as before (a join is always longer than each row). Correct compares with the row's words, so a long row can be corrected as long as the change does not make it longer. A line break counts as one character, as a form sends it as \r\n. The two parts of a split long row cannot be joined back past the cap; Undo is the way back. Split has no length rule: each part is the row's own words, never more than the row holds (amends D-262).
 - No migration, no model call, no change to Ask's acts or the eval. `src/lib/extract/{edit,requirement-previews,split.test}.ts`.
->>>>>>> origin/main
