@@ -25,7 +25,7 @@ const seenValue = (s: string) => s.replace(/\s*\(\d+ bids?, last [^)]*\)\s*$/, "
  * with the value they vouch for (it starts from the value the bids used most recently), or closes it. Nothing reaches a
  * draft until then. The department routes the question; anyone who edits may answer it (D-536). Each answer has Undo.
  */
-export function FactQuestions({ questions, canAnswer, mine }: { questions: FactRequestRow[]; canAnswer: boolean; /** The departments the signed-in person is in: the list opens on theirs. */ mine: string[] }) {
+export function FactQuestions({ questions, canAnswer, mine, find = "" }: { questions: FactRequestRow[]; canAnswer: boolean; /** The departments the signed-in person is in: the list opens on theirs. */ mine: string[]; /** The toolbar's Find words. */ find?: string }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [answering, setAnswering] = useState<FactRequestRow | null>(null);
@@ -33,7 +33,11 @@ export function FactQuestions({ questions, canAnswer, mine }: { questions: FactR
   const opening = mine.find((d) => depts.some(([id]) => id === d)) ?? null;
   const [dept, setDept] = useState<string | null>(opening);
   const [more, setMore] = useState(false);
-  const shown = questions.filter((q) => !dept || q.question?.department_id === dept);
+  const words = find.trim().toLowerCase();
+  const shown = questions.filter((q) => (!dept || q.question?.department_id === dept) && (!words || `${q.label} ${q.asked}`.toLowerCase().includes(words)));
+  // One department chosen: its name in every row says nothing, so the column goes.
+  const deptColumn = !dept;
+  const cols = deptColumn ? 4 : 3;
   const page = more ? shown : shown.slice(0, PAGE);
 
   const run = (q: FactRequestRow, decision: "apply" | "dismiss", value?: string) =>
@@ -53,27 +57,29 @@ export function FactQuestions({ questions, canAnswer, mine }: { questions: FactR
           <FacetMenu name="Department" value={dept} options={depts.map(([id]) => id)} anyLabel="Every department" onChange={(v) => setDept(v)} labelFor={(id) => `${depts.find(([d]) => d === id)?.[1] ?? id} · ${questions.filter((q) => q.question?.department_id === id).length}`} />
         </div>
       )}
-      <Table scroll="pane" fixed inset="page" frameClassName="border-t border-border" aria-label="Questions from sent bids">
+      <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Questions from sent bids">
         <TableHeader sticky>
           <TableRow>
             <TableHead className="w-[15rem] @max-2xl:w-2/5">Fact</TableHead>
             <TableHead className="w-auto">What the bids said</TableHead>
-            <TableHead hide="2xl" className="w-[11rem]">
-              Department
-            </TableHead>
-            <TableHead className="w-[15rem]">
+            {deptColumn && (
+              <TableHead hide="2xl" className="w-[11rem]">
+                Department
+              </TableHead>
+            )}
+            <TableHead className="w-[18rem]">
               <span className="sr-only">Acts</span>
             </TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {shown.length === 0 && <TableEmpty colSpan={4}>No questions for this department.</TableEmpty>}
+          {shown.length === 0 && <TableEmpty colSpan={cols}>{words ? "No question matches those words." : "No questions for this department."}</TableEmpty>}
           {page.map((q) => (
             <TableRow key={q.request_id}>
-              <TableRowHead top className="font-semibold">
+              <TableRowHead top stack="lead" className="font-semibold">
                 {q.label}
               </TableRowHead>
-              <TableCell top className="max-w-0">
+              <TableCell top stack="body" className="max-w-0">
                 <span className="block text-pretty">{q.asked || <span className="text-muted-foreground">No value yet</span>}</span>
                 <span className="block text-meta text-muted-foreground">
                   Seen in {q.question!.bids} {q.question!.bids === 1 ? "bid" : "bids"}
@@ -81,12 +87,14 @@ export function FactQuestions({ questions, canAnswer, mine }: { questions: FactR
                 </span>
                 {q.question!.flag && <span className="block text-meta text-attention text-pretty">{q.question!.flag}</span>}
               </TableCell>
-              <TableCell top hide="2xl" className="text-muted-foreground">
-                {q.question!.department ?? "No department"}
-              </TableCell>
-              <TableCell top>
+              {deptColumn && (
+                <TableCell top hide="2xl" className="text-muted-foreground">
+                  {q.question!.department ?? "No department"}
+                </TableCell>
+              )}
+              <TableCell top stack="meta">
                 {canAnswer && (
-                  <span className="flex justify-end gap-1">
+                  <span className="flex justify-end gap-1 max-sm:mt-1 max-sm:justify-start">
                     <Button size="sm" variant="outline" disabled={pending} onClick={() => setAnswering(q)}>
                       Add as a fact
                     </Button>
@@ -100,7 +108,7 @@ export function FactQuestions({ questions, canAnswer, mine }: { questions: FactR
           ))}
           {!more && shown.length > PAGE && (
             <TableRow>
-              <TableCell colSpan={4}>
+              <TableCell colSpan={cols} stack="body">
                 <Button size="sm" variant="ghost" onClick={() => setMore(true)}>
                   Show {shown.length - PAGE} more
                 </Button>

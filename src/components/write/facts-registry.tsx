@@ -207,10 +207,10 @@ export function FactsRegistryView({
         {summary === "line" && <p className={ROLE.count}>{usedHere ? registryFacts(rows.filter((r) => r.used.length > 0), "used in this RFP") : registryFacts(rows)}</p>}
         <div className="flex flex-wrap items-center gap-2">
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
-          {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
-          {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
-          {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Owner" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
-          {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
+          {!asking && (proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
+          {!asking && (checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
+          {!asking && keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Owner" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
+          {!asking && keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
           {(rfpId || proposals.length > 0 || proposed || questions.length > 0) && (
             <FacetMenu
@@ -236,7 +236,7 @@ export function FactsRegistryView({
         {asks}
       </div>
       {asking ? (
-        <FactQuestions questions={questions} canAnswer={!!keeping?.canEdit} mine={mine} />
+        <FactQuestions questions={questions} canAnswer={!!keeping?.canEdit} mine={mine} find={p.q ?? ""} />
       ) : proposed ? (
         <FactProposals proposals={proposals} people={people} />
       ) : (
