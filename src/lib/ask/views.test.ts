@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import { readdirSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -269,6 +270,7 @@ describe("the intake item's view", () => {
 describe("the people view", () => {
   it("shows who covers each area, and leaves sign-in to a super admin", async () => {
     const db = openDb(":memory:");
+    clearFixturePeople(db);
     const shivam = db.insert(S.people).values({ name: "Shivam Rao", department: "Finance / Pricing Team" }).returning().get();
     db.insert(S.domain_owners).values({ person_id: shivam.person_id, domain: "pricing", subdomain: "Pricing: rate cards", role_type: "primary" }).run();
 

@@ -1,3 +1,5 @@
+import { FIXTURE_PEOPLE } from "@/test/fixture-people";
+import { clearFixturePeople } from "@/test/people";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -24,10 +26,12 @@ describe("in-memory databases built from the first one's migrated copy", () => {
 
   it("share nothing: a row written to one is not in the next, and the next still opens empty", () => {
     const a = openDb(":memory:");
+    clearFixturePeople(a);
     a.insert(S.people).values({ name: "Written to a" }).run();
     const b = openDb(":memory:");
     expect(a.select().from(S.people).all()).toHaveLength(1);
-    expect(b.select().from(S.people).all()).toHaveLength(0);
+    // The test setup gives each new database the fixture people, and nothing else (D-447).
+    expect(b.select().from(S.people).all()).toHaveLength(FIXTURE_PEOPLE.length);
     expect(b.$client.pragma("foreign_keys", { simple: true })).toBe(1);
   });
 });

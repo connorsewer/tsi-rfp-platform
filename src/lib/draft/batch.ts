@@ -4,20 +4,22 @@ import type { Db } from "@/lib/domain/db";
 import { getDb } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { getPrices, getTiers } from "@/lib/ai-gateway/settings";
+import { estimateCostUsd } from "@/lib/ai-gateway/spend";
 import { ai_runs, jobs, requirements, response_items, workflow_events } from "@/lib/domain/schema";
 import type { Via } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { txDb } from "@/lib/domain/tx";
-import { drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
+import { DRAFTING_KIND, drafterLive, startJob, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, vouch } from "@/lib/chain/queue";
 import { plainError } from "@/lib/ai-gateway/plain-error";
-import { draftDeclines, draftResponse, draftingRefusal, type DraftResult } from "./draft";
+import { draftDeclines, draftResponse, draftingRefusal, openQuestionsFor, type DraftResult } from "./draft";
 import { checkAnswer } from "./check-answer";
 import { byWeight, scoringWeights } from "./bid-context";
 import { summaryKind } from "./summary";
 import { linkReworded, sameAnswerSource, copySameAnswer } from "@/lib/write/reworded";
 import { heldByList } from "@/lib/extract/list-gate";
 import { heldByGuess } from "./guess-hold";
+
 
 /**
  * WO-draft item 5. Sequential on purpose: one laptop, one SQLite file, and a
@@ -42,6 +44,13 @@ export interface DraftAllOptions {
   afterEach?: (question: { requirement_id: string; draft: DraftResult }) => Promise<{ sme_question_id: string | null; cost_usd: number }>;
   /** Read before each draft: a sentence ends the run there (an agent's daily cap, first drafts' budget, which other runs spend too). */
   stopBefore?: () => string | null | Promise<string | null>;
+  /**
+   * D-506 step 2: writes a best guess for a question, waiting for a person (never approved, never sent). First drafts
+   * guess each question in `guessOnly` instead of drafting it (the library has nothing for it), and guess after a draft
+   * that is missing facts or was declined, so its blanks say what is missing.
+   */
+  guess?: (requirement_id: string) => Promise<{ change_id: string | null; reason?: string }>;
+  guessOnly?: ReadonlySet<string>;
 }
 
 /**
@@ -57,6 +66,8 @@ export interface DraftAllResult {
   remaining: number;
   /** Expert questions `afterEach` drafted, each waiting for a person to approve it. */
   asked: string[];
+  /** Best guesses `guess` wrote, each a proposed change waiting for a person. */
+  guessed: string[];
   stopped_reason: string | null;
   cost_usd: number;
 }
@@ -102,11 +113,12 @@ export async function draftAll(
   correlation_id: string,
   opts: DraftAllOptions = {},
 ): Promise<DraftAllResult> {
-  const job_id = opts.job_id ?? startJob(db, { kind: "drafting", rfp_id, correlation_id, progress_message: "Finding questions without a draft" }).job_id;
+  const job_id = opts.job_id ?? startJob(db, { kind: DRAFTING_KIND, rfp_id, correlation_id, progress_message: "Finding questions without a draft" }).job_id;
   let stopVouching: (() => void) | null = null;
   const skipped: DraftAllResult["skipped"] = [];
   let drafted = 0;
   const asked: string[] = [];
+  const guessed: string[] = [];
   let cost_usd = 0;
   let stopped_reason: string | null = null;
   let batchSize = 0;
@@ -140,6 +152,11 @@ export async function draftAll(
       .where(eq(jobs.job_id, job_id))
       .run();
 
+    const progressed = (i: number) =>
+      db.update(jobs)
+        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, asked.length, batch.length, guessed.length), payload: { ...opts.payload, queued: batch.length }, heartbeat_at: new Date().toISOString() })
+        .where(eq(jobs.job_id, job_id))
+        .run();
     for (const [i, requirement] of batch.entries()) {
       // Stop marks the job cancelled; the run ends between drafts, never mid-draft.
       if (db.select({ status: jobs.status }).from(jobs).where(eq(jobs.job_id, job_id)).get()?.status === "cancelled") {
@@ -155,6 +172,14 @@ export async function draftAll(
         break;
       }
       if (!stillNeedsDraft(db, rfp_id, requirement.requirement_id)) continue;
+      // D-506 step 2: the library has nothing for it, so a best guess with blanks, not a draft.
+      if (opts.guess && opts.guessOnly?.has(requirement.requirement_id)) {
+        const g = await opts.guess(requirement.requirement_id).catch((err) => ({ change_id: null, reason: plainError(err) }));
+        if (g.change_id) guessed.push(g.change_id);
+        else skipped.push({ requirement_id: requirement.requirement_id, reason: g.reason ?? "No best guess." });
+        progressed(i);
+        continue;
+      }
       try {
         const copied = sameAnswerSource(db, rfp_id, requirement.requirement_id)
           ? copySameAnswer(db, { rfp_id, requirement_id: requirement.requirement_id, actor_id: "draft.sameQuestion", actor_type: "system", correlation_id })
@@ -182,14 +207,17 @@ export async function draftAll(
           cost_usd += after.cost_usd;
           if (after.sme_question_id) asked.push(after.sme_question_id);
         }
+        // A draft missing facts, or a declined one, gets a best guess for what it could not find.
+        const thin = result.status !== "ok" || !result.response_item || openQuestionsFor(db, result.response_item.ai_run_id).length > 0;
+        if (opts.guess && !copied?.ok && thin) {
+          const g = await opts.guess(requirement.requirement_id).catch(() => ({ change_id: null }));
+          if (g.change_id) guessed.push(g.change_id);
+        }
       } catch (err) {
         stopped_reason = `${plainError(err)} ${batch.length - i} of ${batch.length} were not drafted.`;
         break;
       }
-      db.update(jobs)
-        .set({ progress: (i + 1) / batch.length, progress_message: progressLine(drafted, skipped.length, asked.length, batch.length), payload: { ...opts.payload, queued: batch.length }, heartbeat_at: new Date().toISOString() })
-        .where(eq(jobs.job_id, job_id))
-        .run();
+      progressed(i);
     }
   } catch (err) {
     stopped_reason = plainError(err);
@@ -200,23 +228,26 @@ export async function draftAll(
       .set({
         status: cancelled ? "cancelled" : stopped_reason ? "failed" : "succeeded",
         progress: stopped_reason || cancelled ? (drafted + skipped.length) / Math.max(batchSize, 1) : 1,
-        progress_message: stopped_reason ?? `${cancelled ? "Stopped. " : ""}${progressLine(drafted, skipped.length, asked.length)}${remaining ? `, ${remaining} still without a draft` : ""}`,
+        progress_message: stopped_reason ?? `${cancelled ? "Stopped. " : ""}${progressLine(drafted, skipped.length, asked.length, undefined, guessed.length)}${remaining ? `, ${remaining} still without a draft` : ""}`,
         error: stopped_reason,
-        result: { drafted, skipped: skipped.length, remaining, cost_usd, asked },
+        result: { drafted, skipped: skipped.length, remaining, cost_usd, asked, guessed },
         finished_at: new Date().toISOString(),
       })
       .where(eq(jobs.job_id, job_id))
       .run();
   }
 
-  return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd, asked };
+  return { job_id, drafted, skipped, remaining: requirementsNeedingDraft(db, rfp_id).length, stopped_reason, cost_usd, asked, guessed };
 }
 
-/** "12 of 40 drafted, 3 the library couldn't answer, 2 expert questions to approve". */
-function progressLine(drafted: number, declined: number, asked: number, of?: number): string {
+/** "12 of 40 drafted, 3 the library couldn't answer, 2 expert questions to approve, 5 best guesses to check". */
+function progressLine(drafted: number, declined: number, asked: number, of?: number, guessed = 0): string {
   const d = of ? `${drafted} of ${of} drafted` : `${drafted} drafted`;
-  return [d, declined ? `${declined} the library could not answer` : null, asked ? expertLine(asked) : null].filter(Boolean).join(", ");
+  return [d, declined ? `${declined} the library could not answer` : null, asked ? expertLine(asked) : null, guessed ? guessLine(guessed) : null].filter(Boolean).join(", ");
 }
+
+/** Said plainly: a best guess waits for a person, who keeps it or removes it. */
+export const guessLine = (n: number) => `${n} best ${n === 1 ? "guess" : "guesses"} to check`;
 
 /** Said plainly: nothing goes to an expert until a person approves it (rule 8). */
 export const expertLine = (n: number) => `${n} expert ${n === 1 ? "question" : "questions"} to approve`;
@@ -227,7 +258,14 @@ export interface DraftingPayload extends Record<string, unknown> {
   only?: string[];
   /** Thin questions whose draft then asks an expert. */
   ask?: string[];
+  /** D-506 step 2: questions the library has nothing for, guessed instead of drafted. */
+  guess?: string[];
+  /** D-506 step 2: a draft missing facts, or declined, is followed by a best guess. */
+  guess_after?: boolean;
 }
+
+/** The actor a first-drafts best guess is written as: Signet, since no person pressed anything. */
+export const FIRST_DRAFTS_ACTOR = "signet.first_drafts";
 
 /**
  * A drafting run goes in the queue. Draft all, first drafts and a run picked up after
@@ -237,7 +275,7 @@ export interface DraftingPayload extends Record<string, unknown> {
  */
 export function enqueueDrafting(db: Db, gateway: AiGateway, rfp_id: string, correlation_id: string, progress_message: string, payload: DraftingPayload = {}): JobRow | null {
   if (drafterLive(latestDraftingJob(db, rfp_id))) return null;
-  return enqueue(db, { kind: "drafting", rfp_id, correlation_id, progress_message, payload }, { gateway });
+  return enqueue(db, { kind: DRAFTING_KIND, rfp_id, correlation_id, progress_message, payload }, { gateway });
 }
 
 /** How many drafts an interrupted run still had to do, from its plan and its progress. */
@@ -246,11 +284,23 @@ export function draftsLeft(job: Pick<JobRow, "payload" | "progress">): number {
   return Math.max(0, queued - Math.round(job.progress * queued));
 }
 
-defineJobKind("drafting", {
+defineJobKind(DRAFTING_KIND, {
   run: async ({ db, gateway, job }) => {
     const p = job.payload as DraftingPayload;
     const ask = new Set(Array.isArray(p.ask) ? p.ask : []);
+    const guessOnly = new Set(Array.isArray(p.guess) ? p.guess : []);
+    const guess =
+      p.guess_after || guessOnly.size
+        ? async (requirement_id: string) => {
+            // Loaded here, not at the top: best guesses read the drafter, which this module sits beside.
+            const { writeBestGuess } = await import("./best-guess");
+            const r = await writeBestGuess(db, gateway, { rfp_id: job.rfp_id!, requirement_id, actor_id: FIRST_DRAFTS_ACTOR, correlation_id: job.correlation_id });
+            return r.ok ? { change_id: r.change_id } : { change_id: null, reason: r.reason };
+          }
+        : undefined;
     const done = await draftAll(db, gateway, job.rfp_id!, job.correlation_id, {
+      guess,
+      guessOnly,
       job_id: job.job_id,
       limit: p.limit,
       only: Array.isArray(p.only) ? new Set(p.only) : undefined,
@@ -367,7 +417,7 @@ export function latestDraftingJob(db: Db, rfp_id: string) {
     db
       .select()
       .from(jobs)
-      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "drafting")))
+      .where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, DRAFTING_KIND)))
       .orderBy(desc(jobs.created_at))
       .get(),
   );
@@ -401,5 +451,5 @@ export async function estimatedTaskCostUsd(db: Db, task_id: string, assumed: { i
   const tiers = await getTiers(db);
   const price = (await getPrices(db))[tiers.reasoning.model_id];
   if (!price) return null;
-  return (assumed.input * price.input_per_million_usd + assumed.output * price.output_per_million_usd) / 1_000_000;
+  return estimateCostUsd(assumed.input, assumed.output, price);
 }

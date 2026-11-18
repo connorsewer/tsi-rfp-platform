@@ -1,4 +1,5 @@
 import { and, asc, inArray, ne } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import { requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -55,7 +56,7 @@ function events(db: Db, rfp_id: string, types: EventType[]): Ev[] {
       type: workflow_events.event_type,
       id: workflow_events.related_object_id,
       by: workflow_events.actor_id,
-      actor_type: workflow_events.actor_type,
+      actor_type: typeByRule(),
       at: workflow_events.event_at,
       new_state: workflow_events.new_state,
       reason: workflow_events.reason,

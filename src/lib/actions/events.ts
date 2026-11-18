@@ -6,17 +6,17 @@ import type { Principal } from "./principal";
 
 /**
  * The event writer for definitions: who acted, which act it belongs to and
- * how it arrived all come from the principal, so a definition names only what happened. An
- * outside agent acts as an integration (AGENTS.md); everyone else as a user.
+ * how it arrived all come from the principal, so a definition names only what happened. The
+ * writer gives the type from the actor id (D-447): an outside agent is an integration, a person a user.
  */
 export function appendEvent(
   db: Db | Tx,
-  principal: Principal,
+  /** Only who, how and under which correlation: an edit with no full principal (D-521's set aside) passes these three. */
+  principal: Pick<Principal, "actor_id" | "correlation_id" | "via">,
   event: Omit<WorkflowEventInput, "actor_type" | "actor_id" | "correlation_id" | "via">,
 ): WorkflowEventRow {
   return recordEvent(db, {
     ...event,
-    actor_type: principal.via === "mcp" ? "integration" : "user",
     actor_id: principal.actor_id,
     correlation_id: principal.correlation_id,
     via: principal.via,

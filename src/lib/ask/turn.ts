@@ -58,7 +58,7 @@ import { isWorkflowWords, workflowsFor } from "./workflows";
 export const ASK_TASK = { id: "AI-TASK-035" } as const;
 /** A runaway loop ends here, as a pause the person can continue: at each multiple of it. */
 export const MAX_STEPS = 12;
-const BEAT_MS = 60_000;
+export const BEAT_MS = 60_000;
 const OUTPUT_TOKENS = 4_000;
 
 /** Where the person was when they sent the message, taken when it was sent (or queued). */

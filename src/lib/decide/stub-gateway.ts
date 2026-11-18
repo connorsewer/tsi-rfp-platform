@@ -2,6 +2,7 @@ import type { AiGateway, AiRunResult, AiTask, AiTaskId, GenerateOptions, JudgeQu
 import { stubRun } from "@/lib/ai-gateway/stub-run";
 import type { KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
 import type { SupportTierRecommenderInput } from "@/lib/ai-gateway/tasks/support-tier-recommender";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * Deterministic stand-in for AI-TASK-006/007/008 and for `judge`, shaped like
@@ -120,7 +121,7 @@ function stubTier(input: SupportTierRecommenderInput) {
  */
 function stubPlan(input: KickoffAndProjectPlanInput) {
   const deadline = new Date(input.submission_deadline);
-  const back = (days: number) => new Date(deadline.getTime() - days * 86_400_000).toISOString();
+  const back = (days: number) => new Date(deadline.getTime() - days * DAY_MS).toISOString();
   return {
     status: "ok" as const,
     failure: null,
@@ -138,7 +139,7 @@ function stubPlan(input: KickoffAndProjectPlanInput) {
         { title: "Information security review", task_type: "domain_review", owner_role: "sme_infosec", start_at: back(10), due_at: back(7), milestone_type: "domain_review", effort_hours_low: 2, effort_hours_high: 4 },
         { title: "Complete the required forms", task_type: "forms", owner_role: "rfp_lead", start_at: back(8), due_at: back(3), milestone_type: "final_qa", effort_hours_low: 2, effort_hours_high: 5 },
         // Past the deadline on purpose: plan.ts pulls it back and records that it did.
-        { title: "Portal entry and submission", task_type: "submission", owner_role: "rfp_lead", start_at: back(1), due_at: new Date(deadline.getTime() + 86_400_000).toISOString(), milestone_type: "submission", effort_hours_low: 2, effort_hours_high: 4 },
+        { title: "Portal entry and submission", task_type: "submission", owner_role: "rfp_lead", start_at: back(1), due_at: new Date(deadline.getTime() + DAY_MS).toISOString(), milestone_type: "submission", effort_hours_low: 2, effort_hours_high: 4 },
       ],
       assumptions: ["Stub gateway: standard business days, no holidays, no capacity constraints."],
       // The stub drafts one theme per past bid it was given, so a test can see what the call read.

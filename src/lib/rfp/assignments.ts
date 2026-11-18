@@ -32,9 +32,9 @@ export function rfpAssignments(
     where rfp_id = ${rfp_id} and sme_person_id is not null and status not in ('answered', 'withdrawn', 'draft')
     group by sme_person_id`);
   const confirms = db.all<{ person_id: string; confirms: number }>(sql`
-    select proposed_domain_owner_id as person_id, count(*) as confirms from requirements
-    where rfp_id = ${rfp_id} and kind = 'instruction' and status != ${REMOVED_STATUS} and proposed_domain_owner_id is not null
-    group by proposed_domain_owner_id`);
+    select expert_person_id as person_id, count(*) as confirms from requirements
+    where rfp_id = ${rfp_id} and kind = 'instruction' and status != ${REMOVED_STATUS} and expert_person_id is not null
+    group by expert_person_id`);
   const rows = new Map<string, PersonLoad>();
   const row = (id: string) => rows.get(id) ?? rows.set(id, { person_id: id, questions: 0, done: 0, asked: 0, nextDue: null, confirms: 0 }).get(id)!;
   for (const [person_id, c] of owned) if (person_id) Object.assign(row(person_id), { questions: c.questions, done: c.done });

@@ -1,0 +1,83 @@
+{
+ "key": "6014d7776af50b6ca0b0914617250077",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05ce555b9dd4616b006afc620d120087d19dfe2ffb7cdeeddb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05ce555b9dd4616b006afc620d120087d19dfe2ffb7cdeeddb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05ce555b9dd4616b006afc620d120087d19dfe2ffb7cdeeddb",
+   "delta": "Press the card to add the attached PDF to the Library as **TSI capabilities statement 2026**. It will be an unreviewed document."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05ce555b9dd4616b006afc620d120087d19dfe2ffb7cdeeddb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05ce555b9dd4616b006afc620d120087d19dfe2ffb7cdeeddb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16780,
+     "noCache": 3,
+     "cacheRead": 16492,
+     "cacheWrite": 285
+    },
+    "outputTokens": {
+     "total": 35,
+     "text": 35,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16780,
+     "input_tokens_details": {
+      "cache_write_tokens": 285,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 285
+      },
+      "cached_tokens": 16492
+     },
+     "output_tokens": 35,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16815
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05ce555b9dd4616b006afc620c3a7887d1b71bc35d36beaa17",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

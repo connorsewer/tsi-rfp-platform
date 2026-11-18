@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { isAgentActor } from "@/lib/domain/actor-kind";
 import { landsOnPath } from "@/lib/actions/cards";
 import { ACT_PAGE, actPageName, actPagePath } from "@/lib/actions/act-page";
 import { checkAction, type ActionDef } from "@/lib/actions/define";
@@ -8,6 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import { AGENT_REQUEST_KIND } from "@/lib/domain/enums";
 import { accounts, agent_requests, content_items, proposed_changes, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { checkedVersions } from "@/lib/governance/run";
+import { QUESTION_CHANGED, questionChangedSince } from "@/lib/write/question-changed";
 import { approveResponse } from "@/lib/review/states";
 import { notPractice } from "@/lib/tour/practice-scope";
 import { recordEvent } from "@/lib/domain/events";
@@ -282,7 +284,7 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
   if (!row) return { ok: false, error: "That request is gone." };
   if (row.status !== "open") return { ok: false, error: "That request is already closed." };
   const actor_id = input.actor_id.trim();
-  if (!actor_id || actor_id.startsWith("agent.")) return { ok: false, error: "Only a person can close an agent's request." };
+  if (!actor_id || isAgentActor(actor_id)) return { ok: false, error: "Only a person can close an agent's request." };
   if (input.decision === "approve" && row.kind === "act") return { ok: false, error: row.act ? "Do this on its page, then mark it done." : "Press it on its card in Today, or decline it." };
   if (input.decision === "approve" && row.kind !== "approve_answers") return { ok: false, error: "Do this one on its page, then mark it done." };
 
@@ -293,9 +295,15 @@ export function decideRequest(db: Db, input: DecideInput, now = new Date()): Dec
     const ids = row.object_ids.filter((i) => wanted.has(i));
     // The same rule as the Approve button. A version the checks haven't read waits.
     const checked = checkedVersions(db, ids);
+    // D-521: an answer written on words its question no longer has is read on its own, never approved from a list.
+    const moved = questionChangedSince(db, db.select({ response_item_id: response_items.response_item_id, requirement_id: response_items.requirement_id, created_at: response_items.created_at }).from(response_items).where(inArray(response_items.response_item_id, ids)).all());
     for (const id of ids) {
       if (!checked.has(id)) {
         skipped.push({ id, error: "The checks haven't read this version yet." });
+        continue;
+      }
+      if (moved.has(id)) {
+        skipped.push({ id, error: QUESTION_CHANGED });
         continue;
       }
       // approveResponse refuses what Review's Approve refuses: a closed RFP, and a contradicted statement with no written reason.

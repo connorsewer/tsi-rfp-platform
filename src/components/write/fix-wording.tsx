@@ -41,7 +41,7 @@ const answers = (n: number) => `${n.toLocaleString("en-US")} library ${n === 1 ?
 const facts = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "fact" : "facts"}`;
 
 /**
- * D-379. The lead line on Library › Facts and its Fix wording sheet, for a super admin when the wording of some
+ * D-379. The lead line on Library › Facts and its Fix wording sheet, for anyone who edits (D-536) when the wording of some
  * library answers does not match a confirmed fact. Every checkbox starts clear; the person reads each change,
  * selects, and confirms. Each change is the answer's next version, and the toast's Undo puts back the words of
  * every answer nobody has edited since.

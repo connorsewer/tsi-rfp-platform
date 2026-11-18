@@ -1,4 +1,7 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
+import { liteToday } from "@/lib/today/lite-today";
+import { LiteTodayView } from "@/components/today/lite-today";
 import { isDone } from "@/lib/rfp/lifecycle";
 import { ActSettle } from "@/components/today/act-settle";
 import { AfterAct } from "@/components/tsi/human-act";
@@ -620,6 +623,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     }
   }
   const now = new Date();
+  // Signet Lite: the RFPs the person writes, one next step each. Any query (a view, an act, the tour) opens the full list.
+  if ((await myRfpViewChoice()) === "lite" && !Object.keys(query).length) {
+    return <LiteTodayView name={firstName(signed.name)} today={liteToday(db, signInOn() ? [signed.personId, signed.actorId] : null, await myActs(), now)} />;
+  }
   const actor = signed.name;
   // One RFP at a time, the library's upkeep on its own, or the person's own.
   const done = doneToday(db, signed.actorId, now);

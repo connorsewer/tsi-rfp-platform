@@ -1,4 +1,6 @@
+import { mayEdit, mayRun } from "@/lib/auth/may";
 import { randomUUID } from "node:crypto";
+import { isAgentActor } from "@/lib/domain/actor-kind";
 import { and, desc, eq, gt, inArray, isNotNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -307,7 +309,7 @@ export function pressGate(db: Db, card_id: string, lookup: (name: string) => Act
 }
 
 /** An outside agent made the card, through its key (D-189): `agent.<name>`. */
-const byAgent = (card: Pick<Card, "created_by">) => card.created_by.startsWith("agent.");
+const byAgent = (card: Pick<Card, "created_by">) => isAgentActor(card.created_by);
 
 /**
  * D-189. Who an outside agent's card was filed for, and the request that holds it, as the
@@ -372,7 +374,7 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
   if (row.decision !== "pending") return refusal("card_decided", { decision: row.decision });
   // A press is a person's: an outside agent, a task or a routine never presses a card (D-181).
   if (principal.via !== "ask" && principal.via !== "button") return refusal("card_not_person");
-  if (principal.role !== "writer" && principal.role !== "super_admin") return refusal("role_writer");
+  if (!mayEdit(principal.role)) return refusal("role_writer");
 
   if (row.action === null) {
     const decision = body.decision;
@@ -386,7 +388,6 @@ export async function press(db: Db, principal: Principal, body: PressInput, look
         edited_text: text,
         // The version the review showed them (its newer words, when the answer moved on), else the one it was proposed on.
         seen_version: body.seen_version ?? row.current_version,
-        who: { ids: [principal.person_id, principal.actor_id], role: principal.role },
       }),
     );
     if (!decided.ok) return refuse(decided.code ?? "invalid_input", decided.message);
@@ -672,6 +673,8 @@ const LANDS_ON: Record<string, (rfp_id: string | null) => string | null> = {
   matrix_notes_draft: (r) => r && `/rfps/${r}/drafting/matrix`,
   matrix_note_edit: (r) => r && `/rfps/${r}/drafting/matrix`,
   draft_all_stop: (r) => r && `/rfps/${r}/drafting`,
+  take_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
+  put_back_first_drafts: (r) => r && `/rfps/${r}/drafting`,
   answer_reuse_last_time: (r) => r && `/rfps/${r}/drafting`,
   answer_run_checks: (r) => r && `/rfps/${r}/drafting`,
   requirement_unlink_same: (r) => r && `/rfps/${r}/drafting`,
@@ -1003,7 +1006,7 @@ export async function cardViews(
   }
   const name = (actor_id: string | null | undefined) => deciderOf(db, actor_id);
   const records_as = nameOf(db, principal.actor_id, "you");
-  const writes = principal.role === "writer" || principal.role === "super_admin";
+  const writes = mayEdit(principal.role);
 
   const out: Record<string, CardView> = {};
   for (const row of rows) {
@@ -1019,7 +1022,7 @@ export async function cardViews(
             ? refusal("ask_acts_off")
             : !writes
               ? refusal("role_writer")
-              : def.who === "super_admin" && principal.role !== "super_admin"
+              : !mayRun(def.who, principal.role)
                 ? refusal("role_super_admin")
                 : !mine
                   ? refusal("card_not_mine", { owner: makerOf(db, row.created_by) })
@@ -1065,7 +1068,7 @@ export async function cardViews(
       stale: now?.stale ?? null,
       fresh: !!now?.fresh,
       // Leaving a card needs what a press needs, short of an open RFP and a card that still reads as made.
-      dismiss: waiting && !!def && onCard(def) && askActsOn() && writes && (def.who !== "super_admin" || principal.role === "super_admin") && mine,
+      dismiss: waiting && !!def && onCard(def) && askActsOn() && mayRun(def.who, principal.role) && mine,
       replaced_by,
       person: def && confirmable(def) ? personOf(def, drawn?.offers, def.wording ? sourceName(storedWording(row.preview).quotes) : null) : null,
       form: def && confirmable(def) && def.form && drawn?.form ? { kind: def.form, props: drawn.form, rfp_id: row.rfp_id, actor_id: principal.actor_id } : null,

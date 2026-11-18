@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import { describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { getTableConfig, SQLiteTable } from "drizzle-orm/sqlite-core";
@@ -18,8 +19,11 @@ import { reapplyLibraryDeletes } from "@/lib/library/delete";
 const NOW = new Date("2026-10-09T15:00:00Z");
 const PASSWORD = "correct horse battery staple";
 
-function seed() {
+function seed(early?: (db: Db) => void) {
   const db = openDb(":memory:");
+  // The no-trace check reads every row: the fixture people (an Alex Chen among them) would match.
+  clearFixturePeople(db);
+  early?.(db);
   const nikki = db.insert(S.people).values({ name: "Nikki Parker", email: "nikki.parker@tsico.com" }).returning().get();
   firstSuperAdmin(db, { name: "Nikki Parker", email: "nikki.parker@tsico.com", password: PASSWORD }, NOW);
   const maya = db.insert(S.people).values({ name: "Maya Chen", email: "maya.chen@tsico.com", phone: "555-010-2030", title: "Writer", department: "Proposals" }).returning().get();
@@ -214,8 +218,8 @@ describe("erasePerson", () => {
   });
 
   it("refuses when the app records its own work under the same id", () => {
-    const { db, maya, actor } = seed();
-    event(db, actor, {}, { actor_type: "system" });
+    // Written before maya.chen was anyone's sign-in id, so the record holds it as the app's own (D-447).
+    const { db, maya } = seed((early) => event(early, "maya.chen", {}, { actor_type: "system" }));
     expect(erasePerson(db, { person_id: maya.person_id, actor_id: "nikki.parker", confirm: "Maya Chen" }, NOW)).toMatchObject({ ok: false });
   });
 

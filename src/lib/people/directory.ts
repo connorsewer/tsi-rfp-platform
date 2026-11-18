@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { CONTENT_DOMAIN_KEYWORDS } from "@/lib/retrieve/domains";
-import type { RfpLifecycleState, WorkflowEventType } from "@/lib/domain/enums";
+import { DRAFTING_SPEED, type DraftingSpeed, type RfpLifecycleState, type WorkflowEventType } from "@/lib/domain/enums";
 import { accounts, domain_owners, people, requirements, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { DONE_STATES, states } from "@/lib/rfp/lifecycle";
 import { notPractice } from "@/lib/tour/practice-scope";
@@ -67,6 +67,12 @@ export function pickerRoster(db: Db): PickPerson[] {
 
 /** Away through `away_until`, inclusive. */
 export const isAway = (p: Pick<Contact, "away_until">, today: string) => !!p.away_until && p.away_until >= today;
+
+/** One person's name and how to reach them, or null when they are not on People. */
+export function contactOf(db: Db, person_id: string): Contact | null {
+  const p = db.select().from(people).where(eq(people.person_id, person_id)).get();
+  return p ? contact(p) : null;
+}
 
 const contact = (p: PersonRow): Contact => ({
   person_id: p.person_id,
@@ -145,6 +151,8 @@ export interface LeaverWork {
   questions: Array<{ requirement_id: string; rfp_id: string }>;
   /** expert questions still waiting on them. */
   sme_questions: number;
+  /** D-509: requirements on open RFPs a person chose them as expert for. */
+  expert_rows: Array<{ requirement_id: string; rfp_id: string }>;
   /** Who takes their work: the backup on their subject area, when one is on file. */
   successor: Contact | null;
 }
@@ -208,6 +216,14 @@ export function leaversWithWork(db: Db): LeaverWork[] {
     .where(and(inArray(requirements.proposed_domain_owner_id, leftIds), eq(requirements.kind, "question"), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
     .all())
     (questionsBy.get(owner!) ?? questionsBy.set(owner!, []).get(owner!)!).push(q);
+  const expertBy = new Map<string, Array<{ requirement_id: string; rfp_id: string }>>();
+  for (const { expert, ...r } of db
+    .select({ expert: requirements.expert_person_id, requirement_id: requirements.requirement_id, rfp_id: requirements.rfp_id })
+    .from(requirements)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
+    .where(and(inArray(requirements.expert_person_id, leftIds), notInArray(rfp_opportunities.lifecycle_state, DONE), notPractice(requirements.rfp_id)))
+    .all())
+    (expertBy.get(expert!) ?? expertBy.set(expert!, []).get(expert!)!).push(r);
   const smeBy = new Map<string, number>();
   for (const { person } of db
     .select({ person: sme_questions.sme_person_id })
@@ -221,11 +237,12 @@ export function leaversWithWork(db: Db): LeaverWork[] {
     if (!p) continue;
     const questions = questionsBy.get(id) ?? [];
     const sme = smeBy.get(id) ?? 0;
-    if (!questions.length && !sme) continue;
+    const expert_rows = expertBy.get(id) ?? [];
+    if (!questions.length && !sme && !expert_rows.length) continue;
     // Their successor: whoever now covers the first area they held.
     const theirs = all.find((r) => r.person_id === id && r.role_type === "primary") ?? all.find((r) => r.person_id === id);
     const cover = theirs ? coverFor(db, theirs.domain, { lob: theirs.line_of_business }) : null;
-    out.push({ person_id: id, name: p.name, questions, sme_questions: sme, successor: cover?.ask ?? null });
+    out.push({ person_id: id, name: p.name, questions, sme_questions: sme, expert_rows, successor: cover?.ask ?? null });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -305,13 +322,17 @@ export interface PersonInput {
   email?: string | null;
   phone?: string | null;
   rfp_responsibility?: string | null;
+  /** D-515. "standard" or "full"; left out, it stays as it is. Standard is stored as null. */
+  drafting_speed?: string | null;
 }
 
-const PERSON_FIELDS = ["name", "title", "department", "email", "phone", "rfp_responsibility"] as const;
+const PERSON_FIELDS = ["name", "title", "department", "email", "phone", "rfp_responsibility", "drafting_speed"] as const;
 
-function cleanPerson(input: PersonInput): { ok: true; value: Required<PersonInput> } | { ok: false; message: string } {
+function cleanPerson(input: PersonInput, before?: { drafting_speed: DraftingSpeed | null }): { ok: true; value: Omit<Required<PersonInput>, "drafting_speed"> & { drafting_speed: DraftingSpeed | null } } | { ok: false; message: string } {
   const t = (v: string | null | undefined) => v?.trim().replace(/\s+/g, " ") || null;
-  const value = { name: t(input.name) ?? "", title: t(input.title), department: t(input.department), email: t(input.email), phone: t(input.phone), rfp_responsibility: t(input.rfp_responsibility) };
+  const speed = input.drafting_speed === undefined ? (before?.drafting_speed ?? null) : input.drafting_speed === "full" ? "full" : null;
+  if (input.drafting_speed && !(DRAFTING_SPEED as readonly string[]).includes(input.drafting_speed)) return { ok: false, message: "Choose Standard or Full." };
+  const value = { name: t(input.name) ?? "", title: t(input.title), department: t(input.department), email: t(input.email), phone: t(input.phone), rfp_responsibility: t(input.rfp_responsibility), drafting_speed: speed };
   if (!value.name) return { ok: false, message: "Give them a name." };
   if (value.name.length > 120) return { ok: false, message: "That name is too long." };
   if (value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.email)) return { ok: false, message: "That email does not look right." };
@@ -346,7 +367,7 @@ export function updatePerson(db: Db, input: PersonInput & { person_id: string; a
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const p = db.select().from(people).where(eq(people.person_id, input.person_id)).get();
   if (!p) return { ok: false, message: "That person is not in the roster." };
-  const c = cleanPerson(input);
+  const c = cleanPerson(input, p);
   if (!c.ok) return c;
   const before: Record<string, string | null> = {};
   const after: Record<string, string | null> = {};
@@ -512,6 +533,10 @@ export interface DirectoryArea {
 
 export interface DirectoryPerson extends Contact {
   rfp_responsibility: string | null;
+  /** D-515. Null: Standard. */
+  drafting_speed: DraftingSpeed | null;
+  /** D-515. RFPs they are deal owner on; their drafting speed only matters when this is above 0. */
+  deals: number;
   /** Subject areas they own or back up now. */
   owns: number;
   backs: number;
@@ -543,6 +568,7 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     if (r.role_type === "backup") o.backs++;
     owns.set(p.person_id, o);
   }
+  const deals = new Map(db.select({ id: rfp_opportunities.opportunity_owner_id, n: sql<number>`count(*)` }).from(rfp_opportunities).groupBy(rfp_opportunities.opportunity_owner_id).all().map((r) => [r.id, r.n] as const));
   const current = new Set(rows.map((r) => r.person_id));
   const gone = new Set(whoLeft(all));
   // An area whose people left stays on the page, empty, so it can be filled where it's seen.
@@ -558,7 +584,7 @@ export function directoryView(db: Db): { areas: DirectoryArea[]; people: Directo
     areas: [...areas.values()]
       .sort((a, b) => a.domain.localeCompare(b.domain) || (a.subject ?? "").localeCompare(b.subject ?? "") || (a.line_of_business ?? "").localeCompare(b.line_of_business ?? "")),
     people: [...roster.values()]
-      .map((p) => ({ ...contact(p), rfp_responsibility: p.rfp_responsibility, owns: 0, backs: 0, ...owns.get(p.person_id), left: gone.has(p.person_id) }))
+      .map((p) => ({ ...contact(p), rfp_responsibility: p.rfp_responsibility, drafting_speed: p.drafting_speed ?? null, deals: deals.get(p.person_id) ?? 0, owns: 0, backs: 0, ...owns.get(p.person_id), left: gone.has(p.person_id) }))
       .sort((a, b) => Number(a.left) - Number(b.left) || a.name.localeCompare(b.name)),
     domains: Object.keys(CONTENT_DOMAIN_KEYWORDS).sort(),
   };

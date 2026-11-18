@@ -18,14 +18,18 @@ import { touchedEntries } from "@/lib/library/change-home";
 import { approveResponse, restoreVersion } from "@/lib/review/states";
 import { checkedVersions } from "@/lib/governance/run";
 import { actorName } from "@/lib/shell/people";
-import { approveCleanAnswers, cleanAnswerIds } from "@/lib/write/clean-approve";
+import { approveCleanAnswers, cleanAnswerIds, cleanInSection } from "@/lib/write/clean-approve";
 import { startFromLastTime } from "@/lib/write/last-time";
 import { copySameAnswer, unlinkSameQuestion } from "@/lib/write/reworded";
 import { stopDraftingAs, stoppedLine } from "./batch";
+import { putBackPreview, putBackRun, takeBackPreview, takeBackRun } from "./take-back";
+import { refuse } from "@/lib/actions/refusal";
 import { checkAnswer, checkInBackground, isChecking } from "./check-answer";
 import { startConsistency } from "./consistency";
 import { draftResponse } from "./draft";
 import { applyDraftingNotes, setDraftingNotes } from "./notes";
+import { setDraftingSpeed } from "./speed";
+import { DRAFTING_SPEED } from "@/lib/domain/enums";
 import { personNote, revisedFrom, revisionNotes } from "./revise";
 import * as P from "./drafting-previews";
 
@@ -107,6 +111,64 @@ export const DRAFTING_ACTIONS = {
     },
   }),
 
+  /**
+   * D-506 step 2: Take back this run. First drafts start with no press, so the person can take a whole run back: every
+   * draft and expert question it wrote that nobody changed since, and every best guess still waiting. Undo this turn does
+   * not reverse it, so Ask puts it on a card, and only a person's press withdraws the run. Put back the first drafts
+   * (D-506b) brings it back: nothing is final until the RFP is sent.
+   */
+  take_back_first_drafts: defineAction({
+    name: "take_back_first_drafts",
+    title: "Take back the first drafts",
+    describe: "Withdraws the drafts, expert questions and waiting best guesses the RFP's newest first-drafts run wrote, where nobody changed them since.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "put_back_first_drafts" },
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => {
+      const run = takeBackPreview(db, i.rfp_id);
+      if (!run.ok) return refuse("invalid_input", run.message);
+      const n = run.changes.size + run.guesses;
+      return { says: `Take back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { changes: run.changes.size, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
+    },
+    lasting: "Each question goes back to empty or to its version before the draft, and a draft or guess someone changed stays.",
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const r = takeBackRun(db, principal, i);
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
+  /**
+   * D-506b: Put back the first drafts. What Take back withdrew comes back as it was, with no model run: each draft with its
+   * sources, and each best guess waiting for a person again. One whose question was answered since stays out.
+   */
+  put_back_first_drafts: defineAction({
+    name: "put_back_first_drafts",
+    title: "Put back the first drafts",
+    describe: "Brings back the drafts and best guesses that Take back the first drafts withdrew, where the question has no answer since.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "take_back_first_drafts" },
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => {
+      const run = putBackPreview(db, i.rfp_id);
+      if (!run.ok) return refuse("invalid_input", run.message);
+      const n = run.drafts + run.guesses;
+      return { says: `Put back ${n} ${n === 1 ? "change" : "changes"} from the first drafts`, shows: { drafts: run.drafts, best_guesses: run.guesses }, versions: { [`first-drafts:${i.rfp_id}`]: run.correlation_id } };
+    },
+    lasting: "Each draft and best guess is back as it was before the take back, and first drafts may start again.",
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const r = putBackRun(db, principal, i);
+      return { ok: r.ok, message: r.message };
+    },
+  }),
+
   /** D-025: matched questions start from what was sent to this client last time. No model call; the checks after are the person's. */
   answer_reuse_last_time: defineAction({
     name: "answer_reuse_last_time",
@@ -143,17 +205,21 @@ export const DRAFTING_ACTIONS = {
     who: "writer",
     undo: "none",
     back: { act: "answer_send_back" },
-    input: z.object({ rfp_id, leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose.") }),
+    input: z.object({
+      rfp_id,
+      section_id: z.string().min(1).nullish().describe("D-530: one section's clean answers only, from the RFP's Document page; null for every section."),
+      leave_out: z.array(z.string()).default([]).describe("The answers the person left out, which only they choose."),
+    }),
     person: [{ name: "leave_out", label: "Answers to leave out", kind: "leave_out" }],
     preview: (i, { db }) => P.approveCleanPreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
-      const clean = cleanAnswerIds(db, i.rfp_id);
-      if (!clean.length) return { ok: false, message: "No answer is clean right now. Each needs a read." };
+      const clean = i.section_id ? cleanInSection(db, i.rfp_id, i.section_id) : cleanAnswerIds(db, i.rfp_id);
+      if (!clean.length) return { ok: false, message: i.section_id ? "No answer in this section is clean right now. Each needs a read." : "No answer is clean right now. Each needs a read." };
       const ids = clean.filter((id) => !i.leave_out.includes(id));
       if (!ids.length) return { ok: false, message: "Every clean answer is left out, so nothing was approved." };
-      const { approved } = approveCleanAnswers(db, i.rfp_id, principal.actor_id, ids);
+      const { approved } = approveCleanAnswers(db, i.rfp_id, principal.actor_id, ids, i.section_id ?? undefined);
       return approved
         ? { ok: true, message: `Approved ${approved} clean ${approved === 1 ? "answer" : "answers"} as ${actorName(principal.actor_id)}, each as a separate record.` }
         : { ok: false, message: "None could be approved. Open them one at a time." };
@@ -269,6 +335,20 @@ export const DRAFTING_ACTIONS = {
     run: (i, { db, principal }): Said => setDraftingNotes(db, { ...i, actor_id: principal.actor_id }),
   }),
 
+  /** D-515. The RFP's drafting speed: Standard or Full. New drafts and revisions follow it. Undo this turn puts the speed before back. */
+  drafting_speed_set: defineAction({
+    name: "drafting_speed_set",
+    title: "Set the drafting speed",
+    describe: "Sets how fully new drafts on the RFP answer, standard (short and direct) or full (every part in depth), and leaves answers already drafted as they are.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ rfp_id, speed: z.enum(DRAFTING_SPEED).describe("standard for short, direct answers; full for every part answered in depth.") }),
+    preview: (i, { db }) => P.speedPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => setDraftingSpeed(db, { ...i, actor_id: principal.actor_id }),
+  }),
+
   /** D-178. The consistency pass: every drafted answer read together, edits proposed. Approved answers are read, never edited. */
   drafting_check_consistency: defineAction({
     name: "drafting_check_consistency",
@@ -323,16 +403,15 @@ export const DRAFTING_ACTIONS = {
       // D-204: "Accept and resolve", one press. The threads it settles are read before the words move.
       const settles = i.resolve === true && input?.decision === "accepted" && principal.via !== "ask" ? settledThreads(db, input.change_id, input.edited_text) : [];
       if (!input) return { ok: false, message: "A change is accepted or rejected." };
-      const who = { ids: [principal.person_id, principal.actor_id], role: principal.role };
-      const result = decideProposed(db, { ...input, rfp_id: i.rfp_id, actor_id: principal.actor_id, who });
+      const result = decideProposed(db, { ...input, rfp_id: i.rfp_id, actor_id: principal.actor_id });
       if (!(result.ok && result.version && result.target.target_type === "response_item")) return { ok: result.ok, message: result.message };
       const resolved = settles.filter((thread_id) => resolveThread(db, principal, { rfp_id: i.rfp_id, thread_id }).ok).length;
       const message = resolved ? `${result.message} Resolved ${resolved === 1 ? "the comment on its words" : `${resolved} comments`}.` : result.message;
       // An accepted answer is a new version: the checks read it, as after any edit.
       const latest = currentResponse(db, result.target.target_id);
       if (latest) checkInBackground(db, await gatewayOf(gateway), latest.response_item_id);
-      const touched = touchedEntries(db, input.change_id, who);
-      const facts = touchedFacts(db, input.change_id, who);
+      const touched = touchedEntries(db, input.change_id);
+      const facts = touchedFacts(db, input.change_id);
       return { ok: result.ok, message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) };
     },
   }),
@@ -361,12 +440,11 @@ export const DRAFTING_ACTIONS = {
       // A page's press reads the same refusals as the card: only a pending change to an approved answer.
       const held = P.acceptApprovePreview(db, i);
       if (!("says" in held)) return { ok: false, message: held.message };
-      const who = { ids: [principal.person_id, principal.actor_id], role: principal.role };
-      const result = decideProposed(db, { change_id: i.change_id, decision: "accepted", ...(i.seen_version != null ? { seen_version: i.seen_version } : {}), rfp_id: i.rfp_id, actor_id: principal.actor_id, who });
+      const result = decideProposed(db, { change_id: i.change_id, decision: "accepted", ...(i.seen_version != null ? { seen_version: i.seen_version } : {}), rfp_id: i.rfp_id, actor_id: principal.actor_id });
       if (!(result.ok && result.version && result.target.target_type === "response_item")) return { ok: result.ok, message: result.message };
       // Writer view W2: where the change lives in the library is asked here as after a plain Accept.
-      const touched = touchedEntries(db, i.change_id, who);
-      const facts = touchedFacts(db, i.change_id, who);
+      const touched = touchedEntries(db, i.change_id);
+      const facts = touchedFacts(db, i.change_id);
       const said = (message: string) => ({ ok: true, message, ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) });
       const latest = currentResponse(db, result.target.target_id);
       if (!latest) return said(result.message);

@@ -1,9 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { questionName } from "@/lib/rfp/source-label";
-import { and, asc, desc, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { ActionRefusalCode } from "@/lib/actions/refusal";
 import { closedRefusal } from "@/lib/actions/refusals";
-import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import type { PROPOSED_CHANGE_SOURCE } from "@/lib/domain/enums";
 import { content_items, proposed_changes, requirements, response_items, rfp_opportunities, source_references, type ProposalProvenance } from "@/lib/domain/schema";
@@ -80,7 +79,6 @@ export function propose(
       correlation_id: fromUpload(input.source) ? `import-${batch_id}` : batch_id,
       rfp_id: input.rfp_id,
       event_type: "proposed_change.proposed",
-      actor_type: fromUpload(input.source) ? "user" : "system",
       actor_id: input.actor_id,
       new_state: "pending",
       related_object_type: input.proposals.length === 1 ? input.proposals[0].target_type : null,
@@ -91,13 +89,21 @@ export function propose(
   return batch_id;
 }
 
+/** The proposal of these words for this item, decided or not: one still waiting first, else the newest. Where a file brought back twice says its edit already waits. */
+export function earlierProposal(db: Db, target_id: string, text: string): Pick<ProposedChange, "proposed_change_id" | "batch_id" | "decision"> | null {
+  return (
+    db
+      .select({ proposed_change_id: proposed_changes.proposed_change_id, batch_id: proposed_changes.batch_id, decision: proposed_changes.decision })
+      .from(proposed_changes)
+      .where(and(eq(proposed_changes.target_id, target_id), eq(proposed_changes.proposed_text, text)))
+      .orderBy(sql`${proposed_changes.decision} = 'pending' desc`, desc(proposed_changes.created_at), desc(proposed_changes.proposed_change_id))
+      .get() ?? null
+  );
+}
+
 /** True when these words were already proposed for this item, decided or not: the same proposal never lists twice. */
 export function proposedBefore(db: Db, target_id: string, text: string): boolean {
-  return !!db
-    .select({ id: proposed_changes.proposed_change_id })
-    .from(proposed_changes)
-    .where(and(eq(proposed_changes.target_id, target_id), eq(proposed_changes.proposed_text, text)))
-    .get();
+  return earlierProposal(db, target_id, text) !== null;
 }
 
 /** D-422: the passes that rewrite an answer from its sources, so a rewrite that moved on can be drawn again. */
@@ -207,28 +213,8 @@ class Refusal extends Error {
   }
 }
 
-/** The person deciding: their person and actor ids (either may own an entry) and their role. */
-export interface Decider {
-  ids: readonly string[];
-  role: Role;
-}
-
 /** D-423. */
 export const GUESS_MOVED_ON = "The answer changed since this best guess was written. Write a new best guess on the answer as it stands.";
-
-export const OWNER_DECIDES = "This change was sent to the entry's owner. They, or a super admin, accept it.";
-
-/**
- * Writer view W2: a change a writer sent from an answer to a library entry is the
- * entry owner's to accept, or a super admin's; the writer who sent it only asked. Every other change
- * is anyone's who can write. An entry with no owner is anyone's. The rule lives here so every path
- * that decides a change (the library page, an RFP's review, Ask's press) holds it the same way.
- */
-export function mayDecide(db: Db, change: Pick<ProposedChange, "source" | "target_type" | "target_id">, who: Decider): boolean {
-  if (change.source !== "writer" || change.target_type !== "content_item" || who.role === "super_admin") return true;
-  const owner = db.select({ owner_id: content_items.owner_id }).from(content_items).where(eq(content_items.content_item_id, change.target_id)).get()?.owner_id ?? null;
-  return !owner || who.ids.includes(owner);
-}
 
 const claimKey = (claim: string) => claim.replace(/[.\s]+$/, "").toLowerCase();
 
@@ -309,8 +295,6 @@ export function decideProposed(
     rfp_id?: string | null;
     /** The version the person read it against; accepting refuses when the answer has moved past it. */
     seen_version?: number;
-    /** Who is deciding, for the owner rule (`mayDecide`). Every path a person decides on passes it. */
-    who?: Decider;
     /** The Ask turn an Undo is taking back, when this rejection withdraws words it proposed. */
     undoes_turn?: string;
   },
@@ -320,7 +304,6 @@ export function decideProposed(
   if (!change || (input.rfp_id !== undefined && change.rfp_id !== input.rfp_id)) return { ok: false, message: "No such change.", code: "stale_card" };
   if (change.action !== null || change.target_type === "action") return { ok: false, message: "This change runs an act, so it is accepted from its card, not as words." };
   if (change.decision !== "pending") return { ok: false, message: `This change was already ${change.decision}.`, code: "stale_card" };
-  if (input.who && !mayDecide(db, change, input.who)) return { ok: false, message: OWNER_DECIDES, code: "not_allowed" };
   // D-423: a best guess is kept only against the version it was written on; a newer one gets a new guess.
   if (input.decision === "accepted" && change.source === "best_guess" && change.target_type === "response_item") {
     const now = db.select({ v: response_items.version }).from(response_items).where(eq(response_items.requirement_id, change.target_id)).orderBy(desc(response_items.version)).get()?.v ?? 0;

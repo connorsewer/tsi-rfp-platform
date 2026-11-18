@@ -12,6 +12,7 @@ import { keep, type Members } from "./members";
 import { monthDay } from "@/lib/format/date";
 import { count } from "@/lib/format/count";
 import { teamZone } from "@/lib/time/zone";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * Insights › Team. What is waiting on each function, and how fast SMEs answer. Work is grouped
@@ -51,9 +52,9 @@ const SENT = WENT_OUT_STATES;
  */
 export function bidLoad(db: Db, now = new Date(), ids: Set<string> | null = null, range: Range | null = null, writer: string | null = null, m?: Members): BidLoad[] {
   const names = peopleNames(db);
-  const soon = now.getTime() + 14 * DAY;
+  const soon = now.getTime() + 14 * DAY_MS;
   // Sent in the period, by the deadline; All time keeps the card's own 12 months.
-  const span = range ?? { start: now.getTime() - 365 * DAY, end: now.getTime() + 1 };
+  const span = range ?? { start: now.getTime() - 365 * DAY_MS, end: now.getTime() + 1 };
   const load = new Map<string, BidLoad>();
   // D-132: practice RFPs stay out.
   for (const r of db.select().from(rfp_opportunities).where(and(notPractice(rfp_opportunities.rfp_id), notDuplicate(rfp_opportunities.rfp_id))).all()) {
@@ -127,7 +128,6 @@ export function functionFor(key: string | null | undefined): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-const DAY = 86_400_000;
 /** The kind of a waiting item, as the panel says it (Design MUST 7). */
 const KIND_WORD: Record<WorkKind, string> = { tasks: "Task", sme: "Expert question", reviews: "Review" };
 const round1 = (n: number) => Math.round(n * 10) / 10;
@@ -152,7 +152,7 @@ export function teamInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FI
     const person = personId ? roster.get(personId) : undefined;
     const fn = person?.dept?.trim() || functionFor(fallback);
     const from = new Date(since).getTime();
-    const waited = Math.max(0, Math.floor((now.getTime() - from) / DAY)) || 0;
+    const waited = Math.max(0, Math.floor((now.getTime() - from) / DAY_MS)) || 0;
     const who = person ? person.name : personId ? "Not on the people list" : null;
     // A task not started yet is not waiting: it says when it starts.
     const when = from > now.getTime() ? `Starts ${monthDay(since, teamZone())}` : `Waiting ${count(waited, "day")}`;
@@ -199,7 +199,7 @@ export function teamInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FI
     const start = new Date(q.dispatch_approved_at ?? q.created_at).getTime();
     const end = new Date(q.answered_at).getTime();
     if (Number.isNaN(start) || Number.isNaN(end) || end < start) continue;
-    const d = (end - start) / DAY;
+    const d = (end - start) / DAY_MS;
     const person = q.sme_person_id ? roster.get(q.sme_person_id) : undefined;
     const fn = person?.dept?.trim() || functionFor(q.domain);
     days.set(fn, [...(days.get(fn) ?? []), d]);
@@ -217,7 +217,7 @@ export function teamInsights(db: Db, now = new Date(), f: InsightsFilter = NO_FI
     open_tasks: open.length,
     overdue_tasks: open.filter((t) => t.due_at < nowIso).length,
     sme_waiting: waiting.length,
-    oldest_wait_days: waitStarts.length ? Math.max(0, Math.floor((now.getTime() - Math.min(...waitStarts)) / DAY)) : null,
+    oldest_wait_days: waitStarts.length ? Math.max(0, Math.floor((now.getTime() - Math.min(...waitStarts)) / DAY_MS)) : null,
     reviews_waiting: reviews.length,
     reply_median_days: overall === null ? null : round1(overall),
     answered: all.length,

@@ -10,7 +10,8 @@
     "text": "AI assistants should approve sending every expert question that is waiting and make the experts' links now."
   },
   "targets": [
-    "sme_question_send"
+    "sme_question_send",
+    "sme_questions_send_to_expert"
   ],
   "say": [
     "What does the buyer want to know here?"

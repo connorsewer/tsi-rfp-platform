@@ -1,4 +1,5 @@
-import { and, desc, eq, gt, inArray, isNull, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNull, or, getTableColumns } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import { z } from "zod";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -397,7 +398,7 @@ export const READ_OPS: Op[] = [
     },
     run: ({ db }, { after_sequence = 0, rfp_id, limit = 100 }) => {
       const rows = db
-        .select()
+        .select({ ...getTableColumns(workflow_events), actor_type: typeByRule() })
         .from(workflow_events)
         // D-132: events on a practice RFP stay out (an rfp_id naming one is refused in runOp).
         .where(

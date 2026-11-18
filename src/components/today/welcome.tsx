@@ -9,6 +9,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { TOUR_SEEN_KEY } from "@/components/shell/tour-card";
 import { withGuide } from "@/lib/tour/guide";
 import { TextLink } from "@/components/tsi/text-link";
+import { HIT_AREA } from "@/components/ui/hit-area";
+import { cn } from "@/lib/utils";
 
 export interface WelcomeChapter {
   key: string;
@@ -76,7 +78,7 @@ export function Welcome({
         <h2 id="welcome-title" className="min-w-0 flex-1 text-body font-semibold">
           Welcome, {name}
         </h2>
-        <button type="button" onClick={close} aria-label="Close the welcome" className="-mt-1 -mr-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring">
+        <button type="button" onClick={close} aria-label="Close the welcome" className={cn(HIT_AREA, "-mt-1 -mr-1.5 inline-grid size-7 shrink-0 place-items-center rounded-sm text-muted-foreground outline-none hover:bg-surface-hover hover:text-foreground focus-visible:focus-ring")}>
           <X aria-hidden className="size-3.5" />
         </button>
       </div>
@@ -86,7 +88,7 @@ export function Welcome({
           <li key={c.key}>
             <Link
               href={c.href}
-              className="group -mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring"
+              className="group -mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 pointer-coarse:min-h-11 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring"
             >
               <Compass aria-hidden className={i === 0 ? "size-3.5 shrink-0 text-activity" : "size-3.5 shrink-0 text-muted-foreground"} />
               <span className="min-w-0 flex-1">{i === 0 ? `Start the tour: ${c.title}` : c.title}</span>
@@ -101,7 +103,7 @@ export function Welcome({
         )}
         <li>
           {/* D-173: the whole process on one screen, with every other tour. The welcome stays until it's closed. */}
-          <Link href={withGuide(pathname, params.toString(), true)} scroll={false} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
+          <Link href={withGuide(pathname, params.toString(), true)} scroll={false} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 pointer-coarse:min-h-11 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
             <BookOpenText aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
             <span className="min-w-0 flex-1">How the app works</span>
             <span className="shrink-0 text-meta text-muted-foreground">Every stage and tour</span>
@@ -109,7 +111,7 @@ export function Welcome({
         </li>
         {extra && (
           <li>
-            <Link href={extra.href} onClick={close} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
+            <Link href={extra.href} onClick={close} className="-mx-2 flex items-center gap-2.5 rounded-sm px-2 py-1.5 pointer-coarse:min-h-11 text-table outline-none hover:bg-surface-hover focus-visible:focus-ring">
               <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1">{extra.label}</span>
             </Link>
@@ -122,7 +124,7 @@ export function Welcome({
 
 function PracticeRow({ href, minutes, label = "Practice on a sample RFP" }: { href: string | null; minutes: number; label?: string }) {
   const [pending, start] = useTransition();
-  const row = "-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-sm px-2 py-1.5 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring";
+  const row = "-mx-2 flex w-[calc(100%+1rem)] items-center gap-2.5 rounded-sm px-2 py-1.5 pointer-coarse:min-h-11 text-left text-table outline-none hover:bg-surface-hover focus-visible:focus-ring";
   const inner = (
     <>
       <FlaskConical aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />

@@ -1,0 +1,77 @@
+{
+ "key": "e7d68c2c653e27cf15fb01049428e663",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0410a6bca7ffe054006afb253ca2d087d1a42747099b0b92f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0410a6bca7ffe054006afb253ca2d087d1a42747099b0b92f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0410a6bca7ffe054006afb253ca2d087d1a42747099b0b92f7",
+   "delta": "The file names three submission forms: **Appendix A – Questionnaire**, **Appendix B – Form of Proposal**, and **Appendix C – Pricing Schedule**. It says to return the questionnaire in its original format, sign the Form of Proposal, and complete the Pricing Schedule. [[⟨id:9⟩]]\n\nIt also mentions a **non-disclosure agreement** that the successful proponent would sign. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0410a6bca7ffe054006afb253ca2d087d1a42747099b0b92f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0410a6bca7ffe054006afb253ca2d087d1a42747099b0b92f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17236,
+     "noCache": 3,
+     "cacheRead": 16571,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17236,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 662
+      },
+      "cached_tokens": 16571
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17368
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0410a6bca7ffe054006afb253ba6a487d1b92917752044ea75",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

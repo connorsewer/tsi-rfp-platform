@@ -6,6 +6,7 @@ import type * as E from "@/lib/domain/enums";
 import { extractText } from "./extract-text";
 import { safeFilename } from "./filename";
 import { addPackageItems } from "./store";
+import { CANNOT_REPLACE_RFP, mayReplace, setReplaces } from "./replaces";
 import { correctPackageItem } from "./corrections";
 import { isBackground, KEEP_UNREAD, validRound, type BackgroundKind } from "./file-roles";
 import { lastTriageEvent } from "./stage-checks";
@@ -25,7 +26,7 @@ import { ADD_FILES_NOTE_MAX, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "./uploa
 
 export interface AddFilesInput {
   /** `requirements_source`: the person's tick, Read for requirements or not; unset lets the app decide. */
-  files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean | null; /** Background, not part of the RFP: its kind and, for an earlier round, the year. It is never read for requirements. */ background?: { kind: BackgroundKind; round?: number | null }; /** D-384: the type a person chose ("Addendum or answers to questions", "Contract or terms to review"); kept by the inventory. */ document_type?: "addendum" | "terms" | null }>;
+  files: Array<{ original_filename: string; buffer: Buffer; requirements_source?: boolean | null; /** Background, not part of the RFP: its kind and, for an earlier round, the year. It is never read for requirements. */ background?: { kind: BackgroundKind; round?: number | null }; /** D-384: the type a person chose ("Addendum or answers to questions", "Contract or terms to review"); kept by the inventory. */ document_type?: "addendum" | "terms" | null; /** D-524: the earlier file this one replaces when its name differs ("v2" to "v3"); the name match covers a same-named copy. */ replaces?: string | null }>;
   /** Why these arrived, in the person's words ("Addendum 2"). Kept on each captured event. */
   note?: string | null;
   added_by: string;
@@ -40,7 +41,7 @@ export interface AddedFile {
   original_filename: string;
   size_bytes: number;
   /** The earlier file of the same name this one replaces, if any. */
-  supersedes: { package_item_id: string; identical_bytes: boolean; captured_at: string } | null;
+  supersedes: { package_item_id: string; identical_bytes: boolean; captured_at: string; original_filename: string | null } | null;
   text: AddedFileText;
   /** Read for requirements (true), not (false), or the app decides by type (null). */
   requirements_source: boolean | null;
@@ -87,6 +88,15 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
   if (!added_by) throw new AddFilesError("Name the person adding these files.");
 
   const files = input.files.filter((f) => f.buffer.length > 0);
+  // D-524: an earlier file a person names must be one this file may replace, checked before anything is stored.
+  for (const f of files) {
+    if (!f.replaces) continue;
+    const old = db.select().from(package_items).where(and(eq(package_items.package_item_id, f.replaces), eq(package_items.rfp_id, rfp_id))).get();
+    if (!old) throw new AddFilesError("The file it replaces is not in this RFP's files.");
+    if (db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.supersedes_package_item_id, f.replaces)).get()) throw new AddFilesError(`“${old.original_filename ?? old.normalized_display_name}” is already replaced by a later file. Choose the newest copy.`);
+    if (!mayReplace(!!f.background, isBackground(old))) throw new AddFilesError(CANNOT_REPLACE_RFP);
+    if (files.filter((g) => g.replaces === f.replaces).length > 1) throw new AddFilesError("Two new files cannot replace the same earlier file.");
+  }
   if (files.length === 0) throw new AddFilesError("Choose at least one file. Empty files are skipped.");
   const total = files.reduce((n, f) => n + f.buffer.length, 0);
   if (total > UPLOAD_LIMIT_BYTES) throw new AddFilesError(`These files come to more than ${UPLOAD_LIMIT_MB} MB. Add them in smaller batches.`);
@@ -113,10 +123,19 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
     { correlation_id, actor_type: "user", metadata: { note, added_after_rfp_created: true } },
   );
 
+  // D-524: a person's choice of the earlier file, set as they chose (over a same-name match), through the one function.
+  for (const [n, row] of rows.entries()) {
+    const replaces = files[n]?.replaces;
+    if (!replaces || row.supersedes_package_item_id === replaces) continue;
+    const set = setReplaces(db, { rfp_id, package_item_id: row.package_item_id, replaces, background: !!files[n]?.background, by: { actor_type: "user", actor_id: added_by, correlation_id } });
+    if (!set.ok) throw new AddFilesError(set.message);
+    row.supersedes_package_item_id = replaces;
+  }
+
   const previous = new Map(
     rows.some((r) => r.supersedes_package_item_id)
       ? db
-          .select({ id: package_items.package_item_id, checksum: package_items.checksum, captured_at: package_items.downloaded_or_captured_at })
+          .select({ id: package_items.package_item_id, checksum: package_items.checksum, captured_at: package_items.downloaded_or_captured_at, name: package_items.original_filename })
           .from(package_items)
           .where(inArray(package_items.package_item_id, rows.map((r) => r.supersedes_package_item_id).filter((x): x is string => !!x)))
           .all()
@@ -160,6 +179,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
             package_item_id: row.supersedes_package_item_id,
             identical_bytes: previous.get(row.supersedes_package_item_id)?.checksum === row.checksum,
             captured_at: previous.get(row.supersedes_package_item_id)?.captured_at ?? "",
+            original_filename: previous.get(row.supersedes_package_item_id)?.name ?? null,
           }
         : null,
       text,

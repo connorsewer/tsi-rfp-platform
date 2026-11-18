@@ -287,15 +287,19 @@ const CASES: Record<
   },
   // Drafting: the notes, and question owners, one or a group. Every question is without an owner here.
   drafting_notes_save: { input: (s) => ({ rfp_id: s.rfp_id, notes: "Call the client the carrier throughout." }) },
+  drafting_speed_set: { input: (s) => ({ rfp_id: s.rfp_id, speed: "full" }) },
   owner_assign: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, owner_id: "p-neil", reason: null }) },
   // Two rows to one person, and both back.
   owner_assign_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], owner_id: "p-neil", reason: null }), changes: 2 },
+  // D-509: the expert of two rows, one event each; Undo puts each back to no choice.
+  requirement_expert_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], person_id: "p-neil" }), changes: 2 },
+  // D-523: two rows ticked, one event each; Undo takes both ticks off.
+  requirement_check: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], checked: true }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
   // Draft › Proposal and the registry. The details come back to the defaults; Joanna's fact to her, yearly, its last change and all.
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
-    role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
   // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joanna's own words change or go, and come back.
@@ -322,6 +326,11 @@ const CASES: Record<
   expert_document_close: {
     before: async (s) => expertDocument(s),
     input: (s) => ({ rfp_id: s.rfp_id, expert_document_id: DOC }),
+  },
+  // D-412: the W-9, linked and out with Neil, taken back; reopening puts the send and its link back.
+  form_take_back: {
+    before: async (s) => formOut(s),
+    input: (s) => ({ rfp_id: s.rfp_id, required_artifact_id: s.w9.required_artifact_id }),
   },
   sme_question_edit: {
     before: async (s) => expertQuestion(s),
@@ -355,6 +364,7 @@ const CASES: Record<
   },
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
   destination_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, destination: "portal" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  destination_set_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], destination: "spreadsheet_via_word" }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-261: how a heading prints goes back to what it was.
   heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
@@ -416,6 +426,25 @@ const CASES: Record<
     pages: PACKAGE_PAGE,
   },
   package_file_correct: { before: async (s) => packageFiles(s), input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp", document_type: "addendum", required_for_response: true }), pages: PACKAGE_PAGE },
+  // D-524: a person says the RFP's new copy replaces the first one, of another name.
+  package_file_replaces: {
+    before: async (s) => {
+      packageFiles(s);
+      s.db.insert(S.package_items).values({ package_item_id: "pi-rfp-v2", rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "RFP v2.pdf", normalized_display_name: "RFP v2.pdf", captured_by: "joanna.neal", document_type: "solicitation", version_status: "current", storage_reference: "x/RFP v2.pdf" }).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, package_item_id: "pi-rfp-v2", replaces: "pi-rfp" }),
+    pages: PACKAGE_PAGE,
+  },
+  // D-524 PR 2: a question that came only from a background file goes off the list, and Undo puts it back.
+  requirement_take_off_dropped: {
+    before: async (s) => {
+      s.db.insert(S.package_items).values({ package_item_id: "pi-old", rfp_id: s.rfp_id, source_type: "manual_upload", original_filename: "Old questions.xlsx", normalized_display_name: "Old questions.xlsx", captured_by: "joanna.neal", document_type: "questionnaire", version_status: "reference", storage_reference: "x/Old questions.xlsx" }).run();
+      const ref = s.db.insert(S.source_references).values({ source_object_type: "package_item", source_object_id: "pi-old", locator_type: "page", locator_value: "Sheet 1", captured_by: "joanna.neal" }).returning().get().source_reference_id;
+      s.db.update(S.requirements).set({ source_reference_ids: [ref] }).where(eq(S.requirements.requirement_id, s.phones.requirement_id)).run();
+    },
+    input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.phones.requirement_id] }),
+    pages: PACKAGE_PAGE,
+  },
   package_set_method: { input: (s) => ({ rfp_id: s.rfp_id, method: "email" }), pages: PACKAGE_PAGE },
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
   // The Library: an entry's own acts, the bulk ones over two entries, and the expert map's owners.
@@ -438,7 +467,10 @@ const CASES: Record<
     input: () => ({ content_item_id: "ci-coi", entity: "TSI Canada", person: "Jordan Rivers" }),
     pages: () => ["/content", "/content/ci-coi", "/content/review"],
   },
-  fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), role: "super_admin", pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  // D-536: a writer's new value and check come back, the check the change replaced with them.
+  fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
 };
 
@@ -491,6 +523,13 @@ function expertDocument(s: Setup) {
   expertQuestion(s);
   s.db.insert(S.expert_documents).values({ expert_document_id: DOC, rfp_id: s.rfp_id, person_id: "p-neil", title: "References", mode: "items", created_by: "nikki.parker" }).run();
   s.db.update(S.sme_questions).set({ expert_document_id: DOC }).where(eq(S.sme_questions.sme_question_id, SMEQ)).run();
+}
+
+/** D-412: the W-9 linked to pages 3 to 4 of a file and out with Neil to fill in, on the expert document and question above. */
+function formOut(s: Setup) {
+  expertDocument(s);
+  s.db.update(S.required_artifacts).set({ form_place: { requirement_id: null, package_item_id: "pi-forms", from_page: 3, to_page: 4, by: "nikki.parker", at: "2026-11-01T15:00:00.000Z" } }).where(eq(S.required_artifacts.required_artifact_id, s.w9.required_artifact_id)).run();
+  s.db.update(S.expert_documents).set({ ask_kind: "complete_form", required_artifact_id: s.w9.required_artifact_id, title: "W-9" }).where(eq(S.expert_documents.expert_document_id, DOC)).run();
 }
 
 /** A question for the buyer Neil drafted by hand, about 4.2, waiting to send. */

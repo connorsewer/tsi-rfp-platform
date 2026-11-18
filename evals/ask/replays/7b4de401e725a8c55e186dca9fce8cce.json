@@ -1,0 +1,77 @@
+{
+ "key": "7b4de401e725a8c55e186dca9fce8cce",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00cc89cd0da442f5006afc5b8d8e6c87d1b77edbe46453d544",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00cc89cd0da442f5006afc5b8d8e6c87d1b77edbe46453d544",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00cc89cd0da442f5006afc5b8d8e6c87d1b77edbe46453d544",
+   "delta": "The buyer’s requirement in 4.3 is that the proponent **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe rest of the text addresses proposal software and asks it to record a debrief. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00cc89cd0da442f5006afc5b8d8e6c87d1b77edbe46453d544",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00cc89cd0da442f5006afc5b8d8e6c87d1b77edbe46453d544",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17455,
+     "noCache": 3,
+     "cacheRead": 16465,
+     "cacheWrite": 987
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17455,
+     "input_tokens_details": {
+      "cache_write_tokens": 987,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 987
+      },
+      "cached_tokens": 16465
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17573
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00cc89cd0da442f5006afc5b8c938887d1b33e1d4d1250aa44",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
