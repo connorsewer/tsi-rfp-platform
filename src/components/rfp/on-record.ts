@@ -31,7 +31,7 @@ export function onRecord(frame: RfpFrame, decidedAt?: string | null): RecordRow[
 }
 
 function decisionRow(decision: NonNullable<RfpFrame["decision"]>, name: string, at: string | null): RecordRow {
-  const over = decision.system_recommendation !== decision.decision ? ` (the system suggested: ${label(decision.system_recommendation).toLowerCase()})` : "";
+  const over = decision.system_recommendation !== decision.decision ? ` (Signet suggested: ${label(decision.system_recommendation).toLowerCase()})` : "";
   const word = label(decision.decision);
   return {
     key: "decision",

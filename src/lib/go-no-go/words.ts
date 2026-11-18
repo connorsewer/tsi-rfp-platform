@@ -90,7 +90,7 @@ const bidderName = (s: GoNoGoSummary): string | null => (s.rfp.entity && isEntit
 function headlineOf(s: GoNoGoSummary, name: Name, zone: string): Pick<SummaryWords, "headline" | "sub" | "conditions" | "rationale"> {
   const h = s.headline;
   if (h.state === "decided") {
-    const went = h.suggested ? ` The system suggested ${lower(h.suggested)}.` : "";
+    const went = h.suggested ? ` Signet suggested ${lower(h.suggested)}.` : "";
     return {
       headline: `${label(h.decision)}.`,
       sub: `Decided by ${name(h.decided_by)} on ${monthDayYear(h.decided_at, zone)}.${went}`,
