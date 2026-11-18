@@ -25,9 +25,9 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await expect(bar(page)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${RFP}/drafting/registry$`));
     await expect(bar(page).getByRole("link")).toHaveText(["Start", "Plan", "Draft", "Sign-off", "Send", "Go or no-go"]);
-    // The facts registry sits under Draft, and Draft's views stay one press away.
+    // The facts registry sits under Draft; no second row of views, the breadcrumb names it.
     await expect(bar(page).getByRole("link", { name: "Draft" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("navigation", { name: "Draft views" }).getByRole("link", { name: "Facts registry" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Draft views" })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Draft");
     // An RFP opens on Start in Lite.
     await open(page, RFP);
@@ -35,7 +35,12 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     // Send holds Final QA and Debrief, so nothing in Full is out of reach.
     await bar(page).getByRole("link", { name: "Send" }).click();
-    await expect(page.getByRole("navigation", { name: "Send views" }).getByRole("link")).toHaveText(["Final QA", "Export", "Exhibits", "Checklist", "Debrief"]);
+    // Every other view is in More views, grouped by tab, two presses from any page.
+    await page.getByRole("button", { name: "More views" }).click();
+    await expect(page.getByRole("menuitem", { name: "Facts registry" })).toBeVisible();
+    await page.getByRole("menuitem", { name: "Checklist" }).click();
+    await expect(page).toHaveURL(/\/submission$/);
+    await expect(bar(page).getByRole("link", { name: "Send" })).toHaveAttribute("aria-current", "page");
     // At a computer width a long status ("Drafting 209 answers, 21 done") beside the bar never scrolls a tab out of sight: the status moves to
     // its own line first. The fixture runs no job, so this builds the status row by hand: it proves the bar's layout, not the live status.
     const status = "Drafting 209 answers, 21 done · reading the last file now";
@@ -60,7 +65,7 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("button", { name: /^Use Full/ }).click();
     await expect(page.getByRole("navigation", { name: "Stages" })).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`${RFP}/export$`));
+    await expect(page).toHaveURL(new RegExp(`${RFP}/submission$`));
   } finally {
     await backToFull(page);
   }

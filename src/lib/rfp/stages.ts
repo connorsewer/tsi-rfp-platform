@@ -172,9 +172,22 @@ export function locateLiteTab(rest: string[], search = ""): { tab: LiteTab | nul
   return { tab: LITE_TABS.find((p) => p.key === sub?.lite) ?? null, sub };
 }
 
-/** The views a Lite tab holds, in Full's order: the row under the tab until its own page holds the work. */
+/** The views a Lite tab holds, in Full's order. The breadcrumb reads it; the bar lists them in "More views". */
 export function liteTabViews(key: LiteTabKey): SubView[] {
   return [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)].filter((v) => v.lite === key && !v.offRow);
+}
+
+/**
+ * Gap review item 1: Lite shows no second row of views. Every other view sits in one "More views" menu, grouped by the
+ * Lite tab it lights, so any view is two presses away (open the menu, choose the view). A tab's own page is the tab
+ * itself, so it is not listed again; a view that shows only while the RFP has it (the matrix) follows `has`.
+ */
+export function liteMoreViews(has: { matrix?: boolean } = {}): { tab: LiteTab; views: SubView[] }[] {
+  const all = [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)];
+  return LITE_TABS.map((tab) => ({
+    tab,
+    views: all.filter((v) => v.lite === tab.key && v.path !== tab.path && (!v.only || has[v.only])),
+  })).filter((g) => g.views.length > 0);
 }
 
 /** Where /rfps/[id] lands in Lite: Start. */
