@@ -24,7 +24,7 @@ import { monthDay } from "@/lib/format/date";
 import { clipAtWord } from "@/lib/text/clip";
 import { complianceMatrix, confirmInstruction } from "./compliance-matrix";
 import { placementState, startPlacements } from "./compliance-suggest";
-import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa } from "./final-qa";
+import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa, startRefusal } from "./final-qa";
 import { doneCounts } from "@/lib/review/question-done";
 import { howFrom } from "./placement-words";
 import { responseRead, startResponseRead } from "./response-read";
@@ -77,10 +77,13 @@ function startPreview(db: Db, id: string): ActionPreview | ActionRefusal {
   const qa = finalQaStatus(db, id);
   if (qa.state === "in_qa") return nope("Final QA has already started.");
   if (qa.state === "signed_off") return nope("Final QA is already signed off.");
-  if (qa.state === "not_ready") return nope(`${qa.reason} Final QA starts when every question is done.`);
+  const refused = startRefusal(db, id);
+  if (refused) return nope(refused);
+  // D-545: questions not done never stop the start; the card says how many, and the start records them.
+  const { questions, done } = doneCounts(db, id);
   return {
-    says: `Start final QA on ${count(qa.questions, "approved question")}: the RFP moves to Final QA, the whole response is read for conflicts, and each open instruction gets a suggested place`,
-    shows: { moves_to: label("final_qa"), questions: qa.questions, reads: ["The whole response, for conflicts", "Where each open instruction is met"] },
+    says: `Start final QA on ${count(questions, "question")}${done < questions ? `, ${done} done` : ""}: the RFP moves to Final QA, the whole response is read for conflicts, and each open instruction gets a suggested place`,
+    shows: { moves_to: label("final_qa"), questions, not_done: questions - done, reads: ["The whole response, for conflicts", "Where each open instruction is met"] },
     versions: rfpVersion(db, id),
   };
 }
@@ -225,7 +228,7 @@ export const SUBMISSION_ACTIONS = {
     input: z.object({
       rfp_id,
       submission_method: z.enum(SUBMISSION_METHOD, { error: "Pick how this is being submitted." }),
-      rationale: z.string().trim().min(1, { error: "Say why this package is ready to go." }),
+      rationale: z.string().describe("Why it can go, in the person's words, or an empty string (D-545)."),
       conditions: z.array(z.string()),
       package_version: z.string(),
     }),
@@ -264,11 +267,11 @@ export const SUBMISSION_ACTIONS = {
     },
   }),
 
-  /** Final QA's start, allowed once every question is done. It moves the RFP and sets off two reads, so it goes on a card. */
+  /** Final QA's start, from any open state before it (D-545). It moves the RFP and sets off two reads, so it goes on a card. */
   final_qa_start: defineAction({
     name: "final_qa_start",
     title: "Start final QA",
-    describe: "Moves the RFP to Final QA once every question is done, and starts the read of the whole response and the suggested places for open instructions.",
+    describe: "Moves the RFP to Final QA, whatever is still open, and starts the read of the whole response and the suggested places for open instructions.",
     class: "do",
     who: "writer",
     undo: "none",

@@ -1,0 +1,77 @@
+{
+ "key": "d8bbfba42d391119c5c44044d3112fa2",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af3edfa03d5a14c006afdaf7aca3c87d1a129a9dd46ddaa83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af3edfa03d5a14c006afdaf7aca3c87d1a129a9dd46ddaa83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af3edfa03d5a14c006afdaf7aca3c87d1a129a9dd46ddaa83",
+   "delta": "Cedar Plains is not ready to submit. Checklist shows seven blocking checks unmet, including 16 unfinished questions, Final QA, and missing pricing and signed forms. No files have been exported. [[/rfps/⟨id:1⟩/submission]]\n\nClear those checks first. You authorize the submission and record the receipt on Checklist. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af3edfa03d5a14c006afdaf7aca3c87d1a129a9dd46ddaa83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af3edfa03d5a14c006afdaf7aca3c87d1a129a9dd46ddaa83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20433,
+     "noCache": 3,
+     "cacheRead": 20212,
+     "cacheWrite": 218
+    },
+    "outputTokens": {
+     "total": 126,
+     "text": 126,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20433,
+     "input_tokens_details": {
+      "cache_write_tokens": 218,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 218
+      },
+      "cached_tokens": 20212
+     },
+     "output_tokens": 126,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20559
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af3edfa03d5a14c006afdaf79bfa087d196be224810e60473",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
