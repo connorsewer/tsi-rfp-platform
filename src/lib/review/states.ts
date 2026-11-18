@@ -181,7 +181,7 @@ function figureUndo(db: Db, row: ResponseItemRow) {
  */
 function nextVersion(
   db: Db,
-  /** `added`: D-540, words a person added with no source. The edit's event records them as a best guess; no expert is asked. */
+  /** `added`: D-540, words a person added with no source. The edit's event records who added which words; no expert is asked. */
   input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; added?: AddedWords; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
