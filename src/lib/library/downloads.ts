@@ -1,16 +1,16 @@
 import type { Db } from "@/lib/domain/db";
 import { content_items } from "@/lib/domain/schema";
 import type { ExportTable, TableColumn, TableValue } from "@/lib/export/table";
-import { factStewardship } from "@/lib/facts/stewardship";
+import { filterFacts, isFactSort, sortFacts } from "@/lib/facts/registry-list";
+import { libraryFactRows } from "@/lib/facts/registry-rows";
+import { everyWords } from "@/lib/facts/terms";
 import { factEdits } from "@/lib/facts/edits";
-import { registryOverlayView } from "@/lib/governance/registry";
 import { peopleNames } from "@/lib/people/roster";
 import { actorName } from "@/lib/shell/people";
 import { plainText } from "@/lib/text/rich";
-import { teamDay } from "@/lib/time/days";
+import { teamDay, tsiDayOf } from "@/lib/time/days";
 import { editProposals } from "./edit-proposals";
 import { filterRows, parseLibraryParams, sortRows, type LibraryRow } from "./facets";
-import { factLinkCounts } from "./fact-links";
 import { libraryInbox, type CandidateSource } from "./inbox";
 import { lobText, originLabel, topicLabel, trustLabel, typeLabel } from "./labels";
 import { loadLibraryRows } from "./load";
@@ -28,7 +28,7 @@ export const LIBRARY_TABS = ["entries", "review", "inbox", "facts", "owners"] as
 export type LibraryTab = (typeof LIBRARY_TABS)[number];
 export const isLibraryTab = (v: unknown): v is LibraryTab => typeof v === "string" && (LIBRARY_TABS as readonly string[]).includes(v);
 
-/** What a tab's builder may read from the address: the Entries list's search and filters, To review's view and owner. */
+/** What a tab's builder may read from the address: the Entries list's search and filters, To review's view and owner, Facts' filters and sort. */
 export type DownloadQuery = URLSearchParams;
 
 type Row = Record<string, TableValue>;
@@ -154,52 +154,55 @@ function inbox(db: Db, _query: DownloadQuery, now: Date): ExportTable {
   return table("from-rfps", "Library from RFPs", "What waits for a person on From RFPs.", columns, rows, now);
 }
 
-/** Facts: every fact in the facts list with its keeper and when it was last confirmed. */
-function facts(db: Db, _query: DownloadQuery, now: Date): ExportTable {
-  const steward = factStewardship(db);
+const PROOF_WORDS: Record<string, string> = { verified: "Verified", external_safe: "External-safe", needs_verification: "Needs verification", pending: "Pending sign-off", other: "Other" };
+const CHECK_WORDS: Record<string, string> = { current: "Checked", due: "Due for a check", unowned: "No owner" };
+
+/**
+ * Facts (D-534's CSV, now under More): the rows the page shows for the same address (proof, check, owner, cycle,
+ * find, sort), with who keeps each fact and when it is checked, so a fact's owner can work from Excel.
+ */
+function facts(db: Db, query: DownloadQuery, now: Date): ExportTable {
+  const sort = query.get("sort");
+  const list = filterFacts(libraryFactRows(db), { proof: query.get("proof"), check: query.get("check"), owner: query.get("owner"), cycle: query.get("cycle"), q: query.get("q") });
   const roster = peopleNames(db);
-  const links = factLinkCounts(db);
-  const rows = registryOverlayView(db).map((f) => {
-    const s = steward.get(f.fact_id);
-    const l = links.get(f.fact_id);
+  const day = (iso: string | null) => (iso ? tsiDayOf(iso) : "");
+  const rows = sortFacts(list, isFactSort(sort) ? sort : null).map((r) => {
+    // A replaced registry row is kept by the row that replaced it, so its keeping cells stay empty.
+    const s = r.superseded_by ? null : r.steward;
     return {
-      label: f.label,
-      value: f.value_text,
-      unit: f.unit,
-      keeper: s?.owner?.name ?? "",
+      label: r.label,
+      value: r.value_text,
+      unit: r.unit ?? "",
+      source: r.source,
+      note: r.note ?? "",
+      proof: PROOF_WORDS[r.proof.kind] ?? r.proof.label,
+      owner: s?.owner?.name ?? "",
       backup: s?.backup?.name ?? "",
-      checked_at: dayOf(s?.checked_at),
+      checked_at: s ? day(s.checked_at) : "",
       checked_by: s?.checked_by ? actorName(s.checked_by, roster) : "",
-      due_at: dayOf(s?.due_at),
-      review_every: s?.review_every_days ?? null,
-      answers: l?.answers ?? 0,
-      disagree: l?.disagree ?? 0,
-      source: f.source,
-      governance: f.governance,
-      note: f.note,
-      replaced_by: f.superseded_by?.value_text ?? "",
-      id: f.fact_id,
+      cycle: s ? everyWords(s.review_every_days) : "",
+      due_at: s ? day(s.due_at) : "",
+      state: s ? CHECK_WORDS[s.state] : "Replaced",
+      id: r.fact_id,
     };
   });
   const columns: TableColumn[] = [
     { key: "label", label: "Fact" },
     { key: "value", label: "Value" },
     { key: "unit", label: "Unit" },
-    { key: "keeper", label: "Keeper" },
-    { key: "backup", label: "Backup" },
-    { key: "checked_at", label: "Last confirmed" },
-    { key: "checked_by", label: "Confirmed by" },
-    { key: "due_at", label: "Next check" },
-    { key: "review_every", label: "Check every (days)" },
-    { key: "answers", label: "Answers that state it" },
-    { key: "disagree", label: "Answers that disagree" },
     { key: "source", label: "Source" },
-    { key: "governance", label: "Sign-off" },
     { key: "note", label: "Note" },
-    { key: "replaced_by", label: "Replaced by" },
+    { key: "proof", label: "Proof" },
+    { key: "owner", label: "Owner" },
+    { key: "backup", label: "Backup" },
+    { key: "checked_at", label: "Last checked" },
+    { key: "checked_by", label: "Checked by" },
+    { key: "cycle", label: "Cycle" },
+    { key: "due_at", label: "Next check" },
+    { key: "state", label: "State" },
     { key: "id", label: "Id" },
   ];
-  return table("facts", "Library facts", "Every fact in the facts list.", columns, rows, now);
+  return table("facts", "Library facts", "The facts Library › Facts shows.", columns, rows, now);
 }
 
 /** Owners: each entry with no owner and the expert the map suggests, then the topics nobody on the map covers. */

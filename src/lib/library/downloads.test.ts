@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
-import { fact_stewardship, people } from "@/lib/domain/schema";
+import { facts_registry, people } from "@/lib/domain/schema";
+import { filterFacts, sortFacts } from "@/lib/facts/registry-list";
+import { libraryFactRows } from "@/lib/facts/registry-rows";
+import { confirmFact, setFactOwner } from "@/lib/facts/stewardship";
 import { seedUiFixture } from "@/lib/evals/ui-fixture";
 import { tableCsv, tableMarkdown } from "@/lib/export/table";
-import { registryOverlayView } from "@/lib/governance/registry";
-import { teamDay } from "@/lib/time/days";
 import { filterRows, parseLibraryParams, sortRows } from "./facets";
 import { LIBRARY_TABS, libraryTable } from "./downloads";
 import { loadLibraryRows } from "./load";
@@ -32,18 +33,26 @@ describe("libraryTable: each file holds what its tab shows", () => {
     }
   });
 
-  it("Facts lists every fact in the facts list", () => {
-    const t = libraryTable(db, "facts", undefined, now);
-    expect(t.rows.map((r) => r.id).sort()).toEqual(registryOverlayView(db).map((f) => f.fact_id).sort());
-  });
+  it("Facts holds the rows the page shows for the same address, in its order, with who keeps each (D-534)", () => {
+    const fdb = openDb(":memory:");
+    const fact = (fact_id: string, label: string, value_text: string) => fdb.insert(facts_registry).values({ fact_id, label, value_text, source: "registry", governance: "verified", as_of: "2026-01-01" }).run();
+    fact("sites", "Sites", "20+");
+    fact("staff", "Employees", "10,000+");
+    fact("formula", "=HYPERLINK(1)", "1");
+    const neil = fdb.insert(people).values({ name: "Neil Brooks" }).returning().get();
+    setFactOwner(fdb, { fact_id: "sites", owner_id: neil.person_id, backup_id: null, review_every_days: 30, actor_id: "nikki.parker" });
+    setFactOwner(fdb, { fact_id: "staff", owner_id: neil.person_id, backup_id: null, review_every_days: 365, actor_id: "nikki.parker" });
+    confirmFact(fdb, { fact_id: "staff", on: "2026-02-01", actor_id: "nikki.parker" });
 
-  it("Facts names who confirmed a fact, and the day as the team's clock reads it", () => {
-    const fact_id = registryOverlayView(db)[0].fact_id;
-    const person = db.select({ id: people.person_id, name: people.name }).from(people).get()!;
-    db.insert(fact_stewardship).values({ fact_id, confirmed_at: "2026-11-12T03:00:00Z", confirmed_by: person.id }).onConflictDoUpdate({ target: fact_stewardship.fact_id, set: { confirmed_at: "2026-11-12T03:00:00Z", confirmed_by: person.id } }).run();
-    const row = libraryTable(db, "facts", undefined, now).rows.find((r) => r.id === fact_id)!;
-    expect(row.checked_by).toBe(person.name);
-    expect(row.checked_at).toBe(teamDay(new Date("2026-11-12T03:00:00Z")));
+    const t = libraryTable(fdb, "facts", new URLSearchParams({ owner: neil.person_id, sort: "next" }), now);
+    const page = sortFacts(filterFacts(libraryFactRows(fdb), { owner: neil.person_id }), "next");
+    expect(t.rows.map((r) => r.id)).toEqual(page.map((r) => r.fact_id));
+    const lines = tableCsv(t).replace(/^\uFEFF/, "").trim().split("\r\n");
+    expect(lines[0]).toBe("Fact,Value,Unit,Source,Note,Proof,Owner,Backup,Last checked,Checked by,Cycle,Next check,State,Id");
+    expect(lines[1]).toBe("Sites,20+,,registry,,Verified,Neil Brooks,,2026-01-01,,Every month,2026-01-31,Due for a check,sites");
+    expect(lines[2]).toMatch(/^Employees,"10,000\+",.*,Neil Brooks,,2026-02-01,Nikki Parker,Every year,2027-02-01,Checked,staff$/);
+    // A label that would run as a formula in Excel is kept as text.
+    expect(tableCsv(libraryTable(fdb, "facts", new URLSearchParams({ owner: "none" }), now))).toContain("'=HYPERLINK(1)");
   });
 
   it("Owners lists every suggested entry, the same count the page shows", () => {

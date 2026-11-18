@@ -13,7 +13,6 @@ import type { FactUse, ProofKind } from "@/lib/governance/registry";
 import { cycleOptions, FACT_SORT_LABELS, FACT_SORTS, filterFacts, isFactSort, NO_OWNER, ownerOptions, sortFacts, type FactSort, type RegistryRow } from "@/lib/facts/registry-list";
 import { everyWords } from "@/lib/facts/terms";
 import { SortMenu } from "@/components/tsi/sort-menu";
-import { ExportButton } from "@/components/tsi/export-button";
 import type { KeepingPickers } from "./fact-keeping";
 import { useZone } from "@/components/shell/zone";
 import type { FactProposal } from "@/lib/facts/proposals";
@@ -110,7 +109,7 @@ export function FactsRegistryView({
   add?: React.ReactNode;
   /**
    * D-534: Library › Facts's keeping columns (owner, last checked, next check with its cycle), its owner and cycle
-   * filters, its sort and its CSV. `canEdit`: anyone who edits changes the owner, the day and the cycle in place (D-536).
+   * filters and its sort (its Download CSV is in the page's More menu). `canEdit`: anyone who edits changes the owner, the day and the cycle in place (D-536).
    */
   keeping?: { canEdit: boolean; pickers: KeepingPickers };
   /** "none" when the page's title row already says the count line. */
@@ -125,7 +124,7 @@ export function FactsRegistryView({
   // Inside an RFP the tab opens on the facts this RFP uses; "all" shows the whole registry.
   // D-101: a check filter asks about the whole registry, not only this RFP's facts.
   const usedHere = !!rfpId && p.used !== "all" && !p.check && rows.some((r) => r.used.length > 0);
-  // D-534: the owner, cycle and sort are Library › Facts's; its CSV reads the same params through the same helpers.
+  // D-534: the owner, cycle and sort are Library › Facts's; More › Download CSV reads the same params through the same helpers.
   const sort: FactSort = keeping && isFactSort(p.sort) ? p.sort : "fact";
   const list = { proof: p.proof, check: p.check, owner: keeping ? p.owner : null, cycle: keeping ? p.cycle : null, q: p.q };
   const shown = sortFacts(
@@ -134,14 +133,6 @@ export function FactsRegistryView({
   );
   const owners = keeping ? ownerOptions(rows) : [];
   const cycles = keeping ? cycleOptions(rows) : [];
-  const exportFile = () => {
-    const sp = new URLSearchParams(Object.entries({ ...list, sort: sort === "fact" ? null : sort }).filter((e): e is [string, string] => !!e[1]));
-    // The route answers with the file, so the page stays where it is.
-    const a = document.createElement("a");
-    a.href = `/content/facts/export${sp.size ? `?${sp}` : ""}`;
-    a.download = "";
-    a.click();
-  };
   const checkCount = (k: StewardState) => rows.filter((r) => !r.superseded_by && r.steward.state === k).length;
   const checks = (["due", "unowned", "current"] as StewardState[]).filter((k) => checkCount(k) > 0);
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
@@ -219,7 +210,6 @@ export function FactsRegistryView({
           {keeping && !proposed && (
             <div className="ml-auto flex items-center gap-2">
               <SortMenu value={sort} options={FACT_SORTS} labelFor={(v) => FACT_SORT_LABELS[v]} onChange={(v) => void setP({ sort: v === "fact" ? null : v })} />
-              <ExportButton onClick={exportFile} shown={shown.length} noun="facts" />
               {add}
             </div>
           )}

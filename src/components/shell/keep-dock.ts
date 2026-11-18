@@ -36,7 +36,6 @@ export const NEVER_CARRY: readonly RegExp[] = [
   /^\/content\/[^/]+\/image\/[^/]+$/,
   /^\/content\/(word|hits|export)$/,
   /^\/content\/export\/[^/]+$/,
-  /^\/content\/facts\/export$/,
   /^\/intake\/[^/]+\/file\//,
   /^\/rfps\/[^/]+\/decision\/exceptions$/,
   /^\/rfps\/[^/]+\/decision\/summary\/file$/,
