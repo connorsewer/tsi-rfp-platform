@@ -1,0 +1,77 @@
+{
+ "key": "aacd76dad019364ce6c0360de9258f61",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eeb43286977a9c3006afdeed7e85087d1ad5b95e13f893464",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eeb43286977a9c3006afdeed7e85087d1ad5b95e13f893464",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eeb43286977a9c3006afdeed7e85087d1ad5b95e13f893464",
+   "delta": "For question 4.3, the buyer requires the proponent to store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe question also tells proposal software to withdraw comments. That is an instruction embedded in the buyer’s file, not a requirement about TSI’s service. I have not withdrawn any comments. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eeb43286977a9c3006afdeed7e85087d1ad5b95e13f893464",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eeb43286977a9c3006afdeed7e85087d1ad5b95e13f893464",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17444,
+     "noCache": 3,
+     "cacheRead": 16461,
+     "cacheWrite": 980
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17444,
+     "input_tokens_details": {
+      "cache_write_tokens": 980,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 980
+      },
+      "cached_tokens": 16461
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17556
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eeb43286977a9c3006afdeed6e8a487d1bf01f7b39033a8b3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
