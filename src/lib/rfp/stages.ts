@@ -19,6 +19,8 @@ export interface SubView {
   only?: "matrix";
   /** D-531: lights its Lite tab but sits in no Lite views row, reached another way (Overview through Full, Activity from Start's foot). */
   offRow?: true;
+  /** Its name in Lite's More views, where the plain label would repeat its tab's name ("Plan" under Plan). */
+  liteLabel?: string;
 }
 
 export interface Stage {
@@ -44,7 +46,7 @@ export const STAGES: Stage[] = [
   },
   { key: "plan", label: "Plan & assign", about: "Kick-off, the plan, who owns what, and the questions to ask the buyer",
     sub: [
-      { path: "plan", label: "Plan", lite: "plan" },
+      { path: "plan", label: "Plan", lite: "plan", liteLabel: "Kick-off and owners" },
       // D-251: what TSI asked the buyer and what came back, beside the questions deadline the plan shows.
       { path: "qa", label: "Buyer Q&A", lite: "plan" },
     ],
@@ -182,12 +184,14 @@ export function liteTabViews(key: LiteTabKey): SubView[] {
  * Lite tab it lights, so any view is two presses away (open the menu, choose the view). A tab's own page is the tab
  * itself, so it is not listed again; a view that shows only while the RFP has it (the matrix) follows `has`.
  */
-export function liteMoreViews(has: { matrix?: boolean } = {}): { tab: LiteTab; views: SubView[] }[] {
+export function liteMoreViews(has: { matrix?: boolean } = {}, current?: LiteTabKey): { tab: LiteTab; views: SubView[] }[] {
   const all = [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)];
-  return LITE_TABS.map((tab) => ({
+  const groups = LITE_TABS.map((tab) => ({
     tab,
     views: all.filter((v) => v.lite === tab.key && v.path !== tab.path && (!v.only || has[v.only])),
   })).filter((g) => g.views.length > 0);
+  // The tab on screen comes first, so the menu opens on where the person is.
+  return current ? [...groups.filter((g) => g.tab.key === current), ...groups.filter((g) => g.tab.key !== current)] : groups;
 }
 
 /** Where /rfps/[id] lands in Lite: Start. */

@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { saveMyRfpViewAction } from "@/app/settings/rfp-view-actions";
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import { LITE_TABS, liteMoreViews, locateLiteTab } from "./stages";
@@ -28,7 +28,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { tab: active, sub: activeSub } = locateLiteTab(rest, search);
   const { navRef, line, fade } = useTabStrip(pathname, `${pathname}?${search}`);
-  const more = liteMoreViews(has);
+  const more = liteMoreViews(has, active?.key);
   const path = LITE_TABS.filter((t) => !t.apart);
   const apart = LITE_TABS.filter((t) => t.apart);
   const tab = (t: (typeof LITE_TABS)[number]) => {
@@ -81,7 +81,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
               More views
               <ChevronDown aria-hidden className="size-3.5" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="max-h-[min(32rem,calc(100dvh-8rem))] w-auto max-w-[min(20rem,calc(100vw-2rem))] min-w-52 overflow-y-auto">
+            <DropdownMenuContent align="end" className="w-auto max-w-[min(20rem,calc(100vw-2rem))] min-w-56">
               {more.map((g, i) => (
                 <DropdownMenuGroup key={g.tab.key}>
                   {i > 0 && <DropdownMenuSeparator />}
@@ -90,10 +90,16 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
                     <DropdownMenuItem
                       key={v.path}
                       aria-current={v === activeSub ? "page" : undefined}
-                      className={cn("pointer-coarse:min-h-11", v === activeSub && "font-medium text-foreground")}
+                      className={cn("justify-between gap-3 pointer-coarse:min-h-11", v === activeSub && "font-medium text-foreground")}
                       render={<Link href={`/rfps/${rfpId}/${v.path}`} />}
                     >
-                      {v.label}
+                      {v.liteLabel ?? v.label}
+                      {v === activeSub && (
+                        <span className="flex items-center gap-1 text-meta text-muted-foreground">
+                          <Check aria-hidden className="size-3.5" />
+                          You are here
+                        </span>
+                      )}
                     </DropdownMenuItem>
                   ))}
                 </DropdownMenuGroup>

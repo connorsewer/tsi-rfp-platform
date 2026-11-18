@@ -144,6 +144,9 @@ describe("Lite tabs (D-516)", () => {
       if (!own) expect(hits[0].tab, v.path).toBe(v.lite);
     }
     expect(liteMoreViews().flatMap((g) => g.views).some((v) => v.only === "matrix")).toBe(false);
+    // The tab on screen leads the menu; no item repeats its tab's name.
+    expect(liteMoreViews({}, "send")[0].tab.key).toBe("send");
+    for (const g of liteMoreViews({ matrix: true })) for (const v of g.views) expect(v.liteLabel ?? v.label, v.path).not.toBe(g.tab.label);
   });
 
   it("gives every Full view a Lite tab, so the two bars cannot drift", () => {
