@@ -67,6 +67,11 @@ describe("D-547 the fact resolver", () => {
     expect(factCompany("TSI", "DEBTNEXT")).toBe("DEBTNEXT");
     expect(factCompany(null, "VETVANTAGE")).toBe("VETVANTAGE");
     expect(factCompany("TSI", "ARM")).toBeNull();
+    // A bid left on TSI whose line is TSI Canada's reads TSI Canada's values, where 0102 moved them.
+    expect(factCompany("TSI", "TSI_CANADA")).toBe("TSI_CANADA");
+    expect(factCompany(null, "TSI_CANADA")).toBe("TSI_CANADA");
+    // An entity named outright is the bidder, whatever the line.
+    expect(factCompany("UAS", "TSI_CANADA")).toBeNull();
     // UAS reads TSI's values until it is asked to keep its own.
     expect(factCompany("UAS", "LOAN_SERVICING")).toBeNull();
     expect(factCompany("TSI", "LOAN_SERVICING")).toBeNull();
@@ -94,5 +99,12 @@ describe("D-547 the fact resolver", () => {
     expect(sites(canada.rfp_id).borrowed_for).toBeUndefined();
     value("rfp", canada.rfp_id, "3", 3);
     expect(sites(canada.rfp_id).fact).toMatchObject({ value_text: "3", source: RFP_VALUE });
+  });
+
+  it("reads TSI Canada's value on a bid left on TSI whose line is TSI Canada's (Code review on #1091)", () => {
+    const { db, sites } = setup();
+    const ontario = db.insert(S.rfp_opportunities).values({ rfp_name: "Ontario", issuer_name: "Ontario", line_of_business: "TSI_CANADA", entity: "TSI" }).returning().get();
+    db.insert(S.fact_values).values({ fact_id: "sites", scope: "entity", scope_id: "TSI_CANADA", value_text: "2", value_number: 2, set_by: "test" }).run();
+    expect(sites(ontario.rfp_id).fact).toMatchObject({ value_text: "2", source: "entity:TSI_CANADA" });
   });
 });
