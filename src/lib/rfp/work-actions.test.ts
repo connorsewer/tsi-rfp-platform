@@ -61,15 +61,23 @@ describe("an RFP Ask adds (rfp_create)", () => {
   });
 });
 
-describe("closing and reopening an RFP by hand (a super admin's word)", () => {
+describe("closing and reopening an RFP by hand (any writer's word, D-545)", () => {
   it("closes as withdrawn, refuses a second close, and reopens the closed RFP at its stage", async () => {
     const { db, rfp_id, rfpOf } = setup();
-    expect(await runAction(def("rfp_close"), { ...ADMIN, role: "writer" }, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: false, code: "not_allowed" });
-    expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: true });
+    expect(await runAction(def("rfp_close"), { ...ADMIN, role: "viewer" }, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: false });
+    expect(await runAction(def("rfp_close"), { ...ADMIN, role: "writer" }, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: true });
     expect(rfpOf()?.lifecycle_state).toBe("withdrawn_closed");
     expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "withdrawn", note: "Again." }, { db })).toMatchObject({ ok: false, code: "rfp_closed" });
-    expect(await runAction(def("rfp_reopen"), ADMIN, { rfp_id }, { db })).toMatchObject({ ok: true });
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id }, { db })).toMatchObject({ ok: true });
     expect(rfpOf()?.lifecycle_state).toBe("drafting");
+  });
+
+  it("reopens an RFP closed by its outcome, keeping the outcome on the record (D-545)", async () => {
+    const { db, rfp_id, rfpOf } = setup();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "lost_closed" as never }).where(eq(S.rfp_opportunities.rfp_id, rfp_id)).run();
+    db.insert(S.workflow_events).values({ rfp_id, correlation_id: "c", event_type: "rfp.state_changed", actor_id: "nikki.parker", actor_type: "user", previous_state: "submitted", new_state: "lost_closed", metadata: {} } as never).run();
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id }, { db })).toMatchObject({ ok: true, message: "Reopened where it left off. The outcome stays on the record." });
+    expect(rfpOf()?.lifecycle_state).toBe("submitted");
   });
 
   it("asks why it closes, and never takes a reason it does not know", async () => {
@@ -144,14 +152,11 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
     expect((await cardViews(alone.db, asAsk, [asAsk.correlation_id]))[lone].person?.map((f) => f.name)).toEqual(["reason", "note"]);
   });
 
-  it("closes as the person says, via Ask, refusing a press with no reason, a reason the form does not offer, or no line", async () => {
+  it("closes as the person says, via Ask, refusing a press with no reason or a reason the form does not offer; the line is optional (D-545)", async () => {
     const s = setup();
     const id = await minted(s, close);
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Out of scope." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Why it is closing". Choose one and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "lost", note: "Out of scope." } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
-    // The line is the run's to ask for: a duplicate needs none.
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn" } })).toMatchObject({ ok: false, message: expect.stringContaining("Add a line on why, for the record.") });
-    expect(s.rfpOf()?.lifecycle_state).toBe("drafting");
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn", note: "Out of scope." } })).toMatchObject({ ok: true });
     expect(s.rfpOf()?.lifecycle_state).toBe("withdrawn_closed");
     expect(byNikki(s).length).toBeGreaterThan(0);

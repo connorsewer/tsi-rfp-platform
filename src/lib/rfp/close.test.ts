@@ -13,10 +13,9 @@ function seed() {
 }
 
 describe("closing an RFP by hand", () => {
-  it("withdraws with a reason, and reopens where it left off", () => {
+  it("withdraws with no line needed (D-545), and reopens where it left off", () => {
     const { db, rfp, state } = seed();
-    expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: "", actor_id: NIKKI }).ok).toBe(false);
-    expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: "Pricing floor too low", actor_id: NIKKI }).ok).toBe(true);
+    expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "withdrawn", note: "", actor_id: NIKKI }).ok).toBe(true);
     expect(state()).toMatchObject({ lifecycle_state: "withdrawn_closed", next_action: null });
     expect(handClose(db, rfp.rfp_id)).toMatchObject({ from: "drafting", reason: "withdrawn" });
     expect(closeRfp(db, { rfp_id: rfp.rfp_id, reason: "cancelled", note: "x", actor_id: NIKKI }).ok).toBe(false);

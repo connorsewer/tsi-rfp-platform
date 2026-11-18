@@ -66,7 +66,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     stays: "Kept: what its AI runs cost (not what they wrote), any library entries filed from its answers, and the Intake notice it came from, with its files. Nothing is sent to the CRM.",
     blocked: deletable.blocked ?? null,
   };
-  // RFP details, Close and Reopen are super-admin acts (D-111); with sign-in off the admin password covers them.
+  // Adding a person is a super-admin act (D-111); with sign-in off the admin password covers it. Close and Reopen are any writer's (D-545).
   const canAdminister = !signInOn() || mayAdminister(signed.role);
   // D-290: the header states the deadline as relative time; the exact time, the deal owner and the decision are on the record in The RFP.
   const record = onRecord(frame);
@@ -84,7 +84,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
-        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canAdminister={canAdminister} canWrite={mayEdit(signed.role) && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canAdminister={canAdminister} canClose={!signInOn() || mayEdit(signed.role)} canWrite={mayEdit(signed.role) && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}

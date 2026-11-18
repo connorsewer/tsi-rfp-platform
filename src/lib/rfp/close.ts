@@ -90,7 +90,6 @@ export function closeRfp(
   const kind = input.reason as CloseReason;
   if (!(kind in CLOSE_REASONS)) return { ok: false, message: "Choose why it is closing." };
   const note = input.note.trim();
-  if (!note && kind !== "duplicate") return { ok: false, message: "Add a line on why, for the record." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, message: "That RFP does not exist." };
   if (isClosed(rfp.lifecycle_state)) return { ok: false, message: "This RFP is already closed." };
@@ -157,12 +156,31 @@ export function handClose(db: Db, rfp_id: string) {
   return { from: last.previous_state as RfpLifecycleState, reason: meta.close_reason ?? null, at: last.event_at };
 }
 
+/**
+ * D-545. Where a closed RFP left off: the open state the last change put it in a closed state from, by
+ * hand or by an outcome. Null when it is open, or no recorded change closed it.
+ */
+export function closedFrom(db: Db, rfp_id: string): { from: RfpLifecycleState; by_hand: boolean } | null {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
+  if (!rfp || !isClosed(rfp.lifecycle_state)) return null;
+  const rows = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "rfp.state_changed")))
+    .orderBy(desc(workflow_events.sequence))
+    .all();
+  const last = rows.find((e) => e.previous_state && !isClosed(e.previous_state));
+  if (!last) return null;
+  return { from: last.previous_state as RfpLifecycleState, by_hand: !!(last.metadata as { by_hand?: boolean } | null)?.by_hand };
+}
+
 export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): CloseResult {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.rfp_id)).get();
   if (!rfp) return { ok: false, message: "That RFP does not exist." };
-  const closed = handClose(db, rfp.rfp_id);
-  if (!closed) return { ok: false, message: "Only an RFP closed by hand can be reopened here. An outcome is changed from Debrief." };
+  if (!isClosed(rfp.lifecycle_state)) return { ok: false, message: `${rfp.rfp_name} is open.` };
+  const closed = closedFrom(db, rfp.rfp_id);
+  if (!closed) return { ok: false, message: "Signet has no record of where this RFP was before it closed, so it cannot reopen it." };
   try {
     transition(db, {
       rfp_id: rfp.rfp_id,
@@ -172,10 +190,10 @@ export function reopenRfp(db: Db, input: { rfp_id: string; actor_id: string }): 
       actor_id: input.actor_id,
       actor_type: "user",
       reason: "Reopened by hand.",
-      metadata: { by_hand: true, reopened: true },
+      metadata: { by_hand: true, reopened: true, ...(closed.by_hand ? {} : { closed_by_outcome: true }) },
     });
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  return { ok: true, message: "Reopened where it left off." };
+  return { ok: true, message: closed.by_hand ? "Reopened where it left off." : "Reopened where it left off. The outcome stays on the record." };
 }

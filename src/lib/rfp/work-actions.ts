@@ -9,7 +9,7 @@ import { crm } from "@/lib/crm/zoho";
 import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS } from "@/lib/domain/enums";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { CLOSE_REASONS, closeRfp, crmRecordGone, duplicateCandidates, handClose, keptCrmLinkToCheck, reopenRfp, type CloseReason } from "./close";
+import { CLOSE_REASONS, closeRfp, crmRecordGone, duplicateCandidates, closedFrom, keptCrmLinkToCheck, reopenRfp, type CloseReason } from "./close";
 import { createRfpRow, newRfpProblem, sameRfp } from "./create";
 import { entityForLine } from "./entity";
 import { planRfpDetails, updateRfpDetails, wallInput, type RfpDetailsInput } from "./details";
@@ -287,17 +287,17 @@ export const WORK_ACTIONS = {
     title: "Close an RFP by hand",
     describe: "Closes an RFP that was withdrawn, cancelled or is a duplicate of another, with a line on why.",
     class: "confirm",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     back: { act: "rfp_reopen" },
     input: z.object({
       rfp_id,
       reason: z.enum(Object.keys(CLOSE_REASONS) as [CloseReason, ...CloseReason[]], { error: "Choose why it is closing." }).describe("withdrawn, cancelled or duplicate."),
-      note: z.string().describe("A line on why, for the record."),
+      note: z.string().describe("A line on why, for the record, or empty."),
       keep_rfp_id: z.string().nullish().describe("For a duplicate, the RFP it copies, or null for any other reason."),
     }),
     // Why it closes, the line for the record and the RFP a duplicate copies are the person's, as the header's
-    // Close form asks them. A line is needed for every reason but a duplicate: `closeRfp` says so when it's missing.
+    // Close form asks them. The line is optional (D-545).
     person: [
       { name: "reason", label: "Why it is closing", kind: "choice", required: true, options: (Object.keys(CLOSE_REASONS) as CloseReason[]).map((r) => ({ value: r, label: CLOSE_REASONS[r].label, ...(CLOSE_HINT[r] ? { hint: CLOSE_HINT[r] } : {}) })) },
       { name: "note", label: "Why, for the record", kind: "line" },
@@ -306,7 +306,7 @@ export const WORK_ACTIONS = {
     rfp: onRfp,
     refresh: everywhere,
     preview: (i, { db }) => closePreview(db, i),
-    lasting: "It leaves the live list and Today until a super admin reopens it, and a duplicate hands its CRM link to the RFP it copies.",
+    lasting: "It leaves the live list and Today until someone reopens it, and a duplicate hands its CRM link to the RFP it copies.",
     run: async (i, { db, principal }): Promise<Said> => {
       const input = { rfp_id: i.rfp_id, reason: i.reason, note: i.note, actor_id: principal.actor_id, keep_rfp_id: i.keep_rfp_id || undefined };
       // D-348: when both are linked, the copy's link replaces the kept one's only if the CRM deleted that record.
@@ -318,10 +318,10 @@ export const WORK_ACTIONS = {
 
   rfp_reopen: defineAction({
     name: "rfp_reopen",
-    title: "Reopen an RFP closed by hand",
-    describe: "Reopens an RFP that was closed by hand, back to the stage it closed from.",
+    title: "Reopen a closed RFP",
+    describe: "Reopens a closed RFP at the stage it closed from, whether it closed by hand or by its outcome.",
     class: "confirm",
-    who: "super_admin",
+    who: "writer",
     closedOk: true,
     undo: "none",
     back: { act: "rfp_close" },
@@ -332,8 +332,9 @@ export const WORK_ACTIONS = {
     preview: (i, { db }): Preview => {
       const rfp = rfpRow(db, i.rfp_id);
       if (!rfp) return refusal("act_rfp_missing");
-      const closed = handClose(db, rfp.rfp_id);
-      if (!closed) return nope(isClosed(rfp.lifecycle_state) ? "Only an RFP closed by hand reopens here. An outcome is changed from Debrief." : `${rfp.rfp_name} is open.`);
+      if (!isClosed(rfp.lifecycle_state)) return nope(`${rfp.rfp_name} is open.`);
+      const closed = closedFrom(db, rfp.rfp_id);
+      if (!closed) return nope("Signet has no record of where this RFP was before it closed, so it cannot reopen it.");
       return { says: `Reopen ${rfp.rfp_name} at ${label(closed.from).toLowerCase()}`, versions: { [`rfp_state:${rfp.rfp_id}`]: rfp.lifecycle_state } };
     },
     run: (i, { db, principal }): Said => reopenRfp(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id }),
@@ -345,7 +346,7 @@ export const WORK_ACTIONS = {
     title: "Say what happened after the deadline",
     describe: "Records whether an RFP whose deadline passed went out, was withdrawn or was never bid.",
     class: "confirm",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     input: z.object({
       rfp_id,

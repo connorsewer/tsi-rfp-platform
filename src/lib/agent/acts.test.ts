@@ -574,6 +574,10 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       extracted_field_not_stated: { ...any, extracted_field_id: "f-1" },
       // D-196: a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
+      // D-545: closing, reopening and settling a late RFP are any writer's word.
+      rfp_close: { ...any, reason: "withdrawn", note: "", keep_rfp_id: null },
+      rfp_reopen: { ...any },
+      rfp_settle_past_deadline: { ...any, choice: "sent", note: "" },
       // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
       // D-235: open gates to an expert, from Requirements (D-302: a person picks who).
