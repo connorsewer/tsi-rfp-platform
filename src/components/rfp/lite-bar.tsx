@@ -55,7 +55,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
   return (
     <>
       <div className={cn("flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border bg-surface px-4 @xl:px-rfp", views.length < 2 && "@max-xl:sticky @max-xl:top-0 @max-xl:z-20")}>
-        <div className="flex min-w-0 flex-1 items-end">
+        <div className="flex min-w-0 flex-auto items-end">
           <nav ref={navRef} aria-label="RFP" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-1 overflow-x-auto [scrollbar-width:none] @max-xl:-ml-4 @max-xl:pl-2", fadeMask(fade))}>
             {path.map(tab)}
             <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />

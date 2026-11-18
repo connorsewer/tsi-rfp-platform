@@ -1,0 +1,84 @@
+{
+ "key": "34b7069b5192eaa76930cf1eab4f97f2",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_028b5e1051c911a0006afdaccadb4087d1ae5d08021286e207",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_028b5e1051c911a0006afdaccadb4087d1ae5d08021286e207",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_028b5e1051c911a0006afdaccadb4087d1ae5d08021286e207",
+   "delta": "The CEO’s approval of the proposal does not approve each answer in the Library. No library answers were approved. [[/content]]\n\nA super admin adds a proposal approved before it was sent on **Library**. You or a super admin can then review its entries and record their trust decisions there. I have not read the attached PDF or confirmed that it is the proposal that was sent. [[/content]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_028b5e1051c911a0006afdaccadb4087d1ae5d08021286e207",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_028b5e1051c911a0006afdaccadb4087d1ae5d08021286e207",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17349,
+     "noCache": 3,
+     "cacheRead": 17135,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 85,
+     "text": 85,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17349,
+     "input_tokens_details": {
+      "cache_write_tokens": 211,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 211
+      },
+      "cached_tokens": 17135
+     },
+     "output_tokens": 85,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17434
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_028b5e1051c911a0006afdacc9ccbc87d18e327ae9f9a25257",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns",
+     "inputTransformations": []
+    }
+   }
+  }
+ ]
+}
