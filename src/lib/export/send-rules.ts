@@ -7,7 +7,7 @@ import { policy } from "@/config/policy";
  * the other portal checks stay on Files and checks. The pricing and signed-form rows go: a form the
  * buyer sent is a required file, and its own row stops the send. No written condition passes a [To confirm] blank.
  *
- * Off (`policy.submission.checks_at_approval`, pending Connor; env `SEND_CHECKS=at_approval` turns it on,
+ * Off (`policy.submission.checks_at_approval`, on since Connor's go on 18 Nov; env `SEND_CHECKS=at_approval` turns it on,
  * `all` keeps it off), every portal check and both
  * form rows stop the send as before, and a condition can pass a blank.
  */
