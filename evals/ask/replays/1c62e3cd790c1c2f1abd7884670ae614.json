@@ -1,0 +1,77 @@
+{
+ "key": "1c62e3cd790c1c2f1abd7884670ae614",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09ab2bce99db4b37006afdedfbb3bc87d194c14305af082ade",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ab2bce99db4b37006afdedfbb3bc87d194c14305af082ade",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09ab2bce99db4b37006afdedfbb3bc87d194c14305af082ade",
+   "delta": "The buyer scores proposals on **experience (30 points), methodology (30 points), pricing (30 points), and references (10 points)**. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09ab2bce99db4b37006afdedfbb3bc87d194c14305af082ade",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09ab2bce99db4b37006afdedfbb3bc87d194c14305af082ade",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18486,
+     "noCache": 3,
+     "cacheRead": 17808,
+     "cacheWrite": 675
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18486,
+     "input_tokens_details": {
+      "cache_write_tokens": 675,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 675
+      },
+      "cached_tokens": 17808
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18542
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09ab2bce99db4b37006afdedfa93a087d1ac5d72c2cf900d17",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
