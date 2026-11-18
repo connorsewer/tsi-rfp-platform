@@ -9,6 +9,7 @@ import { withAdmin } from "@/components/shell/admin-prompt";
 import { useUndo } from "@/components/shell/undo";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
 import { FormField } from "@/components/tsi/form-field";
+import { SubmitButton } from "@/components/tsi/submit-button";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,8 +20,8 @@ const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 
 /**
  * D-547. A fact's value for each TSI company: TSI's (the registry value) first, then each company that
- * keeps its own. A company with no value of its own reads TSI's, so it is not listed; "Add a value for a
- * company" gives it one. Each change goes at once, and the toast offers Undo.
+ * keeps its own, with Change (whose form also holds Remove). A company with no value of its own reads TSI's,
+ * so it is not listed; "Add a value for a company" gives it one. Each change goes at once, and the toast offers Undo.
  */
 export function FactCompanies({ data }: { data: FactEvidence }) {
   const { fact, companies } = data;
@@ -68,9 +69,6 @@ export function FactCompanies({ data }: { data: FactEvidence }) {
                 <button type="button" onClick={() => setEditing(c.company)} disabled={pending} className={LINK} aria-label={`Change the ${c.name} value`}>
                   Change
                 </button>
-                <button type="button" onClick={() => save(c.company, null, "")} disabled={pending} className={LINK} aria-label={`Remove the ${c.name} value, so it reads TSI's`}>
-                  Remove
-                </button>
               </dd>
             </div>
           ),
@@ -83,6 +81,7 @@ export function FactCompanies({ data }: { data: FactEvidence }) {
           pending={pending}
           onCancel={() => setEditing(null)}
           onSave={(v) => save(v.company, v.value_text, v.where)}
+          onRemove={() => save(editing, null, "")}
         />
       ) : editing === "new" ? (
         <CompanyValueForm companies={open} value="" pending={pending} onCancel={() => setEditing(null)} onSave={(v) => save(v.company, v.value_text, v.where)} />
@@ -103,22 +102,28 @@ function CompanyValueForm({
   pending,
   onSave,
   onCancel,
+  onRemove,
 }: {
   companies: FactEvidence["companies"];
   value: string;
   pending: boolean;
   onSave: (v: { company: string; value_text: string; where: string }) => void;
   onCancel: () => void;
+  /** On a company that keeps a value: take it back, so it reads TSI's again. */
+  onRemove?: () => void;
 }) {
   const [company, setCompany] = useState(companies.length === 1 ? companies[0].company : "");
   const [next, setNext] = useState(value);
   const [where, setWhere] = useState("");
   const one = companies.length === 1 ? companies[0] : null;
+  // Design: the act never looks disabled; pressing with something missing says what, under the button.
+  const missing = !company ? "Choose a company." : !next.trim() ? "Type a value." : next.trim() === value ? "Change the value to save." : !where.trim() ? "Say where it comes from." : null;
   return (
     <form
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
+        if (pending || missing) return;
         onSave({ company, value_text: next, where });
       }}
     >
@@ -132,16 +137,21 @@ function CompanyValueForm({
       <FormField label="Value" hint="Library answers for this company are read again against it.">
         <Input value={next} onChange={(e) => setNext(e.target.value)} className="tabular-nums" autoFocus={!!one} />
       </FormField>
-      <FormField label="Where it comes from" hint="A document or a person.">
+      <FormField label="Where it comes from" hint="Required: a document or a person, so others can check the value.">
         <Input value={where} onChange={(e) => setWhere(e.target.value)} />
       </FormField>
-      <div className="flex gap-2">
-        <Button type="submit" size="sm" disabled={pending || !company || !next.trim() || next.trim() === value || !where.trim()}>
+      <div className="flex flex-wrap items-center gap-2">
+        <SubmitButton missing={missing} pending={pending} keys={null} primary={false} className="h-7 gap-1" hintClassName="order-last basis-full">
           Save value
-        </Button>
+        </SubmitButton>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
         </Button>
+        {onRemove && one && (
+          <button type="button" onClick={onRemove} disabled={pending} className={cn(LINK, "ml-auto text-table")} aria-label={`Remove the ${one.name} value, so it reads TSI's`}>
+            Remove
+          </button>
+        )}
       </div>
     </form>
   );
