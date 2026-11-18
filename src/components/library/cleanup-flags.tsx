@@ -5,7 +5,7 @@ import { shortDate } from "@/lib/library/labels";
 
 /**
  * Every cleanup flag on an entry, by the names the Library's cleanup filters use: an open one
- * as its name, a settled one ticked with who settled it and when ("Marked general by Joanna,
+ * as its name, a settled one ticked with who settled it and when ("Marked general by Joana,
  * Oct 23"). The entry page and the Library preview both show it; the entry page puts what the
  * cleanup pass found under each open flag (`found`).
  */
