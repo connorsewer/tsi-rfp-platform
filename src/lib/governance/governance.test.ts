@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import { setFromList } from "./certification-set";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import type { AiGateway, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
@@ -248,11 +249,11 @@ describe("certificationCheck", () => {
     ]) {
       expect(certificationCheck(text), text).toEqual([]);
     }
-    expect(certificationCheck("TSI is PCI DSS Level 1.", "PCI DSS 4.0 Level 1")).toEqual([]);
+    expect(certificationCheck("TSI is PCI DSS Level 1.", setFromList("PCI DSS 4.0 Level 1"))).toEqual([]);
   });
 
   it("is amber for a certification the registry row does not list", () => {
-    const flags = certificationCheck("TSI maintains SOC 2 Type II and HIPAA controls.", "FISMA, NIST CSF 2.0, HIPAA");
+    const flags = certificationCheck("TSI maintains SOC 2 Type II and HIPAA controls.", setFromList("FISMA, NIST CSF 2.0, HIPAA"));
     const soc = flags.find((f) => /SOC/i.test(f.claim_text));
     expect(soc).toMatchObject({ verdict: "amber" });
     expect(soc!.detail).toContain("needs Compliance confirmation");
@@ -356,10 +357,10 @@ describe("registryOverlayView", () => {
 
 describe("versionCheck (D-051)", () => {
   it("flags a standard cited at a version the certifications row doesn't hold", () => {
-    const flags = versionCheck("TSI is PCI DSS 3.2.1 compliant and maps controls to NIST CSF v1.1. It holds PCI DSS 4.0.", "SOC 2 Type II, NIST CSF 2.0, PCI DSS 4.0");
+    const flags = versionCheck("TSI is PCI DSS 3.2.1 compliant and maps controls to NIST CSF v1.1. It holds PCI DSS 4.0.", setFromList("SOC 2 Type II, NIST CSF 2.0, PCI DSS 4.0"));
     expect(flags.map((f) => f.claim_text)).toEqual(["PCI DSS 3.2.1", "NIST CSF v1.1"]);
-    expect(flags.every((f) => f.verdict === "amber" && f.detail.includes("certifications row"))).toBe(true);
-    expect(versionCheck("PCI DSS 4.0.1 and PCI compliance", "PCI DSS 4.0")).toEqual([]);
-    expect(certificationCheck("We follow PCI DSS 3.2.", "PCI DSS 4.0").some((f) => f.claim_text === "PCI DSS 3.2")).toBe(true);
+    expect(flags.every((f) => f.verdict === "amber" && f.detail.includes("not the version TSI holds"))).toBe(true);
+    expect(versionCheck("PCI DSS 4.0.1 and PCI compliance", setFromList("PCI DSS 4.0"))).toEqual([]);
+    expect(certificationCheck("We follow PCI DSS 3.2.", setFromList("PCI DSS 4.0")).some((f) => f.claim_text === "PCI DSS 3.2")).toBe(true);
   });
 });

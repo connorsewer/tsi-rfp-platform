@@ -1,5 +1,5 @@
 import { and, eq, inArray } from "drizzle-orm";
-import { certificationsRow } from "@/lib/governance/certifications-fact";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { content_items, response_items, workflow_events, type GovernanceFlag } from "@/lib/domain/schema";
@@ -60,7 +60,7 @@ export async function runGovernance(
   // D-060: the checks read the words, not the bold, italic and list marks.
   const words = proseText(item.response_text);
   const numbers = await numberCheck(db, gateway, words, correlation_id, item.rfp_id);
-  const certifications = certificationCheck(words, certificationsRow(db));
+  const certifications = certificationCheck(words, readCertificationSet(db));
   const trust = trustFlags(db, item);
 
   const sources: PromiseSource[] = item.source_content_item_ids.length

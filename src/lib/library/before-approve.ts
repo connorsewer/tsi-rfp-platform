@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
-import { certificationsRow } from "@/lib/governance/certifications-fact";
+import type { CertificationSet } from "@/lib/governance/certification-set";
+import { readCertificationSet } from "@/lib/governance/certifications-fact";
 import type { Db } from "@/lib/domain/db";
 import { content_items, type GovernanceFlag } from "@/lib/domain/schema";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -37,7 +38,7 @@ const NOTES: Partial<Record<CleanupFlag, string>> = {
 type Entry = Pick<typeof content_items.$inferSelect, "content_text_or_reference" | "metadata" | "last_reviewed_at"> & { content_hash?: string };
 
 /** Pure over the row and the certifications row; `beforeApprove` reads the row from the db. */
-export function beforeApproveFor(item: Entry, certifications?: string): BeforeApprove {
+export function beforeApproveFor(item: Entry, certifications?: CertificationSet): BeforeApprove {
   const body = item.content_text_or_reference ?? "";
   const meta = (item.metadata ?? {}) as { facts_check?: FactsCheckMark };
   const stored = meta.facts_check;
@@ -57,11 +58,11 @@ export function beforeApprove(db: Db, content_item_id: string): BeforeApprove | 
     .from(content_items)
     .where(eq(content_items.content_item_id, content_item_id))
     .get();
-  return item ? beforeApproveFor(item, certificationsRow(db)) : null;
+  return item ? beforeApproveFor(item, readCertificationSet(db)) : null;
 }
 
 /** Many entries at once, for a queue: one certifications read. */
 export function beforeApproveMany(db: Db, items: Array<Entry & { content_item_id: string }>): Map<string, BeforeApprove> {
-  const row = certificationsRow(db);
+  const row = readCertificationSet(db);
   return new Map(items.map((i) => [i.content_item_id, beforeApproveFor(i, row)] as const));
 }
