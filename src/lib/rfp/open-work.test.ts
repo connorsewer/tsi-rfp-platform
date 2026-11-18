@@ -11,7 +11,11 @@ import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { openWork, stopping } from "./open-work";
 
 // D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
-beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
+// These pin the old way: final QA started by a press (D-528 off) and every portal check stopping the send (D-529 off).
+beforeEach(() => {
+  vi.stubEnv("FINAL_QA_START", "press");
+  vi.stubEnv("SEND_CHECKS", "all");
+});
 afterEach(() => vi.unstubAllEnvs());
 
 /**
