@@ -1,3 +1,4 @@
+import { recordEvent } from "@/lib/domain/events";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { policy } from "@/config/policy";
@@ -445,6 +446,17 @@ describe("carryApprovals: new answers become entries (D-226 step 4)", () => {
     db.update(response_items).set({ ai_run_id: run.ai_run_id }).where(eq(response_items.response_item_id, s.a.response_item_id)).run();
     expect(carryLine(db, s.a.response_item_id)).toBeNull();
     db.update(response_items).set({ ai_run_id: null, response_text: `${DR} Restore time: [To confirm: How long does a restore take?]` }).where(eq(response_items.response_item_id, s.a.response_item_id)).run();
+    expect(carryLine(db, s.a.response_item_id)).toBeNull();
+    s.ship([s.a.response_item_id]);
+    expect(carryApprovals(db).added).toHaveLength(0);
+  });
+
+  it("never adds an answer that still holds words a person added through Ask with no source (D-540)", async () => {
+    const db = openDb(":memory:");
+    const s = await fresh(db, { question: "How often do you test disaster recovery?" });
+    const a = db.select().from(response_items).where(eq(response_items.response_item_id, s.a.response_item_id)).get()!;
+    const words = DR.split(". ")[0];
+    recordEvent(db, { correlation_id: "t", rfp_id: a.rfp_id, event_type: "response_item.edited", actor_type: "user", actor_id: "nikki.parker", related_object_type: "response_item", related_object_id: a.response_item_id, metadata: { requirement_id: a.requirement_id, version: a.version, added_words: { by: "Nikki Parker", words, heading: null } } });
     expect(carryLine(db, s.a.response_item_id)).toBeNull();
     s.ship([s.a.response_item_id]);
     expect(carryApprovals(db).added).toHaveLength(0);

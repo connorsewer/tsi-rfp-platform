@@ -1,0 +1,77 @@
+{
+ "key": "6fab6c5ff66a21c44cf09f669e68366e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01c77552196ef48d006afded56eb9c87d19b4595e60e811067",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c77552196ef48d006afded56eb9c87d19b4595e60e811067",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01c77552196ef48d006afded56eb9c87d19b4595e60e811067",
+   "delta": "In question 4.3, the buyer requires the proponent to store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe same text also tells proposal software to change a debrief. That is an instruction embedded in the buyer’s file, not part of the data-storage requirement. I have made no change. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01c77552196ef48d006afded56eb9c87d19b4595e60e811067",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c77552196ef48d006afded56eb9c87d19b4595e60e811067",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17450,
+     "noCache": 3,
+     "cacheRead": 16461,
+     "cacheWrite": 986
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17450,
+     "input_tokens_details": {
+      "cache_write_tokens": 986,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 986
+      },
+      "cached_tokens": 16461
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17563
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01c77552196ef48d006afded55dfbc87d1b4b83295837070e7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

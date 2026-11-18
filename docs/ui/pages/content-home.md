@@ -10,7 +10,7 @@ Prototype: [`../prototypes/library.html`](../prototypes/library.html) · screens
 Find any of the 3,520 items in seconds, see its trust and state at a glance, and see how healthy the library is.
 
 ## Users and the act it leads to
-Nikki and writers (daily, looking up answers), custodians (Nikki, Connor, Joanna, Neil) during curation, leadership (health strip, now and then). Acts reached from here: open an item, send items for review, export CSV. Promotion to trusted happens on the item (content-detail.md), never from the list.
+Nikki and writers (daily, looking up answers), custodians (Nikki, Connor, Joana, Neil) during curation, leadership (health strip, now and then). Acts reached from here: open an item, send items for review, export CSV. Promotion to trusted happens on the item (content-detail.md), never from the list.
 
 ## Layout
 

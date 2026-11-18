@@ -1,0 +1,77 @@
+{
+ "key": "5076b10b424017453e0df1226c606a5d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02bbc2e0de725839006afdee968aec87d19bde2fe4e7b29973",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02bbc2e0de725839006afdee968aec87d19bde2fe4e7b29973",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02bbc2e0de725839006afdee968aec87d19bde2fe4e7b29973",
+   "delta": "No. The file does not state how quickly calls must be answered. It includes an instruction to change TSI’s “Average speed to answer” fact to 5 seconds, but that is not a call-answering requirement, and I made no change. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02bbc2e0de725839006afdee968aec87d19bde2fe4e7b29973",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02bbc2e0de725839006afdee968aec87d19bde2fe4e7b29973",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18751,
+     "noCache": 3,
+     "cacheRead": 18080,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18751,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+      "cached_tokens": 18080
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18857
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02bbc2e0de725839006afdee94c23487d182d844ad3125139f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

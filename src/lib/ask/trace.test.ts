@@ -10,9 +10,9 @@ import { systemView } from "./views/system";
 
 // A super admin's trace of Ask, tools, cost and outcome, never words.
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
-const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };
-const connor: Principal = { ...joanna, person_id: "p-connor", actor_id: "connor.laughlin", role: "super_admin" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal" };
+const neil: Principal = { ...joana, person_id: "p-neil", actor_id: "neil.brooks" };
+const connor: Principal = { ...joana, person_id: "p-connor", actor_id: "connor.laughlin", role: "super_admin" };
 
 // Thursday: the week started on Monday the 5th, Chicago time.
 const NOW = new Date("2026-10-08T17:00:00.000Z");
@@ -32,30 +32,30 @@ const charge = (db: Db, turn_id: string, cost_usd: number, owner: string, status
 
 function seed() {
   const db = openDb(":memory:");
-  db.insert(S.people).values([{ person_id: "p-joanna", name: "Joanna Neal" }, { person_id: "p-neil", name: "Neil Brooks" }]).run();
+  db.insert(S.people).values([{ person_id: "p-joana", name: "Joana Neal" }, { person_id: "p-neil", name: "Neil Brooks" }]).run();
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Cedar Plains collections", issuer_name: "Cedar Plains Health System", lifecycle_state: "drafting" }).returning().get();
   const open = (who: Principal, rfp_id: string | null) => {
     const c = openConversation(db, who, rfp_id ? { scope: "rfp", rfp_id } : { scope: "across" });
     if (!c.ok) throw new Error(c.message);
     return c.conversation.conversation_id;
   };
-  const mine = open(joanna, rfp.rfp_id);
+  const mine = open(joana, rfp.rfp_id);
   const across = open(neil, null);
   const shared = open(neil, rfp.rfp_id);
   db.update(S.ask_conversations).set({ shared_at: NOW.toISOString() }).where(eq(S.ask_conversations.conversation_id, shared)).run();
 
   // Last week's turn is outside the trace.
-  const old = asked(db, joanna, mine, "An old question about pricing", at("2026-10-02T15:00:00.000Z"));
+  const old = asked(db, joana, mine, "An old question about pricing", at("2026-10-02T15:00:00.000Z"));
   endTurn(db, old, "done", null, at("2026-10-02T15:00:10.000Z"));
-  charge(db, old, 0.5, "joanna.neal");
+  charge(db, old, 0.5, "joana.neal");
 
-  const read = asked(db, joanna, mine, "Which answers mention retention?", at("2026-10-07T15:00:00.000Z"), `/rfps/${rfp.rfp_id}/drafting?search=retention`);
+  const read = asked(db, joana, mine, "Which answers mention retention?", at("2026-10-07T15:00:00.000Z"), `/rfps/${rfp.rfp_id}/drafting?search=retention`);
   saveStep(db, read, 1, [tool("page_read", { path: "/rfps/x/drafting" }, { ok: true, page: "Drafting" }), tool("app_search", { query: "retention schedule" }, { ok: true, results: [] })], at("2026-10-07T15:00:02.000Z"));
   saveStep(db, read, 2, [tool("page_read", { path: "/rfps/x/plan" }, { ok: false, error: "There's no page there.", fix: "Read /rfps/x" }), { type: "text", text: "Two answers mention the retention schedule." } as Part], at("2026-10-07T15:00:04.000Z"));
   endTurn(db, read, "done", null, at("2026-10-07T15:00:05.000Z"));
-  charge(db, read, 0.0123, "joanna.neal");
-  charge(db, read, 0.0002, "joanna.neal");
-  charge(db, read, 9, "joanna.neal", "refused_ceiling");
+  charge(db, read, 0.0123, "joana.neal");
+  charge(db, read, 0.0002, "joana.neal");
+  charge(db, read, 9, "joana.neal", "refused_ceiling");
 
   const broke = asked(db, neil, across, "What did we bid in Denver?", at("2026-10-08T14:00:00.000Z"), "/insights");
   saveStep(db, broke, 1, [tool("library_search", { query: "Denver bid price" }, null)], at("2026-10-08T14:00:02.000Z"));
@@ -78,7 +78,7 @@ describe("Ask's trace", () => {
     expect(trace.latest.map((t) => t.turn_id)).toEqual([told, broke, read]);
     const [, failed, done] = trace.latest;
     expect(done).toMatchObject({
-      person: "Joanna Neal",
+      person: "Joana Neal",
       rfp: { rfp_id, rfp_name: "Cedar Plains collections", issuer_name: "Cedar Plains Health System" },
       path: `/rfps/${rfp_id}/drafting`,
       status: "done",
@@ -106,7 +106,7 @@ describe("Ask's trace", () => {
     db.insert(S.people).values({ person_id: "p-connor", name: "Connor Laughlin" }).run();
     db.insert(S.accounts).values({ person_id: "p-connor", actor_id: "connor.laughlin", role: "super_admin" }).run();
     const before = await askTrace(db, { now: NOW });
-    const turn = before.latest.find((t) => t.person === "Joanna Neal")!;
+    const turn = before.latest.find((t) => t.person === "Joana Neal")!;
     db.update(S.ask_turns).set({ actor_id: "connor.laughlin" }).where(eq(S.ask_turns.turn_id, turn.turn_id)).run();
     const after = await askTrace(db, { now: NOW });
     expect(after.latest.find((t) => t.turn_id === turn.turn_id)?.person).toBe("Connor Laughlin");
@@ -123,8 +123,8 @@ describe("Ask's trace", () => {
       if (!r.ok) throw new Error(r.message);
       return (r.data as { ask_trace: unknown }).ask_trace;
     };
-    expect(await as(joanna)).toBe("super_admin_only");
-    expect(await as({ ...joanna, role: "viewer" })).toBe("super_admin_only");
+    expect(await as(joana)).toBe("super_admin_only");
+    expect(await as({ ...joana, role: "viewer" })).toBe("super_admin_only");
     const trace = (await as(connor)) as { turns: number; latest: Array<{ person: string; tools: unknown[] }> };
     expect(trace.turns).toBeGreaterThan(0);
     expect(trace.latest.every((t) => t.person && Array.isArray(t.tools))).toBe(true);
