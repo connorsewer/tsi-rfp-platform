@@ -88,6 +88,29 @@ describe("one fact per certification (D-553)", () => {
     expect(certificationOf(db, id)).toMatchObject({ status: "aligned", version: "2.0" });
   });
 
+  it("words with no status word keep the status; ISO 27001 typed as held is held, on either path (Code M1)", () => {
+    const db = seeded();
+    const pci = factOf(db, "pci_dss");
+    expect(changeFactValue(db, { fact_id: pci, value_text: "PCI DSS 4.0. Held. No exceptions noted.", where: "AOC", actor_id: "lisa.reese" }).ok).toBe(true);
+    expect(certificationOf(db, pci)).toMatchObject({ status: "held", version: "4.0" });
+    expect(changeFactValue(db, { fact_id: pci, value_text: "PCI DSS 4.0, Level 1, renewal under way", where: "AOC", actor_id: "lisa.reese" }).ok).toBe(true);
+    expect(certificationOf(db, pci)?.status).toBe("held");
+    const iso = factOf(db, "iso_27001");
+    expect(changeFactValue(db, { fact_id: iso, value_text: "ISO 27001 held, certificate 2027", where: "Certificate", actor_id: "lisa.reese" }).ok).toBe(true);
+    expect(certificationOf(db, iso)?.status).toBe("held");
+    expect(certificationCheck("TSI is ISO 27001 certified.", readCertificationSet(db))).toEqual([]);
+  });
+
+  it("adding a certification reads the answers that name it again, at once (Code M2)", () => {
+    const db = seeded();
+    const id = answer(db, "cjis", "TSI meets CJIS requirements.");
+    refreshFactLinks(db);
+    expect(linksOf(db, id)).toEqual([]);
+    const r = setCertification(db, { standard: "cjis", status: "held", version: null, valid_through: null, where: "Lisa, email", actor_id: "lisa.reese" });
+    expect(r.ok && r.message).toContain("1 library answer was read again");
+    expect(linksOf(db, id).map((l) => l.fact_id)).toEqual([factOf(db, "cjis")]);
+  });
+
   it("deleting HITRUST cannot soften the check, says what the check does after, and Undo puts the status back", () => {
     const db = seeded();
     const id = factOf(db, "hitrust");

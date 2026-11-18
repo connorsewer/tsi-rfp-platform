@@ -32,7 +32,7 @@ export function positionOf(set: CertificationSet, key: string): StandardPosition
 /** A standard with its version: "PCI DSS 3.2.1", "NIST CSF v1.1". The same reading the version check uses (D-051). */
 export const VERSIONED = /\b(PCI(?:[\s-]+DSS)?|NIST[\s-]+CSF)[\s-]+(?:v(?:ersion)?\s?)?(\d+(?:\.\d+)*)\b/gi;
 const ALIGNED = /\balign(?:ed|ment)\b/i;
-const NOT_HELD = /\bnot\s+held\b|\bno\b/i;
+const NOT_HELD = /\bnot\s+held\b/i;
 
 /** A standard's position from the words of one list item ("PCI DSS 4.0", "ISO 27001 aligned (not certified)"). */
 export function positionFromWords(standard: Standard, words: string, fact_id: string | null): StandardPosition {

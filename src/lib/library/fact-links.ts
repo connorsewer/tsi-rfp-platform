@@ -216,6 +216,28 @@ export function factLinksFinding(db: Db, ids: readonly string[]): string {
  * transaction as `refreshAnswerLinks(txDb(tx), ids)`, so the Facts registry counts are right the
  * moment the write commits and roll back with it.
  */
+/**
+ * D-553. A certification fact just added: the answers that mention its standard are read again at
+ * once, model-free. Their stored certification flags (an amber "not on the list" until now) and their
+ * links are replaced, so Facts counts them and the Library filter sees the change.
+ */
+export function rereadStandard(db: Db, mention: string): { answers: number } {
+  const re = new RegExp(`\\b(?:${mention})\\b`, "i");
+  const read = readCertifications(db);
+  const client = rawClient(db);
+  const update = client.prepare(`UPDATE content_items SET metadata = ? WHERE content_item_id = ?`);
+  let answers = 0;
+  for (const r of answerRows(db).filter((a) => re.test(a.body))) {
+    const meta = JSON.parse(r.meta) as Record<string, unknown> & { facts_check?: StoredCheck };
+    const stored = meta.facts_check?.text_hash === textHashOf(r.body) ? meta.facts_check : undefined;
+    const fresh = certificationCheck(r.body, read.set);
+    if (stored) update.run(JSON.stringify({ ...meta, facts_check: { ...stored, flags: keptFlags([...(stored.flags ?? []).filter((f) => f.kind !== "d3_certification"), ...fresh]) } }), r.id);
+    writeLinks(db, r.id, r.hash, linksFor(r, read));
+    answers++;
+  }
+  return { answers };
+}
+
 export function refreshAnswerLinks(db: Db, ids: readonly string[]): { changed: string[] } {
   return ids.length ? bringLinksUpToDate(db, ids) : { changed: [] };
 }

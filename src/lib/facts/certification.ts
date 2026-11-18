@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { fact_certifications, facts_registry } from "@/lib/domain/schema";
-import { positionFromWords } from "@/lib/governance/certification-set";
+import { VERSIONED } from "@/lib/governance/certification-set";
 import { standardByKey, standardOf, type CertificationStatus, type Standard } from "@/lib/governance/standards";
 import { monthDayYear } from "@/lib/format/date";
 
@@ -48,10 +48,11 @@ export function certificationText(standard: Standard, f: CertificationFields, no
  * its status and version are read from the words, as the old list was, and the words stay as typed.
  */
 export function fieldsFromWords(current: CertificationRowValue, words: string): CertificationFields {
+  // Only an explicit status word moves the status; anything else ("No exceptions noted", "renewal under way") keeps it.
+  const status: CertificationStatus = /\bnot\s+held\b/i.test(words) ? "not_held" : /\baligned\b/i.test(words) ? "aligned" : /\bheld\b/i.test(words) ? "held" : current.status;
   const standard = standardFor(current.standard);
-  if (!standard) return current;
-  const p = positionFromWords(standard, words, null);
-  return { status: p.status, version: p.version ?? (standard.versioned ? current.version : null), valid_through: current.valid_through };
+  const version = standard?.versioned ? ([...words.matchAll(VERSIONED)].find((m) => standardOf(m[1])?.key === standard.key)?.[2] ?? current.version) : null;
+  return { status, version, valid_through: current.valid_through };
 }
 
 export const sameCertification = (a: CertificationRowValue | undefined, b: CertificationRowValue | undefined): boolean =>

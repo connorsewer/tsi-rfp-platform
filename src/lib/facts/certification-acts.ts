@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import { facts_registry } from "@/lib/domain/schema";
 import { addFact, changeFactValue, type FactActResult } from "./stewardship";
+import { rereadStandard } from "@/lib/library/fact-links";
 import { certificationProblem, certificationText, factForStandard, standardFor, type CertificationFields } from "./certification";
 
 /**
@@ -11,7 +12,7 @@ import { certificationProblem, certificationText, factForStandard, standardFor, 
  */
 export function setCertification(
   db: Db,
-  input: CertificationFields & { standard: string; note?: string | null; where: string; owner_id?: string | null; actor_id: string; confirm?: boolean },
+  input: CertificationFields & { standard: string; note?: string | null; where: string; owner_id?: string | null; actor_id: string; confirm?: boolean; reread?: boolean },
 ): FactActResult {
   const standard = standardFor(input.standard);
   if (!standard) return { ok: false, message: "Choose a standard Signet knows, such as PCI DSS or ISO 27001." };
@@ -21,7 +22,11 @@ export function setCertification(
   const value_text = certificationText(standard, fields, input.note);
   const fact_id = factForStandard(db, standard.key);
   if (fact_id) return changeFactValue(db, { fact_id, value_text, where: input.where, actor_id: input.actor_id, certification: fields });
-  return addFact(db, { label: standard.name, value_text, where: input.where, owner_id: input.owner_id ?? null, actor_id: input.actor_id, confirm: input.confirm, certification: { standard: standard.key, ...fields } });
+  const added = addFact(db, { label: standard.name, value_text, where: input.where, owner_id: input.owner_id ?? null, actor_id: input.actor_id, confirm: input.confirm, certification: { standard: standard.key, ...fields } });
+  if (!added.ok || input.reread === false) return added;
+  // M2: the answers that name it were flagged "not on the list"; they are read against it now, model-free.
+  const { answers } = rereadStandard(db, standard.mention);
+  return answers ? { ...added, message: `${added.message} ${answers === 1 ? "1 library answer was" : `${answers} library answers were`} read again.` } : added;
 }
 
 /**
@@ -53,6 +58,13 @@ export interface SeedLine {
  * it is, so running it twice changes nothing. A name another fact already has is refused, not merged.
  */
 export function seedCertifications(db: Db, input: { owner_id: string | null; actor_id: string; apply: boolean }): SeedLine[] {
+  const lines = seedLines(db, input);
+  // Once every fact is in, the answers that name each one are read against the whole set (model-free).
+  if (input.apply) for (const c of SEED_CERTIFICATIONS) rereadStandard(db, standardFor(c.standard)!.mention);
+  return lines;
+}
+
+function seedLines(db: Db, input: { owner_id: string | null; actor_id: string; apply: boolean }): SeedLine[] {
   return SEED_CERTIFICATIONS.map((c) => {
     const standard = standardFor(c.standard)!;
     const value_text = certificationText(standard, c);
@@ -61,7 +73,7 @@ export function seedCertifications(db: Db, input: { owner_id: string | null; act
       const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === standard.name.toLowerCase());
       return clash ? { standard: standard.name, outcome: "refused", value_text, why: `The registry already has "${clash.label}".` } : { standard: standard.name, outcome: "add", value_text };
     }
-    const r = setCertification(db, { ...c, where: "One fact per certification (D-553), from the Certifications list as it stood on 2026-11-18. Lisa Reese confirms.", owner_id: input.owner_id, actor_id: input.actor_id, confirm: false });
+    const r = setCertification(db, { ...c, where: "One fact per certification (D-553), from the Certifications list as it stood on 2026-11-18. Lisa Reese confirms.", owner_id: input.owner_id, actor_id: input.actor_id, confirm: false, reread: false });
     return r.ok ? { standard: standard.name, outcome: "add", value_text } : { standard: standard.name, outcome: "refused", value_text, why: r.message };
   });
 }

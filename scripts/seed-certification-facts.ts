@@ -79,6 +79,8 @@ if (backupOn()) {
     console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
+} else {
+  console.log("Bucket backups are off here, so the copy above is the only backup.");
 }
 
 class Refused extends Error {}

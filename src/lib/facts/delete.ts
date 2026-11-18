@@ -96,19 +96,21 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     goes,
     name_stays: db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, fact.label)).all().some((r) => r.id !== fact_id),
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
-    check_after: s.certification ? checkAfter(s.certification.standard) : null,
+    check_after: s.certification ? checkAfter(s.certification.standard, db.select({ id: fact_certifications.fact_id }).from(fact_certifications).all().length === 1) : null,
     check_reads_it: fact.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() && !db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get(),
   };
 }
 
 /** What the check does about a standard once its fact is gone: the catalogue's safe default, or ask Compliance. */
-function checkAfter(key: string): string {
+function checkAfter(key: string, last: boolean): string {
   const standard = standardFor(key);
   const name = standard?.name ?? key;
   const fallback = standard?.default_status;
-  if (fallback === "not_held") return `After this, Signet treats ${name} as not held, and flags any claim of it.`;
-  if (fallback === "aligned") return `After this, Signet treats ${name} as aligned, not certified, and flags any claim that TSI holds it.`;
-  return `After this, Signet flags any mention of ${name} for Compliance to confirm.`;
+  // The last one gone: the check reads the old one-line Certifications list again.
+  const back = last ? " This is the last certification fact, so the old Certifications list counts again." : "";
+  if (fallback === "not_held") return `After this, Signet treats ${name} as not held, and flags any claim of it.${back}`;
+  if (fallback === "aligned") return `After this, Signet treats ${name} as aligned, not certified, and flags any claim that TSI holds it.${back}`;
+  return `After this, Signet flags any mention of ${name} for Compliance to confirm.${back}`;
 }
 
 
