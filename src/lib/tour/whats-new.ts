@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-17", place: "Answers", text: "Words you add to an answer through Ask no longer go to an expert by themselves. They stay marked as your words with no source, and Approve clean leaves the answer for you to read and approve.", topic: "add-words", ...writers },
+  { date: "2026-11-17", place: "Library", text: "Facts shows each fact once, with the figure TSI uses now. An older figure it replaced no longer shows in the list.", topic: "facts", ...anyone },
   { date: "2026-11-17", place: "Facts", text: "Every writer can now add, change and confirm facts, edit RFP details, update a Library entry from an answer, and assign or archive any saved view. Undo takes each change back.", topic: "facts", ...writers },
   { date: "2026-11-17", place: "Answers", text: "The expert you choose for a question on Requirements is now the expert on Answers. Ask an expert drafts the question to that person, not to the person Signet suggested.", topic: "row-expert", ...writers },
   { date: "2026-11-17", place: "Facts", text: "Facts now shows each fact's owner, the day it was last checked, how often it is checked and when the next check is due. Filter by owner or cycle, sort by owner or by either day, and download the rows you see for Excel.", topic: "facts", ...anyone },

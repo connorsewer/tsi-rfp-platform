@@ -141,6 +141,7 @@ test("Today's Ask field sends the person's words to Ask", async ({ page }) => {
   await close.click();
   await page.goBack();
   await expect(page.getByRole("textbox", { name: "Your question" })).toBeVisible();
+  // A send that did not happen shows nothing on the page, so this one wait is bounded on purpose: a second send would reach the route within it.
   await page.waitForTimeout(1_000);
   expect(sent).toHaveLength(1);
   await close.click();
