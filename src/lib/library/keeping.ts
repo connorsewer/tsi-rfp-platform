@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import { reverseChanges, changeOf } from "@/lib/actions/undo-core";
 import type { Principal } from "@/lib/actions/principal";
@@ -241,12 +241,13 @@ export function undoKeeping(db: Db, principal: Principal, input: { batch_id: str
     .where(and(eq(workflow_events.correlation_id, input.batch_id), inArray(workflow_events.event_type, [...BATCH_EVENTS])))
     .orderBy(asc(workflow_events.sequence))
     .all() as WorkflowEventRow[];
-  // An event a reversing event names is back already.
+  // An event of this batch that a reversing event names is back already.
+  if (!events.length) return { ok: false, message: "Nothing to put back." };
   const reversed = new Set(
     db
       .select({ m: workflow_events.metadata })
       .from(workflow_events)
-      .where(inArray(workflow_events.event_type, [...BATCH_EVENTS]))
+      .where(inArray(sql`json_extract(${workflow_events.metadata}, '$.reverses')`, events.map((e) => e.event_id)))
       .all()
       .map((r) => (r.m as { reverses?: string } | null)?.reverses)
       .filter((x): x is string => !!x),
