@@ -1,10 +1,10 @@
 {
   "task_id": "AI-TASK-053",
-  "task_version": "1.0.0",
-  "prompt_hash": "9d0b453737a8eda8adee66ca9888830516cd0dc480e624b0fa8f472565dbf6d6",
+  "task_version": "1.1.0",
+  "prompt_hash": "700c53596f3e94923901ab762a4bb879e8be99d835a1e054309f9c0e70390f72",
   "provider": "openai",
-  "recorded_at": "2026-11-18T19:44:19.729Z",
-  "cost_usd": 0.005170999999999999,
+  "recorded_at": "2026-11-18T21:45:08.781Z",
+  "cost_usd": 0.0019642,
   "output": {
     "status": "ok",
     "result": {
@@ -12,27 +12,22 @@
         {
           "from": 1,
           "to": 1,
-          "label": "group_heading"
+          "label": "question"
         },
         {
           "from": 2,
-          "to": 2,
-          "label": "buyer_instructions"
-        },
-        {
-          "from": 3,
           "to": 5,
           "label": "answer"
         },
         {
           "from": 6,
           "to": 6,
-          "label": "group_heading"
+          "label": "question"
         },
         {
           "from": 7,
-          "to": 11,
-          "label": "pricing"
+          "to": 7,
+          "label": "answer"
         }
       ]
     },

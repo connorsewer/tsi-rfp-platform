@@ -73,7 +73,8 @@ export function heldByWords(text: string): HoldReason | null {
   return units.some((u, i) => chargeFigure(u) || (i > 0 && chargeFigure(`${units[i - 1]} ${u}`))) ? "price figure" : null;
 }
 
-const anyFigure = (t: string) =>
+/** Any figure: an amount, a percent, a per-unit charge, a blank to fill, or a number after the row's own item number. */
+export const hasFigure = (t: string): boolean =>
   MONEY.test(t) ||
   PERCENT.test(t) ||
   PER_UNIT.test(t) ||
@@ -94,7 +95,7 @@ export function holdBack(blocks: ProposalBlock[]): ProposalBlock[] {
   for (const rows of byTable.values()) {
     const heldRows = rows.filter((r) => r.held).length;
     // A table whose first row names a charge holds every row with a figure. A table where many rows are prices is held whole.
-    if (feeWords(rows[0].text)) for (const r of rows) if (r === rows[0] || anyFigure(r.text)) r.held ??= "figure in a price table";
+    if (feeWords(rows[0].text)) for (const r of rows) if (r === rows[0] || hasFigure(r.text)) r.held ??= "figure in a price table";
     if (heldRows >= 0.3 * rows.length) for (const r of rows) r.held ??= "table with prices";
   }
   // Under a short heading about price, fees or cost, a block with a figure is held, until the next heading
@@ -103,27 +104,40 @@ export function holdBack(blocks: ProposalBlock[]): ProposalBlock[] {
     const h = blocks[i];
     if (h.level === BODY || h.text.split(/\s+/).length > 14 || !PRICE_HEADING.test(h.text.replace(NOT_A_CHARGE, " "))) continue;
     // A sheet named for prices covers all its rows; a heading, the next 25 blocks under it.
-    for (let j = i + 1; j < blocks.length && (h.kind === "sheet" || j <= i + 25) && blocks[j].level > h.level; j++) if (anyFigure(blocks[j].text)) blocks[j].held ??= "figure under a price heading";
+    for (let j = i + 1; j < blocks.length && (h.kind === "sheet" || j <= i + 25) && blocks[j].level > h.level; j++) if (hasFigure(blocks[j].text)) blocks[j].held ??= "figure under a price heading";
   }
   return blocks;
 }
 
+const NUMBER_OR_POINTS = new RegExp(`\\b(?:${NUMBER_WORD}|points?)\\b`, "i");
+const BARE_NUMBER_WORD = new RegExp(`\\b(?:${NUMBER_WORD})\\b`, "gi");
 const WORDS_AMOUNT = new RegExp(`\\b(?:${NUMBER_WORD})\\b(?:[\\s-]+\\w+){0,5}?[\\s-]+(?:dollars?|cents?|percent|per cent|pour cent)\\b`, "gi");
 
 /**
  * What the model sees of a block it may read: every number becomes "[figure]", with its % or currency,
- * and so does an amount written in words. The model only says what each block is, which no figure
+ * and so does every number written in words. The model only says what each block is, which no figure
  * changes, so no figure of any kind leaves the app (Code review, Nov 18).
  */
 export function masked(text: string): string {
   return text
     // An amount in words, from its first number word ("eighteen and a half per cent").
     .replace(WORDS_AMOUNT, "[figure]")
-    .replace(/(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)?\s?\d+(?:[.,]\d+)*(?:\s?(?:%|percent\b|per cent\b|pour cent\b|[KMB]\b|thousand\b|million\b|billion\b|dollars?\b|cents?\b|euros?\b|\$|€|£))?/gi, (m) => (/^\s/.test(m) ? " [figure]" : "[figure]"));
+    .replace(/(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)?\s?\d+(?:[.,]\d+)*(?:\s?(?:%|percent\b|per cent\b|pour cent\b|[KMB]\b|thousand\b|million\b|billion\b|dollars?\b|cents?\b|euros?\b|\$|€|£))?/gi, (m) => (/^\s/.test(m) ? " [figure]" : "[figure]"))
+    // Any other number in words ("twelve per loan").
+    .replace(BARE_NUMBER_WORD, "[figure]");
 }
 
 /** An amount of money still in text that would be sent. The reader refuses to send a part where this finds one. */
 export const MONEY_LEFT = MONEY;
 
-/** The last guard on a block about to be sent, after masking: no digit, no amount of money, and no figure beside a charge word. */
-export const priceLeft = (maskedText: string): boolean => /\d/.test(maskedText) || MONEY_LEFT.test(maskedText) || heldByWords(maskedText) !== null;
+/** The last guard on a block about to be sent, after masking: no digit in any script, no amount of money, and no figure beside a charge word. */
+export const priceLeft = (maskedText: string): boolean => /\p{Nd}/u.test(maskedText) || MONEY_LEFT.test(maskedText) || heldByWords(maskedText) !== null;
+
+/**
+ * Text under a pricing question that may still be kept: no figure of any kind, no number in words or
+ * in any script, no "points", and no sentence that states a charge. It leans to dropping
+ * (Connor, Nov 18: "figures stay out").
+ */
+export function noPriceFigure(text: string): boolean {
+  return !hasFigure(text) && !/\p{Nd}/u.test(text) && !NUMBER_OR_POINTS.test(text) && heldByWords(text) === null;
+}
