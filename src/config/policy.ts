@@ -233,7 +233,7 @@ export const policy = {
   },
   final_qa: {
     /** D-528 (B9, B10, B15, B16): final QA starts by itself when the last question is done, its sign-off note is optional, and the portal checks and open mandatory rows stop the send, not the start or the sign-off. Env FINAL_QA_START=itself turns it on, FINAL_QA_START=press keeps it off. */
-    starts_itself: pending(false, "Connor Laughlin", "Built overnight on 16 Nov for the Lite plan (B9, B10, B15, B16). Off until Connor says to turn it on: the last approval or tied file would start final QA, its way back would move it back, the sign-off note would be optional, and the portal checks and open mandatory rows would stop the send instead of the start or the sign-off."),
+    starts_itself: approved(true, "Connor Laughlin", "2026-11-18T02:27:34Z", "Lite plan B9, B10, B15, B16, built on 16 Nov and turned on by Connor on 18 Nov: the last approval or tied file starts final QA, its way back moves it back, the sign-off note is optional, and the portal checks and open mandatory rows are listed on Send instead of holding the start or the sign-off."),
   },
   submission: {
     /** D-529 (B11 to B14): the send reads the checks made at approval and stops on a changed source, not on every answer; one Submit check, "Submission instructions read", and an unread addendum; no separate pricing or signed-form rows, since a form the buyer sent is a required file and stops the send on the row for that file; no written condition passes a blank. Env SEND_CHECKS=at_approval turns it on, SEND_CHECKS=all keeps it off. */
