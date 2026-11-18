@@ -1,9 +1,5 @@
 {
-<<<<<<<< HEAD:evals/ask/replays/be460f493e586af235dba5ba22335aa3.json
- "key": "be460f493e586af235dba5ba22335aa3",
-========
  "key": "99e9a8623a79edc1313620cb7d6008eb",
->>>>>>>> origin/main:evals/ask/replays/99e9a8623a79edc1313620cb7d6008eb.json
  "pages": "b2a455c8101af857",
  "chunks": [
   {
@@ -12,34 +8,16 @@
   },
   {
    "type": "text-start",
-<<<<<<<< HEAD:evals/ask/replays/be460f493e586af235dba5ba22335aa3.json
-   "id": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
-========
    "id": "msg_0ae2b95ebb87d718006afdf0f49b3c87d19798d83352589199",
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0ae2b95ebb87d718006afdf0f49b3c87d19798d83352589199",
->>>>>>>> origin/main:evals/ask/replays/99e9a8623a79edc1313620cb7d6008eb.json
      "phase": "final_answer"
     }
    }
   },
   {
    "type": "text-delta",
-<<<<<<<< HEAD:evals/ask/replays/be460f493e586af235dba5ba22335aa3.json
-   "id": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
-   "delta": "Press **Draft the 5 answers** to start one run from the library. It will be charged to you at about $0.20. No drafts have been made yet. [[/rfps/⟨id:1⟩/drafting]]"
-  },
-  {
-   "type": "text-end",
-   "id": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
-   "providerMetadata": {
-    "openai": {
-     "itemId": "msg_047b23abeee3ab63006afe19bb738487d1b00054bb8991f2e0",
-========
    "id": "msg_0ae2b95ebb87d718006afdf0f49b3c87d19798d83352589199",
    "delta": "Press **Draft the 5 answers** to start one run for the five questions that are still empty. It will draft from the library and is estimated to cost $0.20 of your AI allowance. Nothing has been drafted yet. [[/rfps/⟨id:1⟩/drafting]]"
   },
@@ -49,7 +27,6 @@
    "providerMetadata": {
     "openai": {
      "itemId": "msg_0ae2b95ebb87d718006afdf0f49b3c87d19798d83352589199",
->>>>>>>> origin/main:evals/ask/replays/99e9a8623a79edc1313620cb7d6008eb.json
      "phase": "final_answer"
     }
    }
@@ -61,17 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-<<<<<<<< HEAD:evals/ask/replays/be460f493e586af235dba5ba22335aa3.json
-     "total": 19209,
-     "noCache": 3,
-     "cacheRead": 19040,
-     "cacheWrite": 166
-========
      "total": 19200,
      "noCache": 3,
      "cacheRead": 19036,
      "cacheWrite": 161
->>>>>>>> origin/main:evals/ask/replays/99e9a8623a79edc1313620cb7d6008eb.json
     },
     "outputTokens": {
      "total": 85,
@@ -79,21 +49,12 @@
      "reasoning": 0
     },
     "raw": {
-<<<<<<<< HEAD:evals/ask/replays/be460f493e586af235dba5ba22335aa3.json
-     "input_tokens": 19209,
-     "input_tokens_details": {
-      "cache_write_tokens": 166,
-      "cache_write_tokens_details": {
-       "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 166
-========
      "input_tokens": 19200,
      "input_tokens_details": {
       "cache_write_tokens": 161,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
        "ttl_30m_tokens": 161
->>>>>>>> origin/main:evals/ask/replays/99e9a8623a79edc1313620cb7d6008eb.json
       },
       "cached_tokens": 19036
      },
@@ -101,20 +62,12 @@
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-<<<<<<<< HEAD:evals/ask/replays/be460f493e586af235dba5ba22335aa3.json
-     "total_tokens": 19283
-========
      "total_tokens": 19285
->>>>>>>> origin/main:evals/ask/replays/99e9a8623a79edc1313620cb7d6008eb.json
     }
    },
    "providerMetadata": {
     "openai": {
-<<<<<<<< HEAD:evals/ask/replays/be460f493e586af235dba5ba22335aa3.json
-     "responseId": "resp_047b23abeee3ab63006afe19ba689887d1846082c08f3c38c4",
-========
      "responseId": "resp_0ae2b95ebb87d718006afdf0f3a04487d19ce8f8da3a9649a5",
->>>>>>>> origin/main:evals/ask/replays/99e9a8623a79edc1313620cb7d6008eb.json
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
