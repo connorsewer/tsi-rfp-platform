@@ -40,7 +40,7 @@ test("the registry Certifications row a decision record replaced can be deleted,
   await expect(page.getByRole("link", { name: /^SOC 2 Type II, FISMA/ }), "the panel says which row replaced it").toBeVisible();
   await page.getByRole("button", { name: "Delete fact" }).click();
 
-  const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Deleted Certifications. Certifications still reads" });
+  const toast = page.locator("[data-sonner-toast]").filter({ hasText: "Deleted the old Certifications row. The decision record still counts." });
   await expect(toast).toBeVisible();
   await expect(replaced()).toHaveCount(0);
   await expect(registry.getByRole("row").filter({ hasText: "Certifications" }).first(), "the decision record stays").toBeVisible();

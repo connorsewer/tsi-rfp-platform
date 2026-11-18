@@ -65,7 +65,7 @@ export interface FactDeletePreview {
    * D-551. The row that counts for the name when it is not this one: this row was replaced (a decision
    * record replaces a registry row of the same name). Deleting it changes no value any check reads.
    */
-  replaced_by: { fact_id: string; value_text: string } | null;
+  replaced_by: { fact_id: string; value_text: string; decision_record: boolean } | null;
 }
 
 const factOf = (db: Db, id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, id)).get();
@@ -77,7 +77,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   const s = snapshotOf(db, fact);
   const named = effectiveFacts(db.select().from(facts_registry).all()).find((c) => c.label === fact.label);
   const uncovers = named?.fact.fact_id === fact_id ? named.superseded : null;
-  const replaced_by = named && named.fact.fact_id !== fact_id ? { fact_id: named.fact.fact_id, value_text: named.fact.value_text } : null;
+  const replaced_by = named && named.fact.fact_id !== fact_id ? { fact_id: named.fact.fact_id, value_text: named.fact.value_text, decision_record: named.fact.source === "demo_overlay" } : null;
   const goes = [
     { label: "who keeps it", count: s.stewardship && (s.stewardship.owner_id || s.stewardship.backup_id) ? 1 : 0 },
     { label: s.values.length === 1 ? "value kept for one RFP or line of business" : "values kept for one RFP or line of business", count: s.values.length },
@@ -142,8 +142,11 @@ export function deleteFact(db: Db, principal: Principal, input: { fact_id: strin
     });
   });
   fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
-  const back = p.uncovers ? ` ${p.label} reads ${p.uncovers.value_text} again, from the registry.` : p.replaced_by ? ` ${p.label} still reads ${p.replaced_by.value_text}.` : "";
-  return { ok: true, message: `Deleted ${p.label}.${back}`, batch: principal.correlation_id };
+  // A replaced row's toast stays short: the value that still counts can be a long list (Certifications).
+  const message = p.replaced_by
+    ? `Deleted the old ${p.label} row. ${p.replaced_by.decision_record ? "The decision record" : `The other ${p.label} row`} still counts.`
+    : `Deleted ${p.label}.${p.uncovers ? ` ${p.label} reads ${p.uncovers.value_text} again, from the registry.` : ""}`;
+  return { ok: true, message, batch: principal.correlation_id };
 }
 
 const snapshotIn = (e: WorkflowEventRow): Snapshot | null => {

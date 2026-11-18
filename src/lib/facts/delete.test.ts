@@ -96,8 +96,8 @@ describe("deleting a fact (D-539)", () => {
     const db = seed();
     answer(db, "We run 22 sites.");
     await checkLibraryFacts(db, null);
-    expect(factDeletePreview(db, "reg-sites")).toMatchObject({ stated_by: [], replaced_by: { fact_id: "overlay-sites", value_text: "22" } });
-    expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: true, message: "Deleted Sites. Sites still reads 22." });
+    expect(factDeletePreview(db, "reg-sites")).toMatchObject({ stated_by: [], replaced_by: { fact_id: "overlay-sites", value_text: "22", decision_record: true } });
+    expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: true, message: "Deleted the old Sites row. The decision record still counts." });
     expect(factLinkCounts(db).get("overlay-sites")?.answers).toBe(1);
     expect(deletedFactIds(db)).toEqual(new Set(["reg-sites"]));
   });
@@ -107,7 +107,7 @@ describe("deleting a fact (D-539)", () => {
     db.insert(facts_registry).values(row("demo-d3-certifications", "Certifications", "SOC 2 Type II; ISO 27001 aligned", "demo_overlay")).run();
     expect(certificationsRow(db)).toBe("SOC 2 Type II; ISO 27001 aligned");
     const r = deleteFact(db, at(), { fact_id: "certifications" }) as { batch: string };
-    expect(r).toMatchObject({ ok: true, message: "Deleted Certifications. Certifications still reads SOC 2 Type II; ISO 27001 aligned." });
+    expect(r).toMatchObject({ ok: true, message: "Deleted the old Certifications row. The decision record still counts." });
     expect(certificationsRow(db)).toBe("SOC 2 Type II; ISO 27001 aligned");
     // The row that counts is still never deleted, and Undo puts the replaced row back beside it.
     expect(deleteFact(db, at(), { fact_id: "demo-d3-certifications" })).toMatchObject({ ok: false, message: expect.stringContaining("compliance check") });
