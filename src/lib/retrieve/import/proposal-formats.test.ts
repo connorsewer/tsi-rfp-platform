@@ -198,6 +198,11 @@ describe("a PDF (D-533)", () => {
     // A wrong clock's future day never wins over the real one.
     expect(at("future.pdf", "<< /ModDate (D:20261014120000Z) >>\n<< /ModDate (D:20991231120000Z) >>")).toBe("2026-10-14");
     expect(at("xmp.pdf", "<xmp:ModifyDate>2026-09-30T10:00:00Z</xmp:ModifyDate>")).toBe("2026-09-30");
+    // The day is the team's: 01:20 UTC on the 20th is the 19th in Central, and a stated offset is read as given.
+    expect(at("evening.pdf", "<< /ModDate (D:20261020012000Z) >>")).toBe("2026-10-19");
+    expect(at("evening-offset.pdf", "<< /ModDate (D:20261019202000-05'00') >>")).toBe("2026-10-19");
+    expect(at("evening-xmp.pdf", "<xmp:ModifyDate>2026-10-20T01:20:00Z</xmp:ModifyDate>")).toBe("2026-10-19");
+    expect(at("no-time.pdf", "<< /ModDate (D:20261014) >>")).toBe("2026-10-14");
   });
 
   it("leaves out the pieces under a pricing heading, as Word does", async () => {

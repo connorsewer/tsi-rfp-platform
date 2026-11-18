@@ -11,8 +11,8 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_", ignoreRestSiblings: true }],
     },
   },
-  // Server code never reaches into components: the pure helpers live in lib and components re-export
-  // them (foundation pass). `lib/import-boundary.test.ts` guards the same line in CI.
+  // Server code never reaches into components (AGENTS.md "Conventions"): the pure helpers live in lib and
+  // components re-export them. CI runs lint on every PR, so this rule is the one guard for that line.
   {
     files: ["src/lib/**/*.{ts,tsx}"],
     rules: {
