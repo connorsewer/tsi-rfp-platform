@@ -73,6 +73,8 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/content/facts/actions.ts": {
     addFactAction: ["writer"],
     deleteFactAction: ["writer"],
+    setCompanyValueAction: ["writer"],
+    undoCompanyValueAction: ["writer"],
     undoFactDeleteAction: ["writer"],
   },
   "app/content/review/actions.ts": {

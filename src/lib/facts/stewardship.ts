@@ -178,7 +178,7 @@ export function confirmFact(db: Db, input: { fact_id: string; actor_id: string; 
 }
 
 /** The number check's numeric form of a written value: "10,000+" is 10000, "$44B" is 44e9. */
-function numericValue(value_text: string): { value: number | null; unit: string | null } {
+export function numericValue(value_text: string): { value: number | null; unit: string | null } {
   const m = extractNumbers(value_text)[0];
   return m ? { value: m.value, unit: m.unit } : { value: null, unit: null };
 }

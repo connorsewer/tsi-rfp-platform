@@ -23,6 +23,7 @@ import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton, PREVIEW_COPY_ID } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
 import { FactSteward } from "@/components/write/fact-steward";
+import { FactCompanies } from "@/components/write/fact-companies";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
@@ -212,6 +213,7 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
               Replaced by <TextLink inline href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false}>{data.superseded_by.value_text}</TextLink>. An answer that uses this value comes back red.
             </p>
           )}
+          {!data.superseded_by && <FactCompanies data={data} />}
           {!data.superseded_by && data.steward && <FactSteward data={data} />}
         </div>
       );

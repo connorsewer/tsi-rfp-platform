@@ -7,6 +7,7 @@ import { EXPERT_REVERSERS } from "@/lib/write/expert-undo";
 import { CHECKED_REVERSERS } from "@/lib/extract/checked";
 import { PROPOSAL_REVERSERS } from "@/lib/export/proposal/proposal-undo";
 import { REGISTRY_REVERSERS } from "@/lib/facts/registry-undo";
+import { COMPANY_VALUE_REVERSERS } from "@/lib/facts/company-value";
 import { REQUIREMENT_REVERSERS } from "@/lib/extract/requirement-undo";
 import { GATE_REVERSERS } from "@/lib/extract/gate-mark";
 import { DESTINATION_REVERSERS } from "@/lib/extract/destinations";
@@ -58,6 +59,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   ...CHECKED_REVERSERS,
   ...PROPOSAL_REVERSERS,
   ...REGISTRY_REVERSERS,
+  // D-547: a fact's own value for one TSI company, set or taken back.
+  ...COMPANY_VALUE_REVERSERS,
   ...REVIEW_REVERSERS,
   ...BUYER_REVERSERS,
   ...PACKAGE_REVERSERS,

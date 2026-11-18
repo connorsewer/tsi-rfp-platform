@@ -5,6 +5,7 @@ import { getDb } from "@/lib/domain/db";
 import { randomUUID } from "node:crypto";
 import type { Principal } from "@/lib/actions/principal";
 import { deleteFact, undoFactDelete } from "@/lib/facts/delete";
+import { setCompanyValue, undoCompanyValue } from "@/lib/facts/company-value";
 import { addFact } from "@/lib/facts/stewardship";
 import { writer } from "@/lib/shell/me";
 
@@ -50,6 +51,28 @@ export async function undoFactDeleteAction(batch: string): Promise<Result> {
   const gate = await writer();
   if (!gate.ok) return gate;
   const r = undoFactDelete(getDb(), at(gate.me, "fact_delete_undo"), { batch });
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+/**
+ * D-547. A fact's panel: "Add a value for a company", "Change" and "Remove" on a company's row, with Undo on the
+ * toast (`batch`). A null value takes the company's own value back, so it reads TSI's again. A page act for now
+ * (parity `ASK_EXCLUDED`): Ask gets it with the next replay re-record. `lib/facts/company-value.ts` says what it reads again.
+ */
+export async function setCompanyValueAction(input: { fact_id: string; company: string; value_text: string | null; where: string }): Promise<Result & { batch?: string }> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = setCompanyValue(getDb(), at(gate.me, "fact_company_value"), input);
+  if (r.ok) revalidatePath("/", "layout");
+  return r;
+}
+
+/** D-547. Undo on the company value's toast: the value it replaced comes back, while nobody has changed it since. */
+export async function undoCompanyValueAction(batch: string): Promise<Result> {
+  const gate = await writer();
+  if (!gate.ok) return gate;
+  const r = undoCompanyValue(getDb(), at(gate.me, "fact_company_value_undo"), { batch });
   if (r.ok) revalidatePath("/", "layout");
   return r;
 }

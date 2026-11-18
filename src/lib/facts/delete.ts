@@ -71,7 +71,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   const uncovers = named?.fact.fact_id === fact_id ? named.superseded : null;
   const goes = [
     { label: "who keeps it", count: s.stewardship && (s.stewardship.owner_id || s.stewardship.backup_id) ? 1 : 0 },
-    { label: s.values.length === 1 ? "value kept for one RFP or line of business" : "values kept for one RFP or line of business", count: s.values.length },
+    { label: s.values.length === 1 ? "value kept for one RFP, line of business or company" : "values kept for one RFP, line of business or company", count: s.values.length },
     { label: s.requests.length === 1 ? "open request to change it (it closes)" : "open requests to change it (they close)", count: s.requests.length },
   ].filter((g) => g.count > 0);
   return {

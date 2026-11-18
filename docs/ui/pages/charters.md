@@ -190,6 +190,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Title row: Facts, "23 facts · 21 verified · 2 need verification".
   - Toolbar on one row: Proof, Check, Owner and Cycle facets, search; Sort, Export CSV and Add a fact at its end (D-534).
   - Full-bleed table: Fact, Value (with its unit), Source, Proof, Owner, Last checked, Next check (with the cycle under it). A super admin changes Owner, Last checked and the cycle in place.
+  - A fact's panel (opens from its row): the value, its source and proof; By company (TSI's value, then each company that keeps its own, with Change and Remove, then "Add a value for a company", D-547); who keeps it and the stewardship acts.
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
 - **Budget at 1280:** Six columns: Source steps aside below 80rem and its word and note go under the fact's name. Value gets the width left after the fixed ones; Proof, Owner, Last checked and Next check are narrow fixed ones. Two lines per row (the name and its source; the next check and its cycle). "No owner" is not in the count line while it is true of every fact.
 

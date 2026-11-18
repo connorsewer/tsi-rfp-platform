@@ -2,6 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/lib/domain/db";
 import { csvCell } from "@/lib/export/csv";
 import { everyWords } from "@/lib/facts/terms";
+import { fact_values } from "@/lib/domain/schema";
+import { eq } from "drizzle-orm";
+import { companyName, FACT_COMPANIES } from "@/lib/facts/resolve";
 import { filterFacts, isFactSort, sortFacts } from "@/lib/facts/registry-list";
 import { libraryFactRows } from "@/lib/facts/registry-rows";
 import { actorName } from "@/lib/shell/people";
@@ -15,7 +18,7 @@ const STATE: Record<string, string> = { current: "Checked", due: "Due for a chec
 
 /**
  * Library › Facts as a CSV (D-534): the rows the page shows for the same URL (proof, check, owner, cycle, find, sort),
- * with who keeps each fact and when it is checked, so a fact's owner can work from Excel. Open to anyone who can see
+ * with each company's own value (D-547) and who keeps each fact and when it is checked, so a fact's owner can work from Excel. Open to anyone who can see
  * the page, as the Library's CSV is. `csvCell` guards against formula injection.
  */
 export function GET(request: NextRequest) {
@@ -26,7 +29,9 @@ export function GET(request: NextRequest) {
   const roster = peopleNames(db);
   const day = (iso: string | null) => (iso ? tsiDayOf(iso) : "");
 
-  const header = ["Fact", "Value", "Unit", "Source", "Note", "Proof", "Owner", "Backup", "Last checked", "Checked by", "Cycle", "Next check", "State", "Id"];
+  // D-547: each company's own value beside TSI's; empty where the company reads TSI's.
+  const own = new Map(db.select().from(fact_values).where(eq(fact_values.scope, "entity")).all().map((v) => [`${v.fact_id}:${v.scope_id}`, v.value_text] as const));
+  const header = ["Fact", "Value", "Unit", ...FACT_COMPANIES.map(companyName), "Source", "Note", "Proof", "Owner", "Backup", "Last checked", "Checked by", "Cycle", "Next check", "State", "Id"];
   const lines = [header.map(csvCell).join(",")];
   for (const r of rows) {
     // A replaced registry row is kept by the row that replaced it, so its keeping cells stay empty.
@@ -36,6 +41,7 @@ export function GET(request: NextRequest) {
         r.label,
         r.value_text,
         r.unit ?? "",
+        ...FACT_COMPANIES.map((c) => own.get(`${r.fact_id}:${c}`) ?? ""),
         r.source,
         r.note ?? "",
         PROOF[r.proof.kind] ?? r.proof.label,
