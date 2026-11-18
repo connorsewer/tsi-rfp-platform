@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, fact_requests, fact_stewardship, fact_values, facts_registry, people } from "@/lib/domain/schema";
-import { checkLibraryFacts } from "@/lib/library/facts-check";
+import { certificationsRow, checkLibraryFacts } from "@/lib/library/facts-check";
 import { factLinkCounts } from "@/lib/library/fact-links";
 import { contentHash } from "@/lib/retrieve/import";
 import { deletedFactIds, deleteFact, factDeletePreview, undoFactDelete } from "./delete";
@@ -89,8 +89,30 @@ describe("deleting a fact (D-539)", () => {
     answer(db, "We run 22 sites.");
     await checkLibraryFacts(db, null);
     expect(factDeletePreview(db, "overlay-sites")?.stated_by).toEqual([{ id: expect.any(String), title: "We run 22 sites." }]);
-    expect(factDeletePreview(db, "reg-sites")?.stated_by).toHaveLength(1);
-    expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: false });
+    expect(deleteFact(db, at(), { fact_id: "overlay-sites" })).toMatchObject({ ok: false });
+  });
+
+  it("deletes a registry row a decision record replaced, though answers state the name: the value they are read against stays (D-551)", async () => {
+    const db = seed();
+    answer(db, "We run 22 sites.");
+    await checkLibraryFacts(db, null);
+    expect(factDeletePreview(db, "reg-sites")).toMatchObject({ stated_by: [], replaced_by: { fact_id: "overlay-sites", value_text: "22" } });
+    expect(deleteFact(db, at(), { fact_id: "reg-sites" })).toMatchObject({ ok: true, message: "Deleted Sites. Sites still reads 22." });
+    expect(factLinkCounts(db).get("overlay-sites")?.answers).toBe(1);
+    expect(deletedFactIds(db)).toEqual(new Set(["reg-sites"]));
+  });
+
+  it("deletes the registry Certifications row a decision record replaced; the compliance check still reads the decision record (D-551)", () => {
+    const db = seed();
+    db.insert(facts_registry).values(row("demo-d3-certifications", "Certifications", "SOC 2 Type II; ISO 27001 aligned", "demo_overlay")).run();
+    expect(certificationsRow(db)).toBe("SOC 2 Type II; ISO 27001 aligned");
+    const r = deleteFact(db, at(), { fact_id: "certifications" }) as { batch: string };
+    expect(r).toMatchObject({ ok: true, message: "Deleted Certifications. Certifications still reads SOC 2 Type II; ISO 27001 aligned." });
+    expect(certificationsRow(db)).toBe("SOC 2 Type II; ISO 27001 aligned");
+    // The row that counts is still never deleted, and Undo puts the replaced row back beside it.
+    expect(deleteFact(db, at(), { fact_id: "demo-d3-certifications" })).toMatchObject({ ok: false, message: expect.stringContaining("compliance check") });
+    expect(undoFactDelete(db, at(), { batch: r.batch })).toMatchObject({ ok: true, message: "Certifications is back." });
+    expect(certificationsRow(db)).toBe("SOC 2 Type II; ISO 27001 aligned");
   });
 
   it("an overlay with no answers goes, and the registry value counts again", () => {

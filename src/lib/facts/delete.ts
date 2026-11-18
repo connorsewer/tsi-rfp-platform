@@ -17,6 +17,9 @@ import { fanOutFactChanges, statingAnswers } from "@/lib/library/fact-links";
  * business. Open requests to change it close as dismissed, under the person's name. Every reader of the registry (the number check, gates, Ask,
  * evidence) then simply no longer finds it, so none of them needs to know about deleting.
  *
+ * D-551. No check reads the value of a registry row a decision record replaced, so the
+ * guards below, which keep the value a name counts at from changing unseen, do not stop it going.
+ *
  * A fact is chosen by its name: an overlay row wins over the registry row with the same name (D-009).
  * So the guards read the name, not only the row. While Library answers state any fact of that name,
  * it is not deleted: the number check would stop checking those figures, or check them against another
@@ -58,6 +61,11 @@ export interface FactDeletePreview {
   goes: Array<{ label: string; count: number }>;
   /** The registry row this one replaced, whose value counts for the name once this one goes. */
   uncovers: { fact_id: string; value_text: string } | null;
+  /**
+   * D-551. The row that counts for the name when it is not this one: this row was replaced (a decision
+   * record replaces a registry row of the same name). Deleting it changes no value any check reads.
+   */
+  replaced_by: { fact_id: string; value_text: string } | null;
 }
 
 const factOf = (db: Db, id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, id)).get();
@@ -69,6 +77,7 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
   const s = snapshotOf(db, fact);
   const named = effectiveFacts(db.select().from(facts_registry).all()).find((c) => c.label === fact.label);
   const uncovers = named?.fact.fact_id === fact_id ? named.superseded : null;
+  const replaced_by = named && named.fact.fact_id !== fact_id ? { fact_id: named.fact.fact_id, value_text: named.fact.value_text } : null;
   const goes = [
     { label: "who keeps it", count: s.stewardship && (s.stewardship.owner_id || s.stewardship.backup_id) ? 1 : 0 },
     { label: s.values.length === 1 ? "value kept for one RFP or line of business" : "values kept for one RFP or line of business", count: s.values.length },
@@ -78,10 +87,12 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     fact_id,
     label: fact.label,
     value_text: fact.value_text,
-    // Links count under the row that counts for the name, whichever row of that name goes.
-    stated_by: named ? (statingAnswers(db).get(named.fact.fact_id) ?? []) : [],
+    // Links count under the row that counts for the name. They stop only the delete of that row:
+    // a replaced row going leaves the value they are read against as it is (D-551).
+    stated_by: named && !replaced_by ? (statingAnswers(db).get(named.fact.fact_id) ?? []) : [],
     goes,
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
+    replaced_by,
   };
 }
 
@@ -90,7 +101,8 @@ const CERTIFICATIONS = "certifications";
 
 /** Why the fact cannot be deleted now, or null when it can. */
 export function whyFactStays(p: FactDeletePreview): string | null {
-  if (p.label.trim().toLowerCase() === CERTIFICATIONS) return "The compliance check reads Certifications in every answer, so it cannot be deleted.";
+  // The compliance check reads the row that counts (the decision record first), so a replaced row may go (D-551).
+  if (p.label.trim().toLowerCase() === CERTIFICATIONS && !p.replaced_by) return "The compliance check reads Certifications in every answer, so it cannot be deleted.";
   const n = p.stated_by.length;
   if (n === 0) return null;
   return `${count(n, "Library answer")} ${n === 1 ? "states" : "state"} ${p.label}. Change or delete ${n === 1 ? "that answer" : "those answers"} first.`;
@@ -130,7 +142,7 @@ export function deleteFact(db: Db, principal: Principal, input: { fact_id: strin
     });
   });
   fanOutFactChanges(db, before, { actor_id: principal.actor_id, correlation_id: principal.correlation_id });
-  const back = p.uncovers ? ` ${p.label} reads ${p.uncovers.value_text} again, from the registry.` : "";
+  const back = p.uncovers ? ` ${p.label} reads ${p.uncovers.value_text} again, from the registry.` : p.replaced_by ? ` ${p.label} still reads ${p.replaced_by.value_text}.` : "";
   return { ok: true, message: `Deleted ${p.label}.${back}`, batch: principal.correlation_id };
 }
 

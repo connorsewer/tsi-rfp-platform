@@ -22,6 +22,7 @@ import { useListContext } from "@/lib/library/list-from";
 import type { Evidence, ItemEvidence, RunEvidence } from "@/lib/evidence/load";
 import { CopyAnswerButton, PREVIEW_COPY_ID } from "@/components/library/copy-answer";
 import { CleanupFlags } from "@/components/library/cleanup-flags";
+import { FactDelete } from "@/components/write/fact-delete";
 import { FactSteward } from "@/components/write/fact-steward";
 import { usd } from "@/lib/format/money";
 import { cn } from "@/lib/utils";
@@ -212,6 +213,8 @@ function EvidenceBody({ data, onSelect }: { data: Evidence; onSelect: (ev: strin
               Replaced by <TextLink inline href={`?ev=fact:${data.superseded_by.fact_id}`} scroll={false}>{data.superseded_by.value_text}</TextLink>. An answer that uses this value comes back red.
             </p>
           )}
+          {/* D-551: a replaced row is kept by nobody, but it can be deleted. */}
+          {data.superseded_by && <FactDelete data={data} />}
           {!data.superseded_by && data.steward && <FactSteward data={data} />}
         </div>
       );

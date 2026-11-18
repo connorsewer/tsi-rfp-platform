@@ -11,3 +11,4 @@ import "./seed-forms";
 import "./seed-held";
 import "./seed-replaces";
 import "./seed-review-link";
+import "./seed-replaced-fact";
