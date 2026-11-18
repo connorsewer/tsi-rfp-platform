@@ -524,7 +524,8 @@ export const FACT_HOME_ACTIONS = {
       value_text: z.string().trim().max(2000).nullish().describe("For a question only: the value the person gives, or null to keep the suggested value."),
       vouched: z.boolean().nullish().describe("For a question only: true when the person has read the certification flag on the value and still adds it, or null when nothing was flagged."),
     }),
-    editable: ["value_text"],
+    // Both are the person's on Ask's card: their own value, and whether they add a flagged one anyway.
+    editable: ["value_text", "vouched"],
     refresh: () => ["/content/facts"],
     preview: (i, { db }) => requestPreview(db, i),
     lasting: "The answer stands, and a fact it added reaches every draft, until someone takes it back with Undo.",

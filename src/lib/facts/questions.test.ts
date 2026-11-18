@@ -130,6 +130,19 @@ describe("answering a question (D-513)", () => {
     expect(lastEvent(db, "fact.request_decided").metadata).toMatchObject({ flag: expect.stringContaining("ISO 27001") });
   });
 
+  it("adds a flagged value pressed on Ask's card once the person sets vouched there", async () => {
+    const db = seed();
+    load(db, [q("ISO status", "ISO 27001 aligned")]);
+    const id = open(db)[0]!.request_id;
+    expect(FACT_HOME_ACTIONS.fact_request_decide.editable).toContain("vouched");
+    // A card is pressed by the person, so it runs as their button press with the card's fields as they left them.
+    const card = lisa();
+    const first = await runAction(FACT_HOME_ACTIONS.fact_request_decide, card, { request_id: id, decision: "apply", value_text: "ISO 27001 certified" }, { db });
+    expect(first).toMatchObject({ ok: false, flagged: expect.any(String) });
+    expect(await runAction(FACT_HOME_ACTIONS.fact_request_decide, card, { request_id: id, decision: "apply", value_text: "ISO 27001 certified", vouched: true }, { db })).toMatchObject({ ok: true });
+    expect(db.select().from(facts_registry).where(eq(facts_registry.label, "ISO status")).get()).toMatchObject({ value_text: "ISO 27001 certified" });
+  });
+
   it("a refused add leaves the request open, on the question path and the gate path alike", () => {
     const db = seed();
     db.insert(facts_registry).values({ fact_id: "x", label: "Compliance laws followed", value_text: "FDCPA", source: "registry", governance: "verified" }).run();
