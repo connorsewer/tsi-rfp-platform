@@ -343,7 +343,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
         canChange={canEdit}
         move={
           canEdit && !closed && !rfp.opportunity_owner_id && !rfp.rfp_lead_id ? (
-            <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: canSetTier && !tier ? "outline" : "default" })}>
+            <Link href="?assign=1" scroll={false} className={buttonVariants({ variant: (canSetTier && !tier) || canConfirm ? "outline" : "default" })}>
               Assign a deal owner and lead
             </Link>
           ) : undefined
@@ -373,7 +373,9 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
           milestones.length
             ? `${milestones.length} milestones · ${tasks.length} tasks, back-planned from the deadline`
             : pursued
-              ? "Back-planned from the deadline for the suggested tier"
+              ? suggested
+                ? "Back-planned from the deadline for the suggested tier"
+                : "Back-planned from the deadline"
               : "Drafted for the suggested tier once the RFP is pursued"
         }
         actions={
@@ -391,7 +393,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               label={milestones.length ? "Draft the plan again" : "Draft the plan"}
               busyLabel={tier || suggested ? "Back-planning from the deadline" : "Suggesting a tier and back-planning"}
               running={planRunning}
-              variant={milestones.length ? "outline" : "default"}
+              // D-545: with Confirm tier and plan on the page, that is its one primary.
+              variant={milestones.length || canConfirm ? "outline" : "default"}
               hint={milestones.length ? "Replaces the current plan" : undefined}
             />
           )
@@ -470,7 +473,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               : closed
                 ? "This RFP closed before a plan was drafted."
                 : pursued
-                ? "Draft it for the suggested tier, or confirm the tier without one. The submission milestone is the deadline itself."
+                ? `Draft it${suggested ? " for the suggested tier" : ""}, or confirm the tier without one. The submission milestone is the deadline itself.`
                 : "The plan is drafted for the suggested tier once the RFP is pursued."
           }
         />

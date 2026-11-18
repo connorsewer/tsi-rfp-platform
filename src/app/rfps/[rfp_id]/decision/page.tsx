@@ -143,7 +143,8 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       what="package"
       label={pkg ? "Generate a new version" : "Generate the decision package"}
       busyLabel="Writing the decision package"
-      variant={pkg ? "outline" : "default"}
+      // D-545: with no package the decision form is on the page, and it is the one primary.
+      variant={pkg || (canDecide && canWrite) ? "outline" : "default"}
       running={running}
     />
   );
