@@ -15,7 +15,7 @@ import { SendButton } from "./send-button";
 import { SpendRing } from "./context-ring";
 import { insertName, peopleFor, typingAt, type Person } from "./mentions";
 import { QueueItem, QueueItemAction, QueueItemActions, QueueItemContent, QueueItemIndicator, QueueList } from "./queue";
-import { caretAtEdge, recall, type Recalled } from "./recall";
+import { caretAtEdge, composerKey, recall, type Recalled } from "./recall";
 import type { ShownTurn } from "./use-ask";
 import type { Pin } from "./open-ask";
 import { PinLink } from "./pin-chip";
@@ -283,12 +283,13 @@ export function Composer({
                 return;
               }
             }
-            if (e.key === "Tab" && shown) {
+            const act = composerKey(e.key, !!shown);
+            if (act === "ghost" && shown) {
               e.preventDefault();
               onGhost(shown);
               return;
             }
-            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            if (act === "recall") {
               const key = e.key === "ArrowUp" ? "up" : "down";
               const field = e.currentTarget;
               const step = caretAtEdge(draft, field.selectionStart, field.selectionEnd, key) ? recall(questions, recalled, draft, key) : undefined;
@@ -300,7 +301,7 @@ export function Composer({
               requestAnimationFrame(() => field.setSelectionRange(step.draft.length, step.draft.length));
               return;
             }
-            if (e.key !== "Enter") return;
+            if (act !== "send") return;
             e.preventDefault();
             onSubmit();
           }}

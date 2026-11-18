@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import {
   domain_owners,
@@ -125,6 +125,9 @@ function stubGateway(): AiGateway {
 }
 
 describe("response states", () => {
+  // The old way (D-528 off): approving the last answer does not start final QA. final-qa-start.test.ts has the new way.
+  beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
+  afterEach(() => vi.unstubAllEnvs());
   it("writes a new version on edit, keeps the status, and grows change_history", () => {
     const { db, items } = seed([{ text: "First draft." }]);
     const before = items[0].item;
@@ -194,7 +197,7 @@ describe("response states", () => {
     if (!edited.ok) throw new Error(edited.error);
     const approved = approveResponse(db, { response_item_id: edited.response_item.response_item_id, actor_id: "nikki.parker" });
     expect(approved.ok).toBe(true);
-    expect(db.select().from(workflow_events).all().at(-1)?.metadata.overridden_flags).toEqual([]);
+    expect(db.select().from(workflow_events).all().findLast((e) => e.event_type === "response_item.approved")?.metadata.overridden_flags).toEqual([]);
   });
 
   it("sends back with a reason and refuses an empty one", () => {

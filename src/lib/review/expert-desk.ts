@@ -3,7 +3,7 @@ import { and, asc, eq, inArray, lt } from "drizzle-orm";
 import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
-import { expert_desks, people, requirements, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { accounts, expert_desks, people, requirements, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { expertQuestionText } from "@/lib/governance/expert-text";
 import { labelFixer } from "@/lib/rfp/source-label";
 import type { PacketEntry } from "@/lib/library/recheck-packets";
@@ -193,6 +193,27 @@ export interface DeskEntry extends PacketEntry {
   path: string;
   kind: "question" | "answer";
   due_at: string | null;
+  /** Signet Lite B5: the writer approved the answer without this question, so it is no longer needed. Who and when. */
+  closed?: { by: string; at: string };
+}
+
+/** Questions closed by "Approve without expert input" on this RFP, by question: who closed each and when, and its link item. */
+export function closedByApproval(db: Db, rfp_id: string): Map<string, { by: string; at: string; reason: string; review_ids: string[] }> {
+  const rows = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn")))
+    .orderBy(asc(workflow_events.sequence))
+    .all();
+  // Only a question's latest withdrawal counts: after an approval's Undo, a later withdrawal for another reason is not this close.
+  const latest = new Map(rows.filter((e) => e.related_object_id).map((e) => [e.related_object_id!, e] as const));
+  const out = new Map<string, { by: string; at: string; reason: string; review_ids: string[] }>();
+  for (const e of latest.values()) {
+    if ((e.metadata as { reason?: string } | null)?.reason !== "approved_without_expert") continue;
+    const by = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, e.actor_id)).get()?.name ?? "TSI";
+    out.set(e.related_object_id!, { by, at: e.event_at, reason: e.reason ?? "", review_ids: ((e.metadata as { review_ids?: string[] }).review_ids ?? []) });
+  }
+  return out;
 }
 
 /** What the person's link lists: every open and answered item routed to them on the RFP, open ones first by due date. */
@@ -205,7 +226,7 @@ export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = 
         eq(review_requests.rfp_id, desk.rfp_id),
         eq(review_requests.reviewer_person_id, desk.person_id),
         inArray(review_requests.target_type, DESK_TARGETS as never[]),
-        inArray(review_requests.status, ["open", "completed"]),
+        inArray(review_requests.status, ["open", "completed", "revoked"]),
       ),
     )
     .orderBy(asc(review_requests.created_at))
@@ -221,14 +242,20 @@ export function deskEntries(db: Db, desk: DeskScope, token: string, now: Date = 
   );
   const answers = new Map(db.select({ id: response_items.response_item_id, requirement_id: response_items.requirement_id }).from(response_items).where(eq(response_items.rfp_id, desk.rfp_id)).all().map((a) => [a.id, a.requirement_id] as const));
   const questions = new Map(db.select().from(sme_questions).where(eq(sme_questions.rfp_id, desk.rfp_id)).all().map((q) => [q.sme_question_id, q] as const));
+  const closed = closedByApproval(db, desk.rfp_id);
   const entries = rows.flatMap((r): Omit<DeskEntry, "index">[] => {
+    // A revoked item shows only when "Approve without expert input" closed it, so the expert reads why it went.
+    const shut = r.status === "revoked" && r.target_type === "sme_question" ? closed.get(r.target_id) : undefined;
+    if (r.status === "revoked" && !(shut && shut.review_ids.includes(r.review_id))) return [];
+    const q0 = r.target_type === "sme_question" ? questions.get(r.target_id) : undefined;
+    if (shut && q0?.status !== "withdrawn") return [];
     const ref = preview ? r.review_id : entryRef(token, r.review_id);
     const link = preview ? previewLinkState(db, r, now) : resolveReviewLink(db, ref, now);
     if (link.state === "unknown") return [];
     const q = r.target_type === "sme_question" ? questions.get(r.target_id) : undefined;
     const label = labels.get(answers.get(r.target_id) ?? "") ?? null;
     const title = q ? expertQuestionText(q.subject) : label ? `Check the answer to ${label}` : "Check an answer";
-    return [{ token: ref, title, link, kind: r.target_type === "sme_question" ? "question" : "answer", due_at: r.due_at, path: `${preview?.base ?? reviewPath(token)}?entry=${r.review_id}` }];
+    return [{ token: ref, title, link, kind: r.target_type === "sme_question" ? "question" : "answer", due_at: r.due_at, path: `${preview?.base ?? reviewPath(token)}?entry=${r.review_id}`, ...(shut ? { closed: { by: shut.by, at: shut.at } } : {}) }];
   });
   const rank = (e: Omit<DeskEntry, "index">) => (e.link.state === "completed" ? 2 : e.link.state === "expired" || (e.link.state !== "unknown" && e.link.superseded) ? 1 : 0);
   entries.sort((a, b) => rank(a) - rank(b) || (a.due_at ?? "9").localeCompare(b.due_at ?? "9"));

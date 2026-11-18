@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChosenTo } from "@/lib/review/sme";
 import { useState } from "react";
 import { AskExpertSheet, type AskPrefill } from "@/components/write/answer-acts";
 import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
@@ -21,13 +22,15 @@ export function DraftSmeSheet({
   requirements,
   domains,
   askTo,
+  chosenTo,
   draft,
   link,
 }: {
   rfpId: string;
-  requirements: Array<{ id: string; label: string }>;
+  requirements: Array<{ id: string; label: string; main?: boolean }>;
   domains: string[];
   askTo?: Record<string, string>;
+  chosenTo?: ChosenTo;
   draft: Act;
   link: Act;
 }) {
@@ -44,7 +47,7 @@ export function DraftSmeSheet({
           <DropdownMenuItem render={<Link href={`/rfps/${rfpId}/requirements?send=pick`} />}>Send a document…</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={() => setAsking(null)} domains={domains} askTo={askTo} fields={{}} requirements={requirements} action={draft} link={link} />
+      <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={() => setAsking(null)} domains={domains} askTo={askTo} chosenTo={chosenTo} fields={{}} requirements={requirements} action={draft} link={link} />
     </>
   );
 }

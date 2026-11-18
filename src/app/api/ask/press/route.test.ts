@@ -18,7 +18,7 @@ vi.mock("@/lib/domain/db", async (orig) => {
 vi.mock("@/lib/draft/check-answer", () => ({ checkInBackground: (_db: unknown, _g: unknown, id: string) => jar.checked.push(id) }));
 
 import { acceptInvite, invite } from "@/lib/auth/accounts";
-import { batch, OWNER_DECIDES, propose } from "@/lib/changes/proposed";
+import { batch, propose } from "@/lib/changes/proposed";
 import { getDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { DEMO_ACTOR_ID, SESSION_COOKIE } from "@/lib/shell/actor";
@@ -40,7 +40,7 @@ function change(proposed_text = "We use role-based access control.") {
   const batch_id = propose(db, {
     rfp_id,
     source: "chat",
-    actor_id: "joanna.neal",
+    actor_id: "joana.neal",
     proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text }],
   });
   return { rfp_id, card_id: batch(db, batch_id)[0].proposed_change_id };
@@ -110,7 +110,7 @@ describe("POST /api/ask/press", () => {
     const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "other", source_label: "5.2" }).returning().get();
     const base = `We recover 31% of placements in year one. [${entry.content_item_id}]`;
     db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: base }).run();
-    const card_id = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", batch_id: "turn-5", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31%", "34%") }] }))[0].proposed_change_id;
+    const card_id = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", batch_id: "turn-5", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: base, current_version: 1, proposed_text: base.replace("31%", "34%") }] }))[0].proposed_change_id;
 
     const r = await post({ card_id, decision: "accepted" });
     expect(r.status).toBe(200);
@@ -155,7 +155,7 @@ describe("POST /api/ask/press", () => {
 
   it("asks for the admin password before a press on a super admin's act (pressGate), and lets it through to the card with it", async () => {
     vi.stubEnv("ADMIN_PASSWORD", "correct horse battery");
-    const card = getDb().insert(S.proposed_changes).values({ source: "chat", batch_id: "ask.nikki.parker.t1", target_type: "action", target_id: "plan_set_kickoff_questions", action: "plan_set_kickoff_questions", action_input: { questions: [] }, base_version: 0, base_text: "", current_version: 0, proposed_text: "Change the kick-off questions", created_by: "nikki.parker" }).returning().get();
+    const card = getDb().insert(S.proposed_changes).values({ source: "chat", batch_id: "ask.nikki.parker.t1", target_type: "action", target_id: "rfp_reopen", action: "rfp_reopen", action_input: { rfp_id: "r-none" }, base_version: 0, base_text: "", current_version: 0, proposed_text: "Change the kick-off questions", created_by: "nikki.parker" }).returning().get();
     const locked = await post({ card_id: card.proposed_change_id, decision: "accepted" });
     expect(locked.status).toBe(403);
     expect(await locked.json()).toMatchObject({ ok: false, code: "super_admin", admin: true });
@@ -169,7 +169,7 @@ describe("POST /api/ask/press", () => {
     expect(await opened.json()).toMatchObject({ ok: false, code: "stale_card" });
   });
 
-  it("refuses a writer's press on someone else's library entry in the one shape, with its status (not_allowed)", async () => {
+  it("lets a writer's press accept a change to someone else's library entry (D-536)", async () => {
     vi.stubEnv("SIGN_IN", "on");
     const db = getDb();
     const joel = db.insert(S.people).values({ name: "Joel Petersen" }).returning().get();
@@ -181,8 +181,7 @@ describe("POST /api/ask/press", () => {
     const sent = batch(db, propose(db, { rfp_id: null, source: "writer", actor_id: "neil.brooks", proposals: [{ target_type: "content_item", target_id: entry.content_item_id, base_version: 1, base_text: "We recover 31%.", current_version: 1, proposed_text: "We recover 34%." }] }))[0];
 
     const r = await post({ card_id: sent.proposed_change_id, decision: "accepted" });
-    expect(r.status).toBe(403);
-    expect(await r.json()).toEqual({ ok: false, code: "not_allowed", error: OWNER_DECIDES, message: OWNER_DECIDES });
-    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(1);
+    expect(r.status).toBe(200);
+    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(2);
   });
 });

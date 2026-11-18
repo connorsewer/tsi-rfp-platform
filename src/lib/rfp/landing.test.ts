@@ -37,7 +37,7 @@ describe("rfpLanding's last clause (D-193)", () => {
   });
 
   it("lands Lite on Start, whatever the stage and the acts (D-516)", async () => {
-    expect(await rfpLanding("r-1", F, "writer", () => [act("/rfps/r-1/drafting")], "?ask=c-1", "lite")).toBe("/rfps/r-1/overview?ask=c-1");
+    expect(await rfpLanding("r-1", F, "writer", () => [act("/rfps/r-1/drafting")], "?ask=c-1", "lite")).toBe("/rfps/r-1/start?ask=c-1");
     expect(await rfpLanding("r-1", F, "writer", () => [], "", "full")).toBe("/rfps/r-1/drafting/document#start");
   });
 });

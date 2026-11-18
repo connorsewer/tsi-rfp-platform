@@ -1,5 +1,6 @@
 "use client";
 
+import type { ChosenTo } from "@/lib/review/sme";
 import { Card } from "@/components/tsi/card";
 import Link from "next/link";
 import { ChevronDown, History, Hourglass, MessageCircleQuestion, Pencil, PenLine, Undo2 } from "lucide-react";
@@ -82,7 +83,7 @@ function usePressTwice(ms = 4000) {
   );
 }
 
-type Mode = "idle" | "edit" | "sendback" | "approve";
+type Mode = "idle" | "edit" | "sendback" | "approve" | "without";
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
 
 /** What the Ask an expert sheet opens with: the page already knows the gap and the area. */
@@ -338,6 +339,8 @@ export interface ActionBarProps {
   domains: string[];
   /** Who a question in each subject area goes to today. */
   askTo?: Record<string, string>;
+  /** D-537: who a question goes to on each row whose expert a person chose; null when that choice names nobody. */
+  chosenTo?: ChosenTo;
   /** Where approving moves on to, the next answer in the filter that needs a read. */
   nextHref?: string | null;
   approve: Act;
@@ -351,6 +354,11 @@ export interface ActionBarProps {
   askExpert: Act;
   /** Approves a drafted question and makes its link. */
   linkQuestion: Act;
+  /**
+   * Signet Lite B5: the expert questions already sent for this answer and not answered, and the act that approves
+   * without their input and closes them with the person's reason. Left out, or none open: no such link.
+   */
+  withoutExpert?: { act: Act; asks: Array<{ id: string; name: string }> };
   runChecks: (rfp_id: string, response_item_id: string) => Promise<{ ok: boolean; message: string }>;
   /** The checks are reading this version in the background. */
   checkingNow?: boolean;
@@ -478,6 +486,33 @@ export function ActionBar(props: ActionBarProps) {
     // The last answer to read: approving stays here, so it is written now and the bar shows the result.
     act.run(props.approve, { response_item_id: responseItemId, override_reason: reason.trim() }, (m) => /blocked/i.test(m) && setMode("idle"));
   }, [canApprove, blocked.length, blockedLine, contradicted.length, mode, reason, act, props.approve, props.label, props.requirementId, responseItemId, setMode, nextHref, router, hold, idle]);
+
+  // Signet Lite B5: approve, and close the questions sent for it, with the person's reason. Held 6 s with Undo (D-522),
+  // as Approve is: nothing reaches the expert's link until it is written. Send back is the way back after that.
+  const withoutExpert = props.withoutExpert;
+  const approveWithout = useCallback(() => {
+    if (!withoutExpert) return;
+    if (!reason.trim()) {
+      act.setError(`Say why it can be approved without ${expertNames(withoutExpert.asks)}\u2019s input. The reason is kept with the approval.`);
+      return;
+    }
+    const fd = new FormData();
+    fd.set("response_item_id", responseItemId);
+    fd.set("reason", reason.trim());
+    fd.set("sme_question_ids", withoutExpert.asks.map((a) => a.id).join(","));
+    const run = withoutExpert.act;
+    hold({
+      key: `approve:${props.requirementId}`,
+      message: `Approved without ${expertNames(withoutExpert.asks)}\u2019s input`,
+      back: `${window.location.pathname}${window.location.search}`,
+      commit: () => run(fd),
+      onCommitted: () => {
+        clearEvidenceCache();
+        router.refresh();
+      },
+    });
+    idle();
+  }, [withoutExpert, reason, act, responseItemId, hold, props.requirementId, router, idle]);
 
   // Approve needs the checks on these exact words. Until they have read this version, the
   // one button is "Check and approve": it starts the checks (or waits on the ones running) and
@@ -628,6 +663,15 @@ export function ActionBar(props: ActionBarProps) {
           <InlineForm bare label="Why this can go to the buyer as written" value={reason} onChange={setReason} error={act.error} />
         </div>
       )}
+      {mode === "without" && withoutExpert && (
+        <InlineForm
+          label={`Why it can be approved without ${expertNames(withoutExpert.asks)}’s input`}
+          hint={`${withoutExpert.asks.length === 1 ? "The question to them closes" : "Their questions close"}, and their link says it is no longer needed. Send back opens ${withoutExpert.asks.length === 1 ? "it" : "them"} again.`}
+          value={reason}
+          onChange={setReason}
+          error={act.error}
+        />
+      )}
       {mode === "edit" && (act.error || (early && !dirty)) && (
         <FormError className="border-b border-border px-6 py-2">
           {act.error ?? "Change the words first."}
@@ -724,6 +768,12 @@ export function ActionBar(props: ActionBarProps) {
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button></Tip>
             )}
+            {canApprove && !mustEdit && !needsChecks && !!withoutExpert?.asks.length && (
+              // Signet Lite B5 (Design): a quiet link beside the one primary, only while a sent question waits.
+              <Button variant="link" className="w-full justify-end px-0 @max-xl/acts:justify-start" onClick={() => (act.setError(null), setMode("without"))}>
+                Approve without expert input
+              </Button>
+            )}
           </>
         )}
         {mode === "edit" && (
@@ -759,6 +809,19 @@ export function ActionBar(props: ActionBarProps) {
             </Button>
           </>
         )}
+        {mode === "without" && withoutExpert && (
+          <>
+            {/* On a phone the long button keeps the row; who records it is the same signed-in person. */}
+            <p className="min-w-0 flex-1 text-table text-muted-foreground @max-xl/acts:hidden">Recorded as <Recorder fallback="Nikki Parker" />, with the reason.</p>
+            <span className="hidden flex-1 @max-xl/acts:block" />
+            <Button variant="ghost" onClick={leave}>
+              Cancel
+            </Button>
+            <Button onClick={approveWithout} pending={act.pending}>
+              Approve without {expertNames(withoutExpert.asks)}&rsquo;s input
+            </Button>
+          </>
+        )}
         {mode === "approve" && (
           <>
             <p className="min-w-0 flex-1 text-table text-muted-foreground">Recorded as <Recorder fallback="Nikki Parker" />, with the reason.</p>
@@ -785,6 +848,7 @@ export function ActionBar(props: ActionBarProps) {
         prefill={asking}
         onClose={closeAsk}
         askTo={props.askTo}
+        chosenTo={props.chosenTo}
         domains={props.domains}
         fields={{ response_item_id: responseItemId, requirement_id: props.requirementId }}
         action={props.askExpert}
@@ -792,6 +856,11 @@ export function ActionBar(props: ActionBarProps) {
       />
     </div>
   );
+}
+
+/** "Xena Patel", "Xena Patel and Wyn Okafor": each person asked, once. */
+function expertNames(asks: Array<{ name: string }>): string {
+  return [...new Set(asks.map((a) => a.name))].join(" and ");
 }
 
 function InlineForm({
@@ -829,6 +898,15 @@ function InlineForm({
   );
 }
 
+/** Undefined while nobody chose the row's expert; else who it goes to and the area it files under. */
+const chosenFor = (chosenTo: ChosenTo | undefined, requirement_id: string | undefined) => (requirement_id && chosenTo?.[requirement_id]) || undefined;
+
+/** Who the drafted question goes to, as the act routes it (`recipientFor`): the chosen expert first. */
+function GoesTo({ chosen, routed }: { chosen: string | null | undefined; routed: string | undefined }) {
+  const words = chosen ? `Goes to ${chosen}, the expert chosen for this question.` : chosen === null ? "No person is chosen as the expert for this question. You choose who to ask before it is sent." : routed ? `Goes to ${routed}.` : null;
+  return words && <p className="text-meta text-muted-foreground">{words}</p>;
+}
+
 /** The SME draft form. Dispatch approval lives in Write › Expert questions; nothing sends. */
 export function AskExpertSheet({
   rfpId,
@@ -836,6 +914,7 @@ export function AskExpertSheet({
   onClose,
   domains,
   askTo,
+  chosenTo,
   fields,
   action,
   link,
@@ -848,19 +927,26 @@ export function AskExpertSheet({
   onClose: () => void;
   domains: string[];
   askTo?: Record<string, string>;
+  /** D-537: a row whose expert a person chose goes to that expert, whatever the subject area. */
+  chosenTo?: ChosenTo;
   fields: Record<string, string>;
   action: Act;
   /** Approves the drafted question and makes the expert's link. */
   link: Act;
   reviewLink?: React.ReactNode;
   /** Asked from Expert questions, not from an answer, the sheet asks which question it is about. */
-  requirements?: Array<{ id: string; label: string }>;
+  requirements?: Array<{ id: string; label: string; main?: boolean }>;
 }) {
   const router = useRouter();
   const open = prefill !== null;
   const [question, setQuestion] = useState("");
   const [domain, setDomain] = useState("");
   const [requirement, setRequirement] = useState("");
+  // The questions and gates first; every row (a heading, an instruction) stays one press away.
+  const [everyRow, setEveryRow] = useState(false);
+  const mainRows = requirements?.filter((r) => r.main !== false) ?? [];
+  const someHidden = !!requirements && mainRows.length > 0 && mainRows.length < requirements.length;
+  const shownRows = !requirements ? [] : everyRow || !someHidden ? requirements : mainRows;
   const [drafted, setDrafted] = useState<NonNullable<ReviewActionResult["question"]> | null>(null);
   const [made, setMade] = useState<{ path: string; expires_at?: string; emailed_to?: string | null } | null>(null);
   const [shown, setShown] = useState<AskPrefill | null>(null);
@@ -894,7 +980,11 @@ export function AskExpertSheet({
   const qid = useId();
   const did = useId();
   const rid = useId();
-  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain ? "Choose a subject area first." : null;
+  // D-537: a question with a chosen expert goes to them whatever the area, so the area is optional
+  // when the row has its own to file under; a row that maps to no area still needs one named.
+  const chosen = chosenFor(chosenTo, fields.requirement_id ?? requirement);
+  const areaOptional = !!chosen?.area;
+  const missing = requirements && !requirement ? "Choose the question first." : !question.trim() ? "Write the question first." : !domain && !areaOptional ? "Choose a subject area first." : null;
   const who = drafted?.to ? (/\(([^)]+)\)/.exec(drafted.to)?.[1].trim().split(/\s+/)[0] ?? drafted.to.split(/\s+/)[0]) : null;
   return (
     <Sheet open={open} onOpenChange={(o) => !o && close()}>
@@ -903,8 +993,8 @@ export function AskExpertSheet({
           <SheetTitle>Ask an expert</SheetTitle>
           <SheetDescription className="text-table">
             {kind === "review"
-              ? `Make a link a person opens to review this answer on any device. ${emailOn ? "The app emails it to them." : "Nothing sends: you paste the link."}`
-              : `AI writes the question for the owner of the subject area. You read it, then make a link the expert answers from on any device. ${emailOn ? "The app emails them the question and the link." : "Nothing sends: you paste the link."}`}
+              ? `Make a link a person opens to review this answer on any device. ${emailOn ? "Signet emails it to them." : "Nothing sends: you paste the link."}`
+              : `AI writes the question for the expert. You read it, then make a link the expert answers from on any device. ${emailOn ? "Signet emails them the question and the link." : "Nothing sends: you paste the link."}`}
           </SheetDescription>
         </SheetHeader>
         {reviewLink && !drafted && (
@@ -983,7 +1073,7 @@ export function AskExpertSheet({
             onSubmit={(e) => {
               e.preventDefault();
               if (missing || act.pending) return;
-              act.run(action, { ...fields, ...(requirements ? { requirement_id: requirement } : {}), open_question: question, domain }, undefined, (r) => {
+              act.run(action, { ...fields, ...(requirements ? { requirement_id: requirement } : {}), open_question: question, ...(domain ? { domain } : {}) }, undefined, (r) => {
                 if (r.question) setDrafted(r.question);
                 else close();
                 router.refresh();
@@ -1001,7 +1091,14 @@ export function AskExpertSheet({
                 <label htmlFor={rid} className="text-table">
                   Question
                 </label>
-                <ChoiceSelect id={rid} value={requirement} onValueChange={setRequirement} placeholder="Choose the question" options={requirements.map((r) => ({ value: r.id, label: r.label }))} />
+                <ChoiceSelect id={rid} value={requirement} onValueChange={setRequirement} placeholder="Choose the question" options={shownRows.map((r) => ({ value: r.id, label: r.label }))} />
+                {someHidden && (
+                  <p className="text-meta">
+                    <button type="button" onClick={() => setEveryRow(!everyRow)} className={LINK_INLINE}>
+                      {everyRow ? "Show questions and gates only" : `Show every row (${requirements.length.toLocaleString("en-US")})`}
+                    </button>
+                  </p>
+                )}
               </div>
             )}
             <div className="flex flex-col gap-1.5">
@@ -1012,9 +1109,9 @@ export function AskExpertSheet({
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={did} className="text-table">
-                Subject area
+                {areaOptional ? "Subject area (optional)" : "Subject area"}
               </label>
-              {domains.length ? (
+              {domains.length || chosen ? (
                 <ChoiceSelect id={did} value={domain} onValueChange={setDomain} placeholder="Choose a subject area" options={domains.map((d) => ({ value: d, label: label(d) }))} />
               ) : (
                 // A question goes to a subject area's owner; with none on file there is nobody to ask yet.
@@ -1036,7 +1133,7 @@ export function AskExpertSheet({
                   )}
                 </p>
               )}
-              {domain && askTo?.[domain] && <p className="text-meta text-muted-foreground">Goes to {askTo[domain]}.</p>}
+              <GoesTo chosen={chosen ? chosen.to : undefined} routed={domain ? askTo?.[domain] : undefined} />
             </div>
             {act.error && (
               <FormError>
@@ -1068,6 +1165,7 @@ export function DraftThisAnswer({
   run,
   domains,
   askTo,
+  chosenTo,
   askExpert,
   linkQuestion,
   write,
@@ -1084,6 +1182,7 @@ export function DraftThisAnswer({
   run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }>;
   domains: string[];
   askTo?: Record<string, string>;
+  chosenTo?: ChosenTo;
   askExpert: Act;
   linkQuestion: Act;
   /** Saves the person's own words as version 1. */
@@ -1140,7 +1239,7 @@ export function DraftThisAnswer({
   );
 
   // Ask an expert stays open to the acts row's link while the person writes their own.
-  const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
+  const sheet = <AskExpertSheet rfpId={rfpId} prefill={asking} onClose={closeAsk} domains={domains} askTo={askTo} chosenTo={chosenTo} fields={{ requirement_id: requirementId }} action={askExpert} link={linkQuestion} />;
   if (writing)
     return (
       <>

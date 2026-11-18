@@ -1,0 +1,77 @@
+{
+ "key": "66eb428fe61e0071ad30d772efdda870",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0640cb6bf4b23ff0006afb2b90e30487d19852a56b3baff953",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0640cb6bf4b23ff0006afb2b90e30487d19852a56b3baff953",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0640cb6bf4b23ff0006afb2b90e30487d19852a56b3baff953",
+   "delta": "Signet proposed a best-guess answer for question #34, with blanks for TSI facts the library does not cover. It is waiting for you to read, edit, accept, or reject it; the answer has not changed. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0640cb6bf4b23ff0006afb2b90e30487d19852a56b3baff953",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0640cb6bf4b23ff0006afb2b90e30487d19852a56b3baff953",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17772,
+     "noCache": 3,
+     "cacheRead": 17554,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 78,
+     "text": 78,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17772,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 215
+      },
+      "cached_tokens": 17554
+     },
+     "output_tokens": 78,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17850
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0640cb6bf4b23ff0006afb2b8fbbf487d1a827e04f73d61546",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

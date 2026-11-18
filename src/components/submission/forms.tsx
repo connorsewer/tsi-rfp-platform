@@ -110,18 +110,10 @@ export function AuthorizationForm({
     },
   );
   const written = writtenConditions(conditions, new Set(unmet.map((u) => u.label)));
-  // While checks are unmet the press says why it is submitted without them, not that the package is ready (S-17).
+  // While checks are open the words say it goes with them open, not that the package is ready (S-17).
   const blocked = unmet.length > 0;
-  // One written condition is enough (authorizeSubmission's rule); a line that is only an item's name is not one.
-  const missing = !method
-    ? "Choose how it is being submitted."
-    : blocked && !written
-      ? "In Conditions, write who agreed to submit without them, and how."
-      : !rationale.trim()
-        ? blocked
-          ? "Say why it can be submitted."
-          : "Say why it is ready."
-        : null;
+  // D-545: only the method is needed. Conditions and the reason are the person's to give; the open checks go on the record either way.
+  const missing = !method ? "Choose how it is being submitted." : null;
 
   return (
     <form
@@ -144,7 +136,7 @@ export function AuthorizationForm({
         {unmet.length > 0 && !unmetListedAt && (
           <>
             <p className="font-semibold">
-              {unmet.length} blocking {unmet.length === 1 ? "item is" : "items are"} not met
+              {unmet.length} {unmet.length === 1 ? "check is" : "checks are"} still open
             </p>
             <ul className="flex list-disc flex-col gap-0.5 pl-4 marker:text-tertiary">
               {unmet.map((u) => (
@@ -199,11 +191,11 @@ export function AuthorizationForm({
           <Input id={`${ids}-version`} value={version} onChange={(e) => setVersion(e.target.value)} className="w-32" autoComplete="off" />
         </div>
       </div>
-      {/* S-17: the blocker rule is said once, here, over the checks it names (read-only evidence) and one empty field. */}
+      {/* S-17: the open checks are said once, here, as read-only evidence. */}
       {blocked && unmetListedAt && (
         <div className="flex flex-col gap-1.5 text-table">
           <p className="text-pretty">
-            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} not met. To authorize anyway, write who agreed to submit without {unmet.length === 1 ? "it" : "them"}, and how.
+            {unmet.length === 1 ? "1 check is" : `${unmet.length} checks are`} still open. You can authorize now: the record keeps {unmet.length === 1 ? "it" : "them"}.
           </p>
           <ul className="flex list-disc flex-col gap-0.5 pl-4 text-muted-foreground marker:text-tertiary">
             {unmet.map((u) => (
@@ -217,20 +209,21 @@ export function AuthorizationForm({
       <Text
         id={`${ids}-conditions`}
         name="conditions"
-        title={blocked ? "Conditions" : <>Conditions <Optional /></>}
-        help={blocked ? "It stays on the record." : "One per line. They stay on the record."}
+        title={<>Conditions <Optional /></>}
+        help="One per line. They stay on the record."
         value={conditions}
         onChange={setConditions}
         placeholder={blocked ? "Who agreed, and how" : undefined}
       />
-      {/* Rule 10: while items block it, the act stays pressable (a condition is the way past them) but is not the page's ink act. */}
+      {/* Rule 10: while checks are open the act stays pressable but is not the page's ink act. */}
       <ReasonField
         id={`${ids}-rationale`}
         name="rationale"
-        label={blocked ? "Why submit without them" : "Why it is ready"}
+        optional
+        label={blocked ? "Why it can go now" : "Why it is ready"}
         value={rationale}
         onChange={setRationale}
-        placeholder={blocked ? "Why this can be submitted with these checks not met" : "What makes this package ready"}
+        placeholder={blocked ? "For example: Nikki approved it by email" : "What makes this package ready"}
       />
       <ActFooter act="Authorize submission" primary={primary} variant={unmet.length > 0 ? "secondary" : undefined} actorName={actorName} note={files.length === 0 ? ", for a package with no files yet. You submit it yourself." : ", for the files listed above. You submit it yourself."} pending={pending} missing={missing} error={error} />
     </form>
@@ -453,10 +446,10 @@ export function ResolveMismatchForm({
 }
 
 /**
- * Final QA, start. Opens once every question is done and moves the RFP to final QA.
- * The note is optional here: the sign-off is where the person says what they checked.
+ * Final QA, start, and moves the RFP to final QA. D-545: it never waits for every question to be done; it says how many
+ * are not, and the start records them. The note is optional.
  */
-export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions, submit }: { rfpId: string; actorName?: string; questions: number; submit: Submit }) {
+export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions, notDone = 0, submit }: { rfpId: string; actorName?: string; questions: number; notDone?: number; submit: Submit }) {
   const ids = useId();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -475,7 +468,9 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
         run(fd, setError);
       }}
     >
-      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table">All {questions} questions are approved.</p>
+      <p className="rounded-sm bg-surface-subtle px-3 py-2 text-table text-pretty">
+        {notDone === 0 ? `All ${questions} questions are approved.` : `${questions - notDone} of ${questions} questions are done. You can start now: the record keeps what is still open.`}
+      </p>
       <Text id={`${ids}-note`} name="note" title={<>What final QA covers <Optional /></>} value={note} onChange={setNote} placeholder="Read the whole package against the questionnaire and the pricing appendix." />
       <p className={HELP}>Moves the RFP to final QA. Editing an answer during QA takes its approval away until someone approves it again.</p>
       <ActFooter act="Start final QA" actorName={actorName} pending={pending} missing={null} error={error} />
@@ -483,14 +478,12 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
   );
 }
 
-/** Final QA, sign-off. The note is required: it is the record of what was checked. */
+/** Final QA, sign-off. The note says what was checked, if the person wants to say (D-528 B10, D-545). */
 export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }: { rfpId: string; actorName?: string; submit: Submit }) {
   const ids = useId();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""), { snapshot: () => note, restore: setNote });
-  const missing = !note.trim() ? "Say what you checked." : null;
-
   return (
     <form
       id="final-qa-form"
@@ -498,15 +491,15 @@ export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }
       onKeyDown={submitOnModEnter}
       onSubmit={(e) => {
         e.preventDefault();
-        if (missing || pending) return;
+        if (pending) return;
         const fd = new FormData();
         fd.set("note", note.trim());
         run(fd, setError);
       }}
     >
-      <Text id={`${ids}-note`} name="note" title="What you checked" value={note} onChange={setNote} placeholder="Every answer read against the questionnaire; numbers match the registry; forms signed." rows={3} />
+      <Text id={`${ids}-note`} name="note" title={<>What you checked <Optional /></>} value={note} onChange={setNote} placeholder="Every answer read against the questionnaire; numbers match the registry; forms signed." rows={3} />
       <p className={HELP}>The RFP stays in final QA. Authorizing the submission comes next.</p>
-      <ActFooter act="Sign off final QA" actorName={actorName} pending={pending} missing={missing} error={error} />
+      <ActFooter act="Sign off final QA" actorName={actorName} pending={pending} missing={null} error={error} />
     </form>
   );
 }
@@ -542,7 +535,7 @@ export function NoArtifactsForm({ rfpId, actorName = "Nikki Parker", submit }: {
         run(fd, setError);
       }}
     >
-      <Text id={`${ids}-note`} name="note" title="What you checked" value={note} onChange={setNote} placeholder="Section 5 lists the submission contents; no forms or certificates beyond the response." />
+      <Text id={`${ids}-note`} name="note" title={<>What you checked <Optional /></>} value={note} onChange={setNote} placeholder="Section 5 lists the submission contents; no forms or certificates beyond the response." />
       <ActFooter act="Confirm none are required" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );

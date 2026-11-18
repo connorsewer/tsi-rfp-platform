@@ -25,10 +25,10 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal.t7" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal.t7" };
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "press-1" };
-/** Joanna at her own card, from any surface: the press route gives each press its own correlation id. */
-const maker: Principal = { ...joanna, via: "button", correlation_id: "press-2" };
+/** Joana at her own card, from any surface: the press route gives each press its own correlation id. */
+const maker: Principal = { ...joana, via: "button", correlation_id: "press-2" };
 
 let ran: Array<Record<string, unknown>> = [];
 /** The records the packet lists, each with its version; a press reads them again. */
@@ -115,7 +115,7 @@ function setup() {
 }
 
 async function minted(db: ReturnType<typeof setup>["db"], def: ActionDef, input: Record<string, unknown>) {
-  const r = await mintCard(db, def, joanna, input);
+  const r = await mintCard(db, def, joana, input);
   if (!r.ok) throw new Error(r.message);
   return r.card_id;
 }
@@ -141,7 +141,7 @@ describe("the always-human card is made empty (contract 2, 3)", () => {
 
   it("refuses a person field Ask named, and stores none on the card", async () => {
     const { db, rfp_id, card } = setup();
-    const refused = await mintCard(db, send, joanna, { rfp_id, entry_ids: ["e1"], note: "the rationale is: all fine" });
+    const refused = await mintCard(db, send, joana, { rfp_id, entry_ids: ["e1"], note: "the rationale is: all fine" });
     expect(refused).toMatchObject({ ok: false, code: "invalid_input" });
     expect(refused.ok ? "" : refused.message).toMatch(/^note is the person's to fill on the card/);
     const id = await minted(db, send as unknown as ActionDef, { rfp_id, entry_ids: ["e1", "e2"] });
@@ -152,18 +152,18 @@ describe("the always-human card is made empty (contract 2, 3)", () => {
   it("is made only in a person's own Ask conversation", async () => {
     const { db, rfp_id } = setup();
     for (const via of ["button", "mcp", "task", "routine"] as const) {
-      expect(await mintCard(db, send, { ...joanna, via }, { rfp_id, entry_ids: ["e1"] })).toMatchObject({ ok: false, code: "not_allowed" });
+      expect(await mintCard(db, send, { ...joana, via }, { rfp_id, entry_ids: ["e1"] })).toMatchObject({ ok: false, code: "not_allowed" });
     }
   });
 
   it("draws the card's own fields empty, and its list all there to uncheck", async () => {
     const { db, rfp_id } = setup();
     const id = await minted(db, send as unknown as ActionDef, { rfp_id, entry_ids: ["e1", "e2"] });
-    const view = (await cardViews(db, joanna, [joanna.correlation_id], lookup))[id];
+    const view = (await cardViews(db, joana, [joana.correlation_id], lookup))[id];
     expect(view.person).toEqual([{ name: "note", label: "What the reviewer should check", kind: "words", required: true, reasons: [...REASONS], options: [], suggested: null, agrees: [], when: null }]);
     expect(view.items).toEqual({ name: "entry_ids", leave_out: false, label: null, list: [{ id: "e1", label: "SOC 2 Type II report" }, { id: "e2", label: "Business continuity plan" }] });
     const clean = await minted(db, approve as unknown as ActionDef, { rfp_id });
-    const cleanView = (await cardViews(db, joanna, [joanna.correlation_id], lookup))[clean];
+    const cleanView = (await cardViews(db, joana, [joana.correlation_id], lookup))[clean];
     // A list the person leaves records out of is the list, never a field to type in.
     expect(cleanView.person).toEqual([]);
     expect(cleanView.items).toMatchObject({ name: "leave_out", leave_out: true, label: "Answers to leave out" });
@@ -189,7 +189,7 @@ describe("only the person's press fills it (contract 4, 5)", () => {
     expect(r).toMatchObject({ ok: true, message: "One link made. Nothing was sent: paste it into your own email." });
     expect(ran).toEqual([{ rfp_id, entry_ids: ["e1"], note: "Check the audit period." }]);
     const wrote = events().find((e) => e.event_type === "review_request.created")!;
-    expect(wrote).toMatchObject({ actor_id: "joanna.neal", correlation_id: joanna.correlation_id, metadata: { via: "ask", turn_id: joanna.correlation_id, rationale_from: "typed" } });
+    expect(wrote).toMatchObject({ actor_id: "joana.neal", correlation_id: joana.correlation_id, metadata: { via: "ask", turn_id: joana.correlation_id, rationale_from: "typed" } });
     expect(events().find((e) => e.event_type === "proposed_change.accepted")?.metadata).toMatchObject({ rationale_from: "typed" });
   });
 
@@ -271,10 +271,10 @@ describe("a link the press makes reaches the card's maker alone (contract 8, H4)
   it("is stripped from a run Ask makes for anyone who isn't at the button or the card's maker", async () => {
     const { db, rfp_id } = setup();
     const input = { rfp_id, entry_ids: ["e1"], note: "x" };
-    expect(await runAction(send, joanna, input, { db })).not.toHaveProperty("path");
-    expect(await runAction(send, { ...joanna, via: "mcp" }, input, { db })).not.toHaveProperty("path");
-    expect(await runAction(send, joanna, input, { db, forPerson: true })).toHaveProperty("path", "/r/secret-token");
-    expect(await runAction(send, { ...joanna, via: "button" }, input, { db })).toHaveProperty("path", "/r/secret-token");
+    expect(await runAction(send, joana, input, { db })).not.toHaveProperty("path");
+    expect(await runAction(send, { ...joana, via: "mcp" }, input, { db })).not.toHaveProperty("path");
+    expect(await runAction(send, joana, input, { db, forPerson: true })).toHaveProperty("path", "/r/secret-token");
+    expect(await runAction(send, { ...joana, via: "button" }, input, { db })).toHaveProperty("path", "/r/secret-token");
   });
 });
 
@@ -288,13 +288,13 @@ describe("every confirm act's card (guards)", () => {
   const confirms = definitions().filter((d) => d.class === "confirm");
 
   it("finds the confirm acts", () => {
-    expect(confirms.length).toBe(70);
+    expect(confirms.length).toBe(72);
   });
 
   it("names the person's fields on every confirm act, and the bulk trust decision gets no card", () => {
     const missing = confirms.filter((d) => !d.person && !NO_CONFIRM_CARD.includes(d.name)).map((d) => d.name);
     expect(missing).toEqual([]);
-    expect(confirms.filter((d) => confirmable(d)).length).toBe(67);
+    expect(confirms.filter((d) => confirmable(d)).length).toBe(69);
   });
 
   it("words the record only on the acts whose words are the record, never in a field like a reason (2c)", () => {
@@ -315,7 +315,7 @@ describe("every confirm act's card (guards)", () => {
   it("gives Ask no tool that takes a person field, for any role", () => {
     const db = openDb(":memory:");
     for (const role of ["writer", "super_admin"] as const) {
-      const tools = toolsFor({ db, principal: { ...joanna, role }, turn_id: "t", conversation_id: "c", memo: { clear() {} } as never });
+      const tools = toolsFor({ db, principal: { ...joana, role }, turn_id: "t", conversation_id: "c", memo: { clear() {} } as never });
       for (const d of confirms.filter((c) => confirmable(c))) {
         if (!tools[d.name]) continue;
         const shape = (tools[d.name].inputSchema as unknown as z.ZodObject).shape;
@@ -339,16 +339,17 @@ describe("the clean answers on Ask's card (contract 7)", () => {
     const def = REGISTRY.answer_approve_clean as unknown as ActionDef;
     const w1 = principalFor(fx, "W1");
     const clean = cleanAnswerIds(db, fx.rfps.DRAFT);
-    // Eight clean in the fixture, less #32, whose change waits for a person.
-    expect(clean).toHaveLength(7);
+    // Eight clean in the fixture, less #32, whose change waits for a person, plus #33, whose only flag is a low
+    // freshness score, which no longer keeps an answer out (D-530).
+    expect(clean).toHaveLength(8);
     const drawn = await def.preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 });
     const items = (drawn as { shows: { items: Array<{ id: string; label: string }> } }).shows.items;
     expect(items.map((i) => i.id).sort()).toEqual([...clean].sort());
     for (const i of items) expect(i.label).toMatch(/, version \d+$/);
-    expect(Object.keys((drawn as { versions: Record<string, unknown> }).versions).filter((k) => k.startsWith("response_items:"))).toHaveLength(7);
+    expect(Object.keys((drawn as { versions: Record<string, unknown> }).versions).filter((k) => k.startsWith("response_items:"))).toHaveLength(8);
     // The page's button approves them all; the card's press leaves out what the person unchecked.
     const left = [items[0].id, items[1].id];
-    expect(await runAction(def, { ...w1, via: "button" }, { rfp_id: fx.rfps.DRAFT, leave_out: left }, { db })).toMatchObject({ ok: true, message: expect.stringMatching(/^Approved 5 clean answers as /) });
+    expect(await runAction(def, { ...w1, via: "button" }, { rfp_id: fx.rfps.DRAFT, leave_out: left }, { db })).toMatchObject({ ok: true, message: expect.stringMatching(/^Approved 6 clean answers as /) });
     expect(cleanAnswerIds(db, fx.rfps.DRAFT).sort()).toEqual([...left].sort());
     expect(await runAction(def, { ...w1, via: "button" }, { rfp_id: fx.rfps.DRAFT, leave_out: left }, { db })).toMatchObject({ ok: false, message: "Every clean answer is left out, so nothing was approved." });
   });

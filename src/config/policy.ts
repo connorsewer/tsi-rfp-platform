@@ -104,6 +104,15 @@ export const policy = {
     /** D-519 (Signet Lite stop A1): drafting, first drafts included, does not wait for the pursue decision. Env DRAFT_BEFORE_PURSUE=off turns it back. */
     before_pursue: approved(true, "Connor Laughlin", "2026-11-11T16:18:00Z", "Lite decision 9 and the November 11 call: the pursue decision never blocks anything; about 4 in 10 RFPs are not pursued and a draft costs a few dollars, inside the $20 first-drafts cap. Confirmed with the Lite order on 13 Nov."),
     list_holds_draft: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blockers A2 with A12 (Lite decision 6, one switch at a time): drafting does not wait on a file's list confirm or on scanned words. A draft whose question changes after it was written is marked and never approved in a batch. Confirmed with the Lite order on 13 Nov."),
+    /**
+     * D-530 (Signet Lite B4). Off: a partly supported citation, an unreviewed or stale source, low source support and low
+     * freshness no longer keep an answer out of Approve clean; a figure not in the registry, an unsettled promise, a
+     * restricted source, low coverage and low promise risk still do, as do a blocked or contradicted claim, a blank, a
+     * commitment and an answer over the limit. On: every unverified claim and every low score keeps it out, as before.
+     */
+    clean_strict: approved(false, "Connor Laughlin", "2026-11-16T03:40:00Z", "Blocker B4 (Lite decision 6), the narrower rule Connor approved on 16 Nov: a partly supported citation, an unreviewed or stale source, low source support and low freshness show on the answer's mark and no longer keep it out of Approve clean. A figure not in the registry, an unsettled promise, a restricted source, low coverage and low promise risk still keep it out."),
+    /** D-525 (Signet Lite A6): a person's press for a best guess is refused for price, legal, contract, certification, insurance and licence questions. Off: a strict guess, labels and blanks only. */
+    best_guess_experts_only: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blocker A6 (Lite decision 6, one switch at a time): these questions get a best guess with [To confirm] blanks, never a claimed certification, number or price. Confirmed with the Lite order on 13 Nov."),
     /** D-506: what first drafts may spend on one RFP, every run together: drafts, checks and best guesses. */
     autopilot_cap_usd: approved(20, "Connor Laughlin", "2026-11-11T22:17:00Z", "Connor chose the first switch on 11 Nov: first drafts start once drafting is allowed, for every empty question, with a best guess where the library has nothing, up to $20 per RFP across every run. Env AUTOPILOT=plan starts them only at plan confirm, AUTOPILOT=off turns them off; AUTOPILOT_CAP_USD overrides the cap."),
     /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
@@ -119,8 +128,8 @@ export const policy = {
     /** D3: certification claims that may never appear as asserted. */
     blocked_certification_claims: pending(
       ["HITRUST certified", "HITRUST CSF certified", "ISO 27001 certified"],
-      "Budish (Compliance)",
-      "D3 overlay, pending Budish sign-off. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
+      "Compliance and legal",
+      "D3. Connor (2026-09-24): neither HITRUST nor ISO 27001 is held; 'aligned' is the most an answer may say, and it is better left out.",
     ),
   },
   sme: {
@@ -221,6 +230,14 @@ export const policy = {
   ask: {
     /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */
     turn_pause_usd: pending(0.5, "Connor Laughlin", "Connor's number in D-181 (8 Oct), replacing round 1's \"up to $0.10 runs on its own\"."),
+  },
+  final_qa: {
+    /** D-528 (B9, B10, B15, B16): final QA starts by itself when the last question is done, its sign-off note is optional, and the portal checks and open mandatory rows stop the send, not the start or the sign-off. Env FINAL_QA_START=itself turns it on, FINAL_QA_START=press keeps it off. */
+    starts_itself: approved(true, "Connor Laughlin", "2026-11-18T02:27:34Z", "Lite plan B9, B10, B15, B16, built on 16 Nov and turned on by Connor on 18 Nov: the last approval or tied file starts final QA, its way back moves it back, the sign-off note is optional, and the portal checks and open mandatory rows are listed on Send instead of holding the start or the sign-off."),
+  },
+  submission: {
+    /** D-529 (B11 to B14), on since 18 Nov: Send lists the checks made at approval and a changed source, not every answer; one Submit check, "Submission instructions read", and an unread addendum; no separate pricing or signed-form rows, since a form the buyer sent is a required file with its own row. D-545: nothing on the list stops the send. Env SEND_CHECKS=all turns it back off. */
+    checks_at_approval: approved(true, "Connor Laughlin", "2026-11-18T02:27:34Z", "Lite plan B11 to B14. Connor approved turning it on with the Lite readiness recommendations on 18 Nov. Send lists one Submit check (Submission instructions read), an unread addendum, answers never checked or whose Library source changed after approval, and a missing required file. Nothing on the list stops the send (D-545)."),
   },
   export: {
     /** Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */
