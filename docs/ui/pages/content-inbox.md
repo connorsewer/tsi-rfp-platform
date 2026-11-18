@@ -6,7 +6,7 @@
 Show every proposed change to the library, grouped by what triggered it, and let a custodian approve, approve with conditions, return or reject each one. Nothing enters the library by import alone.
 
 ## Users and the act it leads to
-Custodians (Nikki, Connor, Joanna, Neil), weekly after the SharePoint finals ingest, and whenever an edit in Write proposes a change. Acts per proposal (design doc section 6): approve, approve with conditions, return, reject. Approving a `revise` writes a `content_versions` row and calls `promoteContentItem`.
+Custodians (Nikki, Connor, Joana, Neil), weekly after the SharePoint finals ingest, and whenever an edit in Write proposes a change. Acts per proposal (design doc section 6): approve, approve with conditions, return, reject. Approving a `revise` writes a `content_versions` row and calls `promoteContentItem`.
 
 ## Layout
 ```
@@ -57,7 +57,7 @@ Custodians (Nikki, Connor, Joanna, Neil), weekly after the SharePoint finals ing
 | Error | Ingest failure: banner with the file name and error; nothing half-written is shown |
 | Partial data | Proposal whose affected item was archived since: "The item was archived on <date>. Approving restores it as a new version." |
 | Conflict | Contradicts chip, both texts, and the registry fact in the panel (`?ev=fact:`); approve requires an override reason |
-| Permission-limited | Non-custodians see proposals read-only: "Nikki Parker, Connor Laughlin, Joanna and Neil decide inbox items" |
+| Permission-limited | Non-custodians see proposals read-only: "Nikki Parker, Connor Laughlin, Joana and Neil decide inbox items" |
 
 ## Keyboard
 | Key | Does |

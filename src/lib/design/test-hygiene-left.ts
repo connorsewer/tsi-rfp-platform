@@ -13,20 +13,10 @@ export const SOURCE_READERS_LEFT: Record<string, readonly string[]> = {
     "src/components/ask/sources.tsx",
     "src/components/evidence/cite-pill.tsx",
   ],
-  "src/components/ask/composer.test.ts": [
-    "src/components/ask/composer.tsx",
-    "src/components/ask/context-ring.tsx",
-  ],
   "src/components/ask/conversations.test.ts": [
     "src/components/ask/ask-panel.tsx",
     "src/components/ask/conversations.tsx",
   ],
-  "src/components/ask/copy.test.ts": [
-    "src/components/ask/actions.tsx",
-    "src/components/ask/blocks/table-block.tsx",
-    "src/components/ask/turn-view.tsx",
-  ],
-  "src/components/ask/escape.test.ts": ["src/components/ask/ask-panel.tsx"],
   "src/components/ask/finish.test.ts": [
     "src/components/ask/ask-button.tsx",
     "src/components/ask/ask-panel.tsx",
@@ -57,12 +47,6 @@ export const SOURCE_READERS_LEFT: Record<string, readonly string[]> = {
     "src/components/ask/turn-view.tsx",
     "src/components/ask/use-ask.ts",
   ],
-  "src/components/ask/sources.test.ts": [
-    "src/components/ask/answer.tsx",
-    "src/components/ask/sources.tsx",
-    "src/components/ask/turn-view.tsx",
-  ],
-  "src/components/ask/steps.test.ts": ["src/components/ask/work-line.tsx"],
   "src/components/ask/tray.test.ts": [
     "src/components/ask/add-to-ask.tsx",
     "src/components/ask/ask-panel.tsx",

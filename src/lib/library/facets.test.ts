@@ -14,7 +14,7 @@ function seed() {
       { ...base, title: "MFA", content_hash: "1", line_of_business_tags: ["ARM"], domain_tags: ["information_security"], usage_count: 50, last_used_at: "2026-07-01" },
       { ...base, title: "RBAC", content_hash: "2", line_of_business_tags: ["ARM", "HCRCM"], domain_tags: ["information_security", "compliance"], usage_count: 10, trust_status: "review_needed" },
       { ...base, title: "Address", content_hash: "3", line_of_business_tags: ["OTHER"], domain_tags: ["company_information"], usage_count: 295, last_used_at: "2026-07-13" },
-      { ...base, title: "Pricing model", content_hash: "4", line_of_business_tags: ["HCRCM"], domain_tags: [], usage_count: null, trust_status: "approved_trusted", last_reviewed_at: "2026-09-13T12:00:00Z", owner_id: "joanna.budish" },
+      { ...base, title: "Pricing model", content_hash: "4", line_of_business_tags: ["HCRCM"], domain_tags: [], usage_count: null, trust_status: "approved_trusted", last_reviewed_at: "2026-09-13T12:00:00Z", owner_id: "joana.budish" },
       { ...base, title: "Canada office", content_hash: "5", line_of_business_tags: [], domain_tags: ["company_information"], usage_count: 3, origin: "kb_wiki", content_type: "narrative", next_review_due_at: "2026-10-01T00:00:00Z", last_reviewed_at: "2026-09-03T12:00:00Z" },
     ])
     .run();
@@ -59,12 +59,12 @@ describe("filterRows and facetCounts", () => {
   });
 
   it("filters by owner, with No owner for the rest", () => {
-    expect(filterRows(rows, { owner: ["joanna.budish"] }, NOW).map((r) => r.title)).toEqual(["Pricing model"]);
+    expect(filterRows(rows, { owner: ["joana.budish"] }, NOW).map((r) => r.title)).toEqual(["Pricing model"]);
     expect(facetCounts(rows, {}, NOW).owner).toEqual([
       { value: NONE, count: 4 },
-      { value: "joanna.budish", count: 1 },
+      { value: "joana.budish", count: 1 },
     ]);
-    expect(parseLibraryParams({ owner: "joanna.budish" }).filters.owner).toEqual(["joanna.budish"]);
+    expect(parseLibraryParams({ owner: "joana.budish" }).filters.owner).toEqual(["joana.budish"]);
   });
 
   it("counts a facet over the rows matching the other facets, so sibling options keep their counts", () => {
@@ -139,7 +139,7 @@ describe("libraryHealth", () => {
     const base = { content_type: "atomic_answer" as const, content_text_or_reference: "Body text", origin: "responsive_export" };
     db.insert(S.content_items)
       .values([
-        { ...base, title: "Old MFA", content_hash: "6", trust_status: "archived", owner_id: "joanna.budish" },
+        { ...base, title: "Old MFA", content_hash: "6", trust_status: "archived", owner_id: "joana.budish" },
         { ...base, title: "MFA copy", content_hash: "7", trust_status: "approved_trusted", metadata: { refine: { duplicate_of: "x" } } },
       ])
       .run();
