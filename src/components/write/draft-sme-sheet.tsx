@@ -27,7 +27,7 @@ export function DraftSmeSheet({
   link,
 }: {
   rfpId: string;
-  requirements: Array<{ id: string; label: string }>;
+  requirements: Array<{ id: string; label: string; main?: boolean }>;
   domains: string[];
   askTo?: Record<string, string>;
   chosenTo?: ChosenTo;
