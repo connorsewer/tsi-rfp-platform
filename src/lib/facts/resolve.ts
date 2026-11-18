@@ -45,10 +45,16 @@ export interface FactSubject {
 /** TSI with no RFP: the registry alone. */
 export const REGISTRY_SUBJECT: FactSubject = { rfp_id: null, company: null, line: null };
 
-/** The company whose values a bid by this entity on this line reads: the bidder (rfp/entity.ts), when it keeps its own. */
+/**
+ * The company whose values a bid by this entity on this line reads: the bidder (rfp/entity.ts), when it keeps its own.
+ * A bid left on TSI whose line is one of those companies' (TSI Canada's) reads that company's values too: the CRM's
+ * entity is often left at its default, and migration 0102 moved that line's values to the company.
+ */
 export function factCompany(entity: string | null | undefined, lob: string | null | undefined): FactCompany | null {
   const bidder = biddingEntity(entity, lob);
-  return isFactCompany(bidder) ? bidder : null;
+  if (isFactCompany(bidder)) return bidder;
+  const byLine = bidder === "TSI" ? entityForLine(lob) : null;
+  return isFactCompany(byLine) ? byLine : null;
 }
 
 /** The subject an RFP's answers are read against: that RFP, its company and its line. No RFP is the registry subject. */
