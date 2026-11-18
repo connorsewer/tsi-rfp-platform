@@ -169,7 +169,8 @@ function AnswerDialog({ question, pending, flagged, onClose, onSave }: { questio
           {suggestedFlag && (
             <p className="text-meta text-pretty">
               <span className="text-muted-foreground">The bids said “{question?.asked}”. </span>
-              <span className="text-attention">{suggestedFlag}</span>
+              {/* Once a press flags the value in the box, the flag shows once, under the box. */}
+              {!warned && <span className="text-attention">{suggestedFlag}</span>}
             </p>
           )}
           <FormField
