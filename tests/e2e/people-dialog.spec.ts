@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  * shows in the open list, not in the field, so the field never pushes the window past its edge.
  */
 async function open(page: Page) {
-  await page.getByRole("button", { name: "Edit Pat Rivera" }).first().click();
+  await page.getByRole("button", { name: "Edit Danielle (Dani) Smathers" }).first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   return dialog;
