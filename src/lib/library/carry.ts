@@ -1,3 +1,4 @@
+import { addedWordsOn } from "@/lib/write/added-words";
 import { diffWords } from "diff";
 import { and, asc, desc, eq, gt, gte, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { policy } from "@/config/policy";
@@ -220,10 +221,12 @@ function recheck(db: Db, a: Answer, report: CarryReport, by: By): boolean {
  */
 /**
  * D-423. Words a person kept from a best guess, or any answer with a blank left, never reach the
- * library on their own: Library › Inbox offers them to a person like any new answer.
+ * library on their own: Library › Inbox offers them to a person like any new answer. D-540: nor do
+ * words a person added through Ask that no source holds.
  */
 function heldForPerson(db: Db, r: typeof response_items.$inferSelect): boolean {
   if (leftoversIn(r.response_text).length) return true;
+  if (addedWordsOn(db, r).length) return true;
   if (!r.ai_run_id) return false;
   return db.select({ task: ai_runs.task_id }).from(ai_runs).where(eq(ai_runs.ai_run_id, r.ai_run_id)).get()?.task === "AI-TASK-047";
 }
