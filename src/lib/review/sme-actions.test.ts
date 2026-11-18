@@ -501,3 +501,17 @@ describe("the expert a person chose for the question (D-537)", () => {
     expect(drafted).toMatchObject({ ok: true, recipient: { person_id: "p-joel", routing: "chosen" } });
   });
 });
+
+describe("the Ask an expert sheet's question list", () => {
+  it("lists the questions and gates, not headings, instructions or removed rows", () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const row = (ordinal: number, kind: string, text: string, status?: string) =>
+      db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: kind as never, ...(status ? { status: status as never } : {}) }).returning().get().requirement_id;
+    row(2, "heading", "Scope of work");
+    row(3, "instruction", "Respond in English.");
+    const gate = row(4, "instruction", "Bidder must hold a collection licence.");
+    row(5, "question", "Describe your training.", "not_applicable");
+    db.insert(S.requirement_gates).values({ rfp_id, requirement_id: gate, gate_category: "licensing", system_classification: "pass_candidate", system_rationale: "Licence.", confidence: 0.9 }).run();
+    expect(reviewPage(db, rfp_id, {})?.reqs.map((r) => r.id)).toEqual([requirement_id, gate]);
+  });
+});
