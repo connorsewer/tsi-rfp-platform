@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-18", place: "Final QA", text: "Final QA now starts by itself when the last question is approved or its file is tied. Sending that answer back moves it back. The sign-off note is optional.", topic: "final-qa", ...writers },
   { date: "2026-11-18", place: "Facts", text: "Facts from TSI's sent bids now wait as questions for each department, under Show › Questions from sent bids. Add one as a fact with the value you vouch for, or close it, with Undo.", topic: "facts", ...writers },
   { date: "2026-11-17", place: "Library", text: "Facts shows each fact once, with the figure TSI uses now. An older figure it replaced no longer shows in the list.", topic: "facts", ...anyone },
   { date: "2026-11-17", place: "Facts", text: "Every writer can now add, change and confirm facts, edit RFP details, update a Library entry from an answer, and assign or archive any saved view. Undo takes each change back.", topic: "facts", ...writers },
