@@ -132,10 +132,10 @@ describe("taking it back (D-401)", () => {
     const { db, rfp, d, use, formRow } = seed();
     const r = use();
     if (!r.ok) throw new Error(r.message);
-    clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" });
-    markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" });
+    clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joana.neal" });
+    markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joana.neal" });
     expect(undoExpertCopy(db, nikki, { rfp_id: rfp.rfp_id, batch: r.batch }).ok).toBe(false);
-    expect(formRow(d.required_artifact_id)).toMatchObject({ provided: true, provided_by: "joanna.neal" });
+    expect(formRow(d.required_artifact_id)).toMatchObject({ provided: true, provided_by: "joana.neal" });
     expect(db.select().from(rfp_exhibits).where(eq(rfp_exhibits.exhibit_id, r.exhibit_id)).get()?.taken_off_at).toBeNull();
   });
 
@@ -143,11 +143,11 @@ describe("taking it back (D-401)", () => {
     const { db, rfp, d, use, formRow } = seed();
     const r = use();
     if (!r.ok) throw new Error(r.message);
-    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joanna.neal" })).toEqual({
+    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joana.neal" })).toEqual({
       ok: false,
       message: "signed form.pdf is in the bid as “Attachment D: Workforce and Equal Pay Declaration”. Press Remove copy on that form in Requirements first.",
     });
-    expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joanna.neal" })).toEqual({
+    expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "joana.neal" })).toEqual({
       ok: false,
       message: "Attachment D: Workforce and Equal Pay Declaration is provided by an expert's copy. Press Remove copy on it first.",
     });
@@ -162,7 +162,7 @@ describe("taking it back (D-401)", () => {
     expect(markArtifactProvided(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "nikki.parker" }).ok).toBe(true);
     // A form marked provided another way that still names the exhibit is not the copy's: its acts and Exhibits go on.
     db.update(required_artifacts).set({ exhibit_id: r.exhibit_id }).where(eq(required_artifacts.required_artifact_id, d.required_artifact_id)).run();
-    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(takeOffExhibit(db, { rfp_id: rfp.rfp_id, exhibit_id: r.exhibit_id, actor_id: "joana.neal" }).ok).toBe(true);
     expect(clearArtifact(db, { rfp_id: rfp.rfp_id, required_artifact_id: d.required_artifact_id, actor_id: "nikki.parker" }).ok).toBe(true);
   });
 

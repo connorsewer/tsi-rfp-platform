@@ -11,7 +11,7 @@ import { awayLine, dotted, TITLE_DOT, UNTITLED } from "./away-words";
 // Away and back: the working dot, the tab title's dot and one line when a turn ends while Ask isn't in front.
 
 const neil: Principal = { person_id: "p-neil", actor_id: "neil.brooks", role: "writer", via: "ask", correlation_id: "c" };
-const joanna: Principal = { ...neil, person_id: "p-joanna", actor_id: "joanna.neal" };
+const joana: Principal = { ...neil, person_id: "p-joana", actor_id: "joana.neal" };
 const say = (text: string): Part[] => [{ type: "text", text } as Part];
 
 function setup() {
@@ -41,7 +41,7 @@ describe("a turn of the person's running", () => {
 
   it("is never someone else's", () => {
     const { db, convo, start } = setup();
-    start(joanna, convo(joanna));
+    start(joana, convo(joana));
     expect(askRunning(db, "neil.brooks")).toBeNull();
   });
 
@@ -83,7 +83,7 @@ describe("how the watched turn came out", () => {
     const t = start(neil, convo(neil));
     expect(askEnded(db, "neil.brooks", t)).toBeNull();
     endTurn(db, t, "done", null);
-    expect(askEnded(db, "joanna.neal", t)).toBeNull();
+    expect(askEnded(db, "joana.neal", t)).toBeNull();
     expect(askEnded(db, "neil.brooks", "no-such-turn")).toBeNull();
   });
 

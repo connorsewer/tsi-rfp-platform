@@ -14,14 +14,14 @@ beforeEach(() => {
 });
 afterEach(() => vi.unstubAllEnvs());
 
-const BUTTON: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "button", correlation_id: "b-1" };
-const ASK: Principal = { ...BUTTON, via: "ask", correlation_id: "ask.joanna.neal.t1" };
+const BUTTON: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "b-1" };
+const ASK: Principal = { ...BUTTON, via: "ask", correlation_id: "ask.joana.neal.t1" };
 
 function setup() {
   const db = openDb(":memory:");
   db.insert(S.people)
     .values([
-      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-joana", name: "Joana Neal" },
       { person_id: "p-xena", name: "Xena Park" },
       { person_id: "p-neil", name: "Neil Brooks" },
     ])
@@ -122,7 +122,7 @@ describe("the review-link acts", () => {
     const link = s.db.select().from(S.review_requests).get()!;
     expect(await runAction(act("review_link_withdraw"), BUTTON, { rfp_id: s.other, review_id: link.review_id }, { db: s.db })).toMatchObject({ ok: false, message: "Only an open link on this RFP can be withdrawn." });
     expect(await runAction(act("review_link_withdraw"), BUTTON, { rfp_id: s.rfp_id, review_id: link.review_id }, { db: s.db })).toMatchObject({ ok: true, message: "Link withdrawn. It no longer opens." });
-    expect(s.db.select().from(S.review_requests).where(eq(S.review_requests.review_id, link.review_id)).get()).toMatchObject({ status: "revoked", revoked_by: "joanna.neal" });
+    expect(s.db.select().from(S.review_requests).where(eq(S.review_requests.review_id, link.review_id)).get()).toMatchObject({ status: "revoked", revoked_by: "joana.neal" });
   });
 
   it("draw a card that names who gets what, and how", async () => {
