@@ -472,7 +472,7 @@ export const WORKFLOW_EVENT_TYPES = [
   "person.away_set", "domain_owner.named",
   "person.added", "person.updated", "person.left", "person.rejoined", "person.erased", "domain_owner.changed", "subject_area.renamed", "subject_area.removed",
   "department.created", "department.renamed", "department.archived", "department.member_added", "department.member_removed",
-  "department.asked", "department.ask_moved", "department.ask_due_changed", "department.ask_taken_back", "department.reminder_copied",
+  "department.asked", "department.ask_moved", "department.ask_due_changed", "department.ask_taken_back", "department.ask_reopened", "department.reminder_copied",
   "review_request.created", "review_request.revoked", "review_request.recorded", "expert_desk.created", "expert_desk.replaced", "expert_page.created", "expert_page.replaced", "expert_page.stopped", "expert_page.link_copied", "expert.reminder_copied", "expert_document.sent", "expert_document.finished", "expert_document.closed",
   "export.docx_created", "export.word_downloaded", "export.xlsx_filled", "export.xlsx_working_copy", "export.zoho_csv_created", "export.gates_exported",
   "proposal.settings_saved", "proposal.downloaded", "proposal.asks_read", "proposal.asks_checked", "proposal.ask_marked",

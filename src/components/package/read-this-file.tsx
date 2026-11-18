@@ -26,12 +26,25 @@ export function ReadThisFile({
   packageItemId: string;
   name: string;
   kind: "addendum" | "requirements";
-  read: (rfp_id: string, package_item_id: string) => Promise<{ ok: boolean; message: string }>;
+  /** D-545: `anyway` reads past scanned pages still being read; a result with `anyway` offers that choice. */
+  read: (rfp_id: string, package_item_id: string, anyway?: boolean) => Promise<{ ok: boolean; message: string; anyway?: boolean }>;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const [canAnyway, setCanAnyway] = useState(false);
   const router = useRouter();
+  const go = (anyway?: boolean) =>
+    start(async () => {
+      const r = await read(rfpId, packageItemId, anyway);
+      if (!r.ok) {
+        setCanAnyway(!!r.anyway);
+        return setError(r.message);
+      }
+      toast(r.message);
+      setOpen(false);
+      router.refresh();
+    });
   const addendum = kind === "addendum";
   const title = addendum ? "Read this addendum" : "Read this file again";
   return (
@@ -45,6 +58,7 @@ export function ReadThisFile({
           aria-label={`${title}: ${name}`}
           onClick={() => {
             setError(null);
+            setCanAnyway(false);
             setOpen(true);
           }}
         >
@@ -65,19 +79,8 @@ export function ReadThisFile({
           {error && <FormError>{error}</FormError>}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <Button
-              pending={pending}
-              onClick={() =>
-                start(async () => {
-                  const r = await read(rfpId, packageItemId);
-                  if (!r.ok) return setError(r.message);
-                  toast(r.message);
-                  setOpen(false);
-                  router.refresh();
-                })
-              }
-            >
-              {title}
+            <Button pending={pending} onClick={() => go(canAnyway)}>
+              {canAnyway ? "Read now anyway" : title}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

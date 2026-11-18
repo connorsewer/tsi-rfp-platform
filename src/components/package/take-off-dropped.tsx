@@ -29,15 +29,15 @@ const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 /** What is on a row, in one short line: its answer, then its open expert questions, or the gate that holds it. */
 function onRow(r: DroppedRowView): string {
-  if (r.gate) return "Gate, stays";
   const parts = [r.answer ?? "No answer"];
   if (r.questions) parts.push(r.questions === 1 ? "expert question open" : `${r.questions} expert questions open`);
+  if (r.gate) parts.push("gate");
   return parts.join(", ");
 }
 
 /**
  * D-524 PR 2: Remove from the list. The questions that come only from files Signet no longer reads, listed with what is on
- * each (approved answers first), then removed in one act with their open expert questions. A row with a gate is listed and stays. The toast's Undo brings all of them back;
+ * each (approved answers first), then removed in one act with their open expert questions. A row's gate is recorded as Not a gate (D-545). The toast's Undo brings all of them back;
  * Put back on Requirements brings one back.
  */
 export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: string; actorId: string; rows: DroppedRowView[]; act: Act; undo: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }> }) {
@@ -46,8 +46,8 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
   const [pending, start] = useTransition();
   const router = useRouter();
   const files = [...new Set(rows.map((r) => r.file))];
-  // A row with a gate stays, as Remove keeps it: it is listed, and the act takes only the others.
-  const going = rows.filter((r) => !r.gate);
+  // D-545: a row with a gate goes too, as Remove takes it: its gate is recorded as Not a gate, and Undo puts it back.
+  const going = rows;
   const stake = atStake(going);
   const told = whoIsTold(going);
   const held = heldByGate(rows);
@@ -69,7 +69,7 @@ export function TakeOffDropped({ rfpId, actorId, rows, act, undo }: { rfpId: str
               <li key={r.id} className="col-span-full grid grid-cols-subgrid gap-x-3 border-b border-border px-3 py-2 last:border-b-0">
                 <span className="text-meta text-muted-foreground tabular-nums">{r.label}</span>
                 <span className="truncate text-table" title={r.text}>{r.text}</span>
-                <span className={cn("col-start-2 text-meta whitespace-nowrap sm:col-start-3", r.approved && !r.gate ? "text-foreground" : "text-muted-foreground")}>{onRow(r)}</span>
+                <span className={cn("col-start-2 text-meta whitespace-nowrap sm:col-start-3", r.approved ? "text-foreground" : "text-muted-foreground")}>{onRow(r)}</span>
               </li>
             ))}
           </ul>

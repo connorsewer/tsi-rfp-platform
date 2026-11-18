@@ -124,6 +124,24 @@ export function readLine(cov: FileCoverage): string {
   return `${parts.join("; ")}.`;
 }
 
+/** What a read started anyway, or a scan that finishes while a read runs, says: the scanned pages' rows come after it. */
+export const SCANS_AFTER = "Some scanned pages are still being read. Signet reads their requirements when they finish.";
+const READ_WHEN_DONE = "Its requirements are read when the read under way finishes.";
+
+/**
+ * D-545. Run when a read of the requirements finishes: the scanned pages that finished while it ran waited for it
+ * (`read_pending`), and are read now, the first file with every other that waited. Nothing while a scanned-page job
+ * of the RFP is still live: the last one to finish reads them. Never throws.
+ */
+export async function readScansThatWaited(db: Db, gateway: AiGateway, rfp_id: string): Promise<void> {
+  if (scanReadWaiting(db, rfp_id)) return;
+  const first = deferredFiles(db, rfp_id)[0];
+  if (!first) return;
+  const job = db.select({ correlation_id: jobs.correlation_id }).from(jobs).where(eq(jobs.job_id, first.job_id)).get();
+  // Its flag, and every other file's that waited, goes once it is read (`settle`); a read still under way keeps them.
+  await readAfterScan(db, gateway, rfp_id, first.package_item_id, job?.correlation_id ?? `ocr-${rfp_id}`);
+}
+
 /** The files whose scanned pages were read while another file's were still being read: their requirements wait for the last one. */
 const deferredFiles = (db: Db, rfp_id: string): Array<{ job_id: string; package_item_id: string; result: Record<string, unknown> }> =>
   db
@@ -156,9 +174,11 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
     if (scanReadWaiting(db, rfp_id)) return { line: " Its requirements are read after the RFP's other scanned pages finish.", deferred: true };
     const { continueChain, latestStepJob, readLibraryAgainIfOnFile } = await import("@/lib/chain/steps");
     const { isJobLive } = await import("@/lib/extract/jobs");
-    // Files whose read waited for this one, once each (a file can have had two scanned-page jobs).
-    const waiting = deferredFiles(db, rfp_id).filter((d) => d.package_item_id !== package_item_id);
-    const waitingFiles = [...new Set(waiting.map((d) => d.package_item_id))];
+    // Files whose read waited for this one, once each (a file can have had two scanned-page jobs). This file's own
+    // earlier jobs are settled with them, since this read reads it.
+    const waiting = deferredFiles(db, rfp_id);
+    const waitingFiles = [...new Set(waiting.map((d) => d.package_item_id))].filter((id) => id !== package_item_id);
+    const readLive = () => isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"));
     const settle = () => {
       for (const d of waiting) db.update(jobs).set({ result: { ...d.result, read_pending: false } }).where(eq(jobs.job_id, d.job_id)).run();
     };
@@ -166,16 +186,15 @@ export async function readAfterScan(db: Db, gateway: AiGateway, rfp_id: string, 
       // The chain's first read takes every file, those that waited included.
       const started = continueChain(db, gateway, rfp_id, "inventory");
       if (started) settle();
+      // D-545: a first read already under way (one a person started anyway) reads these when it finishes.
+      if (!started && readLive()) return { line: ` ${READ_WHEN_DONE}`, deferred: true };
       return { line: started ? " The RFP's requirements are being read." : "", deferred: false };
     }
     const { readFilePlan, readOneFile } = await import("@/lib/extract/read-file");
     // From the check to the note nothing awaits, so a person's Read again cannot start in between.
-    if (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory")) || isJobLive(latestStepJob(db, rfp_id, "reread"))) {
-      // Another read is under way, so these files aren't read now: the line names them, and the flag goes so nothing reads them later unasked.
-      settle();
-      const names = [package_item_id, ...waitingFiles].map((id) => fileName(db, id));
-      return { line: ` Read this file again to read the requirements of the scanned pages of ${names.join(", ")}.`, deferred: false };
-    }
+    // D-545: another read is under way, so these files wait for it and stay flagged; when it finishes it reads them
+    // (`readScansThatWaited`), so a person never has to read them again by hand.
+    if (readLive()) return { line: ` ${READ_WHEN_DONE}`, deferred: true };
     note(new Date().toISOString());
     const lines: string[] = [];
     // D-375: set before a requirements read starts, so a read that replaced rows and then stopped still reads the library again.

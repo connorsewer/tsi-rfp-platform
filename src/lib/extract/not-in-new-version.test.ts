@@ -77,7 +77,7 @@ describe("Take off the list (D-524 PR 2)", () => {
     expect(atStake([rows[1]])).toBeNull();
     expect(whoIsTold(rows)).toMatch(/^Nobody gets a message\./);
     expect(whoIsTold([rows[0]])).toBeNull();
-    expect(heldByGate(rows)).toBe("I-3 has a gate, so it stays until the gate is recorded as not a gate on Requirements.");
+    expect(heldByGate(rows)).toBe("I-3 has a gate. It is recorded as Not a gate, and Undo puts it back.");
   });
 
   it("removes them with their open expert questions, keeps the drafts, and the counts drop", () => {
@@ -96,22 +96,29 @@ describe("Take off the list (D-524 PR 2)", () => {
     expect(removedRows(db, rfp_id).map((x) => x.id).sort()).toEqual([approved, drafted, asked].sort());
   });
 
-  it("refuses a row that still comes from a file Signet reads, a row already removed, and a row with a gate", () => {
+  it("refuses a row that still comes from a file Signet reads and a row already removed; a row with a gate goes, its gate recorded as Not a gate (D-545)", () => {
     const { db, rfp_id, business, drafted, gated } = setup();
     expect(takeOffPreview(db, { rfp_id, requirement_ids: [business] })).toEqual({ ok: false, message: "B-1 still comes from a file Signet reads, so it stays on the list." });
     expect(takeOffList(db, nikki, { rfp_id, requirement_ids: [drafted, business] }).ok).toBe(false);
     expect(status(db, drafted)).not.toBe(REMOVED_STATUS);
-    // Code MUST: as Remove, a gate is recorded first, so the final file is never held by a gate on a removed row.
-    expect(takeOffList(db, nikki, { rfp_id, requirement_ids: [drafted, gated] })).toEqual({ ok: false, message: "I-3 has a gate. Record the gate as not a gate on Requirements first, then remove the question." });
-    expect(status(db, gated)).not.toBe(REMOVED_STATUS);
-    expect(status(db, drafted)).not.toBe(REMOVED_STATUS);
-    db.update(requirement_gates).set({ final_disposition: "not_a_gate" }).where(eq(requirement_gates.requirement_id, gated)).run();
+    // D-545: as Remove, the gate is recorded as Not a gate in the same act, so no gate is left open on a removed row.
     expect(takeOffPreview(db, { rfp_id, requirement_ids: [gated] }).ok).toBe(true);
-    takeOffList(db, nikki, { rfp_id, requirement_ids: [drafted] });
+    expect(takeOffList(db, nikki, { rfp_id, requirement_ids: [drafted] }).ok).toBe(true);
     expect(takeOffPreview(db, { rfp_id, requirement_ids: [drafted] })).toEqual({ ok: false, message: "T-9 is removed already. Reload the page." });
     expect(takeOffPreview(db, { rfp_id, requirement_ids: [] }).ok).toBe(false);
     db.update(rfp_opportunities).set({ lifecycle_state: "submitted" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
     expect(takeOffPreview(db, { rfp_id, requirement_ids: [gated] })).toEqual({ ok: false, message: "The RFP is sent or closed, so its list stays as it is." });
+  });
+
+  it("takes off a row with a gate, recording the gate as Not a gate, and Undo puts the gate back (D-545)", () => {
+    const { db, rfp_id, gated } = setup();
+    expect(takeOffList(db, nikki, { rfp_id, requirement_ids: [gated] }).ok).toBe(true);
+    expect(status(db, gated)).toBe(REMOVED_STATUS);
+    const gate = () => db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, gated)).get()!;
+    expect(gate().final_disposition).toBe("not_a_gate");
+    expect(undoAct(db, "take-off-1").filter(Boolean).every((x) => x?.ok)).toBe(true);
+    expect(status(db, gated)).not.toBe(REMOVED_STATUS);
+    expect(gate().final_disposition).toBe("unresolved");
   });
 
   it("Undo brings back every row and its expert questions", () => {
