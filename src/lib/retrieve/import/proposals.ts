@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import type { Entity, LineOfBusiness } from "@/lib/domain/enums";
+import { dayInZone, teamZone } from "@/lib/time/zone";
 import { checkZip, DOCX_LIMITS } from "@/lib/ingest/zip-guard";
 import { bodyChildren, docxLinks, docxNumbering, ListCounter, paragraphText, tableAnswerText, xmlEvents, type BodyChild, type Numbering } from "./library-doc";
 
@@ -106,7 +107,27 @@ export async function readProposalDoc(docxPath: string): Promise<ProposalPiece[]
 /** When the file was last saved, from its own properties (YYYY-MM-DD), or null. */
 export function docxSavedOn(docxPath: string): string | null {
   const r = spawnSync("unzip", ["-p", docxPath, "docProps/core.xml"], { encoding: "utf8" });
-  return /<dcterms:modified[^>]*>(\d{4}-\d{2}-\d{2})/.exec(r.stdout ?? "")?.[1] ?? null;
+  const stamp = /<dcterms:modified[^>]*>([^<]+)</.exec(r.stdout ?? "")?.[1];
+  return stamp ? savedDay(stamp) : null;
+}
+
+const STAMP = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?)?$/;
+
+/**
+ * The day a file was saved, on the team's clock (D-164), from the moment it records ("2026-10-20T01:20:00Z" is
+ * the 19th in Central). A moment with no offset is UTC, as Word and Excel write it; a date with no time is
+ * taken as written. A day that is not on the calendar ("2026-02-31") is no day.
+ */
+export function savedDay(stamp: string, zone: string = teamZone()): string | null {
+  const m = STAMP.exec(stamp.trim());
+  if (!m) return null;
+  const day = `${m[1]}-${m[2]}-${m[3]}`;
+  const noon = new Date(`${day}T12:00:00Z`);
+  if (Number.isNaN(noon.getTime()) || noon.toISOString().slice(0, 10) !== day) return null;
+  if (m[4] === undefined) return day;
+  const offset = !m[7] || m[7] === "Z" ? "Z" : `${m[7].slice(0, 3)}:${m[7].slice(-2)}`;
+  const at = new Date(`${day}T${m[4]}:${m[5]}:${m[6] ?? "00"}${offset}`);
+  return Number.isNaN(at.getTime()) ? null : dayInZone(at, zone);
 }
 
 export interface ProposalBid {
