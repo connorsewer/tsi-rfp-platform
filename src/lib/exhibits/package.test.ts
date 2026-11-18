@@ -43,12 +43,12 @@ function setup() {
   const access = q(1, "3.2", "Describe access control.");
   const team = q(2, "3.3", "Describe your team.");
   const add = (name: string, bytes: Buffer, requirement_id?: string) => {
-    const r = addExhibit(db, { rfp_id, actor_id: "joanna.neal", name, bytes, how: "upload", requirement_id });
+    const r = addExhibit(db, { rfp_id, actor_id: "joana.neal", name, bytes, how: "upload", requirement_id });
     if (!r.ok) throw new Error(r.message);
     return r.exhibit_id!;
   };
   const policy = add("Security policy.pdf", PDF, security.requirement_id);
-  expect(tieExhibit(db, { rfp_id, exhibit_id: policy, requirement_id: access.requirement_id, actor_id: "joanna.neal" }).ok).toBe(true);
+  expect(tieExhibit(db, { rfp_id, exhibit_id: policy, requirement_id: access.requirement_id, actor_id: "joana.neal" }).ok).toBe(true);
   const chart = add("Org chart.png", PNG, team.requirement_id);
   const loose = add("Brochure.pdf", PDF);
   return { db, rfp_id, security, access, team, policy, chart, loose };
@@ -83,7 +83,7 @@ describe("the exhibits that go out (D-238)", () => {
 
   it("puts “See Appendix A.” after each tied answer and an Exhibits section in the Word document (D-238, D-419)", async () => {
     const s = setup();
-    const xml = await documentXml(await exportApprovedDocx(s.db, s.rfp_id, "joanna.neal"));
+    const xml = await documentXml(await exportApprovedDocx(s.db, s.rfp_id, "joana.neal"));
     // A separate file goes by the name the proposal and the .zip give it; a picture keeps its number.
     expect(xml.match(/See Appendix A\./g)).toHaveLength(2);
     expect(xml).toContain("See Exhibit 2.");
@@ -100,7 +100,7 @@ describe("the exhibits that go out (D-238)", () => {
 
   it("downloads as one zip with the branded proposal, never the plain Word document, and an authorization covers the exhibit files by name", async () => {
     const s = setup();
-    const zip = await JSZip.loadAsync(await packageZip(s.db, s.rfp_id, "joanna.neal"));
+    const zip = await JSZip.loadAsync(await packageZip(s.db, s.rfp_id, "joana.neal"));
     const names = Object.keys(zip.files).sort();
     expect(names).toEqual(["Appendix A - Security policy.pdf", expect.stringMatching(/ - proposal\.docx$/)]);
     expect(await zip.file("Appendix A - Security policy.pdf")!.async("nodebuffer")).toEqual(PDF);
