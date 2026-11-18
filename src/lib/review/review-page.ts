@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { people, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { reviewerPacket, reviewersWithPackets } from "./packets";
 import { reviewRequestsFor } from "./review-links";
@@ -51,14 +52,24 @@ export function reviewPage(db: Db, rfp_id: string, query: ReviewQuery) {
   return { packets: true as const, fix, reviewers, personId, packet, linkRows, untouched, reqs, domains, askTo, chosenTo };
 }
 
-/** The Ask an expert sheet's choices: the RFP's requirements, and who each subject area goes to (the same sheet as Answers). */
+/**
+ * The Ask an expert sheet's choices: the RFP's rows, each marked `main` when it is a question or a gate (what an expert
+ * answers or confirms), and who each subject area goes to (the same sheet as Answers). The sheet lists the main rows
+ * first and every row one press away: a PECO-sized RFP has 2,382 rows and 311 questions, and a list of every row hid
+ * the questions, but a person may still ask about a heading or an instruction.
+ */
 function askSheet(db: Db, rfp_id: string, fix: ReturnType<typeof labelFixer>) {
+  const gates = new Set(db.select({ id: requirement_gates.requirement_id }).from(requirement_gates).where(eq(requirement_gates.rfp_id, rfp_id)).all().map((g) => g.id));
   const reqs = db
-    .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text })
+    .select({ id: requirements.requirement_id, label: requirements.source_label, ordinal: requirements.ordinal, text: requirements.requirement_text, kind: requirements.kind, status: requirements.status })
     .from(requirements)
     .where(eq(requirements.rfp_id, rfp_id))
     .orderBy(asc(requirements.ordinal))
     .all()
-    .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
+    .map((r) => ({
+      id: r.id,
+      label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}${r.status === REMOVED_STATUS ? " (removed)" : ""}`,
+      main: r.status !== REMOVED_STATUS && (r.kind === "question" || gates.has(r.id)),
+    }));
   return { reqs, ...askRouting(db, rfp_id) };
 }
