@@ -61,4 +61,14 @@ describe("D-548 done this week leaves routine work out", () => {
     expect(recordTrustDecisionCore(db, { content_item_id: entry, choice: "reference_only", note: "Old", actor_id: ana }).ok).toBe(true);
     expect(doneThisWeek(db, [ana])).toBe(0);
   });
+
+  it("does not count confirming a fact that was not due", () => {
+    const db = openDb(":memory:");
+    const ana = db.insert(S.people).values({ name: "Ana Owner" }).returning().get().person_id;
+    db.insert(S.facts_registry).values({ fact_id: "f2", label: "Clients", value_text: "1,000", source: "app", governance: "registry", as_of: "2025-01-01" }).run();
+    db.insert(S.fact_stewardship).values({ fact_id: "f2", owner_id: ana, confirmed_at: new Date(Date.now() - 30 * 86_400_000).toISOString() }).run();
+    expect(libraryNeeds(db)).toEqual([]);
+    expect(confirmFact(db, { fact_id: "f2", actor_id: ana }).ok).toBe(true);
+    expect(doneThisWeek(db, [ana])).toBe(0);
+  });
 });

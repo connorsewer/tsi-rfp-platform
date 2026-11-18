@@ -1,6 +1,8 @@
 import { and, gte, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { workflow_events } from "@/lib/domain/schema";
+import { fact_stewardship, facts_registry, workflow_events } from "@/lib/domain/schema";
+import { DEFAULT_REVIEW_DAYS } from "@/lib/facts/terms";
+import { DAY_MS } from "@/lib/time/day";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { tsiDay } from "@/lib/time/days";
 import { startOfDayIn, TSI_ZONE } from "@/lib/time/zone";
@@ -17,7 +19,7 @@ export const DONE_EVENTS: Record<NeedReason, readonly WorkflowEventType[]> = {
   // A trust decision on an expert's verdict writes the same event as any approval; the reason is which item it settled.
   expert_verdict: ["content.trust_status_changed"],
   // A changed value confirms the fact too (changeFactValue confirms through upsertSteward).
-  fact_due: ["fact.confirmed", "fact.value_changed", "fact.value_kept"],
+  fact_due: ["fact.confirmed", "fact.value_changed"],
   cleanup: ["content.trust_status_changed"],
   recheck: ["content.rechecked", "content.trust_status_changed"],
   review_needed: ["content.trust_status_changed"],
@@ -41,16 +43,35 @@ const keyOf = (type: string, id: string) => (type === "fact" ? `fact:${id}` : `e
 /** Trust states an entry waits in for a person. Approving one out of them, or approving an approved entry again (a recheck), settles it. */
 const WAITING_TRUST = new Set(["review_needed", "imported_unreviewed", "stale"]);
 
-type Row = { type: string | null; event: string; previous: string | null; next: string | null; metadata: unknown };
+type Row = { type: string | null; id: string | null; event: string; previous: string | null; next: string | null; metadata: unknown; at: string };
+
+/** When a fact's check fell due: its last check (the one the event replaced, else its as-of date) plus its cycle. Null: it was never dated, so due. */
+type FactDue = (fact_id: string, previous_confirmed_at: string | null) => number | null;
+
+function factDueReader(db: Db): FactDue {
+  const asOf = new Map(db.select({ id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all().map((f) => [f.id, f.as_of] as const));
+  const every = new Map(db.select({ id: fact_stewardship.fact_id, days: fact_stewardship.review_every_days }).from(fact_stewardship).all().map((s) => [s.id, s.days] as const));
+  return (fact_id, previous) => {
+    const from = previous ?? asOf.get(fact_id) ?? null;
+    if (!from) return null;
+    const t = Date.parse(from.length === 10 ? `${from}T12:00:00Z` : from);
+    return Number.isFinite(t) ? t + (every.get(fact_id) ?? DEFAULT_REVIEW_DAYS) * DAY_MS : null;
+  };
+}
 
 /**
  * Whether the event settled something that was waiting on a person, so routine library work does not count:
  * a trust change out of a waiting state or an approval again, an owner chosen where there was none.
  */
-function settles(r: Row): boolean {
+function settles(r: Row, factDue: FactDue): boolean {
   if (r.event === "content.trust_status_changed") return (!!r.previous && WAITING_TRUST.has(r.previous)) || r.previous === r.next;
   if (r.event === "content.owner_assigned") return !r.previous;
   if (r.event === "fact.owner_set") return !(r.metadata as { previous_owner_id?: string | null } | null)?.previous_owner_id;
+  if (r.event === "fact.confirmed" || r.event === "fact.value_changed") {
+    // Only a fact that was due when it was confirmed: confirming a current fact is routine.
+    const due = factDue(r.id!, (r.metadata as { previous_confirmed_at?: string | null } | null)?.previous_confirmed_at ?? null);
+    return due === null || due <= Date.parse(r.at);
+  }
   return true;
 }
 
@@ -59,10 +80,11 @@ export function doneThisWeek(db: Db, ids: readonly string[], now: Date = new Dat
   if (!ids.length) return 0;
   const still = new Set(open.map((i) => i.key));
   const rows = db
-    .select({ type: workflow_events.related_object_type, id: workflow_events.related_object_id, event: workflow_events.event_type, previous: workflow_events.previous_state, next: workflow_events.new_state, metadata: workflow_events.metadata })
+    .select({ type: workflow_events.related_object_type, id: workflow_events.related_object_id, event: workflow_events.event_type, previous: workflow_events.previous_state, next: workflow_events.new_state, metadata: workflow_events.metadata, at: workflow_events.event_at })
     .from(workflow_events)
     .where(and(inArray(workflow_events.actor_id, [...ids]), inArray(workflow_events.event_type, ALL_EVENTS), gte(workflow_events.event_at, weekStart(now).toISOString())))
     .all();
-  const done = new Set(rows.filter((r) => (r.type === "fact" || r.type === "content_item") && r.id && settles(r)).map((r) => keyOf(r.type!, r.id!)));
+  const factDue = factDueReader(db);
+  const done = new Set(rows.filter((r) => (r.type === "fact" || r.type === "content_item") && r.id && settles(r, factDue)).map((r) => keyOf(r.type!, r.id!)));
   return [...done].filter((k) => !still.has(k)).length;
 }
