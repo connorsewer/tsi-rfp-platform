@@ -183,7 +183,7 @@ describe("an edited copy's lines back on Changes from Word", () => {
     expect(before.current_text).toBeNull();
 
     const now = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, letter_body: "Thank you for the chance to respond.\n\nRIHCA wants accurate coding." } } });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, letter_body: "Thank you for the chance to respond.\n\nRIHCA wants accurate coding." } } });
     const row = changeRows(db, pendingFor(db, rfp_id))[0];
     expect(row.current_text).toBe("Thank you for the chance to respond.\n\nRIHCA wants accurate coding.");
     expect(row.current_version).toBeGreaterThan(before.current_version);

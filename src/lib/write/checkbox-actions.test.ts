@@ -11,7 +11,7 @@ import { answerDetail } from "./answers";
 import { markOptions } from "./checkbox-actions";
 import { documentOf } from "./document";
 
-const JOANNA: Principal = { person_id: "p-joanna", actor_id: "joanna.c", role: "writer", via: "button", correlation_id: "c-1" };
+const JOANA: Principal = { person_id: "p-joana", actor_id: "joana.c", role: "writer", via: "button", correlation_id: "c-1" };
 const OREGON = "Are the percentages noted above less than those listed in the State of Oregon MSA? All ☐ None ☐ Some ☐";
 
 function setup() {
@@ -23,7 +23,7 @@ function setup() {
     .returning()
     .get();
   const prose = db.insert(requirements).values({ rfp_id: rfp.rfp_id, ordinal: 1, category: "general", kind: "question", requirement_text: "Describe your process.", normalized_requirement: "b", source_label: "18" }).returning().get();
-  const mark = (options: string[], id = q.requirement_id) => markOptions(db, JOANNA, { rfp_id: rfp.rfp_id, requirement_id: id, options });
+  const mark = (options: string[], id = q.requirement_id) => markOptions(db, JOANA, { rfp_id: rfp.rfp_id, requirement_id: id, options });
   const row = () => db.select().from(requirements).where(eq(requirements.requirement_id, q.requirement_id)).get()!;
   return { db, rfp_id: rfp.rfp_id, q, prose, mark, row };
 }
@@ -34,7 +34,7 @@ describe("marking a Checkbox question's boxes (D-333)", () => {
     expect(s.mark(["some", "None"])).toEqual({ ok: true, message: '17a marks "None", "Some".' });
     expect(s.row().options_chosen).toEqual(["None", "Some"]);
     const e = s.db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement.options_chosen_set")).get()!;
-    expect(e).toMatchObject({ actor_id: "joanna.c", previous_state: null, new_state: "None, Some" });
+    expect(e).toMatchObject({ actor_id: "joana.c", previous_state: null, new_state: "None, Some" });
     // The whole set each time, so unmarking every box clears it, and the same set again is no change.
     expect(s.mark(["None", "Some"]).message).toBe('17a already marks "None", "Some".');
     expect(s.mark([])).toEqual({ ok: true, message: "17a marks no box." });
@@ -74,9 +74,9 @@ describe("marking a Checkbox question's boxes (D-333)", () => {
   it("makes a new Word file after a box is marked, never the one from before", async () => {
     const s = setup();
     const xml = (file: string) => execFileSync("unzip", ["-p", file, "word/document.xml"], { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 });
-    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joanna.c", { reuse: true }))).not.toContain("\u2612");
+    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joana.c", { reuse: true }))).not.toContain("\u2612");
     s.mark(["None"]);
-    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joanna.c", { reuse: true }))).toContain("None \u2612");
+    expect(xml(await exportApprovedDocx(s.db, s.rfp_id, "joana.c", { reuse: true }))).toContain("None \u2612");
   });
 
   it("knows a marked question line in a working copy that comes back is the app's, not a person's", () => {

@@ -11,35 +11,35 @@ import { ASKED_AS, endTurn, forgetConversations, openConversation, prune, saveSt
 
 // D-190: who may read a shared conversation, and what their copy carries.
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "button", correlation_id: "c" };
-const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };
-const vic: Principal = { ...joanna, person_id: "p-vic", actor_id: "vic.viewer", role: "viewer" };
-const sam: Principal = { ...joanna, person_id: "p-sam", actor_id: "sam.admin", role: "super_admin" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "button", correlation_id: "c" };
+const neil: Principal = { ...joana, person_id: "p-neil", actor_id: "neil.brooks" };
+const vic: Principal = { ...joana, person_id: "p-vic", actor_id: "vic.viewer", role: "viewer" };
+const sam: Principal = { ...joana, person_id: "p-sam", actor_id: "sam.admin", role: "super_admin" };
 const say = (text: string): Part[] => [{ type: "text", text }];
 const read = (path: string) => ({ type: "tool-page_read", toolCallId: `r-${path}`, state: "output-available", input: { path }, output: { ok: true, text: `secret page words from ${path}` } }) as unknown as Part;
 
 function setup() {
   const db = openDb(":memory:");
   for (const [person_id, name] of [
-    ["p-joanna", "Joanna Neal"],
+    ["p-joana", "Joana Neal"],
     ["p-neil", "Neil Brooks"],
   ])
     db.insert(S.people).values({ person_id, name }).run();
   const rfp = (name: string) => db.insert(S.rfp_opportunities).values({ rfp_name: name, issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get().rfp_id;
   const a = rfp("Harbor County");
   const practice = rfp("My practice");
-  db.insert(S.practice_rfps).values({ rfp_id: practice, actor_id: "joanna.neal" }).run();
-  const open = (p: Principal = joanna, rfp_id: string | null = null) => {
+  db.insert(S.practice_rfps).values({ rfp_id: practice, actor_id: "joana.neal" }).run();
+  const open = (p: Principal = joana, rfp_id: string | null = null) => {
     const c = openConversation(db, p, { scope: rfp_id ? "rfp" : "across", rfp_id, title: "Where it stands" });
     if (!c.ok) throw new Error(c.message);
     return c.conversation.conversation_id;
   };
-  const turn = (conversation_id: string, path: string, p: Principal = joanna, message: Part[] = say("Where does it stand?")) => {
+  const turn = (conversation_id: string, path: string, p: Principal = joana, message: Part[] = say("Where does it stand?")) => {
     const t = startTurn(db, p, { conversation_id, message, tier: "reasoning", context: { path } });
     if (!("turn_id" in t)) throw new Error("no turn");
     return t.turn_id;
   };
-  const share = (id: string, p: Principal = joanna) => shareConversation(db, p, id, true);
+  const share = (id: string, p: Principal = joana) => shareConversation(db, p, id, true);
   const events = (type: string) => db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, type as never)).all();
   return { db, a, practice, open, turn, share, events };
 }
@@ -51,9 +51,9 @@ describe("who may read a shared conversation", () => {
     endTurn(s.db, s.turn(c, `/rfps/${s.a}/plan`), "done", null);
     expect(sharedFor(s.db, neil, c)).toBeNull();
     expect(s.share(c)).toMatchObject({ ok: true, conversation: { shared_at: expect.any(String) } });
-    expect(sharedFor(s.db, neil, c)).toMatchObject({ by: "Joanna Neal", conversation: { conversation_id: c } });
-    expect(sharedFor(s.db, sam, c)?.by).toBe("Joanna Neal");
-    expect(sharedFor(s.db, joanna, c)).toBeNull();
+    expect(sharedFor(s.db, neil, c)).toMatchObject({ by: "Joana Neal", conversation: { conversation_id: c } });
+    expect(sharedFor(s.db, sam, c)?.by).toBe("Joana Neal");
+    expect(sharedFor(s.db, joana, c)).toBeNull();
     expect(sharedFor(s.db, neil, "no-such-conversation")).toBeNull();
   });
 
@@ -62,7 +62,7 @@ describe("who may read a shared conversation", () => {
     const c = s.open();
     s.share(c);
     expect(sharedFor(s.db, neil, c)).not.toBeNull();
-    expect(shareConversation(s.db, joanna, c, false)).toMatchObject({ ok: true, conversation: { shared_at: null } });
+    expect(shareConversation(s.db, joana, c, false)).toMatchObject({ ok: true, conversation: { shared_at: null } });
     expect(sharedFor(s.db, neil, c)).toBeNull();
   });
 
@@ -127,7 +127,7 @@ describe("who may read a shared conversation", () => {
     const s = setup();
     const c = s.open();
     const item = { kind: "person", id: "p1", path: "/people", label: "Neil" };
-    const t = s.turn(c, "/library", joanna, [...say("Who?"), { type: "data-context", data: { path: "/library/search" } } as Part, { type: "data-items", data: { items: [item] } } as unknown as Part]);
+    const t = s.turn(c, "/library", joana, [...say("Who?"), { type: "data-context", data: { path: "/library/search" } } as Part, { type: "data-items", data: { items: [item] } } as unknown as Part]);
     saveStep(s.db, t, 1, [read("/settings")]);
     s.share(c);
     const row = s.db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, t)).get()!;
@@ -198,12 +198,12 @@ describe("sharing and its record", () => {
     const first = s.db.select().from(S.ask_conversations).get()!.shared_at;
     s.share(c);
     expect(s.db.select().from(S.ask_conversations).get()!.shared_at).toBe(first);
-    shareConversation(s.db, joanna, c, false);
-    shareConversation(s.db, joanna, c, false);
+    shareConversation(s.db, joana, c, false);
+    shareConversation(s.db, joana, c, false);
     for (const type of ["ask.conversation_shared", "ask.conversation_unshared"]) {
       const rows = s.events(type);
       expect(rows, type).toHaveLength(1);
-      expect(rows[0]).toMatchObject({ actor_id: "joanna.neal", related_object_type: "ask_conversation", related_object_id: c, rfp_id: null });
+      expect(rows[0]).toMatchObject({ actor_id: "joana.neal", related_object_type: "ask_conversation", related_object_id: c, rfp_id: null });
       expect(Object.keys(rows[0].metadata)).toEqual(["via"]);
     }
   });
@@ -217,7 +217,7 @@ describe("sharing and its record", () => {
     const later = new Date(Date.now() + 120 * 24 * 60 * 60 * 1000);
     prune(s.db, later);
     expect(s.db.select().from(S.ask_turns).where(eq(S.ask_turns.turn_id, t)).get()).toBeDefined();
-    expect(forgetConversations(s.db, "p-joanna")).toBe(1);
+    expect(forgetConversations(s.db, "p-joana")).toBe(1);
     expect(sharedFor(s.db, neil, c)).toBeNull();
   });
 });
@@ -233,7 +233,7 @@ describe("the reader's copy", () => {
       { type: "data-items", data: { items: [item] } } as unknown as Part,
       { type: "data-mentions", data: { people: [{ person_id: "p-neil", name: "Neil Brooks", email: "neil@example.com" }] } } as unknown as Part,
     ];
-    const t = s.turn(c, `/rfps/${s.a}/plan`, joanna, asked);
+    const t = s.turn(c, `/rfps/${s.a}/plan`, joana, asked);
     saveStep(s.db, t, 1, [
       { type: "step-start" } as Part,
       read(`/rfps/${s.a}/plan`),
@@ -246,9 +246,9 @@ describe("the reader's copy", () => {
     ]);
     endTurn(s.db, t, "done", null);
     // A turn stopped at the owner's allowance.
-    endTurn(s.db, s.turn(c, `/rfps/${s.a}/plan`, joanna, say("Draft the cover letter.")), "over_allowance", "Over the weekly allowance");
+    endTurn(s.db, s.turn(c, `/rfps/${s.a}/plan`, joana, say("Draft the cover letter.")), "over_allowance", "Over the weekly allowance");
     // A turn still running is its owner's to follow.
-    s.turn(c, `/rfps/${s.a}/plan`, joanna, say("And the dates?"));
+    s.turn(c, `/rfps/${s.a}/plan`, joana, say("And the dates?"));
     s.share(c);
     return { ...s, c, t };
   }
@@ -258,7 +258,7 @@ describe("the reader's copy", () => {
     const shared = sharedFor(s.db, neil, s.c)!;
     const copy = sharedRead(s.db, neil, shared);
     expect(Object.keys(copy).sort()).toEqual(["cards", "changes", "conversation", "earlier", "read_from", "shared", "sources", "turns", "undo"]);
-    expect(copy).toMatchObject({ cards: {}, changes: {}, undo: {}, read_from: null, shared: { by: "Joanna Neal" } });
+    expect(copy).toMatchObject({ cards: {}, changes: {}, undo: {}, read_from: null, shared: { by: "Joana Neal" } });
     expect(Object.keys(copy.conversation).sort()).toEqual(["conversation_id", "marked_at", "rfp_id", "scope", "title", "updated_at"]);
     expect(copy.turns).toHaveLength(2);
     const [turn, stopped] = copy.turns;
@@ -288,12 +288,12 @@ describe("the reader's copy", () => {
     const card = (decision: "pending" | "accepted") =>
       s.db
         .insert(S.proposed_changes)
-        .values({ batch_id: s.t, rfp_id: s.a, source: "chat", target_type: "action", target_id: "t1", base_version: 1, base_text: "", current_version: 1, proposed_text: "x", created_by: "joanna.neal", decision })
+        .values({ batch_id: s.t, rfp_id: s.a, source: "chat", target_type: "action", target_id: "t1", base_version: 1, base_text: "", current_version: 1, proposed_text: "x", created_by: "joana.neal", decision })
         .run();
     card("accepted");
     expect(sharedRead(s.db, neil, sharedFor(s.db, neil, s.c)!).turns[0]).not.toHaveProperty("waiting");
     card("pending");
-    expect(sharedRead(s.db, neil, sharedFor(s.db, neil, s.c)!).turns[0].waiting).toBe("Joanna Neal");
+    expect(sharedRead(s.db, neil, sharedFor(s.db, neil, s.c)!).turns[0].waiting).toBe("Joana Neal");
   });
 
   it("drops any part it does not name", () => {
