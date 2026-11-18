@@ -10,7 +10,11 @@ import { rfpActs } from "@/lib/today/acts";
 import { OPEN_WORK_PLACES } from "./open-work-places";
 
 // D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
-beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
+// These pin the old way: final QA started by a press (D-528 off) and every portal check stopping the send (D-529 off).
+beforeEach(() => {
+  vi.stubEnv("FINAL_QA_START", "press");
+  vi.stubEnv("SEND_CHECKS", "all");
+});
 afterEach(() => vi.unstubAllEnvs());
 
 /**
