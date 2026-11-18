@@ -27,7 +27,7 @@ function seed(opts: { drafted?: boolean } = {}) {
   let ordinal = 0;
   const question = (owner: string | null, text = "") => {
     const r = db.insert(S.requirements).values({ rfp_id, requirement_text: `Question ${ordinal}`, normalized_requirement: `${ordinal}`, category: "general", source_label: `1.${ordinal}`, ordinal: ordinal++, mandatory_level: "requested", proposed_domain_owner_id: owner }).returning().get();
-    if (text) db.insert(S.response_items).values({ rfp_id, requirement_id: r.requirement_id, response_text: text, status: "draft" }).run();
+    if (text) db.insert(S.response_items).values({ rfp_id, requirement_id: r.requirement_id, response_text: text, status: "drafted" }).run();
     return r;
   };
   for (let i = 0; i < 3; i++) question(null);

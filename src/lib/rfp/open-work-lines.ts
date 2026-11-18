@@ -102,7 +102,7 @@ function checkWords(item: OpenItem, facts: OpenWork["facts"], qaStartsItself: bo
     case "signed_forms":
       return "No signed form is marked.";
     case "compliance_matrix":
-      return `${n(k, "must-have row")} in the compliance list ${is(k)} open.`;
+      return `${n(k, "mandatory requirement")} ${has(k)} no answer place.`;
     case "printed_matrix":
       return "The buyer's compliance matrix has rows to finish.";
     case "draft_checks":
