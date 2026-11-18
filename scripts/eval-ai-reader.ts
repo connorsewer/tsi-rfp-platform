@@ -47,6 +47,8 @@ const JUDGE = opt("--judge", "gpt-6.1-terra")!;
 const SAMPLE = Number(opt("--sample", "15"));
 const ONLY = opt("--only");
 const DRY = args.includes("--dry");
+/** Stops the run once the model calls cost more than this many dollars. */
+const CAP_USD = Number(opt("--cap", "15"));
 /** With --dry: also write every block (id, style, text, held) so people can label them blind. */
 const DUMP = args.includes("--dump-blocks");
 
@@ -360,6 +362,7 @@ async function chat(model: string, system: string, user: string, schema: object,
     }
     const [inp, outp] = PRICE[model] ?? [2, 10];
     spentUsd += (body.usage.prompt_tokens * inp + body.usage.completion_tokens * outp) / 1e6;
+    if (spentUsd > CAP_USD) throw new Error(`spent $${spentUsd.toFixed(2)}, over the cap of $${CAP_USD}: stopped`);
     return JSON.parse(body.choices[0].message.content);
   }
   throw new Error("unreachable");
