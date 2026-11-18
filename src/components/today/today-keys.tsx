@@ -44,12 +44,13 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
           primary.click();
         },
       },
-      { keys: "j", label: "Next act", run: () => move(1) },
-      { keys: "k", label: "Previous act", run: () => move(-1) },
-      { keys: "arrowdown", run: (e) => (inQueue(e) ? move(1) : false) },
-      { keys: "arrowup", run: (e) => (inQueue(e) ? move(-1) : false) },
+      { keys: "j", moves: true, label: "Next act", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous act", run: () => move(-1) },
+      { keys: "arrowdown", moves: true, run: (e) => (inQueue(e) ? move(1) : false) },
+      { keys: "arrowup", moves: true, run: (e) => (inQueue(e) ? move(-1) : false) },
       {
         keys: "enter",
+        moves: true,
         label: "Go to the act's form",
         run: (e) => {
           // Enter on a link or button belongs to that control, never to the queue.
@@ -61,7 +62,7 @@ export function TodayKeys({ hrefs, selectedIndex, openHref, views }: { hrefs: st
           field.focus();
         },
       },
-      { keys: "o", label: "Open the act in its stage", enabled: !!openHref, run: () => void (openHref && router.push(openHref)) },
+      { keys: "o", moves: true, label: "Open the act in its stage", enabled: !!openHref, run: () => void (openHref && router.push(openHref)) },
       ...views.map((href, i) => ({ keys: String(i + 1), label: i === 0 ? "Needs me, Waiting, Done today (1 to 3)" : undefined, run: () => router.replace(href, { scroll: false }) })),
     ],
     { group: "Today" },

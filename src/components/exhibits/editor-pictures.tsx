@@ -71,8 +71,9 @@ export function figureNode(box: EditorPictureBox) {
     atom: true,
     selectable: true,
     draggable: true,
-    addAttributes: () => ({ id: { default: "" } }),
-    parseHTML: () => [{ tag: "div[data-figure]", getAttrs: (el) => ({ id: (el as HTMLElement).dataset.figure ?? "" }) }],
+    // The id reads from data-figure only, as text: Tiptap's own reading would take an `id` attribute and turn digits into a number.
+    addAttributes: () => ({ id: { default: "", parseHTML: (el) => el.dataset.figure ?? "", rendered: false } }),
+    parseHTML: () => [{ tag: "div[data-figure]" }],
     renderHTML: ({ node }) => {
       const info = box.get(String(node.attrs.id));
       const name = info ? `Picture · ${info.name}` : "A picture";

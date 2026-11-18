@@ -2,11 +2,14 @@ import { inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { JudgeOptions, JudgeQuestion, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { readNoul } from "@/lib/ai-gateway/judge-read";
-import { JEV_USD_PER_MTOK } from "@/lib/ai-gateway/spend";
+import { estimateInputTokens, jevCostUsd } from "@/lib/ai-gateway/spend";
 import { content_items, library_company_reads } from "@/lib/domain/schema";
 import { allowedIds } from "@/lib/retrieve/search";
 import { plainText } from "@/lib/text/rich";
 import { policy } from "@/config/policy";
+
+/** Tokens Jev reads around each entry: the question and its framing. */
+const JEV_FRAMING_TOKENS = 250;
 
 /**
  * D-202. The shared library (entries tagged Other) was written by TSI, mostly about TSI's own
@@ -97,8 +100,10 @@ export async function readCompanyScope(
     todo.push({ id: e.content_item_id, hash: e.content_hash, title: e.title, text });
   }
   // About four characters a token, and the question and framing on every read.
-  report.est_tokens = todo.reduce((n, t) => n + Math.ceil((t.title.length + t.text.length) / 4) + 250, 0);
-  report.est_usd = (report.est_tokens * JEV_USD_PER_MTOK) / 1_000_000;
+  const tokens = todo.map((t) => estimateInputTokens(t.title + t.text) + JEV_FRAMING_TOKENS);
+  report.est_tokens = tokens.reduce((n, t) => n + t, 0);
+  // Priced read by read, the way each read is charged (jevCostUsd honours a set price per call or per token).
+  report.est_usd = tokens.reduce((n, t) => n + jevCostUsd(t), 0);
   if (!judge) {
     report.jev_reads = todo.length;
     return report;

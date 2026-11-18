@@ -1,4 +1,5 @@
 import { log } from "@/lib/log/logger";
+import { VIA, type Via } from "@/lib/domain/enums";
 import { count } from "@/lib/format/count";
 import { span } from "@/lib/rfp/lifecycle";
 import { and, desc, eq, ne } from "drizzle-orm";
@@ -8,7 +9,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { jobs, project_milestones, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { failJobIfOpen, isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue, type JobContext } from "./queue";
-import { extractionRefusal, extractionUnfinished, markPackageReady, runExtraction } from "@/lib/extract/run";
+import { extractionRefusal, extractionUnfinished, markPackageReady, requirementsLine, runExtraction } from "@/lib/extract/run";
 import { rereadRefusal, rereadRequirements, rereadSentence } from "@/lib/extract/reread";
 import { readFilePlan, readOneFile } from "@/lib/extract/read-file";
 import { extractMetadata } from "@/lib/extract/metadata";
@@ -232,7 +233,10 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
   say(0.25, "Reading the fields again");
   const fields = await extractMetadata(db, gateway, rfp_id, job.correlation_id);
   say(0.5, "Reading the requirements again");
-  const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"));
+  const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"), {
+    via: viaOf(job.payload.via),
+    onProgress: (done, total) => say(0.5 + 0.4 * (done / total), requirementsLine(done, total, true)),
+  });
   if (unsortedForms(db, rfp_id).length) {
     say(0.9, "Sorting the required forms");
     await sortRequiredForms(db, gateway, rfp_id, job.correlation_id);
@@ -339,4 +343,9 @@ export function dismissStep(db: Db, rfp_id: string, job_id: string, actor_id: st
     .where(eq(jobs.job_id, job_id))
     .run();
   return { ok: true, message: `${STEP_NAME[job.kind as StepKind]} is off the status line.` };
+}
+
+/** How the person who started the job acted, when the job says; a job with none ran as a task. */
+function viaOf(v: unknown): Via {
+  return typeof v === "string" && (VIA as readonly string[]).includes(v) ? (v as Via) : "task";
 }

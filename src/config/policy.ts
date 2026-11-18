@@ -39,6 +39,8 @@ export const policy = {
     triage_accept: pending(0.8, "Nikki Parker", "Checked on 13 sample notices: clear reads 0.86 to 1.00; a vendor questionnaire read 0.52 fit and was left to the written read."),
   },
   decision: {
+    /** D-520 (Signet Lite stop A3): a pursue waits on the Triage checks (D-151). Off by Connor's approval; env TRIAGE_CHECKS_BLOCK=on turns it back. */
+    triage_checks_block_pursue: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blockers A3, approved on 11 Nov with the Lite stops: the Triage checks become questions and nothing waits on them. Nikki: a missing file or certification never stops TSI from bidding. Confirmed with the Lite order on 13 Nov."),
     /** D-040. Jev's yes/no read that a loss was about a theme (price, incumbent, experience, compliance, approach) counts at or above this. */
     loss_theme_accept: pending(0.7, "Nikki Parker", "Checked on 12 loss reasons: right themes read 0.87 to 0.98, wrong ones at most 0.60."),
     /** D-038. Jev's read of a mandatory gate against the registered facts counts at or above this. */
@@ -99,6 +101,18 @@ export const policy = {
     addendum_change_accept: pending(0.7, "Nikki Parker", "Set by hand; no labelled reads yet. It only flags; nothing is blocked."),
     /** Promise check: below this Jev read, a commitment is flagged red (not supported at all) instead of amber. */
     promise_red_below: pending(0.2, "Nikki Parker / Legal", "Set by hand; no labelled reads yet."),
+    /** D-519 (Signet Lite stop A1): drafting, first drafts included, does not wait for the pursue decision. Env DRAFT_BEFORE_PURSUE=off turns it back. */
+    before_pursue: approved(true, "Connor Laughlin", "2026-11-11T16:18:00Z", "Lite decision 9 and the November 11 call: the pursue decision never blocks anything; about 4 in 10 RFPs are not pursued and a draft costs a few dollars, inside the $20 first-drafts cap. Confirmed with the Lite order on 13 Nov."),
+    list_holds_draft: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blockers A2 with A12 (Lite decision 6, one switch at a time): drafting does not wait on a file's list confirm or on scanned words. A draft whose question changes after it was written is marked and never approved in a batch. Confirmed with the Lite order on 13 Nov."),
+    /**
+     * D-530 (Signet Lite B4). Off: a partly supported citation, an unreviewed or stale source, low source support and low
+     * freshness no longer keep an answer out of Approve clean; a figure not in the registry, an unsettled promise, a
+     * restricted source, low coverage and low promise risk still do, as do a blocked or contradicted claim, a blank, a
+     * commitment and an answer over the limit. On: every unverified claim and every low score keeps it out, as before.
+     */
+    clean_strict: approved(false, "Connor Laughlin", "2026-11-16T03:40:00Z", "Blocker B4 (Lite decision 6), the narrower rule Connor approved on 16 Nov: a partly supported citation, an unreviewed or stale source, low source support and low freshness show on the answer's mark and no longer keep it out of Approve clean. A figure not in the registry, an unsettled promise, a restricted source, low coverage and low promise risk still keep it out."),
+    /** D-525 (Signet Lite A6): a person's press for a best guess is refused for price, legal, contract, certification, insurance and licence questions. Off: a strict guess, labels and blanks only. */
+    best_guess_experts_only: approved(false, "Connor Laughlin", "2026-11-11T16:18:00Z", "Blocker A6 (Lite decision 6, one switch at a time): these questions get a best guess with [To confirm] blanks, never a claimed certification, number or price. Confirmed with the Lite order on 13 Nov."),
     /** D-506: what first drafts may spend on one RFP, every run together: drafts, checks and best guesses. */
     autopilot_cap_usd: approved(20, "Connor Laughlin", "2026-11-11T22:17:00Z", "Connor chose the first switch on 11 Nov: first drafts start once drafting is allowed, for every empty question, with a best guess where the library has nothing, up to $20 per RFP across every run. Env AUTOPILOT=plan starts them only at plan confirm, AUTOPILOT=off turns them off; AUTOPILOT_CAP_USD overrides the cap."),
     /** A suggested place for an instruction on the compliance matrix is kept only when Jev reads it as doing what the instruction requires at or above this. */
@@ -216,6 +230,14 @@ export const policy = {
   ask: {
     /** D-181. A running Ask turn pauses when it has cost this much and asks whether to go on. */
     turn_pause_usd: pending(0.5, "Connor Laughlin", "Connor's number in D-181 (8 Oct), replacing round 1's \"up to $0.10 runs on its own\"."),
+  },
+  final_qa: {
+    /** D-528 (B9, B10, B15, B16): final QA starts by itself when the last question is done, its sign-off note is optional, and the portal checks and open mandatory rows stop the send, not the start or the sign-off. Env FINAL_QA_START=itself turns it on, FINAL_QA_START=press keeps it off. */
+    starts_itself: pending(false, "Connor Laughlin", "Built overnight on 16 Nov for the Lite plan (B9, B10, B15, B16). Off until Connor says to turn it on: the last approval or tied file would start final QA, its way back would move it back, the sign-off note would be optional, and the portal checks and open mandatory rows would stop the send instead of the start or the sign-off."),
+  },
+  submission: {
+    /** D-529 (B11 to B14): the send reads the checks made at approval and stops on a changed source, not on every answer; one Submit check, "Submission instructions read", and an unread addendum; no separate pricing or signed-form rows, since a form the buyer sent is a required file and stops the send on the row for that file; no written condition passes a blank. Env SEND_CHECKS=at_approval turns it on, SEND_CHECKS=all keeps it off. */
+    checks_at_approval: pending(false, "Connor Laughlin", "Built overnight on 16 Nov for the Lite plan (B11 to B14). Off until Connor says to turn it on: one Submit check, Submission instructions read, and an unread addendum would stop the send; answers would stop it only when never checked or when their Library source changed after approval; no separate pricing or signed-form rows, since a form the buyer sent is a required file and stops the send on the row for that file; no written reason would pass a blank."),
   },
   export: {
     /** Under each approved answer whose words are still the drafter's (lib/draft/authorship.ts), in the Word export. */

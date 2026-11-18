@@ -1,6 +1,7 @@
 import type { RfxType } from "@/lib/domain/enums";
 import { parseCsv } from "../csv";
 import { OPEN_LOOK_BACK_DAYS, PORTAL_FETCH_INIT, type PortalNotice, type PortalSource } from "../types";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-143. CanadaBuys, the Government of Canada's tender site, through its open data file of every
@@ -56,7 +57,7 @@ export function canadaBuysSource(fetcher: typeof fetch = fetch): PortalSource {
     async read(_since, now) {
       const res = await fetcher(CANADABUYS_OPEN, PORTAL_FETCH_INIT(120_000));
       if (!res.ok) throw new Error(`CanadaBuys answered ${res.status}.`);
-      const day = new Date(now.getTime() - OPEN_LOOK_BACK_DAYS * 86_400_000).toISOString().slice(0, 10);
+      const day = new Date(now.getTime() - OPEN_LOOK_BACK_DAYS * DAY_MS).toISOString().slice(0, 10);
       return parseCsv(await res.text())
         .filter((r) => r["referenceNumber-numeroReference"] && (r["publicationDate-datePublication"] ?? "") >= day && !/cancel/i.test(r["tenderStatus-appelOffresStatut-eng"] ?? ""))
         .map(canadaBuysNotice)

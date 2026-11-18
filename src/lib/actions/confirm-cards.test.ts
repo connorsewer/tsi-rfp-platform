@@ -288,13 +288,13 @@ describe("every confirm act's card (guards)", () => {
   const confirms = definitions().filter((d) => d.class === "confirm");
 
   it("finds the confirm acts", () => {
-    expect(confirms.length).toBe(67);
+    expect(confirms.length).toBe(72);
   });
 
   it("names the person's fields on every confirm act, and the bulk trust decision gets no card", () => {
     const missing = confirms.filter((d) => !d.person && !NO_CONFIRM_CARD.includes(d.name)).map((d) => d.name);
     expect(missing).toEqual([]);
-    expect(confirms.filter((d) => confirmable(d)).length).toBe(64);
+    expect(confirms.filter((d) => confirmable(d)).length).toBe(69);
   });
 
   it("words the record only on the acts whose words are the record, never in a field like a reason (2c)", () => {
@@ -339,6 +339,8 @@ describe("the clean answers on Ask's card (contract 7)", () => {
     const def = REGISTRY.answer_approve_clean as unknown as ActionDef;
     const w1 = principalFor(fx, "W1");
     const clean = cleanAnswerIds(db, fx.rfps.DRAFT);
+    // Eight clean in the fixture, less #32, whose change waits for a person, plus #33, whose only flag is a low
+    // freshness score, which no longer keeps an answer out (D-530).
     expect(clean).toHaveLength(8);
     const drawn = await def.preview!({ rfp_id: fx.rfps.DRAFT }, { db, principal: w1 });
     const items = (drawn as { shows: { items: Array<{ id: string; label: string }> } }).shows.items;

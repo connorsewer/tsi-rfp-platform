@@ -10,7 +10,7 @@ import { openProposalsByGate, proposable, proposalOf, proposeFact, withdrawPropo
 import { requirementsView } from "@/lib/extract/requirements-view";
 
 const writer: Principal = { person_id: "nikki.parker", actor_id: "nikki.parker", role: "writer", via: "button", correlation_id: "c1" };
-const admin = { actor_id: "connor", ids: ["connor"], role: "super_admin" as const };
+const admin = { actor_id: "connor" as const };
 
 function setup(gate: Partial<typeof S.requirement_gates.$inferInsert> = {}) {
   const db = openDb(":memory:");
@@ -58,9 +58,8 @@ describe("a fact proposed on a gate (D-194 3e)", () => {
     expect(gate.proposed).toMatchObject({ statement: "The Genesis contact center platform is FedRAMP Moderate authorized." });
     expect(openProposalsByGate(s.db, s.rfp_id).has(s.gate_id)).toBe(true);
 
-    // A writer can't add it; a super admin can, and the gate assessor then reads it as the platform's, not TSI's.
-    expect(decideFactRequest(s.db, { request_id: r!.request_id, decision: "apply", actor_id: "nikki.parker", ids: ["nikki.parker"], role: "writer" })).toMatchObject({ ok: false });
-    expect(requestPreview(s.db, { request_id: r!.request_id, decision: "apply" }, admin)).toMatchObject({ says: expect.stringContaining("Add “The Genesis contact center platform is FedRAMP Moderate authorized”") });
+    // Anyone who edits adds it (D-536), and the gate assessor then reads it as the platform's, not TSI's.
+    expect(requestPreview(s.db, { request_id: r!.request_id, decision: "apply" })).toMatchObject({ says: expect.stringContaining("Add “The Genesis contact center platform is FedRAMP Moderate authorized”") });
     expect(decideFactRequest(s.db, { request_id: r!.request_id, decision: "apply", ...admin })).toMatchObject({ ok: true });
     expect(openFactRequests(s.db)).toEqual([]);
     // Decided, the gate takes a proposal again.
@@ -110,11 +109,11 @@ describe("a fact proposed on a gate (D-194 3e)", () => {
       ["q-odd", { holder: null, holder_words: "Not recorded", held_by: "What holds it was not recorded", said_by: null }],
     ]);
     for (const request_id of ["q-none", "q-odd"]) {
-      expect(requestPreview(s.db, { request_id, decision: "apply" }, admin)).toMatchObject({ ok: false, code: "invalid_input" });
+      expect(requestPreview(s.db, { request_id, decision: "apply" })).toMatchObject({ ok: false, code: "invalid_input" });
       expect(decideFactRequest(s.db, { request_id, decision: "apply", ...admin })).toMatchObject({ ok: false, code: "invalid_input" });
     }
     expect(registryFacts(s.db)).toHaveLength(before);
-    expect(requestPreview(s.db, { request_id: "q-none", decision: "dismiss" }, admin)).toMatchObject({ says: "Close Nikki Parker's proposal of “Genesis is FedRAMP Moderate authorized”, adding nothing", shows: { holds_it: null } });
+    expect(requestPreview(s.db, { request_id: "q-none", decision: "dismiss" })).toMatchObject({ says: "Close Nikki Parker's proposal of “Genesis is FedRAMP Moderate authorized”, adding nothing", shows: { holds_it: null } });
     expect(decideFactRequest(s.db, { request_id: "q-none", decision: "dismiss", ...admin })).toMatchObject({ ok: true, message: "Closed the proposal. Nothing was added." });
     expect(openFactRequests(s.db).map((r) => r.request_id)).toEqual(["q-odd"]);
   });

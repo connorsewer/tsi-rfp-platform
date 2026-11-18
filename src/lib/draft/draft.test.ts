@@ -1,7 +1,7 @@
 import { editResponse, sendBack } from "@/lib/review/states";
 import { kindsPhrase, personNote, revisedFrom, revisionNotes } from "./revise";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { buyer_questions, content_items, jobs, sme_questions, pre_decision_work_authorizations, requirements, response_items, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
 import { SpendCeilingError, type AiGateway, type AiRunResult, type AiTask, type GenerateOptions, type JudgeResult } from "@/lib/ai-gateway/contracts";
@@ -11,7 +11,7 @@ import { createRetrievalSnapshot } from "@/lib/retrieve/snapshot";
 import { searchContent } from "@/lib/retrieve/search";
 import { policy } from "@/config/policy";
 import { frozenSlice, frozenSourcesFor } from "./sources";
-import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport } from "./draft";
+import { NO_RELEVANT_SOURCE, PRE_DECISION_DRAFTING_TASK, draftDeclines, draftResponse, enforceFrozenCitations, formatConstraints, lobFilter, withYesNoSupport, draftingRefusal } from "./draft";
 import { withExpiry } from "@/lib/extract/jobs";
 import { NOT_CHECKED, checkCitations, verdictFor } from "./citation-check";
 import { REVIEWS, bandFor, routingFor } from "./confidence";
@@ -22,6 +22,14 @@ import { trustFlags } from "@/lib/governance/trust";
 import { loadEvidence } from "@/lib/evidence/load";
 import { setRestricted } from "@/lib/library/restricted";
 import { answerDetail } from "@/lib/write/answers";
+
+/** D-519: drafting waits for the pursue decision again, for this test only. */
+const offBeforePursue = () => {
+  vi.stubEnv("DRAFT_BEFORE_PURSUE", "off");
+  onTestFinished(() => {
+    vi.unstubAllEnvs();
+  });
+};
 
 
 const SOURCES = [
@@ -676,7 +684,15 @@ describe("audit fixes", () => {
     expect(kept.status).toBe("ok");
   });
 
+  it("drafts before the pursue decision with no authorization while D-519's switch is on", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    db.update(rfp_opportunities).set({ lifecycle_state: "decision_pending" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(draftingRefusal(db, rfp_id)).toBeNull();
+    expect((await draftResponse(db, stubGateway(), { rfp_id, requirement_id, correlation_id: "c1" })).status).toBe("ok");
+  });
+
   it("refuses to draft before the pursue decision unless an authorization permits drafting", async () => {
+    offBeforePursue(); // D-519: the vault rule, with the switch turned back
     const { db, rfp_id, requirement_id } = seed();
     db.update(rfp_opportunities).set({ lifecycle_state: "work_started_decision_pending" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
     const gateway = stubGateway();
@@ -875,5 +891,26 @@ describe("drafting notes (D-178)", () => {
     expect(saved).toMatchObject({ ok: true, version: 3 });
     expect(db.select().from(response_items).where(eq(response_items.requirement_id, requirement_id)).all().find((x) => x.version === 3)?.response_text).toBe("DebtNext staff sign in with Entrust.");
     expect(decideProposed(db, { change_id: change.proposed_change_id, decision: "accepted", actor_id: "nikki.parker", rfp_id }).ok).toBe(false);
+  });
+});
+
+describe("drafting speed (D-515)", () => {
+  it("first drafts on an RFP whose deal owner is set to Full are drafted at Full, with nobody pressing anything", async () => {
+    const { db, rfp_id } = seed();
+    const { people } = await import("@/lib/domain/schema");
+    const barb = db.insert(people).values({ name: "Barb Doe", drafting_speed: "full" }).returning().get();
+    db.update(rfp_opportunities).set({ opportunity_owner_id: barb.person_id }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    const gw = stubGateway({ rerankScore: 5 });
+    await draftAll(db, gw, rfp_id, "first-drafts");
+    const drafts = gw.inputs.filter((i) => typeof (i as { requirement_text?: unknown }).requirement_text === "string" && "retrieved_sources" in (i as object));
+    expect(drafts.length).toBeGreaterThan(0);
+    for (const i of drafts) expect((i as { speed?: string }).speed).toBe("full");
+  });
+
+  it("leaves speed out at Standard, so the prompt reads as before", async () => {
+    const { db, rfp_id, requirement_id } = seed();
+    const gw = stubGateway();
+    await draftResponse(db, gw, { rfp_id, requirement_id, correlation_id: "c1" });
+    expect(gw.inputs.at(-1)).not.toHaveProperty("speed");
   });
 });

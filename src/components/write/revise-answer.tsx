@@ -102,7 +102,11 @@ export function RevisionNotes({
 }
 
 /** D-115. With nothing on the answer asking for a change, the writer says what should change. */
-export function ReviseButton({ rfpId, requirementId, cost, revise }: { rfpId: string; requirementId: string; cost: string | null; revise: (rfp_id: string, fd: FormData) => Promise<Result> }) {
+/**
+ * D-515: `other` is this answer at the other speed: "Write it fuller" on a Standard RFP, "Write it
+ * shorter" on a Full one. It puts that note in the box; the writer can add to it and presses Revise.
+ */
+export function ReviseButton({ rfpId, requirementId, cost, revise, other }: { rfpId: string; requirementId: string; cost: string | null; revise: (rfp_id: string, fd: FormData) => Promise<Result>; other?: { label: string; note: string } }) {
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const { pending, run } = useRevise(rfpId, revise, () => {
@@ -120,6 +124,18 @@ export function ReviseButton({ rfpId, requirementId, cost, revise }: { rfpId: st
           <p className="text-meta text-muted-foreground">The next version keeps these words and their citations, and changes what you ask{cost ? `, ${cost}` : ""}.</p>
           <Textarea name="note" aria-label="What should change" value={note} onChange={(e) => setNote(e.target.value)} autoFocus className="min-h-24" placeholder="Lead with the 24/7 service desk and cut the history." />
           <div className="flex items-center justify-end gap-1.5">
+            {other && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={pending || note.includes(other.note)}
+                className="mr-auto"
+                onClick={() => setNote((n) => (n.trim() ? `${other.note} ${n.trim()}` : other.note))}
+              >
+                {other.label}
+              </Button>
+            )}
             <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>

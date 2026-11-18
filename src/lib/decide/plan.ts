@@ -5,7 +5,7 @@ import { project_milestones, tasks, workflow_events } from "@/lib/domain/schema"
 import type * as E from "@/lib/domain/enums";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { kickoffAndProjectPlanGeneratorTask, type KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
-import { decisionInputs, emit, latestPackage, loadRfp, requireState, transition, type DecisionInputs } from "./context";
+import { decisionInputs, emit, latestPackage, loadRfp, requireState, timeToDeadline, transition, type DecisionInputs } from "./context";
 import { assignTier, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
 import { keepWinThemes, pastBidNotes, scoringText, winThemeInputs, type WinTheme } from "./win-themes";
 import { buyerContext, keepKickoffDrafts } from "./kickoff-drafts";
@@ -441,7 +441,7 @@ function requirementsSummary(inputs: DecisionInputs): string {
     `${inputs.counts.total} requirements. By category: ${byCategory || "none"}.`,
     `Mandatory levels: ${Object.entries(inputs.counts.by_mandatory_level).map(([k, n]) => `${k} ${n}`).join(", ") || "none"}.`,
     `${inputs.gates.length} gates, ${inputs.gates.filter((g) => g.final_disposition === "unresolved").length} still unresolved.`,
-    inputs.days_remaining === null ? "Days remaining: unknown." : `Days remaining: ${inputs.days_remaining}.`,
+    timeToDeadline(inputs),
   ].join(" ");
 }
 

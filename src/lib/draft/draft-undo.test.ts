@@ -1,3 +1,4 @@
+import { recordEvent } from "@/lib/domain/events";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mintCard, press } from "@/lib/actions/cards";
@@ -262,6 +263,15 @@ describe("Undo this turn after Draft all", () => {
         void batch(s.db, propose(s.db, { rfp_id: s.rfp_id, source: "writer", actor_id: "neil.brooks", proposals: [{ target_type: "response_item", target_id: a.requirement_id, base_version: 1, base_text: a.response_text, current_version: 1, proposed_text: "Other words." }] })),
       why: "New words were proposed for it since, so it stays.",
     },
+    // D-447: a proposal written before the rule, under an id the record then held as Signet's, gives the same answer.
+    "new words proposed, recorded as Signet's": {
+      touch: (s, a) =>
+        void batch(s.db, propose(s.db, { rfp_id: s.rfp_id, source: "writer", actor_id: "olden.writer", proposals: [{ target_type: "response_item", target_id: a.requirement_id, base_version: 1, base_text: a.response_text, current_version: 1, proposed_text: "Other words." }] })),
+      why: "New words were proposed for it since, so it stays.",
+    },
+    // D-447: an agent's or the CRM's event after the draft keeps it, as a person's does.
+    "an agent's event": { touch: (s, a) => void recordEvent(s.db, { correlation_id: "agent-1", rfp_id: s.rfp_id, event_type: "response_item.edited", actor_id: "agent.bid-assistant", related_object_type: "response_item", related_object_id: a.response_item_id }), why: "Someone worked on it since, so it stays." },
+    "the CRM's event": { touch: (s, a) => void recordEvent(s.db, { correlation_id: "crm-1", rfp_id: s.rfp_id, event_type: "response_item.edited", actor_id: "crm.sync", related_object_type: "response_item", related_object_id: a.response_item_id }), why: "Someone worked on it since, so it stays." },
     "an outcome mark": { touch: (s, a) => void s.db.insert(S.answer_outcome_marks).values({ rfp_id: s.rfp_id, requirement_id: a.requirement_id, response_item_id: a.response_item_id, mark: "reuse", marked_by: "neil.brooks" }).run(), why: "Its outcome was marked since, so it stays." },
     "an expert question": { touch: (s, a) => void s.db.insert(S.sme_questions).values({ rfp_id: s.rfp_id, requirement_id: a.requirement_id, response_item_id: a.response_item_id, domain: "information_security", subject: "MFA", body: "Which methods?" }).run(), why: "An expert was asked about it, so it stays." },
   };

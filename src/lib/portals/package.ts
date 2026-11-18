@@ -1,6 +1,8 @@
 import { label } from "@/lib/rfp/labels";
 import type { Entity } from "@/lib/domain/enums";
 import { monthDay } from "@/lib/format/date";
+import { isPast } from "@/lib/rfp/dates";
+import { daysLeft, endOfDayIn, TSI_ZONE } from "@/lib/time/zone";
 import { fitText, readFit, type FitHistory } from "@/lib/radar/fit";
 import { entityForLine } from "@/lib/rfp/entity";
 import type { PortalMatch, PortalNotice, PortalPackage } from "./types";
@@ -18,10 +20,15 @@ const SMALL_ONLY = new Set(["SBA", "SBP", "8A", "8AN", "HZC", "HZS", "WOSB", "WO
 /** Veteran set-asides: work VetVantage bids for. */
 const VETERAN = new Set(["SDVOSBC", "SDVOSBS", "VSA", "VSS"]);
 
-const DAY = 86_400_000;
 const SHORT_WINDOW_DAYS = 10;
 
 const quote = (xs: string[]) => xs.map((x) => (/^[A-Z]+ \d/.test(x) ? x : `“${x}”`));
+/** A portal's bare day, or a floating midnight (NYC's Socrata due_date), means by the end of that day on TSI's clock. */
+const dueMoment = (due: string): string => {
+  const day = /^(\d{4}-\d{2}-\d{2})(?:[T ]00:00(?::00(?:\.0+)?)?)?$/.exec(due.trim())?.[1];
+  return day ? endOfDayIn(day, TSI_ZONE) : due;
+};
+
 const list = (xs: string[]) => (xs.length <= 2 ? xs.join(" and ") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 export function packageFor(n: PortalNotice, match: PortalMatch, history: FitHistory, now: Date): PortalPackage {
@@ -36,8 +43,11 @@ export function packageFor(n: PortalNotice, match: PortalMatch, history: FitHist
 
   const watch: string[] = [];
   if (n.due) {
-    const days = Math.floor((Date.parse(n.due) - now.getTime()) / DAY);
-    if (days <= SHORT_WINDOW_DAYS) watch.push(`Responses are due ${monthDay(n.due)}, ${days < 1 ? "within a day" : days === 1 ? "tomorrow" : `in ${days} days`}.`);
+    // Calendar days on TSI's clock (a notice has no zone of its own); past its moment, it was due, never a negative count.
+    const due = dueMoment(n.due);
+    const days = daysLeft(due, now, TSI_ZONE);
+    if (days !== null && isPast(due, now, TSI_ZONE)) watch.push(`Responses were due ${monthDay(n.due)}.`);
+    else if (days !== null && days <= SHORT_WINDOW_DAYS) watch.push(`Responses are due ${monthDay(n.due)}, ${days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`}.`);
   } else watch.push("The portal gives no response date. Check the notice.");
   if (n.set_aside && SMALL_ONLY.has(n.set_aside)) watch.push(`Set aside for ${n.set_aside_label ?? "small businesses"}. TSI cannot bid as the prime, only as a subcontractor.`);
   if (n.rfx_type === "sources_sought" || n.rfx_type === "rfi") watch.push(`${n.rfx_type === "rfi" ? "A request for information" : "A sources sought notice"}: it asks what vendors can do, not for a priced proposal.`);

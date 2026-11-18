@@ -15,6 +15,7 @@ import { documentStatuses } from "@/lib/review/expert-document-view";
 import { expertWords as expertLabel } from "@/lib/write/experts";
 import { VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { label } from "@/lib/rfp/labels";
+import { askKind } from "@/lib/review/ask-kinds";
 
 /**
  * D-261: how a heading prints in the Word response, said only when it isn't the table of contents or a person
@@ -44,7 +45,7 @@ const goes = (d: Destination | null) =>
       }
     : null;
 
-const FILTERS = ["all", "gates", "artifacts", "removed", "left_off"] as const;
+const FILTERS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as const;
 /** What the other views say of the passages left off the list, per file, before "more". */
 const NOT_LISTED_SHOWN = 20;
 /** D-376: the Left off the list view's passages per file, before "more" (the page lists up to 200; q narrows both). */
@@ -80,6 +81,10 @@ function row(r: RequirementView, lines: Lines) {
     ...(r.scan && { scan: rowScanMark(r.scan) }),
     // D-393: a person changed the row's words (the page's "Words changed"); the opened row says who, when and the words before.
     ...(r.words && { words_changed: true }),
+    // A question a read listed twice for one answer cell: the row it repeats, by label. requirement_remove takes the copy off the list.
+    ...(r.twin_of && { listed_twice_as: r.twin_of.label ?? r.twin_of.requirement_id }),
+    // D-523: a person ticked the row as worked through (requirement_check).
+    ...(r.checked && { ticked: true }),
   };
 }
 
@@ -117,6 +122,7 @@ function opened(r: RequirementView, lines: Lines) {
     sources: r.citations.map(cite),
     // D-393: who changed the words last and when; the words before are the file's own, so the buyer's.
     ...(r.words && { words_changed: { by: r.words.by, at: r.words.at, ...(r.words.with_ask && { with_ask: true }), times: r.words.times, ...(r.words.before !== null && { before: outside("buyer_file", r.words.before) }) } }),
+    ...(r.checked && { ticked: { by: r.checked.by, at: r.checked.at } }),
     library: r.library ? { level: r.library.level, best: r.library.best } : null,
     gate: g
       ? {
@@ -184,13 +190,25 @@ const form = (a: ArtifactView) => ({
       }
     : null,
   sources: a.citations.map((c) => outside("buyer_file", c.label)),
+  // D-412: where the form stands with an expert, the pages artifact_link stored, and where it could go.
+  ...(a.work && {
+    work: {
+      state: a.work.words,
+      with: a.work.with ? { expert: a.work.with.person, person_id: a.work.with.person_id, since: a.work.with.since, reply_by: a.work.with.due_at, late: a.work.with.late } : null,
+      copies_back: a.work.copies.map((c) => ({ id: c.id, file: outside("expert_reply", c.file_name), from: c.person, sent_at: c.sent_at })),
+      linked_to: a.work.place ? { place: outside("buyer_file", a.work.place.title), package_item_id: a.work.place.package_item_id, heading_requirement_id: a.work.place.requirement_id, from_page: a.work.place.from_page, to_page: a.work.place.to_page, removed: a.work.place.gone } : null,
+      not_ours: a.work.declined ? { expert: a.work.declined.person, said: outside("expert_reply", a.work.declined.words) } : null,
+      // The places artifact_link takes; the person chooses one, and "closest" is Signet's guess, never theirs.
+      form_places: a.work.places.map((c) => ({ package_item_id: c.package_item_id, heading_requirement_id: c.requirement_id, place: outside("buyer_file", c.title), file: outside("buyer_file", c.file), from_page: c.from_page, to_page: c.to_page, pages_in_file: c.page_count, closest: c.best })),
+    },
+  }),
 });
 
 /**
- * Triage › Requirements, opened on `?filter=` (all, gates, artifacts, removed, left_off), `?kind=`, `?mandatory=`,
+ * Triage › Requirements, opened on `?filter=` (all, gates, twice, artifacts, removed, left_off), `?kind=`, `?mandatory=`,
  * `?file=` (a file's id from `files`, or "none" for rows added by hand), `?words=` (D-393: "changed" for the rows whose words a person changed, "not_changed" for the rest), `?library=`, `?q=` and `?req=` as the page is: the counts, the library read, the rows that match,
  * and the open row in full with where the package says it and its gate; on `?filter=artifacts`, the
- * forms and exhibits; on `?filter=removed`, the removed rows; on `?filter=left_off` (D-376), every passage left off the list. The requirements, headings, files and quotes are the buyer's, and so are the
+ * forms and exhibits; on `?filter=twice`, each question a read listed twice for one answer cell and the row it repeats (`listed_twice_as`); on `?filter=removed`, the removed rows; on `?filter=left_off` (D-376), every passage left off the list. The requirements, headings, files and quotes are the buyer's, and so are the
  * reader's reasons for a gate, which are made of them: all of it comes back marked, except the
  * requirements and headings a person has reviewed with nothing planted in them (`./lines`).
  */
@@ -231,9 +249,13 @@ export const requirementsPageView = defineView({
     const file = search.get("file");
     const changed = WORDS_FILTER.find((w) => w === search.get("words")) ?? null;
     const has = (text: string) => words.every((w) => text.toLowerCase().includes(w));
+    // The page's Listed twice view (said only when there is one, as the page shows it): each copy of a question a read listed twice for one answer cell, beside the row it repeats.
+    const twins = data.rows.filter((r) => r.twin_of).length;
+    const twice = new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : [])));
     const matches = data.rows.filter(
       (r) =>
         (filter !== "gates" || listedGate(r.gate?.disposition)) &&
+        (filter !== "twice" || twice.has(r.id)) &&
         (!file || (file === "none" ? !r.file : r.file === file)) &&
         (!changed || (changed === "changed") === !!r.words) &&
         (!kind || r.kind === kind) &&
@@ -246,7 +268,7 @@ export const requirementsPageView = defineView({
     const sent = documentStatuses(db, rfp_id);
     return {
       filter,
-      counts: { requirements: f.requirements, headings: f.headings, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length, removed_rows: data.removed.length, left_off_the_list: data.reads.reduce((n, r) => n + r.unaccounted.length + r.more_unread + r.furniture.length + r.more_furniture, 0) },
+      counts: { requirements: f.requirements, headings: f.headings, questions: f.questions, answer_slots: f.slots, gates: f.gates, gates_open: f.unresolved, places_to_confirm: f.places_to_confirm, forms_and_exhibits: data.artifacts.length, removed_rows: data.removed.length, ...(twins > 0 && { listed_twice: twins }), left_off_the_list: data.reads.reduce((n, r) => n + r.unaccounted.length + r.more_unread + r.furniture.length + r.more_furniture, 0) },
       // D-376: the files the rows come from; file=<id> lists one file's rows, as the page's File filter does.
       files: data.reads.map((r) => ({ id: r.package_item_id, name: outside("buyer_file", r.name), rows: data.rows.filter((x) => x.kind !== "heading" && x.file === r.package_item_id).length })),
       ...(data.rows.some((r) => !r.file) && { added_by_hand: data.rows.filter((r) => r.kind !== "heading" && !r.file).length }),
@@ -278,7 +300,7 @@ export const requirementsPageView = defineView({
           id: d.document.expert_document_id,
           document: outside("buyer_file", d.document.title),
           to: d.person_name,
-          asked: d.document.ask_kind === "confirm_only" ? "only to confirm" : "to answer and confirm",
+          asked: askKind(d.document.ask_kind).asked,
           answered: d.answered,
           items: d.total,
           state: d.document.closed_at ? "closed" : d.document.finished_at ? "finished" : "waiting",

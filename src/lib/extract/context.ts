@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, source_references } from "@/lib/domain/schema";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import type { SourceLocator } from "@/lib/domain/source-reference";
+import { replacedIds } from "@/lib/ingest/replaces";
 
 /**
  * WO-extract item 1. Builds the untrusted document context for AI-TASK-003/004
@@ -82,7 +83,7 @@ export function buildDocumentContext(db: Db, rfp_id: string, opts: BuildContextO
   const rows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
   const excluded_reference: string[] = [];
   const excluded_superseded: string[] = [];
-  const replaced = new Set(rows.map((r) => r.supersedes_package_item_id).filter((x): x is string => !!x));
+  const replaced = replacedIds(rows);
   const candidates = rows
     .filter((r) => (allowed ? allowed.has(r.package_item_id) : true))
     .filter((r) => {

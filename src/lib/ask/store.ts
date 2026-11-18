@@ -16,6 +16,8 @@ import { linkRfps } from "./conversation-rfps";
 import type { Tx } from "@/lib/domain/tx";
 import { swapColumn, type Swap } from "@/lib/people/words";
 import { hiddenRfp } from "@/lib/shell/missing";
+import { KEEP_DAYS } from "./keep";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-199. Where Ask keeps what was said. A conversation belongs to one person and
@@ -41,8 +43,7 @@ export const TURN_STALE_MS = 3 * 60_000;
 export const INTERRUPTED = "Interrupted by an update";
 /** Where a turn's saved context keeps the role its asker had then (never in the parts, so the model never reads it). */
 export const ASKED_AS = "asked_as";
-export const KEEP_DAYS = 90;
-const DAY_MS = 24 * 60 * 60_000;
+export { KEEP_DAYS };
 
 /** The turns this process is running, which it never interrupts however late a beat is. */
 const live = new WeakMap<Db, Set<string>>();

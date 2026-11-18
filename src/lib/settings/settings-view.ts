@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, isNull, ne, sql } from "drizzle-orm";
+import { isAgentActor } from "@/lib/domain/actor-kind";
 import { policy } from "@/config/policy";
 import { getSpendWindowStart } from "@/lib/ai-gateway/settings";
 import { aiSeatCounts, allowanceFor, allowancePeriod, personWindowStart, ceilingFor, ceilingSource, jevBatchLimit, jevCallsToday, jevDailyLimit, spendByOwner, spendWindowStart, systemReserve } from "@/lib/ai-gateway/spend";
@@ -8,6 +9,7 @@ import type { Db } from "@/lib/domain/db";
 import { AI_PROVIDER, type AiProvider } from "@/lib/domain/enums";
 import { accounts, ai_runs, people, rfp_opportunities } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
+import { DAY_MS } from "@/lib/time/day";
 
 export interface SpendRow {
   provider: AiProvider;
@@ -105,7 +107,7 @@ export const JEV_FEATURE_LABEL: Record<string, string> = {
 
 /** Jev reads in the last 24 hours, by the feature that asked (reads before the audit have none). */
 export function jevView(db: Db, now: Date = new Date()): JevView {
-  const since = new Date(now.getTime() - 24 * 3600 * 1000).toISOString();
+  const since = new Date(now.getTime() - DAY_MS).toISOString();
   const rows = db
     .select({ feature: sql<string | null>`json_extract(${ai_runs.output}, '$.feature')`, calls: sql<number>`count(*)`, usd: sql<number>`coalesce(sum(${ai_runs.cost_usd}), 0)` })
     .from(ai_runs)
@@ -188,7 +190,7 @@ function weekByOwner(db: Db, since: string): OwnerWeek[] {
     .where(isNull(accounts.turned_off_at))
     .all();
   const row = (owner: string, name: string, role: Role | null): OwnerWeek => {
-    const kind = owner === SYSTEM_OWNER ? "system" : owner.startsWith("agent.") ? "agent" : "person";
+    const kind = owner === SYSTEM_OWNER ? "system" : isAgentActor(owner) ? "agent" : "person";
     const period = kind === "person" ? allowancePeriod(db, owner) : "week";
     const usd = (period === "day" ? today : spent).get(owner) ?? 0;
     const allowance_usd = kind === "person" ? allowanceFor(db, owner) : null;
@@ -196,6 +198,6 @@ function weekByOwner(db: Db, since: string): OwnerWeek[] {
   };
   const listed = new Set(signIns.map((a) => a.actor_id));
   const people_ = signIns.map((a) => row(a.actor_id, a.name, a.role)).sort((a, b) => b.usd - a.usd || a.name.localeCompare(b.name));
-  const others = [...spent.keys()].filter((o) => !listed.has(o) && o !== SYSTEM_OWNER).map((o) => row(o, o.startsWith("agent.") ? o.slice("agent.".length) : actorName(o), null));
+  const others = [...spent.keys()].filter((o) => !listed.has(o) && o !== SYSTEM_OWNER).map((o) => row(o, isAgentActor(o) ? o.slice("agent.".length) : actorName(o), null));
   return [...people_, ...others, row(SYSTEM_OWNER, "System work", null)];
 }

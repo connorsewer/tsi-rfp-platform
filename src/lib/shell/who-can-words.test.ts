@@ -22,7 +22,7 @@ describe("who can", () => {
   it("reads the role words from the act's gate", () => {
     expect(whoCan("app/rfps/[rfp_id]/submission/actions.ts submitOutcome")).toBe("writers and super admins");
     expect(whoCan("app/rfps/[rfp_id]/decision/actions.ts reviseBidDecision")).toBe("a super admin");
-    expect(whoCan("app/rfps/[rfp_id]/plan/actions.ts submitKickoffQuestions")).toBe("a super admin");
+    expect(whoCan("app/rfps/[rfp_id]/plan/actions.ts submitKickoffQuestions")).toBe("writers and super admins");
     expect(whoCan("app/settings/crm/actions.ts runCrmWrite")).toBe("a super admin");
     expect(whoCanLine("app/rfps/[rfp_id]/submission/actions.ts submitOutcome", "record outcomes")).toBe("Only writers and super admins can record outcomes.");
   });

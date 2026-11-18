@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
 import { RequirementFind, type QuestionOption } from "./requirement-find";
 import { useExhibitActs } from "./use-exhibit-acts";
+import { UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 
 /** The library documents Add from the library offers: id, title and one line of what it is. */
 export interface LibraryOption {
@@ -226,7 +227,7 @@ export function UploadDialog({ rfpId, open, onOpenChange, questions, tieTo }: { 
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Upload exhibits</DialogTitle>
-          <DialogDescription>PDF, Word, Excel, PowerPoint or an image, up to 50 MB.</DialogDescription>
+          <DialogDescription>PDF, Word, Excel, PowerPoint or an image, up to {UPLOAD_LIMIT_MB} MB.</DialogDescription>
         </DialogHeader>
         <form
           ref={form}

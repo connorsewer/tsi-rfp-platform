@@ -1,4 +1,5 @@
 import type { Role } from "@/lib/auth/accounts";
+import { mayEdit } from "@/lib/auth/may";
 
 /**
  * Who may take an RFP's words away as a Word file (the working copy, the
@@ -8,7 +9,7 @@ import type { Role } from "@/lib/auth/accounts";
  * from Undo this turn (lib/draft/draft-undo.ts). The routes refuse, Ask's `word_copy` is offered to
  * nobody else, and the pages show the downloads to nobody else.
  */
-export const takesWord = (role: Role): boolean => role === "writer" || role === "super_admin";
+export const takesWord = (role: Role): boolean => mayEdit(role);
 
 export const WORD_IS_WRITERS = "A Word copy is for the people who write the answers. You can read every answer on the Draft page.";
 

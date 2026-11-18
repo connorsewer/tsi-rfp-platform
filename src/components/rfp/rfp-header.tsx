@@ -1,7 +1,7 @@
 import { OwnerForm } from "@/components/work/owner-form";
 import { closeRfpAction, reopenRfpAction, saveRfpDetails } from "@/app/work/actions";
 import { addPersonFromPicker } from "@/app/settings/people/actions";
-import { ENTITY } from "@/lib/domain/enums";
+import { ENTITY, type RfpView } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
 import { ExportMenu } from "./export-menu";
@@ -41,7 +41,8 @@ export function RfpHeader({
   remove,
   move,
   ownAct = false,
-  canEdit = false,
+  otherView,
+  canAdminister = false,
   canWrite = true,
   canTakeWord = false,
   superAdmin = false,
@@ -51,9 +52,9 @@ export function RfpHeader({
   /** D-355: the person's People row; the team fields can hold it instead of the actor id (as the rail reads them). */
   personId?: string;
   theRfp?: React.ReactNode;
-  /** Edit RFP details, Close and Reopen show only to someone whose save works (a super admin, D-111). */
-  canEdit?: boolean;
-  /** A viewer reads the owner; who's on it is a writer's to change. */
+  /** Close and Reopen, and adding a person, show only to someone whose save works (a super admin, D-111, D-536). */
+  canAdminister?: boolean;
+  /** A viewer reads the owner and the details; who's on it and the details are a writer's to change (D-536). */
   canWrite?: boolean;
   /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
@@ -69,6 +70,8 @@ export function RfpHeader({
   move?: { title: string; href: string } | null;
   /** D-355: an open act of the person's on this RFP waits on them (it is in their Today queue). */
   ownAct?: boolean;
+  /** D-516: the view More offers, "Use Lite" in Full or "Use Full" in Lite. */
+  otherView?: RfpView;
 }) {
   const { rfp, tier, roster } = frame;
   const names = new Map(roster.map((p) => [p.person_id, p.name] as const));
@@ -80,7 +83,7 @@ export function RfpHeader({
   const exact = `${formatDeadlineTime(rfp.submission_deadline, rfp.submission_timezone, frame.deadlineSource)}${tsiAt ? ` (${tsiAt})` : ""}`;
   // Late and the person's own is the blue chip (DESIGN.md rule 3), by the one rule Today and the rail read (D-355).
   const mine = isPersonsOwn(rfp, [actorId, ...(personId ? [personId] : [])], ownAct);
-  const details = canEdit
+  const details = canWrite
     ? {
         values: {
           rfp_id: rfp.rfp_id,
@@ -173,7 +176,7 @@ export function RfpHeader({
             <RfpMoreMenu
               rfpId={rfp.rfp_id}
               rfpName={rfp.rfp_name}
-              close={canEdit ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
+              close={canAdminister ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
               closeState={closeState}
               duplicates={duplicates}
               remove={remove}
@@ -181,13 +184,14 @@ export function RfpHeader({
               assign={canWrite}
               guide={!closed}
               fold={fold}
+              otherView={otherView}
             />
             {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. D-225: a super admin's at any stage. */}
             {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-5xl:hidden" />}
           </span>
         </div>
         {/* `?assign=1` (Who works on it, the More menu, Today, the Your move chip) opens who's on it in place. */}
-        {canWrite && <OwnerForm bare rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} addPerson={canEdit ? addPersonFromPicker : undefined} />}
+        {canWrite && <OwnerForm bare rfp_id={rfp.rfp_id} actor_id={actorId} owner_id={rfp.opportunity_owner_id} lead_id={rfp.rfp_lead_id} writer_id={rfp.proposal_writer_ids[0] ?? null} roster={roster} addPerson={canAdminister ? addPersonFromPicker : undefined} />}
       </div>
     </div>
   );

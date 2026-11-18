@@ -8,7 +8,8 @@ import type { LineOfBusiness } from "@/lib/domain/enums";
 import { rfp_opportunities, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
 import { ZipTooLargeError } from "@/lib/ingest/zip-guard";
-import { brandOf, docxSavedOn, readProposalDoc, type ProposalPiece } from "@/lib/retrieve/import/proposals";
+import { proposalFormatOf, type ProposalFormatKind } from "@/lib/retrieve/import/proposal-formats";
+import { brandOf, type ProposalPiece } from "@/lib/retrieve/import/proposals";
 import { dayInZone, teamZone } from "@/lib/time/zone";
 import { approvedSentLines, approveSentProposal, approvingOnUploadIsOn, type ApprovedSentReport } from "./approved-sent";
 import { importShipped, matchBid, type ShippedImportReport, type ShippedPiece } from "./shipped";
@@ -16,7 +17,7 @@ import { UPLOAD_MAX_BYTES, UPLOAD_MAX_MB } from "./upload-types";
 
 /**
  * D-254. A proposal TSI sent outside Signet, added from the Library's Add menu: the intake gate
- * (library-intake/standard.md) run on one Word response, by the person who adds it. It runs the
+ * (library-intake/standard.md) run on one response (Word, Excel or PDF, D-533), by the person who adds it. It runs the
  * past-year import's own steps (D-152): split by the template's question styles, keep what TSI sent
  * in `shipped_answers`, match each piece to the Library. A piece that repeats an entry counts toward
  * that entry's bids sent ("Sent in 6 bids"); a rewording sent after the entry was last true, and an answer the Library has none
@@ -41,7 +42,10 @@ export const BUYER_MAX = 200;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export interface ProposalRead {
+  format: ProposalFormatKind;
   pieces: ProposalPiece[];
+  /** What the reader left out on purpose, in its own words (D-533). */
+  left_out: string[];
   /** Pieces under a pricing question or section, left out. */
   pricing: number;
   /** When the file was last saved, from its own properties, or null. */
@@ -50,25 +54,27 @@ export interface ProposalRead {
 
 /** Why a file can't be added as a proposal, before it is read, or null. */
 export function proposalFileProblem(name: string, size: number): string | null {
-  if (!/\.docx$/i.test(name)) return "Add the Word response TSI sent (.docx). A PDF copy cannot be split into answers.";
+  if (!proposalFormatOf(name)) return "Add the response TSI sent as a Word (.docx), Excel (.xlsx) or PDF file. Save an older .doc or .xls file as .docx or .xlsx first.";
   if (size > UPLOAD_MAX_BYTES) return `That file is over ${UPLOAD_MAX_MB} MB. The library takes files up to ${UPLOAD_MAX_MB} MB.`;
   return null;
 }
 
-/** The proposal split into pieces, as the past-year import splits each response. No model calls. */
-export async function readSubmittedProposal(buffer: Buffer): Promise<ProposalRead | { error: string }> {
-  // The reader works on a file (unzip); the bytes sit in a private folder only while it reads.
+/** The proposal split into pieces by its type's reader (D-533). No model calls. */
+export async function readSubmittedProposal(buffer: Buffer, file_name: string): Promise<ProposalRead | { error: string }> {
+  const format = proposalFormatOf(file_name);
+  if (!format) return { error: proposalFileProblem(file_name, buffer.length) ?? "That file type cannot be added." };
+  // The readers work on a file; the bytes sit in a private folder only while they read.
   const dir = mkdtempSync(path.join(tmpdir(), "proposal-"));
-  const file = path.join(dir, "response.docx");
+  const file = path.join(dir, `response${format.ext}`);
   try {
     writeFileSync(file, buffer);
-    const all = await readProposalDoc(file);
-    const pieces = all.filter((p) => !PRICING.test(`${p.section} ${p.question}`));
-    if (!pieces.length) return { error: "No answers were found in that file. It needs the TSI template's question styles or section headings." };
-    return { pieces, pricing: all.length - pieces.length, saved_on: docxSavedOn(file) };
+    const split = await format.split(file);
+    const pieces = split.pieces.filter((p) => !PRICING.test(`${p.section} ${p.question}`));
+    if (!pieces.length) return { error: format.none };
+    return { format: format.kind, pieces, left_out: split.left_out, pricing: split.pieces.length - pieces.length, saved_on: format.savedOn(file) };
   } catch (err) {
     if (err instanceof ZipTooLargeError) return { error: err.message };
-    return { error: "That file could not be read as a Word document." };
+    return { error: format.unreadable };
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -96,7 +102,7 @@ export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string |
   return { buyer, sent_on, bid_key: addedBidKey(buyer, sent_on), rfp };
 }
 
-/** Where an added proposal's Word file is kept, by its content hash: files are never deleted, and one file is kept once. */
+/** Where an added proposal's file is kept, by its content hash: files are never deleted, and one file is kept once. */
 export const PROPOSAL_DIR = path.join("data", "uploads", "proposals");
 
 /** The bid a file with these bytes was already added as, whatever buyer or day it was filed under then. */
@@ -114,6 +120,8 @@ export interface ProposalAdded {
   ok: true;
   message: string;
   bid_key: string;
+  /** D-533: what the reader found and left out (`foundLine`). */
+  found: string;
   report: ShippedImportReport;
   /** D-380: what the approval did, when the person said TSI approved it before it was sent. */
   approved?: ApprovedSentReport;
@@ -136,7 +144,7 @@ export async function addSubmittedProposal(
   if (input.approved_before_sent && !input.sent_on?.trim()) return { ok: false, message: "Give the date it was sent. The approval names that date." };
   // It is a bulk approval, so it follows the bulk switch: off means nothing is added, so the file can come again.
   if (input.approved_before_sent && !approvingOnUploadIsOn()) return { ok: false, message: "Approving many entries at once is off. Add the proposal without the box, then approve each entry on its page." };
-  const read = await readSubmittedProposal(input.buffer);
+  const read = await readSubmittedProposal(input.buffer, input.file_name);
   if ("error" in read) return { ok: false, message: read.error };
   const facts = proposalFacts(db, input, read, now);
   if ("error" in facts) return { ok: false, message: facts.error };
@@ -146,7 +154,7 @@ export async function addSubmittedProposal(
   if (before) return { ok: false, message: `This file was already added as the proposal to ${before.buyer}, sent ${before.sent_on}. Nothing was added again.` };
   const dir = input.storeDir ?? path.join(process.cwd(), PROPOSAL_DIR);
   mkdirSync(dir, { recursive: true });
-  const kept = path.join(dir, `${checksum}.docx`);
+  const kept = path.join(dir, `${checksum}${path.extname(input.file_name).toLowerCase()}`);
   if (!existsSync(kept)) writeFileSync(kept, input.buffer);
 
   const brand = brandOf(input.file_name);
@@ -175,12 +183,15 @@ export async function addSubmittedProposal(
       file: input.file_name,
       file_path: path.relative(process.cwd(), kept),
       checksum,
+      format: read.format,
       pricing_left_out: read.pricing,
       ...(input.approved_before_sent ? { approved_before_sent: true } : {}),
       ...(input.via ? { via: input.via } : {}),
     },
   });
-  if (!input.approved_before_sent) return { ok: true, message: proposalLine(facts, report), bid_key: facts.bid_key, report };
+  const found = foundLine(read);
+  // One line: what the reader found, then what the library made of it.
+  if (!input.approved_before_sent) return { ok: true, message: `${found} ${proposalLine(facts, report)}`, found, bid_key: facts.bid_key, report };
   // Only this file's pieces: an earlier file sent to the same buyer on the same day keeps its own state.
   const mine = new Set(pieces.map((p) => `${p.question}\u0000${p.answer}`));
   const piece_ids = db
@@ -192,10 +203,25 @@ export async function addSubmittedProposal(
     .map((r) => r.id);
   const approved = approveSentProposal(db, { bid_key: facts.bid_key, buyer: facts.buyer, sent_on: facts.sent_on, actor_id: input.actor_id, piece_ids, via: input.via ?? "app" });
   const { head, lines } = approvedSentLines(report.pieces, facts.buyer, facts.sent_on, approved);
-  return { ok: true, message: head, lines, bid_key: facts.bid_key, report, approved };
+  return { ok: true, message: head, found, lines, bid_key: facts.bid_key, report, approved };
 }
 
-/** What adding it did, in one line a toast or an Ask card can carry. */
+/**
+ * D-533: what the reader found and what it left out, so a person who cannot see inside the file can
+ * judge the split ("Found 41 questions with answers on 3 sheets. Left out: 2 pricing answers.").
+ * Nothing left out says nothing about it.
+ */
+export function foundLine(read: Pick<ProposalRead, "format" | "pieces" | "left_out" | "pricing">): string {
+  const n = read.pieces.length;
+  const what = read.pieces.every((p) => p.kind === "question") ? count(n, "question with its answer", "questions with answers") : count(n, "section");
+  // A workbook's pieces carry their sheet as the section; a PDF has no styles, so it says how it split.
+  const where = read.format === "workbook" ? ` on ${count(new Set(read.pieces.map((p) => p.section)).size, "sheet")}` : read.format === "pdf" ? ", split by their headings" : "";
+  const out = [...read.left_out, ...(read.pricing ? [count(read.pricing, "pricing answer")] : [])];
+  const head = `Found ${what}${where}.`;
+  return out.length ? `${head} Left out: ${out.join("; ")}.` : head;
+}
+
+/** What adding it did, after `foundLine` says what was read, in one line a toast or an Ask card can carry. */
 export function proposalLine(facts: Pick<ProposalFacts, "buyer">, r: ShippedImportReport): string {
   if (r.added === 0) return `This proposal to ${facts.buyer} was already added. Nothing new was found in it.`;
   const say = (n: number, one: string, many: string) => (n ? `${n} ${n === 1 ? one : many}` : null);
@@ -206,7 +232,7 @@ export function proposalLine(facts: Pick<ProposalFacts, "buyer">, r: ShippedImpo
     say(r.by_match.new, "is new to the library", "are new to the library"),
   ].filter(Boolean);
   const waits = r.by_match.newer + r.by_match.new ? " New and reworded answers wait in From RFPs for a person to decide." : "";
-  return `Read ${count(r.pieces, "answer")} from the proposal to ${facts.buyer}: ${parts.join(", ")}.${waits}`;
+  return `Of the answers found, ${parts.join(", ")}.${waits}`;
 }
 
 export interface AddedProposal {

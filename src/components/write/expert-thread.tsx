@@ -11,6 +11,10 @@ export interface ExpertAsk {
   id: string;
   /** "Dani Smathers", or null while nobody is chosen. */
   person: string | null;
+  /** The question's subject, so two asks of one person read apart. */
+  subject: string;
+  /** Signet Lite B5: closed by "Approve without expert input", with the person's reason. */
+  reason?: string | null;
   /** Where it stands, in words: "waiting, due Thu, Sep 25". */
   state: string;
   overdue: boolean;
@@ -80,11 +84,13 @@ function ExpertItem({ ask, hasDraft }: { ask: ExpertAsk; hasDraft: boolean }) {
       <p className="flex flex-wrap items-baseline gap-x-1.5">
         <span className="text-muted-foreground">{ask.answer ? "Expert reply" : "Asked"}</span>
         <span className="font-semibold text-foreground">{ask.person ?? "an expert"}</span>
+        <span className="text-foreground">· {ask.subject}</span>
         <span className={cn(ask.overdue ? "text-attention" : "text-muted-foreground")}>· {ask.state}</span>
         <TextLink inline href={ask.href}>
           Open
         </TextLink>
       </p>
+      {ask.reason && <p className="text-pretty text-muted-foreground">Reason: {ask.reason}</p>}
       {ask.answer && (
         <>
           <blockquote className={cn("border-l-2 border-border-strong pl-3 whitespace-pre-line text-pretty text-foreground", !all && long && "line-clamp-4")}>{ask.answer}</blockquote>

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { settings } from "@/lib/domain/schema";
 import { summary, type PurgeReport } from "./summary";
+import { DAY_MS } from "@/lib/time/day";
 
 /** How long the keeper hears about the first purge. */
 const NOTICE_DAYS = 3;
@@ -12,7 +13,7 @@ const NOTICE_DAYS = 3;
  */
 export function retentionNotice(db: Db, now = new Date()): { title: string; summary: string } | null {
   const v = db.select().from(settings).where(eq(settings.key, "retention_last")).get()?.value as { last?: PurgeReport; first_at?: string } | undefined;
-  if (!v?.last || !v.first_at || now.getTime() - new Date(v.first_at).getTime() > NOTICE_DAYS * 86_400_000) return null;
+  if (!v?.last || !v.first_at || now.getTime() - new Date(v.first_at).getTime() > NOTICE_DAYS * DAY_MS) return null;
   const removedAny = Object.keys(v.last.removed).length > 0;
   return {
     title: removedAny ? "Old records were cleared overnight" : "Old records are counted, not yet cleared",

@@ -473,6 +473,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - `lib/time/zone.ts` (`placeZone`), `lib/extract/metadata.ts` (`isoOrNull`). No schema or event change.
 
 ## D-079 · 2026-09-24 · Agents work the platform through MCP, and only people do the always-human acts
+- **Amended by D-440:** confirm_field, record_sme_reply, write_answer and edit_answer are gone in both modes; a call names `ask_person` or the act to use.
 - **Amended by D-189:** with `AGENT_ACTS=on` a key is served the act definitions in place of the 37 ops (retired ones in `RETIRED_OPS`, `lib/agent/acts.ts`). Off, as live runs, the 37 ops stand.
 - **Why.** Connor wants his agents to run most of the RFX work, so he rarely opens the app. He approved the agent plan and the hosted endpoint on 2026-09-24 ("yes, open the agent endpoint", 15:07Z). Design: https://claude.ai/artifact/3hETEf4xmxxqw3hqhj9ha6
 - **What.** One operations registry (`lib/agent/registry.ts`) has four lanes. Read makes no model call and no write, and buyer text comes back fenced as untrusted with planted lines removed. Work drafts, runs the checks, asks the library and drafts SME questions within the agent's daily cap. Propose writes new answer versions (a stale `base_version` is refused), records expert replies, and sets owners and fields. Ask files a request for a person. No op approves, decides, promotes, dispatches or submits. Every write takes `dry_run`. Each op wraps the same library function the app's own action calls.
@@ -545,6 +546,7 @@ Nikki gets a hosted copy after the Friday demo. Vercel would need an async rewri
 - No migration. Two act kinds: `confirm_sent`, `check_freshness`.
 
 ## D-089 · 2026-09-25 · Each person signs in as themselves, with one of three roles (Connor, after the demo)
+- **Amended by D-536:** a writer also edits facts, RFP details and every Library entry; a super admin keeps people, roles, policy, closing and deleting.
 - **Why.** Every act was recorded as Nikki Parker (`DEMO_ACTOR_ID`, audit T-14, set-aside D6), and forms sent the decider's name from the browser. Super admin was a shared second password (#175). Connor held per-person sign-in until after the demo and limited super admin to Nikki and himself (2026-09-24 19:16Z).
 - **Off switch.** Nothing changes until `SIGN_IN=on` is set. Off, the site password, the admin password and the demo actor work exactly as before. On, the site password is no longer asked: every page and route needs a session, and the proxy sends a browser without one to `/sign-in`. Review links (`/r/`), the agent endpoint and the invite page stay open.
 - **First super admin.** With sign-in on and nobody able to sign in, `/sign-in` asks for a name, a work email, a new password and the admin password (the site password when there is none). An existing person with that email is used, so Nikki's account keeps `nikki.parker` and her history.
