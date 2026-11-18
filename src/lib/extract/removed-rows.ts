@@ -1,4 +1,5 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, getTableColumns } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import { requirements, workflow_events } from "@/lib/domain/schema";
 import { peopleNames } from "@/lib/people/roster";
@@ -29,7 +30,7 @@ export function removedRows(db: Db, rfp_id: string, roster = peopleNames(db)): R
   const rows = db.select().from(requirements).where(and(eq(requirements.rfp_id, rfp_id), eq(requirements.status, REMOVED_STATUS))).orderBy(requirements.ordinal).all();
   if (!rows.length) return [];
   const events = db
-    .select()
+    .select({ ...getTableColumns(workflow_events), actor_type: typeByRule() })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.removed"), inArray(workflow_events.related_object_id, rows.map((r) => r.requirement_id))))
     .orderBy(desc(workflow_events.sequence))

@@ -244,7 +244,7 @@ export const PLAN_ACTIONS = {
     title: "Change the kick-off questions",
     describe: "Replaces the kick-off questions every plan asks, keeping a question's id when it stays.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     input: z.object({ questions: z.array(z.object({ id: z.string().nullable(), text: z.string() })) }),
     preview: (i, { db }) => P.kickoffQuestionsPreview(db, i),

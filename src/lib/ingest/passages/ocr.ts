@@ -1,6 +1,6 @@
-import { fork } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { runGuardedChild, type ChildWords } from "@/lib/proc/guarded-child";
 
 /**
  * Reads the words off scanned pages. The engine runs in a child process, not in
@@ -71,16 +71,14 @@ export const OCR_ENGINE = "tesseract-7.0.0-eng-best";
 /** The child's source ships beside this file (the Dockerfile copies src/); the Next build doesn't bundle it. */
 const CHILD = path.join(process.cwd(), "src/lib/ingest/passages/ocr-child.mjs");
 
-/** The child's resident memory in MB from /proc, or undefined where there is none (its own reports stand in). */
-function residentMb(pid: number | undefined): number | undefined {
-  if (!pid) return undefined;
-  try {
-    const pages = Number(fs.readFileSync(`/proc/${pid}/statm`, "utf8").split(" ")[1]);
-    return Number.isFinite(pages) ? Math.round((pages * 4096) / (1024 * 1024)) : undefined;
-  } catch {
-    return undefined;
-  }
-}
+/** What a person reads when the reading is stopped. */
+const OCR_WORDS: ChildWords = {
+  pageTimeout: "A scanned page took more than a minute to read, so reading stopped there.",
+  totalTimeout: "Reading the scanned pages took too long, so it stopped.",
+  memory: "Reading the scanned pages needed more memory than the app allows, so it stopped.",
+  failed: (detail) => (detail ? `The scanned pages could not be read: ${detail}` : "The scanned pages could not be read."),
+  stoppedEarly: "The scanned-page reader stopped before it finished.",
+};
 
 /** Reads `pages` (numbers from 1) of the PDF at `filePath`. Never throws for the file: what couldn't be read comes back named. */
 export async function ocrPdfPages(
@@ -97,61 +95,21 @@ export async function ocrPdfPages(
   const limits = { ...OCR_LIMITS, ...given };
   const wanted = pages.slice(0, limits.maxPages);
   const over = pages.slice(limits.maxPages).map((page) => ({ page, why: "page_limit" as const }));
-  if (!wanted.length) return { pages: [], not_read: over, message: over.length ? `Only the first ${limits.maxPages} scanned pages are read.` : null };
+  const overMessage = over.length ? `Only the first ${limits.maxPages} scanned pages are read.` : null;
+  if (!wanted.length) return { pages: [], not_read: over, message: overMessage };
 
-  return new Promise<OcrResult>((resolve) => {
-    const done: OcrPage[] = [];
-    let stop: { why: NotReadWhy; message: string } | null = null;
-    // `execArgv: []`: the child must not inherit a debugger or loader flag from the server.
-    const child = fork(/* turbopackIgnore: true */ CHILD, [JSON.stringify({ filePath, pages: wanted, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels, ...(regions ? { regions } : {}) })], { execArgv: [], ...(env ? { env } : {}), stdio: ["ignore", "ignore", "ignore", "ipc"] });
-    let settled = false;
-    let pageTimer: NodeJS.Timeout;
-    const armPage = () => {
-      clearTimeout(pageTimer);
-      pageTimer = setTimeout(() => end("timeout", "A scanned page took more than a minute to read, so reading stopped there."), limits.pageTimeoutMs);
-    };
-    const fileTimer = setTimeout(() => end("timeout", "Reading the scanned pages took too long, so it stopped."), limits.fileTimeoutMs);
-    const memory = setInterval(() => {
-      const mb = residentMb(child.pid);
-      if (mb !== undefined && mb > limits.memoryLimitMb) end("memory", "Reading the scanned pages needed more memory than the app allows, so it stopped.");
-    }, 250);
-    function finish() {
-      if (settled) return;
-      settled = true;
-      clearTimeout(pageTimer);
-      clearTimeout(fileTimer);
-      clearInterval(memory);
-      // Never left running: the child ends itself when it's done; this is for the one that doesn't.
-      setTimeout(() => child.kill("SIGKILL"), 2000).unref();
-      const read = new Set(done.map((p) => p.page));
-      const left = wanted.filter((p) => !read.has(p)).map((page) => ({ page, why: stop?.why ?? ("error" as NotReadWhy) }));
-      resolve({ pages: done, not_read: [...left, ...over], message: stop?.message ?? (over.length ? `Only the first ${limits.maxPages} scanned pages are read.` : null) });
-    }
-    function end(why: NotReadWhy, message: string) {
-      if (settled) return;
-      stop = { why, message };
-      child.kill("SIGKILL");
-      finish();
-    }
-    armPage();
-    child.on("message", (m: { type: string; mb?: number; message?: string; page?: number; words?: OcrWord[]; confidence?: number }) => {
-      if (m.type === "page") {
-        done.push({ page: m.page!, words: m.words ?? [], confidence: m.confidence ?? 0 });
-        armPage();
-      }
-      if (m.type === "rss" || m.type === "page") {
-        if ((m.mb ?? 0) > limits.memoryLimitMb) end("memory", "Reading the scanned pages needed more memory than the app allows, so it stopped.");
-      }
-      if (m.type === "error") end("error", m.message ? `The scanned pages could not be read: ${m.message}` : "The scanned pages could not be read.");
-      if (m.type === "done") finish();
-    });
-    child.on("error", (err) => end("error", `The scanned pages could not be read: ${err.message}`));
-    // `disconnect`, not `exit`: the child's last messages (its pages, its "done") are delivered before the channel closes.
-    child.on("disconnect", () => {
-      if (!settled && !stop) stop = { why: "error", message: "The scanned-page reader stopped before it finished." };
-      finish();
-    });
-  });
+  const done: OcrPage[] = [];
+  const run = await runGuardedChild<{ type: "page"; page: number; words?: OcrWord[]; confidence?: number }>(
+    CHILD,
+    { filePath, pages: wanted, dpi: limits.dpi, maxSide: limits.maxSide, maxPixels: limits.maxPixels, ...(regions ? { regions } : {}) },
+    { pageTimeoutMs: limits.pageTimeoutMs, totalTimeoutMs: limits.fileTimeoutMs, memoryLimitMb: limits.memoryLimitMb },
+    OCR_WORDS,
+    (m) => done.push({ page: m.page, words: m.words ?? [], confidence: m.confidence ?? 0 }),
+    env ? { env } : {},
+  );
+  const read = new Set(done.map((p) => p.page));
+  const left = wanted.filter((p) => !read.has(p)).map((page) => ({ page, why: (run.stop?.why ?? "error") as NotReadWhy }));
+  return { pages: done, not_read: [...left, ...over], message: run.stop?.message ?? overMessage };
 }
 
 /**

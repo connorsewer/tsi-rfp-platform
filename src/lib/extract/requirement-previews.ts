@@ -19,18 +19,20 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
-import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, tooLong, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
 import { oneGateSentence, planOneGate } from "./gate-group";
 import { choiceWords } from "./choice-words";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
-import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, waitingCount } from "./destinations";
+import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, planRows, waitingCount } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
 import { rowsFromFile } from "./sources";
+import { atStake, whoIsTold } from "./dropped-words";
+import { takeOffPreview } from "./not-in-new-version";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
@@ -134,7 +136,7 @@ function detailChanges(set: DetailColumns, moved: Array<keyof DetailColumns>): s
 export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: string; requirement_id: string }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
-  const bad = checkInput(i);
+  const bad = checkInput(i, r.requirement_text);
   if (bad) return nope(bad);
   const details = detailColumns(i, r);
   if (!details.ok) return nope(details.message);
@@ -242,7 +244,7 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
   // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
   const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
-  if (text.length > 8000) return nope("Together they are too long for one question.");
+  if (tooLong(text)) return nope("Together they are too long for one question.");
   return {
     says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
     shows: { into: named(r), joined: named(next), text },
@@ -557,6 +559,22 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
   };
 }
 
+/** D-532: where the picked headings' and questions' answers go, in one press. */
+export function destinationRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; destination: string | null }): Preview {
+  const after = i.destination || null;
+  if (after !== null && !isDestination(after)) return nope(`Choose where they go: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
+  const plan = planRows(db, i.rfp_id, i.requirement_ids, after);
+  // As the act does: a row removed since is skipped, and only a press that changes nothing is refused.
+  if (!plan.change.length) return nope(plan.gone && !plan.already && !plan.file && !plan.noPlace ? NO_ROW : `Nothing changed: each of those rows ${after ? "already goes there" : "had no place of its own"}, takes a file, or is not a heading or a question.`);
+  const what = plan.change.length === 1 ? named(plan.change[0]) : count(plan.change.length, "row");
+  return {
+    says: after ? `Send ${what} to ${placeInSentence(after)}` : `Give ${what} back ${plan.change.length === 1 ? "its" : "their"} heading's place or the suggestion`,
+    shows: { requirements: plan.change.length, unchanged: new Set(i.requirement_ids).size - plan.change.length, after: after ? DESTINATION_WORDS[after] : null },
+    versions: { [`requirements:${i.rfp_id}:destinations`]: digest(plan.change.map((r) => [r.requirement_id, r.destination, r.kind, r.response_type, r.status])) },
+    from: "buyer_file",
+  };
+}
+
 /** D-261: how one heading prints in the Word response, or back to the suggestion. */
 export function headingPrintPreview(db: Db, i: { rfp_id: string; requirement_id: string; print: string | null }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
@@ -660,5 +678,19 @@ export function expertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_
     shows: { file: file.file_name, form: form.name },
     versions: { ...formVersion(form), [`expert_file_reads:${file.expert_file_read_id}`]: digest(file.status, file.sent_at, file.checksum) },
     from: "expert_reply",
+  };
+}
+
+/** D-524 PR 2: the rows the buyer's new version dropped that Remove from the list would remove, each with what is on it. */
+export function takeOffDroppedPreview(db: Db, i: { rfp_id: string; requirement_ids: string[] }): Preview {
+  const p = takeOffPreview(db, i);
+  if (!p.ok) return nope(p.message);
+  const stake = atStake(p.rows);
+  const told = whoIsTold(p.rows);
+  return {
+    says: `Remove ${count(p.rows.length, "question")} the buyer's new version does not ask from the list.${stake ? ` ${stake}` : ""}${told ? ` ${told}` : ""} The drafts stay, and Put back brings each back.`,
+    shows: { rows: p.rows.map((r) => ({ label: r.label, text: clipAtWord(rowsAsWords(r.text), 120), answer: r.answer, questions: r.questions })) },
+    versions: { [`requirements:${i.rfp_id}:dropped`]: digest(p.rows.map((r) => [r.id, r.answer, r.questions])) },
+    from: "buyer_file",
   };
 }

@@ -7,4 +7,7 @@ import "./seed-passages";
 import "./seed-scans";
 import "./seed-marks";
 import "./seed-second-person";
+import "./seed-forms";
+import "./seed-held";
+import "./seed-replaces";
 import "./seed-review-link";

@@ -242,7 +242,7 @@ const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 export const isReviewUpload = (pathname: string) => /^\/r\/[^/]+\/upload$/.test(pathname);
 
 /** Size check from the headers alone. Null when the request may go on to the body check. */
-export function sizeRefusal(method: string, pathname: string, headers: Headers, isReview: boolean): Refusal | null {
+export function sizeRefusal(method: string, pathname: string, headers: Headers, { review: isReview }: { review: boolean }): Refusal | null {
   if (!WRITE_METHODS.has(method)) return null;
   const length = Number(headers.get("content-length") ?? "");
   if (!Number.isFinite(length) || length <= 0) return null;
@@ -263,7 +263,7 @@ export function sizeRefusal(method: string, pathname: string, headers: Headers, 
  * refused by the gate anyway. Exempt paths keep their own credential: the agent endpoint takes a
  * key in a header no other site can set, a review link its token, and CSP reports carry nothing.
  */
-export function crossSiteRefusal(method: string, headers: Headers, exempt: boolean, signedIn = false): Refusal | null {
+export function crossSiteRefusal(method: string, headers: Headers, { exempt, signedIn = false }: { exempt: boolean; signedIn?: boolean }): Refusal | null {
   if (!WRITE_METHODS.has(method) || exempt) return null;
   const origin = headers.get("origin");
   if (!origin) return signedIn ? { status: 403, message: "Not saved. That did not come from a page on this site." } : null;
@@ -355,7 +355,7 @@ export function agentCallRefusal(keyId: string, now = Date.now()): Refusal | nul
  * Post counts per address, open review links counted on their own tighter limit as well. Script
  * policy reports count only on their own limit, never on the posts changes use.
  */
-export function rateRefusal(method: string, address: string, isReview: boolean, now = Date.now(), isCspReport = false): Refusal | null {
+export function rateRefusal(method: string, address: string, { review: isReview, cspReport: isCspReport = false, now = Date.now() }: { review: boolean; cspReport?: boolean; now?: number }): Refusal | null {
   if (!WRITE_METHODS.has(method)) return null;
   if (isCspReport) {
     // A browser drops a refused report and tries again on a later page; no sentence reaches a person.

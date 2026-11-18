@@ -194,7 +194,7 @@ describe("response states", () => {
     if (!edited.ok) throw new Error(edited.error);
     const approved = approveResponse(db, { response_item_id: edited.response_item.response_item_id, actor_id: "nikki.parker" });
     expect(approved.ok).toBe(true);
-    expect(db.select().from(workflow_events).all().at(-1)?.metadata.overridden_flags).toEqual([]);
+    expect(db.select().from(workflow_events).all().findLast((e) => e.event_type === "response_item.approved")?.metadata.overridden_flags).toEqual([]);
   });
 
   it("sends back with a reason and refuses an empty one", () => {

@@ -54,7 +54,7 @@ function completenessState(
 
 /**
  * The Triage attestation: a record of what the portal held when the package was pulled. It no
- * longer unlocks extraction (the files are read as soon as they arrive); it gates a pursue decision.
+ * longer unlocks extraction (the files are read as soon as they arrive); a pursue waits on it only while D-520's switch is turned back (`pursueWaitsOnTriage`).
  */
 export async function attestPackage(
   db: Db,

@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
 import { openDb } from "@/lib/domain/db";
 import { package_items, requirements, rfp_opportunities, source_references, workflow_events } from "@/lib/domain/schema";
-import { confirmDestinations, DESTINATION_REVERSERS, destinations, placeInSentence, readPlaces, saidCount, setDestination, toConfirm, undoPlacesRead, waitingCount } from "./destinations";
-import { destinationPreview, destinationsConfirmPreview, destinationsReadPreview } from "./requirement-previews";
+import { confirmDestinations, DESTINATION_REVERSERS, destinations, placeInSentence, readPlaces, saidCount, setDestination, setDestinations, toConfirm, undoPlacesRead, undoSetDestinations, waitingCount } from "./destinations";
+import { destinationPreview, destinationRowsPreview, destinationsConfirmPreview, destinationsReadPreview } from "./requirement-previews";
 import { createExtractStubGateway } from "./stub-gateway";
 import { requirementsView } from "./requirements-view";
 import { touchedRequirementIds } from "./reread";
@@ -251,5 +251,68 @@ describe("readPlaces (D-248)", () => {
     expect(destinationsReadPreview(db, { rfp_id })).toMatchObject({ ok: false });
     const { db: db2, rfp_id: r2 } = withInstruction();
     expect(destinationsReadPreview(db2, { rfp_id: r2 })).toMatchObject({ says: "Read the RFP's 1 instruction for where its answers go" });
+  });
+});
+
+describe("setDestinations: the picked rows' place at once (D-532)", () => {
+  const as = (correlation_id: string): Principal => ({ ...NEIL, correlation_id });
+  const stored = (db: ReturnType<typeof openDb>, id: string) => db.select({ d: requirements.destination, by: requirements.destination_by }).from(requirements).where(eq(requirements.requirement_id, id)).get();
+
+  it("sets every picked heading and question, skips a file question and a row with no place, and one batch holds the events", () => {
+    const { db, rfp_id, h1, a, b, c, h2, d, e, f, g } = setup();
+    const note = db.insert(requirements).values({ rfp_id, ordinal: 50, category: "operations", kind: "instruction", mandatory_level: "mandatory", requirement_text: "Submit by noon.", normalized_requirement: "Submit by noon." }).returning().get();
+    const ids = [h1, a, b, c, h2, d, e, f, g, note].map((r) => r.requirement_id);
+    const r = setDestinations(db, as("b-1"), { rfp_id, requirement_ids: ids, destination: "spreadsheet_via_word" });
+    expect(r).toMatchObject({ ok: true, set: 8, batch: "b-1" });
+    expect(r.message).toBe("8 rows go in Word, then the buyer's spreadsheet. 1 takes a file, so it stays. 1 is not a heading or a question, so it has no place.");
+    for (const x of [h1, a, b, c, h2, d, e, g]) expect(of(db, rfp_id, x.requirement_id)).toMatchObject({ value: "spreadsheet_via_word", from: "own" });
+    expect(of(db, rfp_id, f.requirement_id).value).toBe("upload");
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "requirement.destination_set")).all();
+    expect(ev).toHaveLength(8);
+    expect(new Set(ev.map((x) => x.correlation_id))).toEqual(new Set(["b-1"]));
+  });
+
+  it("leaves a row that already has that place alone, and refuses when nothing would change", () => {
+    const { db, rfp_id, a, b, f } = setup();
+    setDestination(db, as("b-0"), { rfp_id, requirement_id: a.requirement_id, destination: "portal" });
+    const r = setDestinations(db, as("b-1"), { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id], destination: "portal" });
+    expect(r).toMatchObject({ ok: true, set: 1, message: "1 row goes in the buyer's portal. 1 already went there." });
+    expect(setDestinations(db, as("b-2"), { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id, f.requirement_id], destination: "portal" })).toMatchObject({ ok: false, message: "Nothing changed. 2 already went there. 1 takes a file, so it stays." });
+    expect(setDestinations(db, as("b-3"), { rfp_id, requirement_ids: [a.requirement_id], destination: "fax" }).ok).toBe(false);
+    expect(setDestinations(db, as("b-4"), { rfp_id, requirement_ids: [], destination: "word" }).ok).toBe(false);
+  });
+
+  it("with no place, hands each picked row back to its heading or the suggestion", () => {
+    const { db, rfp_id, h2, d, e } = setup();
+    setDestinations(db, as("b-1"), { rfp_id, requirement_ids: [h2.requirement_id, d.requirement_id, e.requirement_id], destination: "word" });
+    const r = setDestinations(db, as("b-2"), { rfp_id, requirement_ids: [d.requirement_id, e.requirement_id], destination: null });
+    expect(r).toMatchObject({ ok: true, set: 2, message: "2 rows go back to their heading's place, or the suggestion." });
+    expect(of(db, rfp_id, d.requirement_id)).toMatchObject({ value: "word", from: "section" });
+  });
+
+  it("is taken back in one press, each row to the place and person it had, keeping a row changed since", () => {
+    const { db, rfp_id, a, b, c } = setup();
+    setDestination(db, { ...NEIL, actor_id: "joana.silva", correlation_id: "b-0" }, { rfp_id, requirement_id: c.requirement_id, destination: "spreadsheet" });
+    setDestinations(db, as("destination_set_rows-1"), { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id, c.requirement_id], destination: "spreadsheet_via_word" });
+    setDestination(db, as("b-2"), { rfp_id, requirement_id: b.requirement_id, destination: "portal" });
+    // Another act's press is never this toast's to take back.
+    expect(undoSetDestinations(db, as("u-0"), { rfp_id, batch: "b-0" }).ok).toBe(false);
+    const u = undoSetDestinations(db, as("u-1"), { rfp_id, batch: "destination_set_rows-1" });
+    expect(u).toMatchObject({ ok: true, message: "Back to where they were, except 1 place changed since." });
+    expect(stored(db, a.requirement_id)).toEqual({ d: null, by: null });
+    expect(stored(db, b.requirement_id)?.d).toBe("portal");
+    expect(stored(db, c.requirement_id)).toEqual({ d: "spreadsheet", by: "joana.silva" });
+    // Pressed twice, nothing is left to take back.
+    expect(undoSetDestinations(db, as("u-2"), { rfp_id, batch: "destination_set_rows-1" }).ok).toBe(false);
+  });
+
+  it("previews for Ask with the count that changes", () => {
+    const { db, rfp_id, a, b, f } = setup();
+    expect(destinationRowsPreview(db, { rfp_id, requirement_ids: [a.requirement_id, b.requirement_id, f.requirement_id], destination: "spreadsheet_via_word" })).toMatchObject({ says: "Send 2 rows to Word, then the buyer's spreadsheet" });
+    expect("says" in destinationRowsPreview(db, { rfp_id, requirement_ids: [f.requirement_id], destination: "word" })).toBe(false);
+    expect("says" in destinationRowsPreview(db, { rfp_id, requirement_ids: ["gone"], destination: "word" })).toBe(false);
+    // A row removed since is skipped, as the act skips it.
+    expect("says" in destinationRowsPreview(db, { rfp_id, requirement_ids: [f.requirement_id, "gone"], destination: "word" })).toBe(false);
+    expect(destinationRowsPreview(db, { rfp_id, requirement_ids: [a.requirement_id, "gone"], destination: "portal" })).toMatchObject({ says: expect.stringContaining("Send") });
   });
 });

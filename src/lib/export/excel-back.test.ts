@@ -11,7 +11,7 @@ import { content_items, document_imports, package_items, proposed_changes, requi
 import { exportDir } from "./paths";
 import { fillQuestionnaire } from "./xlsx-fill";
 import { copyIdOf, writeCells } from "./xlsx-cells";
-import { BLANK_ORIGINAL, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, TOO_DIFFERENT } from "./excel-back";
+import { BLANK_ORIGINAL, broughtBeforeOf, FINAL_FILE, importExcelCopy, NOT_A_COPY, NOT_XLSX, OLD_OR_LOCKED, TOO_DIFFERENT } from "./excel-back";
 import { matchSheet } from "./excel-match";
 import { excelCopyOutcome } from "./upload-lines";
 import { FORMATTING_LOST, placeEdit } from "./place-edit";
@@ -212,6 +212,73 @@ describe("bringing an Excel working copy back", () => {
     expect(r.excel.items.find((i) => i.kind === "cleared")?.requirement_id).toBe(ids[0]);
   });
 
+  it("makes one change for an answer typed in a cell that a question listed twice names, as PECO's read did", async () => {
+    const { db, rfp_id, item, ids, original } = await seed([{ text: "A0." }, null, { text: "A2." }, { text: "A3." }]);
+    // The same question read twice: a second row naming the same empty cell.
+    db.insert(requirements).values({ rfp_id, ordinal: 9, requirement_text: QUESTIONS[1], normalized_requirement: QUESTIONS[1].toLowerCase(), category: "security", source_label: "Q1 again", response_type: "narrative", answer_slot: { sheet: SHEET, cell: "D3", checksum: sha(original) } }).run();
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const r = await bringBack(db, rfp_id, await editKeeping(copy.path, [{ cell: "D3", text: "Typed in Excel." }]));
+    expect(r).toMatchObject({ ok: true, changed: 1 });
+    expect(changesOf(db).map((c) => [c.target_id, c.proposed_text])).toEqual([[ids[1], "Typed in Excel."]]);
+  });
+
+  it("names the earlier bring-back for answers typed into empty cells and brought back twice, never unchanged (PECO)", async () => {
+    // As Joana's copy: no drafts yet, two answers typed into empty cells, and the same file brought back again.
+    const { db, rfp_id, item, ids } = await seed([null, null, null, null]);
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const back = await editKeeping(copy.path, [{ cell: "D2", text: "Typed one." }, { cell: "D4", text: "Typed two." }]);
+    const first = await bringBack(db, rfp_id, back);
+    if (!first.ok) throw new Error(first.message);
+    expect(first).toMatchObject({ found: 2, changed: 2, unchanged: 0 });
+    expect(excelCopyOutcome(rfp_id, first).message).toBe("2 answers found: 2 changed.");
+
+    const again = await bringBack(db, rfp_id, back);
+    if (!again.ok) throw new Error(again.message);
+    expect(again).toMatchObject({ found: 2, changed: 0, unchanged: 0 });
+    expect(again.excel.brought_before).toBe(2);
+    expect(changesOf(db)).toHaveLength(2);
+    const outcome = excelCopyOutcome(rfp_id, again);
+    expect(outcome.message).toBe("2 answers found: 2 brought back before.");
+    expect(outcome.href).toBe(`/rfps/${rfp_id}/export/changes/${again.document_import_id}`);
+    // Each names the proposal the first file made, which waits on the first file's page.
+    const before = again.excel.items.filter((i) => i.kind === "brought_before");
+    expect(before.map((i) => i.requirement_id)).toEqual([ids[0], ids[2]]);
+    const at = broughtBeforeOf(db, rfp_id, before.map((i) => i.proposed_change_id!));
+    expect([...at.values()]).toEqual([
+      expect.objectContaining({ decision: "pending", import_id: first.document_import_id }),
+      expect.objectContaining({ decision: "pending", import_id: first.document_import_id }),
+    ]);
+  });
+
+  it("names an edit of a written answer brought back again, by the earlier proposal's decision", async () => {
+    const { db, rfp_id, item, ids } = await seed([{ text: "A0." }, { text: "A1." }, { text: "A2." }, { text: "A3." }]);
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const back = await editKeeping(copy.path, [{ cell: "D3", text: "A1 edited." }]);
+    const first = await bringBack(db, rfp_id, back);
+    if (!first.ok) throw new Error(first.message);
+    // Decided since: the same words again name it as rejected, and the wrong-file check still counts four answers.
+    db.update(proposed_changes).set({ decision: "rejected" }).run();
+    const again = await bringBack(db, rfp_id, back);
+    if (!again.ok) throw new Error(again.message);
+    expect(again).toMatchObject({ found: 4, changed: 0, unchanged: 3 });
+    const [item1] = again.excel.items.filter((i) => i.kind === "brought_before");
+    expect(item1.requirement_id).toBe(ids[1]);
+    expect(broughtBeforeOf(db, rfp_id, [item1.proposed_change_id!]).get(item1.proposed_change_id!)).toMatchObject({ decision: "rejected", import_id: first.document_import_id });
+    expect(excelCopyOutcome(rfp_id, again).message).toBe("4 answers found: 1 brought back before, 3 unchanged.");
+  });
+
+  it("gives a cell named twice to the row the copy wrote, though it comes later in the list", async () => {
+    const { db, rfp_id, item, ids, original } = await seed([{ text: "A0." }, null, { text: "A2." }, { text: "A3." }]);
+    // The second row is the one with an answer, so the copy writes it into D3.
+    const again = db.insert(requirements).values({ rfp_id, ordinal: 9, requirement_text: QUESTIONS[1], normalized_requirement: QUESTIONS[1].toLowerCase(), category: "security", source_label: "Q1 again", response_type: "narrative", answer_slot: { sheet: SHEET, cell: "D3", checksum: sha(original) } }).returning().get();
+    db.insert(response_items).values({ rfp_id, requirement_id: again.requirement_id, response_text: "A1.", status: "approved", source_content_item_ids: [] }).run();
+    const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
+    const r = await bringBack(db, rfp_id, await editKeeping(copy.path, [{ cell: "D3", text: "A1 edited." }]));
+    expect(r).toMatchObject({ ok: true, changed: 1 });
+    expect(changesOf(db).map((c) => c.target_id)).toEqual([again.requirement_id]);
+    expect(changesOf(db).map((c) => c.target_id)).not.toContain(ids[1]);
+  });
+
   it("matches a copy that lost its id by its words", async () => {
     const { db, rfp_id, item, ids } = await seed([{ text: "A first answer with enough words." }, { text: "A second answer with enough words." }, { text: "A third answer with enough words." }, null]);
     const copy = await fillQuestionnaire(db, rfp_id, item.package_item_id, "joana", { mode: "working" });
@@ -261,6 +328,20 @@ describe("matching a sheet that came back", () => {
     const n = matchSheet(noIds, sorted)!;
     expect([n.row(3), n.row(5)]).toEqual([null, null]);
     expect(n.row(4)).toBe(4);
+  });
+
+  it("places a question asked on several rows with one id by the rest of each row's words, as PECO's questionnaire asks", () => {
+    const PECO = ["QUESTION NUMBER", "QUESTION TITLE", "RESPONSE OPTIONS", "RESPONSE TO QUESTION", ""];
+    const ask = "Please identify one individual to be the lead contact.";
+    const ours = book([PECO, ["1", ask, "Contact Person", "", ""], ["1", ask, "Position Title", "", ""], ["1", ask, "Phone Number", "", ""], ["2", "Company legal name.", "Company Name", "", ""]]);
+    // Two answers typed, and a word typed in an empty cell beside the second row, as Joana did.
+    const theirs = book([PECO, ["1", ask, "Contact Person", "Jane Doe", ""], ["1", ask, "Position Title", "Director", "TEST"], ["1", ask, "Phone Number", "", ""], ["2", "Company legal name.", "Company Name", "", ""]]);
+    const m = matchSheet(ours, theirs)!;
+    expect([m.row(2), m.row(3), m.row(4), m.row(5)]).toEqual([2, 3, 4, 5]);
+    // Sorted by the response options, each row still finds its own.
+    const sorted = book([PECO, ["2", "Company legal name.", "Company Name", "", ""], ["1", ask, "Contact Person", "Jane Doe", ""], ["1", ask, "Phone Number", "", ""], ["1", ask, "Position Title", "Director", ""]]);
+    const s = matchSheet(ours, sorted)!;
+    expect([s.row(2), s.row(3), s.row(4), s.row(5)]).toEqual([3, 5, 4, 2]);
   });
 
   it("reads a heading below an inserted row as the same heading, not as typing", () => {

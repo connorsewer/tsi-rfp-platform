@@ -41,8 +41,6 @@ export const UNDO_GAPS: readonly string[] = [
   "extracted_field_confirm",
   "extracted_field_not_stated",
   "fact_adopt_proposal",
-  "fact_change_value",
-  "fact_confirm",
   "fact_dismiss_proposal",
   "fact_place_change",
   "fact_request_decide",

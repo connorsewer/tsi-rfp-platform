@@ -320,18 +320,13 @@ describe("press", () => {
     expect(await press(db, neil, { card_id: change.proposed_change_id, decision: "accepted", seen_version: 1 }, lookup)).toMatchObject({ ok: true, version: 2 });
   });
 
-  it("holds the owner rule on a press: a writer's change to someone else's entry refuses (not_allowed) until its owner or a super admin presses", async () => {
+  it("lets any writer's press accept a change to someone else's entry (D-536)", async () => {
     const { db } = setup();
     const owner = db.insert(S.people).values({ name: "Joel Petersen" }).returning().get();
     const entry = db.insert(S.content_items).values({ content_type: "atomic_answer", title: "Recovery rates", content_text_or_reference: "We recover 31%.", origin: "responsive_export", content_hash: "r", owner_id: owner.person_id }).returning().get();
     const words = { target_type: "content_item" as const, target_id: entry.content_item_id, base_version: 1, base_text: "We recover 31%.", current_version: 1, proposed_text: "We recover 34%." };
     const sent = batch(db, propose(db, { rfp_id: null, source: "writer", actor_id: neil.actor_id, proposals: [words] }))[0];
-    const refused = await press(db, neil, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup);
-    expect(refused).toMatchObject({ ok: false, code: "not_allowed" });
-    expect(isActionRefusal(refused)).toBe(true);
-    expect(db.select().from(S.content_items).where(eq(S.content_items.content_item_id, entry.content_item_id)).get()!.version).toBe(1);
-    const joel: Principal = { ...neil, person_id: owner.person_id, actor_id: "joel.petersen" };
-    expect(await press(db, joel, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true, version: 2, target: { target_type: "content_item" } });
+    expect(await press(db, neil, { card_id: sent.proposed_change_id, decision: "accepted" }, lookup)).toMatchObject({ ok: true, version: 2, target: { target_type: "content_item" } });
   });
 
   it("gives every refusal of a text change a code: words that can't be saved (invalid_input), an entry that is gone (stale_card)", async () => {

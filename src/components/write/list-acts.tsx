@@ -19,6 +19,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Spinner } from "@/components/ui/spinner";
 import { Tip } from "@/components/tsi/tip";
 import { useCanWrite, WhoCan } from "@/components/shell/who-can";
+import { ApproveCleanDialog } from "./approve-clean-dialog";
 
 type Run = (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
 
@@ -83,24 +84,7 @@ export function ListActs({
       router.refresh();
     });
   const canWrite = useCanWrite();
-  const cleanDialog = (
-    <AlertDialog open={confirmClean} onOpenChange={setConfirmClean}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Approve {count(clean, "clean answer")}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Signet lists an answer here only when: the checks ran on this version; every statement has a source; it meets every confidence level in the policy; it has no open question; its library sources did not change; and it fits the length limit. Each answer is approved separately, under your name. An answer with a warning is never in this list.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button pending={pending} onClick={() => call(() => approveClean(rfpId), () => setConfirmClean(false))}>
-            Approve {clean}
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
+  const cleanDialog = <ApproveCleanDialog rfpId={rfpId} clean={clean} approveClean={approveClean} open={confirmClean} onOpenChange={setConfirmClean} />;
 
   const keepFirstDrafts = useRef<HTMLButtonElement>(null);
   const takeBackDialog = takeBack && (
