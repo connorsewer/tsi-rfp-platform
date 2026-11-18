@@ -1,0 +1,77 @@
+{
+ "key": "1a29147a16957b849ed57e1c98f9b0af",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b15b201c8039bef006afdaf5ce06087d18a134e760e883241",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b15b201c8039bef006afdaf5ce06087d18a134e760e883241",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b15b201c8039bef006afdaf5ce06087d18a134e760e883241",
+   "delta": "The card lets you write what you checked and press it to record final QA sign-off under your name. It has not been signed off. Final QA currently says 16 of 20 questions are not done, so please check that status before signing. [[/rfps/⟨id:1⟩/review/final-qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b15b201c8039bef006afdaf5ce06087d18a134e760e883241",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b15b201c8039bef006afdaf5ce06087d18a134e760e883241",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9539,
+     "noCache": 3,
+     "cacheRead": 9307,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9539,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 229
+      },
+      "cached_tokens": 9307
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9631
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b15b201c8039bef006afdaf5c212087d18f17a18409a8eac4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

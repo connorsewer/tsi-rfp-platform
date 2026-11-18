@@ -14,7 +14,6 @@ export const ONE_SENTENCE_LEFT: Record<string, number> = {
   "app/rfps/[rfp_id]/drafting/page.tsx:EmptyState": 1,
   "app/rfps/[rfp_id]/package/page.tsx:EmptyState": 1,
   "app/rfps/[rfp_id]/plan/page.tsx:EmptyState": 1,
-  "app/rfps/[rfp_id]/review/final-qa/page.tsx:EmptyState": 1,
   "app/rfps/[rfp_id]/review/page.tsx:EmptyState": 1,
   "app/settings/agents/key-forms.tsx:AlertDialogDescription": 1,
   "app/settings/people/page.tsx:EmptyState": 1,

@@ -105,10 +105,11 @@ describe("D-529: the send reads the checks made at approval", () => {
     expect(stops(db, rfp_id)).toEqual(["answers_checked: Every approved answer was checked as written: The checks did not read the approved words of 1.02. Read it again."]);
   });
 
-  it("B14: no written condition passes a [To confirm] blank at authorization", () => {
+  it("B14, D-545: an authorization over a [To confirm] blank names the blank on its record", () => {
     const { db, rfp_id } = seed({}, "TSI keeps records for [To confirm: how many years] years.");
-    const r = authorizeSubmission(db, { rfp_id, authorized_by: NIKKI, submission_method: "portal", conditions: ["The buyer said a range is fine."], package_version: "1" });
-    expect(r).toEqual({ ok: false, error: "1 blank must be filled in before sending: 1.01 (1 blank). A written reason does not close a blank." });
+    expect(authorizeSubmission(db, { rfp_id, authorized_by: NIKKI, submission_method: "portal", conditions: [], package_version: "1" }).ok).toBe(true);
+    const e = db.select().from(S.workflow_events).all().filter((x) => x.event_type === "submission.authorized").at(-1)!;
+    expect(e.metadata).toMatchObject({ blanks: ["1.01 (1 blank)"] });
   });
 });
 
