@@ -1,4 +1,4 @@
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { span } from "@/lib/rfp/lifecycle";
 import type { Db } from "@/lib/domain/db";
 import { project_milestones, tasks, workflow_events } from "@/lib/domain/schema";
@@ -127,9 +127,18 @@ export async function generatePlan(db: Db, gateway: AiGateway, rfp_id: string, c
     return new Date(t).toISOString();
   };
 
-  // A re-plan replaces the generated plan rather than stacking a second copy.
-  db.delete(tasks).where(eq(tasks.rfp_id, rfp_id)).run();
-  db.delete(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).run();
+  // D-545: the plan can be approved before a plan is drafted, so a plan that lands after approval adds to an
+  // empty plan and never replaces one: people work from it by then. Read now, after the model's run.
+  const now = loadRfp(db, rfp_id).lifecycle_state;
+  const approvedNow = now !== "pursue_approved" && now !== "tier_assigned";
+  if (approvedNow && db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, rfp_id)).get())
+    return skipped("The plan is approved and has milestones, so this plan was not used. Change the milestones on Plan & assign.", cost);
+  // A re-plan replaces the generated plan rather than stacking a second copy. Tasks a person added stay,
+  // and so does their link to a milestone, which the new plan's milestones replace.
+  db.delete(tasks).where(and(eq(tasks.rfp_id, rfp_id), isNotNull(tasks.ai_run_id))).run();
+  const generated = db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(and(eq(project_milestones.rfp_id, rfp_id), isNotNull(project_milestones.ai_run_id))).all().map((m) => m.id);
+  if (generated.length) db.update(tasks).set({ milestone_id: null }).where(and(eq(tasks.rfp_id, rfp_id), isNull(tasks.ai_run_id), inArray(tasks.milestone_id, generated))).run();
+  db.delete(project_milestones).where(and(eq(project_milestones.rfp_id, rfp_id), isNotNull(project_milestones.ai_run_id))).run();
 
   const milestoneRows: MilestoneRow[] = [];
   const idByType = new Map<string, string>();

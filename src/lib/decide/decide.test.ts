@@ -490,6 +490,22 @@ describe("plan", () => {
     expect(events(db, rfp_id).find((e) => e.event_type === "rfp.state_changed" && e.new_state === "kickoff_pending")).toMatchObject({ reason: "nikki.parker approved the plan with no milestones drafted yet.", metadata: { milestones: 0, no_plan: true } });
   });
 
+  it("never lets a plan that lands after an approval with no milestones take away people's tasks (D-545)", async () => {
+    const { db, rfp_id, gateway } = await tiered();
+    const at = "2026-11-10T15:00:00.000Z";
+    const mine = db.insert(tasks).values({ rfp_id, task_type: "other", title: "Call the buyer", start_at: at, due_at: at }).returning().get();
+    approvePlan(db, { rfp_id, approved_by: "nikki.parker" });
+    // The first plan lands late: it fills the empty plan, and the person's task stays.
+    await generatePlan(db, gateway, rfp_id, "late");
+    const first = planFor(db, rfp_id);
+    expect(first.milestones.length).toBeGreaterThan(0);
+    expect(db.select().from(tasks).where(eq(tasks.task_id, mine.task_id)).get()).toBeTruthy();
+    // A second one after that is not used: the approved plan stays as it is.
+    expect(await generatePlan(db, gateway, rfp_id, "later")).toMatchObject({ status: "skipped" });
+    expect(planFor(db, rfp_id).milestones.map((m) => m.milestone_id)).toEqual(first.milestones.map((m) => m.milestone_id));
+    expect(db.select().from(tasks).where(eq(tasks.rfp_id, rfp_id)).all().length).toBe(first.tasks.length);
+  });
+
   it("refuses a second approval", async () => {
     const { db, rfp_id, gateway } = await tiered();
     await generatePlan(db, gateway, rfp_id, "c1");

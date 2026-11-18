@@ -838,7 +838,7 @@ export function acceptLineWords(
   db: Db,
   input: { rfp_id: string; field: WordField; words: string; actor_id: string; seen?: number },
 ): { ok: true; already: boolean } | { ok: false; message: string; code?: "moved_on" } {
-  const rfp = rfpOf(db, input.rfp_id);
+  rfpOf(db, input.rfp_id);
   if (input.seen !== undefined && fieldMark(db, input.rfp_id, input.field) > input.seen)
     return { ok: false, message: `${WORD_FIELD_LABEL[input.field]} changed since you opened this. Read it again before accepting.`, code: "moved_on" };
   if (normalizeText(printedNow(db, input.rfp_id, input.field)) === normalizeText(input.words)) return { ok: true, already: true };
