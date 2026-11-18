@@ -8,6 +8,9 @@ import { departments, department_members, fact_requests, facts_registry, people,
 import { certificationCheck } from "@/lib/governance/certifications";
 import { certificationsRow } from "@/lib/library/facts-check";
 import { NEW_FACT_PREFIX } from "./propose";
+import { FACT_REQUEST_DECIDED } from "./request-undo";
+import { peopleNames } from "@/lib/people/roster";
+import { actorName } from "@/lib/shell/people";
 
 /**
  * D-513. Facts read in TSI's sent bids, each asked once of the department that keeps it.
@@ -187,4 +190,46 @@ export function loadQuestions(db: Db, principal: Pick<Principal, "actor_id" | "c
     }
   });
   return plan.load.length;
+}
+
+/** A question someone closed as "Not a fact we keep", with the answer's batch so Undo opens it again from the list. */
+export interface ClosedQuestion {
+  request_id: string;
+  label: string;
+  department: string | null;
+  /** Who closed it, by name. */
+  closed_by: string;
+  decided_at: string | null;
+  /** The closing answer's correlation, for `fact_request_undo`; null when the event is missing and Undo cannot run. */
+  batch: string | null;
+}
+
+/**
+ * Questions closed as "Not a fact we keep", newest first, so a closing has a way back after its toast is gone (D-513,
+ * "Undo anywhere"). Each carries the batch of its newest answer, which is the one Undo takes back.
+ */
+export function closedQuestions(db: Db): ClosedQuestion[] {
+  const rows = db
+    .select({ request_id: fact_requests.request_id, label: fact_requests.label, department: departments.name, decided_by: fact_requests.decided_by, decided_at: fact_requests.decided_at })
+    .from(fact_requests)
+    .leftJoin(departments, eq(departments.department_id, fact_requests.department_id))
+    .where(and(eq(fact_requests.origin, "question"), eq(fact_requests.status, "dismissed")))
+    .all();
+  if (!rows.length) return [];
+  const ids = new Set(rows.map((r) => r.request_id));
+  const names = peopleNames(db);
+  const batch = new Map<string, { at: number; batch: string | null }>();
+  for (const e of db
+    .select({ metadata: workflow_events.metadata, correlation_id: workflow_events.correlation_id, at: workflow_events.sequence })
+    .from(workflow_events)
+    .where(eq(workflow_events.event_type, FACT_REQUEST_DECIDED))
+    .all()) {
+    const id = (e.metadata as { request_id?: unknown } | null)?.request_id;
+    if (typeof id !== "string" || !ids.has(id)) continue;
+    const was = batch.get(id);
+    if (!was || e.at >= was.at) batch.set(id, { at: e.at, batch: e.correlation_id });
+  }
+  return rows
+    .map(({ decided_by, ...r }) => ({ ...r, label: r.label ?? "A question", closed_by: actorName(decided_by, names), batch: batch.get(r.request_id)?.batch ?? null }))
+    .sort((a, b) => (b.decided_at ?? "").localeCompare(a.decided_at ?? ""));
 }

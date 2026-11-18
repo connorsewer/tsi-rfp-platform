@@ -9,8 +9,9 @@ import { checkLibraryFacts } from "@/lib/library/facts-check";
 import { contentHash } from "@/lib/retrieve/import";
 import { decideFactRequest, FACT_HOME_ACTIONS, openFactRequests, requestPreview } from "./fact-home";
 import { proposalOf } from "./propose";
-import { loadQuestions, planQuestions, type QuestionInput } from "./questions";
-import { REQUEST_REVERSERS } from "./request-undo";
+import { closedQuestions, loadQuestions, planQuestions, type QuestionInput } from "./questions";
+import { questionsLine, shownDepartment } from "./question-departments";
+import { REQUEST_REVERSERS, undoFactAnswer } from "./request-undo";
 import { deletedFactIds } from "./delete";
 
 // D-513. Facts read in sent bids, asked once of the department that keeps each.
@@ -181,5 +182,33 @@ describe("Undo of an answer (D-513)", () => {
     expect(open(db)).toHaveLength(1);
     decideFactRequest(db, { request_id: id, decision: "dismiss", actor_id: "connor" });
     expect(REQUEST_REVERSERS["fact.request_decided"](db, e, by)).toEqual({ ok: false, why: "That request has been answered again since, so it stays as it is." });
+  });
+});
+
+describe("closed questions and the department shown (D-513)", () => {
+  it("lists a closed question with who closed it, and its Undo opens it again", () => {
+    const db = seed();
+    load(db, [q("Complaint response time", "Within 2 business days"), q("Insurance limit", "$5M")]);
+    const [a] = open(db);
+    decideFactRequest(db, { request_id: a!.request_id, decision: "dismiss", actor_id: "lisa.reese", correlation_id: "close-1" });
+    const closed = closedQuestions(db);
+    expect(closed).toEqual([expect.objectContaining({ label: a!.label, department: "Compliance and legal", closed_by: "Lisa Reese", batch: "close-1" })]);
+    expect(undoFactAnswer(db, lisa(), { batch: closed[0]!.batch! })).toEqual({ ok: true, message: "Undone. The question is open again." });
+    expect(closedQuestions(db)).toEqual([]);
+    expect(open(db)).toHaveLength(2);
+  });
+
+  it("opens on the person's own department, keeps a chosen one while it has questions, and the head line says the same", () => {
+    const qs = [
+      { question: { department_id: "d-hr", department: "HR" } },
+      { question: { department_id: "d-c", department: "Compliance" } },
+      { question: { department_id: "d-c", department: "Compliance" } },
+    ];
+    expect(shownDepartment(qs, ["d-x", "d-c"], null)).toBe("d-c");
+    expect(shownDepartment(qs, ["d-c"], "all")).toBeNull();
+    expect(shownDepartment(qs, [], "d-hr")).toBe("d-hr");
+    expect(shownDepartment(qs, [], "d-gone")).toBeNull();
+    expect(questionsLine(qs, "d-c")).toBe("3 questions from sent bids · 2 in Compliance");
+    expect(questionsLine(qs, null)).toBe("3 questions from sent bids");
   });
 });

@@ -1,18 +1,20 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { decideFactRequestAct, undoFactAnswerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
 import { FacetMenu } from "@/components/tsi/facet-menu";
 import { FormField } from "@/components/tsi/form-field";
-import { LINK_INLINE } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow, TableRowHead } from "@/components/ui/table";
 import type { FactRequestRow } from "@/lib/facts/fact-home";
-import { cn } from "@/lib/utils";
+import type { ClosedQuestion } from "@/lib/facts/questions";
+import { monthDay } from "@/lib/format/date";
+import { EVERY_DEPARTMENT, questionDepartments, shownDepartment } from "@/lib/facts/question-departments";
 
 /** How many questions show before "Show more". */
 const PAGE = 40;
@@ -29,11 +31,10 @@ export function FactQuestions({ questions, canAnswer, mine, find = "" }: { quest
   const router = useRouter();
   const [pending, start] = useTransition();
   const [answering, setAnswering] = useState<FactRequestRow | null>(null);
-  const depts = [...new Map(questions.filter((q) => q.question?.department_id).map((q) => [q.question!.department_id!, q.question!.department ?? "No department"])).entries()];
-  const opening = mine.find((d) => depts.some(([id]) => id === d)) ?? null;
-  const [chosen, setDept] = useState<string | null>(opening);
-  // A department whose last question was just answered drops out of the menu, so the list falls back to every department.
-  const dept = chosen && depts.some(([id]) => id === chosen) ? chosen : null;
+  const depts = questionDepartments(questions);
+  // In the URL, so the page head's count line reads the same department (`shownDepartment`).
+  const [param, setParam] = useQueryState("dept", parseAsString.withOptions({ history: "replace" }));
+  const dept = shownDepartment(questions, mine, param);
   const [more, setMore] = useState(false);
   const words = find.trim().toLowerCase();
   const shown = questions.filter((q) => (!dept || q.question?.department_id === dept) && (!words || `${q.label} ${q.asked}`.toLowerCase().includes(words)));
@@ -56,7 +57,7 @@ export function FactQuestions({ questions, canAnswer, mine, find = "" }: { quest
     <>
       {depts.length > 1 && (
         <div className="flex shrink-0 items-center gap-2 px-4 pb-3 @xl:px-7">
-          <FacetMenu name="Department" value={dept} options={depts.map(([id]) => id)} anyLabel="Every department" onChange={(v) => setDept(v)} labelFor={(id) => `${depts.find(([d]) => d === id)?.[1] ?? id} · ${questions.filter((q) => q.question?.department_id === id).length}`} />
+          <FacetMenu name="Department" value={dept} options={depts.map(([id]) => id)} anyLabel="Every department" onChange={(v) => void setParam(v ?? EVERY_DEPARTMENT)} labelFor={(id) => `${depts.find(([d]) => d === id)?.[1] ?? id} · ${questions.filter((q) => q.question?.department_id === id).length}`} />
         </div>
       )}
       <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Questions from sent bids">
@@ -155,13 +156,18 @@ function AnswerDialog({ question, pending, onClose, onSave }: { question: FactRe
               <>
                 {question?.question?.differ && question.question.why && <span className="block">{question.question.why}</span>}
                 {seen.length > 0 && (
-                  <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="mt-1 block">
                     Other bids said
-                    {seen.map((v) => (
-                      <button key={v} type="button" onClick={() => setValue(v)} className={cn(LINK_INLINE, "text-left")}>
-                        {v}
-                      </button>
-                    ))}
+                    <span className="mt-1 grid gap-1">
+                      {seen.map((v) => (
+                        <span key={v} className="flex items-baseline justify-between gap-3">
+                          <span className="min-w-0 text-pretty text-foreground">{v}</span>
+                          <Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={() => setValue(v)} aria-label={`Use this: ${v}`}>
+                            Use this
+                          </Button>
+                        </span>
+                      ))}
+                    </span>
                   </span>
                 )}
               </>
@@ -181,5 +187,65 @@ function AnswerDialog({ question, pending, onClose, onSave }: { question: FactRe
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * D-513. The questions closed as "Not a fact we keep", each with Undo, so a closing has a way back after its toast is
+ * gone. Undo opens the question again where the department sees it.
+ */
+export function ClosedQuestions({ closed, canAnswer, find = "" }: { closed: ClosedQuestion[]; canAnswer: boolean; find?: string }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const words = find.trim().toLowerCase();
+  const shown = closed.filter((c) => !words || c.label.toLowerCase().includes(words));
+  const undo = (c: ClosedQuestion) =>
+    start(async () => {
+      const u = await undoFactAnswerAct(c.batch!);
+      if (u.ok) toast(u.message);
+      else toast.error(u.message);
+      router.refresh();
+    });
+  return (
+    <Table scroll="pane" fixed stack inset="page" frameClassName="border-t border-border" aria-label="Questions closed as not a fact we keep">
+      <TableHeader sticky>
+        <TableRow>
+          <TableHead className="w-auto">Fact</TableHead>
+          <TableHead hide="2xl" className="w-[11rem]">
+            Department
+          </TableHead>
+          <TableHead className="w-[14rem]">Closed by</TableHead>
+          <TableHead className="w-[7rem]">
+            <span className="sr-only">Acts</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {shown.length === 0 && <TableEmpty colSpan={4}>No closed question matches those words.</TableEmpty>}
+        {shown.map((c) => (
+          <TableRow key={c.request_id}>
+            <TableRowHead top stack="lead" className="font-semibold">
+              {c.label}
+            </TableRowHead>
+            <TableCell top hide="2xl" className="text-muted-foreground">
+              {c.department ?? "No department"}
+            </TableCell>
+            <TableCell top stack="meta" className="text-muted-foreground">
+              {c.closed_by}
+              {c.decided_at ? `, ${monthDay(c.decided_at)}` : ""}
+            </TableCell>
+            <TableCell top stack="meta">
+              {canAnswer && c.batch && (
+                <span className="flex justify-end max-sm:mt-1 max-sm:justify-start">
+                  <Button size="sm" variant="ghost" disabled={pending} onClick={() => undo(c)}>
+                    Undo
+                  </Button>
+                </span>
+              )}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
