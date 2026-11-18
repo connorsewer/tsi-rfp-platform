@@ -5,7 +5,8 @@ import type { Principal } from "@/lib/actions/principal";
 import { reverses, withoutReversed, type Reverser, type Reversing } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { fact_links, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
+import { fact_certifications, fact_links, fact_requests, fact_stewardship, fact_values, facts_registry, people, workflow_events } from "@/lib/domain/schema";
+import { standardFor } from "./certification";
 import { txDb } from "@/lib/domain/tx";
 import { count } from "@/lib/format/count";
 import { effectiveFacts, extractNumbers } from "@/lib/governance/numbers";
@@ -37,6 +38,7 @@ type FactRow = typeof facts_registry.$inferSelect;
 type StewardRow = typeof fact_stewardship.$inferSelect;
 type ValueRow = typeof fact_values.$inferSelect;
 type RequestRow = typeof fact_requests.$inferSelect;
+type CertRow = typeof fact_certifications.$inferSelect;
 
 export const FACT_DELETED = "fact.deleted";
 export const FACT_RESTORED = "fact.restored";
@@ -49,6 +51,8 @@ interface Snapshot {
   requests: RequestRow[];
   /** D-574: the answers' figures linked to its name, so Undo links them again. Missing on older events. */
   links?: Array<{ content_item_id: string; mention: string; claim_text: string }>;
+  /** D-553: the standard and status of a certification fact. Older snapshots have none. */
+  certification?: CertRow | null;
 }
 
 export interface FactDeletePreview {
@@ -63,6 +67,10 @@ export interface FactDeletePreview {
   name_stays: boolean;
   /** The registry row this one replaced, whose value counts for the name once this one goes. */
   uncovers: { fact_id: string; value_text: string } | null;
+  /** D-553 M3: what the certification check does once a certification fact goes, in one plain line. */
+  check_after: string | null;
+  /** The old one-line Certifications list, while it is what the check reads. */
+  check_reads_it: boolean;
 }
 
 const factOf = (db: Db, id: string) => db.select().from(facts_registry).where(eq(facts_registry.fact_id, id)).get();
@@ -88,12 +96,25 @@ export function factDeletePreview(db: Db, fact_id: string): FactDeletePreview | 
     goes,
     name_stays: db.select({ id: facts_registry.fact_id }).from(facts_registry).where(eq(facts_registry.label, fact.label)).all().some((r) => r.id !== fact_id),
     uncovers: uncovers ? { fact_id: uncovers.fact_id, value_text: uncovers.value_text } : null,
+    check_after: s.certification ? checkAfter(s.certification.standard) : null,
+    check_reads_it: fact.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() && !db.select({ id: fact_certifications.fact_id }).from(fact_certifications).get(),
   };
 }
 
-/** Why the fact cannot be deleted, or null when it can. Only Certifications stays (D-553 replaces it). */
+/** What the check does about a standard once its fact is gone: the catalogue's safe default, or ask Compliance. */
+function checkAfter(key: string): string {
+  const standard = standardFor(key);
+  const name = standard?.name ?? key;
+  const fallback = standard?.default_status;
+  if (fallback === "not_held") return `After this, Signet treats ${name} as not held, and flags any claim of it.`;
+  if (fallback === "aligned") return `After this, Signet treats ${name} as aligned, not certified, and flags any claim that TSI holds it.`;
+  return `After this, Signet flags any mention of ${name} for Compliance to confirm.`;
+}
+
+
+/** Why the fact cannot be deleted, or null when it can. Only the one-line Certifications list stays while no certification fact replaces it (D-553). */
 export function whyFactStays(p: FactDeletePreview): string | null {
-  return p.label.trim().toLowerCase() === CERTIFICATIONS_LABEL.toLowerCase() ? "The compliance check reads Certifications in every answer, so it cannot be deleted." : null;
+  return p.check_reads_it ? "The compliance check reads Certifications in every answer, so it cannot be deleted." : null;
 }
 
 /** D-574: what deleting does to the answers that state it, said before. Null when none do, or another row of the name still counts. */
@@ -116,6 +137,7 @@ function snapshotOf(db: Db, fact: FactRow): Snapshot {
     stewardship: db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact.fact_id)).get() ?? null,
     values: db.select().from(fact_values).where(eq(fact_values.fact_id, fact.fact_id)).all(),
     requests: db.select().from(fact_requests).where(and(eq(fact_requests.fact_id, fact.fact_id), eq(fact_requests.status, "open"))).all(),
+    certification: db.select().from(fact_certifications).where(eq(fact_certifications.fact_id, fact.fact_id)).get() ?? null,
   };
 }
 
@@ -136,6 +158,7 @@ export function deleteFact(db: Db, principal: Principal, input: { fact_id: strin
     if (ids.length) tx.update(fact_requests).set({ status: "dismissed", decided_by: principal.actor_id, decided_at: new Date().toISOString() }).where(inArray(fact_requests.request_id, ids)).run();
     tx.delete(fact_values).where(eq(fact_values.fact_id, input.fact_id)).run();
     tx.delete(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).run();
+    tx.delete(fact_certifications).where(eq(fact_certifications.fact_id, input.fact_id)).run();
     tx.delete(facts_registry).where(eq(facts_registry.fact_id, input.fact_id)).run();
     appendEvent(tx, principal, {
       event_type: FACT_DELETED,
@@ -174,6 +197,9 @@ const reverseFactDelete: Reverser = (db, e, by) => {
   if (s.stewardship) db.insert(fact_stewardship).values({ ...s.stewardship, owner_id: person(s.stewardship.owner_id), backup_id: person(s.stewardship.backup_id), writer_id: person(s.stewardship.writer_id ?? null) }).run();
   if (s.values.length) db.insert(fact_values).values(s.values).run();
   const relinked = nameWasGone && s.links?.length ? relinkFact(db, s.fact, s.links) : null;
+  // A certification comes back only while no other fact has taken its standard since.
+  if (s.certification && !db.select({ id: fact_certifications.fact_id }).from(fact_certifications).where(eq(fact_certifications.standard, s.certification.standard)).get())
+    db.insert(fact_certifications).values(s.certification).run();
   // Requests the deletion closed open again, while nobody has answered them since.
   for (const r of s.requests)
     db.update(fact_requests)

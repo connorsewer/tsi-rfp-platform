@@ -1,0 +1,67 @@
+import type { Db } from "@/lib/domain/db";
+import { facts_registry } from "@/lib/domain/schema";
+import { addFact, changeFactValue, type FactActResult } from "./stewardship";
+import { certificationProblem, certificationText, factForStandard, standardFor, type CertificationFields } from "./certification";
+
+/**
+ * D-553. Set where TSI stands on one standard: its status, version and valid-through day, with the
+ * words written from them. The first time for a standard it adds the fact; after that it changes it
+ * through `changeFactValue`, so Undo, the confirm it records and the answers read again are the same as
+ * for any fact. Nothing here blocks a bid: a status is a record the check reads (D-545).
+ */
+export function setCertification(
+  db: Db,
+  input: CertificationFields & { standard: string; note?: string | null; where: string; owner_id?: string | null; actor_id: string; confirm?: boolean },
+): FactActResult {
+  const standard = standardFor(input.standard);
+  if (!standard) return { ok: false, message: "Choose a standard Signet knows, such as PCI DSS or ISO 27001." };
+  const fields: CertificationFields = { status: input.status, version: standard.versioned ? input.version?.trim() || null : null, valid_through: input.valid_through || null };
+  const refused = certificationProblem(fields);
+  if (refused) return { ok: false, message: refused };
+  const value_text = certificationText(standard, fields, input.note);
+  const fact_id = factForStandard(db, standard.key);
+  if (fact_id) return changeFactValue(db, { fact_id, value_text, where: input.where, actor_id: input.actor_id, certification: fields });
+  return addFact(db, { label: standard.name, value_text, where: input.where, owner_id: input.owner_id ?? null, actor_id: input.actor_id, confirm: input.confirm, certification: { standard: standard.key, ...fields } });
+}
+
+/**
+ * D-553. The seven facts that replace the one-line list, as Connor approved them (11-18, question A):
+ * the list as it stood, one fact each, HITRUST kept as "not held" so the check keeps flagging it. The PCI
+ * level stays out until Lisa Reese gives it. Lisa Reese keeps them and confirms each on Facts.
+ */
+export const SEED_CERTIFICATIONS: ReadonlyArray<CertificationFields & { standard: string }> = [
+  { standard: "soc_2", status: "held", version: null, valid_through: null },
+  { standard: "pci_dss", status: "held", version: "4.0", valid_through: null },
+  { standard: "hipaa", status: "held", version: null, valid_through: null },
+  { standard: "fisma", status: "held", version: null, valid_through: null },
+  { standard: "nist_csf", status: "held", version: "2.0", valid_through: null },
+  { standard: "iso_27001", status: "aligned", version: null, valid_through: null },
+  { standard: "hitrust", status: "not_held", version: null, valid_through: null },
+];
+
+export interface SeedLine {
+  standard: string;
+  /** What happens: added, already kept (left as it is), or refused with why. */
+  outcome: "add" | "kept" | "refused";
+  value_text: string;
+  why?: string;
+}
+
+/**
+ * What seeding would do, and with `apply`, does it: each standard with no fact yet is added through
+ * `setCertification`, unconfirmed, kept by `owner_id`. A standard that already has a fact is left as
+ * it is, so running it twice changes nothing. A name another fact already has is refused, not merged.
+ */
+export function seedCertifications(db: Db, input: { owner_id: string | null; actor_id: string; apply: boolean }): SeedLine[] {
+  return SEED_CERTIFICATIONS.map((c) => {
+    const standard = standardFor(c.standard)!;
+    const value_text = certificationText(standard, c);
+    if (factForStandard(db, c.standard)) return { standard: standard.name, outcome: "kept", value_text };
+    if (!input.apply) {
+      const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === standard.name.toLowerCase());
+      return clash ? { standard: standard.name, outcome: "refused", value_text, why: `The registry already has "${clash.label}".` } : { standard: standard.name, outcome: "add", value_text };
+    }
+    const r = setCertification(db, { ...c, where: "One fact per certification (D-553), from the Certifications list as it stood on 2026-11-18. Lisa Reese confirms.", owner_id: input.owner_id, actor_id: input.actor_id, confirm: false });
+    return r.ok ? { standard: standard.name, outcome: "add", value_text } : { standard: standard.name, outcome: "refused", value_text, why: r.message };
+  });
+}

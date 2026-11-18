@@ -35,7 +35,7 @@ const ALIGNED = /\balign(?:ed|ment)\b/i;
 const NOT_HELD = /\bnot\s+held\b|\bno\b/i;
 
 /** A standard's position from the words of one list item ("PCI DSS 4.0", "ISO 27001 aligned (not certified)"). */
-function positionFromWords(standard: Standard, words: string, fact_id: string | null): StandardPosition {
+export function positionFromWords(standard: Standard, words: string, fact_id: string | null): StandardPosition {
   let status: CertificationStatus = NOT_HELD.test(words) ? "not_held" : ALIGNED.test(words) ? "aligned" : "held";
   // The old list cannot make a standard with a safe default "held": only its own fact can (M3).
   if (standard.default_status && status === "held") status = standard.default_status;
