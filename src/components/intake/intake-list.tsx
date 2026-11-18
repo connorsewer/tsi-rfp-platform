@@ -232,7 +232,7 @@ export function IntakeList({
               </TableHead>
             )}
             {/* One word and "suggested" for a row the classifier has read, "Not read" for one it has not. */}
-            <TableHead className="w-[220px]" norm={quietNotRead ? "Not read" : undefined}>Signet's read</TableHead>
+            <TableHead className="w-[220px]" norm={quietNotRead ? "Not read" : undefined}>{"Signet's read"}</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">
                 State
