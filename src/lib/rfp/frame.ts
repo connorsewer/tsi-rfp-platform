@@ -1,5 +1,5 @@
 import { cache } from "react";
-import { triageAttested } from "@/lib/ingest/stage-checks";
+import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { desc, eq, sql } from "drizzle-orm";
 import { fieldRow, valueOf } from "@/lib/extract/field-value";
 import type { Db } from "@/lib/domain/db";
@@ -37,8 +37,8 @@ export function rfpFrame(db: Db, rfpId: string) {
   const facts: StageFacts = {
     // The lifecycle state says which stage the RFP is in.
     state: rfp.lifecycle_state,
-    // D-151: the Triage checks are on the record (gaps or not); that, not extraction, is what the attestation means now.
-    attested: triageAttested(db, rfpId),
+    // D-520: whether a pursue waits on the Triage checks, by the one rule the decision reads.
+    triageWaits: pursueWaitsOnTriage(db, rfpId),
     extracted,
     hasDecision: !!decision,
     hasTier: !!tier || !!rfp.support_tier,

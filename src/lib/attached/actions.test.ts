@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { eq } from "drizzle-orm";
+import ExcelJS from "exceljs";
 import JSZip from "jszip";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { mintCard } from "@/lib/actions/cards";
@@ -257,7 +258,7 @@ describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
     expect(db.select().from(shipped_answers).all()).toEqual([]);
 
     const ran = await runAction(PROPOSAL, WENDY, input, { db });
-    expect(ran).toMatchObject({ ok: true, message: expect.stringContaining("Read 1 answer from the proposal to Denver Health") });
+    expect(ran).toMatchObject({ ok: true, message: "Found 1 question with its answer. Left out: 1 pricing answer. Of the answers found, 1 is new to the library. New and reworded answers wait in From RFPs for a person to decide." });
     expect(db.select().from(shipped_answers).all()).toMatchObject([{ buyer: "Denver Health", shipped_on: "2026-10-01", match: "new" }]);
     expect(db.select().from(content_items).all()).toEqual([]);
     // The Word file is kept, as the Library's own upload keeps it.
@@ -265,8 +266,21 @@ describe("adding a submitted proposal (library_add_proposal, D-254)", () => {
     expect(fs.existsSync(path.join(temp.proposals, `${kept}.docx`))).toBe(true);
   });
 
-  it("is refused for a file that is not a Word response, and for another person's file, before anything is kept", async () => {
-    expect(said(await mintCard(db, PROPOSAL, WENDY, { file_id: attach("wendy.one", "proposal.pdf", "%PDF"), buyer: "Denver Health" }))).toMatch(/\.docx/);
+  it("reads an Excel response the same way, keeping each answer with its question (D-533)", async () => {
+    const book = new ExcelJS.Workbook();
+    book.addWorksheet("Questionnaire").addRows([
+      ["ID", "Question", "Response"],
+      ["1", "Describe your call centers.", "Three US call centers staffed by trained agents answer patient calls from eight to eight."],
+      ["2", "Describe your hold times.", ""],
+    ]);
+    const file_id = attach("wendy.one", "TSI Response to Denver Health.xlsx", Buffer.from(await book.xlsx.writeBuffer()));
+    const card = await mintCard(db, PROPOSAL, WENDY, { file_id, buyer: "Denver Health", sent_on: "2026-10-01" });
+    expect(card).toMatchObject({ ok: true, says: expect.stringContaining("1 answer matched against the library. Found 1 question with its answer on 1 sheet. Repeats") });
+  });
+
+  it("is refused for a file that is not a response type, a file that is not what its name says, and another person's file, before anything is kept", async () => {
+    expect(said(await mintCard(db, PROPOSAL, WENDY, { file_id: attach("wendy.one", "proposal.xls", "x"), buyer: "Denver Health" }))).toMatch(/\.docx/);
+    expect(said(await mintCard(db, PROPOSAL, WENDY, { file_id: attach("wendy.one", "proposal.pdf", "%PDF"), buyer: "Denver Health" }))).toBe("That file could not be read as a PDF.");
     const theirs = attach("will.two", "theirs.docx", await response());
     for (const r of [await mintCard(db, PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }), await runAction(PROPOSAL, WENDY, { file_id: theirs, buyer: "Denver Health" }, { db })]) expect(said(r)).toBe(missing);
     expect(db.select().from(shipped_answers).all()).toEqual([]);

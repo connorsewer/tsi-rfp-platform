@@ -24,7 +24,7 @@ const addTask = serverAction("plan_add_task", (rfp_id: string, title: string, du
 const confirmList = serverAction("rfp_requirements_confirm", (rfp_id: string, package_item_id: string) => ({ rfp_id, package_item_id }));
 const saveEdit = serverAction("answer_edit", (rfp_id: string, requirement_id: string, version: number, response_text: string) => ({ rfp_id, requirement_id, version, response_text }));
 const sendBack = serverAction("answer_send_back", (rfp_id: string, requirement_id: string, version: number, reason: string) => ({ rfp_id, requirement_id, version, reason }));
-const setQuestions = serverAction("plan_set_kickoff_questions", (_rfp_id: string, questions: { id: string | null; text: string }[]) => ({ questions }));
+const reopen = serverAction("rfp_reopen", (rfp_id: string) => ({ rfp_id }));
 
 function rfp(lifecycle_state: "drafting" | "won_closed") {
   return getDb().insert(rfp_opportunities).values({ rfp_name: "Server test", issuer_name: "Issuer", lifecycle_state, submission_deadline: "2026-11-20T22:00:00.000Z" }).returning().get().rfp_id;
@@ -71,7 +71,7 @@ describe("serverAction", () => {
 
   it("still asks for the admin password on a super admin act, in the one shape", async () => {
     vi.stubEnv("ADMIN_PASSWORD", "hunter2");
-    const r = await setQuestions("r-1", [{ id: null, text: "Who decides?" }]);
+    const r = await reopen("r-1");
     expect(r).toMatchObject({ ok: false, code: "super_admin", admin: true });
     expect(isActionRefusal(r)).toBe(true);
   });

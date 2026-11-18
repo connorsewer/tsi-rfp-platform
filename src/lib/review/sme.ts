@@ -1,7 +1,7 @@
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import { settleRfp } from "./gate-verdicts";
 import type { EventActor } from "./states";
-import { and, eq, gt, isNull, lt, notInArray } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull, lt, notInArray } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
@@ -17,6 +17,8 @@ import { dueAtFor, dueRefusal, usualDueAt } from "./due-choice";
 import { recordEvent } from "@/lib/domain/events";
 import { label } from "@/lib/rfp/labels";
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { chosenExperts, type ChosenExpert } from "@/lib/write/experts";
+import { questionDomains } from "@/lib/write/owners";
 
 /**
  * WO-review item 3. AI-TASK-011 writes a body; a person approves the dispatch;
@@ -35,9 +37,9 @@ export interface SmeRecipient {
   /**
    * How the row was found: the domain's primary owner, the backup (the owner is away, or the
    * area has only a backup on file), any other owner, or nobody (D-022). Or the person who asked
-   * named them, by @-mentioning them in Ask.
+   * named them, by @-mentioning them in Ask. Or a person chose them as the row's expert (D-509, D-537).
    */
-  routing: OwnerRouting | "mentioned";
+  routing: OwnerRouting | "mentioned" | "chosen";
 }
 
 /** How the subject area's routing found someone (D-022). */
@@ -69,6 +71,65 @@ export function routeToOwner(db: Db, domain: string, opts: { lob?: string | null
   const person = db.select().from(people).where(eq(people.person_id, person_id)).get();
   if (!person) return UNASSIGNED;
   return { person_id: person.person_id, name: person.name, department: person.department, responsibility: person.rfp_responsibility, routing };
+}
+
+/**
+ * D-537. Who a question about this row goes to when nobody named someone for it on this ask: the row's
+ * expert as a person chose it (D-509), else the subject area's routing. A chosen person is asked even while
+ * away, since a person chose them; Answers shows they are away. A chosen department, "No expert" or a chosen
+ * person no longer on People names no person, so a person picks who to ask on Review. Signet's suggestion
+ * never stands in for a choice.
+ */
+export function recipientFor(db: Db, row: ExpertRow, domain: string): SmeRecipient {
+  return chosenRecipient(db, chosenExperts(db, row.rfp_id)(row)) ?? routeToOwner(db, domain, { lob: rfpLob(db, row.rfp_id) });
+}
+
+type ExpertRow = Pick<typeof requirements.$inferSelect, "rfp_id" | "category" | "requirement_text" | "expert_person_id" | "expert_department_id" | "expert_set_by">;
+
+/** The recipient a person's choice makes, or undefined while nobody chose. */
+function chosenRecipient(db: Db, chosen: ChosenExpert | null): SmeRecipient | undefined {
+  if (!chosen) return undefined;
+  if (chosen.kind === "department") return { person_id: null, name: `${chosen.name} department`, department: chosen.name, responsibility: null, routing: "chosen" };
+  const person = chosen.kind === "person" && chosen.contact ? db.select().from(people).where(eq(people.person_id, chosen.id)).get() : undefined;
+  if (!person) return UNASSIGNED;
+  return { person_id: person.person_id, name: person.name, department: person.department, responsibility: person.rfp_responsibility, routing: "chosen" };
+}
+
+/** The subject area a question about a row files under when the person names none: the row's own (D-537). */
+export function rowArea(row: Pick<typeof requirements.$inferSelect, "category" | "requirement_text">): string | null {
+  return questionDomains(row)[0] ?? null;
+}
+
+/**
+ * Each row whose expert a person chose: who a question goes to (null when the choice names no person), and the
+ * area it files under when the sheet names none (null when the row maps to no area, so the sheet asks for one).
+ */
+export type ChosenTo = Record<string, { to: string | null; area: string | null }>;
+
+/**
+ * What the Ask an expert sheet says a question goes to, as `recipientFor` routes it: each subject
+ * area's person, and each row whose expert a person chose.
+ */
+export function askRouting(db: Db, rfp_id: string): { domains: string[]; askTo: Record<string, string>; chosenTo: ChosenTo } {
+  const domains = ownedDomains(db);
+  const lob = rfpLob(db, rfp_id);
+  const askTo: Record<string, string> = {};
+  for (const d of domains) {
+    const to = routeToOwner(db, d, { lob });
+    if (to.person_id) askTo[d] = to.name;
+  }
+  const chosenOf = chosenExperts(db, rfp_id);
+  const chosenTo: ChosenTo = {};
+  const rows = db
+    .select({ requirement_id: requirements.requirement_id, category: requirements.category, requirement_text: requirements.requirement_text, expert_person_id: requirements.expert_person_id, expert_department_id: requirements.expert_department_id, expert_set_by: requirements.expert_set_by })
+    .from(requirements)
+    .where(and(eq(requirements.rfp_id, rfp_id), isNotNull(requirements.expert_set_by)))
+    .all();
+  for (const r of rows) {
+    const c = chosenOf(r);
+    if (c) chosenTo[r.requirement_id] = { to: c.kind === "person" && c.contact ? c.name : null, area: rowArea(r) };
+  }
+  return { domains, askTo, chosenTo };
 }
 
 function writeEvent(
@@ -106,7 +167,7 @@ export async function draftSmeQuestion(
   gateway: AiGateway,
   /**
    * `requirement_id` alone asks about a question with no draft, e.g. when the library had nothing
-   * relevant. `to` names the expert instead of the subject area's routing: Ask's act passes it only
+   * relevant. Without `to` it goes to the row's expert (`recipientFor`). `to` names the expert instead: Ask's act passes it only
    * for someone the person @-mentioned, and checks they aren't away first. `actor` is the
    * person the question is drafted for, when one is: Ask's act drafts it as them, on their turn.
    */
@@ -123,7 +184,7 @@ export async function draftSmeQuestion(
     const named = db.select().from(people).where(eq(people.person_id, input.to)).get();
     if (!named) return { ok: false, error: "That person is not on People." };
     recipient = { person_id: named.person_id, name: named.name, department: named.department, responsibility: named.rfp_responsibility, routing: "mentioned" };
-  } else recipient = routeToOwner(db, input.domain, { lob: rfpLob(db, requirement.rfp_id) });
+  } else recipient = recipientFor(db, requirement, input.domain);
   const run = await gateway.generate(
     smeQuestionDrafterTask,
     {

@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import { FactsRegistryView } from "@/components/write/facts-registry";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
@@ -31,5 +32,5 @@ export default async function FactsRegistryPage({ params }: PageProps<"/rfps/[rf
   const rows = factsInForce(db).map((r) => ({ ...r, proof: proofOf(r), used: used.get(r.fact_id) ?? [], library: library.get(r.fact_id), disagreeing: disagreeing.get(r.fact_id), steward: steward.get(r.fact_id)! }));
   const left = peopleWhoLeft(db);
   const roster = db.select({ person_id: people.person_id, name: people.name }).from(people).orderBy(people.name).all().filter((p) => !left.has(p.person_id));
-  return <FactsRegistryView rfpId={rfp_id} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" canAdd={(await shownMe()).role === "super_admin"} requests={openFactRequests(db)} values={factValues(db, rfp_id)} />} />;
+  return <FactsRegistryView rfpId={rfp_id} rows={rows} proposals={factProposals(db)} people={roster} asks={<FactAsks key="asks" canAdd={mayEdit((await shownMe()).role)} requests={openFactRequests(db)} values={factValues(db, rfp_id)} />} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 export interface ChoiceOption {
@@ -24,6 +24,7 @@ export function ChoiceSelect({
   defaultValue,
   onValueChange,
   options,
+  more,
   placeholder = "Choose one",
   className,
   ...aria
@@ -35,6 +36,8 @@ export function ChoiceSelect({
   defaultValue?: string;
   onValueChange?: (value: string) => void;
   options: ChoiceOption[];
+  /** A second, named group under a line: a narrow page's section list inside its Show menu (Design, 14 Nov). */
+  more?: { label: string; options: ChoiceOption[] } | null;
   placeholder?: React.ReactNode;
   className?: string;
   "aria-label"?: string;
@@ -42,7 +45,19 @@ export function ChoiceSelect({
   "aria-invalid"?: boolean;
 }) {
   // The chosen label ends in an ellipsis when the trigger is narrower than it (a picker in a narrow table column), never a bare cut.
-  const shown = options.map((o) => (typeof o.label === "string" ? { ...o, label: <span className="min-w-0 truncate">{o.label}</span> } : o));
+  const shown = [...options, ...(more?.options ?? [])].map((o) => (typeof o.label === "string" ? { ...o, label: <span className="min-w-0 truncate">{o.label}</span> } : o));
+  const item = (o: ChoiceOption) => (
+    <SelectItem key={o.value} value={o.value}>
+      {o.hint ? (
+        <span className="flex min-w-0 flex-col">
+          <span>{o.label}</span>
+          <span className="text-meta text-pretty whitespace-normal text-muted-foreground">{o.hint}</span>
+        </span>
+      ) : (
+        o.label
+      )}
+    </SelectItem>
+  );
   return (
     <Select
       name={name}
@@ -57,18 +72,16 @@ export function ChoiceSelect({
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
-        {options.map((o) => (
-          <SelectItem key={o.value} value={o.value}>
-            {o.hint ? (
-              <span className="flex min-w-0 flex-col">
-                <span>{o.label}</span>
-                <span className="text-meta text-pretty whitespace-normal text-muted-foreground">{o.hint}</span>
-              </span>
-            ) : (
-              o.label
-            )}
-          </SelectItem>
-        ))}
+        {options.map(item)}
+        {more && more.options.length > 0 && (
+          <>
+            <SelectSeparator />
+            <SelectGroup>
+              <SelectLabel>{more.label}</SelectLabel>
+              {more.options.map(item)}
+            </SelectGroup>
+          </>
+        )}
       </SelectContent>
     </Select>
   );

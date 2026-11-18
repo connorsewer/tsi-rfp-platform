@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import { factValues, openFactRequests } from "@/lib/facts/fact-home";
 import { factProposals } from "@/lib/facts/proposals";
 import { factStewardship } from "@/lib/facts/stewardship";
@@ -49,7 +50,7 @@ export const libraryFactsView = defineView({
         values: p.values.map((v) => ({ value: v.text, answers: v.answers })),
         examples: p.examples.map((e) => ({ entry: e.content_item_id, title: entryWords(e.trust_status, e.title), context: entryWords(e.trust_status, e.context) })),
       })),
-      ...(principal.role === "super_admin" && { fix_wording: fixWording(db) }),
+      ...(mayEdit(principal.role) && { fix_wording: fixWording(db) }),
     };
   },
 });

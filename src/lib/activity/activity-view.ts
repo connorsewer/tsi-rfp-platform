@@ -6,6 +6,7 @@ import { aiRunRows, type AiRunRow } from "./ai-run";
 import { aiWorkKey, aiWorkName, familyOf, objectHome } from "./events";
 import { shownLabel } from "./undid";
 import { peopleNames } from "@/lib/people/roster";
+import { actorKinds, KIND_TYPE, pressedProposals, whoActed } from "./actor-kind";
 
 export interface ActivityRun {
   ai_run_id: string;
@@ -25,6 +26,8 @@ export interface ActivityRow {
   actor_id: string;
   /** A person's name; null for a system actor, which stays `module.function`. */
   person: string | null;
+  /** "started by <name>" under the event, when a person's press started Signet's work (D-447). */
+  sub: string | null;
   /** The person an outside agent acted for (D-189): its run is an integration's, never theirs, but names them. */
   for_person: string | null;
   previous_state: string | null;
@@ -82,8 +85,11 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
   const runList = db.select().from(ai_runs).where(eq(ai_runs.rfp_id, rfp_id)).all();
   const runs = new Map(runList.map((r) => [r.ai_run_id, r] as const));
   const roster = peopleNames(db);
+  const persons = actorKinds(db);
+  const pressed = pressedProposals(db, events, persons);
 
   const rows = events.map((e): ActivityRow => {
+    const who = whoActed(e, persons, pressed, roster);
     const meta = (e.metadata ?? {}) as Record<string, unknown>;
     const runId = e.related_object_type === "ai_run" ? e.related_object_id : typeof meta.ai_run_id === "string" ? meta.ai_run_id : null;
     const r = runId ? runs.get(runId) : undefined;
@@ -91,12 +97,13 @@ export function activityView(db: Db, rfp_id: string): ActivityView {
       sequence: e.sequence,
       event_at: e.event_at,
       event_type: e.event_type,
-      label: shownLabel(e),
+      label: who.line ?? shownLabel(e),
       family: familyOf(e.event_type),
-      actor_type: e.actor_type,
+      actor_type: KIND_TYPE[who.kind],
       actor_id: e.actor_id,
-      person: e.actor_type === "user" ? actorName(e.actor_id, roster) : null,
-      for_person: e.actor_type === "integration" && typeof meta.on_behalf_of === "string" ? actorName(meta.on_behalf_of, roster) : null,
+      person: who.person,
+      sub: who.sub,
+      for_person: who.kind === "agent" && typeof meta.on_behalf_of === "string" ? actorName(meta.on_behalf_of, roster) : null,
       previous_state: e.previous_state,
       new_state: e.new_state,
       reason: e.reason,

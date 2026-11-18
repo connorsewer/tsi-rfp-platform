@@ -12,7 +12,7 @@ import type { FactRequestRow, FactValueRow } from "@/lib/facts/fact-home";
  * Writer view W2. What answer edits asked of the registry: a new value waiting on whoever keeps
  * the fact, and the values one RFP or line of business reads in place of the registry's.
  */
-export function FactAsks({ requests: all, values, canAdd = false }: { requests: FactRequestRow[]; values: FactValueRow[]; /** A super admin, who adds a proposed fact (D-194 3e). */ canAdd?: boolean }) {
+export function FactAsks({ requests: all, values, canAdd = false }: { requests: FactRequestRow[]; values: FactValueRow[]; /** Anyone who edits, who adds a proposed fact (D-194 3e, D-536). */ canAdd?: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState<string | null>(null);

@@ -21,7 +21,9 @@ import { textOpenRows } from "./text-check";
 import { latestStepJob } from "@/lib/chain/steps";
 import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } from "./outline";
 import { fileOfRows, listStates } from "./list-confirm";
+import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
+import { checkedRows } from "./checked";
 import { wordsChanged, type WordsChange } from "./words-changed";
 
 /**
@@ -162,6 +164,10 @@ export interface RequirementView {
   scan: { source: "picture" | "layer"; confidence: number | null; doubtful: Array<{ word: string; conf: number }>; open: boolean } | null;
   /** D-393: set when a person changed the row's words, with who, when and the file's words before; null otherwise. */
   words: WordsChange | null;
+  /** The row this one repeats, when a read listed one question twice for one answer cell (PECO); null otherwise. */
+  twin_of: { requirement_id: string; label: string | null } | null;
+  /** D-523: set when a person ticked the row as worked through, with who and when; null otherwise. */
+  checked: { by: string; at: string } | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -195,6 +201,8 @@ export interface ArtifactView {
   timing: RequiredFormTiming | null;
   condition: string | null;
   citations: CitationRef[];
+  /** D-412: where the form stands on the work list, and where it is in the RFP; null for a plain requirement. */
+  work: FormWorkView | null;
 }
 
 /** Parsing step 2: how much of a file the latest requirements read accounted for; step 3, who confirmed its list. */
@@ -281,6 +289,7 @@ import { askedByGate, choiceSplit, verdictState, type Verdict } from "@/lib/revi
 import { passedByExperts } from "./gates";
 import { listedGate } from "./gateable";
 import { formCopies, type FormCopy } from "@/lib/review/expert-copy";
+import { formWorkViews, type FormWorkView } from "@/lib/forms/form-work";
 
 /**
  * Loads the source references behind `ids` (and their files) once, and returns a lookup that
@@ -389,10 +398,12 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
     };
   };
   const fileOf = fileOfRows(db, rfp_id, reqs);
+  const twinOf = twinsOfRows(db, rfp_id, reqs, fileOf);
   const scanOf = scansOfRows(db, reqs, textOpenRows(db, rfp_id));
   const gone = passagesGone(db, reqs);
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
   const changedWords = wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster);
+  const ticked = checkedRows(db, rfp_id);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
   const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
@@ -438,6 +449,11 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
       words: changedWords.get(r.requirement_id) ?? null,
+      twin_of: twinOf.get(r.requirement_id) ?? null,
+      checked: (() => {
+        const t = ticked.get(r.requirement_id);
+        return t ? { by: actorName(t.by, roster), at: t.at } : null;
+      })(),
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;
@@ -478,6 +494,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   if (!reqs.some(isHeading)) rows.sort((a, b) => NATURAL.compare(a.label, b.label));
 
   const copies = formCopies(db, rfp_id);
+  const works = formWorkViews(db, rfp_id);
   const copyLine = (c: FormCopy | undefined) => (c ? { expert: c.expert, file_name: c.file_name, on_link: c.on_link } : null);
   return {
     rows,
@@ -499,6 +516,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
         timing: a.timing,
         condition: a.condition,
         citations: cite(a.source_reference_ids),
+        work: works.get(a.required_artifact_id) ?? null,
       };
     }),
     facts: {

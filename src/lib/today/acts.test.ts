@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { railCounts } from "@/lib/shell/counts";
@@ -10,7 +10,7 @@ import { reviewIntake } from "@/lib/intake/intake";
 import { handClose } from "@/lib/rfp/close";
 import { settlePastDeadline } from "@/lib/rfp/past-deadline";
 import { confirmStageChecks } from "@/lib/ingest/stage-checks";
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed } from "@/lib/shell/background-health";
 import { markSectionReady, reopenSection } from "@/lib/write/sections";
 
 const NIKKI = "nikki.parker";
@@ -183,9 +183,9 @@ describe("openActs", () => {
     // crm_match needs a CRM record the sync held back as looking like an RFP here (D-148).
     db.insert(S.workflow_events).values({ correlation_id: overdue.rfp_id, rfp_id: overdue.rfp_id, event_type: "crm.match_suggested", actor_type: "system", actor_id: "crm.sync", metadata: { zoho_record_id: "z9", crm_name: "Overdue bid", crm_issuer: "Issuer" } }).run();
     // background_stalled needs a timer that keeps failing (D-162).
-    recordBackgroundRun(db, "portal_watch", false, new Error("SAM.gov: request failed with status code 401"));
+    backgroundRunFailed(db, "portal_watch", new Error("SAM.gov: request failed with status code 401"));
     // routed_intake needs an intake item someone routed to Nikki (D-175).
-    db.insert(S.people).values({ person_id: NIKKI, name: "Nikki Parker" }).run();
+    // Nikki's People row is one of the fixture people (D-447).
     const routed = db.insert(S.intake_events).values({ source_channel: "shared_mailbox", received_datetime: at(-1) }).returning().get();
     reviewIntake(db, { intake_event_id: routed.intake_event_id, review_outcome: "routed", reviewed_by: "joana.neal", routed_to: NIKKI });
     // crm_create needs an RFP Nikki converted from Intake with no CRM record, and a CRM connection (D-180).
@@ -229,7 +229,7 @@ describe("openActs", () => {
       expect(ids(true)).toEqual(["background_stalled:backups_off"]);
       expect(ids(false)).toEqual([]);
       // A backup that ran and failed is the stalled act's to tell, so it isn't said twice.
-      recordBackgroundRun(db, "backup", false, new Error("The database copy failed its integrity check."));
+      backgroundRunFailed(db, "backup", new Error("The database copy failed its integrity check."));
       expect(ids(true)).toEqual(["background_stalled:app"]);
     } finally {
       delete process.env.RAILWAY_ENVIRONMENT_NAME;
@@ -509,9 +509,19 @@ describe("owners and final QA", () => {
     // With no files the act asks for them first.
     expect(openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!.title).toBe("Add the RFP's files");
     db.insert(S.package_items).values({ rfp_id: fresh.rfp_id, source_type: "manual_upload", normalized_display_name: "RFP.pdf", captured_by: "t", storage_reference: "x" }).run();
+    // D-520: by default the checks are a question to check, below the blockers, and nothing waits on them.
     const act = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
-    expect(act).toMatchObject({ title: "Confirm the Triage checks", objectLabel: "By email · downloadable files" });
+    expect(act).toMatchObject({ title: "Check the downloadable files", objectLabel: "By email · downloadable files", priority: "content" });
     expect(act.evidenceSummary).toMatch(/submitted by email, so there are no portal checks/);
+    expect(act.evidenceSummary).not.toMatch(/waits/);
+    // With the switch turned back, a pursue waits on them as before.
+    vi.stubEnv("TRIAGE_CHECKS_BLOCK", "on");
+    onTestFinished(() => {
+      vi.unstubAllEnvs();
+    });
+    const blocking = openActs(db, NIKKI, NOW).find((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)!;
+    expect(blocking).toMatchObject({ title: "Confirm the Triage checks", priority: "package_blocker" });
+    expect(blocking.evidenceSummary).toMatch(/A pursue decision waits on it\./);
     db.update(S.rfp_opportunities).set({ lifecycle_state: "drafting" }).where(eq(S.rfp_opportunities.rfp_id, fresh.rfp_id)).run();
     expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "attest_package" && a.rfpId === fresh.rfp_id)).toBe(false);
   });

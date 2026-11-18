@@ -1,5 +1,6 @@
 import { weekdayMonthDay } from "@/lib/format/date";
 import type { ShownTurn } from "./use-ask";
+import { DAY_MS } from "@/lib/time/day";
 
 /** A calendar day in the team's zone, comparable as a string. */
 const dayOf = (iso: string, zone: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: zone });
@@ -8,7 +9,7 @@ const dayOf = (iso: string, zone: string) => new Date(iso).toLocaleDateString("e
 export function dayWords(iso: string, zone: string, now: Date): string {
   const day = dayOf(iso, zone);
   if (day === dayOf(now.toISOString(), zone)) return "Today";
-  if (day === dayOf(new Date(now.getTime() - 86_400_000).toISOString(), zone)) return "Yesterday";
+  if (day === dayOf(new Date(now.getTime() - DAY_MS).toISOString(), zone)) return "Yesterday";
   return weekdayMonthDay(iso, zone);
 }
 

@@ -4,6 +4,7 @@ import type { Db } from "@/lib/domain/db";
 import { LINE_OF_BUSINESS, type LineOfBusiness } from "@/lib/domain/enums";
 import { and, eq, isNull } from "drizzle-orm";
 import { domain_owners, facts_registry, people } from "@/lib/domain/schema";
+import { deletedFactIds } from "@/lib/facts/delete";
 import { ensureFts, indexContentItem, metadataTagText, rawClient, tagText } from "../fts";
 import { APPROVED_TRUST, demoteToReview } from "../trust";
 import { existsSync } from "node:fs";
@@ -650,6 +651,9 @@ export async function importAll(db: Db, opts: ImportOptions = {}): Promise<Impor
 
   say("facts registry");
   const facts = present(paths.factsRegistry) ? readFactsRegistry(paths.factsRegistry) : [];
+  // D-539: a fact a person deleted in the app stays deleted, though the registry file still lists it.
+  const deleted = deletedFactIds(db);
+  if (facts.some((f) => deleted.has(f.fact_id))) say(`left out ${facts.filter((f) => deleted.has(f.fact_id)).length} facts deleted in the app`);
   writeFactRows(db, facts, { actor_id: "retrieve.import", correlation_id });
   counts.facts_rows = facts.length;
 
@@ -791,8 +795,12 @@ export function kbTrustStatus(governance: string, proofStatus: string): string {
  */
 export function writeFactRows(db: Db, facts: FactRow[], opts: { actor_id: string; correlation_id?: string }): void {
   const factsBefore = db.select().from(facts_registry).all();
+  // D-213: a name or unit a super admin set in the app stays.
   const factsNow = new Map(factsBefore.map((f) => [f.fact_id, f] as const));
+  // D-539: a fact a person deleted in the app stays deleted.
+  const deleted = deletedFactIds(db);
   for (const fact of facts) {
+    if (deleted.has(fact.fact_id)) continue;
     const row = keptFactFields(fact, factsNow.get(fact.fact_id));
     db.insert(facts_registry).values(row).onConflictDoUpdate({ target: facts_registry.fact_id, set: row }).run();
   }

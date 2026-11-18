@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { REGISTRY } from "@/lib/actions/registry";
 import { runAction, type ActionDef } from "@/lib/actions/define";
+import { clearFixturePeople } from "@/test/people";
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -268,6 +269,7 @@ describe("People page acts", () => {
 describe("pickerRoster", () => {
   it("lists everyone by name and marks who has a working writer or super admin sign-in", () => {
     const db = openDb(":memory:");
+    clearFixturePeople(db);
     const [zed, amy, vic, off] = ["Zed Writer", "amy Admin", "Vic Viewer", "Otto Off", "Bo Bare"].map((n) => person(db, n));
     const account = (p: { person_id: string }, role: "super_admin" | "writer" | "viewer", turned_off_at: string | null = null) =>
       db.insert(S.accounts).values({ person_id: p.person_id, actor_id: p.person_id, role, turned_off_at }).run();

@@ -160,11 +160,18 @@ test.describe("the same answer saved in two tabs", () => {
 
   test("on Draft › Document, the inline edit keeps its words and names who saved first", async ({ page }) => {
     await page.goto(`/rfps/${SGI}/drafting/document`);
-    await expect(async () => {
-      await page.getByRole("button", { name: "Edit", exact: true }).first().click({ timeout: 1_000 });
-      await expect(page.getByRole("form", { name: /^Edit 4\.01/ })).toBeVisible({ timeout: 2_000 });
-    }).toPass();
     const form = page.getByRole("form", { name: /^Edit 4\.01/ });
+    // D-522: Edit sits on the row, or in More when the row's mark has its own act (the tests above leave Nikki's newer version).
+    const more = page.getByRole("button", { name: /^More for 4\.01/ });
+    const inline = page.locator("[data-row]").filter({ has: more }).getByRole("button", { name: "Edit", exact: true });
+    await expect(async () => {
+      if (await inline.count()) await inline.click({ timeout: 1_000 });
+      else {
+        await more.click({ timeout: 1_000 });
+        await page.getByRole("menuitem", { name: "Edit", exact: true }).click({ timeout: 1_000 });
+      }
+      await expect(form).toBeVisible({ timeout: 2_000 });
+    }).toPass();
     await form.getByRole("textbox").locator("p").last().click();
     await page.keyboard.press("End");
     await page.keyboard.press("Enter");

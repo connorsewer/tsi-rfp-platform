@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { applyChange, bare, editChanges, squash, type EditChange } from "./edit-diff";
 import { issuerNamedIn } from "./inbox";
+import { DAY_MS } from "@/lib/time/day";
 
 /** A change counts once it was made in at least this many answers, across at least this many RFPs. */
 const EDIT_GROUP_MIN = { answers: 2, rfps: 2 } as const;
@@ -46,7 +47,7 @@ export interface EditGroup {
 
 const groupId = (entry: string, c: EditChange) => `${CANDIDATE_PREFIX}${createHash("sha1").update(`${entry}\u0000${bare(c.from)}\u0000${squash(c.to).toLowerCase()}`).digest("hex").slice(0, 20)}`;
 
-const addDays = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString();
+const addDays = (iso: string, days: number) => new Date(Date.parse(iso) + days * DAY_MS).toISOString();
 
 /**
  * Each change people made to words a draft took from a library entry, grouped by entry and

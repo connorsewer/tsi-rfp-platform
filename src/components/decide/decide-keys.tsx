@@ -40,11 +40,12 @@ export function DecideKeys({ hasForm }: { hasForm: boolean }) {
 
   useKeys(
     [
-      { keys: "d", label: "Go to the pursue decision", enabled: hasForm, run: () => (jumpToForm() ? undefined : false) },
-      { keys: "j", label: "Next section", run: () => move(1) },
-      { keys: "k", label: "Previous section", run: () => move(-1) },
+      { keys: "d", moves: true, label: "Go to the pursue decision", enabled: hasForm, run: () => (jumpToForm() ? undefined : false) },
+      { keys: "j", moves: true, label: "Next section", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous section", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the section's source",
         run: (e) => {
           // D-100: E means edit everywhere; a focused section opens its evidence with Enter.

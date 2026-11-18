@@ -1,0 +1,83 @@
+{
+ "key": "f38ee5f65911c6d8b2412ca1b5d451ee",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0941cf2467c72b42006af96140ec8c87d18e862cc7b3dc23fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0941cf2467c72b42006af96140ec8c87d18e862cc7b3dc23fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0941cf2467c72b42006af96140ec8c87d18e862cc7b3dc23fe",
+   "delta": "On **Plan & assign**, check the tasks, milestones and kick-off questions, then press **Confirm tier and plan**. You can add a task first with **Add task** if needed. [[/rfps/⟨id:1⟩/plan]]\n\nThe tier currently shown is **standard**. [[/rfps/⟨id:1⟩/plan]] Press the **Plan & assign** button below to go to the tier area."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0941cf2467c72b42006af96140ec8c87d18e862cc7b3dc23fe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0941cf2467c72b42006af96140ec8c87d18e862cc7b3dc23fe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11744,
+     "noCache": 3,
+     "cacheRead": 11546,
+     "cacheWrite": 195
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11744,
+     "input_tokens_details": {
+      "cache_write_tokens": 195,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 195
+      },
+      "cached_tokens": 11546
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11874
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0941cf2467c72b42006af9613ff3f887d187768d1af7f73773",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

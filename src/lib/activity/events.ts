@@ -29,6 +29,7 @@ const EVENT_LABEL: Record<string, string> = {
   "exhibit.put_back": "Exhibit put back on this RFP",
   "requirement.owner_assigned": "Writer assigned",
   "requirement.expert_set": "Expert chosen",
+  "requirement.checked": "Row checked",
   "requirement_gate.added": "Made a gate",
   "requirement_gate.removed": "Removed as a gate",
   "requirement_gate.category_changed": "Gate category changed",
@@ -172,6 +173,7 @@ const EVENT_LABEL: Record<string, string> = {
   "proposed_change.rejected": "Proposed change rejected",
   "proposed_change.put_back": "Best guess put back",
   "drafting.notes_saved": "Drafting notes saved",
+  "drafting.speed_set": "Drafting speed set",
   "drafting.stopped": "Drafting run stopped",
   "export.xlsx_filled": "Questionnaire filled",
   "export.xlsx_working_copy": "Excel working copy downloaded",
@@ -233,6 +235,7 @@ const EVENT_LABEL: Record<string, string> = {
   "matrix_note.approved": "Matrix notes approved",
   "required_artifact.provided": "Form or exhibit provided",
   "required_artifact.cleared": "Form or exhibit cleared",
+  "required_artifact.placed": "Form linked to its pages in the RFP",
   "bid_decision.revised": "Bid decision revised",
   "response_item.written": "Answer written",
   "response_item.draft_declined": "Draft declined",
@@ -268,6 +271,8 @@ const EVENT_LABEL: Record<string, string> = {
   "library.facts_changed": "Library answers reread for a changed fact",
   "library.swept": "Library tidied",
   "fact.added": "Fact added",
+  "fact.deleted": "Fact deleted",
+  "fact.restored": "Deleted fact put back",
   "fact.value_changed": "Fact changed",
   "fact.details_set": "Fact name or unit changed",
   "fact.confirmed": "Fact confirmed",
@@ -398,7 +403,7 @@ export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? 
 export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? "Other AI work";
 
 /** The three kinds of actor as a person reads them. Integrations are the AI gateway and the CRM. */
-export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
+export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "Signet", integration: "Integration" };
 
 /** Where a related object is shown, by stage, so an audit row is one click from its evidence. */
 const OBJECT_HOME: Record<string, { path: string; stage: string }> = {

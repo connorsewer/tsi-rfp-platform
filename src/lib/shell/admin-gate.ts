@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { ADMIN_HOURS } from "./admin-hours";
 
 /**
  * Super-admin edits (People, RFP details, closing an RFP) until per-person sign-in lands.
@@ -10,7 +11,7 @@ import { cookies } from "next/headers";
  * (`superAdmin()` in src/lib/shell/me.ts, which acts call). It still sets up the first account.
  */
 export const ADMIN_COOKIE = "rfx_admin";
-export const ADMIN_HOURS = 12;
+export { ADMIN_HOURS };
 
 export const adminGateOn = (password = process.env.ADMIN_PASSWORD) => Boolean(password);
 

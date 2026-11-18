@@ -6,6 +6,7 @@ import { searchContent } from "@/lib/retrieve/search";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
 import { APPROVED_SQL_LIST } from "@/lib/review/approved";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-132. A practice RFP: made from the app for one person when they ask for it, so the tour can
@@ -64,7 +65,7 @@ function matches(db: Db, question: string) {
  */
 export function startPractice(db: Db, actorId: string, now: Date = new Date()): string {
   const at = now.toISOString();
-  const day = (n: number) => new Date(now.getTime() + n * 86_400_000).toISOString();
+  const day = (n: number) => new Date(now.getTime() + n * DAY_MS).toISOString();
   const found = SEEDS.map((seed) => (seed.drafted ? matches(db, seed.text) : null));
   return db.transaction((tx) => {
     tx.update(practice_rfps).set({ retired_at: at }).where(and(eq(practice_rfps.actor_id, actorId), isNull(practice_rfps.retired_at))).run();
@@ -89,7 +90,7 @@ export function startPractice(db: Db, actorId: string, now: Date = new Date()): 
       })
       .run();
     tx.insert(practice_rfps).values({ rfp_id, actor_id: actorId, created_at: at }).run();
-    // D-151: the Triage checks are on the record, so the practice pursue isn't refused.
+    // D-151: the Triage checks are on the record, so the practice pursue isn't refused even with D-520's switch turned back.
     tx.insert(portal_checklists)
       .values({ rfp_id, portal_name: "Fairview supplier portal", downloadable_files_checked: true, attested_by: actorId, attested_at: at, last_checked_at: at })
       .run();

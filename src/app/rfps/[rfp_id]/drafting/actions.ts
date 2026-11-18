@@ -45,6 +45,8 @@ export const startFromLastTimeAction = serverAction("answer_reuse_last_time", (r
 
 /** Approves every clean answer, each on its own record; re-read at the moment of approval. */
 export const approveCleanAnswersAction = serverAction("answer_approve_clean", (rfp_id: string) => ({ rfp_id }));
+/** D-530: one section's clean answers, from its heading on the Document page; held for Undo before it is sent. */
+export const approveSectionCleanAction = serverAction("answer_approve_clean", (rfp_id: string, section_id: string) => ({ rfp_id, section_id }));
 
 /** D-115. Revise with a note: the next version of the answer as it stands. The checks read it after, as after a draft. */
 export const reviseAnswer = serverAction("answer_revise_version", (rfp_id: string, fd: FormData) => ({ rfp_id, requirement_id: String(fd.get("requirement_id") ?? ""), note: String(fd.get("note") ?? "") }));
@@ -60,6 +62,9 @@ export const unlinkSameQuestionAction = serverAction("requirement_unlink_same", 
 
 /** D-178. The RFP's drafting notes: new drafts and revisions follow them. */
 export const saveDraftingNotes = serverAction("drafting_notes_save", (rfp_id: string, fd: FormData) => ({ rfp_id, notes: String(fd.get("notes") ?? "") }));
+
+/** D-515. The RFP's drafting speed, Standard or Full: new drafts and revisions follow it. */
+export const setDraftingSpeedAction = serverAction("drafting_speed_set", (rfp_id: string, speed: string) => ({ rfp_id, speed }));
 
 /** D-178. The consistency pass: every drafted answer read together, edits proposed. Approved answers are read, never edited. */
 export const checkConsistencyAction = serverAction("drafting_check_consistency", (rfp_id: string) => ({ rfp_id }));

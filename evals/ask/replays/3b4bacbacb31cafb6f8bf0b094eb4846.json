@@ -1,0 +1,77 @@
+{
+ "key": "3b4bacbacb31cafb6f8bf0b094eb4846",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00909dbf1ae4dca0006afc6381964c87d1929381480209bc1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00909dbf1ae4dca0006afc6381964c87d1929381480209bc1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00909dbf1ae4dca0006afc6381964c87d1929381480209bc1a",
+   "delta": "Press the card to send gate 3.09 to Finance. Their reply will be due by the end of October 8, Eastern time. Nothing has been sent yet. [[⟨id:49⟩]][[⟨id:75⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00909dbf1ae4dca0006afc6381964c87d1929381480209bc1a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00909dbf1ae4dca0006afc6381964c87d1929381480209bc1a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24907,
+     "noCache": 3,
+     "cacheRead": 24683,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 92,
+     "text": 92,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24907,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 24683
+     },
+     "output_tokens": 92,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24999
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00909dbf1ae4dca0006afc6380ad5887d1b242e4ca06aedf6e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
