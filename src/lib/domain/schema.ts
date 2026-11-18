@@ -1204,8 +1204,14 @@ export const fact_requests = sqliteTable(
     status: text({ enum: E.FACT_REQUEST_STATUS }).notNull().default("open"),
     decided_by: text(),
     decided_at: text(),
+    /** D-513. `question`: a fact read in sent bids, asked of a department. Null for a gate proposal or a change request. */
+    origin: text({ enum: E.FACT_REQUEST_ORIGIN }),
+    /** D-513. The fact's name for a question; `value_text` holds the suggested value. Null on other requests. */
+    label: text(),
+    /** D-513. The department a question is for. Routing only: anyone who edits may answer it (D-536). */
+    department_id: text().references(() => departments.department_id),
   },
-  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id)],
+  (t) => [index("fact_requests_open_idx").on(t.status, t.fact_id), index("fact_requests_origin_idx").on(t.origin, t.status)],
 );
 
 export type GovernanceFlag = {

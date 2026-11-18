@@ -18,9 +18,10 @@ export function FactAsks({ requests: all, values, canAdd = false }: { requests: 
   const [busy, setBusy] = useState<string | null>(null);
   // A viewer reads the asks; deciding them is a writer's.
   const canWrite = useCanWrite();
-  const requests = all.filter((r) => !r.proposed);
+  // D-513: questions from sent bids have their own view (Show › Questions from sent bids).
+  const requests = all.filter((r) => !r.proposed && !r.question);
   const proposed = all.filter((r) => r.proposed);
-  if (!all.length && !values.length) return null;
+  if (!requests.length && !proposed.length && !values.length) return null;
   const run = (key: string, act: () => Promise<{ ok: boolean; message: string }>) => {
     setBusy(key);
     start(async () => {

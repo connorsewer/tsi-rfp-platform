@@ -7,7 +7,7 @@ import { refusal } from "@/lib/actions/refusals";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
 import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventRow } from "@/lib/domain/events";
-import { fact_requests, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { departments, fact_requests, requirement_gates, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 
 /**
  * D-194 3e. A fact someone heard, proposed where it bites: on a gate that reads unmet for lack of
@@ -20,7 +20,7 @@ import { fact_requests, requirement_gates, requirements, rfp_opportunities, work
  * fact keeps that in its words, so a vendor's authorization is never read as TSI's.
  */
 
-const NEW_FACT_PREFIX = "new-";
+export const NEW_FACT_PREFIX = "new-";
 export const PROPOSED = "fact.new_proposed";
 export const WITHDRAWN = "fact.new_withdrawn";
 export const STATEMENT_MAX = 300;
@@ -140,19 +140,39 @@ export function proposeFact(db: Db, principal: Principal, i: ProposeInput): Prop
   return { ok: true, request_id, fact_id };
 }
 
-/** What a new-fact request holds: its holder, from the proposal's event. */
-export interface Proposal {
+/** A gate proposal (D-194 3e): what holds it, from the proposal's event. */
+export interface GateProposal {
+  kind: "gate";
   holder: Holder;
   said_by: string | null;
 }
 
+/** D-513. A fact read in TSI's sent bids, asked of the department that keeps it: its name and the department, from the request. */
+export interface QuestionProposal {
+  kind: "question";
+  label: string;
+  department_id: string | null;
+  /** The department's name, or null when the request names none or it is gone. */
+  department: string | null;
+}
+
+/** What a new-fact request is: a gate proposal or a question. Each caller handles both; a question never takes the gate path. */
+export type Proposal = GateProposal | QuestionProposal;
+
 /**
- * The proposal behind a new-fact request. Null for a request on an existing fact. A proposal whose
- * event is gone or names no known holder refuses (`proposal_holder_missing`): what holds it is never
- * guessed, so a vendor's authorization can't be added as TSI's.
+ * The proposal behind a new-fact request. Null for a request on an existing fact. A question (D-513) reads from its
+ * request row. A gate proposal whose event is gone or names no known holder refuses (`proposal_holder_missing`): what
+ * holds it is never guessed, so a vendor's authorization can't be added as TSI's.
  */
 export function proposalOf(db: Db, fact_id: string): Proposal | ActionRefusal | null {
   if (!isNewFactId(fact_id)) return null;
+  const q = db
+    .select({ label: fact_requests.label, department_id: fact_requests.department_id, department: departments.name })
+    .from(fact_requests)
+    .leftJoin(departments, eq(departments.department_id, fact_requests.department_id))
+    .where(and(eq(fact_requests.fact_id, fact_id), eq(fact_requests.origin, "question")))
+    .get();
+  if (q) return { kind: "question", label: q.label ?? "", department_id: q.department_id, department: q.department };
   const e = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
@@ -160,7 +180,7 @@ export function proposalOf(db: Db, fact_id: string): Proposal | ActionRefusal | 
     .get();
   const m = (e?.metadata ?? {}) as { holder?: unknown; said_by?: unknown };
   if (!(HOLDERS as readonly unknown[]).includes(m.holder)) return refusal("proposal_holder_missing");
-  return { holder: m.holder as Holder, said_by: typeof m.said_by === "string" ? m.said_by : null };
+  return { kind: "gate", holder: m.holder as Holder, said_by: typeof m.said_by === "string" ? m.said_by : null };
 }
 
 /** The registry row a confirmed proposal becomes: the person's words as its name, and whose it is as its value. */

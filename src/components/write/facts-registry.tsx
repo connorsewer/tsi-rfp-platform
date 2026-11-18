@@ -22,6 +22,8 @@ import { monthDay, monthDayYear } from "@/lib/format/date";
 import { ROLE } from "@/lib/design/roles";
 import { registryFacts } from "@/lib/facts/registry-facts";
 import { FactProposals } from "./fact-proposals";
+import { FactQuestions } from "./fact-questions";
+import type { FactRequestRow } from "@/lib/facts/fact-home";
 import { cn } from "@/lib/utils";
 import { Tip } from "@/components/tsi/tip";
 import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
@@ -99,7 +101,9 @@ export function FactsRegistryView({
   asks,
   add,
   keeping,
+  questions = [],
   summary = "line",
+  mine = [],
 }: {
   rfpId: string | null;
   rows: RegistryRow[];
@@ -115,9 +119,13 @@ export function FactsRegistryView({
   keeping?: { canEdit: boolean; pickers: KeepingPickers };
   /** "none" when the page's title row already says the count line. */
   summary?: "line" | "none";
+  /** D-513: Library › Facts's questions from sent bids, each for a department, and the departments the person is in. */
+  questions?: FactRequestRow[];
+  mine?: string[];
 }) {
   const [p, setP] = useQueryStates({ proof: parseAsString, check: parseAsString, owner: parseAsString, cycle: parseAsString, sort: parseAsString, q: parseAsString, used: parseAsString, view: parseAsString, ev: parseAsString }, { history: "replace" });
   const proposed = p.view === "proposed";
+  const asking = p.view === "questions" && questions.length > 0;
   const [cursor, setCursor] = useState<string | null>(null);
   const findRef = useRef<HTMLInputElement>(null);
 
@@ -204,30 +212,32 @@ export function FactsRegistryView({
           {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Owner" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
           {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
-          {(rfpId || proposals.length > 0 || proposed) && (
+          {(rfpId || proposals.length > 0 || proposed || questions.length > 0) && (
             <FacetMenu
               name="Show"
-              value={proposed ? "proposed" : usedHere ? "used" : null}
-              options={[...(rfpId ? ["used"] : []), ...(proposals.length > 0 || proposed ? ["proposed"] : [])]}
+              value={asking ? "questions" : proposed ? "proposed" : usedHere ? "used" : null}
+              options={[...(rfpId ? ["used"] : []), ...(proposals.length > 0 || proposed ? ["proposed"] : []), ...(questions.length > 0 ? ["questions"] : [])]}
               anyLabel="Every fact"
               tip="Facts this RFP uses, or every fact · U"
-              onChange={(v) => void setP(v === "proposed" ? { view: "proposed" } : { view: null, used: v === "used" ? null : "all" })}
-              labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : `Proposed from the library · ${proposals.length}`)}
+              onChange={(v) => void setP(v === "proposed" || v === "questions" ? { view: v } : { view: null, used: v === "used" ? null : "all" })}
+              labelFor={(k) => (k === "used" ? `Used in this RFP · ${usedCount}` : k === "questions" ? `Questions from sent bids · ${questions.length}` : `Proposed from the library · ${proposals.length}`)}
             />
           )}
           <FindField ref={findRef} value={p.q ?? ""} onChange={(q) => void setP({ q })} label="Find a fact" />
-          {keeping && !proposed && (
+          {keeping && !proposed && !asking && (
             <div className="ml-auto flex items-center gap-2">
               <SortMenu value={sort} options={FACT_SORTS} labelFor={(v) => FACT_SORT_LABELS[v]} onChange={(v) => void setP({ sort: v === "fact" ? null : v })} />
               <ExportButton onClick={exportFile} shown={shown.length} noun="facts" />
               {add}
             </div>
           )}
-          {add && !(keeping && !proposed) && <div className="ml-auto">{add}</div>}
+          {add && !(keeping && !proposed && !asking) && <div className="ml-auto">{add}</div>}
         </div>
         {asks}
       </div>
-      {proposed ? (
+      {asking ? (
+        <FactQuestions questions={questions} canAnswer={!!keeping?.canEdit} mine={mine} />
+      ) : proposed ? (
         <FactProposals proposals={proposals} people={people} />
       ) : (
       // On a phone each fact is a phone row (D-286): the fact, its value and source under it, and a Proof mark only on a row

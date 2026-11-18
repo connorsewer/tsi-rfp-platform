@@ -28,6 +28,7 @@ import { DIRECTORY_REVERSERS } from "@/lib/people/directory-undo";
 import { reverseRename } from "@/lib/people/area-undo";
 import { TEAM_NOTE_REVERSERS } from "@/lib/decide/team-notes";
 import { PROPOSE_REVERSERS } from "@/lib/facts/propose";
+import { REQUEST_REVERSERS } from "@/lib/facts/request-undo";
 import { INSIGHT_REVERSERS } from "@/lib/insights/kept-undo";
 import { EXHIBIT_REVERSERS } from "@/lib/exhibits/undo";
 import { FINAL_QA_REVERSERS } from "@/lib/export/final-qa-start";
@@ -76,6 +77,8 @@ export const REVERSERS: Partial<Record<WorkflowEventType, Reverser>> = {
   // D-194: a note for the decision package.
   ...TEAM_NOTE_REVERSERS,
   ...PROPOSE_REVERSERS,
+  // D-513: an answer to a fact request or question, opened again.
+  ...REQUEST_REVERSERS,
   // D-211: comments Ask wrote, changed or settled as the person.
   ...COMMENT_REVERSERS,
   // D-217: a table kept on, or taken off, the person's Insights.
