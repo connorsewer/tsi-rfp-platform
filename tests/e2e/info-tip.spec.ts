@@ -47,15 +47,19 @@ test("an info tip opens and closes on a tap, and the act beside it still works",
   await page.getByRole("heading", { level: 1 }).first().tap();
   await expect(next).toHaveAttribute("aria-expanded", "false");
 
-  // Enter on the focused icon opens and closes it; Escape closes it.
+  // Enter on the focused icon opens and closes it; Escape closes it. Whether a focus() from a script
+  // opens the tip depends on the browser's focus-visible rules after the taps above, so the test waits
+  // two frames for that to settle and then toggles from whatever state it finds.
   await icon.focus();
-  const before = await icon.getAttribute("aria-expanded");
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  const before = (await icon.getAttribute("aria-expanded")) === "true" ? "true" : "false";
   const after = before === "true" ? "false" : "true";
   await page.keyboard.press("Enter");
   await expect(icon).toHaveAttribute("aria-expanded", after);
   await page.keyboard.press("Enter");
-  await expect(icon).toHaveAttribute("aria-expanded", before!);
+  await expect(icon).toHaveAttribute("aria-expanded", before);
   if (before !== "true") await page.keyboard.press("Enter");
+  await expect(icon).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(tip).toBeHidden();
 

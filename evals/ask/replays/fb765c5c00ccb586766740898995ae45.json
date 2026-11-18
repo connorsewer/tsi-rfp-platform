@@ -1,0 +1,97 @@
+{
+ "key": "fb765c5c00ccb586766740898995ae45",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_03c066edec5aa2f4006afc648edebc87d1b11aeff35dd64b5b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c066edec5aa2f4006afc648edebc87d1b11aeff35dd64b5b",
+     "reasoningEncryptedContent": "gAAAAABq_GSOv18cQ9jxGz1TbBjVFDdRw9HUdGJwrH5LL0QwTnYX9VILw9yXfwJggqKCpF6bmCMzszknNwlGKdyPaAgMhVa29tHYYnXl4jxUmIoFr9p_xEBfMhkMuekLHiIWPp0MG5ZaeriAi3p-7cfaKLgCPRo9_RFtnUAw9PQGQ9ji2mYTOsM-WaW7hgKhRe7sEPU6yaQPueXrG-Bp65y8IvDKkSAo0VTiG8XQZPurnqkRZ0GUAibFSOIFQIEfYwObk3d_lPECu-XKFTBzJNIjtiO1OtSHJSP4kblwl25gqmg4jibDXx69nm1akBT2c9k3gDF19mnnSIMZPrG5pbg9vCUrMf0qWCOhwmo8hec9X1_sbx_0OWL2H95tkyFN3eaX26J7o6w8OTXUHRvzhPZQr64JhUquNLBv4oFuhrWBN98J383iBBOrS6k1NXx3GWdT90Tce0psPPxTEkCR8aivQzYvKVSrxfZtCGGNRK00SQ-K48FOi8l3e2Fr0TgGycQyrtkld256Y5EjKUunT96Jhbatw6JlvBr4C9-3mwmnG8J6z_lFBS9bQsaq98FMbM5mcgDNzjQz8umxnMlfHYnanpXa1J7OWlXQp6vOQaozqHOl8xbOcFP-aVT0m-Vxdo5EAOEzNbLm5SQefv8BrepaPN8P0CEEIfMY15MiwvyWFnZLd_9XbqtEe1nOuFiZpJtn_joQOO69CMlNaN3X72wLJKFpBKCoROWUCLKORF_cjhYW1Is4lcsRYoA6MgqbnnPJJ3lxwtNV8n9Ru5tt0-Phb92ZMm4oSJeHXn7Tse8htyjSRP0_uGSNV-AIlWDXys-oTispxE24rh3lAaGk7iA2L-oPh1Br36lbvaKRufRwlnYKkP1fD62D1_FQnSWcL5Fl2UGjgq636CD9NC9SGUPIuHhF-GYo9-MVIxFZN5PAXW0Xa_naUptmg5-V8h1TlOTXqbqnks1xJ26-eTmfePDIiAWZlkBRpfbQdzWoYj8iMvrtgm6Do9fJ8Kj8tzuv9uebHrX8ypfAEnq96DhHydScVa6U8NUlybhWZ9cPHR2Fyn07ZIMnqTP5dA194-kmvaLriqcVQwPRVWLHXTRaAs4cUzE6oW2b64LunSJR2ftcbtmIr63mlUnKgmT74y5LH6VLjHuGLq-vJ9Gmh5U-ZE25Y7lnqJdj99jm7QekcO6ajUueNr6vKfZMw-tfc85FFblcWxRrEcx2k_Ukt0MpjMgrCI20g69rNzdp78CsCq6um1jAeKldZFDH0BitLOSvlUEYlg_PUDzLsr9mvM9V_EchV1DiIQG6uPaMBlf9MVPX75z6EesPtV7AA2QSGJhj5IYSjnwWKp05BQ6WrRiMwIjMYifRFPiohIWNjGQ_qdpkt3VVcZDkZy8="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_03c066edec5aa2f4006afc648edebc87d1b11aeff35dd64b5b:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_03c066edec5aa2f4006afc648edebc87d1b11aeff35dd64b5b",
+     "reasoningEncryptedContent": "gAAAAABq_GSPd5xXwdKZdSztDUVtVtVk2UKzothnvNcgdO87KsEIX-9IGDj48VW4FDqMn7X1G_3FJJ8npe_mkQqDvkhPJSdgtJk6mFZ58S0zdyvmrg33mvfMriz_4Q3cwI7i51bAidteD7vqt2iqAWAKXrFOxi8yPA8sae2P5twN8Kncfq0foxDxOhSY-8bH2h4mWw-2AqlJdVojUW0XfyMcPt5Y_944Z_q1d7D2ECmA1OJAiQZyOYHml_mKAPes9HfW7ZQ2lwfsbL5RAAz2l_zAs5MFE-1jNj5vSt0Glx35kg8DMir3Tjsuj4xEFaw4dUKu_Q5rGBcoeLFNSM3lRrxLZCkfv5Scykc_BlG4-6tpLJPcO7Eb01hn3MG28NM7CUcQTQLGTVpsrq5EAcqwZWKPFJDX7Lt1UyMcrHF2vs4wZff9Tqcoigl2szjolpgn8GmiIvCytqAV3R4amFNvZ2kMZfj2I_LCtC3c3lkpTW7jksRJDe6zvuTTBseydtnycdIFgKB10TkA4OeUICTIoaUJ3A9c3fQvWxENpe0eisvd6WolV_R6feIhENo-dnU3LeH0MijcIn9V0iH2K9slEiQ7ucltw5da97vFKESqOXKBpGrP8Rlwmd6RKBV41nU824yqjdPzSkNYlOlRxG3bSl4zFSwahePLTwVs-YyQEi9Ypi8D2K9y_XhL_21ufk01rB6_w7iXMIsiq7eZ9XN_vQgxM67dZiw9jKpxHOjwrZVXv01GmXq5UtbjsV3GU8o-GNRkF5SJGVh_YtIAi1rDeq0t_RgJXBl4vNkQo_ZrbFW6vb-C1m4PtalmTpGfYJaFKI6mWyzthCR7ri-Yr6XXtCOCB-cATn65F_REt-VkLCQbNBq5F-4xkIeeDRubZomOswOMTlhViT3zoFYQsvQDICUTC6rjq6sRm10BhheDyQD94tAtkCA8oqykMBobr3GnNFQ9j65k-dPAYhMpIkVo9w2hFbjudl6xceGro5Q7voRzTF22CBfXr_5FXEWuf7CeXcrYUdaEIyAwr_9xMMlqsGY5ajrUxoEwFoX2IQGJ0IqkmrXUpbJHok0r6pQHkGxPp7sUlW__97I-2rGKep2fAxPw2wgZ-tZaw3-2amTDVYNSlg4IcaPD6Tr9p7sJRIePWWOjDkEoyrpZVsNo6jxeoyWy2ufyatJsdw6gLaUyfgoyOCPbOvAKvRqFA7vYgjw28yiUIbrBemxIKEojx6TePbNwr1QW3LIy5uXJKABrVyipr893zw8jRY0ZlDYTlHYCUETC46jezDFMNrfutY4UaOcPeX3O8X5eUWu7ZDgDeyxYTp1-cBr3qAYF5JuWBt-NPXcffquxwMLXxuPdsEqU2Yk2YvXanrlVv4qe6ZZe6TFYeU2NNuUEAvGeAZqyrU2NyqpSnP-FRG2aR0iYfuADJToX4YKpItU9ko87MzzyBaWxWR7ruou5ouaePhcHDsPdrAjxVD65IfKp8dEl7QB73P0MP6m07_dO___fdVJiqrjLMiRRH01BZuq8xpeOOJuv_LmO5mj-DyDMBwfljSrHEder4CpICKD8cI-vaLMfefbuSVs9OqNimM6tK9To2DDvlZUZc_qm2Epam_GL9UZbfwDGI519938cQftoQSELZK7Ylcs5XOgarBrQ5JlR-7bWKoxX0h29_7fyzRCCGottdx5Zy8JK6DaTELjQ_HxmRubKQkGFPIH7iG8kp5FO3BVHeovLp-80mZNsisFLeuJtNPpUu4xfTygkGTrFoxDdc1JOvotMPeyeGi5OuDbbJDiwyG2NVIlD3YB18cQBuS__DhwUridFlPOokpu0ZCAGJyUxGyAAvcOJBWMBxMnvU0wTVGkbU48vehN-0yirwbo7i6A1AngGhS48MLkEMBGNTJ_ndRY_sr1Wgz9--3dbprBd4pu6LYZKAG2jvN_FkdPCwl6SETrWIdoRPzU4R-xE-95ES49E1_phxpYq_cJtjBk1nIE-dh6D12Onj-xKXf_wY8QBKXNerplnRkDBmsdtofdslZOHNhWX5npkMvgklb04stBzd3eO68vlny-0qFUPOysEh-lmaJj1OeIxzleW1iqr8ui3bZboGkUB_U7R1GTbALTAsjcK_0scMRxeEDCg-ARRRl3vX9_8XQmpjty5S25eKal9kMisN5g72JngGhDSHukO93u3nmCs6wvnQ7uCfizneL2CvMofQOi2vZAXX4mmnt7sg5uev7vzayYrKHk3YZEZUgnp9lAlyJJcuD82sOaU02fKYXZCsTSeEMpavm_XJPwtJOoW4bzsoK56HOYz3sxJY67adE6fxYYyONgE84dTVBfKsBjhYgTh8MeQ58UFrv6BGELrhIYnEE-j3hxWV9bZYZNj3JYa0U9momfn1ZleWppYPJIZQAH0J0SjReiyFHsLjfdrdpXBLg-beCD8dkMbByordlexDQMUgKGXRrH_msU9f474hOG-YHHF3D5UPfrxMM6OfmFCk4Cga6ZB9oXoGY1t6YtWxK2QgRlq7fOfKCX3mfajJtTp3GUYxmRKJ9AGFq308mH5oY1yubaX0u0tKiYoUmz0bjz95r_B4yVzFfk1jSGbOpR8zQJL_RDplXOGXQf3kooq1wWnJWQVYABvEAjsf7baV9UGaBN6hdj7e6bjwKtUM8JGOTnv5RnelWgbYqp592Kd_sjYF6BoF5uOae1seHfSDrCIHAiRf1xs8IimeDPCN7pC1KxhZMAZ5-MdxK1DTXX9IYJjngDpG9GeNzRfk6thp05v571A_MKfWkqhQj7SsSuNyPIGn3aDvWGq0bMclCT7fA47SDdyltScBQFD_bFFQxO8RNneBAnZlSDt-cyMFUxlb9OOOGfqeMRzdJ14t3QLgnCP88GDB-1l5nl0Vu3kgrhAilvloz6elxNcdmvuJBNlqm841K9Jt9fVTElsD5yOp-ZyMoBnr6wi8Pl1tW3xuWMm1-Kw1-8GIfwm8KFwvSPoCa9OVIYMK07EwB54z6WpxSXGfwnT-xKIGXeoJIA2alTyzk62AYxMLRyHOFs-WIAxUmZ6Vm7OrQgMFyeTk2U="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_9FixOFNUvGPm1ktl13eZypRF",
+   "toolName": "library_entry_edit"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_9FixOFNUvGPm1ktl13eZypRF",
+   "delta": "{\"content_item_id\":\"⟨id:1⟩\",\"title\":null,\"body\":\"An outside firm runs a penetration test of TSI's external network every year. Findings are tracked to closure by the security team and reported to clients on request.\",\"note\":\"Change the last sentence to: Findings are tracked to closure by the security team and reported to clients on request.\",\"base_version\":1}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_9FixOFNUvGPm1ktl13eZypRF"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_9FixOFNUvGPm1ktl13eZypRF",
+   "toolName": "library_entry_edit",
+   "input": "{\"content_item_id\":\"⟨id:1⟩\",\"title\":null,\"body\":\"An outside firm runs a penetration test of TSI's external network every year. Findings are tracked to closure by the security team and reported to clients on request.\",\"note\":\"Change the last sentence to: Findings are tracked to closure by the security team and reported to clients on request.\",\"base_version\":1}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03c066edec5aa2f4006afc648f208887d1b598d6fef9cf12a2"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9802,
+     "noCache": 3,
+     "cacheRead": 9370,
+     "cacheWrite": 429
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 109,
+     "reasoning": 30
+    },
+    "raw": {
+     "input_tokens": 9802,
+     "input_tokens_details": {
+      "cache_write_tokens": 429,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 429
+      },
+      "cached_tokens": 9370
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 30
+     },
+     "total_tokens": 9941
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03c066edec5aa2f4006afc648d775887d19a8cb78313d10237",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -10,7 +10,8 @@ import { fact_stewardship, facts_registry, people, workflow_events } from "@/lib
 import { adoptProposal, dismissProposal, factProposals } from "./proposals";
 import { planFactDetails, setFactDetails } from "./details";
 import { applyFactWording, previewFactWording, undoFactWording } from "@/lib/library/fact-wording";
-import { APP_SOURCE, changeFactValue, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
+import { APP_SOURCE, changeFactValue, checkedOn, confirmFact, DEFAULT_REVIEW_DAYS, setFactOwner } from "./stewardship";
+import { monthDayYear } from "@/lib/format/date";
 import { REVIEW_DAYS_MAX, REVIEW_DAYS_MIN, REVIEW_RANGE_WORDS } from "./terms";
 
 /**
@@ -83,10 +84,12 @@ function dismissPreview(db: Db, i: { key: string }): Preview {
   };
 }
 
-function confirmPreview(db: Db, i: { fact_id: string }): Preview {
+function confirmPreview(db: Db, i: { fact_id: string; on?: string | null }): Preview {
   const fact = factOf(db, i.fact_id);
   if (!fact) return nope("No registry fact with this id.");
-  return { says: `Confirm ${fact.label} still reads ${fact.value_text}, as of today`, shows: { fact: fact.label, value: fact.value_text }, versions: factVersion(fact) };
+  const when = checkedOn(i.on);
+  if ("refused" in when) return nope(when.refused);
+  return { says: `Confirm ${fact.label} still reads ${fact.value_text}, as of ${when.day ? monthDayYear(when.at) : "today"}`, shows: { fact: fact.label, value: fact.value_text, ...(when.day ? { checked_on: when.day } : {}) }, versions: factVersion(fact) };
 }
 
 /**
@@ -186,7 +189,7 @@ export const REGISTRY_ACTIONS = {
     title: "Rename a fact or change its unit",
     describe: "Changes a registry fact's name or unit, the unit the number check reads its figures in, and leaves its value as it is.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "reversed",
     input: z.object({
       fact_id,
@@ -202,16 +205,15 @@ export const REGISTRY_ACTIONS = {
   fact_confirm: defineAction({
     name: "fact_confirm",
     title: "Confirm a fact is still true",
-    describe: "Records, under the person's name, that a registry fact's value was checked today and is still correct.",
+    describe: "Records, under the person's name, that a registry fact's value was checked, today or on an earlier day, and is still correct.",
     class: "confirm",
-    who: "super_admin",
-    undo: "none",
-    input: z.object({ fact_id }),
+    who: "writer",
+    undo: "reversed",
+    input: z.object({ fact_id, on: z.string().nullish().describe("The day it was checked, yyyy-mm-dd, today or earlier; null for today.") }),
     refresh: everywhere,
     person: [],
     preview: (i, { db }) => confirmPreview(db, i),
-    lasting: "The fact reads as checked today, under the person's name, until its next check falls due.",
-    run: (i, { db, principal }): Said => confirmFact(db, { fact_id: i.fact_id, actor_id: principal.actor_id }),
+    run: (i, { db, principal }): Said => confirmFact(db, { fact_id: i.fact_id, on: i.on, actor_id: principal.actor_id }),
   }),
 
   /** The fact's owner, their backup, and how often it is checked. Each field left out keeps what it is now. */
@@ -220,7 +222,7 @@ export const REGISTRY_ACTIONS = {
     title: "Set a fact's owner",
     describe: "Sets the owner who keeps a registry fact true, their backup, and how often it is checked.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "reversed",
     input: z.object({
       fact_id,
@@ -239,15 +241,14 @@ export const REGISTRY_ACTIONS = {
     title: "Change a fact's value",
     describe: "Gives a fact added in the app a new value, with where it comes from; every library answer that states it is read again against it.",
     class: "confirm",
-    who: "super_admin",
-    undo: "none",
+    who: "writer",
+    undo: "reversed",
     input: z.object({ fact_id, value_text: z.string().describe("The new value, as it should read."), where: z.string().describe("Where the new value comes from: a document or a person.") }),
     // The value is TSI's record. Ask words it from a record it read; where it comes from is the person's.
     person: [{ name: "where", label: "Where the new value comes from", kind: "line", required: true, fromSource: true }],
     wording: [{ name: "value_text", label: "New value", kind: "line" }],
     refresh: everywhere,
     preview: (i, { db }) => changePreview(db, i),
-    lasting: "Every library answer that states the fact is read again against the new value, and those verdicts are not put back.",
     run: (i, { db, principal }): Said => changeFactValue(db, { ...i, actor_id: principal.actor_id }),
   }),
 
@@ -257,7 +258,7 @@ export const REGISTRY_ACTIONS = {
     title: "Add a proposed figure as a fact",
     describe: "Adds a figure the library states often as a verified registry fact, with its name, value and source, and links the answers that state it.",
     class: "confirm",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     input: z.object({
       key: z.string().min(1).describe("The proposed figure's key, from Facts (library_proposes[].key)."),
@@ -285,7 +286,7 @@ export const REGISTRY_ACTIONS = {
     title: "Match library answers to the Facts list",
     describe: "Changes the chosen library answers' wording to match the Facts list, from fixed rules on the facts' values, each as its next version.",
     class: "confirm",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     back: { act: "fact_wording_undo" },
     input: z.object({
@@ -310,7 +311,7 @@ export const REGISTRY_ACTIONS = {
     title: "Undo a Facts list wording change",
     describe: "Puts back the words a Facts list wording change replaced, as each answer's next version, for every answer nobody has edited since.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     input: z.object({ batch_id: z.string().min(1).describe("The change's batch id, from fact_wording_apply's result.") }),
     refresh: () => [...everywhere(), "/content"],
@@ -328,7 +329,7 @@ export const REGISTRY_ACTIONS = {
     title: "Dismiss a proposed figure",
     describe: "Dismisses a figure the library states often, so Facts never proposes it as a fact again.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     input: z.object({ key: z.string().min(1).describe("The proposed figure's key, from Facts (library_proposes[].key).") }),
     refresh: everywhere,

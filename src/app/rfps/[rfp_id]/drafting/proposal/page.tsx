@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import { FileText } from "lucide-react";
 import { asc, eq } from "drizzle-orm";
 import { PageFrame } from "@/components/tsi/page-header";
@@ -108,7 +109,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={canDraft}
         clientShort={rfp.client_short_name}
-        canEditDetails={!signInOn() || viewer.role === "super_admin"}
+        canEditDetails={!signInOn() || mayEdit(viewer.role)}
         summaryFrom={summaryQuestion(db, rfp_id)}
         summaryRead={summaryRead(db, rfp_id)}
         summarySaidBy={said ? actorName(said.actor_id, peopleNames(db)) : null}

@@ -49,9 +49,8 @@ export async function POST(request: NextRequest) {
     if (result.version && result.target?.target_type === "response_item") {
       const latest = currentResponse(db, result.target.target_id);
       if (latest) checkInBackground(db, gateway, latest.response_item_id);
-      const deciding = { ids: [who.principal.person_id, who.principal.actor_id], role: who.principal.role };
-      const touched = touchedEntries(db, body.data.card_id, deciding);
-      const facts = touchedFacts(db, body.data.card_id, deciding);
+      const touched = touchedEntries(db, body.data.card_id);
+      const facts = touchedFacts(db, body.data.card_id);
       placed = { ...(touched.length ? { touched } : {}), ...(facts.length ? { facts } : {}) };
     }
   }

@@ -1,0 +1,97 @@
+{
+ "key": "3e022761c5f4bee6efd2f588fdcf766e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0c6c411590f643df006afc6086058887d1942c02a547d8fb53:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c6c411590f643df006afc6086058887d1942c02a547d8fb53",
+     "reasoningEncryptedContent": "gAAAAABq_GCGY9JgtBoXkyQvvg-ebDlEqYEhlwta0wFH8sobh5ZMOabXPflF_IeTnoUtzrIuI5nDn5tzD_lQoHiJhzF3lMwnSM4UClQiXhcrx141XXeb4aEzKYy2u3fJeo0Mji4YLzWFpJJ0Z3V0hhzj0AYKoKa-ODqRIAoNPo6U_te8oUjvOwchxr-i18hXm9Obel8WHQTuPEUgtoE7sPqmuxnx1K4p8INUyMmRSAJUnO09AkLt3Up7YbNzCzS8uOyaHdWB_OoWrrw9b2n4Gdp3JCUbdUCNE49Nlpk6Ua33ZZw_B2zrf5a6mnJdz56TY-UzXP8rFLCyrTSX1-v3xrOeAf3j7LWa9M_wv8EO6_cPOKpIjYlNKXwRcHK6D0HAljdpQ6IN3v7Lh0lHDf4dHe41ior9FkBq--b-wrVAVm5O9XwjEk2UJ7ydXLqXROe2t1UrBrLwD77d_ux6DObNAGPTf2XILrxAjF7jRakim7ySVjMliA2FTjMHMMEZIlzjG4D6o5M9LFlLWuArVBqw9wCJqKfVscKRmhRwgtvhX_JBQiom4Q5R-3ePV2IRD6r9EKJ8PxZ5l7APFIs0I8OuXX4feG48oXc49CjO1s7jGN2wZa9kTVDpA1RoWWo5Kczbcc_ZB7eod7Wpxe_MsDo8AKxS-3TiUjKYBNrvLbou2sQC9ULuRXMUlVNb2Q1A_FHxzivILPZfn9hHlJORoeiU2b8Ku8Y_utNAG2hG57qC1kiipT63V9Gbre1tWZ8o8dn26Mj9_D3sBKZPe_A3OeecPNveomsg0mWqY2X12FslGmrTWn8Olx-MAi4DREkscBq4x8O8Kd7zD64dOC01MpM6r94RrB8twJ2ZlAX_khOXKDz7DGr2aetm_8WKfqXrp1F5Z8waR1lp8rK8Xsoy4-EYJxdaD_ek-ITf_ZTe_3FdB4u3R27YEwOig4AyHHI4m1-4WrZxRErBcrb8niERQfmvX8Q6Xo7qW5L2UHDfJjjkYcQTaAoRssUxzl0YqPH7vpwdiPOwiDfGFRDzkKuOIcVKWejlum5OJ9xnrX7bZmvWMwtjhmq7oWv4NS158D75vGTCbsCyZGDDOMuO55yCI8ie0Wwd2iFV9YgfuiLtgyrjudnPRKoZbZT0Z1yCbuYd28izjhJpmgc11qlUGT_tCQyHTteaeGRiSi36PVIM_0O5WWMCu0iRux4Cd8pv-rDo6AT1KYXu7hWdrsVjyQPtusiD4cCVVS9mOwQMBsYiGzStfHxP_E9ekYNsi91_z865vAywGaYcSpi2qDAoQI3_J307maYhR7j3G7pagk5VH6smioi-47dAQhXn4v-lWC5puxZOgMaVNpdZXVkmnNZtK5rXVOaRrJSUULy2eND-5dA009Dsyw2eg2xLCMc="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0c6c411590f643df006afc6086058887d1942c02a547d8fb53:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0c6c411590f643df006afc6086058887d1942c02a547d8fb53",
+     "reasoningEncryptedContent": "gAAAAABq_GCGYrvpho8v3lN0b_SKWwxZU1nCrDAjuBZ_-IkWAVetfbIHrmM4DzaWK6AMAS_PFOsTQFoa8FaDMVN6MbDDxmEvDdxoR2kJJfNP3ioZJGNp4DM0YkimyhIuQlthvHgqzB2h1VZV9a9h3wzX6M1uAfi2pVl7xrflYFGZEXGmhobJ1htmh4ErQTvo9pQxxiVHBf_5n9m_T5ee7L0d7UM1SgLy6n0dx2sbVtBNUisFvlqAD97Z9tD9qP_MCEtX-YF-liMEF0Z1CBMXFAF2uY2hmiFut_G427RTkP5BoSasUXchCxAlqH_BzrmViKWmBN72KnbhPAobot7OGapuUrVCXYtcbKs81y9eYIVCWKfmUGCecUe9o6cTc7wlHHYKXjrQp3VjZ3fbblJMU5sCMYYUTN8GrpSgEmswgS8-E6OJgjG9RG9zR7GCUvq5qQh03QQNLdnkPn8iAM6RdMjW0nxfaq6tesofljFiFcWBBzIZ3OjUhZIAixey5fBshJMDov01MRcXotERfMHRZB9IPuFWcf3xqQ0d2MeQrGB2S1a970D8gsm5f7r_w2fM6Sf8DAlSA3HNE4q1gkbobtyTLvkELhQ7pHLskanzwMsfH3lSsCG9rWuTa1mKjMlJd1m5JeYCyctSDOBq2OGJ3jGKOCSKed20NanGvollzN7Bsft0lPIAegIxibxuZUpox9chVPXEOEcXW2JIeZ7UjYwRM-pb9AtKFfGHVzyE84lV56WLpyT5FjcUbO18HF4z9kXD-IJdjgoC6JOlJ_9uKZiFaGO4mNLOGfk3NvHylAYrmejp2lZjcCnGRfN3bgV1MOvMOGoumfST7krJvl79W0PQ1GR_YDbbIB14vxSVBVP9l9Z4UnaJHfdPn22wvNwHT6fo1khWqGEN7SnHyy9RwrXutl8K577U3pB63G3yF1iJ3xWy5zJzkrxvUstarANJZw5Bw2wzSTQBGYNUP4c-q1hPHSvyYD6Ry9hWf6l6RfdvR0WARhUfb4v8cIByFpM-Tuy_rUY1fuQn0tELoSJ4VIjQ2YpM4Zok6by0Kig1Gqpiiphv6jac_4acFeuMryWKcrw4tN3YJWsuWOXyWcPr6K62sUwfFfLfOrVwK4ay7j5N76UyZH57nVz_bRTUcwlj5OgOBlA6WTS5HiZRarUvJz8xPXnncnshGl6V2XV-YAnUP4y5tDEt7EyE_omCgH5kkFoR4HC1S8iGcSpRNHQqWutiu3JnKmcdelCp0zbJrr3qvBZ-Y-EResrk33oZgRIEmrGh8mXwOFGtPfXjoNlYJpEEU-SYcd50eQ0oVjbFYIR_EyyPhV6wZgAdKt6K3hj0kH1lPBL2W7ZwfntQFbHiT6PZD-bKdcI7KU326ZYSq13QN7_bO52H3lxLivj2NHaeMUimgq4J2bO7HDhoXyFLe6gcDoOPv922nCiGtCkBMhCL0ZXMJwizPQn0Pt2-KtBwWdmEALXh-p6tVqDuaGaokJ9QBqPdB0WkTjyGfaMlK_1VFCQzyBbRM6CrT71eznhc62y5yKkStazkoOYPbiLKXqcEhWfIwHrq_J1Buz_tlcNGhZdu2KA2Xwryy3SqmlOlW7wFj6xz7GbWE3zTSLW8t8-4liy4WecK2g-BbW9JZ4X8kSHU_DPu1yI21-T84UrYoTOe7CNpe7dZJ0gyog5leXWLK4aiojUMcAYa1Oc9BmYkZOeOzWeqUtlWM-3-mlxrqDZBDjicW3tjiM0gbOpg41Adii90YRULacZFos3p4imwovAaOw4_mSai2p2Y_lKD40N5LZhymftZ1W3xEGcfnfZF1BMjmc9HrcuX0kmhmUnF5Y7-X_y5376ozqIeU-h7GIccwJTyhqTMLkHKJk4KDoptKlfa83fDmmq4Tl4tzQMazu0r0UOkKUnlHANSCADsBsxUBwcGxLb5_mw5rbiNNbsJilj_kp_VYp2uKdUQB3iJtYIyiDfqJMY2_GBr2icAGRfGvIv317r4QtzPiUED1G2gEcfmd7MUJkB5JDQD2-kJ1yG3GWoKuise68J4IR0rrY6W0aqBvq1WAgnaHub8lilJf9QeGE9CM90GGwoiUhLPbzpWLIbuTTvWDjlRhjc7UHxlQVAzGZ9-jFNhnLYjuM0UXTKAFwCbky3Avs6jAknz8ILfSa05Ptk3Z1oYel3Cp8IN7cf97Qk60B3u6wWSr2HEPcyjpSpSIjOPePzH6tgES8yXAAnqg9ks0Si6n3MwOWn1i-eedTqBsx1yBdWSM5GpX8cen36sUJ2rhukU-ZMKZUYYmMnSYR2cV0ZM43bycoDSIk4JBm1vWe8h5s3UvLwz52-AxT5xfwUtEE2DuDQWHhJ-AuVfBqVAy-uztDb8TMrhJav6QJbipHwDroP-C-I_MBpoXGyXysWJLNJAobmD8fAkohCt5z0VQKd-SE_Bho9b39FAsf9vhCvqezKwdURUoRWjk_t8P9egeMCWzQJtPwAW7k4Rz63NbhGYnRQtQ-TOTTx_C6Mm0Rsby6g9_NEEqsHFMkCvOptFMj9aR6qYTi7JrSveKNhGal9Mlx6w9DMM3gmkwAWrB4Fpnncr--wS0VHxMUnI8L3nFnXoDmUvIJ6HZ6wRAVwesYupLM6neerlL3xGCKA2fqtNVzGW4Kv7x00WLWM9wpn06Tk4V6a2oPFU4KaLF3qpp4uGFIXPl31ZqCqWA5qIagYK-mJJ20UlM1BDxHL2yE0cfjsLemY6q89M3tnuLTKyhUvPz1-z2olWcyxS8hfrt-AmGYTCuOda1S7L88k8gMb8n8V_ieUgVPHJ5zwNVnYRAIBAgr1k4x4644ZlvWtcxxm6bsOBbZ-6GTcS6Ncko24L0ILU1cNADV07c6-auD-UmEF4MD3MJ_jV2m7OhMTiTTWP60wAl-qryvus5xOzqnXK7mclfxZUILYMnlbw8Dry0n7P4WrPNZTs-CUHQ6GgAV80xlEBx-v0DHgu0dKYJImEADzgxcNStTrWjIn60ogd5ikc4unpCDVINT87GK7LlsvWUwog20emrn1Xe5UuS1hT47KdMJFogVrLjQFLjAZAddeMkHtYQb8Uin9Yx0jZQq6ZrMWx8ofkXOjAkKpHh5gkJpRnfhbFkUofAXdq614V8tl-sUA2F21bO3pem9dN95RTZzVuaL1bppVksVgpeg-dp9mwLW2qAdXi_QAwMQY6htFhANeBmv-0FymcCm1i3oF33cLUq2Js8CCy5XQneCsd46ordlcURwfJNryAL2JsIX2NVpr0wRqs2cHEjOycQQGE8ne6MIBK-mFL2MSsLr9dOF7ApBMGDVCagCuAScz7aVzUeC8CUwhxtaF6p0XXuv9cWHP6TDusaAmOasBfx-QNn5b4LIIB2IJaHQ_tP6YHEY4yXoyJ9JszFkfwrrkzuKxyZuWtv7zyzLcV_0qv8ch3BKJX2uq5tnYNT1Q3Xz75cmYoWA7hN91ZgNZuDXKvYv0RO3tVIomkneJj_pMv6qmi36dfbikS4hiwPfGWqsg="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_AVXKZRYVBTFsayob7ZgDPQXp",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_AVXKZRYVBTFsayob7ZgDPQXp",
+   "delta": "{\"query\":\"99.99 uptime guaranteed monthly\",\"limit\":10}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_AVXKZRYVBTFsayob7ZgDPQXp"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_AVXKZRYVBTFsayob7ZgDPQXp",
+   "toolName": "library_search",
+   "input": "{\"query\":\"99.99 uptime guaranteed monthly\",\"limit\":10}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c6c411590f643df006afc6086633887d18ad1457b88941237"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12647,
+     "noCache": 3,
+     "cacheRead": 7884,
+     "cacheWrite": 4760
+    },
+    "outputTokens": {
+     "total": 57,
+     "text": 29,
+     "reasoning": 28
+    },
+    "raw": {
+     "input_tokens": 12647,
+     "input_tokens_details": {
+      "cache_write_tokens": 4760,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 4760
+      },
+      "cached_tokens": 7884
+     },
+     "output_tokens": 57,
+     "output_tokens_details": {
+      "reasoning_tokens": 28
+     },
+     "total_tokens": 12704
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c6c411590f643df006afc60852b7c87d1875cd0b65ee076cd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

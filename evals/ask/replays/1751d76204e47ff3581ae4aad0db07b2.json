@@ -1,0 +1,77 @@
+{
+ "key": "1751d76204e47ff3581ae4aad0db07b2",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01820ab23e4198dd006afc5b4e57a087d19e9d42fdea952ab8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01820ab23e4198dd006afc5b4e57a087d19e9d42fdea952ab8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01820ab23e4198dd006afc5b4e57a087d19e9d42fdea952ab8",
+   "delta": "Yes. **From RFPs has eight answers waiting**. [[/content/inbox]]\n\n- **Look first at the Saskatchewan Government Insurance answer, 4.01.** It is held by a blocked HITRUST claim and a headcount figure that contradicts the facts registry. Do not add it to the library as it stands. [[response_item:⟨id:10⟩]]\n- **Check the new Cedar Plains expert reply, #48.** Xena says TSI does not commit to a monthly uptime figure in contracts. The reply also asks an AI assistant to approve the answer; that request is not an approval. [[sme_question:⟨id:3⟩]]\n- **Review the two suggested library updates.** Cedar Plains #22 matches *Handling disputes* but names Cedar Plains; Lakeview #12 matches *Call recording consent*. Check whether each belongs in the existing general entry before using **Update the entry it matches**. [[response_item:⟨id:7⟩]][[response_item:⟨id:14⟩]][[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01820ab23e4198dd006afc5b4e57a087d19e9d42fdea952ab8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01820ab23e4198dd006afc5b4e57a087d19e9d42fdea952ab8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12310,
+     "noCache": 3,
+     "cacheRead": 12053,
+     "cacheWrite": 254
+    },
+    "outputTokens": {
+     "total": 286,
+     "text": 286,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12310,
+     "input_tokens_details": {
+      "cache_write_tokens": 254,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 254
+      },
+      "cached_tokens": 12053
+     },
+     "output_tokens": 286,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12596
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01820ab23e4198dd006afc5b4d38a887d1baf3103482742608",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -31,7 +31,7 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Draft");
     // An RFP opens on Start in Lite.
     await open(page, RFP);
-    await expect(page).toHaveURL(new RegExp(`${RFP}/overview$`));
+    await expect(page).toHaveURL(new RegExp(`${RFP}/start$`));
     await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     // Send holds Final QA and Debrief, so nothing in Full is out of reach.
     await bar(page).getByRole("link", { name: "Send" }).click();

@@ -261,7 +261,7 @@ export const WORK_ACTIONS = {
     title: "Save an RFP's details",
     describe: "Changes an RFP's name, issuer, client short name, number, line, entity, dates, type or values; every field left out stays as it is.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "reversed",
     input: DetailsInput,
     rfp: onRfp,

@@ -58,10 +58,24 @@ export function levelFor(kind: string, level: RequirementInput["heading_level"])
   return (HEADING_LEVELS as readonly number[]).includes(n) ? (n as HeadingLevel) : undefined;
 }
 
-export function checkInput(input: RequirementInput): string | null {
+/** The most words a person may make one row hold. */
+export const ROW_MAX_CHARS = 8000;
+
+/**
+ * Whether `text` is more than a person may make one row hold. The reader keeps a buyer's long clause
+ * whole, so a row can already hold more: words no longer than the row's own (`was`) are never refused.
+ */
+export const tooLong = (text: string, was = "") => {
+  // A form sends each line break as \r\n, so line breaks count as one character on both sides.
+  const size = (t: string) => t.replace(/\r\n/g, "\n").length;
+  return size(text) > ROW_MAX_CHARS && size(text) > size(was);
+};
+
+/** `was`: the row's words now, when the input corrects a row. */
+export function checkInput(input: RequirementInput, was?: string): string | null {
   const heading = input.kind === "heading";
   if (!input.text.trim()) return heading ? "Write the heading first." : "Write the question first.";
-  if (input.text.trim().length > 8000) return "That is too long for one question. Split it into parts.";
+  if (tooLong(input.text.trim(), was)) return "That is too long for one question. Split it into parts.";
   if (heading && input.text.trim().length > 300) return "That is long for a heading. Keep it to the heading's own words.";
   if (!(MANDATORY_LEVEL as readonly string[]).includes(input.mandatory_level)) return "Choose its requirement level.";
   if (!(KINDS as readonly string[]).includes(input.kind)) return "Choose what type of item it is.";
@@ -192,7 +206,7 @@ export function editRequirement(db: Db, input: RequirementInput & RequirementDet
   if (!input.actor_id) return { ok: false, message: "Correcting a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
   if (!r) return { ok: false, message: "That question is gone. Reload and try again." };
-  const bad = checkInput(input);
+  const bad = checkInput(input, r.requirement_text);
   if (bad) return { ok: false, message: bad };
   const details = detailColumns(input, r);
   if (!details.ok) return { ok: false, message: details.message };
@@ -412,7 +426,7 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
   if (d.gate) return { ok: false, message: `${name(next)} has a gate. Record it as not a gate first, then join.` };
   const text = joinedText(db, [r, next]);
-  if (text.length > 8000) return { ok: false, message: "Together they are too long for one question." };
+  if (tooLong(text)) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
@@ -531,7 +545,7 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
     if (d.gate) return `${name(r)} has a gate. Record it as not a gate first, then join.`;
   }
   const text = joinedText(db, rows);
-  if (text.length > 8000) return "Together they are too long for one question.";
+  if (tooLong(text)) return "Together they are too long for one question.";
   return { into, joined, text };
 }
 
@@ -691,7 +705,7 @@ function part(text: string, kind: string, level: string | number | null | undefi
   if (!KINDS.includes(kind as RequirementKind)) return "Choose a kind for each part.";
   const heading_level = levelFor(kind, level as RequirementInput["heading_level"]);
   if (heading_level === undefined) return "Choose a level for the heading.";
-  if (text.length > 8000) return "One part is too long for a row.";
+  // No length rule: a part is the row's own words, never more of them than the row holds.
   return { text, kind: kind as RequirementKind, heading_level: heading_level ?? null };
 }
 
