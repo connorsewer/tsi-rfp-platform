@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
-import { finalQaStatus, signOffRefusal, startFinalQa } from "@/lib/export/final-qa";
+import { finalQaStatus, signOffFinalQa, signOffRefusal, startFinalQa } from "@/lib/export/final-qa";
 import { blocksSubmission, confirmNoArtifacts, submissionChecklist } from "@/lib/export/submission";
 import { switchMatrix } from "@/lib/export/matrix";
 import { attachLibraryDocument } from "@/lib/library/artifacts";
@@ -17,11 +17,14 @@ afterEach(() => vi.unstubAllEnvs());
 /**
  * D-481 step 2, the pin. One RFP where nothing stops the send, then one case per open-work kind with
  * exactly that kind open. For each case: the checklist rows that stop the send, with their words, and
- * the words Final QA's start and sign-off refuse with. These were recorded on main before open work
- * existed, so a refactor that changes any rule or any word fails here.
+ * what Final QA's start and sign-off record as open (D-545: they never refuse on it). The rows were
+ * recorded on main before open work existed, so a refactor that changes any rule or any word fails here.
  */
 
 const NIKKI = "nikki.parker";
+/** The checks a final QA event recorded as open (D-545). */
+const recorded = (db: Db, type: string) =>
+  ((db.select().from(S.workflow_events).all().filter((e) => e.event_type === type).at(-1)?.metadata as { open?: { check: string }[] } | undefined)?.open ?? []).map((o) => o.check);
 const NOW = new Date("2026-11-20T00:00:00.000Z");
 const ALL_CHECKS = {
   portal_name: "Testing portal",
@@ -160,7 +163,7 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
   it.each<[Open, string[]]>([
     ["questions", ["questions_approved: 1 question is not done yet. 1 written answer is not approved yet."]],
     ["unchecked", ["answers_checked: Approved without the checks reading that version: 1.03. Open each one and run the checks."]],
-    ["to_confirm", ["no_guess_blanks: Fill or remove these blanks before the bid goes out: 1.04 (1 blank)."]],
+    ["to_confirm", ["no_guess_blanks: Blanks still to fill or remove: 1.04 (1 blank)."]],
     ["gate", ["open_gates: 1 requirement that can make TSI not eligible is still undecided: 1.05. Confirm TSI meets each one, or say why not."]],
     ["artifact", ["required_artifacts: Still missing: Certificate of insurance."]],
     ["expired", ["required_artifacts: Attached file out of date: COI - TSI - exp 2026-11-15 (expired 2026-11-15)."]],
@@ -187,11 +190,12 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
     expect(submissionChecklist(db, rfp_id, NOW).find((i) => i.key === key)?.detail).toBe(detail);
   });
 
-  it("with only the Draft checks open, nothing stops the send, and Final QA's start refuses in today's words", () => {
+  it("with only the Draft checks open, nothing stops the send, and Final QA's start records them", () => {
     const { db, rfp_id } = seed("draft_checks");
     expect(stops(db, rfp_id)).toEqual([]);
     const draft = seed("draft_checks", "drafting");
-    expect(startFinalQa(draft.db, { rfp_id: draft.rfp_id, started_by: NIKKI })).toEqual({ ok: false, error: "Confirm the Draft checks before starting final QA: Questionnaire sections reviewed, Upload sections reviewed." });
+    expect(startFinalQa(draft.db, { rfp_id: draft.rfp_id, started_by: NIKKI }).ok).toBe(true);
+    expect(recorded(draft.db, "final_qa.started")).toEqual(["draft_checks"]);
   });
 
   it("with the Submit checks open, the send stops on them and on the Final QA sign-off they block", () => {
@@ -199,33 +203,24 @@ describe("D-481 step 2: open work changes no stop and no word (recorded on main 
     expect(stops(db, rfp_id).map((s) => s.split(":")[0])).toEqual(["submit_checks"]);
   });
 
-  it("Final QA's start and sign-off refuse in today's words", () => {
-    const draft = seed("questions", "drafting");
-    expect(startFinalQa(draft.db, { rfp_id: draft.rfp_id, started_by: NIKKI })).toEqual({ ok: false, error: "1 of 2 questions is not done yet. Final QA starts when every question is done." });
-
-    const portal = seed("portal", "drafting");
-    const started = startFinalQa(portal.db, { rfp_id: portal.rfp_id, started_by: NIKKI });
-    expect(started.ok).toBe(false);
-    expect(!started.ok && started.error).toMatch(/^Confirm the Draft checks/);
-
-    const mandatory = seed("mandatory", "final_qa", false);
-    expect(signOffRefusal(mandatory.db, mandatory.rfp_id)).toBe("The list of mandatory requirements has 1 open row (2.01). Close it, then sign off.");
-  });
-
   it.each<Open>(["none", "questions", "unchecked", "to_confirm", "leftovers", "gate", "artifact", "expired", "replaced", "stale_team", "none_unconfirmed", "none_confirmed", "due_later", "pricing", "signed", "mandatory", "printed", "draft_checks", "portal", "final_qa"])(
-    "with %s open, Send's blocking rows are exactly the open items that stop the send, and Final QA's start refuses exactly when one stops it",
+    "with %s open, Send's blocking rows are exactly the open items before the send, and Final QA's start records exactly its own",
     (open) => {
       const start = seed(open, "drafting");
-      const startStops = stopping(openWork(start.db, start.rfp_id, NOW), "final_qa_start").length > 0;
-      expect(startFinalQa(start.db, { rfp_id: start.rfp_id, started_by: NIKKI }).ok).toBe(!startStops);
+      const before = stopping(openWork(start.db, start.rfp_id, NOW), "final_qa_start").map((i) => i.check);
+      expect(startFinalQa(start.db, { rfp_id: start.rfp_id, started_by: NIKKI }).ok).toBe(true);
+      expect(recorded(start.db, "final_qa.started")).toEqual(before);
       const { db, rfp_id } = seed(open);
       const rows = submissionChecklist(db, rfp_id, NOW).filter(blocksSubmission).map((i) => i.key);
       expect(rows).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
     },
   );
 
-  it.each<Open>(["none", "questions", "mandatory", "printed", "unchecked", "draft_checks", "portal"])("with %s open, the sign-off refuses exactly when an open item stops it", (open) => {
+  it.each<Open>(["none", "questions", "mandatory", "printed", "unchecked", "draft_checks", "portal"])("with %s open, the sign-off goes through and records exactly the open items before it", (open) => {
     const { db, rfp_id } = seed(open, "final_qa", false);
-    expect(signOffRefusal(db, rfp_id) !== null).toBe(stopping(openWork(db, rfp_id, NOW), "sign_off").length > 0);
+    const before = stopping(openWork(db, rfp_id, NOW), "sign_off").map((i) => i.check);
+    expect(signOffRefusal(db, rfp_id)).toBeNull();
+    expect(signOffFinalQa(db, { rfp_id, signed_off_by: NIKKI, note: "" }).ok).toBe(true);
+    expect(recorded(db, "final_qa.signed_off")).toEqual(before);
   });
 });

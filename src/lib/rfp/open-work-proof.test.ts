@@ -90,18 +90,18 @@ function seed() {
 }
 
 describe("D-481 step 1: where ready to send and the next step disagree today", () => {
-  it("D-030: Today and the Overview offer the sign-off that the server refuses", () => {
+  it("D-030, D-545: Today and the Overview offer the sign-off, and the server takes it over the open row", () => {
     const { db, rfp_id } = seed();
 
-    // The server: sign-off is refused for the open mandatory row.
+    // The server: the open mandatory row never refuses the sign-off (D-545); the sign-off records it.
     expect(finalQaStatus(db, rfp_id).state).toBe("in_qa");
-    expect(signOffRefusal(db, rfp_id)).toBe("The list of mandatory requirements has 1 open row (2.01). Close it, then sign off.");
+    expect(signOffRefusal(db, rfp_id)).toBeNull();
 
     // Today: the one act is "Sign off final QA", with nothing about the row that stops it.
     const today = rfpActs(db, NIKKI, rfp_id, NOW).map((a) => a.kind);
     expect(today).toEqual(["sign_off_final_qa"]);
 
-    // The Overview's "Next up" reads the same acts, so it offers the same refused step.
+    // The Overview's "Next up" reads the same acts, so it offers the same step.
     const next = rfpOverview(db, rfp_id, { now: NOW })!.next.items.map((i) => i.title);
     expect(next).toEqual(["Sign off final QA"]);
 

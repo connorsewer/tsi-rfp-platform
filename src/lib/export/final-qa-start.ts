@@ -29,26 +29,24 @@ export function qaStartsItself(): boolean {
 }
 
 /**
- * The Draft and Review check cards Final QA shows, and whether they hold its own acts. D-151: the Draft
- * checks stand before the start, the Review checks before the sign-off. D-528 (B16): while final QA starts by
- * itself they stand before sending instead, so they show once final QA is ready and hold nothing here. D-529
- * (B11): while the send reads the checks made at approval, only an unread addendum still stands.
+ * The Draft and Review check cards Final QA shows. D-151: the Draft checks sit before the start, the Review checks
+ * before the sign-off; D-545: they never hold either act, which records what was open. D-528 (B16): while final QA
+ * starts by itself they sit before sending instead, so they show once final QA is ready. D-529 (B11): while the send
+ * reads the checks made at approval, only an unread addendum still shows.
  */
 export function finalQaCards(db: Db, rfp_id: string, state: "not_ready" | "ready" | "in_qa" | "signed_off") {
   const atApproval = sendChecksAtApproval();
   const addenda = () => stageCard(db, rfp_id, "review", { before: "sending", only: [ADDENDA_CHECK] });
   if (!qaStartsItself())
     return {
-      draft: state === "ready" ? stageCard(db, rfp_id, "draft") : null,
-      // After the sign-off an unread addendum still stops the send, so its one check stays here to confirm.
+      draft: state === "ready" || state === "not_ready" ? stageCard(db, rfp_id, "draft") : null,
+      // After the sign-off an unread addendum is still open before the send, so its one check stays here to confirm.
       review: state === "in_qa" ? stageCard(db, rfp_id, "review") : state === "signed_off" && atApproval ? addenda() : null,
-      hold: true,
     };
-  if (state === "not_ready") return { draft: null, review: null, hold: false };
+  if (state === "not_ready") return { draft: null, review: null };
   return {
     draft: atApproval ? null : stageCard(db, rfp_id, "draft", { before: "sending" }),
     review: atApproval ? addenda() : stageCard(db, rfp_id, "review", { before: "sending" }),
-    hold: false,
   };
 }
 

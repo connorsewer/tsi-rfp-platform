@@ -303,7 +303,7 @@ export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "tr
   return {
     stage,
     title: `${STAGE_NAME[stage]} checks`,
-    note: `Needed before ${before}. Each is recorded with your name${status.portal ? "" : "; the portal ones do not apply"}.`,
+    note: `To check before ${before}. Each is recorded with your name${status.portal ? "" : "; the portal ones do not apply"}.`,
     checks: stageCheckViews(status, (id) => actorName(id, roster)),
     /** The files never said how it's submitted, and a portal check is still open: ask once, first. */
     ask_method: status.methods.length === 0 && status.open.some((c) => c.portal_only),

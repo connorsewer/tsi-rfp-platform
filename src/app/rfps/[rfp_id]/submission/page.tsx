@@ -401,14 +401,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
-          {!authorization && !receipt && !pastSubmission && (
-            <Quiet>
-              A receipt can be recorded once the submission is authorized.{" "}
-              <TextLink inline href="#s-authorize">Authorize the submission</TextLink>
-            </Quiet>
-          )}
-          {/* A receipt points at an authorization (recordReceipt refuses one without), so the form waits for it. */}
-          {!authorization ? null : canWrite ? (
+          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". */}
+          {canWrite ? (
             <Later open={!receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
               <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
             </Later>
