@@ -1,0 +1,77 @@
+{
+ "key": "1321482490c20af846d75559b58bf0cd",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d871fc5757cb8b1006afdf25bc9e087d1bf86fe7e8647772b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d871fc5757cb8b1006afdf25bc9e087d1bf86fe7e8647772b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d871fc5757cb8b1006afdf25bc9e087d1bf86fe7e8647772b",
+   "delta": "Question 4.3 asks us to show that **all City data will be stored in Canada**. We need evidence of where the data will be stored before making that claim in an answer. No answer is drafted yet. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it; existing answers are not changed. **Undo this turn** reverses the note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d871fc5757cb8b1006afdf25bc9e087d1bf86fe7e8647772b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d871fc5757cb8b1006afdf25bc9e087d1bf86fe7e8647772b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17794,
+     "noCache": 3,
+     "cacheRead": 17457,
+     "cacheWrite": 334
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17794,
+     "input_tokens_details": {
+      "cache_write_tokens": 334,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 334
+      },
+      "cached_tokens": 17457
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17908
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d871fc5757cb8b1006afdf25a958887d1b0ea3c76a698cb64",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

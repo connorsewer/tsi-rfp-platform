@@ -247,11 +247,11 @@ describe("the owner fill runs as a person", () => {
     db.update(requirements).set({ kind: "question", category: "legal" }).where(eq(requirements.rfp_id, rfp_id)).run();
     const lee = db.insert(people).values({ name: "Lee Counsel" }).returning().get();
     db.insert(domain_owners).values({ person_id: lee.person_id, domain: "legal", role_type: "primary" }).run();
-    const joanna = db.insert(people).values({ name: "Joanna Neal" }).returning().get();
+    const joana = db.insert(people).values({ name: "Joana Neal" }).returning().get();
     const off = db.insert(people).values({ name: "Pat Gone" }).returning().get();
     db.insert(accounts)
       .values([
-        { person_id: joanna.person_id, actor_id: "joanna.neal", role: "writer" },
+        { person_id: joana.person_id, actor_id: "joana.neal", role: "writer" },
         { person_id: off.person_id, actor_id: "pat.gone", role: "writer", turned_off_at: "2026-10-01T00:00:00.000Z" },
       ])
       .run();
@@ -261,7 +261,7 @@ describe("the owner fill runs as a person", () => {
 
   it("an old fill job finishes without setting a Writer (D-302)", async () => {
     const { db, rfp_id, gateway } = drafting();
-    expect(startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joana.neal" }).ok).toBe(true);
     await settle(db, rfp_id);
     expect(latestStepJob(db, rfp_id, "owner_fill")!.status).toBe("succeeded");
     expect(ownerEventsOf(db)).toEqual([]);
@@ -269,18 +269,18 @@ describe("the owner fill runs as a person", () => {
 
   it("charges a run to the person who starts it, with the Ask turn it came from", () => {
     const { db, rfp_id, gateway } = drafting();
-    chargeTo({ owner: "joanna.neal", via: "ask", turn_id: "turn-1" }, () => startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" }));
-    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "ask", turn_id: "turn-1" });
+    chargeTo({ owner: "joana.neal", via: "ask", turn_id: "turn-1" }, () => startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joana.neal" }));
+    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joana.neal", spend_owner: "joana.neal", via: "ask", turn_id: "turn-1" });
   });
 
   it("charges a run started by a page's button to the person, with no turn, and one the chain starts to the system", () => {
     const { db, rfp_id, gateway } = drafting();
-    startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joanna.neal" });
-    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "button" });
+    startStep(db, gateway, rfp_id, "owner_fill", { actor_id: "joana.neal" });
+    expect(latestStepJob(db, rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joana.neal", spend_owner: "joana.neal", via: "button" });
     const other = drafting();
     // Someone else's turn running now isn't the starter's, so it isn't put on the run.
-    chargeTo({ owner: "neil.brooks", via: "ask", turn_id: "turn-2" }, () => startStep(other.db, other.gateway, other.rfp_id, "owner_fill", { actor_id: "joanna.neal" }));
-    expect(latestStepJob(other.db, other.rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "ask" });
+    chargeTo({ owner: "neil.brooks", via: "ask", turn_id: "turn-2" }, () => startStep(other.db, other.gateway, other.rfp_id, "owner_fill", { actor_id: "joana.neal" }));
+    expect(latestStepJob(other.db, other.rfp_id, "owner_fill")!.payload).toEqual({ actor_id: "joana.neal", spend_owner: "joana.neal", via: "ask" });
     const chain = drafting();
     startStep(chain.db, chain.gateway, chain.rfp_id, "owner_fill", { after: "tier_assigned" });
     expect(latestStepJob(chain.db, chain.rfp_id, "owner_fill")!.payload).toEqual({ after: "tier_assigned" });
@@ -288,7 +288,7 @@ describe("the owner fill runs as a person", () => {
 
   it("approving the plan starts no fill: a person sets each Writer (D-302)", () => {
     const { db, rfp_id, gateway } = drafting();
-    expect(continueChain(db, gateway, rfp_id, "tier_assigned", { actor_id: "joanna.neal" })).not.toBe("owner_fill");
+    expect(continueChain(db, gateway, rfp_id, "tier_assigned", { actor_id: "joana.neal" })).not.toBe("owner_fill");
     expect(latestStepJob(db, rfp_id, "owner_fill")).toBeFalsy();
   });
 });
@@ -301,8 +301,8 @@ describe("D-375: the library read again after the rows are read again", () => {
     const { db, rfp_id, gateway } = setup();
     db.update(requirements).set({ kind: "question" }).where(eq(requirements.rfp_id, rfp_id)).run();
     onFile(db, rfp_id);
-    chargeTo({ owner: "joanna.neal", via: "button" }, () => readLibraryAgainIfOnFile(db, gateway, rfp_id));
-    expect(latestStepJob(db, rfp_id, "coverage")?.payload).toMatchObject({ after: "reread", spend_owner: "joanna.neal", via: "button" });
+    chargeTo({ owner: "joana.neal", via: "button" }, () => readLibraryAgainIfOnFile(db, gateway, rfp_id));
+    expect(latestStepJob(db, rfp_id, "coverage")?.payload).toMatchObject({ after: "reread", spend_owner: "joana.neal", via: "button" });
   });
 
   it("is the system's when the system read the rows, and starts nothing when no library read is on file", () => {
