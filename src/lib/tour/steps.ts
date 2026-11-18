@@ -175,8 +175,8 @@ const FLOW: TourStep[] = [
     title: "Final QA",
     body: "The last read of the whole response. Start it any time; Signet records what was still open.",
     anchor: "#s-final-qa",
-    next: "Start final QA, then Sign off final QA",
-    names: ["Start final QA", "Sign off final QA"],
+    next: "Read the whole response, then Sign off final QA",
+    names: ["Sign off final QA"],
   },
   {
     path: "/rfps/{rfp}/submission",

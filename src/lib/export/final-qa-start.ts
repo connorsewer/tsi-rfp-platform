@@ -19,7 +19,7 @@ import { ADDENDA_CHECK, sendChecksAtApproval } from "./send-rules";
  * Undo this turn) moves it back, while final QA is not signed off. Nothing here runs on a page load or
  * in the background: only these acts and their ways back call it.
  *
- * Off (`policy.final_qa.starts_itself`, pending Connor; env `FINAL_QA_START=itself` turns it on, `press`
+ * Off (`policy.final_qa.starts_itself`, on since Connor's go on 18 Nov; env `FINAL_QA_START=itself` turns it on, `press`
  * keeps it off), a person presses Start as
  * before, and the start, the sign-off and the send check what they checked before.
  */

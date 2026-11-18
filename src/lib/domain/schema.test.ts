@@ -64,7 +64,7 @@ describe("shared contracts", () => {
     const settled = entries.filter((e) => e.entry.status !== "pending_approval");
     // D-137: the Jev daily cap is approved. D-178: and $20 of OpenAI a person a week, D-207: $50 for a super admin. D-226: when the library gets RFP approvals.
     // D-506b: Connor approved the $20 first-draft cap per RFP (11 Nov). D-519: and drafting before the pursue decision (11 Nov, Lite 9). D-520: and the Triage checks not blocking a pursue (11 Nov, A3). D-521: and drafting not waiting on a checked list (11 Nov, A2 with A12). D-525: and a best guess for price, legal and certification questions (11 Nov, A6). D-530: and the narrower clean rule (16 Nov, B4). D-529: and Send listing the checks made at approval (18 Nov, B11 to B14).
-    expect(settled.map((e) => e.path)).toEqual(["decision.triage_checks_block_pursue", "drafting.before_pursue", "drafting.list_holds_draft", "drafting.clean_strict", "drafting.best_guess_experts_only", "drafting.autopilot_cap_usd", "library.carry_rfp_approvals", "spend.per_user_usd", "spend.super_admin_usd", "spend.jev_daily_calls", "submission.checks_at_approval"]);
+    expect(settled.map((e) => e.path)).toEqual(["decision.triage_checks_block_pursue", "drafting.before_pursue", "drafting.list_holds_draft", "drafting.clean_strict", "drafting.best_guess_experts_only", "drafting.autopilot_cap_usd", "library.carry_rfp_approvals", "spend.per_user_usd", "spend.super_admin_usd", "spend.jev_daily_calls", "final_qa.starts_itself", "submission.checks_at_approval"]);
     expect(settled.every((e) => e.entry.approved_by && e.entry.approved_at)).toBe(true);
   });
 });

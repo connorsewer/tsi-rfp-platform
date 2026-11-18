@@ -10,6 +10,7 @@ import { STARTED_BY_LAST_DONE } from "./final-qa-start";
 import { submissionChecklist } from "./submission";
 
 // D-528 is pending Connor, so these tests turn it on; the last describe holds it off.
+// D-528 on its own: D-529 (SEND_CHECKS) stays off here, so each switch is tested apart. send-page.test.ts has both on.
 beforeEach(() => {
   vi.stubEnv("FINAL_QA_START", "itself");
   vi.stubEnv("SEND_CHECKS", "all");
