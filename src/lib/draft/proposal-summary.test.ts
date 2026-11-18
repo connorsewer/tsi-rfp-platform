@@ -62,7 +62,7 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
     const { db, rfp_id } = seed();
     await draftProposalSummary(db, gatewayOf(ok()), { rfp_id, correlation_id: "c1" });
     const now = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, lead: "", summary: "" } } });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, lead: "", summary: "" } } });
     expect(summaryWriter(db, rfp_id)?.by).toBe("person");
     expect(summaryDraftPlan(db, rfp_id).why).toBeNull();
     expect(await draftProposalSummary(db, gatewayOf(ok()), { rfp_id, correlation_id: "c2" })).toMatchObject({ ok: true });
@@ -82,17 +82,17 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
     // The gateway names currentCharge() as the run's spend_owner when the call names none.
     const gw = gatewayOf(ok(), () => owners.push(currentCharge().owner));
     await chargeTo({ owner: "neil.carter", via: "button" }, () => afterDrafting(db, gw, { rfp_id, correlation_id: "c1", drafted: 2 }));
-    startSummaryDraft(db, gw, { rfp_id, actor_id: "joanna.neal" });
+    startSummaryDraft(db, gw, { rfp_id, actor_id: "joana.neal" });
     await drain(db);
-    expect(owners).toEqual(["neil.carter", "joanna.neal"]);
+    expect(owners).toEqual(["neil.carter", "joana.neal"]);
   });
 
   it("leaves a person's words alone, even ones written over Signet's draft", async () => {
     const { db, rfp_id } = seed();
     await draftProposalSummary(db, gatewayOf(ok()), { rfp_id, correlation_id: "c1" });
     const now = proposalSettings(db, rfp_id).settings;
-    saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, summary: `${now.fields.summary} Joanna's line.` } } });
-    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joanna.neal" });
+    saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, summary: `${now.fields.summary} Joana's line.` } } });
+    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joana.neal" });
     expect(summaryDraftPlan(db, rfp_id).why).toMatch(/A person wrote the summary/);
     const gw = gatewayOf(ok());
     await afterDrafting(db, gw, { rfp_id, correlation_id: "c2", drafted: 2 });
@@ -100,15 +100,15 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
     // A save of other details afterwards doesn't hand the words back to Signet, or to that person.
     const later = proposalSettings(db, rfp_id).settings;
     saveProposalSettings(db, { rfp_id, actor_id: "neil.carter", choices: { ...later, fields: { ...later.fields, response_title: "Recovery" } } });
-    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joanna.neal" });
+    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joana.neal" });
   });
 
   it("is a person's once they confirm its words as they stand, which only a draft of Signet's takes", async () => {
     const { db, rfp_id } = seed();
-    expect(confirmSummaryWords(db, { rfp_id, actor_id: "joanna.neal" }).ok).toBe(false);
+    expect(confirmSummaryWords(db, { rfp_id, actor_id: "joana.neal" }).ok).toBe(false);
     await draftProposalSummary(db, gatewayOf(ok()), { rfp_id, correlation_id: "c1" });
-    expect(confirmSummaryWords(db, { rfp_id, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Confirmed. The summary's words are yours now." });
-    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joanna.neal" });
+    expect(confirmSummaryWords(db, { rfp_id, actor_id: "joana.neal" })).toEqual({ ok: true, message: "Confirmed. The summary's words are yours now." });
+    expect(summaryWriter(db, rfp_id)).toMatchObject({ by: "person", actor_id: "joana.neal" });
     expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ lead: SUMMARY.lead, summary: SUMMARY.summary });
     expect(summaryDraftPlan(db, rfp_id).why).toMatch(/A person wrote the summary/);
   });
@@ -117,10 +117,10 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
     const { db, rfp_id } = seed();
     const gw = gatewayOf(ok(), () => {
       const now = proposalSettings(db, rfp_id).settings;
-      saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, lead: "Joanna's lead." } } });
+      saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, lead: "Joana's lead." } } });
     });
     expect(await draftProposalSummary(db, gw, { rfp_id, correlation_id: "c1" })).toMatchObject({ ok: false });
-    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ lead: "Joanna's lead.", summary: "" });
+    expect(proposalSettings(db, rfp_id).settings.fields).toMatchObject({ lead: "Joana's lead.", summary: "" });
   });
 
   it("isn't written when a person said no, the RFP asks for its own, or too few answers exist", () => {
@@ -146,10 +146,10 @@ describe("the proposal's executive summary, drafted from the answers (D-265)", (
 
   it("Redraft runs in the background, charged to the person who pressed it", async () => {
     const { db, rfp_id } = seed();
-    expect(startSummaryDraft(db, gatewayOf(ok()), { rfp_id, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(startSummaryDraft(db, gatewayOf(ok()), { rfp_id, actor_id: "joana.neal" })).toMatchObject({ ok: true });
     await drain(db);
     const job = db.select().from(S.jobs).get()!;
-    expect(job).toMatchObject({ kind: "proposal_summary", status: "succeeded", payload: { actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "button" } });
+    expect(job).toMatchObject({ kind: "proposal_summary", status: "succeeded", payload: { actor_id: "joana.neal", spend_owner: "joana.neal", via: "button" } });
     expect(proposalSettings(db, rfp_id).settings.fields.summary).toBe(SUMMARY.summary);
   });
 

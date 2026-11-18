@@ -41,7 +41,7 @@ describe("who acted, from the actor id (D-447)", () => {
     expect(kindOf("former.0d26f028", persons)).toBe("person");
     expect(kindOf("crm.sync", persons)).toBe("integration");
     expect(kindOf("chain.ocr", persons)).toBe("system");
-    expect(kindOf("joanna.neal", persons)).toBe("system");
+    expect(kindOf("joana.neal", persons)).toBe("system");
   });
 
   it("keeps one id from before sign-in ids, and no more", () => {
@@ -54,7 +54,7 @@ describe("who acted, from the actor id (D-447)", () => {
     const p = db.insert(S.people).values({ name: "Nikki Parker" }).returning().get();
     db.insert(S.accounts).values({ person_id: p.person_id, actor_id: "nikki.parker", role: "writer" }).run();
     const expert = db.insert(S.people).values({ name: "Dana Expert" }).returning().get();
-    const ids = ["agent.bid-assistant", "nikki.parker", expert.person_id, "former.x", "Connor Laughlin", "crm.sync", "chain.ocr", "joanna.neal", "agent", "crm", "former"];
+    const ids = ["agent.bid-assistant", "nikki.parker", expert.person_id, "former.x", "Connor Laughlin", "crm.sync", "chain.ocr", "joana.neal", "agent", "crm", "former"];
     const persons = actorKinds(db);
     for (const id of ids) {
       const type = db.get<{ type: string }>(sql`select ${typeByRule(sql`${id}`)} as type`)!.type;

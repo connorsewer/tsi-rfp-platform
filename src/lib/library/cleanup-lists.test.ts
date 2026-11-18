@@ -33,11 +33,11 @@ describe("cleanup lists", () => {
   it("puts an entry on the first list that holds any of its flags, so it is on exactly one", () => {
     expect(cleanupListOf(["one_client"])).toBe("joanna");
     expect(cleanupListOf(["variant"])).toBe("neil");
-    // Joanna's flags outrank Neil's.
+    // Joana's flags outrank Neil's.
     expect(cleanupListOf(["out_of_date", "facts"])).toBe("joanna");
     expect(cleanupListOf(["never_used", "not_in_export"])).toBeNull();
     expect(cleanupListOf([])).toBeNull();
-    expect(cleanupListWords(["joanna"])).toBe("Joanna's cleanup list");
+    expect(cleanupListWords(["joanna"])).toBe("Joana's cleanup list");
     expect(cleanupListWords(["joanna", "neil"])).toBe("2 cleanup lists");
   });
 
@@ -63,7 +63,7 @@ describe("cleanup lists", () => {
       { value: "joanna", count: 2 },
       { value: "neil", count: 2 },
     ]);
-    // A folded copy on Joanna's list stays hidden there, so her count leaves it out too.
+    // A folded copy on Joana's list stays hidden there, so her count leaves it out too.
     const withFold = [...rows, row("g", ["folded", "one_client"])];
     expect(filterRows(withFold, { list: ["joanna"] }, NOW).map((r) => r.id)).toEqual(["a", "b"]);
     expect(facetCounts(withFold, {}, NOW).list).toEqual([
@@ -83,7 +83,7 @@ describe("cleanup lists", () => {
     db.insert(S.content_items)
       .values([
         { ...base, title: "Read as one client", content_hash: "1", metadata: { enrichment: { client_specific: true, content_hash: "1" } } },
-        { ...base, title: "Marked one client", content_hash: "2", metadata: { one_client: { value: true, by: "joanna.budish", at: "2026-10-19T00:00:00Z" } } },
+        { ...base, title: "Marked one client", content_hash: "2", metadata: { one_client: { value: true, by: "joana.budish", at: "2026-10-19T00:00:00Z" } } },
         { ...base, title: "Version", content_hash: "3", metadata: { family: { probability: 0.9, main_id: "main" } } },
         { ...base, title: "Version kept apart", content_hash: "4", metadata: { family: { probability: 0.9, main_id: "main" }, refine_keep_separate: ["main"] } },
       ])
