@@ -34,9 +34,9 @@ import {
 
 // Conversations, turns and parts, saved at every step boundary.
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
-const neil: Principal = { ...joanna, person_id: "p-neil", actor_id: "neil.brooks" };
-const connor: Principal = { ...joanna, person_id: "p-connor", actor_id: "connor.laughlin", role: "super_admin" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal" };
+const neil: Principal = { ...joana, person_id: "p-neil", actor_id: "neil.brooks" };
+const connor: Principal = { ...joana, person_id: "p-connor", actor_id: "connor.laughlin", role: "super_admin" };
 
 const say = (text: string): Part[] => [{ type: "text", text }];
 const MIN = 60_000;
@@ -45,13 +45,13 @@ const at = (ms: number) => new Date(Date.parse("2026-10-08T12:00:00.000Z") + ms)
 
 function setup(db: Db = openDb(":memory:")) {
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Store", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
-  const convo = openConversation(db, joanna, { scope: "rfp", rfp_id: rfp.rfp_id });
+  const convo = openConversation(db, joana, { scope: "rfp", rfp_id: rfp.rfp_id });
   if (!convo.ok) throw new Error(convo.message);
   return { db, rfp_id: rfp.rfp_id, conversation_id: convo.conversation.conversation_id };
 }
 
 function turn(db: Db, conversation_id: string, text = "What does section 4 ask for?", opts: { now?: Date; replaces_turn_id?: string } = {}) {
-  const started = startTurn(db, joanna, { conversation_id, message: say(text), tier: "reasoning", context: { route: "/rfps/x" }, ...opts });
+  const started = startTurn(db, joana, { conversation_id, message: say(text), tier: "reasoning", context: { route: "/rfps/x" }, ...opts });
   if (!started.ok) throw new Error(started.message);
   return started.turn_id;
 }
@@ -70,11 +70,11 @@ describe("one turn by its id (step 1 item 1)", () => {
 
     const reload = openDb(file);
     expect(loadTurn(reload, neil, turn_id)).toBeNull();
-    expect(loadTurn(reload, joanna, "ask.joanna.neal.nope")).toBeNull();
-    const live = loadTurn(reload, joanna, turn_id, { now: at(2 * MIN) })!;
+    expect(loadTurn(reload, joana, "ask.joana.neal.nope")).toBeNull();
+    const live = loadTurn(reload, joana, turn_id, { now: at(2 * MIN) })!;
     expect(live).toMatchObject({ turn_id, status: "running", steps: 1 });
     expect(live.parts.map((p) => p.part)).toEqual([...say("Draft 4.2"), ...say("Reading 4.2.")]);
-    expect(loadTurn(reload, joanna, turn_id, { now: at(MIN + TURN_STALE_MS + 1) })).toMatchObject({ status: "interrupted", note: INTERRUPTED, steps: 1 });
+    expect(loadTurn(reload, joana, turn_id, { now: at(MIN + TURN_STALE_MS + 1) })).toMatchObject({ status: "interrupted", note: INTERRUPTED, steps: 1 });
   });
 });
 
@@ -95,8 +95,8 @@ describe("a turn killed mid-step", () => {
 
     // The update: the old process stops beating, and the new one opens the conversation.
     const after = openDb(file);
-    expect(loadConversation(after, joanna, conversation_id, { now: at(2 * MIN) })!.turns[0].status).toBe("running");
-    const loaded = loadConversation(after, joanna, conversation_id, { now: at(MIN + TURN_STALE_MS + 1) })!;
+    expect(loadConversation(after, joana, conversation_id, { now: at(2 * MIN) })!.turns[0].status).toBe("running");
+    const loaded = loadConversation(after, joana, conversation_id, { now: at(MIN + TURN_STALE_MS + 1) })!;
     expect(loaded.turns[0]).toMatchObject({ turn_id, status: "interrupted", note: INTERRUPTED, steps: 1 });
     expect(loaded.turns[0].parts.map((p) => p.part)).toEqual([{ type: "text", text: "Draft 4.2" }, { type: "step-start" }, { type: "text", text: "Reading 4.2." }]);
 
@@ -108,7 +108,7 @@ describe("a turn killed mid-step", () => {
     expect(partsOf(after, turn_id)).toHaveLength(3);
 
     // Continue is a new turn, from the person.
-    expect(startTurn(after, joanna, { conversation_id, message: say("Continue"), tier: "reasoning" })).toMatchObject({ ok: true });
+    expect(startTurn(after, joana, { conversation_id, message: say("Continue"), tier: "reasoning" })).toMatchObject({ ok: true });
   });
 
   it("leaves a turn alone while it beats, and the turns this process is running", () => {
@@ -144,7 +144,7 @@ describe("saving steps", () => {
 
   it("names the turn after the person, as the correlation id of what it does", () => {
     const { db, conversation_id } = setup();
-    expect(turn(db, conversation_id)).toMatch(/^ask\.joanna\.neal\.[0-9a-f-]{36}$/);
+    expect(turn(db, conversation_id)).toMatch(/^ask\.joana\.neal\.[0-9a-f-]{36}$/);
   });
 });
 
@@ -152,11 +152,11 @@ describe("one turn at a time", () => {
   it("refuses a second turn while one runs, here and in the database", () => {
     const { db, conversation_id } = setup();
     const first = turn(db, conversation_id);
-    expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
+    expect(startTurn(db, joana, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
     // Another process racing past the check still can't add a second running turn.
-    expect(() => db.insert(S.ask_turns).values({ turn_id: "ask.joanna.neal.x", conversation_id, ordinal: 9, actor_id: "joanna.neal", tier: "fast" }).run()).toThrow(/UNIQUE/);
+    expect(() => db.insert(S.ask_turns).values({ turn_id: "ask.joana.neal.x", conversation_id, ordinal: 9, actor_id: "joana.neal", tier: "fast" }).run()).toThrow(/UNIQUE/);
     endTurn(db, first, "stopped");
-    expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: true, ordinal: 1 });
+    expect(startTurn(db, joana, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: true, ordinal: 1 });
   });
 });
 
@@ -168,26 +168,26 @@ describe("Retry resumes the failed turn", () => {
     const { db, conversation_id } = setup();
     const first = turn(db, conversation_id);
     // Still running: which press started it can't be told, so the sentence names neither.
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Signet is still working on this answer. Wait for it, or stop it." });
+    expect(resumeTurn(db, joana, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Signet is still working on this answer. Wait for it, or stop it." });
     failed(db, first);
     expect(resumeTurn(db, neil, first)).toMatchObject({ ok: false, code: "not_allowed", message: "Nothing was done: that turn is not one of yours, or it no longer exists. Open the conversation again from Your conversations." });
-    expect(resumeTurn(db, joanna, "ask.joanna.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(resumeTurn(db, joana, "ask.joana.neal.nope")).toMatchObject({ ok: false, code: "not_allowed" });
 
-    const claimed = resumeTurn(db, joanna, first, at(MIN));
+    const claimed = resumeTurn(db, joana, first, at(MIN));
     expect(claimed).toMatchObject({ ok: true, turn: { turn_id: first, status: "running", retries: 1, note: null, finished_at: null } });
     // A second press, or a new message, finds it running: Retry pressed twice, or Keep going, reads the same.
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Signet is still working on this answer. Wait for it, or stop it." });
-    expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
+    expect(resumeTurn(db, joana, first)).toMatchObject({ ok: false, code: "busy", message: "Nothing was done: Signet is still working on this answer. Wait for it, or stop it." });
+    expect(startTurn(db, joana, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
 
     endTurn(db, first, "done");
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
+    expect(resumeTurn(db, joana, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
 
     const second = turn(db, conversation_id, "And section 5?");
     failed(db, second);
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
+    expect(resumeTurn(db, joana, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
     db.update(S.ask_turns).set({ status: "failed" }).where(eq(S.ask_turns.turn_id, first)).run();
-    expect(resumeTurn(db, joanna, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: the conversation has moved on since. Ask it again." });
-    expect(resumeTurn(db, joanna, second)).toMatchObject({ ok: true });
+    expect(resumeTurn(db, joana, first)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: the conversation has moved on since. Ask it again." });
+    expect(resumeTurn(db, joana, second)).toMatchObject({ ok: true });
   });
 
   it("three times, then not again", () => {
@@ -195,10 +195,10 @@ describe("Retry resumes the failed turn", () => {
     const t = turn(db, conversation_id);
     for (let n = 1; n <= 3; n++) {
       failed(db, t);
-      expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true, turn: { retries: n } });
+      expect(resumeTurn(db, joana, t)).toMatchObject({ ok: true, turn: { retries: n } });
     }
     failed(db, t);
-    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: Signet has tried this 3 times. Ask it again in your own words." });
+    expect(resumeTurn(db, joana, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: Signet has tried this 3 times. Ask it again in your own words." });
     expect(turnRow(db, t)).toMatchObject({ status: "failed", retries: 3 });
   });
 
@@ -210,25 +210,25 @@ describe("Retry resumes the failed turn", () => {
     const kept = (who: Principal, turn_id: string, toolCallId: string, input: unknown) =>
       once(db, { key: `${turn_id}:${toolCallId}`, action: "plan_add_task", principal: who }, async () => ({ ok: true }), () => ({ input, output: ran(toolCallId) }));
     saveStep(db, t, 1, [{ type: "step-start" }, { type: "tool-plan_add_task", toolCallId: "call-a", state: "output-available", input: {}, output: ran("call-a") } as Part]);
-    await kept(joanna, t, "call-a", {});
-    await kept(joanna, t, "call-b", { title: "B" });
+    await kept(joana, t, "call-a", {});
+    await kept(joana, t, "call-b", { title: "B" });
     // Someone else's call under this turn's id, and this person's under another turn, are never put back.
     await kept(neil, t, "call-c", {});
-    await kept(joanna, `${t}x`, "call-d", {});
+    await kept(joana, `${t}x`, "call-d", {});
     // A call kept without what its tool returned has nothing to put back.
-    await once(db, { key: `${t}:call-f`, action: "plan_add_task", principal: joanna }, async () => ({ ok: true }));
+    await once(db, { key: `${t}:call-f`, action: "plan_add_task", principal: joana }, async () => ({ ok: true }));
     failed(db, t);
-    expect(restoreLost(db, joanna, t)).toBe(0);
-    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true });
+    expect(restoreLost(db, joana, t)).toBe(0);
+    expect(resumeTurn(db, joana, t)).toMatchObject({ ok: true });
     expect(isMarked(db, conversation_id)).toBe(false);
 
-    expect(restoreLost(db, joanna, t)).toBe(1);
+    expect(restoreLost(db, joana, t)).toBe(1);
     const step2 = partsOf(db, t).filter((p) => p.step === 2).map((p) => p.part);
     expect(step2).toEqual([{ type: "step-start" }, { type: "tool-plan_add_task", toolCallId: "call-b", state: "output-available", input: { title: "B" }, output: ran("call-b") }]);
     expect(turnRow(db, t).steps).toBe(2);
     // It ran marked, so the conversation is marked though the read that marked it was lost.
     expect(isMarked(db, conversation_id)).toBe(true);
-    expect(restoreLost(db, joanna, t)).toBe(0);
+    expect(restoreLost(db, joana, t)).toBe(0);
   });
 
   it("finds a call whose row was lost too by the events its act wrote, and puts back what `lost` says it did", async () => {
@@ -238,22 +238,22 @@ describe("Retry resumes the failed turn", () => {
       chargeTo(chargeOf({ ...who, turn_id: t, call: { id: `${t}:${toolCallId}`, act } }), () =>
         recordEvent(db, { correlation_id: t, event_type: "task.added", actor_type: "user", actor_id: who.actor_id, metadata: { title: toolCallId } }),
       );
-    wrote(joanna, "call-e");
-    wrote(joanna, "call-e");
-    wrote(joanna, "call-g", "plan_unknown");
+    wrote(joana, "call-e");
+    wrote(joana, "call-e");
+    wrote(joana, "call-g", "plan_unknown");
     wrote(neil, "call-h");
     // A call with its row is put back from the row, once, whatever its events.
-    await once(db, { key: `${t}:call-k`, action: "plan_add_task", principal: joanna }, async () => ({ ok: true }), () => ({ input: { title: "K" }, output: { ok: true, did: "Add a task" } }));
-    wrote(joanna, "call-k");
+    await once(db, { key: `${t}:call-k`, action: "plan_add_task", principal: joana }, async () => ({ ok: true }), () => ({ input: { title: "K" }, output: { ok: true, did: "Add a task" } }));
+    wrote(joana, "call-k");
     failed(db, t);
-    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: true });
+    expect(resumeTurn(db, joana, t)).toMatchObject({ ok: true });
 
     const asked: Array<[string, number]> = [];
     const lost: LostOutcome = (act, events) => {
       asked.push([act, events.length]);
       return act === "plan_add_task" ? { ok: true, did: "Add a task", events: events.length } : null;
     };
-    expect(restoreLost(db, joanna, t, { lost })).toBe(2);
+    expect(restoreLost(db, joana, t, { lost })).toBe(2);
     expect(asked).toEqual([
       ["plan_add_task", 2],
       ["plan_unknown", 1],
@@ -266,7 +266,7 @@ describe("Retry resumes the failed turn", () => {
         { type: "tool-plan_add_task", toolCallId: "call-e", state: "output-available", input: {}, output: { ok: true, did: "Add a task", events: 2 } },
       ]),
     );
-    expect(restoreLost(db, joanna, t, { lost })).toBe(0);
+    expect(restoreLost(db, joana, t, { lost })).toBe(0);
   });
 });
 
@@ -280,21 +280,21 @@ describe("Keep going carries a paused turn on", () => {
     paused(db, t);
     expect(resumeTurn(db, neil, t)).toMatchObject({ ok: false, code: "not_allowed" });
     for (let n = 1; n <= 5; n++) {
-      expect(resumeTurn(db, joanna, t, at(n * MIN))).toMatchObject({ ok: true, from: "paused", turn: { turn_id: t, status: "running", retries: 0, note: null, finished_at: null } });
+      expect(resumeTurn(db, joana, t, at(n * MIN))).toMatchObject({ ok: true, from: "paused", turn: { turn_id: t, status: "running", retries: 0, note: null, finished_at: null } });
       // A second press, or a new message, finds it running.
-      expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "busy" });
-      expect(startTurn(db, joanna, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
+      expect(resumeTurn(db, joana, t)).toMatchObject({ ok: false, code: "busy" });
+      expect(startTurn(db, joana, { conversation_id, message: say("And?"), tier: "reasoning" })).toMatchObject({ ok: false, code: "busy" });
       paused(db, t);
     }
 
     const second = turn(db, conversation_id, "And section 5?");
     paused(db, second);
-    expect(resumeTurn(db, joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: the conversation moved on since. Ask the question again." });
+    expect(resumeTurn(db, joana, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: the conversation moved on since. Ask the question again." });
     expect(turnRow(db, t).status).toBe("paused");
-    expect(resumeTurn(db, joanna, second)).toMatchObject({ ok: true, from: "paused" });
+    expect(resumeTurn(db, joana, second)).toMatchObject({ ok: true, from: "paused" });
     endTurn(db, second, "done");
     // A failed turn is Retry's, with its count; a turn that finished is neither.
-    expect(resumeTurn(db, joanna, second)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
+    expect(resumeTurn(db, joana, second)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was tried again: only a turn that failed can be retried. Ask it again instead." });
   });
 
   // Another press, or the turn's own end, changes its row between this press's read and its claim.
@@ -314,9 +314,9 @@ describe("Keep going carries a paused turn on", () => {
     const { db, conversation_id } = setup();
     const t = turn(db, conversation_id);
     paused(db, t);
-    expect(resumeTurn(racedTo(db, t, "running"), joanna, t)).toMatchObject({ ok: false, code: "busy", message: "Nothing was continued: Signet is already carrying this on. Wait for its answer." });
+    expect(resumeTurn(racedTo(db, t, "running"), joana, t)).toMatchObject({ ok: false, code: "busy", message: "Nothing was continued: Signet is already carrying this on. Wait for its answer." });
     endTurn(db, t, "paused", "Paused at $0.50.");
-    expect(resumeTurn(racedTo(db, t, "stopped"), joanna, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: that answer is not paused. Ask again from the box." });
+    expect(resumeTurn(racedTo(db, t, "stopped"), joana, t)).toMatchObject({ ok: false, code: "invalid_input", message: "Nothing was continued: that answer is not paused. Ask again from the box." });
   });
 
   it("leaves a pause alone however long it waits: the sweep takes only running turns", () => {
@@ -324,8 +324,8 @@ describe("Keep going carries a paused turn on", () => {
     const t = turn(db, conversation_id, "Hi", { now: at(0) });
     endTurn(db, t, "paused", "Paused after 12 steps.", at(MIN));
     expect(interruptStale(db, { now: at(30 * DAY), exclude: new Set() })).toBe(0);
-    expect(loadTurn(db, joanna, t, { now: at(30 * DAY) })).toMatchObject({ status: "paused", note: "Paused after 12 steps." });
-    expect(resumeTurn(db, joanna, t, at(30 * DAY))).toMatchObject({ ok: true, from: "paused" });
+    expect(loadTurn(db, joana, t, { now: at(30 * DAY) })).toMatchObject({ status: "paused", note: "Paused after 12 steps." });
+    expect(resumeTurn(db, joana, t, at(30 * DAY))).toMatchObject({ ok: true, from: "paused" });
   });
 });
 
@@ -338,15 +338,15 @@ describe("only the owner reads a conversation", () => {
       expect(historyFor(db, other, conversation_id)).toBeNull();
       expect(startTurn(db, other, { conversation_id, message: say("Mine now"), tier: "fast" })).toMatchObject({ ok: false, code: "not_allowed" });
     }
-    expect(loadConversation(db, joanna, conversation_id)?.turns).toHaveLength(1);
+    expect(loadConversation(db, joana, conversation_id)?.turns).toHaveLength(1);
   });
 
   it("files a conversation under an RFP only when it names one that exists", () => {
     const db = openDb(":memory:");
-    expect(openConversation(db, joanna, { scope: "rfp" })).toMatchObject({ ok: false, code: "invalid_input" });
-    expect(openConversation(db, joanna, { scope: "rfp", rfp_id: "nope" })).toMatchObject({ ok: false, code: "invalid_input" });
-    expect(openConversation(db, joanna, { scope: "across", rfp_id: "x" })).toMatchObject({ ok: false, code: "invalid_input" });
-    expect(openConversation(db, joanna, { scope: "library" })).toMatchObject({ ok: true, conversation: { scope: "library", rfp_id: null, actor_id: "joanna.neal" } });
+    expect(openConversation(db, joana, { scope: "rfp" })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(openConversation(db, joana, { scope: "rfp", rfp_id: "nope" })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(openConversation(db, joana, { scope: "across", rfp_id: "x" })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(openConversation(db, joana, { scope: "library" })).toMatchObject({ ok: true, conversation: { scope: "library", rfp_id: null, actor_id: "joana.neal" } });
   });
 });
 
@@ -388,7 +388,7 @@ describe("the history comes from the server", () => {
     ]);
     endTurn(db, edited, "stopped");
 
-    const history = historyFor(db, joanna, conversation_id)!;
+    const history = historyFor(db, joana, conversation_id)!;
     expect(history.map((m) => [m.id, m.role])).toEqual([
       [`${edited}:user`, "user"],
       [`${edited}:assistant`, "assistant"],
@@ -396,14 +396,14 @@ describe("the history comes from the server", () => {
     expect(history[0].parts).toEqual(say("What is due Thursday?"));
     expect(history[1].parts.map((p) => ("toolCallId" in p ? p.toolCallId : p.type))).toEqual(["step-start", "c1"]);
     // The replaced turn is kept, folded, for the person.
-    expect(loadConversation(db, joanna, conversation_id)!.turns.map((t) => t.turn_id)).toEqual([first, edited]);
+    expect(loadConversation(db, joana, conversation_id)!.turns.map((t) => t.turn_id)).toEqual([first, edited]);
   });
 
   it("replaces only a finished turn of the same conversation", () => {
     const { db, conversation_id } = setup();
     const running = turn(db, conversation_id);
     const other = setup(db);
-    expect(startTurn(db, joanna, { conversation_id: other.conversation_id, message: say("x"), tier: "fast", replaces_turn_id: running })).toMatchObject({
+    expect(startTurn(db, joana, { conversation_id: other.conversation_id, message: say("x"), tier: "fast", replaces_turn_id: running })).toMatchObject({
       ok: false,
       code: "invalid_input",
     });
@@ -414,7 +414,7 @@ describe("retention", () => {
   it("keeps turns 90 days unless the conversation is pinned or shared", () => {
     const { db, rfp_id, conversation_id: plain } = setup();
     const open = (patch: Partial<typeof S.ask_conversations.$inferInsert>) => {
-      const c = openConversation(db, joanna, { scope: "rfp", rfp_id });
+      const c = openConversation(db, joana, { scope: "rfp", rfp_id });
       if (!c.ok) throw new Error(c.message);
       db.update(S.ask_conversations).set(patch).where(eq(S.ask_conversations.conversation_id, c.conversation.conversation_id)).run();
       return c.conversation.conversation_id;
@@ -434,8 +434,8 @@ describe("retention", () => {
     const keptPinned = old(pinned);
     const keptShared = old(shared);
     db.insert(S.action_calls).values([
-      { idempotency_key: "old", action: "a", actor_id: "joanna.neal", correlation_id: gone, created_at: at(0).toISOString() },
-      { idempotency_key: "new", action: "a", actor_id: "joanna.neal", correlation_id: recent, created_at: at(KEEP_DAYS * DAY).toISOString() },
+      { idempotency_key: "old", action: "a", actor_id: "joana.neal", correlation_id: gone, created_at: at(0).toISOString() },
+      { idempotency_key: "new", action: "a", actor_id: "joana.neal", correlation_id: recent, created_at: at(KEEP_DAYS * DAY).toISOString() },
     ]).run();
 
     expect(prune(db, at(KEEP_DAYS * DAY + 1))).toEqual({ turns: 1, conversations: 1, calls: 1 });
