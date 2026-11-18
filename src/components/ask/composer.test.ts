@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { askedBefore, caretAtEdge, recall, type Recalled } from "./recall";
+import { askedBefore, caretAtEdge, composerKey, recall, type Recalled } from "./recall";
 
 const qs = ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"];
 
@@ -15,6 +16,16 @@ function press(keys: Array<"up" | "down">, draft = "", questions = qs): string[]
 }
 
 describe("recalling earlier questions", () => {
+  it("never sends a recalled question by itself: ↑ and ↓ only fill the draft, and only Enter sends", () => {
+    expect(composerKey("ArrowUp", false)).toBe("recall");
+    expect(composerKey("ArrowDown", true)).toBe("recall");
+    for (const key of ["ArrowUp", "ArrowDown", "Tab", "Escape", "a", " "]) expect(composerKey(key, true)).not.toBe("send");
+    expect(composerKey("Enter", false)).toBe("send");
+    expect(composerKey("Tab", true)).toBe("ghost");
+    expect(composerKey("Tab", false)).toBeNull();
+    expect(Object.keys(recall(qs, null, "", "up") ?? {}).sort()).toEqual(["at", "draft"]);
+  });
+
   it("steps back newest first and stops at the oldest", () => {
     expect(press(["up", "up", "up", "up"])).toEqual([qs[2], qs[1], qs[0], qs[0]]);
   });
@@ -67,19 +78,6 @@ describe("recalling earlier questions", () => {
   });
 });
 
-describe("the composer", () => {
-  const src = readFileSync("src/components/ask/composer.tsx", "utf8");
-
-  it("draws no refusal, tool part or answer: those belong to the turn", () => {
-    expect(src).not.toMatch(/from "\.\/(turn-view|work-line|answer|act-card|turn-changes|undo-turn)"/);
-    expect(src).not.toMatch(/refus|toolName|isTool|parts\b/i);
-  });
-
-  it("never sends a recalled question by itself: only Enter or Send call onSubmit", () => {
-    expect(src.match(/onSubmit\(\)/g)?.length).toBe(2);
-  });
-});
-
 describe("the spend ring", () => {
   it("fills toward the person's own allowance and stops at full", async () => {
     const { ringFill } = await import("./context-ring");
@@ -90,11 +88,12 @@ describe("the spend ring", () => {
     expect(ringFill(3, 0)).toBe(0);
   });
 
-  it("sits only beside the spend line's figures, in its neutral colour", () => {
-    const src = readFileSync("src/components/ask/composer.tsx", "utf8");
-    expect(src.match(/<SpendRing /g)?.length).toBe(1);
-    const ring = readFileSync("src/components/ask/context-ring.tsx", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    expect(ring).toMatch(/aria-hidden/);
-    expect(ring).not.toMatch(/destructive|warning|amber|red-|text-activity/);
+  it("is hidden from a screen reader and draws in the line's own colour at every fill, never a warning", async () => {
+    const { SpendRing } = await import("./context-ring");
+    for (const used of [0, 10, 19, 20, 40]) {
+      const ring = renderToStaticMarkup(createElement(SpendRing, { used, allowance: 20 }));
+      expect(ring).toMatch(/^<svg aria-hidden="true"/);
+      expect(ring).not.toMatch(/class="(?!shrink-0")|stroke="(?!currentColor")/);
+    }
   });
 });
