@@ -183,10 +183,10 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
         </span>
         <span className="min-w-0">
           <span className={cn(isOpen && "font-semibold")}>{item.label}</span>
-          <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : blocking ? (item.unchecked ? "not checked, blocking" : "not met, blocking") : item.unchecked ? "not checked" : "not yet"}</span>
+          <span className="sr-only">: {!isOpen ? "met" : item.vacuous ? "not yet" : blocking ? (item.unchecked ? "not checked, still open" : "still open") : item.unchecked ? "not checked" : "not yet"}</span>
           {isOpen && (!(blocking && !record) || item.unchecked) && (
             <span aria-hidden className="ml-2 inline-block whitespace-nowrap text-meta text-muted-foreground">
-              {record ? (item.unchecked ? "Not checked" : "Not met") : item.advisory && !REMINDER_KEYS.has(item.key) ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
+              {record ? (item.unchecked ? "Not checked" : "Not done") : item.advisory && !REMINDER_KEYS.has(item.key) ? "Advisory" : item.unchecked ? "Not checked" : "Not yet"}
             </span>
           )}
           {/* The mandatory-requirements list below holds the rows; this row says how many and points down to it. */}
@@ -269,19 +269,19 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
       {/* A submitted or closed RFP's checklist is a record of where it stood, not progress toward a submission. */}
       {record ? (
         <RailBlock id="ready-h" label={closed ? "When it closed" : "When it went out"}>
-          <p className="text-title-sm font-semibold">{`${shownMet} of ${shownCounted} met`}</p>
+          <p className="text-title-sm font-semibold">{`${shownMet} of ${shownCounted} done`}</p>
         </RailBlock>
       ) : (
         <RailBlock id="ready-h" label="Before you submit">
           {unmet.length === 0 ? (
-            <p className="text-title-sm font-semibold">Every blocking item is met</p>
+            <p className="text-title-sm font-semibold">Nothing is open</p>
           ) : (
             <p className="text-title-sm font-semibold">
               {/* The count is the way to the rows it counts. */}
-              <TextLink inline href={otherRows.length > 0 ? "#ready-blocking" : "#s-ready"}>{`${unmet.length} blocking ${unmet.length === 1 ? "item" : "items"} not met`}</TextLink>
+              <TextLink inline href={otherRows.length > 0 ? "#ready-blocking" : "#s-ready"}>{`${unmet.length} ${unmet.length === 1 ? "thing is" : "things are"} still open`}</TextLink>
             </p>
           )}
-          <Meter value={met} max={counted.length} label="Checks met" valueText={`${met} of ${counted.length} met`} barClassName="w-20" />
+          <Meter value={met} max={counted.length} label="Checks done" valueText={`${met} of ${counted.length} done`} barClassName="w-20" />
         </RailBlock>
       )}
       <div className="flex flex-col items-start gap-2 border-t border-divider pt-4">
@@ -319,7 +319,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             authorization
               ? `Authorized in Signet by ${who(authorization.authorized_by)}, ${formatDateTime(authorization.authorized_at)}.`
               : unmet.length > 0
-                ? `Not authorized in Signet: ${unmet.length} blocking ${unmet.length === 1 ? "check" : "checks"} not met.`
+                ? `Not authorized in Signet yet. ${unmet.length} ${unmet.length === 1 ? "thing is" : "things are"} still open.`
                 : "Not authorized in Signet."
           }
         >
@@ -401,14 +401,8 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
               {x.added_by ? `, added by ${who(x.added_by)}` : ""}. {count(x.answers, "answer")} read from it.
             </Quiet>
           ))}
-          {!authorization && !receipt && !pastSubmission && (
-            <Quiet>
-              A receipt can be recorded once the submission is authorized.{" "}
-              <TextLink inline href="#s-authorize">Authorize the submission</TextLink>
-            </Quiet>
-          )}
-          {/* A receipt points at an authorization (recordReceipt refuses one without), so the form waits for it. */}
-          {!authorization ? null : canWrite ? (
+          {/* D-545: a receipt needs no authorization in Signet; one recorded without says "Authorized outside Signet". */}
+          {canWrite ? (
             <Later open={!receipt} summary={receipt ? "Record another receipt" : "Record receipt"}>
               <ReceiptForm rfpId={rfp_id} primary={!overdue && !receipt} actorName={me} methods={E.SUBMISSION_METHOD} confirmationTypes={E.CONFIRMATION_TYPE} authorizedMethod={authorization?.submission_method} submit={submitReceipt} />
             </Later>
