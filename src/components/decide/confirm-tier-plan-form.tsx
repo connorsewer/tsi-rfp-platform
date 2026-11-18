@@ -30,8 +30,9 @@ export function ConfirmTierPlanForm({
 }: {
   rfpId: string;
   actorName?: string;
-  recommendedTier: string;
-  /** The tier the plan on the page was drafted for. */
+  /** The suggested tier, or null when there is none (D-545: confirming does not wait for one). */
+  recommendedTier: string | null;
+  /** The tier the plan on the page was drafted for, or null when there is no plan yet. */
   plannedTier: string | null;
   /** A tier a person already recorded: shown chosen, since it is theirs. */
   assignedTier?: string | null;
@@ -55,7 +56,7 @@ export function ConfirmTierPlanForm({
       setWaiver(d.waiver);
     },
   });
-  const differs = tier !== "" && tier !== recommendedTier && tier !== assignedTier;
+  const differs = tier !== "" && !!recommendedTier && tier !== recommendedTier && tier !== assignedTier;
   const redraw = tier !== "" && !!plannedTier && tier !== plannedTier;
   const missing = !tier ? "Choose a tier." : differs && !override.trim() ? "Say why this differs from the suggestion." : null;
 
@@ -93,7 +94,7 @@ export function ConfirmTierPlanForm({
             Why this differs from the suggestion
           </label>
           <p className={HELP}>
-            The suggested tier is {label(recommendedTier).toLowerCase()}. You are choosing {label(tier).toLowerCase()}. Both stay on the record.
+            The suggested tier is {label(recommendedTier!).toLowerCase()}. You are choosing {label(tier).toLowerCase()}. Both stay on the record.
           </p>
           <Textarea id={`${ids}-override`} value={override} onChange={(e) => setOverride(e.target.value)} className="min-h-14" placeholder="What about this pursuit the suggestion did not weigh" />
         </div>

@@ -114,32 +114,6 @@ export const LETTER_MAX = 6_000;
 
 type Rfp = typeof rfp_opportunities.$inferSelect;
 
-/** The proposal opens once Plan & assign is done: from Draft on. */
-export function proposalOpen(state: string): boolean {
-  return !["triage", "plan"].includes(stageOfState(state));
-}
-
-/**
- * D-220. Why the proposal isn't open yet, naming the step that opens it. An RFP planning with its plan
- * approved (one the CRM brought in) waits only on its tier.
- */
-export function proposalClosed(state: string): string {
-  return state === "planning"
-    ? "The proposal opens once the support tier is set on Plan & assign."
-    : "The proposal opens once the tier and plan are confirmed on Plan & assign.";
-}
-
-/**
- * D-225. A super admin may take the proposal before it opens, so a held-up RFP can still go out for a
- * read. The file says so on the response's first line and in every running header; nothing is saved,
- * approved or moved by taking it.
- */
-export const EARLY_DRAFT_NOTE =
-  "DRAFT. Not ready to submit: taken before the tier and plan were confirmed on Plan & assign. A question with no answer yet is left empty.";
-
-/** Whether this person may take the proposal now: anyone the routes serve once it opens, a super admin at any stage. */
-export const proposalTakeable = (state: string, role: string): boolean => proposalOpen(state) || role === "super_admin";
-
 /** Approved answers are the default once the RFP is ready to submit; before that, the latest. */
 export const defaultAnswers = (state: string): AnswerSource => (["submit", "debrief"].includes(stageOfState(state)) ? "approved" : "latest");
 
@@ -389,7 +363,6 @@ export function summarySaidBy(db: Db, rfp_id: string): { actor_id: string; at: s
 /** Keeps a person's choices: only those that differ from the defaults. */
 export function saveProposalSettings(db: Db, input: { rfp_id: string; actor_id: string; choices: SavedChoices }): { ok: boolean; message: string } {
   const rfp = rfpOf(db, input.rfp_id);
-  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: proposalClosed(rfp.lifecycle_state) };
   const choices = cleanChoices(input.choices);
   const template = choices.template ?? defaultTemplate(rfp);
   const base: ProposalSettings = {
@@ -568,8 +541,8 @@ export function confirmLetterWords(db: Db, input: { rfp_id: string; actor_id: st
 }
 
 /**
- * D-265. Whether the proposal has an executive summary, and its page limit, said at any stage: Triage ›
- * Fields shows it before the proposal opens. Every other choice stays as it was saved.
+ * D-265. Whether the proposal has an executive summary, and its page limit, said at any stage, also on
+ * Triage › Fields. Every other choice stays as it was saved.
  */
 export function saveSummaryChoice(db: Db, input: { rfp_id: string; actor_id: string; summary: SummaryChoice }): { ok: boolean; message: string } {
   rfpOf(db, input.rfp_id);
@@ -698,34 +671,30 @@ export interface BuiltProposal {
   questions: number;
   answered: number;
   appendices: number;
-  /** Taken before the proposal opened (D-225). */
-  draft: boolean;
   /** D-417: the cover the file has, so the checklist knows whether it shows the client's logo. */
   cover: Cover;
 }
 
-/** The filled template for one RFP, as it stands. Before the proposal opens it is marked as a draft (D-225). */
+/** The filled template for one RFP, as it stands. D-545: it opens at every stage, so nothing marks it as early. */
 export async function buildProposal(db: Db, rfp_id: string): Promise<BuiltProposal> {
   const rfp = rfpOf(db, rfp_id);
   const { settings } = proposalSettings(db, rfp_id);
-  const draft = !proposalOpen(rfp.lifecycle_state);
   const base = proposalInput(db, rfp_id, settings);
   // D-233: the pictures its answers show go into the file at their spots.
   const shown = base.body.flatMap((b) => (b.kind === "question" ? figureIds(b.answer.text) : []));
   // After its first mention the client goes by the short name a person set in the RFP's details (D-219).
   // D-277: the lines a person writes go in tagged controls, so an edited copy brings them back.
-  const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]), ...(draft ? { draft: EARLY_DRAFT_NOTE } : {}) };
+  const input = { ...base, rfp_id, client_short: rfp.client_short_name ?? undefined, rfx_type: rfp.rfx_type, figures: figureFiles(db, rfp_id, [...new Set(shown)]) };
   const { buffer, unfilled } = await fillProposal(fs.readFileSync(templatePath(settings.template)), input);
   const questions = input.body.filter((b) => b.kind === "question");
   const name = rfp.solicitation_number ? `RFP ${rfpNumber(rfp.solicitation_number)}` : rfp.rfp_name;
   return {
     buffer,
-    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal${draft ? " DRAFT" : ""}.docx`,
+    file_name: `${safeName(settings.fields.client || rfp.issuer_name)} - ${safeName(name)} - proposal.docx`,
     unfilled,
     questions: questions.length,
     answered: questions.filter((q) => q.kind === "question" && q.answer.text.trim()).length,
     appendices: input.appendices.length,
-    draft,
     cover: settings.cover,
   };
 }
@@ -741,7 +710,7 @@ export function recordProposalDownload(db: Db, rfp_id: string, actor_id: string,
     actor_type: "user",
     correlation_id: `proposal-${rfp_id}`,
     related_object_type: "proposal",
-    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, cover: built.cover, key, ...(built.draft ? { draft: true } : {}) },
+    metadata: { file_name: built.file_name, questions: built.questions, answered: built.answered, appendices: built.appendices, unfilled: built.unfilled, cover: built.cover, key },
   });
 }
 
@@ -870,7 +839,6 @@ export function acceptLineWords(
   input: { rfp_id: string; field: WordField; words: string; actor_id: string; seen?: number },
 ): { ok: true; already: boolean } | { ok: false; message: string; code?: "moved_on" } {
   const rfp = rfpOf(db, input.rfp_id);
-  if (!proposalOpen(rfp.lifecycle_state)) return { ok: false, message: proposalClosed(rfp.lifecycle_state) };
   if (input.seen !== undefined && fieldMark(db, input.rfp_id, input.field) > input.seen)
     return { ok: false, message: `${WORD_FIELD_LABEL[input.field]} changed since you opened this. Read it again before accepting.`, code: "moved_on" };
   if (normalizeText(printedNow(db, input.rfp_id, input.field)) === normalizeText(input.words)) return { ok: true, already: true };

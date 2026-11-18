@@ -137,11 +137,11 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     expect(held.versions[`kickoff:${rfp_id}`]).not.toBe(p.versions[`kickoff:${rfp_id}`]);
   });
 
-  it("refuses where the page offers nothing to confirm: not pursued, no plan, a plan being redrawn, or one already confirmed", async () => {
+  it("refuses where the page offers nothing to confirm: not pursued, a plan being redrawn, or one already confirmed; no plan yet stops nothing (D-545)", async () => {
     const early = pursued("decision_pending");
     expect(await refusal(early.db, early.rfp_id)).toBe("The tier and plan are confirmed once the RFP is pursued.");
     const bare = pursued("pursue_approved", { plan: false });
-    expect(await refusal(bare.db, bare.rfp_id)).toBe("The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
+    expect(await refusal(bare.db, bare.rfp_id)).toMatch(/^drew: Confirm the tier and plan for /);
     const redraw = pursued();
     const at = new Date().toISOString();
     redraw.db.insert(jobs).values({ kind: "plan", rfp_id: redraw.rfp_id, correlation_id: "plan-2", status: "running", started_at: at, heartbeat_at: at }).run();

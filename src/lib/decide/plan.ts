@@ -265,8 +265,8 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
   const rfp = loadRfp(db, input.rfp_id);
   requireState(rfp, ["tier_assigned"], "Plan approval");
 
+  // D-545: a plan with no milestones yet is approved as it stands; the events say so.
   const milestones = db.select().from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).all();
-  if (milestones.length === 0) throw new Error("Generate the project plan before approving it.");
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const actor = { actor_id: approved_by, actor_type: "user" as const };
@@ -283,8 +283,8 @@ export function approvePlan(db: Db, input: ApprovePlanInput): ApprovePlanResult 
     to: "kickoff_pending",
     correlation_id,
     ...actor,
-    reason: `${approved_by} approved the project plan.`,
-    metadata: { milestones: milestones.length },
+    reason: milestones.length ? `${approved_by} approved the project plan.` : `${approved_by} approved the plan with no milestones drafted yet.`,
+    metadata: { milestones: milestones.length, ...(milestones.length ? {} : { no_plan: true }) },
   });
   if (waiver) {
     emit(db, {
@@ -350,9 +350,8 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
   if (!confirmed_by) throw new Error("Confirming the tier and plan needs the person confirming them.");
   const rfp = loadRfp(db, input.rfp_id);
   requireState(rfp, span("pursue_approved", "tier_assigned"), "Confirming the tier and plan");
-  if (!db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).get()) {
-    throw new Error("The plan is not drafted yet. Draft it from this page, then confirm.");
-  }
+  // D-545: with no plan drafted yet, the tier and an empty plan are confirmed together; nothing waits for a redraw.
+  const hasPlan = !!db.select({ id: project_milestones.milestone_id }).from(project_milestones).where(eq(project_milestones.rfp_id, input.rfp_id)).get();
   // A plan drafted before the tier was recorded on its event was drafted for the tier assigned then.
   const drafted = planTier(db, input.rfp_id) ?? rfp.support_tier;
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
@@ -361,7 +360,7 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
     const tier = changesTier
       ? assignTier(db, { rfp_id: input.rfp_id, assigned_tier: input.tier, assigned_by: confirmed_by, override_reason: input.override_reason, correlation_id })
       : null;
-    if (tier && drafted !== input.tier) return { status: "replan" as const, tier };
+    if (tier && hasPlan && drafted !== input.tier) return { status: "replan" as const, tier };
     const plan = approvePlan(db, { rfp_id: input.rfp_id, approved_by: confirmed_by, kickoff_waiver_reason: input.kickoff_waiver_reason, correlation_id });
     return { status: "approved" as const, tier, plan };
   });

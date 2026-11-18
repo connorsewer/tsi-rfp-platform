@@ -86,17 +86,17 @@ describe("the short fields on a card", () => {
     expect(proposalSettings(db, rfp_id).settings).toMatchObject({ cover: "full_bleed", fields: { summary: "We recover more.", buyer_name: "Dana Ruiz" } });
   });
 
-  it("are refused when nothing would change, and before the proposal opens", async () => {
+  it("are refused only when nothing would change, at any stage (D-545)", async () => {
     const open = setup();
     const { fields } = proposalSettings(open.db, open.rfp_id).settings;
     expect(await mintCard(open.db, SAVE, ASK, { rfp_id: open.rfp_id, fields: { buyer_name: fields.buyer_name } })).toMatchObject({ ok: false, message: "Those are the proposal's details already." });
     const shut = setup("planning");
-    expect(await mintCard(shut.db, SAVE, ASK, { rfp_id: shut.rfp_id, cover: "full_bleed" })).toMatchObject({ ok: false, message: "The proposal opens once the support tier is set on Plan & assign." });
+    expect(await mintCard(shut.db, SAVE, ASK, { rfp_id: shut.rfp_id, cover: "full_bleed" })).toMatchObject({ ok: true });
   });
 });
 
 describe("the executive summary choice (D-265)", () => {
-  it("can be said alone before the proposal opens, by the button or by Ask on a card", async () => {
+  it("can be said alone at triage, by the button or by Ask on a card", async () => {
     const { db, rfp_id } = setup("triage");
     expect(await runAction(SAVE, BUTTON, { rfp_id, summary_on: true, summary_pages: 2 }, { db })).toMatchObject({ ok: true });
     expect(proposalSettings(db, rfp_id).settings.summary).toEqual({ on: true, pages: 2 });
@@ -107,10 +107,10 @@ describe("the executive summary choice (D-265)", () => {
     expect(card).toMatchObject({ ok: true });
   });
 
-  it("does not open the rest of the proposal before Plan & assign is done", async () => {
+  it("saves the rest of the proposal with it at triage too (D-545)", async () => {
     const { db, rfp_id } = setup("triage");
-    expect(await runAction(SAVE, BUTTON, { rfp_id, summary_on: true, fields: { response_title: "Recovery" } }, { db })).toMatchObject({ ok: false });
-    expect(proposalSettings(db, rfp_id).settings.summary).toBeUndefined();
+    expect(await runAction(SAVE, BUTTON, { rfp_id, summary_on: true, fields: { response_title: "Recovery" } }, { db })).toMatchObject({ ok: true });
+    expect(proposalSettings(db, rfp_id).settings).toMatchObject({ summary: { on: true, pages: null }, fields: { response_title: "Recovery" } });
   });
 });
 
