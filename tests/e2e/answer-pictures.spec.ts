@@ -2,7 +2,7 @@ import Database from "better-sqlite3";
 import { expect, test, type Page } from "@playwright/test";
 import { E2E } from "../../playwright.config";
 import { SGI } from "./every-page";
-import { JOANA, signInJoana } from "./second-person";
+import { JOANNA, signInJoanna } from "./second-person";
 
 /**
  * D-459. Pictures in the answer editor. One picture pasted alone becomes one of the RFP's exhibits and
@@ -39,8 +39,8 @@ async function paste(page: Page, what: { png?: string; html?: string }) {
   }, what);
 }
 
-test.beforeAll(({ browser }) => signInJoana(browser));
-test.use({ storageState: JOANA });
+test.beforeAll(({ browser }) => signInJoanna(browser));
+test.use({ storageState: JOANNA });
 
 test.describe("pictures in the answer editor", () => {
   let db: Database.Database;

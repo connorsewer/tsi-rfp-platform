@@ -8,12 +8,12 @@ import { E2E } from "../../playwright.config";
  * can be used once, so the first spec that needs a person signs in and keeps the session in their file; the
  * others reuse it.
  *
- * Joana, a second super admin, is for specs that record acts: they leave the e2e person's record as the seed
+ * Joanna, a second super admin, is for specs that record acts: they leave the e2e person's record as the seed
  * left it. Neil, a third, never acts: press-areas.spec.ts reads Today's full welcome as him, since the welcome
  * retires once a person records an act (onboarding.ts welcomeRetired).
  */
 const dir = path.dirname(E2E.storageState);
-export const JOANA = path.join(dir, "joana.json");
+export const JOANNA = path.join(dir, "joanna.json");
 export const NEIL = path.join(dir, "neil.json");
 
 async function signIn(browser: Browser, invite: string, state: string, password: string) {
@@ -28,5 +28,5 @@ async function signIn(browser: Browser, invite: string, state: string, password:
   await page.context().close();
 }
 
-export const signInJoana = (browser: Browser) => signIn(browser, E2E.inviteFile, JOANA, "e2e-only-password-0002");
+export const signInJoanna = (browser: Browser) => signIn(browser, E2E.inviteFile, JOANNA, "e2e-only-password-0002");
 export const signInNeil = (browser: Browser) => signIn(browser, E2E.neilInviteFile, NEIL, "e2e-only-password-0003");

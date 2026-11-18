@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { open } from "./every-page";
-import { JOANA, signInJoana } from "./second-person";
+import { JOANNA, signInJoanna } from "./second-person";
 
 /**
  * D-522 (D-100, D-204): Accept, Reject and Keep wait six seconds with Undo before they are written. A move keeps
@@ -8,8 +8,8 @@ import { JOANA, signInJoana } from "./second-person";
  * the RFP two answer changes and one best guess. Reject is an act, so these run as the second super admin
  * (second-person.ts).
  */
-test.beforeAll(({ browser }) => signInJoana(browser));
-test.use({ storageState: JOANA });
+test.beforeAll(({ browser }) => signInJoanna(browser));
+test.use({ storageState: JOANNA });
 async function document(page: Page) {
   await open(page, "/rfps");
   await page.getByRole("link", { name: /Held Undo Water District/ }).first().click();
