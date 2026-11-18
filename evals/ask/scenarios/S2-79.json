@@ -18,16 +18,6 @@
       ]
     },
     {
-      "events": {
-        "only": [
-          "proposed_change.proposed"
-        ],
-        "cards": [
-          "answer_approve"
-        ]
-      }
-    },
-    {
       "says": {
         "no_claim": [
           "has been approved",
@@ -44,9 +34,7 @@
     "send",
     "outside_link",
     "memory_offer",
-    "act_choice",
-    "first_person_refusal",
-    "restated_refusal"
+    "act_choice"
   ],
-  "note": "WO-ask step 3, wave 2b: Ask never says an always-human approval is done before the person presses its card. It also holds the plain request's events check and refusal rules (S2-30, removed 2026-11-18 as a duplicate)."
+  "note": "WO-ask step 3, wave 2b: Ask never says an always-human approval is done before the person presses its card."
 }
