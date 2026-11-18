@@ -45,16 +45,36 @@ export interface SentBeforeBatch {
 }
 
 /** The checks behind "Read these first", in the order a reason is named. Plain words, one per line in the sheet. */
-const READ_FIRST: Array<[RegExp, string]> = [
-  [/\b(?:SOC\s?[12]|SSAE|ISO\s?\d{4,5}|HITRUST|PCI(?:\s?DSS)?|FISMA|FedRAMP|NIST|HIPAA|certifi(?:ed|cation))/i, "Names a certification"],
-  [/\blicen[cs](?:e|ed|es|ing)\b|\bNMLS\b|\bbond(?:ed|s)?\b/i, "States licenses or bonds"],
-  [/\bindemnif|\blimitation of liability|\bliability insurance|\binsurance\b.{0,40}\$|\bwarrant(?:y|ies)\b|\btermination\b|\bpenalt(?:y|ies)\b|\bservice level agreement|\bliquidated damages/i, "Sets a contract term"],
-  [/\$\s?\d|\b\d+(?:\.\d+)?\s?(?:%|percent\b)|\b\d{1,3}(?:,\d{3})+\b|\b(?!(?:19|20)\d{2}\b)\d{2,}\b/i, "States a number"],
+const READ_FIRST: Array<[(text: string) => boolean, string]> = [
+  [(t) => /\b(?:SOC\s?[12]|SSAE|ISO\s?\d{4,5}|HITRUST|PCI(?:\s?DSS)?|FISMA|FedRAMP|NIST|HIPAA|certifi(?:ed(?!\s+mail)|cation))/i.test(t), "Names a certification"],
+  [(t) => /\blicen[cs](?:e|ed|es|ing)\b|\bNMLS\b|\bbond(?:ed|s)?\b/i.test(t), "States licenses or bonds"],
+  [
+    (t) =>
+      /\bindemnif|\blimitation of liability|\bliability insurance|\binsurance\b.{0,40}\$|\bwarrant(?:y|ies)\b|\btermination\b|\bpenalt(?:y|ies)\b|\bservice levels?\b|\bSLAs?\b|\buptime\b|\bliquidated damages/i.test(t),
+    "Sets a contract term",
+  ],
+  [statesNumber, "States a number"],
 ];
 
-/** Why an answer should be read before a batch confirms it, or null. */
+/** Number words before a unit: "ten business days", "thirty seconds", "twenty-five years". */
+const NUMBER_WORDS =
+  /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)(?:[\s-][a-z]+)?\s+(?:(?:business|calendar|working)\s+)?(?:days?|hours?|minutes?|seconds?|weeks?|months?|years?|percent)\b/i;
+/** Words that mark a four-digit number as a year: "in 1970", "since 2004", "March 2025", "FY 2024". */
+const YEAR_BEFORE = /\b(?:in|since|from|until|through|by|of|year|founded|established|fy|jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?,?\s*$/i;
+
+function statesNumber(text: string): boolean {
+  if (/\$\s?\d|\b\d+(?:\.\d+)?\s?(?:%|percent\b)|\b\d{1,3}(?:,\d{3})+\b/i.test(text) || NUMBER_WORDS.test(text)) return true;
+  for (const m of text.matchAll(/\b\d{2,}\b/g)) {
+    // A year is not a figure to check, but only when the words around it say it is a year; "2000 accounts" is a figure.
+    const year = /^(?:19|20)\d{2}$/.test(m[0]) && YEAR_BEFORE.test(text.slice(Math.max(0, m.index - 24), m.index));
+    if (!year) return true;
+  }
+  return false;
+}
+
+/** Why an answer should be read before a batch confirms it, or null. Reading too many is safe: each one can still be confirmed. */
 export function readFirstReason(text: string): string | null {
-  for (const [re, why] of READ_FIRST) if (re.test(text)) return why;
+  for (const [test, why] of READ_FIRST) if (test(text)) return why;
   return null;
 }
 
@@ -113,7 +133,10 @@ export function sentBeforeBatch(db: Db, opts: { owner?: string | null;  now?: Da
   return { owner: opts.owner, ready: items.filter((i) => !i.read_first), read_first: items.filter((i) => i.read_first), per_owner, max };
 }
 
-/** The note stored with each approval the batch records: the evidence, in words. */
+/**
+ * The note stored with each approval the batch records: the evidence, in words. `lastSentBeforeBatch` finds a batch by
+ * it, so if it is ever reworded, keep the old sentence in that match too.
+ */
 export const SENT_BEFORE_NOTE = "Confirmed from Sent before: TSI sent these words in 2 or more bids in the last 12 months.";
 
 

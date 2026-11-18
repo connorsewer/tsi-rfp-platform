@@ -1882,10 +1882,14 @@ function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
   const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id in (${owners})`);
   if (mine === 0) {
     // D-155, D-378 PR 2: an owner's Sent before entries (sent word for word in 2 or more bids this year) are the batch worth confirming.
-    const proven = [...sentBefore(db, { now }).keys()];
-    const sent = proven.length
-      ? db.select({ id: content_items.content_item_id }).from(content_items).where(and(inArray(content_items.content_item_id, proven), inArray(content_items.owner_id, viewer.ids))).all().length
-      : 0;
+    // Only the viewer's own unreviewed entries are read, so Today does not pay for the whole Library.
+    const owned = db
+      .select({ id: content_items.content_item_id })
+      .from(content_items)
+      .where(and(eq(content_items.trust_status, "imported_unreviewed"), inArray(content_items.owner_id, viewer.ids)))
+      .all()
+      .map((r) => r.id);
+    const sent = owned.length ? sentBefore(db, { ids: owned, now }).size : 0;
     if (sent === 0) return null;
     return {
       id: `library_review:sent:${viewer.ids[0]}`,

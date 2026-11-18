@@ -13,7 +13,7 @@ import { RETIRED_TRUST } from "./cleanup";
 import { listsTakeFolded } from "./cleanup-lists";
 import { DAY_MS } from "@/lib/time/day";
 
-export const FACET_KEYS = ["list", "shelf", "trust", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
+export const FACET_KEYS = ["list", "shelf", "trust", "sent", "cleanup", "lob", "topic", "owner", "type", "origin"] as const;
 export type FacetKey = (typeof FACET_KEYS)[number];
 
 /** The value a row carries for a facet when it has no tags there ("No topic", "No LOB"). */
@@ -51,7 +51,10 @@ export interface LibraryRow {
   sent?: SentBefore | null;
 }
 
-/** D-378 PR 2: the Trust filter's value for a Sent before entry. It is a level of its own, between Unreviewed and Approved. */
+/**
+ * D-378 PR 2: the value of the `sent` filter for a Sent before entry. It is evidence, not a trust status, so it has a
+ * filter of its own and the Trust filter still reads the entry's trust status (an entry Sent before is still Unreviewed there).
+ */
 export const SENT_BEFORE = "sent_before";
 
 export const QUEUES = ["review", "unreviewed", "expiring"] as const;
@@ -81,7 +84,10 @@ function facetValues(row: LibraryRow, key: FacetKey): string[] {
     case "shelf":
       return [row.shelf];
     case "trust":
-      return [row.sent ? SENT_BEFORE : row.trust];
+      return [row.trust];
+    case "sent":
+      // Only Sent before entries carry a value, so the filter has one choice.
+      return row.sent ? [SENT_BEFORE] : [];
     case "cleanup":
       return row.cleanup;
     case "lob":

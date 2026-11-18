@@ -64,6 +64,14 @@ describe("Sent before batch (D-378 PR 2)", () => {
     expect(readFirstReason("We work 1,200 accounts a day.")).toBe("States a number");
     expect(readFirstReason("Fees start at $12 per account.")).toBe("States a number");
     expect(readFirstReason("Founded in 1970, TSI trains every collector.")).toBeNull();
+    expect(readFirstReason("Since March 2004, TSI has served utilities.")).toBeNull();
+    expect(readFirstReason("We hold 2000 accounts for the state.")).toBe("States a number");
+    expect(readFirstReason("Calls are answered within thirty seconds.")).toBe("States a number");
+    expect(readFirstReason("Disputes are closed in ten business days.")).toBe("States a number");
+    expect(readFirstReason("TSI has collected for twenty-five years.")).toBe("States a number");
+    expect(readFirstReason("We meet the SLA for every client.")).toBe("Sets a contract term");
+    expect(readFirstReason("Our platform uptime is reported each month.")).toBe("Sets a contract term");
+    expect(readFirstReason("Notices go out by certified mail.")).toBeNull();
     expect(readFirstReason(PLAIN)).toBeNull();
   });
 

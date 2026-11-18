@@ -52,38 +52,27 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
   const since = sentBeforeSince(opts.now);
   const only = opts.ids ? [...new Set(opts.ids)] : null;
 
-  const read = db
-    .select({
-      id: content_items.content_item_id,
-      body: content_items.content_text_or_reference,
-      metadata: content_items.metadata,
-      last_reviewed_at: content_items.last_reviewed_at,
-      content_hash: content_items.content_hash,
-    })
-    .from(content_items)
-    .where(and(eq(content_items.trust_status, ELIGIBLE_TRUST), only ? inArray(content_items.content_item_id, only) : undefined))
-    .all();
-  // The registry's certifications row, as the Library's Before approving panel reads it.
-  const checks = beforeApproveMany(db, read.map((e) => ({ content_item_id: e.id, content_text_or_reference: e.body, metadata: e.metadata, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash })));
-  const entries = read.filter((e) => {
-    const flags = cleanupFlags({ metadata: e.metadata as Record<string, unknown> | null, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash });
-    return !approvalHoldFrom(flags) && !flags.includes("one_client") && !checks.get(e.id)?.blocking;
-  });
-  if (!entries.length) return out;
-  const byId = new Map(entries.map((e) => [e.id, e] as const));
-  const ids = [...byId.keys()];
-  const edited = lastAppEdits(db, ids);
+  // Cheap first: which unreviewed entries have enough bids. The bodies and the checks are read only for those.
+  const eligible = new Set(
+    db
+      .select({ id: content_items.content_item_id })
+      .from(content_items)
+      .where(and(eq(content_items.trust_status, ELIGIBLE_TRUST), only ? inArray(content_items.content_item_id, only) : undefined))
+      .all()
+      .map((r) => r.id),
+  );
+  if (!eligible.size) return out;
+  const ids = [...eligible];
 
-  // Per entry: bid -> the day it went.
-  const bids = new Map<string, Map<string, string>>();
-  const add = (item: string, bid: string, at: string) => {
-    if (at < since) return;
-    // Days only, so an edit on the day of a bid is taken to come after it.
-    const changed = edited.get(item)?.slice(0, 10);
-    if (changed && changed >= at) return;
-    const per = bids.get(item) ?? new Map<string, string>();
-    if ((per.get(bid) ?? "") < at) per.set(bid, at);
-    bids.set(item, per);
+  // Per entry: every bid that might count, with the day it went. Shipped matches count as they are; an answer in
+  // an RFP sent from Signet counts once its wording is checked against the entry.
+  type Seen = { bid: string; at: string; text?: string };
+  const seen = new Map<string, Seen[]>();
+  const note = (item: string, s: Seen) => {
+    if (s.at < since) return;
+    const list = seen.get(item) ?? [];
+    list.push(s);
+    seen.set(item, list);
   };
 
   for (const r of db
@@ -99,7 +88,7 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
     )
     .all()) {
     // A matched bid counts once, whether it came from the download or the app (as `bidsByEntry` counts it).
-    if (r.item && byId.has(r.item)) add(r.item, r.rfp ?? `download:${r.bid}`, r.at.slice(0, 10));
+    if (r.item && eligible.has(r.item)) note(r.item, { bid: r.rfp ?? `download:${r.bid}`, at: r.at.slice(0, 10) });
   }
 
   for (const r of db
@@ -117,10 +106,47 @@ export function sentBefore(db: Db, opts: { ids?: readonly string[]; now?: Date }
     )
     .all()) {
     const at = (r.due ?? r.created).slice(0, 10);
-    for (const item of r.sources ?? []) {
-      const e = byId.get(item);
-      if (e && wordingShare(e.body, r.text) >= SAME_SHARE) add(item, r.rfp, at);
+    for (const item of r.sources ?? []) if (eligible.has(item)) note(item, { bid: r.rfp, at, text: r.text });
+  }
+
+  // Entries that could still reach the count before any wording or edit is checked.
+  const maybe = [...seen].filter(([, list]) => new Set(list.map((s) => s.bid)).size >= SENT_BEFORE_BIDS).map(([item]) => item);
+  if (!maybe.length) return out;
+
+  const read = db
+    .select({
+      id: content_items.content_item_id,
+      body: content_items.content_text_or_reference,
+      metadata: content_items.metadata,
+      last_reviewed_at: content_items.last_reviewed_at,
+      content_hash: content_items.content_hash,
+    })
+    .from(content_items)
+    .where(inArray(content_items.content_item_id, maybe))
+    .all();
+  const edited = lastAppEdits(db, maybe);
+
+  // Per entry: bid -> the day it went.
+  const bids = new Map<string, Map<string, string>>();
+  for (const e of read) {
+    // Days only, so an edit on the day of a bid is taken to come after it.
+    const changed = edited.get(e.id)?.slice(0, 10);
+    const per = new Map<string, string>();
+    for (const s of seen.get(e.id) ?? []) {
+      if (changed && changed >= s.at) continue;
+      if (s.text !== undefined && wordingShare(e.body, s.text) < SAME_SHARE) continue;
+      if ((per.get(s.bid) ?? "") < s.at) per.set(s.bid, s.at);
     }
+    if (per.size >= SENT_BEFORE_BIDS) bids.set(e.id, per);
+  }
+  if (!bids.size) return out;
+
+  // The checks, on the few that qualify. The registry's certifications row, as the Library's Before approving panel reads it.
+  const left = read.filter((e) => bids.has(e.id));
+  const checks = beforeApproveMany(db, left.map((e) => ({ content_item_id: e.id, content_text_or_reference: e.body, metadata: e.metadata, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash })));
+  for (const e of left) {
+    const flags = cleanupFlags({ metadata: e.metadata as Record<string, unknown> | null, last_reviewed_at: e.last_reviewed_at, content_hash: e.content_hash });
+    if (approvalHoldFrom(flags) || flags.includes("one_client") || checks.get(e.id)?.blocking) bids.delete(e.id);
   }
 
   for (const [item, per] of bids) {
