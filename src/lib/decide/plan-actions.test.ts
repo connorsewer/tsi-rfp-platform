@@ -174,7 +174,7 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
         agrees: [],
         when: null,
       },
-      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, reasons: [], options: [], suggested: null, agrees: [], when: { field: "tier", differs: true } },
+      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: false, reasons: [], options: [], suggested: null, agrees: [], when: { field: "tier", differs: true } },
       { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line", required: false, reasons: [], options: [], suggested: null, agrees: [], when: null },
     ]);
   });
@@ -186,7 +186,6 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     const at = (edits: Record<string, unknown>) => press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits });
     expect(await at({ kickoff_waiver_reason: "Held offline." })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Support tier". Choose one and press again.' });
     expect(await at({ tier: "platinum" })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press did not count/) });
-    expect(await at({ tier: "white_glove" })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Why this differs from the suggestion" is empty. Fill it in and press again.' });
     expect(stateOf(db, rfp_id)).toBe("pursue_approved");
 
     const r = await at({ tier: "standard", override_reason: "typed before switching back", kickoff_waiver_reason: "Held offline with the team." });
@@ -249,9 +248,9 @@ describe("Set the support tier after the plan (D-220)", () => {
     const made = await mintCard(db, SET, NIKKI, { rfp_id });
     if (!made.ok) throw new Error(made.message);
     const at = (edits: Record<string, unknown>) => press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits });
-    expect(await at({ tier: "white_glove" })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Why this differs from the suggestion" is empty. Fill it in and press again.' });
-    const r = await at({ tier: "white_glove", override_reason: "The provost asked for a call." });
-    expect(r).toMatchObject({ ok: true, message: "White glove tier recorded over the suggested standard." });
+    // D-545: why is optional; a change with none records "No reason given."
+    expect(await at({ tier: "white_glove" })).toMatchObject({ ok: true, message: "White glove tier recorded over the suggested standard." });
+    expect(db.select().from(support_tier_assignments).all().at(-1)).toMatchObject({ assigned_tier: "white_glove", override_flag: true, override_reason: "No reason given." });
     expect(stateOf(db, rfp_id)).toMatchObject({ lifecycle_state: "drafting", support_tier: "white_glove" });
     expect(db.select().from(support_tier_assignments).all()).toHaveLength(2);
   });

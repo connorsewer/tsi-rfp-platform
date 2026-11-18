@@ -435,10 +435,10 @@ export const SUBMISSION_ACTIONS = {
     undo: "none",
     closedOk: true,
     input: z.object({ rfp_id, final_outcome: outcome, rationale: z.string() }),
-    // The pick and why, as the resolve form asks them; resolveOutcomeMismatch refuses an empty why.
+    // The pick and why, as the resolve form asks them; why is optional (D-545).
     person: [
       { name: "final_outcome", label: "Final outcome", kind: "choice", required: true, options: OUTCOME_OPTIONS },
-      { name: "rationale", label: "Why", required: true },
+      { name: "rationale", label: "Why" },
     ],
     preview: (i, { db }) => mismatchPreview(db, i.rfp_id),
     rfp: onRfp,

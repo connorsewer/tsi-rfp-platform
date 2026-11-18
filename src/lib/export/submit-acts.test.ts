@@ -335,7 +335,6 @@ describe("the outcome on Ask's always-human card", () => {
 
     expect(await mintCard(db, def("outcome_resolve_mismatch"), w1, { rfp_id, rationale: "The award letter." })).toMatchObject({ ok: false, message: expect.stringMatching(/^rationale is the person's to fill on the card/) });
     const made = await card(db, "outcome_resolve_mismatch", { rfp_id }, w1);
-    expect(await pressed(db, made, { final_outcome: "lost" }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: the card's field "Why" is empty. Fill it in and press again.` });
     expect(await pressed(db, made, { rationale: "The CRM is right." }, atButton)).toMatchObject({ ok: false, message: `Nothing was recorded: nothing is picked for "Final outcome". Choose one and press again.` });
     expect(await pressed(db, made, { final_outcome: "lost", rationale: "The award went to Northgate; the CRM was entered early." }, atButton)).toMatchObject({ ok: true, message: "Mismatch resolved: Lost. Both sources stay on the record." });
     expect(eventOf(db, rfp_id, "outcome.recorded")).toMatchObject({

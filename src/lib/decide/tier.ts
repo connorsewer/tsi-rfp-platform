@@ -8,6 +8,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { supportTierRecommenderTask, type SupportTierRecommenderInput } from "@/lib/ai-gateway/tasks/support-tier-recommender";
 import { SupportTierRecommendationSchema } from "@/lib/ai-gateway/task-schemas";
 import { decisionInputs, emit, latestPackage, loadRfp, requireState, transition } from "./context";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-decide item 5. The support tier is a separate question from the pursue
@@ -179,10 +180,8 @@ export function assignTier(db: Db, input: AssignTierInput): AssignTierResult {
   const recommended_tier = suggested ?? input.assigned_tier;
 
   const override_flag = input.assigned_tier !== recommended_tier;
-  const override_reason = input.override_reason?.trim() ?? "";
-  if (override_flag && !override_reason) {
-    throw new Error(`This is an override of the recommended ${recommended_tier.replace(/_/g, " ")} tier. Say why.`);
-  }
+  // D-545 (NB-4): a tier that differs from the suggestion is recorded as an override, with "No reason given." when none is written.
+  const override_reason = reasonOrNone(input.override_reason);
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const row = db
