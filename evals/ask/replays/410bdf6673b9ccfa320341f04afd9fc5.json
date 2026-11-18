@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_70ATguUSFUyv83Ba74sqg0dJ",
+   "id": "call_vt8sH70lqZAXqIpxwx1tcbcx",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_70ATguUSFUyv83Ba74sqg0dJ",
-   "delta": "{\"words\":\"download branded proposal Word document Export\"}"
+   "id": "call_vt8sH70lqZAXqIpxwx1tcbcx",
+   "delta": "{\"words\":\"download branded proposal as Word document from Answers Export\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_70ATguUSFUyv83Ba74sqg0dJ"
+   "id": "call_vt8sH70lqZAXqIpxwx1tcbcx"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_70ATguUSFUyv83Ba74sqg0dJ",
+   "toolCallId": "call_vt8sH70lqZAXqIpxwx1tcbcx",
    "toolName": "app_help",
-   "input": "{\"words\":\"download branded proposal Word document Export\"}",
+   "input": "{\"words\":\"download branded proposal as Word document from Answers Export\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_0a2f3cf1a048a17a006afc628f7dec87d19a9de8af7d7190af"
+     "itemId": "fc_0b415c465dde273a006afdeca0064887d1b9d85b5a9f174986"
     }
    }
   },
@@ -40,34 +40,34 @@
     "inputTokens": {
      "total": 19050,
      "noCache": 3,
-     "cacheRead": 16465,
-     "cacheWrite": 2582
+     "cacheRead": 0,
+     "cacheWrite": 19047
     },
     "outputTokens": {
-     "total": 23,
-     "text": 23,
+     "total": 26,
+     "text": 26,
      "reasoning": 0
     },
     "raw": {
      "input_tokens": 19050,
      "input_tokens_details": {
-      "cache_write_tokens": 2582,
+      "cache_write_tokens": 19047,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 2582
+       "ttl_30m_tokens": 19047
       },
-      "cached_tokens": 16465
+      "cached_tokens": 0
      },
-     "output_tokens": 23,
+     "output_tokens": 26,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 19073
+     "total_tokens": 19076
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_0a2f3cf1a048a17a006afc628e5bd887d1890c52bfdd45e987",
+     "responseId": "resp_0b415c465dde273a006afdec9f185487d1adfe3aced12f5fd6",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }
