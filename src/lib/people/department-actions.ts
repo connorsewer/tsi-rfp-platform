@@ -62,6 +62,7 @@ export const DEPARTMENT_ACTIONS = {
     class: "do",
     who: "super_admin",
     undo: "none",
+    back: { act: "department_archive" },
     input: z.object({ name: z.string().describe("The department's name, as the person gave it.") }),
     refresh: everywhere,
     preview: (i, { db }): Preview => {
@@ -118,6 +119,7 @@ export const DEPARTMENT_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "department_member_remove" },
     input: z.object({
       department_id,
       person_id,
@@ -147,6 +149,7 @@ export const DEPARTMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
+    back: { act: "department_member_add" },
     input: z.object({ department_id, person_id }),
     refresh: everywhere,
     preview: (i, { db }): Preview => {

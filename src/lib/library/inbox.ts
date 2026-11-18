@@ -14,7 +14,7 @@ import { FOLD_LEXICAL, JUDGE_BAND_MIN, interchangeableQuestion, jaccard, quality
 import { readNoul } from "@/lib/ai-gateway/judge-read";
 import { storedJudgeRead } from "@/lib/ai-gateway/judge";
 import { withCurrentProof } from "@/lib/governance/registry";
-import { jevCostUsd } from "@/lib/ai-gateway/spend";
+import { estimateInputTokens, jevCostUsd } from "@/lib/ai-gateway/spend";
 import type { JudgeFeature, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { plainText } from "@/lib/text/rich";
 import { searchContent } from "@/lib/retrieve/search";
@@ -32,6 +32,7 @@ import { libraryStamp } from "./fingerprint";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { tsiDay } from "@/lib/time/days";
+import { APPROVED_STATUSES } from "@/lib/review/approved";
 
 /**
  * The library's way back in (D-028). An answer a person approved on an RFP, or an answer an expert
@@ -177,7 +178,7 @@ function approvedAnswers(db: Db, only?: string[]): Raw[] {
     .innerJoin(response_items, eq(response_items.response_item_id, ranked.id))
     .innerJoin(requirements, eq(requirements.requirement_id, response_items.requirement_id))
     .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, response_items.rfp_id))
-    .where(and(eq(ranked.n, 1), inArray(response_items.status, ["approved", "final"]), only ? inArray(response_items.response_item_id, only) : undefined))
+    .where(and(eq(ranked.n, 1), inArray(response_items.status, [...APPROVED_STATUSES]), only ? inArray(response_items.response_item_id, only) : undefined))
     .orderBy(desc(response_items.version), desc(response_items.created_at))
     .all();
   const roster = peopleNames(db);
@@ -469,8 +470,9 @@ const JEV_QUESTION_TOKENS = 300;
  */
 export function inboxReadEstimate(db: Db): { calls: number; usd: number } {
   const slice = inboxReadTodo(db).slice(0, INBOX_READ_CAP);
-  const tokens = slice.reduce((sum, { raw, match }) => sum + Math.ceil(JSON.stringify(pairState(match!, raw)).length / 4) + JEV_QUESTION_TOKENS, 0);
-  return { calls: slice.length, usd: jevCostUsd(tokens) };
+  // Each read priced on its own, as it is charged: a set price per call counts once per read.
+  const usd = slice.reduce((sum, { raw, match }) => sum + jevCostUsd(estimateInputTokens(JSON.stringify(pairState(match!, raw))) + JEV_QUESTION_TOKENS), 0);
+  return { calls: slice.length, usd };
 }
 
 export async function readInboxMatches(db: Db, judge: InboxJudge, correlation_id: string): Promise<{ read: number; failed: number; left: number }> {

@@ -21,7 +21,7 @@ export const exportView = defineView({
     const p = exportPage(db, params.rfp_id);
     if (!p) return null;
     return {
-      preflight: { questions: p.questions, approved: p.approvedCount, still_to_approve: p.open, not_drafted: p.undrafted, questionnaire_cells_empty: p.emptySlots },
+      preflight: { questions: p.questions, approved: p.approvedCount, still_to_approve: p.open, not_drafted: p.undrafted, questionnaire_cells_empty: p.emptySlots, sheet_rows_unmarked: p.marks.unmarked, sheet_rows_marked_without_cost: p.marks.no_cost },
       word_document: { last_written: written(p.docx), approved: p.docx ? n(p.docx.metadata.approved_count) : null, not_yet_approved: p.docx ? n(p.docx.metadata.not_yet_approved_count) : null },
       questionnaires: p.questionnaires.map((q) => {
         const f = p.filled.get(q.package_item_id);

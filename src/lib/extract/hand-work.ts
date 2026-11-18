@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import { package_items, requirement_confirmations, requirement_reads, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { withoutReversed } from "@/lib/actions/reverse";
@@ -24,6 +25,7 @@ export const HAND_WORK_TYPES = [
   "requirement.added",
   "requirement.moved",
   "requirement.owner_assigned",
+  "requirement.expert_set",
   "requirement.heading_print_set",
   "requirement_gate.added",
   "requirement_gate.removed",
@@ -91,6 +93,8 @@ export interface HandWorkTotals {
   added: Record<string, number>;
   moved: number;
   owners_set: number;
+  /** D-509: experts a person chose for rows. */
+  experts_set: number;
   /** Heading print set, by what it was set to. */
   heading_print: Record<string, number>;
   gates: Record<string, number>;
@@ -115,6 +119,7 @@ const empty = (): HandWorkTotals => ({
   added: {},
   moved: 0,
   owners_set: 0,
+  experts_set: 0,
   heading_print: {},
   gates: {},
   lists_confirmed: 0,
@@ -201,6 +206,9 @@ function add(t: HandWorkTotals, e: Ev, batched: boolean) {
     case "requirement.owner_assigned":
       t.owners_set++;
       break;
+    case "requirement.expert_set":
+      t.experts_set++;
+      break;
     case "requirement.heading_print_set":
       bump(t.heading_print, str(m.after) ?? "cleared");
       break;
@@ -239,7 +247,7 @@ export function handWork(db: Db, opts: { days: number; rfp_id?: string; now?: nu
       and(
         gte(workflow_events.event_at, since),
         inArray(workflow_events.event_type, [...HAND_WORK_TYPES]),
-        inArray(workflow_events.actor_type, ["user", "integration"]),
+        inArray(typeByRule(), ["user", "integration"]),
         opts.rfp_id ? eq(workflow_events.rfp_id, opts.rfp_id) : undefined,
       ),
     )

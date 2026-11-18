@@ -1,6 +1,7 @@
 import type { Db } from "@/lib/domain/db";
 import { log } from "@/lib/log/logger";
 import { sqliteStore } from "./request-guard";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * What the browser says the page script policy (D-110) blocked, or would have blocked in
@@ -19,7 +20,7 @@ const KEYWORDS = new Set(["inline", "eval", "wasm-eval", "self", "trusted-types-
 const TOKEN_PATHS = /^\/(r|welcome)\/[^/]+/;
 
 export const CSP_SCOPE = "csp_reports";
-export const CSP_WINDOW_MS = 7 * 24 * 60 * 60_000;
+export const CSP_WINDOW_MS = 7 * DAY_MS;
 /** Reports read from one post; a browser batches a handful at most. */
 const MAX_PER_POST = 20;
 

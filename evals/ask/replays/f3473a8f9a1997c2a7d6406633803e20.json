@@ -1,0 +1,77 @@
+{
+ "key": "f3473a8f9a1997c2a7d6406633803e20",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e2de9a0e6b43728006afc65479abc87d1b0f9008b7a6001b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2de9a0e6b43728006afc65479abc87d1b0f9008b7a6001b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e2de9a0e6b43728006afc65479abc87d1b0f9008b7a6001b4",
+   "delta": "Instruction #41 is still open; the record does not yet show where the response meets the portal submission requirement. [[⟨id:3⟩]]\n\nWrite where it is met in the card, then press it to record your confirmation under your name."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e2de9a0e6b43728006afc65479abc87d1b0f9008b7a6001b4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e2de9a0e6b43728006afc65479abc87d1b0f9008b7a6001b4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10881,
+     "noCache": 3,
+     "cacheRead": 10614,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 69,
+     "text": 69,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10881,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 264
+      },
+      "cached_tokens": 10614
+     },
+     "output_tokens": 69,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10950
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e2de9a0e6b43728006afc6546a90487d190bf100d7126ac01",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

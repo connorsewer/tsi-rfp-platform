@@ -119,7 +119,10 @@ export const ACTOR_COLUMNS: ReadonlyArray<readonly [table: string, column: strin
   ["requirement_links", "removed_by"],
   ["requirement_gates", "decided_by"],
   ["requirements", "proposed_domain_owner_id"],
+  ["requirements", "expert_set_by"],
   ["requirements", "destination_by"],
+  ["requirements", "sheet_mark_by"],
+  ["requirements", "sheet_cost_by"],
   ["response_items", "edited_by"],
   ["response_items", "owner_approved_by"],
   ["review_requests", "requested_by"],
@@ -245,6 +248,15 @@ export function eraseBlockers(db: Db, person_id: string, now: Date = new Date())
     .all();
   for (const [rfp, n] of byRfp(questions)) out.push({ text: `${plural(n, "question")} they own on ${nameOf.get(rfp)}`, href: `/rfps/${rfp}/drafting` });
 
+  // D-509: rows a person chose them as expert for, on open RFPs.
+  const expertOn = db
+    .select({ rfp: requirements.rfp_id })
+    .from(requirements)
+    .innerJoin(rfp_opportunities, eq(rfp_opportunities.rfp_id, requirements.rfp_id))
+    .where(and(eq(requirements.expert_person_id, person_id), notInArray(rfp_opportunities.lifecycle_state, DONE)))
+    .all();
+  for (const [rfp, n] of byRfp(expertOn)) out.push({ text: `${plural(n, "requirement")} they are the expert for on ${nameOf.get(rfp)}`, href: `/rfps/${rfp}/requirements` });
+
   const sme = db
     .select({ rfp: sme_questions.rfp_id })
     .from(sme_questions)
@@ -326,6 +338,10 @@ export function erasePerson(
   if (blockers.length) return { ok: false, message: `${p.name} still has open work. Hand it over first.`, blockers };
 
   // Rewriting an id the app itself also writes as would hide the app's own record under theirs.
+  // D-447: this keeps reading the stored word on purpose. Erase cannot be undone, and the proposals once
+  // stored as system under a person's id (the ones no press started) are Signet's: rewriting them under
+  // `former.` would make them a person's. The writer now gives every new row the rule's word, so no new
+  // row can trip this. To erase Nikki or Joana, exempt only the press-proven rows by event_id, and ask Connor.
   if (account) {
     const shared = db
       .select({ n: sql<number>`count(*)` })

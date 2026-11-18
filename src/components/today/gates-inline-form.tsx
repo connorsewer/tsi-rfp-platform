@@ -89,7 +89,7 @@ export function GatesInlineForm({
           </div>
           <p className="font-reading text-reading text-pretty">{current.text}</p>
           <p className="text-table text-pretty text-muted-foreground">
-            <span className="text-foreground">Why the system suggests {encode("gate_classification", current.gate.classification).label.toLowerCase()}:</span> {current.gate.rationale}
+            <span className="text-foreground">Why Signet suggests {encode("gate_classification", current.gate.classification).label.toLowerCase()}:</span> {current.gate.rationale}
           </p>
           {current.gate.citations.slice(0, 2).map((c) => (
             <blockquote key={c.id} className="border-l-2 border-border pl-3 text-table text-pretty">

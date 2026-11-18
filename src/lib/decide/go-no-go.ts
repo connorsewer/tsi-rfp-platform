@@ -13,6 +13,8 @@ import { factorLines, readableLocator } from "./decision-view";
 import { latestTierRecommendation, tierHistory } from "./tier";
 import { teamNotes, type TeamNote } from "./team-notes";
 import { biddingEntity } from "@/lib/rfp/entity";
+import { isSettledField } from "@/lib/extract/field-value";
+import { daysLeft } from "@/lib/time/zone";
 
 /**
  * The go/no-go summary (design: project file go-no-go-brief/design.md). One page for a sales or
@@ -109,7 +111,10 @@ export interface GoNoGoSummary {
     questions: number;
     mandatory: number;
     deadline: string | null;
+    /** Calendar days left on the deadline's clock when the summary was read (`read_at`); versions before 11-14 froze hours over 24, rounded up. */
     days_left: number | null;
+    /** The deadline's own zone. Absent on versions made before 11-14. */
+    timezone?: string | null;
     tier: { value: string; assigned: boolean } | null;
   };
   open: { missing: string[]; assumptions: string[]; fields: string[]; buyer_questions_waiting: number };
@@ -118,10 +123,10 @@ export interface GoNoGoSummary {
 const GLANCE_FIELDS = ["solicitation_number", "contract_term", "incumbent", "submission_method", "questions_deadline", "pre_bid_datetime"] as const;
 /** Fields the summary depends on: missing or conflicting, each is an open question. */
 const WANTED_FIELDS = ["submission_deadline", "questions_deadline", "contract_term", "estimated_value", "incumbent", "submission_method"] as const;
-const SETTLED = new Set(["found", "confirmed", "human_confirmed"]);
+/** D-485's settled rule; "confirmed" is how the decision inputs mark a field a person confirmed (context.ts). */
+const settled = (status: string) => status === "confirmed" || isSettledField(status);
 /** A gate nobody has settled yet. */
 const OPEN_GATE = "unresolved";
-const DAY = 86_400_000;
 
 export interface GoNoGoInputs {
   rfp: typeof rfp_opportunities.$inferSelect;
@@ -268,7 +273,7 @@ function fieldCites(f: FieldLine, refs: GoNoGoInputs["refs"]): Cite[] {
  * it. A model's read with no source behind it is left out.
  */
 function fact(f: FieldLine | undefined, refs: GoNoGoInputs["refs"]): GoNoGoFact | null {
-  if (!f || !SETTLED.has(f.status) || !f.value?.trim()) return null;
+  if (!f || !settled(f.status) || !f.value?.trim()) return null;
   const cites = fieldCites(f, refs);
   const confirmed = f.status !== "found";
   if (!confirmed && !cites.length) return null;
@@ -319,7 +324,7 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
         ? "the documents disagree"
         : f?.status === "ambiguous"
           ? "unclear in the documents"
-          : f && SETTLED.has(f.status) && f.value?.trim()
+          : f && settled(f.status) && f.value?.trim()
             ? "read, but no page backs it yet"
             : "not found in the documents";
     return [`${fieldLabel(n)}: ${why}`];
@@ -352,8 +357,9 @@ function buildGoNoGo(i: GoNoGoInputs): GoNoGoSummary {
       questions: i.questions,
       mandatory: i.mandatory,
       deadline,
-      // + 0: within a day past the deadline Math.ceil gives -0, which a frozen version's JSON reads back as 0.
-      days_left: deadline ? Math.ceil((Date.parse(deadline) - i.now.getTime()) / DAY) + 0 : null,
+      // Calendar days on the deadline's own clock, as the header counts them (D-053, D-288).
+      days_left: daysLeft(deadline, i.now, rfp.submission_timezone),
+      timezone: rfp.submission_timezone ?? null,
       tier: i.tier,
     },
     open: {

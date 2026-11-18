@@ -8,7 +8,7 @@ import { rawClient } from "@/lib/retrieve/fts";
 import { keptFlags } from "./facts-flags";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
 import { recordEvent } from "@/lib/domain/events";
-import { recordBackgroundRun } from "@/lib/shell/background-health";
+import { backgroundRunFailed, backgroundRunWorked } from "@/lib/shell/background-health";
 import { log } from "@/lib/log/logger";
 
 /**
@@ -153,7 +153,8 @@ export function checkFactLinks(db: Db): { changed: string[] } {
   const r = refreshFactLinks(db);
   const problem = r.changed.length ? new Error(factLinksFinding(db, r.changed)) : null;
   if (problem) log.error("fact_links", "a write left fact links out of date", { content_item_ids: r.changed });
-  recordBackgroundRun(db, "fact_links", !problem, problem);
+  if (problem) backgroundRunFailed(db, "fact_links", problem);
+  else backgroundRunWorked(db, "fact_links");
   return r;
 }
 
@@ -213,6 +214,15 @@ export function factLinkCounts(db: Db): Map<string, FactLinkCount> {
  * opens those two entries rather than a filter that may hold none of them.
  */
 export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
+  return answersPerFact(db, true);
+}
+
+/** Per fact id, every answer counted in `factLinkCounts`, by id and title: what a fact that cannot be deleted lists (D-539). */
+export function statingAnswers(db: Db): Map<string, Array<{ id: string; title: string }>> {
+  return answersPerFact(db, false);
+}
+
+function answersPerFact(db: Db, onlyDisagreeing: boolean): Map<string, Array<{ id: string; title: string }>> {
   const effective = new Map<string, string>();
   for (const c of effectiveFacts(db.select().from(facts_registry).all())) {
     effective.set(c.fact.fact_id, c.fact.fact_id);
@@ -222,7 +232,7 @@ export function disagreeingAnswers(db: Db): Map<string, Array<{ id: string; titl
     .prepare(
       `SELECT DISTINCT l.fact_id, c.content_item_id AS id, c.title FROM fact_links l
        JOIN content_items c ON c.content_item_id = l.content_item_id AND c.content_hash = l.content_hash
-       WHERE l.verdict IN ('red', 'blocked') AND c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
+       WHERE ${onlyDisagreeing ? "l.verdict IN ('red', 'blocked') AND " : ""}c.trust_status NOT IN (${RETIRED_TRUST.map(() => "?").join(", ")})
        ORDER BY c.title`,
     )
     .all(...RETIRED_TRUST) as Array<{ fact_id: string; id: string; title: string }>;
@@ -248,7 +258,8 @@ export interface FanOutReport {
  * Compares the registry before and after a write (an import) and, for every fact whose value
  * changed, reads its linked answers again against the new value. One report per changed fact.
  */
-export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string }): FanOutReport[] {
+/** `undoes`: the turn or run an Undo takes back, when the reading is part of one (D-536), so the record of it says so. */
+export function fanOutFactChanges(db: Db, before: FactRow[], opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport[] {
   const after = db.select().from(facts_registry).all();
   const was = new Map(effectiveFacts(before).map((c) => [c.label, c.fact] as const));
   const changed = effectiveFacts(after).filter((c) => {
@@ -272,7 +283,7 @@ function refreshFactLinksAgainst(db: Db, rows: FactRow[]): void {
   }
 }
 
-function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string }): FanOutReport {
+function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: { actor_id: string; correlation_id?: string; undoes?: Record<string, unknown> }): FanOutReport {
   const candidate = effectiveFacts(rows).find((c) => c.label === label)!;
   const fact = candidate.fact;
   const cert = label === CERTIFICATIONS_LABEL;
@@ -319,11 +330,10 @@ function fanOutFact(db: Db, rows: FactRow[], label: string, old: FactRow, opts: 
     correlation_id: opts.correlation_id ?? randomUUID(),
     rfp_id: null,
     event_type: "library.facts_changed",
-    actor_type: "system",
     actor_id: opts.actor_id,
     related_object_type: "fact",
     related_object_id: fact.fact_id,
-    metadata: { ...report },
+    metadata: { ...report, ...opts.undoes },
   });
   return report;
 }

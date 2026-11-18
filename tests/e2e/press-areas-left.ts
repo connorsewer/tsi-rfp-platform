@@ -50,8 +50,5 @@ export const PRESS_AREAS_LEFT: string[] = [
   "/settings/agents · summary 20px",
   "/settings/system · a[tooltip-trigger] 28px",
   "/settings/system · summary 20px",
-  "/today · a 34px",
-  "/today · button 28px",
-  "/today · button 34px",
   "/today · button[button] 42px",
 ];

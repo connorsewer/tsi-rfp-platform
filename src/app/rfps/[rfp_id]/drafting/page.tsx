@@ -1,4 +1,5 @@
 
+import { takeOffExhibitAction, uploadPicture } from "../exhibits/actions";
 import { ClipboardCheck, PenLine } from "lucide-react";
 import { Card } from "@/components/tsi/card";
 import { AnswerExhibits, UploadSlot } from "@/components/exhibits/answer-exhibits";
@@ -6,7 +7,8 @@ import { exhibitsOf, figuresOf, questionsOf } from "@/lib/exhibits/read";
 import { AnswerFigures, FiguresProvider } from "@/components/exhibits/answer-figure";
 import { plainText } from "@/lib/text/rich";
 import { Spinner } from "@/components/ui/spinner";
-import { weekdayMonthDay } from "@/lib/format/date";
+import { monthDay, weekdayMonthDay } from "@/lib/format/date";
+import { SheetMarks, type SheetMarksView } from "@/components/write/sheet-marks";
 import { usd } from "@/lib/format/money";
 import Link from "next/link";
 import { EmptyState } from "@/components/tsi/empty-state";
@@ -39,6 +41,7 @@ import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { ExpertLine } from "@/components/write/expert-line";
 import { RevisedLine, ReviseButton, RevisionNotes, type NoteLine } from "@/components/write/revise-answer";
 import { kindsPhrase } from "@/lib/draft/revise";
+import { otherSpeed, SPEED_NOTE } from "@/lib/draft/speed-words";
 import { ExpertThread, type AnswerReview, type ExpertAsk } from "@/components/write/expert-thread";
 import { ContractLine } from "@/components/write/contract-line";
 import { SameQuestionLine } from "@/components/write/same-question-line";
@@ -72,14 +75,16 @@ import { expertLine } from "@/lib/draft/batch";
 import { takesWord } from "@/lib/export/takes-word";
 import { me as signedIn } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
+import { openSentAskNames } from "@/lib/review/states";
 import type { AnswerFilter } from "@/lib/write/answers";
 import { VERDICT_WORDS } from "@/lib/library/expert-verdict-words";
 import { setPersonAway } from "@/app/today/directory-actions";
-import { applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction } from "./actions";
+import { putBackPreview, takeBackPreview } from "@/lib/draft/take-back";
+import { setDraftingSpeedAction, applyDraftingNotesAction, approveCleanAnswersAction, checkConsistencyAction, copySameAnswerAction, saveDraftingNotes, draftOneAnswer, draftRemainingAnswers, reviseAnswer, startFromLastTimeAction, stopDraftingRun, takeBackFirstDrafts, putBackFirstDrafts, undoRevision, unlinkSameQuestionAction, markOptionsAction, decideRfpChange, writeBestGuessAction, markSheetAction, clearSheetMarkAction, sheetCostAction } from "./actions";
 import { BestGuessBlock, LibraryGap, WriteBestGuess } from "@/components/write/best-guess";
 import { fromGuess, guessView } from "@/lib/write/best-guess-view";
 import { blanksOf } from "@/lib/draft/blanks";
-import { EXPERTS_ONLY, NO_GUESS_CATEGORY } from "@/lib/draft/best-guess";
+import { guessRefused } from "@/lib/draft/best-guess";
 import { QuestionBoxes } from "@/components/write/question-boxes";
 import { withChoice } from "@/lib/write/checkbox-options";
 import { assignQuestionOwner } from "./owner-actions";
@@ -88,6 +93,7 @@ import { createReviewLink } from "./review-link-actions";
 import {
   approveAnswer,
   approveQuestionDispatch,
+  approveWithoutExpert,
   draftQuestion,
   restoreAnswer,
   saveEdit,
@@ -104,6 +110,7 @@ import { leadInOf } from "@/lib/write/lead-in";
 import { LeadInNote } from "@/components/write/lead-in-note";
 import { notDrafted } from "@/lib/write/not-drafted";
 import { teamDay } from "@/lib/time/days";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 
 export const metadata = { title: "Answers · Signet" };
@@ -149,19 +156,20 @@ export default async function WriteAnswersPage({
     );
   }
 
-  const { rows, filter, selectedId, emptyFilter, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, roster, waiting, last, reused, cover, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
+  const { rows, filter, selectedId, emptyFilter, next, detail, checked, remaining, held, clean, declines, perDraft, draftingNotes, consistency, job, drafting, checkingNow, domains, askTo, chosenTo, roster, waiting, last, reused, cover, chosen, decline, sentBack, isLatest, revisionAsks, revision, questionsDue, canAskBuyer, term, labelOf, summary, pendingChanges, aiUntouched } = page;
   const nextHref = next
     ? `${basePath}?${new URLSearchParams({ requirement: next.requirement_id, ...(filter !== defaultFilter ? { filter } : {}), ...(query.q ? { q: query.q } : {}) })}`
     : null;
   // D-15 (rule 14): To approve with nothing waiting is one count line and one sentence, with no list column or filter beside a blank pane.
   if (approveView && emptyFilter && filter === "review" && !query.q) {
     const todraft = rows.filter((row) => filterOf(row) === "todraft").length;
-    const approved = rows.filter((row) => filterOf(row) === "approved").length;
+    // D-480: the Draft list's "approved" state is done (a filled slot counts), so the line says done.
+    const done = rows.filter((row) => filterOf(row) === "approved").length;
     return (
       <div className="flex flex-col gap-1 pt-4">
         {/* A Draft all run elsewhere still lands here without a reload. */}
         <AutoRefresh active={drafting || checkingNow} />
-        <p className="text-meta text-tertiary tabular-nums">{approved} of {rows.length} approved</p>
+        <p className="text-meta text-tertiary tabular-nums">{done} of {rows.length} done</p>
         {todraft === rows.length ? (
           <EmptyState icon={ClipboardCheck} className="px-0" title="Nothing to approve until answers are drafted." action={<TextLink href={`/rfps/${rfp_id}/drafting`}>Go to Draft</TextLink>} />
         ) : (
@@ -200,12 +208,19 @@ export default async function WriteAnswersPage({
   const tail = `${flagged ? ` · ${flagged} flagged` : ""}${openTotal ? ` · ${count(openTotal, "open comment")}${forYou.length ? `, ${forYou.length} for you` : ""}` : ""}${declined ? ` · ${declined} the library could not answer` : ""}${waiting ? ` · ${expertLine(waiting)}` : ""}`;
   const remainingHint =
     drafting && job
-      ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts, started when the plan was approved: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
+      ? `${(job.payload as { autopilot?: boolean }).autopilot ? "First drafts by Signet: " : ""}${job.progress_message ?? "Starting"} (${Math.round(job.progress * 100)}%)`
       : remaining === 0
         ? held.count > 0
           ? `${held.count === 1 ? "1 question waits" : `${held.count} questions wait`} on ${held.words === held.count ? "scanned pages" : held.words > 0 ? "the requirements list or scanned pages" : "the requirements list"}${tail}`
           : `Every question the library can answer has a draft${tail}`
         : `${notDrafted(remaining)}${tail}`;
+
+  // D-506 step 2: first drafts start with no press, so the newest run can be taken back whole while anything of it is left.
+  const back = !drafting && canWrite ? takeBackPreview(db, rfp_id) : null;
+  const firstDraftsBack = back?.ok ? { changes: back.changes.size + back.guesses, run: takeBackFirstDrafts, undo: putBackFirstDrafts } : null;
+  // D-506b: and what was taken back can be put back, so a take back is not final either.
+  const putBack = !drafting && canWrite ? putBackPreview(db, rfp_id) : null;
+  const firstDraftsPutBack = putBack?.ok ? { changes: putBack.drafts + putBack.guesses, run: putBackFirstDrafts } : null;
 
   const r = detail.requirement;
   // D-222: the RFP's exhibits, split into the ones tied to this answer and the rest.
@@ -221,7 +236,7 @@ export default async function WriteAnswersPage({
   const declinedLine = decline ? declineWords(decline) : null;
   // D-423: a best guess waiting for a person, and whether this question may take one at all.
   const guess = canWrite || item ? guessView(db, r.requirement_id, detail.latestVersion ?? null, now) : null;
-  const noGuess = EXPERTS_ONLY.has(r.category) ? NO_GUESS_CATEGORY : null;
+  const noGuess = guessRefused(r.category);
   const guessCost = perDraft ? `About ${usd(perDraft)}.` : null;
   const asksForChange: NoteLine[] = revisionAsks.map((n) => ({
     key: n.id,
@@ -236,14 +251,16 @@ export default async function WriteAnswersPage({
     quote: n.quote ?? "",
   }));
   const asks: ExpertAsk[] = page.asks.map((q) => {
-    const state = q.answer
+    const state = q.closed
+      ? `no longer needed: approved without their input by ${q.closed.by}, ${day(q.closed.at)}`
+      : q.answer
       ? `answered ${day(q.answer.at)}`
       : q.overdue
         ? `late${q.due_at ? ` since ${day(q.due_at)}` : ""}`
         : q.status === "pending_dispatch_approval" || q.status === "draft"
           ? "drafted, not sent yet"
           : `waiting${q.due_at ? `, due ${day(q.due_at)}` : ""}`;
-    return { id: q.id, person: q.person?.name ?? null, state, overdue: q.overdue, answer: q.answer?.text ?? null, note: q.answer?.note ?? null, href: `/rfps/${rfp_id}/review?q=${q.id}` };
+    return { id: q.id, person: q.person?.name ?? null, subject: q.subject, state, overdue: q.overdue, answer: q.answer?.text ?? null, note: q.answer?.note ?? null, reason: q.closed?.reason || null, href: `/rfps/${rfp_id}/review?q=${q.id}` };
   });
   const reviews: AnswerReview[] = page.reviews.map(({ request: q, reviewer }) => ({
     id: q.review_id,
@@ -274,6 +291,16 @@ export default async function WriteAnswersPage({
           </p>
         );
       }
+      case "question_changed":
+        return (
+          <p key={n.key} className="mt-1 text-table text-pretty text-gov-unverified">
+            The{" "}
+            <Link href={n.href} className={link}>
+              question&rsquo;s words
+            </Link>{" "}
+            changed after this was written. {n.approved ? "It was approved; read it again against them." : "Read it against them, or redraft it, before you approve it."}
+          </p>
+        );
       case "addendum":
         return (
           <p key={n.key} className="mt-1 text-table text-pretty text-muted-foreground">
@@ -457,17 +484,20 @@ export default async function WriteAnswersPage({
               approveClean={approveCleanAnswersAction}
               review={approveView}
               scope={libraryScopeLine(db, rfp_id)}
+              takeBack={firstDraftsBack}
+              putBack={firstDraftsPutBack}
             />
             {canWrite && !approveView && (
             <DraftingNotes
               quiet
               rfpId={rfp_id}
-              view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency }}
+              view={{ notes: draftingNotes.notes, targets: draftingNotes.targets.length, approved: draftingNotes.approved, waiting: pendingChanges, running: draftingNotes.running, consistency, speed: { speed: draftingNotes.speed.speed, owner: draftingNotes.speed.from === "owner" ? draftingNotes.speed.owner : null }, speedToApply: draftingNotes.speedToApply }}
               costEach={perDraft || null}
               maxChars={NOTES_CHARS}
               save={saveDraftingNotes}
               apply={applyDraftingNotesAction}
               checkConsistency={checkConsistencyAction}
+              setSpeed={setDraftingSpeedAction}
             />
             )}
             </div>
@@ -532,7 +562,7 @@ export default async function WriteAnswersPage({
                         assign={assignQuestionOwner.bind(null, rfp_id, r.requirement_id)}
                       />
                     </div>
-                    {cover && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} today={today} setAway={setPersonAway} />}
+                    {(chosen || cover) && <ExpertLine key={`expert-${r.requirement_id}`} inline cover={cover} chosen={chosen} today={today} setAway={setPersonAway} />}
                     {canAskBuyer && canWrite && (
                       <AskBuyer key={`buyer-${r.requirement_id}`} rfpId={rfp_id} requirementId={r.requirement_id} label={r.label} due={questionsDue ? weekdayMonthDay(questionsDue) : null} ask={askBuyerAction} />
                     )}
@@ -540,6 +570,19 @@ export default async function WriteAnswersPage({
                     {canWrite && !item && !declinedLine && r.response_type !== "file_upload" && <AskExpertLink />}
                     {canWrite && <CommentOnAnswer requirementId={r.requirement_id} responseItemId={item && isLatest ? item.response_item_id : null} />}
                   </div>
+                  {/* D-451: the buyer's X columns for this row, shown only when the reader found them; no file is opened here. */}
+                  {r.sheet_marks && (
+                    <SheetMarks
+                      key={`marks-${r.requirement_id}`}
+                      rfpId={rfp_id}
+                      requirementId={r.requirement_id}
+                      canWrite={canWrite}
+                      view={sheetMarksView(r.sheet_marks, rosterNames)}
+                      mark={markSheetAction}
+                      clear={clearSheetMarkAction}
+                      cost={sheetCostAction}
+                    />
+                  )}
                   <ExpertThread asks={asks} reviews={reviews} hasDraft={!!item} />
                   {notes.length === 1 && notes[0].node}
                   {notes.length > 1 && (
@@ -578,6 +621,7 @@ export default async function WriteAnswersPage({
                     run={draftOneAnswer}
                     domains={domains}
                     askTo={askTo}
+                    chosenTo={chosenTo}
                     declined={declinedLine}
                     held={held.selected}
                     heldWords={held.selected_words}
@@ -604,8 +648,7 @@ export default async function WriteAnswersPage({
                 {r.response_type === "file_upload" || !item ? null : (
                   <>
                     {detail.approval &&
-                      (item.status === "approved" ||
-                        item.status === "final") && (
+                      isApprovedStatus(item.status) && (
                         <Settle at={detail.approval.at}>
                           <DecisionBanner
                             approval={detail.approval}
@@ -652,8 +695,8 @@ export default async function WriteAnswersPage({
                                 {/* Revise is the card's one act, a link; the version picker is drawn as a select. */}
                         <span role="group" aria-label="Answer actions" className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         {revision && canWrite && <RevisedLine rfpId={rfp_id} responseItemId={item.response_item_id} fromVersion={revision.from_version} what={kindsPhrase(revision.kinds)} undo={undoRevision} />}
-                        {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} />}
-                        {/* A writer finds Redraft, Tie an exhibit, Put a graphic in and Word copy in the bar's More; with no bar, Word copy stays here. */}
+                        {canWrite && isLatest && asksForChange.length === 0 && <ReviseButton rfpId={rfp_id} requirementId={r.requirement_id} cost={perDraft ? `about ${usd(perDraft)}` : null} revise={reviseAnswer} other={{ label: otherSpeed(draftingNotes.speed.speed) === "full" ? "Write it fuller" : "Write it shorter", note: SPEED_NOTE[otherSpeed(draftingNotes.speed.speed)] }} />}
+                        {/* A writer finds Redraft, Tie an exhibit, Put a picture in and Word copy in the bar's More; with no bar, Word copy stays here. */}
                         {takesWord(signed.role) && !canWrite && (
                           <a
                             href={`/rfps/${rfp_id}/export/word?requirement=${r.requirement_id}`}
@@ -685,7 +728,7 @@ export default async function WriteAnswersPage({
                           show as &ldquo;source&rdquo;.
                         </p>
                       )}
-                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures }} flagged={marks}>
+                      <EditableBody characterLimit={r.character_limit} sourceSet={detail.sourceSet} figures={{ rfpId: rfp_id, figures, add: { upload: uploadPicture.bind(null, rfp_id), takeOff: takeOffExhibitAction.bind(null, rfp_id) } }} flagged={marks}>
                         <AnswerFigures requirementId={r.requirement_id} text={item.response_text} canWrite={canWrite && item.version === detail.latestVersion}>
                         <AnswerBody
                           text={item.response_text}
@@ -712,7 +755,7 @@ export default async function WriteAnswersPage({
                       flags={item.flags}
                       riskScore={item.risk_score}
                       checked={checked}
-                      approved={item.status === "approved" || item.status === "final"}
+                      approved={isApprovedStatus(item.status)}
                       checking={
                         checkingNow && (
                           <span role="status" className="inline-flex items-center gap-1 text-meta text-activity">
@@ -753,16 +796,22 @@ export default async function WriteAnswersPage({
                 status={item.status}
                 overrides={overrides}
                 askTo={askTo}
+                chosenTo={chosenTo}
                 nextHref={nextHref}
                 domains={domains}
                 approve={approveAnswer.bind(null, rfp_id)}
                 save={saveEdit.bind(null, rfp_id)}
                 restore={restoreAnswer.bind(null, rfp_id)}
                 restorable={detail.restorable}
-                latestApproved={detail.versions[0]?.status === "approved" || detail.versions[0]?.status === "final"}
+                latestApproved={isApprovedStatus(detail.versions[0]?.status)}
                 sendBack={sendAnswerBack.bind(null, rfp_id)}
                 askExpert={draftQuestion.bind(null, rfp_id)}
                 linkQuestion={approveQuestionDispatch.bind(null, rfp_id)}
+                withoutExpert={{
+                  act: approveWithoutExpert.bind(null, rfp_id),
+                  // Signet Lite B5: the questions already sent for this answer and not yet answered.
+                  asks: openSentAskNames(db, r.requirement_id),
+                }}
                 runChecks={runGovernanceChecks}
                 checkingNow={checkingNow}
                 checked={checked}
@@ -790,3 +839,19 @@ export default async function WriteAnswersPage({
 
 /** The count the editor shows and the limit checks read: no formatting marks, no citation markers, no graphics (D-276). */
 const answerLength = (text: string) => stripMarkers(plainText(text)).length;
+
+/** D-451: the Draft row's marks as the person sees them, with who chose last and when ("Neil chose this, Nov 10"). */
+function sheetMarksView(
+  m: { mark: SheetMarksView["mark"]; mark_by: string | null; mark_at: string | null; cost: boolean | null; cost_by: string | null; cost_at: string | null; cost_label: string | null },
+  rosterNames: Parameters<typeof actorName>[1],
+): SheetMarksView {
+  const latest = [m.mark ? { by: m.mark_by, at: m.mark_at } : null, m.cost !== null ? { by: m.cost_by, at: m.cost_at } : null]
+    .filter((x): x is { by: string | null; at: string | null } => !!x?.at)
+    .sort((a, b) => b.at!.localeCompare(a.at!))[0];
+  return {
+    mark: m.mark,
+    cost: m.cost,
+    cost_label: m.cost_label,
+    chose: latest ? `${latest.by ? actorName(latest.by, rosterNames) : "Someone"} chose this, ${monthDay(latest.at!)}` : null,
+  };
+}

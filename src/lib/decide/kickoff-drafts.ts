@@ -1,9 +1,10 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { UntrustedText } from "@/lib/ai-gateway/contracts";
 import type { KickoffDrafts } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
 import { fieldLabel } from "@/lib/today/fields";
+import { fieldRows, isSettledField, wordsOf } from "@/lib/extract/field-value";
 import { clip } from "@/lib/text/clip";
 
 /**
@@ -19,17 +20,11 @@ const BUYER_FIELDS = ["background", "objectives", "service_volumes", "service_sc
 
 /** The buyer's own words for a field, the person's value first. */
 function buyerWords(db: Db, rfp_id: string, names: readonly string[]): Map<string, string> {
-  const rows = db
-    .select()
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), inArray(extracted_fields.field_name, [...names])))
-    .orderBy(desc(extracted_fields.created_at))
-    .all();
+  const rows = fieldRows(db, rfp_id, names);
   const out = new Map<string, string>();
   for (const name of names) {
-    const mine = rows.filter((r) => r.field_name === name);
-    const row = mine.find((r) => r.status === "human_confirmed") ?? mine.find((r) => r.status === "found");
-    const text = (row?.human_value ?? row?.extracted_value ?? row?.normalized_value)?.trim();
+    const row = rows.get(name);
+    const text = (row && isSettledField(row.status) ? wordsOf(row) : null)?.trim();
     if (text) out.set(name, text);
   }
   return out;

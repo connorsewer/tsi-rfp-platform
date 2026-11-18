@@ -9,6 +9,7 @@ import { formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/u
 import { checkZip, DOCX_LIMITS, XLSX_LIMITS } from "@/lib/ingest/zip-guard";
 import { extensionOf } from "@/lib/retrieve/import/document-classify";
 import { mimeForFile } from "@/lib/retrieve/import/documents";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-218. Files a person attaches in Ask. The composer sends each one on its own to
@@ -33,7 +34,6 @@ export const ASK_FILE_LIMITS = {
   day_bytes: 500 * 1024 * 1024,
 } as const;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type AskFileRow = typeof ask_files.$inferSelect;
 

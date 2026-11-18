@@ -2,6 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import type { EventActor } from "@/lib/review/states";
 import { extracted_fields, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { fieldRows, valueOf } from "./field-value";
 import { EXTRACTED_FIELD_STATUS } from "@/lib/domain/enums";
 import { validZone } from "@/lib/time/zone";
 import { isoOrNull } from "./metadata";
@@ -55,6 +56,8 @@ export interface ConfirmFieldResult {
 export function confirmField(db: Db, input: ConfirmFieldInput): ConfirmFieldResult {
   const confirmed_by = input.confirmed_by.trim();
   if (!confirmed_by) return { ok: false, error: "Confirming needs an actor." };
+  // D-440: a confirmed field is a person's word, whoever calls this. An outside agent never confirms one.
+  if (confirmed_by.startsWith("agent.")) return { ok: false, error: "Only a person confirms a field." };
 
   const row = db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, input.extracted_field_id)).get();
   if (!row) return { ok: false, error: "That extracted field is gone. Reload and try again." };
@@ -194,7 +197,7 @@ export function undoNotStated(db: Db, input: NotStatedInput): ConfirmFieldResult
  */
 function rereadInZone(db: Db, rfp: typeof rfp_opportunities.$inferSelect, before: string | null, after: string | null): Record<string, string> {
   if (before === after) return {};
-  const fields = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp.rfp_id)).all();
+  const fields = fieldRows(db, rfp.rfp_id, [...DATETIME_COLUMNS]);
   const patch: Record<string, string> = {};
   // D-382: an award stored as an instant before keeps the day it read as, now written as that day.
   const award = rfp.award_expected_datetime;
@@ -204,8 +207,7 @@ function rereadInZone(db: Db, rfp: typeof rfp_opportunities.$inferSelect, before
   }
   for (const column of DATETIME_COLUMNS) {
     const current = rfp[column as keyof typeof rfp] as string | null;
-    const field = fields.find((f) => f.field_name === column);
-    const source = field ? (field.status === "human_confirmed" ? field.human_value : (field.normalized_value ?? field.extracted_value)) : null;
+    const source = valueOf(fields.get(column));
     if (!current || !source || /(Z|[+-]\d{2}:?\d{2})$/i.test(source.trim())) continue;
     if (isoOrNull(source, before) !== current) continue;
     const reread = isoOrNull(source, after);

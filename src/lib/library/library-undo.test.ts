@@ -1,3 +1,4 @@
+import { recordEvent } from "@/lib/domain/events";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { runAction, TOKEN_KEYS, type ActionDef } from "@/lib/actions/define";
@@ -7,7 +8,8 @@ import { shownLabel } from "@/lib/activity/undid";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { endTurn, openConversation, startTurn } from "@/lib/ask/store";
-import { reverserOf, undoTurn } from "@/lib/ask/undo";
+import { undoTurn } from "@/lib/ask/undo";
+import { reverserOf } from "@/lib/actions/reversers";
 import { contentHash } from "@/lib/text/hash";
 
 // WO-ask slice B: what Undo this turn does with the Library's acts. The CASES in ask/undo.test.ts show
@@ -194,6 +196,15 @@ describe("a Save that sent an approved entry back to review (fork 1)", () => {
     await run(s.db, "library_entry_review_link", NEIL, { content_item_id: "ci-policy", reviewer_person_id: "p-xena", requested_action: null, due_at: null });
     expect(undoTurn(s.db, atButton, s.turn_id)).toMatchObject({ ok: false, kept: [{ why: expect.stringMatching(/since, so it stays/) }] });
     expect(entry(s.db)).toMatchObject({ trust_status: "review_needed", version: 2 });
+  });
+
+  it("stays when an agent or the CRM wrote on the entry since, as for a person (D-447)", async () => {
+    for (const actor_id of ["agent.bid-assistant", "crm.sync"]) {
+      const s = setup("approved_trusted");
+      await run(s.db, "library_entry_edit", s.asAsk, save);
+      recordEvent(s.db, { correlation_id: `after-${actor_id}`, event_type: "content.retagged", actor_id, related_object_type: "content_item", related_object_id: "ci-policy" });
+      expect(undoTurn(s.db, atButton, s.turn_id), actor_id).toMatchObject({ ok: false, kept: [{ why: expect.stringMatching(/^Someone worked on .* since/) }] });
+    }
   });
 });
 

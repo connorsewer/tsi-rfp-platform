@@ -1,5 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
+import type { Tx } from "@/lib/domain/tx";
 import { expert_documents, people, requirement_gates, requirements, sme_questions } from "@/lib/domain/schema";
 import { choiceWords } from "@/lib/extract/choice-words";
 import { recordEvent } from "@/lib/domain/events";
@@ -8,6 +9,7 @@ import { decideGate, expertPass, passedByExperts, reopenExpertPass } from "@/lib
 import { liveChoiceIds } from "@/lib/extract/live-choices";
 import { rangeOf } from "./expert-document";
 import { departmentParties } from "@/lib/people/department-asks";
+import { askKind, askKindsWhere } from "./ask-kinds";
 
 /**
  * D-271. Each expert asked about a gate says, for themselves, whether TSI meets it. The gate's state is
@@ -66,7 +68,7 @@ export function askedByGate(db: Db, rfp_id: string): Map<string, AskedExpert[]> 
     db
       .select()
       .from(expert_documents)
-      .where(and(eq(expert_documents.rfp_id, rfp_id), eq(expert_documents.ask_kind, "confirm_only")))
+      .where(and(eq(expert_documents.rfp_id, rfp_id), inArray(expert_documents.ask_kind, askKindsWhere((k) => k.coversGates))))
       .all()
       .map((d) => [d.expert_document_id, d] as const),
   );
@@ -226,10 +228,10 @@ export function gatesOfQuestion(db: Db, sme_question_id: string): { rfp_id: stri
 }
 
 /** Whether one question asks its expert about a gate: on a gate's own row, or confirming a whole section. */
-export function asksAboutGate(db: Db, q: typeof sme_questions.$inferSelect): boolean {
+export function asksAboutGate(db: Db | Tx, q: typeof sme_questions.$inferSelect): boolean {
   if (q.expert_document_id) {
     const doc = db.select({ kind: expert_documents.ask_kind }).from(expert_documents).where(eq(expert_documents.expert_document_id, q.expert_document_id)).get();
-    if (doc?.kind === "confirm_only") return true;
+    if (doc && askKind(doc.kind).coversGates) return true;
   }
   if (!q.requirement_id) return false;
   const gate = db.select({ d: requirement_gates.final_disposition }).from(requirement_gates).where(eq(requirement_gates.requirement_id, q.requirement_id)).get();

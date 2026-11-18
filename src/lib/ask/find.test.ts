@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Principal } from "@/lib/actions/principal";
@@ -49,6 +50,7 @@ describe("names to ids (pure)", () => {
 
 describe("app_search's four new groups", () => {
   const db = openDb(":memory:");
+  clearFixturePeople(db);
   const harbor = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor", issuer_name: "Harbor County", lifecycle_state: "drafting" }).returning().get();
   const other = db.insert(S.rfp_opportunities).values({ rfp_name: "Bay", issuer_name: "Bay City", lifecycle_state: "drafting" }).returning().get();
   db.insert(S.people).values({ person_id: "p-neil", name: "Neil Brooks" }).run();

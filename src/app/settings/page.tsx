@@ -19,6 +19,8 @@ import { adminGateOn } from "@/lib/shell/admin-gate";
 import { signInOn } from "@/lib/shell/actor";
 import { shownMe, seesSuperAdminEdits } from "@/lib/shell/me";
 import { ZoneForm } from "./settings-forms";
+import { RfpViewForm } from "./rfp-view-form";
+import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
 import { myZoneChoice } from "@/lib/shell/viewer-zone";
 import { teamZone } from "@/lib/time/zone";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -28,6 +30,8 @@ import { askOn } from "@/lib/ask/flag";
 import { NOTE_MAX, NOTES_MAX, notesFor } from "@/lib/ask-notes/notes";
 import { count } from "@/lib/format/count";
 import { addAskNote, editAskNote, removeAskNote } from "./ask-note-actions";
+import { ADMIN_HOURS } from "@/lib/shell/admin-hours";
+import { DAY_MS } from "@/lib/time/day";
 
 export const metadata = { title: "Workspace · Settings · Signet" };
 export const dynamic = "force-dynamic";
@@ -42,7 +46,7 @@ function seen(at: string | null, now: Date = new Date()): string {
   const zone = shownZone();
   const day = dayInZone(new Date(at), zone);
   if (day === dayInZone(now, zone)) return "Last signed in today";
-  if (day === dayInZone(new Date(now.getTime() - 86_400_000), zone)) return "Last signed in yesterday";
+  if (day === dayInZone(new Date(now.getTime() - DAY_MS), zone)) return "Last signed in yesterday";
   return `Last signed in ${new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: zone })}`;
 }
 
@@ -153,7 +157,7 @@ export default async function SettingsPage() {
           <SettingsGroup id="admin" title="Admin edits">
             <p className="text-table text-pretty text-muted-foreground">
               {adminGateOn()
-                ? "On. Those edits ask for the admin password, once per browser for 12 hours."
+                ? `On. Those edits ask for the admin password, once per browser for ${ADMIN_HOURS} hours.`
                 : (
                   <>
                     Off.{" "}
@@ -166,6 +170,10 @@ export default async function SettingsPage() {
             </p>
           </SettingsGroup>
         )}
+
+        <SettingsGroup id="rfp-view" title="Lite or Full">
+          <RfpViewForm mine={await myRfpViewChoice()} />
+        </SettingsGroup>
 
         <SettingsGroup
           id="time-zone"

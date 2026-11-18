@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { cellText } from "@/lib/ingest/text/xlsx";
+import { cellText } from "@/lib/ingest/text/workbook";
 import type { LineOfBusiness } from "@/lib/domain/enums";
 import { CONTENT_DOMAIN_KEYWORDS, domainTagsFor } from "../domains";
 

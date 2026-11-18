@@ -75,7 +75,10 @@ export function seedUiFixture(db: Db): UiFixture {
       { person_id: dani, name: "Danielle (Dani) Smathers", title: "Manager, Client Audits", department: "Compliance" },
       { person_id: crypto.randomUUID(), name: "Joana Budish", title: "Chief Compliance Officer", department: "Compliance" },
       { person_id: crypto.randomUUID(), name: "Neil Carter", title: "Director, Information Security", department: "IT" },
+      // D-447: the fixture acts as Nikki, so she is on People, as she is live; her presses read as hers, not Signet's.
+      { person_id: NIKKI, name: "Nikki Parker" },
     ])
+    .onConflictDoNothing()
     .run();
 
   type Item = { id: string; title: string; content_type: string; trust_status: string; usage_count: number | null; last_used_at: string | null; lob: string[]; topic: string[]; origin: string; body: string; last_reviewed_at: string | null };

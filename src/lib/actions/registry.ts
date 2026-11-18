@@ -4,12 +4,15 @@ import { PLAN_ACTIONS } from "@/lib/decide/plan-actions";
 import { REQUIREMENT_ACTIONS } from "@/lib/extract/requirement-actions";
 import { SUBMISSION_ACTIONS } from "@/lib/export/submission-actions";
 import { MATRIX_ACTIONS } from "@/lib/export/matrix-actions";
+import { SHEET_MARK_ACTIONS } from "@/lib/export/sheet-mark-actions";
 import { SECTION_ACTIONS } from "@/lib/write/section-actions";
 import { ANSWER_ACTIONS } from "@/lib/write/answer-actions";
 import { CHECKBOX_ACTIONS } from "@/lib/write/checkbox-actions";
 import { DRAFT_ACTIONS } from "@/lib/draft/draft-actions";
 import { DRAFTING_ACTIONS } from "@/lib/draft/drafting-actions";
 import { OWNER_ACTIONS } from "@/lib/write/owner-actions";
+import { EXPERT_ACTIONS } from "@/lib/write/expert-actions";
+import { CHECKED_ACTIONS } from "@/lib/extract/checked-actions";
 import { GO_NO_GO_ACTIONS } from "@/lib/go-no-go/actions";
 import { SME_ACTIONS } from "@/lib/review/sme-actions";
 import { LINK_ACTIONS } from "@/lib/review/link-actions";
@@ -41,6 +44,7 @@ import { EXPERT_DOCUMENT_ACTIONS } from "@/lib/review/expert-document-actions";
 import { EXPERT_PAGE_ACTIONS } from "@/lib/review/expert-page-actions";
 import { REMINDER_ACTIONS } from "@/lib/review/reminder-actions";
 import { GATES_EXPORT_ACTIONS } from "@/lib/extract/gates-export-actions";
+import { FORM_ACTIONS } from "@/lib/forms/form-actions";
 import type { GateSet } from "@/lib/shell/action-scan";
 import type { ActionDef } from "./define";
 
@@ -55,6 +59,7 @@ export const REGISTRY = {
   ...REQUIREMENT_ACTIONS,
   ...SUBMISSION_ACTIONS,
   ...MATRIX_ACTIONS,
+  ...SHEET_MARK_ACTIONS,
   ...SECTION_ACTIONS,
   ...CHANGE_HOME_ACTIONS,
   ...FACT_HOME_ACTIONS,
@@ -63,6 +68,8 @@ export const REGISTRY = {
   ...DRAFT_ACTIONS,
   ...DRAFTING_ACTIONS,
   ...OWNER_ACTIONS,
+  ...EXPERT_ACTIONS,
+  ...CHECKED_ACTIONS,
   ...GO_NO_GO_ACTIONS,
   ...SME_ACTIONS,
   ...LINK_ACTIONS,
@@ -94,6 +101,7 @@ export const REGISTRY = {
   ...EXPERT_PAGE_ACTIONS,
   ...REMINDER_ACTIONS,
   ...GATES_EXPORT_ACTIONS,
+  ...FORM_ACTIONS,
 };
 
 export type Registry = typeof REGISTRY;

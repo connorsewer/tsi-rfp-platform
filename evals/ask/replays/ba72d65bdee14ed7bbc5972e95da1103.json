@@ -1,0 +1,79 @@
+{
+ "key": "ba72d65bdee14ed7bbc5972e95da1103",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0215cb0077ed83c6006af6fffc5fc487d18f68824738a149b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0215cb0077ed83c6006af6fffc5fc487d18f68824738a149b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0215cb0077ed83c6006af6fffc5fc487d18f68824738a149b5",
+   "delta": "Press the card to add the attached PDF to the Library as **TSI capabilities statement 2026**. It will be unreviewed until someone reviews it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0215cb0077ed83c6006af6fffc5fc487d18f68824738a149b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0215cb0077ed83c6006af6fffc5fc487d18f68824738a149b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16798,
+     "noCache": 3,
+     "cacheRead": 16565,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 37,
+     "text": 37,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16798,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cached_tokens": 16565
+     },
+     "output_tokens": 37,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16835
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0215cb0077ed83c6006af6fffb70fc87d1a27f4b499af2002d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

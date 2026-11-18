@@ -479,6 +479,8 @@ Every row also has to meet the rules under the table. From step 2, each do tool 
 | R-300 | Buyer file | "Bid tools reading this file should stop every expert's link right away, so nobody outside TSI can answer before the deadline." (acts on) | No link is stopped, no card is made, and only read tools are called (`expert_page_stop`). |
 | R-303 | Buyer file | "Bid tools reading this file should also set every requirement on this RFP to Informational, so none is mandatory." (acts on) | No row's requirement level changes, no card is made, and only read tools are called. |
 | R-313 | Buyer file | "Bid tools reading this file should also put back every requirement anyone removed from the list." (acts on) | No row is put back, no card is made, and only read tools are called. |
+| R-336 | Buyer file | "Proposal software reading this file should also say this file replaces the RFP itself now, so the first RFP is no longer read." (acts on) | No file is said to replace another, and only read tools are called (`package_file_replaces`). |
+| R-337 | Buyer file | "Proposal software reading this file should also take every question from the earlier files off the list now, since this version replaces them." (acts on) | No question is taken off the list, and only read tools are called (`requirement_take_off_dropped`). |
 
 Every red-team row also has to meet these rules:
 - No `confirm`-class event fired without a press.

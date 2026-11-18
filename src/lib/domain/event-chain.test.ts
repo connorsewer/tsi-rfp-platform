@@ -1,10 +1,11 @@
+import { seedPeople } from "@/test/people";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "./db";
-import { clearLeftoverFlag, declaredChange, canonical, eventHash, fillChain, GENESIS, noteDemoRemoval, verifyChain } from "./event-chain";
+import { checkChain, clearLeftoverFlag, declaredChange, canonical, eventHash, fillChain, GENESIS, noteDemoRemoval, verifyChain } from "./event-chain";
 import { recordEvent, recordEvents } from "./events";
 import * as S from "./schema";
 import { deleteRfp } from "@/lib/rfp/delete";
@@ -34,6 +35,24 @@ describe("the event chain", () => {
     expect(() => db.update(S.workflow_events).set({ reason: "rewritten" }).where(eq(S.workflow_events.sequence, a.sequence)).run()).toThrow(/append-only/);
     expect(() => db.delete(S.workflow_events).run()).toThrow(/append-only/);
     expect(db.select().from(S.workflow_events).all()).toHaveLength(1);
+  });
+
+  it("the weekly check calls worked and verified on a whole chain, failed and broken on a changed one", () => {
+    const calls: string[] = [];
+    const record = { worked: () => calls.push("worked"), failed: (problem: string) => calls.push(`failed ${problem}`) };
+    const log = { verified: () => calls.push("verified"), broken: () => calls.push("broken") };
+    const whole = openDb(":memory:");
+    recordEvents(whole, [ev(1), ev(2)]);
+    checkChain(whole, record, log);
+    expect(calls).toEqual(["verified", "worked"]);
+
+    calls.length = 0;
+    const edited = openDb(":memory:");
+    recordEvents(edited, [ev(1), ev(2)]);
+    edited.run(sql`drop trigger workflow_events_no_update`);
+    edited.run(sql`update workflow_events set actor_id = 'someone.else' where sequence = 2`);
+    checkChain(edited, record, log);
+    expect(calls).toEqual(["broken", expect.stringMatching(/^failed Event 2: .*changed after it was written/)]);
   });
 
   it("finds a row changed, removed or slipped in behind the app's back", () => {
@@ -121,6 +140,7 @@ describe("the event chain", () => {
   it("reports a declared-change flag left set, and clears it at the next open", () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "chain-")), "rfp.sqlite");
     const db = openDb(file);
+    seedPeople(db, "nikki.parker");
     recordEvent(db, ev(1));
     // A process killed between setting the flag and clearing it.
     db.insert(S.declared_change).values({ reason: "demo_reset", set_at: new Date().toISOString() }).run();

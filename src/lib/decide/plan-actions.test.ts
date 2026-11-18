@@ -77,10 +77,10 @@ describe("Plan & assign definitions", () => {
     expect(r).toMatchObject({ ok: false, code: "invalid_input", message: "Choose a tier." });
   });
 
-  it("leaves the kick-off questions to a super admin", async () => {
+  it("lets a writer change the kick-off questions (D-536)", async () => {
     const ids = setup("drafting");
     const r = await runAction(PLAN_ACTIONS.plan_set_kickoff_questions, NEIL, inputs(ids).plan_set_kickoff_questions, { db: ids.db });
-    expect(r).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(r).not.toMatchObject({ code: "not_allowed" });
   });
 });
 

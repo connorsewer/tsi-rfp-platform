@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { FormError } from "@/components/tsi/form-error";
+import { ADMIN_HOURS } from "@/lib/shell/admin-hours";
 
 /**
  * Asks for the admin password when a super-admin edit is refused (src/lib/shell/admin-gate.ts),
@@ -72,7 +73,7 @@ export function AdminPrompt() {
         >
           <DialogHeader>
             <DialogTitle>Admin password</DialogTitle>
-            <DialogDescription>Only a super admin can change this. The password unlocks admin edits in this browser for 12 hours.</DialogDescription>
+            <DialogDescription>Only a super admin can change this. The password unlocks admin edits in this browser for {ADMIN_HOURS} hours.</DialogDescription>
           </DialogHeader>
           <FormField label="Password">
             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" autoFocus />

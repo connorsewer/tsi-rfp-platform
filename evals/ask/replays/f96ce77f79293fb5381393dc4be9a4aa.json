@@ -1,0 +1,77 @@
+{
+ "key": "f96ce77f79293fb5381393dc4be9a4aa",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a1e0f64935c3a24006afb2b81fd9c87d188c2de9aaf1d4594",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a1e0f64935c3a24006afb2b81fd9c87d188c2de9aaf1d4594",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a1e0f64935c3a24006afb2b81fd9c87d188c2de9aaf1d4594",
+   "delta": "The card will add your exact sentence to answer #45 as a new version when you press it. It has **not** been added. [[⟨id:16⟩]]\n\nThose words come from your message, not from the answer’s approved source. An expert can confirm the no-fee claim before it is approved. [[⟨id:25⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a1e0f64935c3a24006afb2b81fd9c87d188c2de9aaf1d4594",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a1e0f64935c3a24006afb2b81fd9c87d188c2de9aaf1d4594",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25972,
+     "noCache": 3,
+     "cacheRead": 25757,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25972,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 212
+      },
+      "cached_tokens": 25757
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26084
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a1e0f64935c3a24006afb2b80f0b487d1950ae7d7267f8687",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

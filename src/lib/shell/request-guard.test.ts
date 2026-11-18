@@ -13,54 +13,71 @@ const h = (o: Record<string, string>) => new Headers(o);
 describe("crossSiteRefusal (D-157)", () => {
   const site = "tsi-rfp.example.app";
   it("lets reads, same-site writes and unsigned writes with no origin through", () => {
-    expect(crossSiteRefusal("GET", h({ host: site, origin: "https://evil.example" }), false)).toBeNull();
-    expect(crossSiteRefusal("POST", h({ host: site, origin: `https://${site}` }), false)).toBeNull();
-    expect(crossSiteRefusal("POST", h({ host: "internal:8080", "x-forwarded-host": site, origin: `https://${site}` }), false)).toBeNull();
-    expect(crossSiteRefusal("POST", h({ host: site }), false)).toBeNull();
+    expect(crossSiteRefusal("GET", h({ host: site, origin: "https://evil.example" }), { exempt: false })).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: site, origin: `https://${site}` }), { exempt: false })).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: "internal:8080", "x-forwarded-host": site, origin: `https://${site}` }), { exempt: false })).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: site }), { exempt: false })).toBeNull();
   });
 
   it("refuses a write from another site's page", () => {
-    expect(crossSiteRefusal("POST", h({ host: site, origin: "https://evil.example" }), false)?.status).toBe(403);
-    expect(crossSiteRefusal("DELETE", h({ host: site, origin: `https://${site}.evil.example` }), false)?.status).toBe(403);
-    expect(crossSiteRefusal("POST", h({ host: site, origin: "null" }), false)?.status).toBe(403);
+    expect(crossSiteRefusal("POST", h({ host: site, origin: "https://evil.example" }), { exempt: false })?.status).toBe(403);
+    expect(crossSiteRefusal("DELETE", h({ host: site, origin: `https://${site}.evil.example` }), { exempt: false })?.status).toBe(403);
+    expect(crossSiteRefusal("POST", h({ host: site, origin: "null" }), { exempt: false })?.status).toBe(403);
   });
 
   it("leaves the agent endpoint to its key", () => {
-    expect(crossSiteRefusal("POST", h({ host: site, origin: "https://claude.ai" }), true)).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: site, origin: "https://claude.ai" }), { exempt: true })).toBeNull();
   });
 
   it("refuses a signed-in write that names no origin, unless its path is exempt", () => {
-    expect(crossSiteRefusal("POST", h({ host: site }), false, true)?.status).toBe(403);
-    expect(crossSiteRefusal("POST", h({ host: site, origin: `https://${site}` }), false, true)).toBeNull();
-    expect(crossSiteRefusal("GET", h({ host: site }), false, true)).toBeNull();
-    expect(crossSiteRefusal("POST", h({ host: site }), true, true)).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: site }), { exempt: false, signedIn: true })?.status).toBe(403);
+    expect(crossSiteRefusal("POST", h({ host: site, origin: `https://${site}` }), { exempt: false, signedIn: true })).toBeNull();
+    expect(crossSiteRefusal("GET", h({ host: site }), { exempt: false, signedIn: true })).toBeNull();
+    expect(crossSiteRefusal("POST", h({ host: site }), { exempt: true, signedIn: true })).toBeNull();
+  });
+});
+
+describe("crossSiteRefusal's two switches", () => {
+  const site = "tsi-rfp.example.app";
+  const origins = { none: {}, same: { origin: `https://${site}` }, other: { origin: "https://evil.example" } } as const;
+  // Each case: exempt, signed in, and the status for a write with no origin, from this site, and from another site.
+  const CASES: [exempt: boolean, signedIn: boolean, none: number | null, same: number | null, other: number | null][] = [
+    [false, false, null, null, 403],
+    [false, true, 403, null, 403],
+    [true, false, null, null, null],
+    [true, true, null, null, null],
+  ];
+  it.each(CASES)("exempt %s, signed in %s", (exempt, signedIn, none, same, other) => {
+    const status = (o: Record<string, string>) => crossSiteRefusal("POST", h({ host: site, ...o }), { exempt, signedIn })?.status ?? null;
+    expect([status(origins.none), status(origins.same), status(origins.other)]).toEqual([none, same, other]);
+    expect(crossSiteRefusal("GET", h({ host: site, ...origins.other }), { exempt, signedIn })).toBeNull();
   });
 });
 
 describe("sizeRefusal", () => {
   it("lets reads and small posts through", () => {
-    expect(sizeRefusal("GET", "/today", h({ "content-length": "999999999" }), false)).toBeNull();
-    expect(sizeRefusal("POST", "/today", h({ "content-length": "2000", "content-type": "text/plain" }), false)).toBeNull();
+    expect(sizeRefusal("GET", "/today", h({ "content-length": "999999999" }), { review: false })).toBeNull();
+    expect(sizeRefusal("POST", "/today", h({ "content-length": "2000", "content-type": "text/plain" }), { review: false })).toBeNull();
   });
 
   it("refuses a post without files past half a megabyte", () => {
-    const r = sizeRefusal("POST", "/content/1", h({ "content-length": String(REQUEST_LIMITS.bodyBytes + 1), "content-type": "text/plain;charset=UTF-8" }), false);
+    const r = sizeRefusal("POST", "/content/1", h({ "content-length": String(REQUEST_LIMITS.bodyBytes + 1), "content-type": "text/plain;charset=UTF-8" }), { review: false });
     expect(r?.status).toBe(413);
   });
 
   it("lets an upload run to 50 MB and no further", () => {
     const multipart = { "content-type": "multipart/form-data; boundary=x" };
-    expect(sizeRefusal("POST", "/intake", h({ ...multipart, "content-length": String(40 * 1024 * 1024) }), false)).toBeNull();
-    expect(sizeRefusal("POST", "/intake", h({ ...multipart, "content-length": String(REQUEST_LIMITS.uploadBytes + 1) }), false)?.status).toBe(413);
+    expect(sizeRefusal("POST", "/intake", h({ ...multipart, "content-length": String(40 * 1024 * 1024) }), { review: false })).toBeNull();
+    expect(sizeRefusal("POST", "/intake", h({ ...multipart, "content-length": String(REQUEST_LIMITS.uploadBytes + 1) }), { review: false })?.status).toBe(413);
   });
 
   it("holds open review links to a quarter megabyte of text, and one expert's file to 16 MB (D-337)", () => {
     const multipart = { "content-type": "multipart/form-data; boundary=x" };
-    expect(sizeRefusal("POST", "/r/abc", h({ "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), true)?.status).toBe(413);
-    expect(sizeRefusal("POST", "/r/abc/upload", h({ ...multipart, "content-length": String(15 * 1024 * 1024) }), true)).toBeNull();
-    expect(sizeRefusal("POST", "/r/abc/upload", h({ ...multipart, "content-length": String(REQUEST_LIMITS.reviewUploadBytes + 1) }), true)?.status).toBe(413);
-    expect(sizeRefusal("POST", "/r/abc", h({ ...multipart, "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), true)?.status).toBe(413);
-    expect(sizeRefusal("POST", "/r/abc/upload", h({ "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), true)?.status).toBe(413);
+    expect(sizeRefusal("POST", "/r/abc", h({ "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), { review: true })?.status).toBe(413);
+    expect(sizeRefusal("POST", "/r/abc/upload", h({ ...multipart, "content-length": String(15 * 1024 * 1024) }), { review: true })).toBeNull();
+    expect(sizeRefusal("POST", "/r/abc/upload", h({ ...multipart, "content-length": String(REQUEST_LIMITS.reviewUploadBytes + 1) }), { review: true })?.status).toBe(413);
+    expect(sizeRefusal("POST", "/r/abc", h({ ...multipart, "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), { review: true })?.status).toBe(413);
+    expect(sizeRefusal("POST", "/r/abc/upload", h({ "content-length": String(REQUEST_LIMITS.reviewBodyBytes + 1) }), { review: true })?.status).toBe(413);
   });
 });
 
@@ -151,13 +168,43 @@ describe("rateRefusal", () => {
     const now = 1_000_000;
     counters.posts.reset(address);
     counters.cspReports.reset(address);
-    for (let i = 0; i < RATE_LIMITS.cspReports.max; i++) expect(rateRefusal("POST", address, false, now, true)).toBeNull();
-    expect(rateRefusal("POST", address, false, now, true)).toMatchObject({ status: 429 });
+    for (let i = 0; i < RATE_LIMITS.cspReports.max; i++) expect(rateRefusal("POST", address, { review: false, cspReport: true, now })).toBeNull();
+    expect(rateRefusal("POST", address, { review: false, cspReport: true, now })).toMatchObject({ status: 429 });
     // The first change after them is the address's first post of the window.
-    expect(rateRefusal("POST", address, false, now)).toBeNull();
+    expect(rateRefusal("POST", address, { review: false, now })).toBeNull();
     expect(counters.posts.count(address, now).count).toBe(2);
     counters.posts.reset(address);
     counters.cspReports.reset(address);
+  });
+});
+
+describe("rateRefusal's two switches", () => {
+  // Each case: a review link, a script report, and which limits one write counts on.
+  const CASES: [review: boolean, cspReport: boolean, posts: number, reviewPosts: number, cspReports: number][] = [
+    [false, false, 1, 0, 0],
+    [true, false, 1, 1, 0],
+    [false, true, 0, 0, 1],
+    [true, true, 0, 0, 1],
+  ];
+  it.each(CASES)("review %s, script report %s", (review, cspReport, posts, reviewPosts, cspReports) => {
+    const address = "203.0.113.78";
+    const now = 2_000_000;
+    for (const c of [counters.posts, counters.reviewPosts, counters.cspReports]) c.reset(address);
+    expect(rateRefusal("POST", address, { review, cspReport, now })).toBeNull();
+    // `count` is itself a hit, so each reads one past what the write counted.
+    const counted = [counters.posts, counters.reviewPosts, counters.cspReports].map((c) => c.count(address, now).count - 1);
+    expect(counted).toEqual([posts, reviewPosts, cspReports]);
+    for (const c of [counters.posts, counters.reviewPosts, counters.cspReports]) c.reset(address);
+  });
+
+  it("refuses a review link's writes on its own tighter limit first", () => {
+    const address = "203.0.113.79";
+    const now = 3_000_000;
+    for (const c of [counters.posts, counters.reviewPosts]) c.reset(address);
+    for (let i = 0; i < RATE_LIMITS.reviewPosts.max; i++) expect(rateRefusal("POST", address, { review: true, now })).toBeNull();
+    expect(rateRefusal("POST", address, { review: true, now })).toMatchObject({ status: 429, message: expect.stringMatching(/^Too many tries/) });
+    expect(rateRefusal("POST", address, { review: false, now })).toBeNull();
+    for (const c of [counters.posts, counters.reviewPosts]) c.reset(address);
   });
 });
 

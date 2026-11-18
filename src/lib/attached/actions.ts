@@ -9,13 +9,14 @@ import { continueChain } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { content_items, domain_owners, package_items, people, rfp_opportunities } from "@/lib/domain/schema";
 import { importEditedDocument, NO_MARKERS, readTaggedDocx } from "@/lib/export/upload";
-import { libraryCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
+import { excelCopyOutcome, libraryCopyOutcome, rfpCopyOutcome } from "@/lib/export/upload-lines";
+import { importExcelCopy, readExcelCopy } from "@/lib/export/excel-back";
 import { count } from "@/lib/format/count";
 import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files";
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
 import { asSentCondition, sentLabel } from "@/lib/library/approved-sent";
-import { addSubmittedProposal, BUYER_MAX, proposalFacts, proposalFileProblem, readSubmittedProposal } from "@/lib/library/proposal-upload";
+import { addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readSubmittedProposal } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { classifyInBackground } from "@/lib/intake/auto-classify";
@@ -85,13 +86,13 @@ async function proposalPreview(db: Db, actor_id: string, i: ProposalInput): Prom
   if (problem) return nope(problem);
   const bytes = fileBytes(file);
   if (!bytes) return refusal("ask_file_missing");
-  const read = await readSubmittedProposal(bytes);
+  const read = await readSubmittedProposal(bytes, file.name);
   if ("error" in read) return nope(read.error);
   const facts = proposalFacts(db, i, read);
   if ("error" in facts) return nope(facts.error);
   return {
-    says: `Add ${named(file)} as the proposal sent to ${quoted(facts.buyer)} on ${facts.sent_on}: ${count(read.pieces.length, "answer")} matched against the library. Repeats count toward their entries; new and reworded answers wait in From RFPs for a person to decide`,
-    shows: { file: viewOf(file), buyer: facts.buyer, sent_on: facts.sent_on, answers: read.pieces.length, pricing_left_out: read.pricing, rfp: facts.rfp },
+    says: `Add ${named(file)} as the proposal sent to ${quoted(facts.buyer)} on ${facts.sent_on}: ${count(read.pieces.length, "answer")} matched against the library. ${foundLine(read)} Repeats count toward their entries; new and reworded answers wait in From RFPs for a person to decide`,
+    shows: { file: viewOf(file), buyer: facts.buyer, sent_on: facts.sent_on, answers: read.pieces.length, pricing_left_out: read.pricing, found: foundLine(read), rfp: facts.rfp },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     // The file's name and its words came with the file.
     from: "ask_file",
@@ -157,11 +158,29 @@ async function rfpCopyPreview(db: Db, actor_id: string, i: { rfp_id: string; fil
   if (!file) return refusal("ask_file_missing");
   const rfp = db.select({ rfp_name: rfp_opportunities.rfp_name, issuer_name: rfp_opportunities.issuer_name, solicitation_number: rfp_opportunities.solicitation_number }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return refusal("act_rfp_missing");
+  if (file.ext === ".xlsx") return excelCopyPreview(db, file, i.rfp_id, rfpShortName(rfp));
   const read = await copyRead(file);
   if ("ok" in read) return read;
   return {
     says: `Upload ${named(file)} as the edited copy of ${rfpShortName(rfp)}: ${count(read.items, "answer")} from the app ${read.items === 1 ? "is" : "are"} in it, and each change waits for a person to accept it`,
     shows: { file: viewOf(file), boxes: read.items },
+    versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
+    from: "ask_file",
+  };
+}
+
+/** D-505: an Excel working copy, read and matched before anything is kept, as Send's Bring back from Excel reads it. */
+async function excelCopyPreview(db: Db, file: AskFileRow, rfp_id: string, rfp: string): Promise<Preview> {
+  const buffer = fileBytes(file);
+  if (!buffer) return refusal("ask_file_missing");
+  const r = await readExcelCopy(db, { rfp_id, file_name: file.name, buffer });
+  if (!r.ok) return nope(r.message);
+  const changed = r.read.proposals.length;
+  // An edit an earlier bring-back already proposed is said, never folded into "unchanged".
+  const before = r.read.excel.brought_before ?? 0;
+  return {
+    says: `Bring back ${named(file)} as the Excel working copy of ${rfp}: ${count(r.read.found, "answer")} found, ${changed} changed${before ? `, ${before} brought back before and waiting where they were first brought back` : ""}, and each change waits for a person to accept it`,
+    shows: { file: viewOf(file), answers: r.read.found, changed },
     versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
     from: "ask_file",
   };
@@ -268,12 +287,12 @@ export const ASK_FILE_ACTIONS = {
     },
   }),
 
-  /** D-254 through Ask: the Library's Add a submitted proposal, on a Word response the person attached. */
+  /** D-254 through Ask: the Library's Add a submitted proposal, on a Word, Excel or PDF response the person attached (D-533). */
   library_add_proposal: defineAction({
     name: "library_add_proposal",
     title: "Add a submitted proposal",
     describe:
-      "Matches a Word response TSI already sent, which the person attached, to the library, as the Library's Add a submitted proposal does.",
+      "Matches a Word, Excel or PDF response TSI already sent, which the person attached, to the library, keeping answers with their questions.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -309,7 +328,7 @@ export const ASK_FILE_ACTIONS = {
     name: "library_add_approved_proposal",
     title: "Add a submitted proposal TSI approved before it was sent",
     describe:
-      "Adds a Word response TSI approved before it was sent and approves its answers under the person's name, leaving flagged entries for their own page.",
+      "Adds a Word, Excel or PDF response TSI approved before it was sent and approves its answers under the person's name, leaving flagged entries for their own page.",
     class: "confirm",
     who: "super_admin",
     undo: "none",
@@ -404,11 +423,11 @@ export const ASK_FILE_ACTIONS = {
     },
   }),
 
-  /** An RFP's Upload edited copy, on a .docx the person attached: answers' changes wait for a person, comments come back to their threads (D-204). */
+  /** An RFP's Upload edited copy, on a .docx the person attached: answers' changes wait for a person, comments come back to their threads (D-204). D-505: on an .xlsx, Send's Bring back from Excel. */
   rfp_upload_edited_copy: defineAction({
     name: "rfp_upload_edited_copy",
     title: "Upload the edited copy",
-    describe: "Reads an RFP's edited Word copy the person attached, as its Upload edited copy does; each change waits for a person.",
+    describe: "Reads an RFP's edited Word copy or Excel working copy the person attached, as Send does; each change waits for a person.",
     class: "do",
     who: "writer",
     undo: "none",
@@ -423,6 +442,10 @@ export const ASK_FILE_ACTIONS = {
       const file = ownFile(db, principal.actor_id, i.file_id)!;
       const buffer = fileBytes(file);
       if (!buffer) return refusal("ask_file_missing");
+      if (file.ext === ".xlsx") {
+        const x = await importExcelCopy(db, { rfp_id: i.rfp_id, file_name: file.name, buffer, actor_id: principal.actor_id });
+        return x.ok ? { ok: true as const, ...excelCopyOutcome(i.rfp_id, x), document_import_id: x.document_import_id } : nope(x.message);
+      }
       const r = await importEditedDocument(db, { rfp_id: i.rfp_id, file_name: file.name, buffer, actor_id: principal.actor_id });
       return r.ok ? { ok: true as const, ...(await rfpCopyOutcome(db, i.rfp_id, buffer, r)), document_import_id: r.document_import_id } : nope(r.message);
     },

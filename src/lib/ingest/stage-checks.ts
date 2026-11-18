@@ -1,6 +1,7 @@
-import { and, desc, eq, ne, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { extracted_fields, intake_events, package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
+import { fieldRow } from "@/lib/extract/field-value";
+import { intake_events, package_items, portal_checklists, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { actorName } from "@/lib/shell/people";
 import { firstUrlIn } from "@/lib/extract/submission-method";
 import { isClosed } from "@/lib/rfp/lifecycle";
@@ -9,6 +10,8 @@ import { SUBMISSION_METHOD } from "@/lib/domain/enums";
 import { recordEvent } from "@/lib/domain/events";
 import { peopleNames } from "@/lib/people/roster";
 import { portalExpected } from "./portal-expected";
+import { isReplaced, replacedIds } from "./replaces";
+import { policy } from "@/config/policy";
 
 /**
  * D-151. The portal checks, by the stage whose work they belong to: what was in the
@@ -161,6 +164,15 @@ export function triageAttested(db: Db, rfp_id: string): boolean {
   return !!latestChecklist(db, rfp_id) && stageStatus(db, rfp_id, "triage").met;
 }
 
+/**
+ * D-520 (Signet Lite stop A3): whether a pursue waits on the Triage checks. The record, the decision page, Ask's confirm
+ * card, Files and checks, Today and the RFP's landing all read this one rule. Off by default: the checks stay as questions.
+ */
+export function pursueWaitsOnTriage(db: Db, rfp_id: string): boolean {
+  const on = process.env.TRIAGE_CHECKS_BLOCK?.trim() === "on" || policy.decision.triage_checks_block_pursue.value;
+  return on && !triageAttested(db, rfp_id);
+}
+
 /** "Confirm the Draft checks before starting final QA: Questionnaire sections reviewed, Upload sections reviewed." */
 export function stageRefusal(status: StageStatus): string | null {
   if (status.met) return null;
@@ -277,14 +289,21 @@ export function setSubmissionMethod(db: Db, input: { rfp_id: string; method: str
 }
 
 /** What the StageChecks card shows for a Draft, Review or Submit stage, or null once its checks are met. */
-export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "triage">) {
-  const status = stageStatus(db, rfp_id, stage);
+/**
+ * The card for one stage's open checks, or null when they are met. `before` names the act they stand before
+ * when a switch moves it (D-528: sending); `only` keeps the checks that still stand (D-529: an unread addendum).
+ */
+export function stageCard(db: Db, rfp_id: string, stage: Exclude<CheckStage, "triage">, { before = STAGE_GATE[stage], only }: { before?: string; only?: readonly StageCheckKey[] } = {}) {
+  const all = stageStatus(db, rfp_id, stage);
+  const checks = only ? all.checks.filter((c) => only.includes(c.key)) : all.checks;
+  const open = checks.filter((c) => !c.done && !c.not_applicable);
+  const status = { ...all, checks, open, met: open.length === 0 };
   if (status.met) return null;
   const roster = peopleNames(db);
   return {
     stage,
     title: `${STAGE_NAME[stage]} checks`,
-    note: `Needed before ${STAGE_GATE[stage]}. Each is recorded with your name${status.portal ? "" : "; the portal ones do not apply"}.`,
+    note: `Needed before ${before}. Each is recorded with your name${status.portal ? "" : "; the portal ones do not apply"}.`,
     checks: stageCheckViews(status, (id) => actorName(id, roster)),
     /** The files never said how it's submitted, and a portal check is still open: ask once, first. */
     ask_method: status.methods.length === 0 && status.open.some((c) => c.portal_only),
@@ -313,22 +332,17 @@ export function triageDefaults(db: Db, rfp_id: string): TriageDefaults {
   const rfp = db.select({ methods: rfp_opportunities.submission_method, intake: rfp_opportunities.intake_event_id }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   const methods = rfp?.methods ?? [];
   const last = latestChecklist(db, rfp_id);
-  const files = db
-    .select({ n: sql<number>`count(*)` })
-    .from(package_items)
-    .where(and(eq(package_items.rfp_id, rfp_id), ne(package_items.version_status, "superseded")))
-    .get()?.n;
+  // D-524: a file a later copy replaces doesn't count, whatever its name.
+  const fileRows = db.select().from(package_items).where(eq(package_items.rfp_id, rfp_id)).all();
+  const files = fileRows.filter((f) => !isReplaced(f, replacedIds(fileRows))).length;
   const base = { methods, portal: portalExpected(methods), files: Number(files ?? 0) };
   if (last) {
     return { ...base, portal_name: last.portal_name, portal_url: last.portal_url, portal_found_in: null, downloadable_files_checked: last.downloadable_files_checked, known_gaps: last.known_gaps, access_blockers: last.access_blockers };
   }
   const intake = rfp?.intake ? db.select({ name: intake_events.portal_name, url: intake_events.portal_url }).from(intake_events).where(eq(intake_events.intake_event_id, rfp.intake)).get() : undefined;
-  const field = db
-    .select({ human: extracted_fields.human_value, normalized: extracted_fields.normalized_value, extracted: extracted_fields.extracted_value })
-    .from(extracted_fields)
-    .where(and(eq(extracted_fields.rfp_id, rfp_id), eq(extracted_fields.field_name, "submission_method")))
-    .get();
-  const fromFiles = field ? firstUrlIn([field.human, field.extracted, field.normalized].filter(Boolean).join(" ")) : null;
+  // Every word the field holds is scanned for a link, not only its value (D-485 picks the row).
+  const field = fieldRow(db, rfp_id, "submission_method");
+  const fromFiles = field ? firstUrlIn([field.human_value, field.extracted_value, field.normalized_value].filter(Boolean).join(" ")) : null;
   const named = intake?.name?.trim() || null;
   const linked = intake?.url?.trim() || null;
   return {

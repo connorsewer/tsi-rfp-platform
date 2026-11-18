@@ -1,8 +1,9 @@
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import type { Db } from "@/lib/domain/db";
 import { practice_rfps, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
-import { isDone } from "@/lib/rfp/lifecycle";
+import { isDone, span } from "@/lib/rfp/lifecycle";
 import { compareLabels, labelFixer } from "@/lib/rfp/source-label";
 import { contractTerms } from "@/lib/write/contract-positions";
 import { inDocumentOrder, isHeading, REMOVED_STATUS } from "./outline";
@@ -32,7 +33,7 @@ import { requirementsView } from "./requirements-view";
 export const REORDERED = "requirements.reordered";
 
 /** The response is being checked (the deal owner, an expert, final QA), so the order changes only on Connor's word. */
-const IN_REVIEW = new Set(["owner_review", "domain_review", "final_qa", "submission_ready"]);
+const IN_REVIEW = new Set<string>(span("owner_review", "submission_ready"));
 
 export type SkipReason = "headings" | "practice" | "sent or closed" | "in review" | "a person moved rows here" | "a person split, joined or added rows here";
 
@@ -127,7 +128,7 @@ function outputs(db: Db, rfp_id: string): OrderOutputs {
 /** What a person did to the order of this RFP's rows, if anything. */
 function personOrdered(db: Db, rfp_id: string): SkipReason | null {
   const events = db
-    .select({ type: workflow_events.event_type, actor_type: workflow_events.actor_type, metadata: workflow_events.metadata })
+    .select({ type: workflow_events.event_type, actor_type: typeByRule(), metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, ["requirement.moved", "requirement.added", "requirement.edited"])))
     .all();

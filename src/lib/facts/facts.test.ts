@@ -25,7 +25,7 @@ describe("fact stewardship (D-101)", () => {
   it("a fact with no owner is unowned; owned and dated, it falls due after its review period", () => {
     const { db, nikki } = seed();
     const now = Date.parse("2026-09-25T00:00:00Z");
-    expect(factStewardship(db, now).get("headcount")).toMatchObject({ state: "unowned", owner: null, checked_at: "2026-01-01T00:00:00.000Z" });
+    expect(factStewardship(db, now).get("headcount")).toMatchObject({ state: "unowned", owner: null, checked_at: "2026-01-01T12:00:00.000Z" });
 
     expect(setFactOwner(db, { fact_id: "headcount", owner_id: nikki.person_id, backup_id: null, review_every_days: 180, actor_id: "connor.laughlin" }).ok).toBe(true);
     const s = factStewardship(db, now).get("headcount")!;
@@ -41,28 +41,47 @@ describe("fact stewardship (D-101)", () => {
     expect(Date.parse(after.due_at!) - Date.now()).toBeGreaterThan(179 * DAY);
   });
 
+  it("D-534: a check dated on an earlier day counts from that day; a later day or a non-day is refused", () => {
+    const { db, nikki } = seed();
+    setFactOwner(db, { fact_id: "headcount", owner_id: nikki.person_id, backup_id: null, review_every_days: 30, actor_id: "connor.laughlin" });
+    const r = confirmFact(db, { fact_id: "headcount", on: "2026-03-02", actor_id: "nikki.parker" });
+    expect(r).toMatchObject({ ok: true, message: "Checked Mar 2, 2026." });
+    const s = factStewardship(db, Date.parse("2026-03-20T00:00:00Z")).get("headcount")!;
+    expect(s).toMatchObject({ checked_at: "2026-03-02T12:00:00.000Z", checked_by: "nikki.parker", state: "current" });
+    expect(s.due_at?.slice(0, 10)).toBe("2026-04-01");
+    const ev = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.confirmed")).all().at(-1)!;
+    expect(ev.metadata).toMatchObject({ checked_on: "2026-03-02", previous_confirmed_at: null });
+    confirmFact(db, { fact_id: "headcount", on: "2026-02-01", actor_id: "nikki.parker" });
+    const again = db.select().from(workflow_events).where(eq(workflow_events.event_type, "fact.confirmed")).all().at(-1)!;
+    expect(again.metadata).toMatchObject({ checked_on: "2026-02-01", previous_confirmed_at: "2026-03-02T12:00:00.000Z", previous_confirmed_by: "nikki.parker" });
+
+    expect(confirmFact(db, { fact_id: "headcount", on: "2999-01-01", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: "A check cannot be dated after today." });
+    expect(confirmFact(db, { fact_id: "headcount", on: "2026-02-30", actor_id: "nikki.parker" })).toMatchObject({ ok: false, message: "Choose the day it was checked." });
+    expect(confirmFact(db, { fact_id: "headcount", on: "March 2", actor_id: "nikki.parker" }).ok).toBe(false);
+  });
+
   it("refuses an owner outside the directory and a backup who is the owner", () => {
     const { db, nikki } = seed();
-    expect(setFactOwner(db, { fact_id: "headcount", owner_id: "nobody", backup_id: null, actor_id: "a" }).ok).toBe(false);
-    expect(setFactOwner(db, { fact_id: "headcount", owner_id: nikki.person_id, backup_id: nikki.person_id, actor_id: "a" }).message).toMatch(/someone other/);
+    expect(setFactOwner(db, { fact_id: "headcount", owner_id: "nobody", backup_id: null, actor_id: "neil.brooks" }).ok).toBe(false);
+    expect(setFactOwner(db, { fact_id: "headcount", owner_id: nikki.person_id, backup_id: nikki.person_id, actor_id: "neil.brooks" }).message).toMatch(/someone other/);
   });
 
   it("adds a fact with where it comes from, and changes only facts added in the app", () => {
     const { db, add } = seed();
-    expect(addFact(db, { label: "employees", value_text: "11,000", where: "HR", owner_id: null, actor_id: "a" }).message).toMatch(/already has/);
-    expect(addFact(db, { label: "Sites", value_text: "20", where: "", owner_id: null, actor_id: "a" }).ok).toBe(false);
+    expect(addFact(db, { label: "employees", value_text: "11,000", where: "HR", owner_id: null, actor_id: "neil.brooks" }).message).toMatch(/already has/);
+    expect(addFact(db, { label: "Sites", value_text: "20", where: "", owner_id: null, actor_id: "neil.brooks" }).ok).toBe(false);
     const r = addFact(db, { label: "Sites", value_text: "20", unit: "sites", where: "Facilities list, Sep 2026", owner_id: null, actor_id: "connor.laughlin" });
     expect(r).toMatchObject({ ok: true, fact_id: "app-sites" });
     const row = db.select().from(facts_registry).where(eq(facts_registry.fact_id, "app-sites")).get()!;
     expect(row).toMatchObject({ value_number: 20, unit: "sites", source: "app", governance: "verified", note: "Facilities list, Sep 2026" });
     expect(factStewardship(db).get("app-sites")?.checked_by).toBe("connor.laughlin");
 
-    expect(changeFactValue(db, { fact_id: "headcount", value_text: "12,000", where: "x", actor_id: "a" }).message).toMatch(/the registry file/);
+    expect(changeFactValue(db, { fact_id: "headcount", value_text: "12,000", where: "x", actor_id: "neil.brooks" }).message).toMatch(/the registry file/);
     // An answer linked to the fact is read again when its value changes.
     const body = "We operate 20 sites.";
     const a = add("Sites", body, { metadata: { facts_check: { text_hash: textHash(body), at: "t", flags: [], links: [{ fact_id: "app-sites", mention: "20 sites", claim_text: body, verdict: "green" }] } } });
     db.insert(fact_links).values({ content_item_id: a.content_item_id, fact_id: "app-sites", mention: "20 sites", claim_text: body, verdict: "green", content_hash: a.content_hash }).run();
-    const changed = changeFactValue(db, { fact_id: "app-sites", value_text: "22", where: "Facilities update", actor_id: "a" });
+    const changed = changeFactValue(db, { fact_id: "app-sites", value_text: "22", where: "Facilities update", actor_id: "neil.brooks" });
     expect(changed.message).toBe("Changed to 22. 1 library answer was read again; 1 now disagree. Its edit is in the Library Inbox.");
     // D-123: the edit is "20 sites" to "22 sites".
     expect(factEdits(db)[0].edits[0]).toMatchObject({ from: "20 sites", to: "22 sites" });

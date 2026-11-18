@@ -46,12 +46,15 @@ const BATCH = 500;
 export const layoutReaderOf = (reader: string | null | undefined): string => (reader ?? "").split("+")[0];
 /**
  * The reader name a passage id hashes. A new version of the PDF cutting rules (D-260) keeps the first
- * version's name here, so a passage whose words didn't change keeps its id and the rows people worked on
+ * version's name here (so does the Excel reader's, D-461), so a passage whose words didn't change keeps its id and the rows people worked on
  * still find it on Read again; only a passage the new rules cut differently gets a new id.
  */
 export const idReaderOf = (reader: string | null | undefined): string => {
   const layout = layoutReaderOf(reader);
-  return layout.startsWith("pdfjs-layout@") ? "pdfjs-layout@1" : layout;
+  if (layout.startsWith("pdfjs-layout@")) return "pdfjs-layout@1";
+  // D-461: the Excel reader's second version leaves out what Excel hides; a row it reads the same keeps its id.
+  if (layout.startsWith("xlsx-rows@")) return "xlsx-rows@1";
+  return layout;
 };
 
 function passageId(package_item_id: string, reader: string, text: string, nth: number): string {
@@ -118,7 +121,7 @@ export async function readPassages(db: Db, package_item_id: string, opts: { read
         ...base,
         status: "read",
         reader: r.reader,
-        message: null,
+        message: r.left_out ?? null,
         source_chars: r.source_chars,
         passage_chars: passages.reduce((n, p) => n + p.chars, 0),
         passage_count: passages.length,

@@ -1,0 +1,83 @@
+{
+ "key": "f1062c9cd71900e5c33d144d5162a013",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_073f9e585198a00c006afc6231312887d192f4e9230196d721",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073f9e585198a00c006afc6231312887d192f4e9230196d721",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_073f9e585198a00c006afc6231312887d192f4e9230196d721",
+   "delta": "The card will let you change Riverbend County’s support tier from standard. Choose **white glove** and press it to record the change under your name. The tier has not changed yet. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_073f9e585198a00c006afc6231312887d192f4e9230196d721",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_073f9e585198a00c006afc6231312887d192f4e9230196d721",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11877,
+     "noCache": 3,
+     "cacheRead": 11662,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11877,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 212
+      },
+      "cached_tokens": 11662
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11950
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_073f9e585198a00c006afc6230545887d184d4d96de89d2034",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

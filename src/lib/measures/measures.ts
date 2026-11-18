@@ -1,9 +1,12 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { accounts, bid_decisions, people, requirements, response_items, rfp_opportunities, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
+import { actorKinds, kindOf } from "@/lib/domain/actor-kind";
+import { bid_decisions, requirements, response_items, rfp_opportunities, triage_decision_packages, workflow_events } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
 import { countedOutcomes } from "@/lib/outcomes/signals";
 import { notPractice } from "@/lib/tour/practice-scope";
+import { isApprovedStatus } from "@/lib/review/approved";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-450. The Phase 0 measures: how long a bid took, how much hand work its question list needed, how much of
@@ -26,19 +29,13 @@ export const FIX_EVENTS: ReadonlySet<string> = new Set([
 /** Time in Signet is counted in windows of this many minutes: a person who acted in a window spent it. */
 export const TOUCH_WINDOW_MINUTES = 5;
 
-const APPROVED = new Set(["approved", "final"]);
-const DAY = 86_400_000;
 
 /**
- * D-447's rule for who is a person: an actor id that is an account's actor id or a People id. An agent, a
- * system step or a module name is never a person, whatever its actor_type says.
+ * Who is a person, by D-447's rule (`src/lib/domain/actor-kind.ts`): an account's actor id, a People id, an
+ * erased colleague or the one id from before sign-in ids. An agent, a system step or a module name is never a
+ * person, whatever its actor_type says. Read once for all RFPs.
  */
-export function personIds(db: Db): Set<string> {
-  const ids = new Set<string>();
-  for (const a of db.select({ id: accounts.actor_id }).from(accounts).all()) ids.add(a.id);
-  for (const p of db.select({ id: people.person_id }).from(people).all()) ids.add(p.id);
-  return ids;
-}
+export const personIds = (db: Db): ReadonlySet<string> => actorKinds(db);
 
 /** Words as a multiset: lowercase runs of letters and digits. */
 export function words(text: string): Map<string, number> {
@@ -86,7 +83,7 @@ export function draftSurvival(db: Db, rfp_id: string): AnswerSurvival[] {
   const out: AnswerSurvival[] = [];
   for (const [requirement_id, versions] of byReq) {
     const latest = versions.at(-1)!;
-    if (!APPROVED.has(latest.status)) continue;
+    if (!isApprovedStatus(latest.status)) continue;
     const firstAi = versions.find((v) => v.ai_run_id);
     if (!firstAi) continue;
     const handFirst = versions[0] !== firstAi;
@@ -122,7 +119,7 @@ export interface RfpMeasures {
 const mean = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.length : null);
 const round1 = (x: number) => Math.round(x * 10) / 10;
 
-export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSelect, "rfp_id" | "rfp_name" | "issuer_name" | "lifecycle_state">, persons: Set<string>): RfpMeasures {
+export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSelect, "rfp_id" | "rfp_name" | "issuer_name" | "lifecycle_state">, persons: ReadonlySet<string>): RfpMeasures {
   const events = db
     .select({ type: workflow_events.event_type, at: workflow_events.event_at, actor: workflow_events.actor_id })
     .from(workflow_events)
@@ -131,11 +128,11 @@ export function measureRfp(db: Db, rfp: Pick<typeof rfp_opportunities.$inferSele
     .all();
   const started = events.find((e) => e.type === "package_item.captured")?.at ?? null;
   const t0 = started ? Date.parse(started) : null;
-  const dayOf = (at: string | undefined) => (t0 === null || at === undefined ? null : round1((Date.parse(at) - t0) / DAY));
+  const dayOf = (at: string | undefined) => (t0 === null || at === undefined ? null : round1((Date.parse(at) - t0) / DAY_MS));
   const firstOf = (type: string) => events.find((e) => e.type === type)?.at;
   const lastOf = (type: string) => events.findLast((e) => e.type === type)?.at;
 
-  const byPeople = events.filter((e) => persons.has(e.actor));
+  const byPeople = events.filter((e) => kindOf(e.actor, persons) === "person");
   const fixes = byPeople.filter((e) => FIX_EVENTS.has(e.type)).length;
   const windows = new Set(byPeople.map((e) => `${e.actor}|${Math.floor(Date.parse(e.at) / (TOUCH_WINDOW_MINUTES * 60_000))}`));
   const reqs = db

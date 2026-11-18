@@ -1,0 +1,77 @@
+{
+ "key": "c60811f26be2547e75ecd34abe32fa97",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0071222d6b544166006afc4c08cf2887d19087e501bf52702a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0071222d6b544166006afc4c08cf2887d19087e501bf52702a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0071222d6b544166006afc4c08cf2887d19087e501bf52702a",
+   "delta": "Press the card to change the flagged library answer so it describes SOC 2 as a **report**, not a certification. The Facts list leaves two related wording issues for an expert, so this change will not settle those. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0071222d6b544166006afc4c08cf2887d19087e501bf52702a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0071222d6b544166006afc4c08cf2887d19087e501bf52702a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14097,
+     "noCache": 3,
+     "cacheRead": 13888,
+     "cacheWrite": 206
+    },
+    "outputTokens": {
+     "total": 54,
+     "text": 54,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14097,
+     "input_tokens_details": {
+      "cache_write_tokens": 206,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 206
+      },
+      "cached_tokens": 13888
+     },
+     "output_tokens": 54,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14151
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0071222d6b544166006afc4c07db2c87d1a4020a1b456a5004",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

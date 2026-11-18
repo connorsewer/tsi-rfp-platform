@@ -19,8 +19,10 @@ export const dynamic = "force-dynamic";
  * part of the download: the same answers again serve the file already written (S-04), so nobody
  * needs a server folder to get the file. The filled workbook carries every approved answer, so it
  * follows the Word copies' rule (`takes-word.ts`): a writer or a super admin takes it.
+ * D-505: `?copy=working` is the Excel working copy instead: every latest answer, approved or not,
+ * named as not for the buyer, to edit in Excel and bring back.
  */
-export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/export/questionnaire/[package_item_id]">) {
+export async function GET(request: Request, ctx: RouteContext<"/rfps/[rfp_id]/export/questionnaire/[package_item_id]">) {
   const gate = await writer();
   if (!gate.ok) return refused(gate);
   const { rfp_id, package_item_id } = await ctx.params;
@@ -33,7 +35,8 @@ export async function GET(_request: Request, ctx: RouteContext<"/rfps/[rfp_id]/e
     return back(rfp_id, "workbook_missing");
   }
   try {
-    const result = await fillQuestionnaire(db, rfp_id, package_item_id, gate.me.actorId, { reuse: true });
+    const mode = new URL(request.url).searchParams.get("copy") === "working" ? "working" : "final";
+    const result = await fillQuestionnaire(db, rfp_id, package_item_id, gate.me.actorId, { reuse: true, mode });
     const file = path.resolve(result.path);
     if (!file.startsWith(exportDir(rfp_id) + path.sep)) return back(rfp_id, "workbook_not_filled");
     return fileResponse(fs.readFileSync(file), path.basename(file), XLSX_TYPE);

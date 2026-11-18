@@ -1,9 +1,10 @@
-import type { RfpLifecycleState } from "@/lib/domain/enums";
+import { RFP_LIFECYCLE_STATE, type RfpLifecycleState } from "@/lib/domain/enums";
 
 /**
- * The one place that says which lifecycle states are open, sent or closed. Every list, count,
- * act and menu reads these, so a finished RFP leaves all of them at once. `lifecycle.test.ts`
- * fails when a file spells out its own copy.
+ * The one place that says which lifecycle states are open, sent or closed, and which part of the work
+ * a state is in (`span`, D-482). Every list, count, act and menu reads these, so a finished RFP leaves
+ * all of them at once and a rule about a part of the work changes in one place. `lifecycle.test.ts`
+ * fails when a file spells out its own list of states.
  */
 
 const AWAITING: RfpLifecycleState[] = ["submitted", "awaiting_outcome"];
@@ -28,3 +29,23 @@ export const isLive = (s: string | null | undefined) => !isDone(s);
 
 /** For `notInArray` / `inArray` in queries. */
 export const states = (set: ReadonlySet<string>): RfpLifecycleState[] => [...set] as RfpLifecycleState[];
+
+/**
+ * D-482. The order an RFP moves through: the enum's order, with the closed states left out, since a
+ * closed RFP sits outside it.
+ */
+const ORDER: readonly RfpLifecycleState[] = RFP_LIFECYCLE_STATE.filter((s) => !CLOSED.includes(s));
+
+/**
+ * Every state from `first` to `last` in the order an RFP moves through, both included. A rule about a
+ * part of the work names its first and last state here instead of listing the states between them.
+ */
+export function span(first: RfpLifecycleState, last: RfpLifecycleState): readonly RfpLifecycleState[] {
+  const from = ORDER.indexOf(first);
+  const to = ORDER.indexOf(last);
+  if (from < 0 || to < from) throw new Error(`There is no span of open states from ${first} to ${last}.`);
+  return Object.freeze(ORDER.slice(from, to + 1));
+}
+
+/** Before the bid decision: the package comes in, is read, and waits on a person's pursue or pass (D-151). */
+export const BEFORE_DECISION = span("package_acquisition", "work_started_decision_pending");

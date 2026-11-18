@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Download } from "lucide-react";
+import { cardUndoLine } from "./card-undo-line";
 import { usePathname } from "next/navigation";
 import { useQueryState } from "nuqs";
 import { useEffect, useId, useRef, useState } from "react";
@@ -207,11 +208,7 @@ export function ActCard({
       {read.length > 0 && <ReadLine read={read} />}
       <p className="text-body text-pretty">{card?.says ?? says}</p>
       {card?.source && <p className="text-meta text-pretty text-tertiary">Some of its words come from {card.source}.</p>}
-      {waiting && card?.person ? (
-        <p className="text-table text-pretty text-muted-foreground">Cannot be undone. Stays when you undo this turn.{card.lasting ? ` ${card.lasting}` : ""}</p>
-      ) : (
-        waiting && card?.lasting && <p className="text-table text-pretty text-muted-foreground">Cannot be undone. {card.lasting}</p>
-      )}
+      {waiting && card && cardUndoLine(card) && <p className="text-table text-pretty text-muted-foreground">{cardUndoLine(card)}</p>}
       {waiting && readFrom && <p className="text-meta text-pretty text-tertiary">This conversation read {readFrom}.</p>}
 
       {waiting && card && !sent && (

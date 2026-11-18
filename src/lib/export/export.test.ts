@@ -498,7 +498,7 @@ describe("submission", () => {
       authorization: false,
       receipt: false,
     });
-    expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
+    expect(checklist.find((i) => i.key === "questions_approved")!.detail).toBe("1 question is not done yet. 1 written answer is not approved yet.");
     expect(checklist.find((i) => i.key === "required_artifacts")!.detail).toContain("Certificate of insurance");
   });
 
@@ -605,7 +605,7 @@ describe("submission", () => {
 
     const refused = authorizeSubmission(db, input);
     expect(refused.ok).toBe(false);
-    expect(refused.ok === false && refused.error).toContain("every question is approved");
+    expect(refused.ok === false && refused.error).toContain("every question is done");
 
     await exportApprovedDocx(db, rfp.rfp_id);
     const accepted = authorizeSubmission(db, { ...input, conditions: ["Q1 is answered by the pricing appendix and does not need a narrative."] });
@@ -733,7 +733,7 @@ describe("latest version per requirement (A10, E2)", () => {
     const fill = await fillQuestionnaire(db, rfp.rfp_id, addItem("questionnaire", "latest-version.xlsx", original).package_item_id);
     expect(fill.written.map((w) => `${w.cell}=${w.read_back}`)).toEqual(["D3=Approved v2."]);
 
-    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toBe("1 of 2 questions have no approved answer.");
+    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toBe("1 question is not done yet. 1 written answer is not approved yet.");
   });
 });
 
