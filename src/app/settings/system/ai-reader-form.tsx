@@ -10,7 +10,7 @@ import { setAiReaderAction } from "./ai-reader-actions";
 
 export const AI_READER_CHOICES: Array<{ value: AiReaderMode; label: string; hint: string }> = [
   { value: "off", label: "Off", hint: "Signet reads every proposal the way it did before." },
-  { value: "super_admins", label: "Super admins", hint: "A PDF or Excel proposal a super admin adds is read by the AI reader. Other people's are read the way they were before." },
+  { value: "super_admins", label: "Super admins", hint: "A PDF or Excel proposal a super admin adds is read by the AI reader. Proposals added by other people are read the way they were before." },
   { value: "on", label: "Everyone", hint: "Every PDF or Excel proposal anyone adds is read by the AI reader." },
 ];
 

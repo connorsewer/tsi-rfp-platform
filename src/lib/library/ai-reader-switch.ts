@@ -41,7 +41,7 @@ export function aiReaderFor(db: Db, actor_id: string): boolean {
 
 const SAID: Record<AiReaderMode, string> = {
   off: "The AI reader is off. Signet reads proposals the way it did before.",
-  super_admins: "The AI reader is on for super admins. Signet reads other people's proposals the way it did before.",
+  super_admins: "The AI reader is on for super admins. Signet reads proposals added by other people the way it did before.",
   on: "The AI reader is on for everyone.",
 };
 
