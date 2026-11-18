@@ -1,4 +1,6 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { reviewFor } from "./added-words";
 import { openDb, type Db } from "@/lib/domain/db";
 import { ai_runs, requirements, response_items, rfp_opportunities, type GovernanceFlag } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
@@ -82,6 +84,13 @@ describe("words a person added through Ask (D-540)", () => {
     expect(cleanAnswerIds(db, rfp_id)).toEqual([id]);
     added(db, rfp_id, id, ADDED);
     expect(cleanAnswerIds(db, rfp_id)).toEqual([]);
+  });
+
+  it("never holds back a version written under D-421: its review line only marks the words on the page", () => {
+    const { db, rfp_id, answer } = setup();
+    const id = answer("Describe returns.", `TSI has served utilities since 1998. ${ADDED}`);
+    db.update(response_items).set({ required_domain_reviews: [reviewFor("Nikki Parker", ADDED)] }).where(eq(response_items.response_item_id, id)).run();
+    expect(cleanAnswerIds(db, rfp_id)).toEqual([id]);
   });
 
   it("lets it in again once a person has rewritten the words as their own", () => {

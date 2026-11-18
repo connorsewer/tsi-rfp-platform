@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { workflow_events } from "@/lib/domain/schema";
 import { clip } from "@/lib/text/clip";
@@ -16,23 +16,33 @@ export interface AddedWords {
   by: string;
   words: string;
   heading: string | null;
+  /** The version the words went in on; read from the event, so a version written before them is never marked. */
+  version?: number;
 }
 
 export type AddedMark = { by: string; words: string };
 
-const fold = (s: string) => plainText(s).replace(/\s+/g, " ").trim();
 
 const recorded = (m: unknown): AddedWords | null => {
   const a = (m as { added_words?: unknown } | null)?.added_words;
-  return a && typeof a === "object" && typeof (a as AddedWords).words === "string" && typeof (a as AddedWords).by === "string" ? (a as AddedWords) : null;
+  if (!a || typeof a !== "object" || typeof (a as AddedWords).words !== "string" || typeof (a as AddedWords).by !== "string") return null;
+  const version = (m as { version?: unknown }).version;
+  return { ...(a as AddedWords), ...(typeof version === "number" ? { version } : {}) };
 };
 
-/** Every addition recorded on the RFP's answers, by question, oldest first: one read for a whole list. */
-export function addedWordsByQuestion(db: Db, rfp_id: string): Map<string, AddedWords[]> {
+/** Every addition recorded on the RFP's answers (or one question's), by question, oldest first: one read for a whole list. */
+export function addedWordsByQuestion(db: Db, rfp_id: string, requirement_id?: string): Map<string, AddedWords[]> {
   const events = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
-    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "response_item.edited")))
+    .where(
+      and(
+        eq(workflow_events.rfp_id, rfp_id),
+        eq(workflow_events.event_type, "response_item.edited"),
+        sql`json_extract(${workflow_events.metadata}, '$.added_words') is not null`,
+        ...(requirement_id ? [sql`json_extract(${workflow_events.metadata}, '$.requirement_id') = ${requirement_id}`] : []),
+      ),
+    )
     .orderBy(workflow_events.sequence)
     .all();
   const out = new Map<string, AddedWords[]>();
@@ -46,28 +56,38 @@ export function addedWordsByQuestion(db: Db, rfp_id: string): Map<string, AddedW
 }
 
 /**
- * The added words this version still holds, with who added them. A person who rewrites them with Edit answer has
- * made them their own sentence, so the mark goes. Versions written before D-540 carry them as a review line instead.
+ * The added words this version still holds, with who added them, from additions made on it or an earlier version.
+ * A person who rewrites them with Edit answer has made them their own sentence, so the mark goes. The answer stays
+ * marked after a person approves it: approving is reading it, and the library still leaves it for a person (D-423's rule).
  */
-export function addedWordsIn(
-  version: { response_text: string; required_domain_reviews: readonly string[] },
-  added: readonly AddedWords[],
-): AddedMark[] {
+export function addedWordsIn(version: { version: number; response_text: string }, added: readonly AddedWords[]): AddedMark[] {
+  const fold = (s: string) => oneLine(plainText(s));
   const text = fold(version.response_text);
   const seen = new Set<string>();
   const marks: AddedMark[] = [];
-  for (const a of [...added, ...addedWordsOf(version.required_domain_reviews)]) {
+  for (const a of added) {
     const words = a.words.trim();
-    if (!words || seen.has(words) || !text.includes(fold(words))) continue;
+    if (!words || seen.has(words) || (a.version ?? 0) > version.version || !text.includes(fold(words))) continue;
     seen.add(words);
     marks.push({ by: a.by, words });
   }
   return marks;
 }
 
-/** One answer's added words, for a single read (the answer's page). */
-export const addedWordsOn = (db: Db, version: { rfp_id: string; requirement_id: string; response_text: string; required_domain_reviews: readonly string[] }) =>
-  addedWordsIn(version, addedWordsByQuestion(db, version.rfp_id).get(version.requirement_id) ?? []);
+/** One answer's added words, for a single read: the library's carry. */
+export const addedWordsOn = (db: Db, version: { rfp_id: string; requirement_id: string; version: number; response_text: string }) =>
+  addedWordsIn(version, addedWordsByQuestion(db, version.rfp_id, version.requirement_id).get(version.requirement_id) ?? []);
+
+/**
+ * What the answer's page marks: the additions since D-540, and the words a version written under D-421 names in its
+ * review line. The old lines only mark the words, as they did: an expert may long since have confirmed them, so they
+ * never hold an answer back from Approve clean or the library.
+ */
+export function addedWordsShown(db: Db, version: { rfp_id: string; requirement_id: string; version: number; response_text: string; required_domain_reviews: readonly string[] }): AddedMark[] {
+  const marks = addedWordsOn(db, version);
+  const seen = new Set(marks.map((m) => m.words));
+  return [...marks, ...addedWordsOf(version.required_domain_reviews).filter((o) => !seen.has(o.words)).map(({ by, words }) => ({ by, words }))];
+}
 
 /** D-421, before D-540: the review line added words waited on. Still read for versions written then. */
 

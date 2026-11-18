@@ -226,9 +226,9 @@ function recheck(db: Db, a: Answer, report: CarryReport, by: By): boolean {
  */
 function heldForPerson(db: Db, r: typeof response_items.$inferSelect): boolean {
   if (leftoversIn(r.response_text).length) return true;
-  if (addedWordsOn(db, r).length) return true;
-  if (!r.ai_run_id) return false;
-  return db.select({ task: ai_runs.task_id }).from(ai_runs).where(eq(ai_runs.ai_run_id, r.ai_run_id)).get()?.task === "AI-TASK-047";
+  if (r.ai_run_id && db.select({ task: ai_runs.task_id }).from(ai_runs).where(eq(ai_runs.ai_run_id, r.ai_run_id)).get()?.task === "AI-TASK-047") return true;
+  // One indexed read of this question's additions, last: the cheaper checks settle most answers first.
+  return addedWordsOn(db, r).length > 0;
 }
 
 type Target = { c: NonNullable<ReturnType<typeof approvedCandidate>>; e: Entry; text: string; client: string | null };

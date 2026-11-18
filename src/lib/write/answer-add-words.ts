@@ -11,7 +11,7 @@ import { clip } from "@/lib/text/clip";
 import { headingOf } from "@/lib/text/rich";
 import { splitHeading, type AddedWords, type Words } from "./added-words";
 
-export { addedWordsIn, addedWordsOf, addedWordsOn, headingSaid, HEADING_CHARS, reviewFor, splitHeading, type AddedWords, type Words } from "./added-words";
+export { addedWordsIn, addedWordsOf, addedWordsOn, addedWordsShown, headingSaid, HEADING_CHARS, reviewFor, splitHeading, type AddedWords, type Words } from "./added-words";
 
 /**
  * D-421. A writer's own words added to an answer from Ask's card. The drafter never writes a

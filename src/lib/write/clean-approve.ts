@@ -13,7 +13,7 @@ import { storedBinding } from "@/lib/review/binding";
 import { plainText } from "@/lib/text/rich";
 import { questionChangedSince } from "./question-changed";
 import { outlineSections } from "./sections";
-import { addedWordsByQuestion, addedWordsIn } from "./added-words";
+import { addedWordsByQuestion, addedWordsIn, type AddedWords } from "./added-words";
 
 /** D-530: the only unverified flags Approve clean lets through at the default: about the source, never the words' facts. */
 const SOURCE_ONLY = new Set(["citation_check", "trust_status"]);
@@ -57,12 +57,9 @@ export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.
       .all()
       .map((w) => w.id),
   );
-  const added = addedWordsByQuestion(db, rfp_id);
+  let added: Map<string, AddedWords[]> | null = null;
   return open
     .filter(({ r, limit }) => {
-      // D-540: words a person added with no source are read on their own, never approved in bulk. The citation
-      // check's flag on them is a source-only flag D-530 lets through, so the rule is here, by the record.
-      if (addedWordsIn(r, added.get(r.requirement_id) ?? []).length) return false;
       if (!checked.has(r.response_item_id) || changed.has(r.response_item_id) || moved.has(r.response_item_id) || waiting.has(r.requirement_id)) return false;
       const commits = binding.get(r.response_item_id);
       if (commits === undefined || commits >= commitLine) return false;
@@ -84,6 +81,10 @@ export function cleanAnswerIds(db: Db, rfp_id: string, strict = policy.drafting.
       }
       // D-423: a blank left from a best guess is never approved in bulk.
       if (leftoversIn(r.response_text).length) return false;
+      // D-540: words a person added with no source are read on their own, never approved in bulk. The citation
+      // check's flag on them is a source-only flag D-530 lets through, so the rule is here, by the record. Read once, last.
+      added ??= addedWordsByQuestion(db, rfp_id);
+      if (addedWordsIn(r, added.get(r.requirement_id) ?? []).length) return false;
       return limit === null || plainText(r.response_text).length <= limit;
     })
     .map(({ r }) => r.response_item_id);
