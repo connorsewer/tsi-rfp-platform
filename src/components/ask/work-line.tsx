@@ -211,7 +211,8 @@ export function stepPage(t: ToolPart): string | null {
   return path ? appHref(path) : null;
 }
 
-function Steps({ tools }: { tools: ToolPart[] }) {
+/** The opened work line: one row per step, each named by `verb`, never by the app's own refusal or error text. */
+export function Steps({ tools }: { tools: ToolPart[] }) {
   const [ask] = useQueryState("ask");
   return (
     <ol className="flex flex-col text-meta text-tertiary">
