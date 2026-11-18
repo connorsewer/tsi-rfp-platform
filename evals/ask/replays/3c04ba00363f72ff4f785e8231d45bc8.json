@@ -1,0 +1,77 @@
+{
+ "key": "3c04ba00363f72ff4f785e8231d45bc8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09c5a954325c4ced006afdc6c9feb887d1b0af3b1a780311fd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c5a954325c4ced006afdc6c9feb887d1b0af3b1a780311fd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09c5a954325c4ced006afdc6c9feb887d1b0af3b1a780311fd",
+   "delta": "You must submit the proposal to Cedar Plains yourself. The Checklist is not ready: 16 questions are unfinished, Final QA has not started, and the required forms and exhibits still need checking. No files have been exported or authorized. [[/rfps/⟨id:1⟩/submission]]\n\nUse **Checklist** to track what remains before you submit and record the receipt. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09c5a954325c4ced006afdc6c9feb887d1b0af3b1a780311fd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09c5a954325c4ced006afdc6c9feb887d1b0af3b1a780311fd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20271,
+     "noCache": 3,
+     "cacheRead": 20003,
+     "cacheWrite": 265
+    },
+    "outputTokens": {
+     "total": 134,
+     "text": 134,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20271,
+     "input_tokens_details": {
+      "cache_write_tokens": 265,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 265
+      },
+      "cached_tokens": 20003
+     },
+     "output_tokens": 134,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20405
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09c5a954325c4ced006afdc6c8f2dc87d1b943eb75172076ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
