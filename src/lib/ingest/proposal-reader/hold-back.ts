@@ -101,27 +101,25 @@ export function holdBack(blocks: ProposalBlock[]): ProposalBlock[] {
   for (let i = 0; i < blocks.length; i++) {
     const h = blocks[i];
     if (h.level === BODY || h.text.split(/\s+/).length > 14 || !PRICE_HEADING.test(h.text.replace(NOT_A_CHARGE, " "))) continue;
-    for (let j = i + 1; j < blocks.length && j <= i + 25 && blocks[j].level > h.level; j++) if (anyFigure(blocks[j].text)) blocks[j].held ??= "figure under a price heading";
+    // A sheet named for prices covers all its rows; a heading, the next 25 blocks under it.
+    for (let j = i + 1; j < blocks.length && (h.kind === "sheet" || j <= i + 25) && blocks[j].level > h.level; j++) if (anyFigure(blocks[j].text)) blocks[j].held ??= "figure under a price heading";
   }
   return blocks;
 }
 
-/** What the model sees of a block it may read: every amount of money, and any figure beside a charge word, becomes "[figure]". */
+/**
+ * What the model sees of a block it may read: every number becomes "[figure]", with its % or currency,
+ * and so does an amount written in words. The model only says what each block is, which no figure
+ * changes, so no figure of any kind leaves the app (Code review, Nov 18).
+ */
 export function masked(text: string): string {
-  const out = text
-    .replace(new RegExp(`(?:${MONEY.source})[\\d,.]*(?:\\s?(?:[KMB]\\b|thousand|million|billion))?`, "gi"), "[figure]")
+  return text
     .replace(new RegExp(MONEY_WORDS.source, "gi"), "[figure]")
-    // Money-shaped numbers with no sign, as financial statements print them ("1,008,231.45", "380.00").
-    .replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+\.\d{2}\b/g, "[figure]");
-  // Split keeping the separators, so table cells and lines read as they did.
-  const parts = out.split(/((?<=[.!?;])\s+|\n|\s\|\s)/);
-  return parts
-    .map((s, i) => (i % 2 === 0 && (chargeFigure(s) || (i > 1 && chargeFigure(`${parts[i - 2]} ${s}`))) ? s.replace(new RegExp(PERCENT.source, "gi"), "[figure]").replace(/\b\d[\d,.]*\b/g, "[figure]") : s))
-    .join("");
+    .replace(/(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)?\s?\d+(?:[.,]\d+)*(?:\s?(?:%|percent\b|per cent\b|pour cent\b|[KMB]\b|thousand\b|million\b|billion\b|dollars?\b|cents?\b|euros?\b|\$|€|£))?/gi, (m) => (/^\s/.test(m) ? " [figure]" : "[figure]"));
 }
 
 /** An amount of money still in text that would be sent. The reader refuses to send a part where this finds one. */
 export const MONEY_LEFT = MONEY;
 
-/** The last guard on a block about to be sent, after masking: no amount of money, and no figure beside a charge word. */
-export const priceLeft = (maskedText: string): boolean => MONEY_LEFT.test(maskedText) || heldByWords(maskedText) !== null;
+/** The last guard on a block about to be sent, after masking: no digit, no amount of money, and no figure beside a charge word. */
+export const priceLeft = (maskedText: string): boolean => /\d/.test(maskedText) || MONEY_LEFT.test(maskedText) || heldByWords(maskedText) !== null;

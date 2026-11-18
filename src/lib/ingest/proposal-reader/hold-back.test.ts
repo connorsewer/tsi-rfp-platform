@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { heldByWords, holdBack, masked, MONEY_LEFT, type ProposalBlock } from "./hold-back";
+import { heldByWords, holdBack, masked, MONEY_LEFT, priceLeft, type ProposalBlock } from "./hold-back";
 
 const body = (id: number, text: string, extra: Partial<ProposalBlock> = {}): ProposalBlock => ({ id, kind: "paragraph", text, level: 99, ...extra });
 const heading = (id: number, text: string, level = 1): ProposalBlock => ({ id, kind: "heading", text, level });
@@ -75,7 +75,19 @@ describe("masked: what the model sees", () => {
     expect(masked("Contingency fee | 25%")).toBe("Contingency fee | [figure]");
   });
 
-  it("leaves figures that are not prices as they are", () => {
-    expect(masked("TSI recovered 95% of the accounts it located since 1970.")).toBe("TSI recovered 95% of the accounts it located since 1970.");
+  it("masks every figure, priced or not, so no number leaves the app (Code review, Nov 18)", () => {
+    expect(masked("TSI recovered 95% of the accounts it located since 1970.")).toBe("TSI recovered [figure] of the accounts it located since [figure].");
+    for (const t of ["Primary placements were paid 18% of collections.", "Tier 2 | 22.5% | 30%", "See Section 4.2.1 and COVID19 notes."]) {
+      const out = masked(t);
+      expect(out, t).not.toMatch(/\d/);
+      expect(priceLeft(out), t).toBe(false);
+    }
+    expect(priceLeft("paid 18% of collections")).toBe(true);
+  });
+
+  it("holds every row with a figure on a sheet named for prices, however long the sheet", () => {
+    const rows = Array.from({ length: 40 }, (_, i) => row(i + 2, `Placement type ${i + 1} | ${10 + i}%`));
+    const blocks = holdBack([{ id: 1, kind: "sheet", text: "Pricing", level: 1 }, ...rows]);
+    expect(blocks.slice(1).every((b) => b.held)).toBe(true);
   });
 });
