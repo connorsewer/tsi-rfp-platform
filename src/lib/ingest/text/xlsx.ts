@@ -100,7 +100,7 @@ const ID_HEADER = /^(id|#|no\.?|ref|(item|question)(\s*(#|no\.?|number))?|number
  * "RESPONSE OPTIONS" beside "RESPONSE TO QUESTION") or the kind of answer it wants (Santander:
  * "Response Type" holding "Short Answer", beside "Vendor Response (Narrative/Table)").
  */
-const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b|\b(?:response|answer)\s+(?:type|format)\b/i;
+const OPTIONS_HEADER = /\boptions?\b|\bchoices?\b|^\s*(?:response|answer)\s+(?:type|format)\s*$/i;
 /** A mark the buyer asks for beside the answer (UCLA: "Does Not Meet Qualification" / "Meets Qualification"; NJNG: "YES (PARTIAL)", "YES (FULLY)", "NO", "ADDITIONAL COST"): never the answer's cell. */
 const MARK_HEADER = /\bmeets?\b|does not meet|qualif|^yes\b|^no$|partial|fully|additional cost/i;
 
@@ -166,8 +166,9 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   if (!question_column) {
     // No header names the question (Panacea: "Category | Response"): the longest text column, but never one
     // whose header names the answer side. On a filled sheet TSI's answers are the longest text, and taking
-    // them as the questions leaves no answer column at all.
-    const answerSide = (c: number) => usingHeader && [ANSWER_HEADER, MARK_HEADER, OPTIONS_HEADER, YES_NO_HEADER].some((re) => re.test(header[c - 1] ?? ""));
+    // them as the questions leaves no answer column at all. Mark and yes/no words are left out of this test:
+    // "Minimum Qualifications" and "Statement of Compliance" head real question columns.
+    const answerSide = (c: number) => usingHeader && [ANSWER_HEADER, OPTIONS_HEADER].some((re) => re.test(header[c - 1] ?? ""));
     const columns = Array.from({ length: maxCol }, (_, i) => i + 1);
     const pool = columns.some((c) => !answerSide(c)) ? columns.filter((c) => !answerSide(c)) : columns;
     let best = -1;
