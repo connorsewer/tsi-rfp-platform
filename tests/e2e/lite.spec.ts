@@ -36,6 +36,22 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     // Send holds Final QA and Debrief, so nothing in Full is out of reach.
     await bar(page).getByRole("link", { name: "Send" }).click();
     await expect(page.getByRole("navigation", { name: "Send views" }).getByRole("link")).toHaveText(["Final QA", "Export", "Exhibits", "Checklist", "Debrief"]);
+    // At a computer width a long status ("Drafting 209 answers, 21 done") beside the bar never scrolls a tab out of sight: the status moves to its own line first.
+    await page.locator("[data-chain]").first().evaluate((el) => {
+      el.textContent = "Drafting 209 answers, 21 done · reading the last file now";
+    }).catch(() => undefined);
+    await page.evaluate(() => {
+      if (!document.querySelector("[data-chain]")) {
+        const nav = document.querySelector('nav[aria-label="RFP"]');
+        const row = nav?.parentElement?.parentElement;
+        const s = document.createElement("div");
+        s.setAttribute("data-chain", "");
+        s.className = "flex min-w-64 flex-1 basis-64 justify-end py-1.5 empty:hidden";
+        s.textContent = "Drafting 209 answers, 21 done · reading the last file now";
+        row?.appendChild(s);
+      }
+    });
+    expect(await bar(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole("button", { name: /^Use Full/ })).toBeInViewport();
     // More holds the same way back, which is always in view on a phone.

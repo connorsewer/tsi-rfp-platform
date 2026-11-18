@@ -216,7 +216,7 @@ export function IntakeInlineForm({
           )}
 
           <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
-            <dt className="text-meta text-muted-foreground">System read</dt>
+            <dt className="text-meta text-muted-foreground">Signet's read</dt>
             <dd className="min-w-0 text-pretty">
               {item.rationale ? (
                 <>

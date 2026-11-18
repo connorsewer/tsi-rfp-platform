@@ -244,7 +244,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   // The system's read is a flush row like Fit and risk's (muted label, value, confidence), never a box in the card;
   // rule 12's dashed edge and word ride on the value as the suggested tag.
   const suggestion = (
-    <RailBlock id="rec-h" label="System read">
+    <RailBlock id="rec-h" label="Signet's read">
       <p className="flex flex-wrap items-center gap-2 text-table font-semibold">
         {label(pkg.recommended_decision)}
         <SuggestedTag />
