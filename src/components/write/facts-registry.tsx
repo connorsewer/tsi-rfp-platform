@@ -133,7 +133,7 @@ export function FactsRegistryView({
   );
   const owners = keeping ? ownerOptions(rows) : [];
   const cycles = keeping ? cycleOptions(rows) : [];
-  const checkCount = (k: StewardState) => rows.filter((r) => !r.superseded_by && r.steward.state === k).length;
+  const checkCount = (k: StewardState) => rows.filter((r) => r.steward.state === k).length;
   const checks = (["due", "unowned", "current"] as StewardState[]).filter((k) => checkCount(k) > 0);
   const count = (k: ProofKind) => rows.filter((r) => r.proof.kind === k).length;
   const usedCount = rows.filter((r) => r.used.length > 0).length;
@@ -144,7 +144,7 @@ export function FactsRegistryView({
   const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   // On Library › Facts a super admin names owners in that column, so it is drawn for them (D-534).
-  const ownerColumn = rows.some((r) => !r.superseded_by && r.steward.owner) || !!keeping?.canEdit;
+  const ownerColumn = rows.some((r) => r.steward.owner) || !!keeping?.canEdit;
   const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : (people.find((x) => x.person_id === id)?.name ?? id));
 
   const openFact = (id: string) => {
@@ -295,19 +295,19 @@ export function FactsRegistryView({
                       {r.label}
                     </span>
                     {/* Below 2xl the Value column steps aside, so the number moves under the name; on a phone it wraps whole. */}
-                    <span className={cn("hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal", r.superseded_by && "text-muted-foreground")} title={r.value_text}>
+                    <span className="hidden truncate tabular-nums @max-2xl:block max-sm:whitespace-normal" title={r.value_text}>
                       {r.value_text}
                       {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
-                    {keeping && !r.superseded_by && <PhoneKeeping steward={r.steward} />}
+                    {keeping && <PhoneKeeping steward={r.steward} />}
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex")}>
                       <span className="min-w-0 truncate" title={r.note || undefined}>
                         {sourceWord(r.source)}
-                        {r.note && !r.supersedes && !r.superseded_by ? ` · ${r.note}` : ""}
+                        {r.note && !r.supersedes ? ` · ${r.note}` : ""}
                       </span>
                       {/* The Value column (and its mark) steps aside below 2xl, so the mark rides on this line. */}
-                      {r.library && !r.superseded_by && r.library.disagree > 0 && (
+                      {r.library && r.library.disagree > 0 && (
                         <span className="shrink-0 @2xl:hidden">
                           <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
                         </span>
@@ -320,14 +320,14 @@ export function FactsRegistryView({
                       )}
                     </span>
                   </TableRowHead>
-                  <TableCell top hide="2xl" className={cn("max-w-0 tabular-nums", r.superseded_by && "text-muted-foreground")}>
+                  <TableCell top hide="2xl" className="max-w-0 tabular-nums">
                     {/* One line: the value (with its unit), then the verdict on library answers as a mark with a link (never stacked in the value). */}
                     <span className="flex items-baseline gap-2">
                       <span className={cn("min-w-0", keeping ? "line-clamp-2" : "truncate")} title={r.value_text}>
                         {r.value_text}
                         {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                       </span>
-                      {r.library && !r.superseded_by && r.library.disagree > 0 && (
+                      {r.library && r.library.disagree > 0 && (
                         <span className="shrink-0 text-meta">
                           <Disagreeing count={r.library.disagree} answers={r.disagreeing ?? []} label={r.label} />
                         </span>
@@ -336,9 +336,9 @@ export function FactsRegistryView({
                   </TableCell>
                   <TableCell top hide={keeping ? "7xl" : "4xl"} className="max-w-0">
                     {sourceWord(r.source)}
-                    {r.supersedes || r.superseded_by ? (
-                      <span className="block truncate text-meta text-muted-foreground" title={r.supersedes?.value_text ?? r.superseded_by?.value_text}>
-                        {r.supersedes ? `Replaces registry ${r.supersedes.value_text}` : `Replaced by ${r.superseded_by!.value_text}`}
+                    {r.supersedes ? (
+                      <span className="block truncate text-meta text-muted-foreground" title={r.supersedes.value_text}>
+                        Replaces registry {r.supersedes.value_text}
                       </span>
                     ) : (
                       r.note && (
@@ -354,22 +354,17 @@ export function FactsRegistryView({
                   </TableCell>
                   {keeping ? (
                     <>
-                      {/* A replaced registry row is kept by the row that replaced it, so its keeping cells stay empty. */}
-                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5">{!r.superseded_by && <keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} canEdit={keeping.canEdit} />}</TableCell>}
-                      <TableCell top hide="4xl" className="max-w-0 py-1.5">{!r.superseded_by && <keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />}</TableCell>
+                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} canEdit={keeping.canEdit} /></TableCell>}
+                      <TableCell top hide="4xl" className="max-w-0 py-1.5"><keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} /></TableCell>
                       <TableCell top hide="2xl" className="max-w-0 py-1.5">
-                        {!r.superseded_by && (
-                          <>
-                            <span className="flex h-7 items-center"><NextCheck steward={r.steward} /></span>
-                            <span className="-mt-0.5 block text-meta text-muted-foreground">
-                              <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />
-                            </span>
-                          </>
-                        )}
+                        <span className="flex h-7 items-center"><NextCheck steward={r.steward} /></span>
+                        <span className="-mt-0.5 block text-meta text-muted-foreground">
+                          <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />
+                        </span>
                       </TableCell>
                     </>
                   ) : (
-                    ownerColumn && <TableCell top hide="3xl" className="max-w-0">{!r.superseded_by && <OwnerCell steward={r.steward} />}</TableCell>
+                    ownerColumn && <TableCell top hide="3xl" className="max-w-0"><OwnerCell steward={r.steward} /></TableCell>
                   )}
                   {rfpId && (
                   <TableCell top hide="3xl" className="max-w-0">
