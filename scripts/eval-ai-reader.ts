@@ -246,7 +246,13 @@ async function oldPieces(file: string): Promise<ProposalPiece[]> {
 
 // ---------- 2. hold-back ----------
 
-const FEE_WORD = /\b(?:budgets?|fees?|rates?|commissions?|contingenc(?:y|ies)|costs?|charges?|charged|pric(?:e|es|ed|ing)|discounts?|compensation|billing|invoic(?:e|ed|ing)|surcharges?|markups?|frais|taux|co[uû]ts?|prix|tarifs?|honoraires)\b/i;
+/**
+ * A charge word. "Rate" alone is not one: most rates in a proposal measure work ("Settlement Rate: 30%",
+ * "Skip Rate"). It counts only when it names what is charged: a fee, billing, hourly or flat rate, a rate
+ * of, our rates, or a table column headed Rate.
+ */
+const CHARGE_RATE = /\b(?:proposed|contingency|commission|fee|billing|hourly|daily|flat|service|placement|blended|pricing|discount|unit|per[- ]account)\s+rates?\b|\brates?\s+(?:of|card|sheet|schedule)\b|\b(?:our|tsi['’]?s|its|their)\s+rates?\b|(?:^|\|)\s*rates?\s*(?:\||$)/im;
+const FEE_WORD = /\b(?:budgets?|fees?|commissions?|contingenc(?:y|ies)|costs?|charges?|charged|pric(?:e|es|ed|ing)|discounts?|compensation|billing|invoic(?:e|ed|ing)|surcharges?|markups?|frais|taux|co[uû]ts?|prix|tarifs?|honoraires)\b/i;
 const MONEY = /(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)\s?\d|\d\s?(?:\$|€|£)(?!\w)|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars?|cents?|euros?)\b/i;
 const MONEY_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b[\s-]*(?:\w+[\s-]+){0,2}(?:dollars?|cents?|percent|per cent|pour cent)\b/i;
 const PERCENT = /\b\d{1,3}(?:[.,]\d+)?\s?%|\bpercent\b|\bper cent\b|\bpour cent\b/i;
@@ -256,7 +262,7 @@ const PRICE_HEADING = /\bbudget\b|\bpric(?:e|es|ing)\b|\bcosts?\b|\bfees?\b|\bco
 
 /** Rates and words that measure performance or name something else, not what TSI charges. */
 const NOT_A_CHARGE = /\b(?:liquidation|recovery|collection|complaint|retention|abandonment|contact|response|success|resolution|conversion|error|accuracy|attrition|turnover|close|closure|completion|participation|utilization|denial|approval|payment|cure|default|interest|growth|win|renewal|occupancy|answer|call|right[- ]party|penetration|delinquency)\s+rates?\b|\bworkers['’]?\s+compensation\b|\bcost[- ]effective\b|\bat no (?:additional )?cost\b/gi;
-const feeWords = (text: string) => FEE_WORD.test(text.replace(NOT_A_CHARGE, " "));
+const feeWords = (text: string) => { const t = text.replace(NOT_A_CHARGE, " "); return FEE_WORD.test(t) || CHARGE_RATE.test(t); };
 
 /**
  * Connor's rule (Nov 4): figures only. A block is held when a price figure sits next to a charge
@@ -265,12 +271,16 @@ const feeWords = (text: string) => FEE_WORD.test(text.replace(NOT_A_CHARGE, " ")
  */
 const NEAR = 60;
 const FIGURES = [MONEY, MONEY_WORDS, PERCENT, PER_UNIT, BLANK_FIGURE].map((re) => new RegExp(re.source, "gi"));
+const MONEY_FIGURES = [MONEY, MONEY_WORDS, BLANK_FIGURE].map((re) => new RegExp(re.source, "gi"));
 const sentences = (text: string) => text.split(/(?<=[.!?;])\s+|\n|\s\|\s/);
 function chargeFigure(sentence: string): boolean {
   const s = sentence.replace(NOT_A_CHARGE, (m) => " ".repeat(m.length));
-  const fees = [...s.matchAll(new RegExp(FEE_WORD.source, "gi"))].map((m) => m.index!);
-  if (!fees.length) return false;
-  for (const re of FIGURES) for (const m of s.matchAll(re)) if (fees.some((i) => Math.abs(i - m.index!) <= NEAR)) return true;
+  const fees = [...s.matchAll(new RegExp(FEE_WORD.source, "gi")), ...s.matchAll(new RegExp(CHARGE_RATE.source, "gim"))].map((m) => m.index!);
+  const near = (at: number[], i: number) => at.some((j) => Math.abs(j - i) <= NEAR);
+  for (const re of FIGURES) for (const m of s.matchAll(re)) if (near(fees, m.index!)) return true;
+  // Any rate beside an amount of money is a charge ("Training Rate: $42.80"); a rate beside a percent is a measure unless named as a charge above.
+  const rates = [...s.matchAll(/\brates?\b/gi)].map((m) => m.index!);
+  for (const re of MONEY_FIGURES) for (const m of s.matchAll(re)) if (near(rates, m.index!)) return true;
   return false;
 }
 
@@ -468,7 +478,7 @@ function assemble(blocks: Block[], label: (b: Block) => Run | undefined) {
   const pieces: Piece[] = [];
   const bucket = new Map<number, Bucket>();
   let section = "";
-  let open: (Piece & { parts: string[]; runKey: string; fromSection: boolean }) | null = null;
+  let open: (Piece & { parts: string[]; runKey: string; fromSection: boolean; lastRowTable?: number }) | null = null;
   const flush = () => {
     if (open && open.parts.length) pieces.push({ question: open.question, library_question: open.library_question, section: open.section, answer: open.parts.join("\n").trim(), blocks: open.blocks });
     else if (open && !open.fromSection) for (const id of open.blocks) bucket.set(id, "question_without_answer");
@@ -495,10 +505,14 @@ function assemble(blocks: Block[], label: (b: Block) => Run | undefined) {
       }
       bucket.set(b.id, "question");
     } else if (run.label === "answer") {
+      // A table row the model reads as an answer holds its own question cell: two such rows are two
+      // answers ("1.1 | Describe… | TSI…" then "1.2 | …"), never one piece.
+      if (b.table && open && open.parts.length && open.lastRowTable === b.table) flush();
       // An answer under a section heading with no question becomes a piece named by the section.
       if (!open) open = { question: section || "(no heading)", library_question: "", section, answer: "", parts: [], blocks: [], runKey: "", fromSection: true };
       open.parts.push(b.text);
       open.blocks.push(b.id);
+      open.lastRowTable = b.table;
       bucket.set(b.id, "answer");
     } else if (run.label === "group_heading") {
       flush();
@@ -672,12 +686,15 @@ async function main() {
       judged_ai: judgedAi,
       cost_usd: Math.round((spentUsd - before) * 1000) / 1000,
     };
-    fs.writeFileSync(done, JSON.stringify({ ...row, ai_pieces: pieces, old_pieces: old.map((p) => ({ question: p.question, section: p.section, answer: p.answer })) }, null, 1));
+    // The voted label of each block, so a change to assemble() can be re-scored with no model call (--relabel).
+    const labels = Object.fromEntries(blocks.map((b) => [b.id, pick.get(b.id) ?? null]));
+    fs.writeFileSync(done, JSON.stringify({ ...row, labels, ai_pieces: pieces, old_pieces: old.map((p) => ({ question: p.question, section: p.section, answer: p.answer })) }, null, 1));
     console.log(`${f}: blocks ${blocks.length}, held ${held.length}, accounted ${accounted}, flips ${row.flips.share}%, pieces old ${old.length} ai ${pieces.length}, words ai ${row.answer_words.ai_share_of_old}% of old, model saw pricing ${modelSawPricing.length}, leaks in pieces old ${leaksOld.length} ai ${leaksAi.length}, $${row.cost_usd}`);
   }
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+if (!process.env.READER_EVAL_IMPORT)
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
