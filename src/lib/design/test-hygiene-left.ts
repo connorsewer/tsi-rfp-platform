@@ -2,7 +2,7 @@
  * AGENTS.md "Tests guard behavior". What the test-hygiene guard (test-hygiene.test.ts) allows today. The lists only
  * go down: the guard fails when a test reads a source file or has a fixed wait the list does not name, and when the
  * list names one the test no longer has, so take it off in the same pull request. A prune pass works through
- * SOURCE_READERS_LEFT one area at a time. The plan is test-hygiene/plan.md in the project files.
+ * SOURCE_READERS_LEFT one area at a time.
  */
 
 /** Test files that read named source files and match their text, with the files each reads. */
