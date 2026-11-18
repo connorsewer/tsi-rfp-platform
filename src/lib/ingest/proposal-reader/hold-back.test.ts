@@ -16,6 +16,10 @@ describe("hold-back: figures only (Connor, Nov 4; D-552)", () => {
       "Recovery fee: $1,007.56 per hour of attorney time.",
       "Training Rate: $42.80, Production Rate: $42.80.",
       "The fee is $____ per account.",
+      // A charge word in one cell and its figure in the next, or in the sentence before (builder's pass, Nov 18).
+      "Contingency fee | 25%",
+      "Our pricing is simple. Primary accounts are billed at 18% of amounts collected.",
+      "Accounts are billed at 18% of amounts collected.",
     ])
       expect(heldByWords(t), t).not.toBeNull();
   });
@@ -65,6 +69,10 @@ describe("masked: what the model sees", () => {
     expect(MONEY_LEFT.test(out)).toBe(false);
     expect(masked("manages more than $44 billion in receivables")).toBe("manages more than [figure] in receivables");
     expect(masked("Net change in cash | 5,031 | (3,417) | 380.00")).toBe("Net change in cash | [figure] | ([figure]) | [figure]");
+  });
+
+  it("masks a figure whose charge word is in the cell before", () => {
+    expect(masked("Contingency fee | 25%")).toBe("Contingency fee | [figure]");
   });
 
   it("leaves figures that are not prices as they are", () => {

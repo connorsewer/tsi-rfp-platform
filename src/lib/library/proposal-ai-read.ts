@@ -7,7 +7,7 @@ import type { Db } from "@/lib/domain/db";
 import { jobs } from "@/lib/domain/schema";
 import { readProposalWithAi, type AiReadContext } from "@/lib/ingest/proposal-reader/read";
 import { proposalFormatOf } from "@/lib/retrieve/import/proposal-formats";
-import { importRead, PROPOSAL_AI_READ, proposalFacts, rulesRead, withoutPricing, type ProposalRead, type ReaderNote } from "./proposal-upload";
+import { addedBefore, importRead, PROPOSAL_AI_READ, proposalFacts, rulesRead, withoutPricing, type ProposalRead, type ReaderNote } from "./proposal-upload";
 
 /**
  * D-552. The background read of a PDF or Excel proposal TSI sent, by the AI reader. On a workbook,
@@ -56,23 +56,33 @@ export async function runProposalAiRead(db: Db, payload: ProposalAiReadPayload, 
       if (typeof r === "string") return `The AI read did not finish (${got.fallback}), and the rules reader found nothing: ${r}`;
       read = r;
     } else {
-      reader = { reader: "ai", ai_run_ids: got.ai_run_ids };
-      // A workbook's sheets the rules reader read keep its pieces; the AI's pieces follow.
-      const kept = "error" in rules ? [] : rules.pieces;
+      // A workbook's sheets the rules reader read keep its pieces; the AI's pieces follow. A PDF is the AI's alone.
+      const kept = format.kind === "workbook" && !("error" in rules) ? rules.pieces : [];
       const fromAi = withoutPricing(got.pieces);
       const pieces = [...kept, ...fromAi].map((p, i) => ({ ...p, ordinal: i + 1 }));
-      if (!pieces.length) return "No answers were found in that file. Nothing was added.";
-      read = {
-        format: format.kind,
-        pieces,
-        // The AI read the sheets the rules reader could not; only what Excel hides stays left out.
-        left_out: ["error" in rules ? [] : rules.left_out.filter((l) => /hidden/.test(l)), got.left_out].flat(),
-        pricing: ("error" in rules ? 0 : rules.pricing) + (got.pieces.length - fromAi.length),
-        saved_on: null,
-        sheets_read: [],
-      };
+      if (!pieces.length) {
+        // The AI found nothing: what the rules reader found is still added (D-545).
+        const r = ruled("the AI found no answers");
+        if (typeof r === "string") return "No answers were found in that file. Nothing was added.";
+        read = r;
+      } else {
+        reader = { reader: "ai", ai_run_ids: got.ai_run_ids };
+        const workbook = format.kind === "workbook" && !("error" in rules);
+        read = {
+          format: format.kind,
+          pieces,
+          // The AI read the sheets the rules reader could not; only what Excel hides stays left out.
+          left_out: [workbook ? rules.left_out.filter((l) => /hidden/.test(l)) : [], got.left_out].flat(),
+          pricing: (workbook ? rules.pricing : 0) + (got.pieces.length - fromAi.length),
+          saved_on: null,
+          sheets_read: [],
+        };
+      }
     }
   }
+  // Added meanwhile by another path (the same bytes, read by the rules reader): nothing is added twice.
+  const before = addedBefore(db, payload.checksum, { imports_only: true });
+  if (before) return `This file was already added as the proposal to ${before.buyer}, sent ${before.sent_on}. Nothing was added again.`;
   const facts = proposalFacts(db, { buyer: payload.buyer, sent_on: payload.sent_on }, read);
   if ("error" in facts) return facts.error;
   const r = importRead(db, {

@@ -78,6 +78,14 @@ describe("the AI reader of a proposal TSI sent (D-552)", () => {
     expect(r.left_out.some((l) => /no label/.test(l))).toBe(false);
   });
 
+  it("answers at once when the model names a run of a trillion ids", async () => {
+    const f = await book({ Company: [["Licensing", LICENSES]] });
+    const { g } = gateway(() => [{ from: 1, to: 1e12, label: "answer" }]);
+    const r = await readProposalWithAi(f, file, ctx(g));
+    if ("fallback" in r) throw new Error(r.fallback);
+    expect(r.pieces.map((p) => p.answer).join("\n")).toContain(LICENSES);
+  });
+
   it("falls back to the rules reader on a spending refusal, a failure, or the deadline", async () => {
     const f = await book({ Company: [["Licensing", LICENSES]] });
     const refused = gateway(() => new SpendCeilingError("openai", 10, 10));

@@ -30,7 +30,7 @@ const BODY = 99;
  * headed Rate), or when it sits beside an amount of money (see chargeFigure).
  */
 const CHARGE_RATE = /\b(?:proposed|contingency|commission|fee|billing|hourly|daily|flat|service|placement|blended|pricing|discount|unit|per[- ]account)\s+rates?\b|\brates?\s+(?:of|card|sheet|schedule)\b|\b(?:our|tsi['’]?s|its|their)\s+rates?\b|(?:^|\|)\s*rates?\s*(?:\||$)/im;
-const FEE_WORD = /\b(?:budgets?|fees?|commissions?|contingenc(?:y|ies)|costs?|charges?|charged|pric(?:e|es|ed|ing)|discounts?|compensation|billing|invoic(?:e|ed|ing)|surcharges?|markups?|frais|taux|co[uû]ts?|prix|tarifs?|honoraires)\b/i;
+const FEE_WORD = /\b(?:budgets?|fees?|bill(?:s|ed)?|commissions?|contingenc(?:y|ies)|costs?|charges?|charged|pric(?:e|es|ed|ing)|discounts?|compensation|billing|invoic(?:e|ed|ing)|surcharges?|markups?|frais|taux|co[uû]ts?|prix|tarifs?|honoraires)\b/i;
 const MONEY = /(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)\s?\d|\d\s?(?:\$|€|£)(?!\w)|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars?|cents?|euros?)\b/i;
 const MONEY_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b[\s-]*(?:\w+[\s-]+){0,2}(?:dollars?|cents?|percent|per cent|pour cent)\b/i;
 const PERCENT = /\b\d{1,3}(?:[.,]\d+)?\s?%|\bpercent\b|\bper cent\b|\bpour cent\b/i;
@@ -67,7 +67,9 @@ function chargeFigure(sentence: string): boolean {
 /** Why a block's own words hold it back, or null. */
 export function heldByWords(text: string): HoldReason | null {
   if (BLANK_FIGURE.test(text) && feeWords(text)) return "blank price figure";
-  return sentences(text).some(chargeFigure) ? "price figure" : null;
+  // Each sentence or table cell with the one before it, so "Contingency fee | 25%" and a charge named in the sentence before its figure are seen together.
+  const units = sentences(text);
+  return units.some((u, i) => chargeFigure(u) || (i > 0 && chargeFigure(`${units[i - 1]} ${u}`))) ? "price figure" : null;
 }
 
 const anyFigure = (t: string) =>
@@ -112,11 +114,14 @@ export function masked(text: string): string {
     // Money-shaped numbers with no sign, as financial statements print them ("1,008,231.45", "380.00").
     .replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+\.\d{2}\b/g, "[figure]");
   // Split keeping the separators, so table cells and lines read as they did.
-  return out
-    .split(/((?<=[.!?;])\s+|\n|\s\|\s)/)
-    .map((s, i) => (i % 2 === 0 && chargeFigure(s) ? s.replace(new RegExp(PERCENT.source, "gi"), "[figure]").replace(/\b\d[\d,.]*\b/g, "[figure]") : s))
+  const parts = out.split(/((?<=[.!?;])\s+|\n|\s\|\s)/);
+  return parts
+    .map((s, i) => (i % 2 === 0 && (chargeFigure(s) || (i > 1 && chargeFigure(`${parts[i - 2]} ${s}`))) ? s.replace(new RegExp(PERCENT.source, "gi"), "[figure]").replace(/\b\d[\d,.]*\b/g, "[figure]") : s))
     .join("");
 }
 
 /** An amount of money still in text that would be sent. The reader refuses to send a part where this finds one. */
 export const MONEY_LEFT = MONEY;
+
+/** The last guard on a block about to be sent, after masking: no amount of money, and no figure beside a charge word. */
+export const priceLeft = (maskedText: string): boolean => MONEY_LEFT.test(maskedText) || heldByWords(maskedText) !== null;

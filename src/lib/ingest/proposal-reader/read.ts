@@ -7,7 +7,7 @@ import type { Passage } from "@/lib/ingest/passages/types";
 import type { ProposalPiece } from "@/lib/retrieve/import/proposals";
 import { assemblePieces, type Labelled } from "./assemble";
 import { proposalBlocks } from "./blocks";
-import { holdBack, masked, MONEY_LEFT, type ProposalBlock } from "./hold-back";
+import { holdBack, masked, priceLeft, type ProposalBlock } from "./hold-back";
 
 /**
  * D-552. A PDF or Excel proposal TSI sent, read by AI-TASK-053: the app cuts the file into blocks,
@@ -70,8 +70,8 @@ export async function readProposalWithAi(filePath: string, file: { name: string;
   if (!blocks.length) return { pieces: [], left_out: [], ai_run_ids: [] };
   holdBack(blocks);
   const shown = blocks.map(shownBlock);
-  // The last guard: nothing that looks like money leaves the app, whatever the rules above missed.
-  if (blocks.some((b, i) => !b.held && MONEY_LEFT.test(shown[i]))) return { fallback: "an amount of money was left in what would be sent" };
+  // The last guard: no money and no figure beside a charge word leaves the app, whatever the rules above missed.
+  if (blocks.some((b) => !b.held && priceLeft(masked(b.text)))) return { fallback: "a price figure was left in what would be sent" };
 
   const labels = new Map<number, Labelled>();
   const ai_run_ids: string[] = [];
@@ -87,9 +87,14 @@ export async function readProposalWithAi(filePath: string, file: { name: string;
     );
     ai_run_ids.push(run.ai_run_id);
     if (run.output.status !== "ok" || !run.output.result) throw new Error("not ok");
-    const want = new Set(ids);
     // Only ids this part asked about, each once: an id the model made up is refused.
-    for (const r of run.output.result.runs) for (let id = r.from; id <= r.to; id++) if (want.has(id) && !labels.has(id)) labels.set(id, { label: r.label, run: `${ai_run_ids.length}:${r.from}` });
+    // Each asked id is tested against the runs, so a run the model gives as 1 to a trillion costs nothing.
+    const at = ai_run_ids.length;
+    for (const id of ids) {
+      if (labels.has(id)) continue;
+      const r = run.output.result.runs.find((r) => r.from <= id && id <= r.to);
+      if (r) labels.set(id, { label: r.label, run: `${at}:${r.from}` });
+    }
   };
 
   const parts: number[][] = [];

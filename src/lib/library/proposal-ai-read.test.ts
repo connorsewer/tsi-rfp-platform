@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
@@ -137,5 +138,51 @@ describe("adding a PDF or Excel proposal with the AI reader on (D-552)", () => {
     await runProposalAiRead(again, { ...read, rules_only: true }, { gateway: restarted.g, correlation_id: "c" });
     expect(restarted.sent).toHaveLength(0);
     expect(imported(again)[0].metadata).toMatchObject({ reader: "rules", fallback: "the site restarted while the AI read it" });
+  });
+});
+
+async function pdfFile(): Promise<string> {
+  const doc = await PDFDocument.create();
+  const regular = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const page = doc.addPage([612, 792]);
+  let y = 720;
+  for (const l of [{ bold: true, text: "Licensing" }, { text: LICENSES.slice(0, 90) }, { bold: true, text: "Quality" }, { text: QUALITY.slice(0, 90) }]) {
+    page.drawText(l.text, { x: 72, y, size: l.bold ? 13 : 11, font: l.bold ? bold : regular });
+    y -= 30;
+  }
+  const file = path.join(store, `${Math.random().toString(36).slice(2)}.pdf`);
+  fs.writeFileSync(file, await doc.save({ useObjectStreams: false }));
+  return file;
+}
+
+describe("a PDF read by the AI reader (D-552)", () => {
+  const pdfPayload = (file: string) => ({ file_name: "TSI Response.pdf", file_path: path.relative(process.cwd(), file), checksum: "d".repeat(64), buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", spend_owner: "nikki.parker" }) as ProposalAiReadPayload;
+
+  it("keeps only the AI's pieces, so no answer is added twice", async () => {
+    const db = seed();
+    const { g } = gateway();
+    await runProposalAiRead(db, pdfPayload(await pdfFile()), { gateway: g, correlation_id: "c" });
+    const answers = db.select().from(S.shipped_answers).all().map((a) => a.answer_text);
+    expect(answers.filter((a) => a.includes(QUALITY.slice(0, 40)))).toHaveLength(1);
+    expect(imported(db)[0].metadata).toMatchObject({ reader: "ai", format: "pdf" });
+  });
+
+  it("adds what the rules reader found when the AI labels nothing as an answer", async () => {
+    const db = seed();
+    const none = {
+      generate: async (_t: unknown, i: ProposalBlockLabellerInput) => ({ ai_run_id: "r", output: { status: "ok", result: { runs: [{ from: i.first_id, to: i.last_id, label: "other_out" }] } } }),
+    } as unknown as Pick<AiGateway, "generate">;
+    expect(await runProposalAiRead(db, pdfPayload(await pdfFile()), { gateway: none, correlation_id: "c" })).toMatch(/^Found 2 sections/);
+    expect(imported(db)[0].metadata).toMatchObject({ reader: "rules", fallback: "the AI found no answers" });
+  });
+
+  it("adds nothing when the same bytes were added meanwhile", async () => {
+    const db = seed();
+    const file = await pdfFile();
+    const { g } = gateway();
+    await runProposalAiRead(db, pdfPayload(file), { gateway: g, correlation_id: "c" });
+    expect(await runProposalAiRead(db, pdfPayload(file), { gateway: g, correlation_id: "c" })).toMatch(/already added/);
+    expect(imported(db)).toHaveLength(1);
   });
 });

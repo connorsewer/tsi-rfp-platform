@@ -143,7 +143,7 @@ export function proposalFacts(db: Db, input: { buyer: string; sent_on?: string |
 export const PROPOSAL_DIR = path.join("data", "uploads", "proposals");
 
 /** The bid a file with these bytes was already added as, or is being read for now, whatever buyer or day it was filed under then. */
-export function addedBefore(db: Db, checksum: string): { buyer: string; sent_on: string; reading: boolean } | null {
+export function addedBefore(db: Db, checksum: string, opts: { imports_only?: boolean } = {}): { buyer: string; sent_on: string; reading: boolean } | null {
   const row = db
     .select({ metadata: workflow_events.metadata })
     .from(workflow_events)
@@ -151,6 +151,7 @@ export function addedBefore(db: Db, checksum: string): { buyer: string; sent_on:
     .get();
   const m = row?.metadata as { buyer?: string; sent_on?: string } | undefined;
   if (m?.buyer && m.sent_on) return { buyer: m.buyer, sent_on: m.sent_on, reading: false };
+  if (opts.imports_only) return null;
   // D-552: a file the AI reader has queued or is reading has no import yet, and would be read twice.
   const job = db
     .select({ payload: jobs.payload })
@@ -226,7 +227,7 @@ export async function addSubmittedProposal(db: Db, input: AddProposalInput, now:
   // The same bytes under another spelling of the buyer, or another day, would count as a second bid. Checked before any read.
   const checksum = createHash("sha256").update(input.buffer).digest("hex");
   const before = addedBefore(db, checksum);
-  if (before) return { ok: false, message: before.reading ? `This file is being read as the proposal to ${before.buyer}, sent ${before.sent_on}. Its answers appear in From RFPs when the read ends.` : `This file was already added as the proposal to ${before.buyer}, sent ${before.sent_on}. Nothing was added again.` };
+  if (before) return alreadyAdded(before);
 
   if (readsWithAi(db, input.actor_id, input.file_name)) {
     const facts = proposalFacts(db, input, { saved_on: input.sent_on?.trim() ? null : savedOnOf(input.buffer, input.file_name) }, now);
@@ -256,9 +257,19 @@ export async function addSubmittedProposal(db: Db, input: AddProposalInput, now:
   if ("error" in read) return { ok: false, message: read.error };
   const facts = proposalFacts(db, input, read, now);
   if ("error" in facts) return { ok: false, message: facts.error };
+  // Checked again after the read, with nothing awaited before the import: a second press of the same file during the read finds this one.
+  const meanwhile = addedBefore(db, checksum);
+  if (meanwhile) return alreadyAdded(meanwhile);
   const kept = keepProposalFile(input.buffer, input.file_name, checksum, input.storeDir);
   return importRead(db, { read, facts, kept, checksum, file_name: input.file_name, actor_id: input.actor_id, via: input.via ?? null, approved_before_sent: !!input.approved_before_sent });
 }
+
+const alreadyAdded = (b: { buyer: string; sent_on: string; reading: boolean }): { ok: false; message: string } => ({
+  ok: false,
+  message: b.reading
+    ? `This file is being read as the proposal to ${b.buyer}, sent ${b.sent_on}. Its answers appear in From RFPs when the read ends.`
+    : `This file was already added as the proposal to ${b.buyer}, sent ${b.sent_on}. Nothing was added again.`,
+});
 
 /** How a proposal was read, kept on its import event (D-552). */
 export interface ReaderNote {
