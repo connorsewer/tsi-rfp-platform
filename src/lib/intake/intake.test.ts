@@ -13,7 +13,7 @@ import {
   classifyIntake,
   convertToRfp,
   createIntakeEvent,
-  findDuplicateCandidates,
+  flagDuplicates,
   normalizeSubject,
   portalDocuments,
   reviewIntake,
@@ -95,11 +95,11 @@ const notice = (subject: string, sender: string, received: string, files?: { ori
     files,
   });
 
-describe("findDuplicateCandidates", () => {
+describe("flagDuplicates", () => {
   it("matches the same normalized subject through a reply prefix", () => {
     const first = notice("RFP 26-26 Collections Services – notice", "SGI", "2026-09-01T10:00:00.000Z");
     const second = notice("RE: RFP 26-26 Collections Services — Notice", "Someone Else", "2026-09-02T10:00:00.000Z");
-    const found = findDuplicateCandidates(db, second.intake_event_id);
+    const found = flagDuplicates(db, second.intake_event_id);
     expect(found.map((f) => [f.intake_event_id, f.reason])).toEqual([[first.intake_event_id, "same_subject"]]);
     const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, second.intake_event_id)).get();
     expect(row?.duplicate_of_intake_event_id).toBe(first.intake_event_id);
@@ -109,18 +109,18 @@ describe("findDuplicateCandidates", () => {
   it("matches the same issuer inside 30 days and not outside it", () => {
     const first = notice("Bad debt RFP phase one", "Unity Health", "2026-08-01T10:00:00.000Z");
     const inside = notice("Bad debt RFP phase two", "Unity Health", "2026-08-20T10:00:00.000Z");
-    expect(findDuplicateCandidates(db, inside.intake_event_id)).toEqual([
+    expect(flagDuplicates(db, inside.intake_event_id)).toEqual([
       expect.objectContaining({ intake_event_id: first.intake_event_id, reason: "same_issuer_within_30_days" }),
     ]);
     const outside = notice("Bad debt RFP phase three", "Unity Health", "2026-11-01T10:00:00.000Z");
-    expect(findDuplicateCandidates(db, outside.intake_event_id)).toEqual([]);
+    expect(flagDuplicates(db, outside.intake_event_id)).toEqual([]);
   });
 
   it("matches an identical file checksum under a different subject and sender", () => {
     const buffer = Buffer.from("Solicitation body, byte for byte.\n");
     const first = notice("Original notice", "Denver Health", "2026-09-01T10:00:00.000Z", [{ original_filename: "notice.txt", buffer }]);
     const second = notice("Completely different words", "An Aggregator", "2026-09-03T10:00:00.000Z", [{ original_filename: "copy.txt", buffer }]);
-    expect(findDuplicateCandidates(db, second.intake_event_id)).toEqual([
+    expect(flagDuplicates(db, second.intake_event_id)).toEqual([
       expect.objectContaining({ intake_event_id: first.intake_event_id, reason: "same_file_checksum" }),
     ]);
   });
@@ -128,7 +128,7 @@ describe("findDuplicateCandidates", () => {
   it("never flags the original as a duplicate of its own later resend", () => {
     const first = notice("RFP 26-26 Collections Services – notice", "SGI", "2026-09-01T10:00:00.000Z");
     notice("RE: RFP 26-26 Collections Services — Notice", "SGI", "2026-09-02T10:00:00.000Z");
-    expect(findDuplicateCandidates(db, first.intake_event_id)).toEqual([]);
+    expect(flagDuplicates(db, first.intake_event_id)).toEqual([]);
     const row = db.select().from(intake_events).where(eq(intake_events.intake_event_id, first.intake_event_id)).get();
     expect(row?.duplicate_of_intake_event_id).toBeNull();
     expect(row?.classification).toBe("unclassified");
@@ -137,7 +137,7 @@ describe("findDuplicateCandidates", () => {
   it("finds nothing for an unrelated item and leaves its classification alone", () => {
     notice("Collections RFP", "SGI", "2026-09-01T10:00:00.000Z");
     const other = notice("Free webinar on receivables", "Receivables Weekly", "2026-09-02T10:00:00.000Z");
-    expect(findDuplicateCandidates(db, other.intake_event_id)).toEqual([]);
+    expect(flagDuplicates(db, other.intake_event_id)).toEqual([]);
     expect(db.select().from(intake_events).where(eq(intake_events.intake_event_id, other.intake_event_id)).get()?.classification).toBe("unclassified");
   });
 
@@ -349,7 +349,7 @@ describe("seedIntakeQueue", () => {
     const rows = seedIntakeQueue(db);
     const resend = rows.find((r) => r.subject_line?.startsWith("RE: "));
     expect(resend).toBeDefined();
-    expect(findDuplicateCandidates(db, resend!.intake_event_id).map((f) => f.reason)).toContain("same_subject");
+    expect(flagDuplicates(db, resend!.intake_event_id).map((f) => f.reason)).toContain("same_subject");
   });
 });
 

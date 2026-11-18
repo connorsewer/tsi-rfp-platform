@@ -1,11 +1,12 @@
 import { eq } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
-import { sessionPerson, type Me, type Role } from "@/lib/auth/accounts";
+import { sessionPerson, type Me } from "@/lib/auth/accounts";
+import { mayAdminister, mayEdit } from "@/lib/auth/may";
 import { getDb } from "@/lib/domain/db";
 import { people } from "@/lib/domain/schema";
 import { adminGateOn, isAdmin } from "./admin-gate";
-import { openActs, type Act, type Viewer } from "@/lib/today/acts";
+import { openActs, rfpActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DEMO_ACTOR_ID, SESSION_COOKIE, signInOn, TEAM_QUEUE } from "./actor";
 import { actorName } from "./people";
 import { hasSiteAccess } from "./site-gate";
@@ -61,6 +62,9 @@ export async function myViewer(): Promise<string | Viewer> {
 /** One Today computation per request: the layout's rail count and the Today page share it. */
 export const myActs = cache(async (): Promise<Act[]> => openActs(getDb(), await myViewer()));
 
+/** D-469: one RFP's acts, for that RFP's pages, without working out every other open RFP's. Once per request. */
+export const myRfpActs = cache(async (rfp_id: string): Promise<Act[]> => rfpActs(getDb(), await myViewer(), rfp_id));
+
 /** The actor id for reads ("my" acts, "you" labels). */
 export const actorId = async () => (await me()).actorId;
 
@@ -75,7 +79,7 @@ export const READ_ONLY = "Your role can see this but not change it. Ask a super 
 export async function acting(): Promise<string> {
   const m = await currentMe();
   if (!m) throw new Error("Sign in again to make this change.");
-  if (!CAN_WRITE.includes(m.role)) throw new Error(READ_ONLY);
+  if (!mayEdit(m.role)) throw new Error(READ_ONLY);
   return m.actorId;
 }
 
@@ -103,13 +107,11 @@ const refuse = (code: RefusalCode, message: string, admin?: true): Refusal => ({
 
 export type Gate = { ok: true; me: Me } | Refusal;
 
-const CAN_WRITE: Role[] = ["super_admin", "writer"];
-
 /** Every act that changes something: the person, if their role lets them. */
 export async function writer(): Promise<Gate> {
   const m = await currentMe();
   if (!m) return refuse("signed_out", "Sign in again to make this change.");
-  if (!CAN_WRITE.includes(m.role)) return refuse("read_only", READ_ONLY);
+  if (!mayEdit(m.role)) return refuse("read_only", READ_ONLY);
   return { ok: true, me: m };
 }
 
@@ -118,7 +120,7 @@ export async function superAdmin(): Promise<Gate> {
   const m = await currentMe();
   if (!m) return refuse("signed_out", "Sign in again to make this change.");
   if (!signInOn()) return (await isAdmin()) ? { ok: true, me: m } : refuse("super_admin", "Only a super admin can make this change.", true);
-  if (m.role !== "super_admin") return refuse("super_admin", "Only a super admin can make this change.");
+  if (!mayAdminister(m.role)) return refuse("super_admin", "Only a super admin can make this change.");
   return { ok: true, me: m };
 }
 

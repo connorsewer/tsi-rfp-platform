@@ -6,6 +6,8 @@ import { content_item_versions, content_items, verification_ledger } from "@/lib
 import { ensureFts, indexContentItem, metadataTagText, tagText } from "@/lib/retrieve/fts";
 import { APPROVED_TRUST } from "@/lib/retrieve/trust";
 import { recordEvent } from "@/lib/domain/events";
+import { refreshAnswerLinks } from "@/lib/library/fact-links";
+import { txDb } from "@/lib/domain/tx";
 
 /**
  * Hand-written library text. The only writers of a library item's words after import: an
@@ -132,6 +134,7 @@ export function editContentItem(
       .where(eq(content_items.content_item_id, item.content_item_id))
       .returning()
       .get();
+    refreshAnswerLinks(txDb(tx), [item.content_item_id]);
 
     const correlation_id = `content-edit-${item.content_item_id}`;
     recordEvent(tx, {
@@ -236,6 +239,7 @@ export function createContentItem(
       })
       .returning()
       .get();
+    refreshAnswerLinks(txDb(tx), [item.content_item_id]);
     tx.insert(content_item_versions)
       .values({ content_item_id: item.content_item_id, version: 1, title, body, content_hash: hash, actor_id: actor, via: "app", note: input.note?.trim() || null, created_at: at })
       .run();

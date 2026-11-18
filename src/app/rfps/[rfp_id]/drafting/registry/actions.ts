@@ -9,11 +9,19 @@ import { serverAction } from "@/lib/actions/server";
  * these keep the arguments the pages hand over and turn them into the definition's input.
  */
 
-/** Library › Facts and Draft › Facts registry: "Confirm still true". */
-export const confirmFactAct = serverAction("fact_confirm", (fact_id: string) => ({ fact_id }));
+/** Library › Facts and Draft › Facts registry: "Confirm still true", today; Library › Facts's Last checked picker, on the day picked (D-534). */
+export const confirmFactAct = serverAction("fact_confirm", (fact_id: string, on?: string) => ({ fact_id, on: on ?? null }));
 
 /** The owner form: an empty owner or backup is nobody. */
 export const setFactOwnerAct = serverAction("fact_set_owner", (input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days: number }) => ({ fact_id: input.fact_id, owner_id: input.owner_id ?? "none", backup_id: input.backup_id ?? "none", review_every_days: input.review_every_days }));
+
+/** D-534: Library › Facts's Owner and Cycle pickers change one thing each; what the input leaves out keeps what it is. */
+export const setFactKeepingAct = serverAction("fact_set_owner", (input: { fact_id: string; owner_id?: string | null; review_every_days?: number }) => ({
+  fact_id: input.fact_id,
+  owner_id: input.owner_id === undefined ? null : (input.owner_id ?? "none"),
+  backup_id: null,
+  review_every_days: input.review_every_days ?? null,
+}));
 
 /** "Change value", for a fact added in the app. */
 export const changeFactValueAct = serverAction("fact_change_value", (input: { fact_id: string; value_text: string; where: string }) => ({ fact_id: input.fact_id, value_text: input.value_text, where: input.where }));

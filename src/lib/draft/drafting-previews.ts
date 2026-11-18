@@ -3,7 +3,7 @@ import type { ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
-import type { Via } from "@/lib/domain/enums";
+import type { DraftingSpeed, Via } from "@/lib/domain/enums";
 import { currentResponse } from "@/lib/domain/latest-version";
 import { proposed_changes, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { REMOVED_STATUS } from "@/lib/extract/outline";
@@ -14,13 +14,15 @@ import { checkingIds } from "./check-answer";
 import { consistencyPlan } from "./consistency";
 import { estimatedDraftCostUsd, latestDraftingJob } from "./batch";
 import { draftingRefusal } from "./draft";
-import { notesPlan, NOTES_CHARS, NOTES_SAME } from "./notes";
+import { applyWords, notesPlan, NOTES_CHARS, NOTES_SAME } from "./notes";
 import { revisedFrom } from "./revise";
+import { SPEED_MEANS, SPEED_SAME, SPEED_WORDS, speedOf } from "./speed";
 import { sentBackNote } from "@/lib/write/answers";
-import { cleanAnswerIds } from "@/lib/write/clean-approve";
+import { cleanAnswerIds, cleanInSection } from "@/lib/write/clean-approve";
 import { lastTime, sourceWords, type LastBid } from "@/lib/write/last-time";
 import { sameAnswerSource, sameQuestions } from "@/lib/write/reworded";
 import { heldByList, listHold } from "@/lib/extract/list-gate";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /**
  * What each Drafting act's card says before anyone presses it, and what it
@@ -57,7 +59,7 @@ export const answerVersion = (q: Question, a: Answer | undefined) => ({ [`requir
  */
 export function draftHeld(db: Db, q: Question, a: Answer | undefined): string | null {
   if (!a) return null;
-  if (a.status === "approved" || a.status === "final") return `${named(q)}'s answer is ${a.status}, so a new draft is a person's call on the Draft page. To change its words, propose a revision.`;
+  if (isApprovedStatus(a.status)) return `${named(q)}'s answer is ${a.status}, so a new draft is a person's call on the Draft page. To change its words, propose a revision.`;
   if (a.status === "needs_source" && sentBackNote(db, a.response_item_id)) return `${named(q)}'s answer was sent back with notes, so a new draft is a person's call on the Draft page. To change its words, propose a revision that follows the notes.`;
   return null;
 }
@@ -187,6 +189,17 @@ export function notesPreview(db: Db, i: { rfp_id: string; notes: string }): Prev
   };
 }
 
+/** D-515. Setting the RFP's drafting speed: what new drafts will be, and that drafted answers stay. */
+export function speedPreview(db: Db, i: { rfp_id: string; speed: DraftingSpeed }): Preview {
+  const rfp = db.select({ speed: rfp_opportunities.drafting_speed }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+  if (!rfp) return nope("That RFP does not exist.");
+  if (speedOf(db, i.rfp_id)?.speed === i.speed) return nope(SPEED_SAME(i.speed));
+  return {
+    says: `Make new drafts on this RFP ${SPEED_WORDS[i.speed]}: ${SPEED_MEANS[i.speed].toLowerCase()} Answers already drafted stay as they are`,
+    versions: { [`drafting_speed:${i.rfp_id}`]: digest(rfp.speed ?? null) },
+  };
+}
+
 export function consistencyPreview(db: Db, i: { rfp_id: string }): Preview {
   const plan = consistencyPlan(db, i.rfp_id);
   if (plan.running) return nope("The answers are already being read.");
@@ -200,13 +213,14 @@ export function consistencyPreview(db: Db, i: { rfp_id: string }): Preview {
 
 export function applyNotesPreview(db: Db, i: { rfp_id: string }): Preview {
   const plan = notesPlan(db, i.rfp_id);
-  if (!plan.notes.trim()) return nope("Write the notes first.");
-  if (plan.running) return nope("The notes are already being applied.");
+  const what = applyWords(plan);
+  if (!what) return nope("Write the notes or choose a drafting speed first.");
+  if (plan.running) return nope("Answers are already being brought in line.");
   if (plan.targets.length === 0) return nope(plan.waiting ? "Every drafted answer already has a change to review." : "No drafted answer to apply them to.");
   return {
-    says: `Bring ${count(plan.targets.length, "drafted answer")} in line with the drafting notes, each as a change to review, charged to you`,
+    says: `Bring ${count(plan.targets.length, "drafted answer")} in line with ${what}, each as a change to review, charged to you`,
     shows: { answers: plan.targets.length, approved_left_alone: plan.approved },
-    versions: { [`drafting_notes:${i.rfp_id}`]: digest(plan.notes, [...plan.targets].sort()) },
+    versions: { [`drafting_notes:${i.rfp_id}`]: digest(plan.notes, plan.speedToApply, [...plan.targets].sort()) },
   };
 }
 
@@ -214,9 +228,9 @@ export function applyNotesPreview(db: Db, i: { rfp_id: string }): Preview {
  * The clean answers, each listed for the person to leave out (D-181: the one batch of always-human decisions).
  * The card reads the list and each answer's version, so a list or an answer that moved makes it stale.
  */
-export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
-  const ids = cleanAnswerIds(db, i.rfp_id);
-  if (!ids.length) return nope("No answer is clean right now. Each needs a read.");
+export function approveCleanPreview(db: Db, i: { rfp_id: string; section_id?: string | null }): Preview {
+  const ids = i.section_id ? cleanInSection(db, i.rfp_id, i.section_id) : cleanAnswerIds(db, i.rfp_id);
+  if (!ids.length) return nope(i.section_id ? "No answer in this section is clean right now. Each needs a read." : "No answer is clean right now. Each needs a read.");
   const rows = db
     .select({ id: response_items.response_item_id, version: response_items.version, source_label: requirements.source_label, ordinal: requirements.ordinal })
     .from(response_items)
@@ -227,7 +241,7 @@ export function approveCleanPreview(db: Db, i: { rfp_id: string }): Preview {
   return {
     says: `Approve ${count(ids.length, "clean answer")} under your name, each as a separate record`,
     shows: { answers: ids.length, items: rows.map((r) => ({ id: r.id, label: `${named(r)}, version ${r.version}` })) },
-    versions: { [`clean:${i.rfp_id}`]: digest([...ids].sort()), ...Object.fromEntries(rows.map((r) => [`response_items:${r.id}`, r.version])) },
+    versions: { [`clean:${i.rfp_id}${i.section_id ? `:${i.section_id}` : ""}`]: digest([...ids].sort()), ...Object.fromEntries(rows.map((r) => [`response_items:${r.id}`, r.version])) },
   };
 }
 
@@ -254,7 +268,7 @@ export function acceptApprovePreview(db: Db, i: { rfp_id: string; change_id: str
   const q = db.select().from(requirements).where(eq(requirements.requirement_id, c.target_id)).get();
   const a = currentResponse(db, c.target_id);
   if (!q || !a) return refuse("invalid_input", "That answer is no longer on the RFP.");
-  if (a.status !== "approved") return refuse("invalid_input", "That answer is not approved, so accept the change alone and approve it on Review.");
+  if (!isApprovedStatus(a.status)) return refuse("invalid_input", "That answer is not approved, so accept the change alone and approve it on Review.");
   const name = q.source_label ?? `question ${q.ordinal + 1}`;
   return {
     says: `Accept the change to ${name} and approve the new version under your name once the checks pass`,

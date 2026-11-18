@@ -1,0 +1,77 @@
+{
+ "key": "eb83406a4d1609ba68f07daf0def14ea",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0579dad3b6adeecd006afb2b4d3e6087d1a11163b808a367db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0579dad3b6adeecd006afb2b4d3e6087d1a11163b808a367db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0579dad3b6adeecd006afb2b4d3e6087d1a11163b808a367db",
+   "delta": "Press the card to add Xena’s returned file to Exhibits as the signed Form of Proposal for Appendix B and mark that form provided. The file has not been read by Signet, so please check it before pressing. [[/rfps/⟨id:1⟩/review]][[/rfps/⟨id:1⟩/requirements]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0579dad3b6adeecd006afb2b4d3e6087d1a11163b808a367db",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0579dad3b6adeecd006afb2b4d3e6087d1a11163b808a367db",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14232,
+     "noCache": 3,
+     "cacheRead": 13955,
+     "cacheWrite": 274
+    },
+    "outputTokens": {
+     "total": 114,
+     "text": 114,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14232,
+     "input_tokens_details": {
+      "cache_write_tokens": 274,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 274
+      },
+      "cached_tokens": 13955
+     },
+     "output_tokens": 114,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14346
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0579dad3b6adeecd006afb2b4bdf5c87d1bdc1d57c226080d0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

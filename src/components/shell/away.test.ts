@@ -62,7 +62,7 @@ describe("a turn that ends while Ask is away", () => {
 
 describe("the shell's reads", () => {
   it("poll on the existing timer while a turn runs, asking about the turn it watched", () => {
-    expect(state).toContain("if (!state.jobs.length && !askTurn) return () => void (live = false);");
+    expect(state).toContain("const polling = state.jobs.length > 0 || askTurn !== null;");
     expect(state).toContain("&turn=${encodeURIComponent(watch)}");
   });
 

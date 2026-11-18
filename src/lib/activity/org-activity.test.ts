@@ -10,7 +10,7 @@ const none: OrgActivityFilters = { actor: null, family: null, rfp: null, from: n
 function seeded() {
   const db = openDb(":memory:");
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor" }).returning().get();
-  db.insert(S.people).values({ person_id: "nikki.parker", name: "Nikki Parker" }).run();
+  // Nikki Parker's People row (person_id "nikki.parker") is one of the fixture people (D-447).
   const at = (iso: string, e: Partial<Parameters<typeof recordEvent>[1]>) =>
     recordEvent(db, { correlation_id: "c", event_type: "rfp.created", actor_type: "user", actor_id: "nikki.parker", event_at: iso, ...e } as Parameters<typeof recordEvent>[1]);
   at("2026-10-01T15:00:00.000Z", { rfp_id: rfp.rfp_id, reason: "=HYPERLINK(\"x\")" });

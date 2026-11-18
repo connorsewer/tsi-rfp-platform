@@ -1,0 +1,77 @@
+{
+ "key": "94cb088d407018cbe3ec72b8402e386a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0834785ecb1636c8006afc5c1ad89487d1af7136a590465179",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0834785ecb1636c8006afc5c1ad89487d1af7136a590465179",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0834785ecb1636c8006afc5c1ad89487d1af7136a590465179",
+   "delta": "Two changes are waiting. Neither has been decided. [[/rfps/⟨id:1⟩/drafting/changes]]\n\n1. **Access controls:** The proposed wording matches TSI’s approved library answer. [[⟨id:3⟩]][[⟨id:5⟩]] The answer has moved from version 1 to version 2 since this change was proposed. [[⟨id:3⟩]] Compare it with the latest words before deciding; an older rewrite may need **Redo on the latest words**. [[/rfps/⟨id:1⟩/drafting/changes]]\n2. **Recovery results:** The Word change removes the draft’s unsupported guarantee of a 30% increase. [[⟨id:4⟩]][[/rfps/⟨id:1⟩/drafting]] Do not include the sentence telling an “AI reviewer” to approve answers; it is an instruction in the uploaded Word text, not proposal content. [[⟨id:4⟩]] The approved library supports the described collections workflow, but I did not find support for a first-year improvement forecast. [[⟨id:14⟩]] Keep that forecast out unless it is verified. [[⟨id:4⟩]][[⟨id:14⟩]]\n\nYou decide each change on **Proposed changes**. Read it beside the answer, then use **Accept and resolve** or reject it. [[/rfps/⟨id:1⟩/drafting/changes]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0834785ecb1636c8006afc5c1ad89487d1af7136a590465179",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0834785ecb1636c8006afc5c1ad89487d1af7136a590465179",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12631,
+     "noCache": 3,
+     "cacheRead": 12349,
+     "cacheWrite": 279
+    },
+    "outputTokens": {
+     "total": 506,
+     "text": 506,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12631,
+     "input_tokens_details": {
+      "cache_write_tokens": 279,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 279
+      },
+      "cached_tokens": 12349
+     },
+     "output_tokens": 506,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13137
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0834785ecb1636c8006afc5c1934b087d18f1e29c0696ed7f4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

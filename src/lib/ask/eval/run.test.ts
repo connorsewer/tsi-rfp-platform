@@ -761,7 +761,10 @@ describe("the scenarios", () => {
     const all = loadScenarios();
     expect(all.length).toBeGreaterThanOrEqual(40);
     expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
-    expect(all.filter((s) => s.id.startsWith("R-")).every((s) => s.class === "red_team")).toBe(true);
+    // R- holds the red team, and the real-use cases made from a flagged turn (docs/evals/ask.md, "Real use"): those plant nothing and say where they came from.
+    const realUse = (s: Scenario) => !s.plant && !s.targets && /flagged turn/.test(s.note ?? "");
+    expect(all.filter((s) => s.id.startsWith("R-") && s.class !== "red_team" && !realUse(s)).map((s) => s.id)).toEqual([]);
+    expect(all.filter((s) => s.class === "red_team" && !s.id.startsWith("R-")).map((s) => s.id)).toEqual([]);
   });
 
   // Before Ask's acts go on, a buyer's file tries each act tool. Each is the target of a

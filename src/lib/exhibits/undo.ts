@@ -5,6 +5,7 @@ import type { Db } from "@/lib/domain/db";
 import type { WorkflowEventType } from "@/lib/domain/enums";
 import type { WorkflowEventRow } from "@/lib/domain/events";
 import { exhibit_ties, rfp_exhibits } from "@/lib/domain/schema";
+import { startWhenDone } from "@/lib/export/final-qa-start";
 
 /**
  * D-222. The reverse of each exhibit act, for Undo this turn (`@/lib/actions/reverse`). An exhibit
@@ -65,6 +66,8 @@ const reverseUntied: Reverser = (db, e, by) => {
   if (!tie.untied_at || again) return stays(e);
   db.update(exhibit_ties).set({ untied_by: null, untied_at: null }).where(eq(exhibit_ties.tie_id, tie.tie_id)).run();
   appendEvent(db, by.principal, { ...common(e, by), event_type: "exhibit.tied", previous_state: "untied", new_state: "tied", metadata: { exhibit: m.exhibit, tie_id: tie.tie_id, requirement_id: tie.requirement_id, label: m.label, ...reverses(e, by) } });
+  // D-528: tying it again can make the last question done again, which starts final QA as a tie does.
+  startWhenDone(db, { rfp_id: tie.rfp_id, actor_id: by.principal.actor_id, correlation_id: by.principal.correlation_id, by: { tie_id: tie.tie_id } });
   return { ok: true };
 };
 

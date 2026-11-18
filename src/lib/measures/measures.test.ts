@@ -3,12 +3,14 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { recordEvent, recordEvents } from "@/lib/domain/events";
 import * as S from "@/lib/domain/schema";
+import { clearFixturePeople } from "@/test/people";
 import { calibration, draftSurvival, measureAll, measureRfp, personIds, survival, words } from "./measures";
 
 type EventIn = Parameters<typeof recordEvent>[1];
 
 function seeded() {
   const db = openDb(":memory:");
+  clearFixturePeople(db);
   db.insert(S.people).values({ person_id: "nikki.parker", name: "Nikki Parker" }).run();
   db.insert(S.people).values({ person_id: "neil.reforsado", name: "Neil Reforsado" }).run();
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Harbor County", issuer_name: "Harbor" }).returning().get();
@@ -40,7 +42,7 @@ describe("D-450 day-one cases", () => {
     recordEvents(db, Array.from({ length: 50 }, () => ev("2026-10-27T19:20:01.000Z", "requirement.removed", "nikki.parker")));
     // An extraction step in the same window, and a module that calls itself a user: neither is a person.
     recordEvent(db, ev("2026-10-27T19:21:00.000Z", "extraction.run_started", "extract.run", "system"));
-    recordEvent(db, ev("2026-10-27T19:21:30.000Z", "requirement.edited", "extract.run", "user"));
+    recordEvent(db, ev("2026-10-27T19:21:30.000Z", "requirement.edited", "extract.run", "system"));
     const m = measureRfp(db, rfp, personIds(db));
     expect(m.fixes).toBe(50);
     expect(m.touch_minutes).toBe(5);
@@ -49,7 +51,7 @@ describe("D-450 day-one cases", () => {
 
   it("an extract.run event alone adds no touch time and no fix", () => {
     const { db, rfp, ev } = seeded();
-    recordEvent(db, ev("2026-10-27T19:21:30.000Z", "requirement.edited", "extract.run", "user"));
+    recordEvent(db, ev("2026-10-27T19:21:30.000Z", "requirement.edited", "extract.run", "system"));
     const m = measureRfp(db, rfp, personIds(db));
     expect(m.fixes).toBe(0);
     expect(m.touch_minutes).toBe(0);

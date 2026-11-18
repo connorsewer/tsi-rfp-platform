@@ -169,11 +169,11 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
 
   it("refuses whatever Approve refuses, in the words Approve refuses with", async () => {
     const s = setup();
-    const cases: [string, () => void, Record<string, unknown>][] = [
+    const cases: [string | RegExp, () => void, Record<string, unknown>][] = [
       ["The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.", () => {}, at(s)],
       ["The checks are still reading this version. Approve it once they finish.", () => s.db.insert(S.jobs).values({ kind: CHECKS_KIND, rfp_id: s.rfp_id, correlation_id: "c", payload: { response_item_id: item(s, 2).response_item_id } }).run(), at(s)],
       ["4.2 has no version 9.", () => {}, at(s, 9)],
-      ["Version 2 was saved after the one you have open (version 1). Reload to see it, then try again.", () => checked(s, 1), at(s, 1)],
+      [/^Signet drafted version 2 on .+, after version 1 was opened\. Read version 2 first, then try again\.$/, () => checked(s, 1), at(s, 1)],
       [
         "1 blocked claim on this answer: “We hold SOC 2”. TSI cannot say this, so edit it out, then approve the new version.",
         () => {
@@ -186,8 +186,9 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     ];
     for (const [message, arrange, input] of cases) {
       arrange();
-      expect(await approve.preview!(input, { db: s.db, principal: asAsk }), message).toMatchObject({ ok: false, code: "invalid_input", message });
-      expect(await runAction(approve, atButton, { ...input, override_reason: null }, { db: s.db }), message).toMatchObject({ ok: false, message });
+      const said = typeof message === "string" ? message : expect.stringMatching(message);
+      expect(await approve.preview!(input, { db: s.db, principal: asAsk }), String(message)).toMatchObject({ ok: false, code: "invalid_input", message: said });
+      expect(await runAction(approve, atButton, { ...input, override_reason: null }, { db: s.db }), String(message)).toMatchObject({ ok: false, message: said });
     }
     flagged(s, "green");
     expect(await runAction(approve, atButton, { ...at(s), override_reason: null }, { db: s.db })).toEqual({ ok: true, message: "Approved version 2." });

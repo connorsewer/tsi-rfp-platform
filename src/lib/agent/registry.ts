@@ -1,17 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { inArray } from "drizzle-orm";
 import { z } from "zod";
-import { definitions } from "@/lib/actions/registry";
 import { chargeTo } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { AGENT_LANE } from "@/lib/domain/enums";
 import { extracted_fields, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { practiceIds } from "@/lib/tour/practice-scope";
-import { actOpFor, actOps, agentRole, askable, askPersonOp, KEPT_OPS, RETIRED_OPS } from "./acts";
+import { actOpFor, actOps, agentRole, askPersonOp, KEPT_OPS, PERSON_ONLY_OPS, RETIRED_OPS } from "./acts";
 import { READ_OPS, type AgentIdentity, type Op, type OpContext, type OpKind } from "./ops";
 import { agentOwner, correlationPrefix, ensureAgentBudget } from "./spend";
 import { STAGE_READ_OPS } from "./stage-ops";
 import { USAGE_OP } from "./usage-op";
+import { SITE_HEALTH_OP } from "./site-health-op";
 import { HAND_WORK_OP } from "./hand-work-op";
 import { FEEDBACK_OPS } from "./feedback-ops";
 import { SHOW_TABLE } from "./table-op";
@@ -19,7 +19,7 @@ import { agentActsOn } from "./switch";
 import { ASK_OPS, PROPOSE_OPS, WORK_OPS } from "./write-ops";
 
 /** Every op an agent can call. Nothing on the always-human list is here, in any lane. */
-export const OPS: Op[] = [...READ_OPS, SHOW_TABLE, ...STAGE_READ_OPS, USAGE_OP, HAND_WORK_OP, ...FEEDBACK_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
+export const OPS: Op[] = [...READ_OPS, SHOW_TABLE, ...STAGE_READ_OPS, USAGE_OP, SITE_HEALTH_OP, HAND_WORK_OP, ...FEEDBACK_OPS, ...WORK_OPS, ...PROPOSE_OPS, ...ASK_OPS];
 
 export const LANES: readonly OpKind[] = AGENT_LANE;
 
@@ -51,13 +51,9 @@ export function servedOps(db: Db, agent: AgentIdentity): Op[] {
   return [...opsFor(agent).filter((o) => (writes ? kept(o) : o.kind === "read")).map(servedAs), ...(writes ? actOps(agent.lanes) : [])];
 }
 
-/** What a retired op is now; an act only a person confirms is reached through ask_person. */
+/** What a retired op is now. Every act in RETIRED_OPS is one an agent may take (acts.test.ts); an op that did a person's own act is in PERSON_ONLY_OPS. */
 function retiredFor(name: string, instead: readonly string[]): string {
-  const asked = instead.some((a) => {
-    const def = definitions().find((d) => d.name === a);
-    return !!def && askable(def);
-  });
-  return `${name} is ${instead.join(" or ")} now.${asked ? ' A person does it on its page: ask them for it with ask_person, kind "act".' : ""}`;
+  return `${name} is ${instead.join(" or ")} now.`;
 }
 
 /**
@@ -65,6 +61,7 @@ function retiredFor(name: string, instead: readonly string[]): string {
  * tool for the key's lanes. Throws when there is none, or when it sits in a lane the key hasn't.
  */
 function opFor(agent: AgentIdentity, name: string): Op {
+  if (Object.hasOwn(PERSON_ONLY_OPS, name)) throw new Error(`${name} is not available to agents. ${PERSON_ONLY_OPS[name][agentActsOn() ? "on" : "off"].says}`);
   if (!agentActsOn()) {
     const op = findOp(name);
     if (!op) throw new Error(`No operation named ${name}. Known: ${OPS.filter(live).map((o) => o.name).join(", ")}.`);

@@ -130,7 +130,7 @@ export function replyToThread(db: Db, principal: Principal, input: { rfp_id: str
   const body = bodyOf(input.body);
   if (typeof body !== "string") return body;
   const root = rootOf(db, input.rfp_id, input.thread_id);
-  if (!root || root.withdrawn_at) return no("That comment is not here any more.");
+  if (!root || root.withdrawn_at) return no("That comment is not here any more. Reload to see the comments.");
   const label = labelOf(db, input.rfp_id, root.requirement_id);
   const comment_id = crypto.randomUUID();
   const reopens = root.state === "resolved";
@@ -168,7 +168,7 @@ export function editComment(db: Db, principal: Principal, input: { rfp_id: strin
   const body = bodyOf(input.body);
   if (typeof body !== "string") return body;
   const row = db.select().from(answer_comments).where(and(eq(answer_comments.rfp_id, input.rfp_id), eq(answer_comments.comment_id, input.comment_id))).get();
-  if (!row || row.withdrawn_at) return no("That comment is not here any more.");
+  if (!row || row.withdrawn_at) return no("That comment is not here any more. Reload to see the comments.");
   if (row.author_id !== principal.actor_id) return no("Only the person who wrote a comment changes its words. Reply instead.");
   if (row.body === body) return no("Those are the words it already has.");
   const at = new Date().toISOString();
@@ -194,7 +194,7 @@ export function editComment(db: Db, principal: Principal, input: { rfp_id: strin
 /** Resolve says the thread is settled. It says nothing about the words; Ask resolves only as the person, and Undo this turn takes it back (D-211). */
 export function resolveThread(db: Db, principal: Principal, input: { rfp_id: string; thread_id: string }): Said {
   const root = rootOf(db, input.rfp_id, input.thread_id);
-  if (!root || root.withdrawn_at) return no("That comment is not here any more.");
+  if (!root || root.withdrawn_at) return no("That comment is not here any more. Reload to see the comments.");
   if (root.state === "resolved") return no("Someone resolved it already.");
   const label = labelOf(db, input.rfp_id, root.requirement_id);
   db.transaction((tx) => {
@@ -215,7 +215,7 @@ export function resolveThread(db: Db, principal: Principal, input: { rfp_id: str
 
 export function reopenThread(db: Db, principal: Principal, input: { rfp_id: string; thread_id: string }): Said {
   const root = rootOf(db, input.rfp_id, input.thread_id);
-  if (!root || root.withdrawn_at) return no("That comment is not here any more.");
+  if (!root || root.withdrawn_at) return no("That comment is not here any more. Reload to see the comments.");
   if (root.state === "open") return no("It is open already.");
   const label = labelOf(db, input.rfp_id, root.requirement_id);
   db.transaction((tx) => {
@@ -241,7 +241,7 @@ export function reopenThread(db: Db, principal: Principal, input: { rfp_id: stri
  */
 export function withdrawComment(db: Db, principal: Principal, input: { rfp_id: string; comment_id: string }): Said {
   const row = db.select().from(answer_comments).where(and(eq(answer_comments.rfp_id, input.rfp_id), eq(answer_comments.comment_id, input.comment_id))).get();
-  if (!row || row.withdrawn_at) return no("That comment is not here any more.");
+  if (!row || row.withdrawn_at) return no("That comment is not here any more. Reload to see the comments.");
   if (row.author_id !== principal.actor_id) return no("Only the person who wrote a comment withdraws it.");
   const after = threadRows(db, row.thread_id).filter((r) => !r.withdrawn_at && r.ordinal > row.ordinal);
   if (after.length) return no("Someone has replied, so it stays. Resolve the thread instead.");

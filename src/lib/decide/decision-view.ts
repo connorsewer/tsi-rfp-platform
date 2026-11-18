@@ -6,13 +6,15 @@ import { latestPackage, packageJudgeAdapter, type DecisionPackageRow } from "./c
 import { decisionHistory, NEXT_ACTION, type PursuitDecision } from "./decision";
 import { latestAuthorization } from "./predecision";
 import { latestTierRecommendation, tierHistory } from "./tier";
+import { isPast } from "@/lib/rfp/dates";
+import { daysLeft } from "@/lib/time/zone";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * decide.md Decision (WO-UI-24). One read for the numbered column: the package, the
  * records on file, the gate count, the runs and the decide events behind it.
  */
 
-const DAY = 86_400_000;
 
 const DECIDE_EVENTS = [
   "decision_package.generated",
@@ -61,20 +63,22 @@ export function factorLines(kind: string, list: unknown): FactorLine[] {
 }
 
 /**
- * Section 2's consequence line: what waiting costs the plan, or how the decision landed
- * against its due time. Whole days, rounded up, so "1 day" is never "0 days".
+ * Section 2's consequence line: what waiting costs the plan, or how the decision landed against its due time.
+ * The plan's days are calendar days on the deadline's clock (`zone`), as the header counts them (D-053, D-288).
+ * A decision due later today is not yet due; it was due once its moment has passed.
  */
-export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string; slaPending?: boolean }): string {
-  const { due, deadline, decidedAt, now, fmt, slaPending = false } = input;
+export function slaConsequence(input: { due: string | null; deadline: string | null; decidedAt: string | null; now: Date; fmt: (iso: string) => string; zone?: string | null; slaPending?: boolean }): string {
+  const { due, deadline, decidedAt, now, fmt, zone, slaPending = false } = input;
   if (decidedAt) {
     if (!due) return `Decided ${fmt(decidedAt)}.`;
-    const late = Math.ceil((Date.parse(decidedAt) - Date.parse(due)) / DAY);
+    // Elapsed whole days after the due moment, rounded up: a decision an hour late is a day late. Not a "days left" count.
+    const late = Math.ceil((Date.parse(decidedAt) - Date.parse(due)) / DAY_MS);
     return late > 0 ? `Decided ${fmt(decidedAt)}, ${late} day${late === 1 ? "" : "s"} after it was due.` : `Decided ${fmt(decidedAt)}, inside the ${slaPending ? "proposed " : ""}SLA.`;
   }
   if (!due) return "The package set no decision date.";
-  const planDays = deadline ? Math.ceil((Date.parse(deadline) - now.getTime()) / DAY) : null;
-  const toDue = Math.ceil((Date.parse(due) - now.getTime()) / DAY);
-  if (toDue <= 0) {
+  const planDays = deadline ? daysLeft(deadline, now, zone) : null;
+  const toDue = daysLeft(due, now, zone) ?? 0;
+  if (isPast(due, now, zone)) {
     return planDays !== null && planDays > 0
       ? `The decision was due ${fmt(due)}. Each day it waits comes off the plan's ${planDays} days.`
       : `The decision was due ${fmt(due)}.`;
@@ -97,7 +101,7 @@ export function decisionView(db: Db, rfp_id: string) {
         .all()
     : [];
   const events = db
-    .select({ sequence: workflow_events.sequence, event_type: workflow_events.event_type, actor_id: workflow_events.actor_id, actor_type: workflow_events.actor_type, event_at: workflow_events.event_at })
+    .select({ sequence: workflow_events.sequence, event_type: workflow_events.event_type, actor_id: workflow_events.actor_id, actor_type: workflow_events.actor_type, event_at: workflow_events.event_at, correlation_id: workflow_events.correlation_id, metadata: workflow_events.metadata })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), inArray(workflow_events.event_type, [...DECIDE_EVENTS])))
     .orderBy(desc(workflow_events.sequence))

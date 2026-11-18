@@ -273,6 +273,23 @@ describe("confirmField", () => {
     expect(db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, row.extracted_field_id)).get()!.status).toBe("ambiguous");
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe(before);
   });
+
+  it("refuses an agent, whoever calls it, and leaves the field open with no event (D-440)", async () => {
+    const { db, rfp_id, package_item_id } = setup();
+    const gateway = scripted(db, [
+      field({ field_name: "submission_deadline", normalized_value: null, status: "ambiguous", confidence: 0.4, citations: [cite(package_item_id, "page 3", "Closing 14 October")] }),
+    ]);
+    await extractMetadata(db, gateway, rfp_id, "c1");
+    const row = db.select().from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).get()!;
+    const before = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline;
+
+    const result = confirmField(db, { extracted_field_id: row.extracted_field_id, human_value: "2026-10-14T14:00:00-06:00", confirmed_by: "agent.claude" });
+
+    expect(result).toEqual({ ok: false, error: "Only a person confirms a field." });
+    expect(db.select().from(extracted_fields).where(eq(extracted_fields.extracted_field_id, row.extracted_field_id)).get()!.status).toBe("ambiguous");
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get()!.submission_deadline).toBe(before);
+    expect(db.select().from(workflow_events).all().some((e) => e.event_type === "extraction.field_confirmed")).toBe(false);
+  });
 });
 
 describe("field check (D-031)", () => {

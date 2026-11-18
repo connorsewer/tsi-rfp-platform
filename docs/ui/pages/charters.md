@@ -34,6 +34,12 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Regions:** the numbered stages with their labels, Overview and Activity, and the one "Waiting on you" line.
 - **Budget at 1280:** With the rail open every stage keeps its label; only Overview and Activity may fold to their icons. Past that the bar folds in steps (counts, then other stages' labels) only when the pane really overflows, and the current and the viewed stage keep theirs. A new item in the bar must still fit at 1280 with the rail open.
 
+### Lite bar (D-516)
+- **Job:** The same map as the stage bar for a person who chose Lite: five tabs (Start, Plan, Draft, Sign-off, Send), Go or no-go apart at the end, and Full to go back (also Use Full in the header More menu, so the way back is in view on a phone).
+- **Regions:** the tabs, the one working line, and under the tab on screen its views, until that tab's own page holds the work.
+- **Not here:** a stepper, a "the RFP is here" dot, counts. Start says where the RFP is.
+- **Budget:** All tabs keep their labels at 1280 with the rail open. On a phone the tabs scroll and Full stays in view.
+
 ### Ask dock
 - **Job:** The conversation with Signet beside the page.
 - **Budget:** Opening it never hides the page's primary act; the shell folds by rule 11.
@@ -182,10 +188,10 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
 - **Primary act:** Check a fact that needs verification (opens it). Nothing is pressed if every fact is verified.
 - **Regions, in order:**
   - Title row: Facts, "23 facts · 21 verified · 2 need verification".
-  - Toolbar on one row: Proof select, search.
-  - Full-bleed table: Fact, Value (with its unit), Source, Proof.
+  - Toolbar on one row: Proof, Check, Owner and Cycle facets, search; Sort, Export CSV and Add a fact at its end (D-534).
+  - Full-bleed table: Fact, Value (with its unit), Source, Proof, Owner, Last checked, Next check (with the cycle under it). A super admin changes Owner, Last checked and the cycle in place.
 - **Not here:** The RFP's Draft › Facts registry reads this registry for one RFP ([app-map](app-map.md#journey-c-an-rfp-in-stage-order)). Disagreeing library answers are shown by a mark with a link, not stacked inside Value.
-- **Budget at 1280:** Four columns. Value gets priority width and Proof a narrow fixed one. One line per row except Source's note. "No owner" is not in the count line while it is true of every fact.
+- **Budget at 1280:** Six columns: Source steps aside below 80rem and its word and note go under the fact's name. Value gets the width left after the fixed ones; Proof, Owner, Last checked and Next check are narrow fixed ones. Two lines per row (the name and its source; the next check and its cycle). "No owner" is not in the count line while it is true of every fact.
 
 ### Library: Suggested owners · `/content/owners`
 - **Job:** Match entries with no owner to the expert whose topics cover them, and let a writer assign them.

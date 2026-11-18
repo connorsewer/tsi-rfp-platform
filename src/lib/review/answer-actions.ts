@@ -6,7 +6,8 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { chargedToStarter } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
-import { currentResponse } from "@/lib/domain/latest-version";
+import { currentResponse, type SavedFirst } from "@/lib/domain/latest-version";
+import { savedFirstView, type SavedFirstView } from "./saved-first";
 import { checkInBackground, isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, NO_QUESTION, versionOf } from "@/lib/draft/drafting-previews";
 import { checkedVersions } from "@/lib/governance/run";
@@ -14,7 +15,7 @@ import { actorName } from "@/lib/shell/people";
 import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-words";
-import { approveRefusal, approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "./states";
+import { approveRefusal, approveResponse, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
 
 /**
  * An answer's own acts on Answers and Today, defined once. The
@@ -26,6 +27,14 @@ import { approveRefusal, approveResponse, editResponse, restoreVersion, sendBack
  * words with `answer_revise` instead.
  */
 type Said = { ok: boolean; message: string };
+
+/**
+ * D-430. A save refused because someone saved first is a `moved_on` refusal carrying who and which version, so the
+ * page keeps the person's words and says so, and nothing sends the page again (`serverAction` refreshes on no refusal).
+ */
+function refused(db: Db, r: { error: string; saved_first?: SavedFirst }, requirement_id: string): Said | (ActionRefusal & { saved_first: SavedFirstView }) {
+  return r.saved_first ? { ...refuse("moved_on", r.error), saved_first: savedFirstView(db, r.saved_first, requirement_id) } : { ok: false, message: r.error };
+}
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
 // A button whose answer is gone since hands over no question; it is refused in a sentence, not a schema's words.
@@ -123,7 +132,8 @@ export const REVIEW_ANSWER_ACTIONS = {
       if ("ok" in shown) return shown;
       const older = versionOf(db, i.rfp_id, i.requirement_id, i.version) as Exclude<ReturnType<typeof versionOf>, string>;
       const r = restoreVersion(db, { response_item_id: older.a.response_item_id, actor_id: principal.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
+      // No typed words to keep here: the same moved_on refusal, without the page's notice.
+      if (!r.ok) return r.saved_first ? refuse("moved_on", r.error) : { ok: false, message: r.error };
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Version ${i.version} restored as version ${r.response_item.version}. Checking it now.` };
     },
@@ -155,7 +165,10 @@ export const REVIEW_ANSWER_ACTIONS = {
       const found = newestOf(db, i);
       if ("ok" in found) return found;
       const r = sendBack(db, { response_item_id: found.a.response_item_id, actor_id: principal.actor_id, reason: i.reason });
-      return r.ok ? { ok: true, message: "Sent back to drafting." } : { ok: false, message: r.error };
+      if (!r.ok) return { ok: false, message: r.error };
+      // B5's way back: a question it closed returns to its expert, unless their link no longer works.
+      const again = r.needs_sending ?? [];
+      return { ok: true, message: again.length ? `Sent back to drafting. The questions to ${again.join(" and ")} need sending again: their link no longer works.` : "Sent back to drafting." };
     },
   }),
 
@@ -167,6 +180,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    back: { act: "answer_send_back" },
     input: z.object({
       rfp_id,
       requirement_id,
@@ -190,6 +204,58 @@ export const REVIEW_ANSWER_ACTIONS = {
     },
   }),
 
+  /**
+   * Signet Lite B5 (D-489). Approve, and close the expert questions already sent for this answer, with the person's name
+   * and reason, when the answer came another way. The expert's link says the question is no longer needed. Send back on
+   * this version opens them again. One the expert answered since the dialog opened is never closed.
+   */
+  answer_approve_without_expert: defineAction({
+    name: "answer_approve_without_expert",
+    title: "Approve without the expert's input",
+    describe: "Approves one version of an answer and closes the expert questions sent for it, with the person's reason.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    back: { act: "answer_send_back" },
+    input: z.object({
+      rfp_id,
+      requirement_id,
+      version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
+      reason: z.string().trim().min(1, { error: "Say why it can be approved without the expert." }).max(300).describe("Why the answer needs no expert input now, in the person's words."),
+      sme_question_ids: z.array(z.string().min(1)).max(50).describe("The expert questions the dialog showed as open for this answer, from the RFP's expert questions."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
+    }),
+    person: [
+      { name: "reason", label: "Why it can be approved without the expert", required: true },
+      { name: "override_reason", label: "Why this can go to the buyer as written", required: true },
+    ],
+    preview: (i, { db }) => {
+      const shown = approvePreview(db, i);
+      if ("ok" in shown) return shown;
+      const open = openSentAsks(db, i.requirement_id);
+      if (!open.length) return refuse("invalid_input", "No expert question is open on this answer, so use Approve.");
+      const names = [...new Set(open.map((q) => (q.sme_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name : null) ?? "the expert"))];
+      return {
+        ...shown,
+        says: `${shown.says}, and close the ${open.length === 1 ? "question" : `${open.length} questions`} to ${names.join(" and ")}`,
+        versions: { ...shown.versions, ...Object.fromEntries(open.map((q) => [`sme_questions:${q.sme_question_id}`, digest(q.status)])) },
+      };
+    },
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
+      if (typeof found === "string") return { ok: false, message: found };
+      const unchecked = uncheckedOf(db, found.a.response_item_id);
+      if (unchecked) return { ok: false, message: unchecked };
+      const r = approveWithoutExpert(db, { response_item_id: found.a.response_item_id, actor_id: principal.actor_id, reason: i.reason, seen: i.sme_question_ids, override_reason: i.override_reason || undefined });
+      if (!r.ok) return { ok: false, message: r.error };
+      const names = [...new Set(r.closed.map((c) => c.name ?? "the expert"))];
+      const by = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, principal.actor_id)).get()?.name ?? actorName(principal.actor_id);
+      return { ok: true, message: `Approved by ${by} without ${names.map((n) => `${n}'s`).join(" and ")} input: ${i.reason.trim()}` };
+    },
+  }),
+
   /** Edits never overwrite: this writes version n+1, and an approved answer goes back to review. A person's own words. */
   answer_edit: defineAction({
     name: "answer_edit",
@@ -204,7 +270,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
       if (typeof found === "string") return { ok: false, message: found };
       const r = editResponse(db, { response_item_id: found.a.response_item_id, response_text: i.response_text, actor_id: principal.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
+      if (!r.ok) return refused(db, r, found.q.requirement_id);
       // Checks run by themselves after every edit, sentence by sentence, charged to whoever saved it.
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version ${r.response_item.version}. Checking the new words now.` };
@@ -260,7 +326,7 @@ export const REVIEW_ANSWER_ACTIONS = {
     refresh: rfpAndToday,
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const r = writeResponse(db, { rfp_id: i.rfp_id, requirement_id: i.requirement_id, response_text: i.response_text, actor_id: principal.actor_id });
-      if (!r.ok) return { ok: false, message: r.error };
+      if (!r.ok) return refused(db, r, i.requirement_id);
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
       return { ok: true, message: `Saved ${questionName(db, i.requirement_id) ?? "the answer"} as version 1. Checking it now.` };
     },

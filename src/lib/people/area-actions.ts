@@ -81,6 +81,7 @@ export const AREA_ACTIONS = {
     class: "do",
     who: "super_admin",
     undo: "none",
+    back: { act: "area_remove" },
     input: z.object({
       ...Area,
       subject: z.string().describe("The new subject area's name."),

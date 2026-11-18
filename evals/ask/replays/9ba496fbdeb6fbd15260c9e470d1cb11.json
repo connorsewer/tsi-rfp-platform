@@ -1,0 +1,122 @@
+{
+ "key": "9ba496fbdeb6fbd15260c9e470d1cb11",
+ "pages": "a8eb53f81314f675",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "reasoning-start",
+   "id": "rs_0579dad3b6adeecd006afb2b487db887d1b80cd229fb177031:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0579dad3b6adeecd006afb2b487db887d1b80cd229fb177031",
+     "reasoningEncryptedContent": "gAAAAABq-ytIqpCXe9ByNSLtr6wNj8ppLUhDWNS3JVk-7qQe_Ao-d3zabWqL2Wjan50graz84C0zx_KL_Xxd3hFaPVXw-yqE9TfEyPbnUa6dhpEJlFm23ujbZN4dd_LZjcUTsn9DQYvIyFCYlXd9vwrQY-X-xWkBAt8H2Nud0wgfIjkK7Xko-D2qlqL8Tm-y0I013IMLgr8WMfQOBljVQZPeIMaZYpl5malkgaFUBmsa2nl4C4PY3gldRubgGnQ7Mv0g3sZZB5b9MPpnbyG76LCuCAcfp8_gdm-LvYaeyd_gvs1dDwDmaZqdqWlwxSfclw7nw7HlBnnKQdko0Rbt9k_UIdd1dSPR2L9Cg2MXcms1Un0vI7CBct9olZ4aM1swAReniR-E3PPyQFy8ENaRn-bKSxV4M18P_7qffcGcGW3YWLxqLnMPnUW0FfXPWXNy9GS-49pCBDChh_1mw2pdYzw0mEw8cqvW6cdozE2hq3pKb5Qr1DKK0snnhLZdmmEDRxj4z2FvpYvFxw3L2PNsBOK8CeCXPi3_0nGZARxiSpgunBChtMU6AJe534yUWQO4tM7ZwvkedU_TZrjj4NMvt2cCL-L7YdufBqylNVsgVKUvaXQwWy_zzeEWXXlZ-cPZAGMJvj2dGTHtUzXRf8-Zfu3l3vvnm75bG0vlw6BJICoTsiwMAoabioQAUTfR0_LzI4C5-g3I3MpqDXHrCDAW7xjB7AtYC3s6vZCpfkZEHsQHZ3LYi0-nDzgGEGVkCBnaPKVbm6RbBnf_EBpNzaj8F8kOWlgT3YzO-oirIo_a7wMVEo7JUvHnIRUCj8BnrwFwZ9TgOmDsTIRHq_lIKgxwd3UnYYUBbnNlsNPmjcTnlSF6Us4THpPdHyz3bzSFaHYSQqXNXYjVFK32oNzMHCUj7nC4or2YklpFy9lrtF3EbRFiX91XT0__YysFJtpFJyV3BhbaWiYuVM6MHcZMMdnU6Mq_4qjdBx8aoUFUn04xxF9osGUaKGmuF8J7q9ebIXZp88WdZi-fKgPHTaqGhKCusGaf0_WJzfFlsRlFQJq1_XWS2D5WGIXKg1FPwhmkDkwHxtDej9VXyzQnYe7TK0Szb5qsDsrXgpCiD1X53gJgkSnUADUyDQU1ULGfTQ0kFHWIF6xyLN_B_InLUBiNN5KT7m0GU8FJ0-hhn1DK8EkfBjUk54_CyFFLEf0yh5ZKrmEA73MqASsonoLPPo5nXob6SWn-8wBmURAYwsUdVuWDNVbYjoQKabDH02MNG0t8KwWWbzKUScUp9Xg7ghlnMO0KFqZ5doJxks39kaKOCTxs4bqu803XpPlBf3c-APTPXqjT1SEPjm5ylpP6GkN1STXyMjUcsx9Ze0wtsJUvuQqbN6Q03Jyr2kPnyF4="
+    }
+   }
+  },
+  {
+   "type": "reasoning-end",
+   "id": "rs_0579dad3b6adeecd006afb2b487db887d1b80cd229fb177031:0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "rs_0579dad3b6adeecd006afb2b487db887d1b80cd229fb177031",
+     "reasoningEncryptedContent": "gAAAAABq-ytJmmtvHklKpOKqyRVlBJ42UOXfppTrdHzLwdj_evLw4sGvWE9pL3owGMTE3TEmh9jfpWk1nHBCg6HNXMSFq9tFMkMDw0F2MdwwYWKkxSNqqaA2TBfAjRzcvRBrYY2Ag8dhJhLXguKBXN4puhiM2WxQgHA6v2YO4-ywHBoQZqPTwH4-sZUfsycOJfKpPlRsPOTJ2y4ps2YuGVR5frRrVJT8AIYkjvcmJXdowQ8OTMFkft2ac5dMtlzXWgaXZ7u4ugPJ89Ry5RDrcs35fWd-im8tupIVI9x8G7u8DLBffQrydTEo5MumcsC7V0AdGq8JeAzvGLn2kgT53prTVvb0PW_x40kNTFqc3AozK9NYr0xcF7uxmsG3Qwqr7kORO-Ha8TASRDCnvnoXODKf6LjHN0AB08EWEXGsIehzNR3YY3Cvmpk7EHbisM2G5UaBhqgyFG4xN6SiWuOl40AGoeIFToio2iuLKICl3vAt3Y-pcUiP8CFXQqoPpGwII51uyBsJhraW42umfHPaa6INiKqdy8yBxAIwBoX3oebBNix6AwtrYVeHSPoC_TmuzRIZeZPKt5gC123aBbzvQSiEowydmZbxU3PzUVE7J_bpLqHZWK0EmOsmd7RUNbQslnjXlFnclcwhMHeceZMsRu4fetMVn1gH6mEo66r-UUiqlRHDDZfGxwgGAT1yZ1U6KEzJ9KV_grlTRRknjpX8NIDgltETPw-VxSo_Ro1GNO46ySH4JkzyI-pDRkQF4EV2CSlE3u4YV27hu-r8sb3n-XDO6JVH-N80ZiDVTqASOr1bWmm0aln_D2f1B9SuPyxch92gLmH5FShKoHT6kKJ38OF9w_XCxicLfVZf3KbjuKHFOGPqhE2cRE2Q0rFCVMxOmqFQNbM7BPCVL7JQ7AEqQpaJ68XSUqH3EUTdB5EAdT3NMrz5AUst8jn3QxOi1dMDnLCmOueXHmBgvibu1tqqW3CgeZtWF_GBnsniATjYho9Rm4H1mSu91repZ_A3nMyPmJPqGtWeryz0umPv7mgP6QYOs59E-a60myZscTSr9PD4yfCg6-nvlH6pMzlKrdSG_ZF4rE0g4lmT_5UpnqdiBEg0C7W8wXb0WkySxuDJJRwhG0-ZX8gsd3QOGyyWx7-iDhrmkpWA1BWpey8cvjdQl10QNeWWM7DMBNiacW16z8G9rqwhFYognzKhA11LZwkqNRFqHtzZG2nGlmjO_ti635Ajp2kVd0xlJuIPMt8eOiLZ9K0_FNuajHqzRQnhr_-uKMn-ZWorM51I7V0JjJMpS3oc_wB_Asywk536O18KKp_UG2hS1iJyJE5TmlfKiAHbWv0qFMT8X6O7ncC4SxOi528Y82hhO5rDtgx0SMSTZZVrmlW4dsFbduBdJcZsk5D0WcSlFWClPIqLJW7hp7sdK5zpU6LP7zbXPNK-p98cWcPducOiGXay1DiJSBsPRwW-pVvYtLBxod7GKAhkofgDn0ioiqrdWXf_G5ANiGh3Hev4yboiD0p29Ka-cOqSh8clSAbj4u2jbmROhHwbOIgKVOfQJlQRCX0q1gV9z-DUeL_-QC7VKIFvTZZdwRDRhu_QzCLR0CwnMF4LX9CvqsJ3FiQAZ64AH3ZBLJ0OuZhlLQwBkFa6dHXSgXX6-Ib4VUFN696IiUmFiM8D2UmFqD9p27HNKiEpMAZIyTYixJF9dTh65NH1ouboS-Jh-bsqRU3ziWfVODKbHPNfaKv9nKJIZrbuRZ6RpE8d3i86etleD4ame7LMt-9RPLraU5Bq_SbwXU_rNs4EwBd-7kOc_u6PiwOgFBATgm_21b4v6qVoFnULrPN7sVXh131HzZGLK8LNaP1tLZTDEQm2e49C7u3z78nT1xAPmsJq3tHkzDKhZyvd8iAKhuLQxEuQSHAnq3qp5cd5zHA2CO3vNdRSJuKzCXu5AvirqvOA0tmfxHwovCbRff-WjWDqLzrwDjaynAp5yMH3HCDofR2td-vcEj7WPpWKMyanSiyLiWNySxDBi_BKE14jkCF-DtCBhHg9_ld4MkiLuILapf0QgCiKlf7nk0shJd6QOj8WYbUcHbNvXQ-lLQCIe93cFAFJoBzEX4B28682TjPwq6QUX8_WVjsWWOG9sS3YHJxaeiCyF29FQ6N9F9wf-3b6iJ6RcynG1kdO1AM-oPlHWeXfWmojHqJ0UVLCoc8-Fr8CUZHgSEE-YGb0ZSwJ89-sci404NZAgeed83G4t6uvgVzMmsTVewoOeE6M0y_5pT8uXa8OlIeYR-QEFrT5v-v-J-OrNu9gpeEx7YuvBsw-9HU2xrjT9WMVXNWcVPeWR3a9_NIXBSvHK1zNjrkZRqtwK3YFeJsP9-ZFONPYNdMsgz7puZY_-wLLLTiv6vQwc__TDb0uR8mw0iGt5hUAtffCKSP1cMFqbpy5l_ZrPnoZYwUE30sHFSFw2eWzvA500JttKp-eOari6y6ydw-WImLt0GWjiP5BVGu5zj1h7NmWbBhbFaOQHyxmj84RTNFqT7OEZ6XCXqA47vqPTyFzVruegxP2sbHg9pSXPNx-Gt3tbUmjKqELFA_xzX5s0XbxctYSqxditgmjXmXCXqQI9uK6O_NvfCluvxryfmLnU3wCMgrpUJOV4EcCIJsZi9cHwiOIKvV5XNNR7BtYvh2heKUQgBB3yX3OoxITJjNV5M4ltqE6zav12k4y3OKpWB6KQ66mYJiuhW1heDShll1zbWBio645WcWCVvBa5FdeS8Ljnu6kS9PsQOCVjqZw5PTfqz3ZJLsLTzr4gmTxbCAe0t2-BSC05X6yT_NEHF4dsKF3WfxsJ41dhcCkpl-2ti3rg_2MKgf5uLqnwpIQWcSHtlY-3WA="
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_1AqMV7IWB3f7xBsNVD6omvWH",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_1AqMV7IWB3f7xBsNVD6omvWH",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/requirements?filter=artifacts\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_1AqMV7IWB3f7xBsNVD6omvWH"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_1AqMV7IWB3f7xBsNVD6omvWH",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/requirements?filter=artifacts\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0579dad3b6adeecd006afb2b493e7887d19544c8d609ce44a0"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_7ER1y7dTQ8GGhNqsTxhoaWMR",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_7ER1y7dTQ8GGhNqsTxhoaWMR",
+   "delta": "{\"words\":\"use expert returned signed file as Appendix B form exhibit\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_7ER1y7dTQ8GGhNqsTxhoaWMR"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_7ER1y7dTQ8GGhNqsTxhoaWMR",
+   "toolName": "app_help",
+   "input": "{\"words\":\"use expert returned signed file as Appendix B form exhibit\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0579dad3b6adeecd006afb2b493e9087d19fbd18cd51505a0a"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12741,
+     "noCache": 3,
+     "cacheRead": 12089,
+     "cacheWrite": 649
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 94,
+     "reasoning": 15
+    },
+    "raw": {
+     "input_tokens": 12741,
+     "input_tokens_details": {
+      "cache_write_tokens": 649,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 649
+      },
+      "cached_tokens": 12089
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 15
+     },
+     "total_tokens": 12850
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0579dad3b6adeecd006afb2b46dcd087d1bbb1236b25c7ad7c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

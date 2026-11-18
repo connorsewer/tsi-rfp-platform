@@ -16,12 +16,12 @@ export type OneGateAct = (rfp_id: string, formData: FormData) => Promise<Said>;
 export type SeparateAct = (rfp_id: string, gate_id: string) => Promise<{ ok: boolean; message: string }>;
 
 /**
- * D-402. "Make one gate…" on the selection bar: the picked "Select one" rows become one gate. The first row, in the list's
+ * D-402. "Make one gate from these…" under the selection bar's More (D-535): the picked "Select one" rows become one gate. The first row, in the list's
  * order, keeps its gate and lists every choice; the others are recorded Not a gate. Only a person makes the group, and
  * the server refuses rows under different headings, a decided gate, or a gate out with an expert, in words that say why.
  */
-export function MakeOneGate({ rfpId, rows, make, separate, onDone }: { rfpId: string; rows: Array<{ id: string; name: string; text: string }>; make: OneGateAct; separate?: SeparateAct; onDone: () => void }) {
-  const [open, setOpen] = useState(false);
+export function MakeOneGate({ rfpId, rows, make, separate, onDone, open, onOpenChange }: { rfpId: string; rows: Array<{ id: string; name: string; text: string }>; make: OneGateAct; separate?: SeparateAct; onDone: () => void; /** D-535: the bar's More menu opens it, once the menu has closed. */ open: boolean; onOpenChange: (open: boolean) => void }) {
+  const setOpen = onOpenChange;
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -46,9 +46,6 @@ export function MakeOneGate({ rfpId, rows, make, separate, onDone }: { rfpId: st
   };
   return (
     <>
-      <Button type="button" size="sm" variant="ghost" onClick={() => (setError(null), setOpen(true))} className="max-sm:border-border-strong max-sm:bg-surface max-sm:text-foreground max-sm:shadow-raised">
-        Make one gate…
-      </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

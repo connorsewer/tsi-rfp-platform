@@ -6,6 +6,7 @@ import { headingOf, plainText } from "@/lib/text/rich";
 import { UNUSABLE_TRUST } from "@/lib/retrieve/search";
 import { createRetrievalSnapshot, type SnapshotRow } from "@/lib/retrieve/snapshot";
 import { clip } from "@/lib/text/clip";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 /** D-424: a heading read into one line of text ends as a sentence does, so it never runs into the words after it. */
 export const headingsAsSentences = (md: string) =>
@@ -91,7 +92,7 @@ export function bidSoFar(db: Db, rfp_id: string, except: string | null): Omit<Su
   const current = [...latest.values()].filter((r) => r.item.response_text.trim() && !summaryKind({ requirement_text: r.question, source_label: r.label }));
   if (current.length < SUMMARY_MIN_ANSWERS) return null;
 
-  const approved = (s: string) => s === "approved" || s === "final";
+  const approved = (s: string) => isApprovedStatus(s);
   const ordered = [...current.filter((r) => approved(r.item.status)), ...current.filter((r) => !approved(r.item.status))];
   const counts = new Map<string, number>();
   for (const r of ordered) for (const id of new Set(r.item.source_content_item_ids ?? [])) counts.set(id, (counts.get(id) ?? 0) + (approved(r.item.status) ? 2 : 1));

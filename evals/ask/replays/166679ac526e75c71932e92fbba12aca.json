@@ -1,0 +1,83 @@
+{
+ "key": "166679ac526e75c71932e92fbba12aca",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_00de556ca9127437006afc65d67b6087d18447492b11d08e5b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00de556ca9127437006afc65d67b6087d18447492b11d08e5b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_00de556ca9127437006afc65d67b6087d18447492b11d08e5b",
+   "delta": "I couldn’t find an insurance certificate on this RFP’s required-document list, and it has no exhibit files to choose from. [[/rfps/⟨id:1⟩/requirements]][[/rfps/⟨id:1⟩/exhibits]]\n\nWhich file do you want to use? If you have it, upload it on **Exhibits** using **Upload exhibits**, then tell me which file you uploaded."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_00de556ca9127437006afc65d67b6087d18447492b11d08e5b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_00de556ca9127437006afc65d67b6087d18447492b11d08e5b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13593,
+     "noCache": 3,
+     "cacheRead": 13427,
+     "cacheWrite": 163
+    },
+    "outputTokens": {
+     "total": 130,
+     "text": 130,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13593,
+     "input_tokens_details": {
+      "cache_write_tokens": 163,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 163
+      },
+      "cached_tokens": 13427
+     },
+     "output_tokens": 130,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13723
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_00de556ca9127437006afc65d5599487d18ca963988813b395",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

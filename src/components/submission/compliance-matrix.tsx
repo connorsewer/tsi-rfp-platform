@@ -14,6 +14,7 @@ import { howFrom } from "@/lib/export/placement-words";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE, LINK_INLINE } from "@/components/tsi/text-link";
+import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /**
  * D-030. The compliance matrix under Readiness: open rows first, the rest behind "Show all".
@@ -43,15 +44,10 @@ export function ComplianceMatrix({
   suggest: Act;
 }) {
   const [all, setAll] = useState(false);
-  const router = useRouter();
   // A viewer reads the matrix; confirming where an instruction is met is a writer's.
   const canWrite = useCanWrite();
   // While the suggestions are being found, read the page again now and then so they appear.
-  useEffect(() => {
-    if (!placements.running) return;
-    const t = setInterval(() => router.refresh(), 5000);
-    return () => clearInterval(t);
-  }, [placements.running, router]);
+  useRefreshWhile(placements.running, 5000);
   // A link to the list (the Overview's Mandatory requirements met figure, Readiness's Open the list) opens it on its rows.
   const details = useRef<HTMLDetailsElement>(null);
   useEffect(() => {

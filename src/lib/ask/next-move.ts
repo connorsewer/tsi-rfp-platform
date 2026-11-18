@@ -47,6 +47,7 @@ export const NO_NEXT_MOVE: Readonly<Record<Exclude<ActKind, keyof typeof NEXT_MO
   authorize_submission: "always-human: authorizing submission",
   record_receipt: "always-human: recording the outcome",
   confirm_sent: "always-human: recording the outcome",
+  record_outcome: "always-human: recording the outcome",
   crm_create: "a CRM write waits for its own preview and press",
   crm_match: "a CRM link is a person's call",
   agent_request: "an agent's ask for an always-human act",

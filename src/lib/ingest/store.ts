@@ -8,6 +8,7 @@ import * as E from "@/lib/domain/enums";
 import { pathInside, safeFileName } from "./file-name";
 import { recordEvent } from "@/lib/domain/events";
 import { isBackground } from "./file-roles";
+import { setReplaces } from "./replaces";
 
 export interface AddPackageItemFile {
   path?: string;
@@ -149,26 +150,15 @@ export async function addPackageItems(
       .filter((m) => !replaced.has(m.package_item_id))
       .sort((a, b) => (b.downloaded_or_captured_at ?? "").localeCompare(a.downloaded_or_captured_at ?? ""))[0];
 
+    // D-524: the same function a person's "Replaces" uses, so the link is one fact with one record.
+    // A head another file already replaces (a person chose it) is left as it is.
     if (sameNameMatch) {
-      db.update(package_items)
-        .set({ supersedes_package_item_id: sameNameMatch.package_item_id })
-        .where(eq(package_items.package_item_id, package_item_id))
-        .run();
-      row.supersedes_package_item_id = sameNameMatch.package_item_id;
-      recordEvent(db, {
-        correlation_id: opts.correlation_id,
-        rfp_id,
-        event_type: "package_item.superseded",
-        actor_type,
-        actor_id: file.captured_by,
-        related_object_type: "package_item",
-        related_object_id: package_item_id,
-        metadata: {
-          supersedes_package_item_id: sameNameMatch.package_item_id,
-          original_filename: file.original_filename,
-          identical_bytes: sameNameMatch.checksum === checksum,
-        },
-      });
+      const linked = setReplaces(
+        db,
+        { rfp_id, package_item_id, replaces: sameNameMatch.package_item_id, background: !!file.background, by: { actor_type, actor_id: file.captured_by, correlation_id: opts.correlation_id } },
+        { by_person: false, identical_bytes: sameNameMatch.checksum === checksum },
+      );
+      if (linked.ok) row.supersedes_package_item_id = sameNameMatch.package_item_id;
     }
 
     inserted.push(row);

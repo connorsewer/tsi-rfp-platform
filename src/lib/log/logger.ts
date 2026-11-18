@@ -8,6 +8,7 @@
  * Plain console underneath, so it works in the proxy, server code and the browser alike.
  */
 
+import { countError } from "./error-count";
 import { report } from "./tracker";
 
 export type Level = "info" | "warn" | "error";
@@ -78,6 +79,8 @@ function write(level: Level, scope: string, message: string, fields?: Fields) {
     // Errors also go to the tracker when one is set up, scrubbed the same way. Server only:
     // the browser has no DSN, and its errors come back through /api/client-error.
     if (level === "error" && typeof window === "undefined" && process.env.ERROR_TRACKER_DSN) void report(scope, redact(message), scrub(fields ?? {}) as Fields);
+    // D-428: the server's own count of its errors since it started, for the check after each deploy.
+    if (level === "error" && typeof window === "undefined") countError(scope, fields?.ref);
   } catch {
     // A log line must never be why a request or a timer fails.
   }

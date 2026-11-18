@@ -41,7 +41,7 @@ import { Citation } from "@/components/rfp/citation";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { planPage } from "@/lib/decide/plan-page";
 import { WhoIsOnIt } from "@/components/rfp/who-is-on-it";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { me } from "@/lib/shell/me";
 import { monthDay, plannedDay, plannedLateDays } from "@/lib/format/date";
 import { lateWords } from "@/lib/rfp/deadline-state";
 import { actorName } from "@/lib/shell/people";
@@ -141,8 +141,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
   const shownDates = dates.filter((d) => d.field === "questions_deadline" || d.at || d.found);
   const unconfirmedDates = shownDates.filter((d) => !d.at && d.found).length;
   const canEdit = roleEdits && !closed && (await seesRfpEdits(db, rfp_id));
-  // D-113: a super admin changes the kick-off questions here.
-  const canEditQuestions = canEdit && (await seesSuperAdminEdits());
+  // D-113, D-536: anyone who edits the plan changes the kick-off questions here.
+  const canEditQuestions = canEdit;
 
   const kickoffForm = (
     <KickoffAnswers
@@ -350,7 +350,7 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
               rfpId={rfp_id}
               actorName={signed.name}
               total={load.questions}
-              unassigned={load.unowned}
+              unassigned={load.unowned.questions}
               sections={sections}
               people={[{ id: signed.actorId, name: `${signed.name} (you)`, department: null }, ...writingTeam(db).filter((p) => p.id !== signed.personId)]}
               assignGroup={assignOwnerGroup}

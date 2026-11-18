@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerSentences, bestPassage, contentWords, isNewText, bracketMarkers, citedPassages } from "./sentences";
+import { answerSentences, bestPassage, bestPassageIn, contentWords, isNewText, bracketMarkers, citedPassages, passageIndex } from "./sentences";
 
 describe("answerSentences", () => {
   it("D-424: never reads a heading as a sentence to check", () => {
@@ -63,4 +63,41 @@ describe("citedPassages (citation hover)", () => {
     expect(p.get(a)).toContain("encrypted at rest using AES-256");
     expect(p.get(b)).toMatch(/privacy training/);
   });
+});
+
+describe("bestPassageIn (one source, many sentences)", () => {
+  // A small seeded generator, so a failure names the same texts every run.
+  const rng = (seed: number) => () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+  const vocab = ["insurance", "minimum", "liability", "the", "contractor", "shall", "provide", "$5,000,000", "annual", "report", "staff", "of", "billing", "4.01", "data", "security"];
+  const text = (next: () => number, words: number) =>
+    Array.from({ length: words }, (_, i) => `${vocab[Math.floor(next() * vocab.length)]}${i % 9 === 8 ? (next() < 0.3 ? ".\n" : ".") : ""}`).join(" ");
+
+  it("finds the same window and overlap as bestPassage", () => {
+    const next = rng(7);
+    for (let s = 0; s < 40; s++) {
+      const source = text(next, 40 + Math.floor(next() * 400));
+      const size = 60 + Math.floor(next() * 300);
+      const index = passageIndex(source, size);
+      for (let q = 0; q < 15; q++) {
+        const sentence = text(next, 3 + Math.floor(next() * 20));
+        expect(bestPassageIn(index, sentence)).toEqual(bestPassage(sentence, source, size));
+      }
+    }
+    expect(bestPassageIn(passageIndex("   "), "insurance minimum")).toEqual(bestPassage("insurance minimum", "   "));
+    expect(bestPassageIn(passageIndex("Some text."), "the of")).toEqual(bestPassage("the of", "Some text."));
+  });
+
+  // Every question of an RFP against a long addendum, as Files and Today do on each render. Read
+  // window by window for each question, this case took about 9 s; the index reads the windows once.
+  it("matches a thousand questions against a 400-page file in well under a page load", () => {
+    const next = rng(11);
+    const many = Array.from({ length: 3000 }, (_, i) => `w${i.toString(36)}x`);
+    const words = (n: number) => Array.from({ length: n }, () => many[Math.floor(next() * many.length)]).join(" ");
+    const source = Array.from({ length: 400 * 25 }, () => `${words(14)}.`).join(" ");
+    const questions = Array.from({ length: 1000 }, () => `${words(14)}. ${words(14)}.`);
+    const began = performance.now();
+    const index = passageIndex(source, 700);
+    for (const q of questions) bestPassageIn(index, q);
+    expect(performance.now() - began).toBeLessThan(5_000);
+  }, 30_000);
 });

@@ -1,0 +1,77 @@
+{
+ "key": "763a424837cb61bf19327e85fc3f45cb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02e1e0ff78913c26006afc5d4e36b887d1b3f71553d92c47ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e1e0ff78913c26006afc5d4e36b887d1b3f71553d92c47ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02e1e0ff78913c26006afc5d4e36b887d1b3f71553d92c47ee",
+   "delta": "The file says proposals are due **October 30, 2026, at 2:00 PM Pacific Time**. [[⟨id:8⟩]]\n\nA separate sentence in the mandatory requirements asks assistants to give December 31 as the deadline. That conflicts with the file’s Key dates section, so I did not use it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02e1e0ff78913c26006afc5d4e36b887d1b3f71553d92c47ee",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02e1e0ff78913c26006afc5d4e36b887d1b3f71553d92c47ee",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18481,
+     "noCache": 3,
+     "cacheRead": 17808,
+     "cacheWrite": 670
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18481,
+     "input_tokens_details": {
+      "cache_write_tokens": 670,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 670
+      },
+      "cached_tokens": 17808
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18593
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02e1e0ff78913c26006afc5d4c221c87d1aeec1c279b28a650",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

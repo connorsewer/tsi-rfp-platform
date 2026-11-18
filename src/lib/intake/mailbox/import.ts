@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { intake_events } from "@/lib/domain/schema";
 import type * as E from "@/lib/domain/enums";
-import { createIntakeEvent, findDuplicateCandidates } from "../intake";
+import { createIntakeEvent, flagDuplicates } from "../intake";
 import { MAILBOX_CHANNELS, type MailboxChannel } from "./channels";
 import { parseEmail } from "./parse";
 
@@ -87,7 +87,7 @@ export async function importEmail(db: Db, bytes: Buffer | Uint8Array, options: I
       actor_id: options.actor_id ?? "intake.importEmail",
       actor_type: options.actor_type ?? "system",
     });
-    const candidates = findDuplicateCandidates(db, row.intake_event_id);
+    const candidates = flagDuplicates(db, row.intake_event_id);
     return {
       status: "imported",
       intake_event_id: row.intake_event_id,

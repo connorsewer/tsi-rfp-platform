@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { document_passages, package_items, people, requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { recordEvent } from "@/lib/domain/events";
 import { addRequirement, changeRequirementKinds, editRequirement, joinRows, splitRow } from "./edit";
 import { requirementsView } from "./requirements-view";
@@ -12,7 +12,7 @@ import { requirementsPageView } from "@/lib/ask/views/requirements";
 function setup() {
   const db = openDb(":memory:");
   const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Oakland CC", issuer_name: "Oakland Community College", lifecycle_state: "planning" }).returning().get().rfp_id;
-  db.insert(people).values({ person_id: "neil.r", name: "Neil Reforsado" }).run();
+  db.insert(people).values({ person_id: "neil.r", name: "Neil Reforsado" }).onConflictDoUpdate({ target: people.person_id, set: { name: sql`excluded.name` } }).run();
   const file = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "Sample Agreement.docx", normalized_display_name: "Sample Agreement", captured_by: "neil.r", storage_reference: "unused/a.docx", document_type: "terms" }).returning().get().package_item_id;
   let n = 0;
   // A row read from the file: its words are the file's own.

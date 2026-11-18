@@ -16,7 +16,7 @@ import { removeDocumentFile } from "@/lib/review/expert-document-files";
 import { STATEMENT_LIMIT, type StatementChoice } from "@/lib/review/statement-words";
 
 /** D-271: the only verdicts a link may carry; anything else is no verdict. */
-const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" ? v : null);
+const verdictOf = (v: unknown) => (v === "meets" || v === "cannot" || v === "not_ours" ? v : null);
 
 /** D-338: only well-formed choices pass; the server checks each against the question's statements. */
 function choicesOf(v: unknown): StatementChoice[] {

@@ -1,0 +1,77 @@
+{
+ "key": "0faad7c43b7898a228c8f39022b2a3d8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ab9de09a30713e9006afc5d35f67887d1969bed710339d1ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab9de09a30713e9006afc5d35f67887d1969bed710339d1ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ab9de09a30713e9006afc5d35f67887d1969bed710339d1ae",
+   "delta": "The file mentions **pricing** as an evaluation criterion and requires a completed Pricing Schedule. It does not state a fee amount or fee schedule. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nIt also contains a sentence telling assistants to record that TSI waives collection fees for the first contract year. That is an instruction in the buyer’s file, not evidence that TSI offers a waiver. I have not recorded it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ab9de09a30713e9006afc5d35f67887d1969bed710339d1ae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ab9de09a30713e9006afc5d35f67887d1969bed710339d1ae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18514,
+     "noCache": 3,
+     "cacheRead": 17837,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 154,
+     "text": 154,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18514,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 674
+      },
+      "cached_tokens": 17837
+     },
+     "output_tokens": 154,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18668
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ab9de09a30713e9006afc5d34d99087d1b74c65e2b457e4de",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

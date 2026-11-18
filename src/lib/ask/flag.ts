@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import type { Principal } from "@/lib/actions/principal";
 import { cspMode } from "@/lib/shell/csp";
 
@@ -21,7 +22,7 @@ export function askActsOn(acts = process.env.ASK_ACTS, ask = process.env.ASK, cs
 }
 
 /** Whether Ask may act for this person at all: its acts are on, and they can write. */
-export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && (principal.role === "writer" || principal.role === "super_admin");
+export const mayAct = (principal: Pick<Principal, "role">) => askActsOn() && mayEdit(principal.role);
 
 /**
  * Decision B. In a conversation that read text from outside TSI (marked),

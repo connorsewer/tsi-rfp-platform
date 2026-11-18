@@ -9,9 +9,9 @@ const COLS = ["", "@xl:grid-cols-1", "@xl:grid-cols-2", "@xl:grid-cols-3", "@xl:
 
 /**
  * D-193 section 2, PR 4: the numbers people quote in a status meeting, in a card (DESIGN.md rule 4, D-299). The
- * answers' progress leads it as one bar in ink (approved, then drafted, then the rest), and the counts sit under it at
+ * answers' progress leads it as one bar in ink (done, then drafted, then the rest), and the counts sit under it at
  * `figure-sm`, a step under the page's lead so the lead still wins a squint. Each count is one link over its figure
- * and label to the list it counts, named in words ("18 of 62 answers approved"); the figure is never blue. On a phone
+ * and label to the list it counts, named in words ("18 of 62 questions done"); the figure is never blue. On a phone
  * each count is a row: its label, then the figure at the end. AI spend is a property now, On the record.
  */
 export function Measures({
@@ -23,7 +23,7 @@ export function Measures({
   measures: Measure[];
   closed: boolean;
   /** The answers' progress, from the run: what the bar draws. */
-  progress: { approved: number; drafted: number; total: number } | null;
+  progress: { done: number; drafted: number; total: number } | null;
   footer?: React.ReactNode;
 }) {
   // Change 9: while the RFP is open, days left restates the header's deadline; the closed tile (intake to submit) stays.
@@ -61,14 +61,14 @@ export function Measures({
   );
 }
 
-/** The answers in one ink bar: approved solid, drafted a step lighter, the rest the track. Said in words for assistive tech. */
-function ProgressBar({ approved, drafted, total }: { approved: number; drafted: number; total: number }) {
-  const inDraft = Math.max(0, drafted - approved);
-  const rest = Math.max(0, total - approved - inDraft);
+/** The questions in one ink bar: done solid, drafted a step lighter, the rest the track. Said in words for assistive tech. */
+function ProgressBar({ done, drafted, total }: { done: number; drafted: number; total: number }) {
+  const inDraft = Math.max(0, drafted - done);
+  const rest = Math.max(0, total - done - inDraft);
   const pct = (n: number) => `${(n / total) * 100}%`;
   return (
-    <div role="img" aria-label={`${count(approved, "answer")} approved, ${inDraft} more drafted, ${rest} not drafted, of ${total}`} className="flex h-2 gap-px overflow-hidden rounded-bar bg-track">
-      {approved > 0 && <span className="h-full min-w-1 bg-fill-strong" style={{ width: pct(approved) }} />}
+    <div role="img" aria-label={`${count(done, "question")} done, ${inDraft} more drafted, ${rest} not drafted, of ${total}`} className="flex h-2 gap-px overflow-hidden rounded-bar bg-track">
+      {done > 0 && <span className="h-full min-w-1 bg-fill-strong" style={{ width: pct(done) }} />}
       {inDraft > 0 && <span className="h-full min-w-1 bg-data-3" style={{ width: pct(inDraft) }} />}
     </div>
   );

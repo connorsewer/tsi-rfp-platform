@@ -5,6 +5,7 @@ import { and, eq, isNull, max } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, exhibit_ties, exhibit_versions, required_artifacts, requirements, rfp_exhibits } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
+import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
 import { providedByCopy } from "@/lib/library/artifacts";
 import { DOCUMENT_ORIGIN, LIBRARY_FILE_DIR, type StoredFile } from "@/lib/retrieve/import/documents";
 import { labelFixer } from "@/lib/rfp/source-label";
@@ -85,7 +86,7 @@ export function addExhibit(
 export function libraryFile(db: Db, content_item_id: string, dir: string = LIBRARY_FILE_DIR): { ok: true; title: string; file: StoredFile; bytes: Buffer } | { ok: false; message: string } {
   const item = db.select().from(content_items).where(eq(content_items.content_item_id, content_item_id)).get();
   const file = (item?.metadata as { file?: StoredFile } | null)?.file;
-  if (!item || item.origin !== DOCUMENT_ORIGIN || !file) return { ok: false, message: "That file is not in the library any more." };
+  if (!item || item.origin !== DOCUMENT_ORIGIN || !file) return { ok: false, message: "That file is not in the library any more. Reload and choose another." };
   if (!/^[a-f0-9]{64}(\.[a-z0-9]{1,8})?$/.test(file.stored)) return { ok: false, message: `${item.title}'s file cannot be read.` };
   try {
     return { ok: true, title: item.title, file, bytes: fs.readFileSync(path.join(dir, file.stored)) };
@@ -130,17 +131,22 @@ export function tieExhibit(db: Db, input: { rfp_id: string; exhibit_id: string; 
   const name = exhibitName(db, e);
   if (liveTie(db, e.exhibit_id, req.requirement_id)) return { ok: false, message: `Nothing changed: ${name} is already tied to ${req.label}.` };
   const tie_id = randomUUID();
-  db.insert(exhibit_ties).values({ tie_id, exhibit_id: e.exhibit_id, requirement_id: req.requirement_id, rfp_id: input.rfp_id, tied_by: input.actor_id, tied_at: now.toISOString() }).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "exhibit.tied",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    correlation_id: randomUUID(),
-    new_state: "tied",
-    related_object_type: "exhibit",
-    related_object_id: e.exhibit_id,
-    metadata: { exhibit: name, tie_id, requirement_id: req.requirement_id, label: req.label },
+  const correlation_id = randomUUID();
+  db.transaction((tx) => {
+    tx.insert(exhibit_ties).values({ tie_id, exhibit_id: e.exhibit_id, requirement_id: req.requirement_id, rfp_id: input.rfp_id, tied_by: input.actor_id, tied_at: now.toISOString() }).run();
+    recordEvent(tx, {
+      rfp_id: input.rfp_id,
+      event_type: "exhibit.tied",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      new_state: "tied",
+      related_object_type: "exhibit",
+      related_object_id: e.exhibit_id,
+      metadata: { exhibit: name, tie_id, requirement_id: req.requirement_id, label: req.label },
+    });
+    // D-528: the tie that fills the last empty slot starts final QA, in this transaction.
+    startWhenDone(tx, { rfp_id: input.rfp_id, actor_id: input.actor_id, correlation_id, by: { tie_id } });
   });
   return { ok: true, message: `${name} tied to ${req.label}.`, exhibit_id: e.exhibit_id };
 }
@@ -152,18 +158,23 @@ export function untieExhibit(db: Db, input: { rfp_id: string; exhibit_id: string
   const tie = liveTie(db, input.exhibit_id, input.requirement_id);
   const name = exhibitName(db, e);
   if (!req || !tie) return { ok: false, message: `Nothing changed: ${name} is not tied to ${req?.label ?? "that requirement"}.` };
-  db.update(exhibit_ties).set({ untied_by: input.actor_id, untied_at: now.toISOString() }).where(eq(exhibit_ties.tie_id, tie.tie_id)).run();
-  recordEvent(db, {
-    rfp_id: input.rfp_id,
-    event_type: "exhibit.untied",
-    actor_type: "user",
-    actor_id: input.actor_id,
-    correlation_id: randomUUID(),
-    previous_state: "tied",
-    new_state: "untied",
-    related_object_type: "exhibit",
-    related_object_id: e.exhibit_id,
-    metadata: { exhibit: name, tie_id: tie.tie_id, requirement_id: req.requirement_id, label: req.label },
+  const correlation_id = randomUUID();
+  db.transaction((tx) => {
+    tx.update(exhibit_ties).set({ untied_by: input.actor_id, untied_at: now.toISOString() }).where(eq(exhibit_ties.tie_id, tie.tie_id)).run();
+    recordEvent(tx, {
+      rfp_id: input.rfp_id,
+      event_type: "exhibit.untied",
+      actor_type: "user",
+      actor_id: input.actor_id,
+      correlation_id,
+      previous_state: "tied",
+      new_state: "untied",
+      related_object_type: "exhibit",
+      related_object_id: e.exhibit_id,
+      metadata: { exhibit: name, tie_id: tie.tie_id, requirement_id: req.requirement_id, label: req.label },
+    });
+    // D-528: untying the tie that started final QA moves the RFP back.
+    reopenWhenUndone(tx, { rfp_id: input.rfp_id, actor_id: input.actor_id, correlation_id, by: { tie_id: tie.tie_id } });
   });
   return { ok: true, message: `${name} untied from ${req.label}.`, exhibit_id: e.exhibit_id };
 }
