@@ -1,6 +1,6 @@
 import { label } from "@/lib/rfp/labels";
 import { encode } from "@/lib/tsi/governance-map";
-import { NONE, type FacetKey } from "@/lib/library/facets";
+import { NONE, SENT_BEFORE, type FacetKey } from "@/lib/library/facets";
 import { CLEANUP_LABELS, type CleanupFlag } from "@/lib/library/cleanup";
 import { cleanupListLabel } from "@/lib/library/cleanup-lists";
 import { SHELF_LABELS, isShelf } from "@/lib/library/shelves";
@@ -49,6 +49,7 @@ export function typeLabel(value: string): string {
 }
 
 export function trustLabel(value: string): string {
+  if (value === SENT_BEFORE) return "Sent before";
   return encode("trust", value).label;
 }
 

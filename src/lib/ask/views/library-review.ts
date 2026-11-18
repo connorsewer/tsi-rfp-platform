@@ -5,7 +5,7 @@ import { defineView } from "../view";
 import { entryWords } from "./library";
 import { flagOf } from "./library-inbox";
 import { sentSinceCached, usedOf } from "@/lib/library/used";
-import { SENT_BEFORE_NOTE, sentBeforeBatch, type SentBeforeBatchItem } from "@/lib/library/sent-before-batch";
+import { sentBeforeBatch, type SentBeforeBatchItem } from "@/lib/library/sent-before-batch";
 
 /**
  * Library › To review (D-049), opened on `?v=`, `?owner=` and `?id=` as the page is: the queue's
@@ -13,8 +13,9 @@ import { SENT_BEFORE_NOTE, sentBeforeBatch, type SentBeforeBatchItem } from "@/l
  * what to check before approving. An unreviewed import's title and words, and the claims the
  * checks quote from them, come back marked.
  *
- * D-378 PR 2: on the Sent before view (`v=sent`) it also returns the owner's batch, the entries a person can
- * confirm at once with library_bulk_decide_trust (choice approve, the note it gives), and the ones to read first.
+ * D-378 PR 2: on the Sent before view (`v=sent`) it also returns the owner's batch: the entries a person can
+ * confirm at once with the Confirm button in the band on this page, and the ones to read first. A batch of
+ * trust decisions has no Ask card (D-181), so Ask points the person to that button.
  */
 export const libraryReviewView = defineView({
   route: "/content/review",
@@ -76,8 +77,8 @@ export const libraryReviewView = defineView({
             ready: batch.ready.map(line),
             read_first: batch.read_first.map(line),
             most_at_once: batch.max,
-            confirm_with: { act: "library_bulk_decide_trust", choice: "approve_trusted", note: SENT_BEFORE_NOTE },
-            per_owner: [...batch.per_owner].map(([id, n]) => ({ owner: id ? name(id) : "no owner", entries: n })),
+            confirm_with: "The person presses Confirm in the band at the top of the queue on this page; it approves the ticked entries under their name, with Undo. Ask has no card for it.",
+            per_owner: [...batch.per_owner].map(([id, n]) => ({ owner: id === "none" ? "no owner" : name(id), owner_param: id, entries: n })),
           }
         : null,
       next: p.next,

@@ -136,7 +136,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("trust", {
           header: "Trust",
-          cell: (c) => <TrustChip status={c.getValue()} />,
+          cell: (c) => <TrustChip status={c.getValue()} sent={c.row.original.sent} />,
         }),
         helper.accessor("topic", {
           header: "Topic",

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { readFirstReason, sentBeforeBatch } from "./sent-before-batch";
+import { bulkTrustDecision, undoBulkChange } from "./bulk";
+import { lastSentBeforeBatch, readFirstReason, SENT_BEFORE_NOTE, sentBeforeBatch } from "./sent-before-batch";
 
 const NOW = new Date("2026-11-04T12:00:00Z");
 const PLAIN =
@@ -50,7 +51,7 @@ describe("Sent before batch (D-378 PR 2)", () => {
     ]);
     expect(b.per_owner.get(lisa)).toBe(2);
     expect(b.per_owner.get(neil)).toBe(1);
-    expect(b.per_owner.get("")).toBe(1);
+    expect(b.per_owner.get("none")).toBe(1);
     expect(sentBeforeBatch(db, { owner: null, now: NOW }).ready.map((i) => i.id)).toEqual([none]);
     expect(sentBeforeBatch(db, { now: NOW }).ready).toHaveLength(3);
   });
@@ -58,10 +59,32 @@ describe("Sent before batch (D-378 PR 2)", () => {
   it("names why an answer should be read first", () => {
     expect(readFirstReason("TSI holds a SOC 2 Type II report.")).toBe("Names a certification");
     expect(readFirstReason("Our NMLS license number is 1234567.")).toBe("States licenses or bonds");
+    expect(readFirstReason("TSI is licensed to collect in every state that requires it.")).toBe("States licenses or bonds");
     expect(readFirstReason("TSI will indemnify the client against claims.")).toBe("Sets a contract term");
     expect(readFirstReason("We work 1,200 accounts a day.")).toBe("States a number");
     expect(readFirstReason("Fees start at $12 per account.")).toBe("States a number");
     expect(readFirstReason("Founded in 1970, TSI trains every collector.")).toBeNull();
     expect(readFirstReason(PLAIN)).toBeNull();
+  });
+
+  it("confirms a batch under the person who pressed, and offers its Undo until it is undone", () => {
+    const db = openDb(":memory:");
+    const lisa = person(db, "Lisa");
+    const neil = person(db, "Neil");
+    const a = entry(db, "A", PLAIN, lisa);
+    const b = entry(db, "B", PLAIN, lisa);
+    for (const id of [a, b]) {
+      shipped(db, id, "Denver Health", "2026-03-01", PLAIN);
+      shipped(db, id, "City of Oakland", "2026-08-15", PLAIN);
+    }
+    expect(lastSentBeforeBatch(db, NOW)).toBeNull();
+    const ids = sentBeforeBatch(db, { owner: lisa, now: NOW }).ready.map((i) => i.id);
+    const r = bulkTrustDecision(db, { ids, choice: "approve_trusted", note: SENT_BEFORE_NOTE, actor_id: neil });
+    expect(r.ok).toBe(true);
+    const last = lastSentBeforeBatch(db, new Date());
+    expect(last).toMatchObject({ actor_id: neil, entries: 2, batch_id: r.ok ? r.batch_id : "" });
+    expect(sentBeforeBatch(db, { owner: lisa }).ready).toEqual([]);
+    expect(undoBulkChange(db, { batch_id: last!.batch_id, actor_id: lisa }).ok).toBe(true);
+    expect(lastSentBeforeBatch(db, new Date())).toBeNull();
   });
 });

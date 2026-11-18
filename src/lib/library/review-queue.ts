@@ -1,6 +1,6 @@
 import type { Db } from "@/lib/domain/db";
 import { isRetired } from "@/lib/domain/trust-sets";
-import { awaitsFirstReview, sortRows, type LibraryRow } from "./facets";
+import { awaitsFirstReview, NONE, sortRows, type LibraryRow } from "./facets";
 import { loadLibraryRows } from "./load";
 import { sentBefore, type SentBefore } from "./sent-before";
 import { shippedEvidence, type ShippedEvidence } from "./shipped";
@@ -67,8 +67,10 @@ const topUsed = (rows: LibraryRow[]) => new Set(topUsedRows(rows).map((r) => r.i
 
 export function reviewQueue(db: Db, view: ReviewView = "all", rows: LibraryRow[] = loadLibraryRows(db), opts: ReviewQueueOptions = {}): ReviewQueue {
   const evidence = opts.evidence ?? shippedEvidence(db);
-  const proven = opts.proven ?? sentBefore(db);
-  const scoped = opts.owner ? rows.filter((r) => r.owner === opts.owner) : rows;
+  // The rows carry Sent before when load.ts read them; rows from elsewhere are read here.
+  const proven = opts.proven ?? (rows.some((r) => r.sent !== undefined) ? new Map(rows.filter((r) => r.sent).map((r) => [r.id, r.sent!] as const)) : sentBefore(db));
+  // `owner` "none" is the entries nobody owns.
+  const scoped = opts.owner ? rows.filter((r) => (opts.owner === NONE ? !r.owner : r.owner === opts.owner)) : rows;
   const back = sortRows(scoped.filter(returned), "priority");
   const first = sortRows(scoped.filter(awaitsFirstReview), "priority");
   const sent = byProof(first, proven, evidence);

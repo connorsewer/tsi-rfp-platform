@@ -8,6 +8,7 @@
  * doesn't zero the other LOB options.
  */
 
+import type { SentBefore } from "./sent-before";
 import { RETIRED_TRUST } from "./cleanup";
 import { listsTakeFolded } from "./cleanup-lists";
 import { DAY_MS } from "@/lib/time/day";
@@ -46,7 +47,12 @@ export interface LibraryRow {
   list?: string | null;
   /** D-258 part 3: what the pass found for the flag that put it on that list, in one line (cleanup-reason.ts). */
   reason?: string | null;
+  /** D-378 PR 2: Sent before (sent-before.ts), with how many bids and the latest; load.ts sets it. */
+  sent?: SentBefore | null;
 }
+
+/** D-378 PR 2: the Trust filter's value for a Sent before entry. It is a level of its own, between Unreviewed and Approved. */
+export const SENT_BEFORE = "sent_before";
 
 export const QUEUES = ["review", "unreviewed", "expiring"] as const;
 export type Queue = (typeof QUEUES)[number];
@@ -75,7 +81,7 @@ function facetValues(row: LibraryRow, key: FacetKey): string[] {
     case "shelf":
       return [row.shelf];
     case "trust":
-      return [row.trust];
+      return [row.sent ? SENT_BEFORE : row.trust];
     case "cleanup":
       return row.cleanup;
     case "lob":

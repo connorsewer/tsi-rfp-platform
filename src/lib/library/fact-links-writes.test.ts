@@ -101,7 +101,7 @@ describe("fact links kept on every write", () => {
  * with what they set. A new write fails this until it is sorted into one or the other.
  */
 const WRITES: Record<string, { writes: number; refreshes: boolean; why: string }> = {
-  "ask/eval/fixture.ts": { writes: 2, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
+  "ask/eval/fixture.ts": { writes: 3, refreshes: false, why: "test data; the Ask replays are recorded on it as it is" },
   "domain/trust.ts": { writes: 1, refreshes: true, why: "trust decisions" },
   "evals/draft-eval.ts": { writes: 2, refreshes: false, why: "test data for the drafting eval" },
   "evals/ui-fixture.ts": { writes: 1, refreshes: false, why: "test data; scripts/seed-ui-fixture.ts refreshes once after it" },

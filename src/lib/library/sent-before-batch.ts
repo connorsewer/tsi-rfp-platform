@@ -1,7 +1,9 @@
-import { and, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, like, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { content_items, outcome_records, rfp_opportunities, shipped_answers } from "@/lib/domain/schema";
+import { content_items, outcome_records, rfp_opportunities, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { undoId } from "./bulk";
+import { NONE } from "./facets";
 import { sentBefore, type SentBefore } from "./sent-before";
 
 /**
@@ -36,7 +38,7 @@ export interface SentBeforeBatch {
   owner: string | null | undefined;
   ready: SentBeforeBatchItem[];
   read_first: SentBeforeBatchItem[];
-  /** Sent before entries per owner id ("" for no owner), for the owner select. */
+  /** Sent before entries per owner id ("none" for no owner), for the owner select. */
   per_owner: Map<string, number>;
   /** The most one batch may confirm: the bulk approval limit. */
   max: number;
@@ -45,7 +47,7 @@ export interface SentBeforeBatch {
 /** The checks behind "Read these first", in the order a reason is named. Plain words, one per line in the sheet. */
 const READ_FIRST: Array<[RegExp, string]> = [
   [/\b(?:SOC\s?[12]|SSAE|ISO\s?\d{4,5}|HITRUST|PCI(?:\s?DSS)?|FISMA|FedRAMP|NIST|HIPAA|certifi(?:ed|cation))/i, "Names a certification"],
-  [/\blicen[cs]e(?:s|d)?\b.{0,40}?(?:number|no\.|#|\d{3,})|\bNMLS\b|\bbond(?:ed)?\b/i, "States licenses or bonds"],
+  [/\blicen[cs](?:e|ed|es|ing)\b|\bNMLS\b|\bbond(?:ed|s)?\b/i, "States licenses or bonds"],
   [/\bindemnif|\blimitation of liability|\bliability insurance|\binsurance\b.{0,40}\$|\bwarrant(?:y|ies)\b|\btermination\b|\bpenalt(?:y|ies)\b|\bservice level agreement|\bliquidated damages/i, "Sets a contract term"],
   [/\$\s?\d|\b\d+(?:\.\d+)?\s?(?:%|percent\b)|\b\d{1,3}(?:,\d{3})+\b|\b(?!(?:19|20)\d{2}\b)\d{2,}\b/i, "States a number"],
 ];
@@ -80,7 +82,7 @@ function bidNames(db: Db, proven: ReadonlyMap<string, SentBefore>): Map<string, 
  * The batch for one owner (`owner` an id, null for no owner, undefined for everyone). Ready entries come
  * most bids first, then most used; the read-first list follows the same order.
  */
-export function sentBeforeBatch(db: Db, opts: { owner?: string | null; now?: Date; proven?: ReadonlyMap<string, SentBefore> } = {}): SentBeforeBatch {
+export function sentBeforeBatch(db: Db, opts: { owner?: string | null;  now?: Date; proven?: ReadonlyMap<string, SentBefore> } = {}): SentBeforeBatch {
   const proven = opts.proven ?? sentBefore(db, { now: opts.now });
   const max = policy.library.bulk_approve_max.value;
   const per_owner = new Map<string, number>();
@@ -90,8 +92,10 @@ export function sentBeforeBatch(db: Db, opts: { owner?: string | null; now?: Dat
     .from(content_items)
     .where(inArray(content_items.content_item_id, [...proven.keys()]))
     .all();
-  for (const r of rows) per_owner.set(r.owner ?? "", (per_owner.get(r.owner ?? "") ?? 0) + 1);
-  const mine = opts.owner === undefined ? rows : rows.filter((r) => (r.owner ?? null) === opts.owner);
+  for (const r of rows) per_owner.set(r.owner ?? NONE, (per_owner.get(r.owner ?? NONE) ?? 0) + 1);
+  // `owner` null or "none" is the entries nobody owns.
+  const want = opts.owner === NONE ? null : opts.owner;
+  const mine = want === undefined ? rows : rows.filter((r) => (r.owner ?? null) === want);
   const names = bidNames(db, proven);
   const items: SentBeforeBatchItem[] = mine
     .map((r) => {
@@ -112,3 +116,28 @@ export function sentBeforeBatch(db: Db, opts: { owner?: string | null; now?: Dat
 /** The note stored with each approval the batch records: the evidence, in words. */
 export const SENT_BEFORE_NOTE = "Confirmed from Sent before: TSI sent these words in 2 or more bids in the last 12 months.";
 
+
+/** How long the To review band offers Undo on the latest confirmed batch, in days. Library › Activity keeps it after. */
+const UNDO_DAYS = 14;
+
+export interface LastSentBeforeBatch {
+  batch_id: string;
+  actor_id: string;
+  entries: number;
+  at: string;
+}
+
+/** The latest Sent before batch someone confirmed, while it can still be undone from the To review band; null when none or undone. */
+export function lastSentBeforeBatch(db: Db, now = new Date()): LastSentBeforeBatch | null {
+  const since = new Date(now.getTime() - UNDO_DAYS * 86_400_000).toISOString();
+  const last = db
+    .select({ batch_id: workflow_events.correlation_id, actor_id: workflow_events.actor_id, entries: sql<number>`count(*)`, at: sql<string>`max(${workflow_events.event_at})` })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.event_type, "content.trust_status_changed"), eq(workflow_events.reason, SENT_BEFORE_NOTE), like(workflow_events.correlation_id, "bulk-%"), sql`${workflow_events.event_at} >= ${since}`))
+    .groupBy(workflow_events.correlation_id, workflow_events.actor_id)
+    .orderBy(desc(sql`max(${workflow_events.sequence})`))
+    .get();
+  if (!last?.batch_id) return null;
+  const undone = db.select({ s: workflow_events.sequence }).from(workflow_events).where(eq(workflow_events.correlation_id, undoId(last.batch_id))).get();
+  return undone ? null : { batch_id: last.batch_id, actor_id: last.actor_id, entries: Number(last.entries), at: last.at };
+}
