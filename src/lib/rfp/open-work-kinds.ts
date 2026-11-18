@@ -12,7 +12,7 @@ import { personnelStates } from "@/lib/library/key-personnel";
 import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { sendChecksAtApproval } from "@/lib/export/send-rules";
-import { doneCounts, type DoneCounts } from "@/lib/review/question-done";
+import { countDone, questionStates, type DoneCounts } from "@/lib/review/question-done";
 import { labelFixer } from "./source-label";
 
 /**
@@ -29,7 +29,18 @@ export interface OpenWorkReads {
   now: Date;
   /** A requirement's label as people see it: its fixed source label, else "#n". */
   ref: (requirement_id: string, fallback: string) => string;
+  /** D-481 step 3: the person a row waits on, its writer (a question) or its expert (an instruction's gate); null for nobody. */
+  personOf: (requirement_id: string) => string | null;
 }
+
+/** How many of a kind's open things wait on each person; null holds the ones nobody is set for. */
+export type ByPerson = Map<string | null, number>;
+
+const tally = (people: (string | null)[]): ByPerson => {
+  const by: ByPerson = new Map();
+  for (const p of people) by.set(p, (by.get(p) ?? 0) + 1);
+  return by;
+};
 
 export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads {
   const fix = labelFixer(db, rfp_id);
@@ -42,13 +53,15 @@ export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads 
       const r = reqs.get(id);
       return r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : fallback;
     },
+    personOf: (id) => reqs.get(id)?.proposed_domain_owner_id ?? null,
   };
 }
 
-/** Questions not done (D-480). */
-export const questionsNotDone = (r: OpenWorkReads): DoneCounts & { open: boolean } => {
-  const c = doneCounts(r.db, r.rfp_id);
-  return { ...c, open: !(c.questions > 0 && c.questions - c.done === 0) };
+/** Questions not done (D-480), and how many of them wait on each writer. */
+export const questionsNotDone = (r: OpenWorkReads): DoneCounts & { open: boolean; byWriter: ByPerson } => {
+  const states = questionStates(r.db, r.rfp_id);
+  const c = countDone(states);
+  return { ...c, open: !(c.questions > 0 && c.questions - c.done === 0), byWriter: tally(states.filter((q) => !q.done).map((q) => q.owner)) };
 };
 
 /** Approved answers whose approved version the checks never read. */
@@ -63,26 +76,27 @@ export function answersNotChecked(r: OpenWorkReads): { approved: number; uncheck
 }
 
 /** D-423: a best guess's [To confirm] blanks, per answer. Also the advisory leftovers (a blank or an unfilled [ClientName]). */
-export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]; leftovers: string[]; open: boolean } {
+export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]; leftovers: string[]; open: boolean; byWriter: ByPerson } {
   const latest = [...latestResponses(r.db, r.rfp_id)];
-  const blanks = latest.flatMap(([id, a]) => {
+  const withBlanks = latest.filter(([, a]) => blanksOf(a.response_text).length > 0);
+  const blanks = withBlanks.map(([id, a]) => {
     const n = blanksOf(a.response_text).length;
-    return n ? [`${r.ref(id, "an answer")} (${n === 1 ? "1 blank" : `${n} blanks`})`] : [];
+    return `${r.ref(id, "an answer")} (${n === 1 ? "1 blank" : `${n} blanks`})`;
   });
   // A best guess's blanks have their own line, which stops the bid; the leftovers are a person's read.
   const leftovers = latest.flatMap(([id, a]) => (leftoversIn(a.response_text.replace(BLANK, " ")).length ? [r.ref(id, "an answer")] : []));
-  return { answers: latest.length, blanks, leftovers, open: blanks.length > 0 };
+  return { answers: latest.length, blanks, leftovers, open: blanks.length > 0, byWriter: tally(withBlanks.map(([id]) => r.personOf(id))) };
 }
 
-/** Gates a person has not decided. */
-export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boolean } {
-  const refs = r.db
+/** Gates a person has not decided, and how many wait on each expert. */
+export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boolean; byExpert: ByPerson } {
+  const rows = r.db
     .select({ requirement_id: requirement_gates.requirement_id })
     .from(requirement_gates)
     .where(and(eq(requirement_gates.rfp_id, r.rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
-    .all()
-    .map((g) => r.ref(g.requirement_id, "a requirement"));
-  return { refs, open: refs.length > 0 };
+    .all();
+  const refs = rows.map((g) => r.ref(g.requirement_id, "a requirement"));
+  return { refs, open: refs.length > 0, byExpert: tally(rows.map((g) => r.personOf(g.requirement_id))) };
 }
 
 /** The buyer's forms and exhibits (D-150, D-021, D-024), and the package items marked pricing or submission form. */

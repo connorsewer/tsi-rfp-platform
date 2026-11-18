@@ -24,13 +24,15 @@ function seed(text = "Yes, TSI does this.", checks: Partial<typeof S.portal_chec
 }
 
 describe("S5a: the Send page's stops", () => {
-  it("lists exactly what stops the send, in the Checklist's words, each with its own place", () => {
+  it("lists exactly what stops the send, in open work's words, each with its own place", () => {
     vi.stubEnv("SEND_CHECKS", "at_approval");
     vi.stubEnv("FINAL_QA_START", "press");
     const { db, rfp_id } = seed("TSI keeps records for [To confirm: how many years] years.");
     const page = sendPage(db, rfp_id, NOW);
-    expect(page.stops.map((s) => s.key)).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
-    expect(page.stops.find((s) => s.key === "no_guess_blanks")?.place).toEqual({ href: `/rfps/${rfp_id}/drafting?filter=all&q=To+confirm`, words: "Fill it" });
+    // One stop per line: per person for the kinds a person holds, so every check that stops the send is there.
+    expect([...new Set(page.stops.map((s) => s.key.split(":")[0]))]).toEqual(stopping(openWork(db, rfp_id, NOW), "send").map((i) => i.check));
+    expect(page.stops.find((s) => s.key === "no_guess_blanks:nobody")).toMatchObject({ problem: "1 answer has a blank marked To confirm." });
+    expect(page.stops.find((s) => s.key === "no_guess_blanks:nobody")?.place).toEqual({ href: `/rfps/${rfp_id}/drafting?filter=all&q=To+confirm`, words: "Fill it" });
     expect(page.stops.every((s) => s.place !== null)).toBe(true);
     expect(page).toMatchObject({ authorized: false, received: false });
   });
