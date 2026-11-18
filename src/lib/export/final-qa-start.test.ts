@@ -10,7 +10,10 @@ import { STARTED_BY_LAST_DONE } from "./final-qa-start";
 import { submissionChecklist } from "./submission";
 
 // D-528 is pending Connor, so these tests turn it on; the last describe holds it off.
-beforeEach(() => vi.stubEnv("FINAL_QA_START", "itself"));
+beforeEach(() => {
+  vi.stubEnv("FINAL_QA_START", "itself");
+  vi.stubEnv("SEND_CHECKS", "all");
+});
 afterEach(() => vi.unstubAllEnvs());
 
 const NIKKI = "nikki.parker";

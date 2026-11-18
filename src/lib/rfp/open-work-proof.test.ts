@@ -10,7 +10,11 @@ import { rfpActs } from "@/lib/today/acts";
 import { OPEN_WORK_PLACES } from "./open-work-places";
 
 // D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
-beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
+// The old way pinned: final QA by the press, and Send listing every check (D-528, D-529 off).
+beforeEach(() => {
+  vi.stubEnv("FINAL_QA_START", "press");
+  vi.stubEnv("SEND_CHECKS", "all");
+});
 afterEach(() => vi.unstubAllEnvs());
 
 /**
