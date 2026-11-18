@@ -482,6 +482,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     labelCaseAction: ["writer"],
     undoCaseAction: ["writer"],
   },
+  "app/settings/system/ai-reader-actions.ts": {
+    setAiReaderAction: ["superAdmin"],
+  },
   "app/settings/system/email-actions.ts": {
     sendTestEmailAction: ["superAdmin"],
     setEmailOnAction: ["superAdmin"],
@@ -619,6 +622,7 @@ export const ADMIN_ONLY: Record<string, AdminReason> = {
   "app/settings/agents/actions.ts revokeKeyAction": "platform",
   "app/settings/agents/actions.ts setRoutineAction": "platform",
   "app/settings/system/ask-flags/actions.ts labelFlagAction": "platform",
+  "app/settings/system/ai-reader-actions.ts setAiReaderAction": "platform",
   "app/settings/system/email-actions.ts sendTestEmailAction": "platform",
   "app/settings/system/email-actions.ts setEmailOnAction": "platform",
   "app/settings/system/email-actions.ts setEmailOwnerAction": "platform",
