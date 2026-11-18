@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/domain/db";
+import { departments } from "@/lib/domain/schema";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
 import { sendChecksAtApproval } from "@/lib/export/send-rules";
 import { plural } from "@/lib/format/count";
@@ -33,7 +34,7 @@ export interface OpenLine {
   check: string;
   stops: readonly OpenWorkStop[];
   group: OpenWorkGroup;
-  /** The person it waits on; null when nobody is set for it yet; undefined for a kind no person holds. */
+  /** Who it waits on: a person id, or a department as `dept:<id>`; null when nobody is set yet; undefined for a kind no person holds. */
   person: string | null | undefined;
   /** How many things the line is about (questions, answers, gates, rows); 1 for a single check. */
   count: number;
@@ -49,7 +50,7 @@ export interface OpenLine {
 
 export interface LineContext {
   rfp_id: string;
-  /** Display names by person id (`peopleNames`). */
+  /** Display names by person id (`peopleNames`), and departments by `dept:<id>`. */
   names: Map<string, string>;
   /** The press for Final QA, in the words of its next act (`finalQaWords`). */
   qaWords: string;
@@ -59,8 +60,9 @@ export interface LineContext {
   viewer?: ReadonlySet<string>;
 }
 
-/** "Neil" from "Neil Barker", or from an actor id such as "neil.barker". */
+/** "Neil" from "Neil Barker", or from an actor id such as "neil.barker"; a department (`dept:<id>`) by its whole name. */
 export function firstName(id: string, names: Map<string, string>): string {
+  if (id.startsWith("dept:")) return names.get(id) ?? "a department";
   const full = names.get(id)?.trim();
   if (full) return full.split(/\s+/)[0];
   const first = id.split(/[.@_\s]/)[0];
@@ -175,11 +177,18 @@ export function groupedLines(lines: readonly OpenLine[]) {
   return OPEN_WORK_GROUPS.map((g) => ({ ...g, lines: lines.filter((l) => l.group === g.key) })).filter((g) => g.lines.length > 0);
 }
 
+/** People by person id and departments by `dept:<id>`, the names a line uses. */
+export function lineNames(db: Db): Map<string, string> {
+  const names = peopleNames(db);
+  for (const d of db.select({ id: departments.department_id, name: departments.name }).from(departments).all()) names.set(`dept:${d.id}`, d.name);
+  return names;
+}
+
 /** One RFP's open work as people read it: the items, the lines and the next step. */
 export function rfpOpenWork(db: Db, rfp_id: string, opts: { viewer?: ReadonlySet<string>; now?: Date } = {}) {
   const work = openWork(db, rfp_id, opts.now ?? new Date());
   const startsItself = qaStartsItself();
-  const lines = openLines(work, { rfp_id, names: peopleNames(db), qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer });
+  const lines = openLines(work, { rfp_id, names: lineNames(db), qaWords: finalQaWords(work.facts.qa.state, startsItself), qaStartsItself: startsItself, viewer: opts.viewer });
   return { work, lines, next: nextLine(lines, opts.viewer) };
 }
 export type RfpOpenWork = ReturnType<typeof rfpOpenWork>;

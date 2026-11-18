@@ -13,6 +13,7 @@ import { leftoversIn } from "@/lib/retrieve/import/tidy";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { sendChecksAtApproval } from "@/lib/export/send-rules";
 import { countDone, questionStates, type DoneCounts } from "@/lib/review/question-done";
+import { questionExperts } from "@/lib/write/experts";
 import { labelFixer } from "./source-label";
 
 /**
@@ -29,8 +30,13 @@ export interface OpenWorkReads {
   now: Date;
   /** A requirement's label as people see it: its fixed source label, else "#n". */
   ref: (requirement_id: string, fallback: string) => string;
-  /** D-481 step 3: the person a row waits on, its writer (a question) or its expert (an instruction's gate); null for nobody. */
-  personOf: (requirement_id: string) => string | null;
+  /** D-481 step 3: a question's writer; null when nobody writes it yet. */
+  writerOf: (requirement_id: string) => string | null;
+  /**
+   * D-481 step 3: who a row's gate waits on, its expert as D-509 reads it (`questionExperts`): a person's id,
+   * a department as `dept:<id>`, or null for no expert.
+   */
+  expertOf: (requirement_id: string) => string | null;
 }
 
 /** How many of a kind's open things wait on each person; null holds the ones nobody is set for. */
@@ -44,6 +50,9 @@ const tally = (people: (string | null)[]): ByPerson => {
 
 export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads {
   const fix = labelFixer(db, rfp_id);
+  // Read only when a gate is open: it reads the subject-area covers.
+  let experts: ReturnType<typeof questionExperts> | null = null;
+  const expertLookup = () => (experts ??= questionExperts(db, rfp_id));
   const reqs = new Map(db.select().from(requirements).where(eq(requirements.rfp_id, rfp_id)).all().map((r) => [r.requirement_id, r] as const));
   return {
     db,
@@ -53,7 +62,12 @@ export function openWorkReads(db: Db, rfp_id: string, now: Date): OpenWorkReads 
       const r = reqs.get(id);
       return r ? (fix(r.source_label) ?? `#${r.ordinal + 1}`) : fallback;
     },
-    personOf: (id) => reqs.get(id)?.proposed_domain_owner_id ?? null,
+    writerOf: (id) => reqs.get(id)?.proposed_domain_owner_id ?? null,
+    expertOf: (id) => {
+      const row = reqs.get(id);
+      const e = row ? expertLookup()(row) : null;
+      return e?.kind === "person" ? e.id : e?.kind === "department" ? `dept:${e.id}` : null;
+    },
   };
 }
 
@@ -85,10 +99,10 @@ export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]
   });
   // A best guess's blanks have their own line, which stops the bid; the leftovers are a person's read.
   const leftovers = latest.flatMap(([id, a]) => (leftoversIn(a.response_text.replace(BLANK, " ")).length ? [r.ref(id, "an answer")] : []));
-  return { answers: latest.length, blanks, leftovers, open: blanks.length > 0, byWriter: tally(withBlanks.map(([id]) => r.personOf(id))) };
+  return { answers: latest.length, blanks, leftovers, open: blanks.length > 0, byWriter: tally(withBlanks.map(([id]) => r.writerOf(id))) };
 }
 
-/** Gates a person has not decided, and how many wait on each expert. */
+/** Gates a person has not decided, and how many wait on each expert (a person, or a department as `dept:<id>`). */
 export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boolean; byExpert: ByPerson } {
   const rows = r.db
     .select({ requirement_id: requirement_gates.requirement_id })
@@ -96,7 +110,7 @@ export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boole
     .where(and(eq(requirement_gates.rfp_id, r.rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
     .all();
   const refs = rows.map((g) => r.ref(g.requirement_id, "a requirement"));
-  return { refs, open: refs.length > 0, byExpert: tally(rows.map((g) => r.personOf(g.requirement_id))) };
+  return { refs, open: refs.length > 0, byExpert: tally(rows.map((g) => r.expertOf(g.requirement_id))) };
 }
 
 /** The buyer's forms and exhibits (D-150, D-021, D-024), and the package items marked pricing or submission form. */

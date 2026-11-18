@@ -34,9 +34,13 @@ function seed(opts: { drafted?: boolean } = {}) {
   question(neil, opts.drafted === false ? "" : "TSI keeps records for [To confirm: how many years] years.");
   for (let i = 0; i < 2; i++) question(neil);
   for (let i = 0; i < 5; i++) question(joana);
-  const gateRow = db.insert(S.requirements).values({ rfp_id, requirement_text: "Carry insurance.", normalized_requirement: "g", category: "insurance", source_label: "2.1", ordinal: ordinal++, mandatory_level: "requested", kind: "instruction", proposed_domain_owner_id: lisa }).returning().get();
-  db.insert(S.requirement_gates).values({ requirement_id: gateRow.requirement_id, rfp_id, gate_category: "insurance", system_classification: "pass_candidate", system_rationale: "test", confidence: 0.9 }).run();
-  return { db, rfp_id, neil, joana, lisa };
+  // D-509: the gate's expert is the person a writer chose (Lisa), not the row's writer (Neil).
+  const gate = (expert: { expert_person_id?: string; expert_department_id?: string }) => {
+    const row = db.insert(S.requirements).values({ rfp_id, requirement_text: "Carry insurance.", normalized_requirement: `g${ordinal}`, category: "insurance", source_label: `2.${ordinal}`, ordinal: ordinal++, mandatory_level: "requested", kind: "instruction", proposed_domain_owner_id: neil, ...expert, expert_set_by: "nikki.parker" }).returning().get();
+    db.insert(S.requirement_gates).values({ requirement_id: row.requirement_id, rfp_id, gate_category: "insurance", system_classification: "pass_candidate", system_rationale: "test", confidence: 0.9 }).run();
+  };
+  gate({ expert_person_id: lisa });
+  return { db, rfp_id, neil, joana, lisa, gate, department: (name: string) => db.insert(S.departments).values({ name }).returning().get().department_id };
 }
 
 describe("D-481 step 3: open work's lines", () => {
@@ -48,6 +52,13 @@ describe("D-481 step 3: open work's lines", () => {
     expect(words).toContain("Waiting on Lisa: 1 gate to decide.");
     expect(words).toContain("Waiting on Neil: 1 answer has a blank marked To confirm.");
     expect(new Set(lines.map((l) => l.key)).size).toBe(lines.length);
+  });
+
+  it("a gate waits on its expert, a person or a department, never on the row's writer", () => {
+    const { db, rfp_id, gate, department } = seed();
+    gate({ expert_department_id: department("Risk Management") });
+    const words = rfpOpenWork(db, rfp_id, { now: NOW }).lines.filter((l) => l.check === "open_gates").map((l) => l.words);
+    expect(words).toEqual(["Waiting on Lisa: 1 gate to decide.", "Waiting on Risk Management: 1 gate to decide."]);
   });
 
   it("says 'you' only for the viewer's own lines, and the next step is theirs when they have one", () => {
@@ -97,7 +108,7 @@ describe("D-481 step 3: link words (Design's rule)", () => {
     }
   });
 
-  it("a default press says 'Go to' the view it opens", () => {
+  it("a default press says 'Go to' the view it opens, the same words in both lenses (Design, 18 Nov)", () => {
     for (const [check, place] of views.filter(([, p]) => !("words" in p))) expect(placeWords(place), check).toBe(`Go to ${viewOf(place.path)!.label}`);
   });
 

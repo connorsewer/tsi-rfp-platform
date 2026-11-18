@@ -4,7 +4,8 @@ import { locate } from "./stages";
  * D-481 step 4 (S5): where a person does each open-work item, by its check key, so Send, Today and the
  * Overview send a person to the same place for the same item. A path is under `/rfps/<rfp_id>/`.
  *
- * D-481 step 3 (Design, 18 Nov): the link words are "Go to <the view's label>" in both lenses, read from
+ * D-481 step 3 (Design, 18 Nov): the link words are "Go to <the view's label>" in both lenses (Design kept
+ * "Go to Requirements" in Lite too: it names the page the press lands on), read from
  * the stage table through `locate()`, so a renamed view cannot drift. Only the presses below say more,
  * and the test checks each one lands where its words say. Final QA's words follow its state, so its
  * caller passes them (`finalQaWords`).
