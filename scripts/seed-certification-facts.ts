@@ -67,33 +67,38 @@ if (!apply) {
   process.exit(0);
 }
 
-const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-seed-certification-facts-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
-fs.mkdirSync(path.dirname(copy), { recursive: true });
-await sqlite.backup(copy);
-console.log(`Copied the database to ${copy}.`);
-if (backupOn()) {
+// tsx runs scripts as CommonJS, which has no top-level await, so the writing half runs in one async function.
+async function main() {
+  const copy = path.join(path.dirname(path.resolve(file)), "backups", `before-seed-certification-facts-${new Date().toISOString().replace(/[:.]/g, "-")}.sqlite`);
+  fs.mkdirSync(path.dirname(copy), { recursive: true });
+  await sqlite.backup(copy);
+  console.log(`Copied the database to ${copy}.`);
+  if (backupOn()) {
+    try {
+      const b = await backupNow(db, { actor_type: "user", actor_id: actor! });
+      console.log(`Bucket backup taken: ${b.key}.`);
+    } catch (error) {
+      console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
+      process.exit(1);
+    }
+  } else {
+    console.log("Bucket backups are off here, so the copy above is the only backup.");
+  }
+
+  class Refused extends Error {}
   try {
-    const b = await backupNow(db, { actor_type: "user", actor_id: actor! });
-    console.log(`Bucket backup taken: ${b.key}.`);
+    db.transaction(() => {
+      const lines = seedCertifications(db, { owner_id: keeper?.id ?? null, actor_id: actor!, apply: true });
+      show(lines);
+      if (lines.some((l) => l.outcome === "refused")) throw new Refused("A fact was refused, so nothing was written.");
+      const links = refreshFactLinks(db);
+      console.log(`\nRead the certification links of ${links.changed.length} Library answers again.`);
+    });
   } catch (error) {
-    console.error(`The bucket backup failed, so nothing was written: ${error instanceof Error ? error.message : String(error)}`);
+    console.error(error instanceof Refused ? error.message : `Nothing was written: ${error instanceof Error ? error.message : String(error)}`);
     process.exit(1);
   }
-} else {
-  console.log("Bucket backups are off here, so the copy above is the only backup.");
+  console.log("Done.");
 }
 
-class Refused extends Error {}
-try {
-  db.transaction(() => {
-    const lines = seedCertifications(db, { owner_id: keeper?.id ?? null, actor_id: actor!, apply: true });
-    show(lines);
-    if (lines.some((l) => l.outcome === "refused")) throw new Refused("A fact was refused, so nothing was written.");
-    const links = refreshFactLinks(db);
-    console.log(`\nRead the certification links of ${links.changed.length} Library answers again.`);
-  });
-} catch (error) {
-  console.error(error instanceof Refused ? error.message : `Nothing was written: ${error instanceof Error ? error.message : String(error)}`);
-  process.exit(1);
-}
-console.log("Done.");
+void main();
