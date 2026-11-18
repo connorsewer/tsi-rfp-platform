@@ -153,7 +153,7 @@ export function FactsRegistryView({
   const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   // On Library › Facts a super admin names owners in that column, so it is drawn for them (D-534).
-  const ownerColumn = rows.some((r) => r.steward.owner) || !!keeping?.canEdit;
+  const ownerColumn = rows.some((r) => r.steward.owner) || !!keeping;
   const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : (people.find((x) => x.person_id === id)?.name ?? id));
 
   const openFact = (id: string) => {
@@ -201,7 +201,7 @@ export function FactsRegistryView({
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
           {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
           {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
-          {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Owner" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
+          {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
           {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
           {(rfpId || proposals.length > 0 || proposed) && (
@@ -255,21 +255,21 @@ export function FactsRegistryView({
               {keeping ? (
                 <>
                   {ownerColumn && (
-                    <Tip describes text={"Who keeps the fact true"}><TableHead data-picker={keeping.canEdit || undefined} hide="3xl" className="w-[9.5rem]">
-                      Owner
+                    <Tip describes text={"Who gives the value and signs it off"}><TableHead data-picker hide="3xl" className="w-[9.5rem]">
+                      Expert
                     </TableHead></Tip>
                   )}
                   <Tip describes text={"The day someone last said the value is still correct"}><TableHead data-picker={keeping.canEdit || undefined} hide="4xl" className="w-[10rem]">
                     Last checked
                   </TableHead></Tip>
-                  <Tip describes text={"When the next check falls due, and how often the fact is checked"}><TableHead data-picker={keeping.canEdit || undefined} hide="2xl" className="w-[10rem]">
+                  <Tip describes text={"When the next check falls due, and how often the fact is checked"}><TableHead data-picker hide="2xl" className="w-[10rem]">
                     Next check
                   </TableHead></Tip>
                 </>
               ) : (
                 ownerColumn && (
                   <Tip describes text={"Who keeps the fact true, and when they last said it holds"}><TableHead hide="3xl" className="w-[200px]">
-                    Owner
+                    Expert
                   </TableHead></Tip>
                 )
               )}
@@ -364,12 +364,12 @@ export function FactsRegistryView({
                   </TableCell>
                   {keeping ? (
                     <>
-                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} canEdit={keeping.canEdit} /></TableCell>}
+                      {ownerColumn && <TableCell top hide="3xl" className="max-w-0 py-1.5"><keeping.pickers.OwnerPick factId={r.fact_id} label={r.label} steward={r.steward} people={people} /></TableCell>}
                       <TableCell top hide="4xl" className="max-w-0 py-1.5"><keeping.pickers.CheckedPick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} /></TableCell>
                       <TableCell top hide="2xl" className="max-w-0 py-1.5">
                         <span className="flex h-7 items-center"><NextCheck steward={r.steward} /></span>
                         <span className="-mt-0.5 block text-meta text-muted-foreground">
-                          <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} canEdit={keeping.canEdit} />
+                          <keeping.pickers.CyclePick factId={r.fact_id} label={r.label} steward={r.steward} />
                         </span>
                       </TableCell>
                     </>

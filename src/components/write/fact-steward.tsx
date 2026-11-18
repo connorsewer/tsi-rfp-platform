@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct, setFactWriterAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
 import { deleteFactAction, undoFactDeleteAction } from "@/app/content/facts/actions";
 import { useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
@@ -85,10 +85,14 @@ export function FactSteward({ data }: { data: FactEvidence }) {
         <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
         <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
-          <dt className="text-muted-foreground">Owner</dt>
+          <dt className="text-muted-foreground">Writer</dt>
+          <dd className="min-w-0">
+            <WriterPick data={data} pending={pending} onPick={(writer_id) => run(() => setFactWriterAct(fact.fact_id, writer_id))} />
+          </dd>
+          <dt className="text-muted-foreground">Expert</dt>
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
-            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change owner, backup and how often it is checked">
+            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No expert yet"}</span>
+            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change expert, backup and how often it is checked">
               Change
             </button>
           </dd>
@@ -178,7 +182,7 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
         onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: Number(every) });
       }}
     >
-      <FormField label="Owner" hint="Keeps the value true and confirms it when it falls due.">
+      <FormField label="Expert" hint="Gives the value and signs it off. The writer keeps it up to date.">
         <ChoiceSelect value={owner} onValueChange={setOwner} options={people} placeholder="Choose a person" />
       </FormField>
       <FormField label="Backup">
@@ -189,7 +193,7 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
       </FormField>
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={pending || !owner}>
-          Save owner
+          Save expert
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
@@ -261,5 +265,26 @@ function DetailsForm({ label, unit, pending, onSave, onCancel }: { label: string
         </Button>
       </div>
     </form>
+  );
+}
+
+/** D-554. The fact's writer, picked in place: anyone signed in may change it, with Undo on the record. */
+function WriterPick({ data, pending, onPick }: { data: FactEvidence; pending: boolean; onPick: (writer_id: string | null) => void }) {
+  const { steward, people } = data;
+  const known = !steward.writer || people.some((p) => p.person_id === steward.writer!.person_id);
+  const options = [
+    ...(steward.writer ? [{ value: NOBODY, label: "No writer" }] : []),
+    ...(!known ? [{ value: steward.writer!.person_id, label: steward.writer!.name }] : []),
+    ...people.map((p) => ({ value: p.person_id, label: p.name })),
+  ];
+  return (
+    <ChoiceSelect
+      aria-label={`Writer of ${data.fact.label}`}
+      value={steward.writer?.person_id ?? ""}
+      placeholder="No writer yet"
+      options={options}
+      onValueChange={(v) => !pending && onPick(v === NOBODY ? null : v)}
+      className={cn("h-7 w-fit max-w-full", !steward.writer && "text-muted-foreground", pending && "opacity-60")}
+    />
   );
 }

@@ -60,21 +60,21 @@ const QUIET =
   "h-7 w-fit max-w-full min-w-0 -mx-1 border-transparent bg-transparent px-1 text-table shadow-none hover:border-border dark:bg-transparent [&>svg:last-child]:opacity-0 group-hover/row:[&>svg:last-child]:opacity-100 focus-visible:[&>svg:last-child]:opacity-100 data-popup-open:[&>svg:last-child]:opacity-100";
 const NOBODY = "__none";
 
-export function OwnerPick({ factId, label, steward, people, canEdit }: { factId: string; label: string; steward: Stewardship; people: Array<{ person_id: string; name: string }>; canEdit: boolean }) {
+/** The expert (stored as the owner). D-554: anyone signed in changes it, with Undo. */
+export function OwnerPick({ factId, label, steward, people }: { factId: string; label: string; steward: Stewardship; people: Array<{ person_id: string; name: string }> }) {
   const { pending, run } = useKeep();
-  if (!canEdit) return <span className={cn("block truncate", !steward.owner && "text-tertiary")}>{steward.owner?.name ?? "—"}</span>;
-  // An owner who has since left keeps their name on the row until someone else is chosen.
+  // An expert who has since left keeps their name on the row until someone else is chosen.
   const known = !steward.owner || people.some((p) => p.person_id === steward.owner!.person_id);
   const options = [
-    { value: NOBODY, label: "No owner" },
+    { value: NOBODY, label: "No expert" },
     ...(!known ? [{ value: steward.owner!.person_id, label: steward.owner!.name }] : []),
     ...people.filter((p) => p.person_id !== steward.backup?.person_id).map((p) => ({ value: p.person_id, label: p.name })),
   ];
   return (
     <ChoiceSelect
-      aria-label={`Owner of ${label}`}
+      aria-label={`Expert on ${label}`}
       value={steward.owner?.person_id ?? ""}
-      placeholder="Add owner"
+      placeholder="Add expert"
       options={steward.owner ? options : options.slice(1)}
       onValueChange={(v) => run(() => setFactKeepingAct({ fact_id: factId, owner_id: v === NOBODY ? null : v }), () => setFactKeepingAct({ fact_id: factId, owner_id: steward.owner?.person_id ?? null }))}
       className={cn(QUIET, !steward.owner && "text-muted-foreground", pending && "opacity-60")}
@@ -122,10 +122,9 @@ export function CheckedPick({ factId, label, steward, canEdit }: { factId: strin
   );
 }
 
-export function CyclePick({ factId, label, steward, canEdit }: { factId: string; label: string; steward: Stewardship; canEdit: boolean }) {
+/** D-554: anyone signed in changes how often a fact is checked, with Undo. */
+export function CyclePick({ factId, label, steward }: { factId: string; label: string; steward: Stewardship }) {
   const { pending, run } = useKeep();
-  const words = everyWords(steward.review_every_days);
-  if (!canEdit) return <span className="block truncate">{words}</span>;
   const choices = [...new Set([...REVIEW_CHOICES, steward.review_every_days])].sort((a, b) => a - b).map((d) => ({ value: String(d), label: everyWords(d) }));
   return (
     <ChoiceSelect

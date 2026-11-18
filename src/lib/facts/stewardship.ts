@@ -24,6 +24,9 @@ export type StewardState = "current" | "due" | "unowned";
 
 export interface Stewardship {
   fact_id: string;
+  /** D-554: who keeps the fact up to date. */
+  writer: { person_id: string; name: string } | null;
+  /** The expert (stored as `owner_id`): who gives the value and signs it off. */
   owner: { person_id: string; name: string } | null;
   backup: { person_id: string; name: string } | null;
   review_every_days: number;
@@ -56,6 +59,7 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
   const owner = person(row?.owner_id);
   return {
     fact_id: fact.fact_id,
+    writer: person(row?.writer_id),
     owner,
     backup: person(row?.backup_id),
     review_every_days,
@@ -69,7 +73,7 @@ function stewardshipOf(fact: Pick<FactRow, "fact_id" | "as_of">, row: typeof fac
 export function factStewardship(db: Db, now = Date.now()): Map<string, Stewardship> {
   const facts = db.select({ fact_id: facts_registry.fact_id, as_of: facts_registry.as_of }).from(facts_registry).all();
   const rows = new Map(db.select().from(fact_stewardship).all().map((r) => [r.fact_id, r] as const));
-  const ids = [...new Set([...rows.values()].flatMap((r) => [r.owner_id, r.backup_id]).filter((x): x is string => !!x))];
+  const ids = [...new Set([...rows.values()].flatMap((r) => [r.writer_id, r.owner_id, r.backup_id]).filter((x): x is string => !!x))];
   const names = new Map(ids.length ? db.select({ id: people.person_id, name: people.name }).from(people).where(inArray(people.person_id, ids)).all().map((p) => [p.id, p.name] as const) : []);
   return new Map(facts.map((f) => [f.fact_id, stewardshipOf(f, rows.get(f.fact_id), names, now)] as const));
 }
