@@ -1,0 +1,77 @@
+{
+ "key": "14173c9428e5ffc0cb1c9377fbc79f69",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02f978ff13e26cea006afc629625e487d1991bfe7bc71c01dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f978ff13e26cea006afc629625e487d1991bfe7bc71c01dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02f978ff13e26cea006afc629625e487d1991bfe7bc71c01dc",
+   "delta": "Go to **Export** and press **Download branded .docx**. It includes the cover, letter, executive summary and approved answers. You can set up its presentation first on **Proposal**. [[/rfps/⟨id:1⟩/export]]\n\nThis RFP currently has 4 approved answers; 16 still need approval, including 5 with no draft. [[/rfps/⟨id:1⟩/export]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02f978ff13e26cea006afc629625e487d1991bfe7bc71c01dc",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02f978ff13e26cea006afc629625e487d1991bfe7bc71c01dc",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20169,
+     "noCache": 3,
+     "cacheRead": 19899,
+     "cacheWrite": 267
+    },
+    "outputTokens": {
+     "total": 133,
+     "text": 133,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20169,
+     "input_tokens_details": {
+      "cache_write_tokens": 267,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 267
+      },
+      "cached_tokens": 19899
+     },
+     "output_tokens": 133,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20302
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02f978ff13e26cea006afc6294f97887d199221d2243951af6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

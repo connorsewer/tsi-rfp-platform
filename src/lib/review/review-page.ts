@@ -1,11 +1,10 @@
 import { asc, eq } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { people, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
-import { rfpLob } from "@/lib/people/directory";
 import { labelFixer } from "@/lib/rfp/source-label";
 import { reviewerPacket, reviewersWithPackets } from "./packets";
 import { reviewRequestsFor } from "./review-links";
-import { ownedDomains, routeToOwner } from "./sme";
+import { askRouting } from "./sme";
 import { smeView } from "./sme-view";
 import { untouchedAi } from "@/lib/draft/authorship";
 
@@ -27,11 +26,11 @@ export function reviewPage(db: Db, rfp_id: string, query: ReviewQuery) {
 
   const fix = labelFixer(db, rfp_id);
   // Both tabs carry the same Ask an expert menu, so both read what its sheet offers.
-  const { reqs, domains, askTo } = askSheet(db, rfp_id, fix);
+  const { reqs, domains, askTo, chosenTo } = askSheet(db, rfp_id, fix);
   if (!packets) {
     const rows = smeView(db, rfp_id);
     const roster = Object.fromEntries(db.select({ id: people.person_id, name: people.name }).from(people).all().map((p) => [p.id, p.name]));
-    return { packets: false as const, rows, reqs, domains, askTo, roster };
+    return { packets: false as const, rows, reqs, domains, askTo, chosenTo, roster };
   }
 
   const reviewers = reviewersWithPackets(db, rfp_id);
@@ -49,7 +48,7 @@ export function reviewPage(db: Db, rfp_id: string, query: ReviewQuery) {
   const linkRows = reviewRequestsFor(db, rfp_id).map((r) => ({ ...r, answerLabel: r.target_type === "sme_question" ? "Question" : (answerLabels.get(r.target_id) ?? "Library entry") }));
   // Answers whose current words are still the drafter's, for the line beside each one.
   const untouched = packet ? untouchedAi(db, rfp_id) : new Set<string>();
-  return { packets: true as const, fix, reviewers, personId, packet, linkRows, untouched, reqs, domains, askTo };
+  return { packets: true as const, fix, reviewers, personId, packet, linkRows, untouched, reqs, domains, askTo, chosenTo };
 }
 
 /** The Ask an expert sheet's choices: the RFP's requirements, and who each subject area goes to (the same sheet as Answers). */
@@ -61,12 +60,5 @@ function askSheet(db: Db, rfp_id: string, fix: ReturnType<typeof labelFixer>) {
     .orderBy(asc(requirements.ordinal))
     .all()
     .map((r) => ({ id: r.id, label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}` }));
-  const domains = ownedDomains(db);
-  const lob = rfpLob(db, rfp_id);
-  const askTo: Record<string, string> = {};
-  for (const d of domains) {
-    const to = routeToOwner(db, d, { lob });
-    if (to.person_id) askTo[d] = to.name;
-  }
-  return { reqs, domains, askTo };
+  return { reqs, ...askRouting(db, rfp_id) };
 }

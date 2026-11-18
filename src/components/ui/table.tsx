@@ -29,7 +29,7 @@ import { Tip } from "@/components/tsi/tip"
  *   table), the header goes and each row reads as a block, as Linear's
  *   list does on a phone: the `stack="lead"` cell on top (the label and the row's state), `stack="body"` under it at
  *   the phone's content size, `stack="meta"` under that. `stack="pick"` holds the row's box at its start and
- *   shows only while rows are being picked (`picking`); every other cell drops there.
+ *   shows only while rows are being picked (`picking`); `stack="end"` holds one act at the row's end; every other cell drops there.
  * - A column's norm (plan PR 7, ruling C16): the value most rows share is said once, in one plain line over the rows at
  *   every width (`Table norms`, D-332 X-22), and again in the header's tooltip (`TableHead norm`, Connor 10-26), so a sighted
  *   reader on a computer is not left with an empty column and a word only a hover shows.
@@ -72,7 +72,7 @@ const STACKED = {
   table: "max-sm:block",
   thead: "max-sm:hidden",
   tbody: "max-sm:block",
-  row: "max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:border-b max-sm:border-border max-sm:px-4 max-sm:py-3 max-sm:data-selected:shadow-[inset_2px_0_0_var(--activity)]",
+  row: "max-sm:grid max-sm:grid-cols-[auto_minmax(0,1fr)_auto] max-sm:border-b max-sm:border-border max-sm:px-4 max-sm:py-3 max-sm:data-selected:shadow-[inset_2px_0_0_var(--activity)]",
   // Every cell: its own size, no rule or padding of its own (the row has them), and the full width a table cell's
   // `max-w-0` would take away.
   cell: "max-sm:h-auto max-sm:max-w-none max-sm:border-0 max-sm:p-0! max-sm:shadow-none!",
@@ -83,12 +83,14 @@ const STACKED = {
   // changes one attribute, not every cell (a context change drew every cell again, about 0.5 s on 750 rows). The rule
   // matches any picking table above the cell, so never put a stacked table inside one that picks.
   pick: "max-sm:col-start-1 max-sm:row-span-3 max-sm:row-start-1 max-sm:hidden max-sm:in-data-picking:block max-sm:pr-3! max-sm:pt-0.5!",
+  // A row's one act at its end, beside the label and words (D-523's tick); a table with none keeps the column empty.
+  end: "max-sm:col-start-3 max-sm:row-span-3 max-sm:row-start-1 max-sm:block max-sm:-mt-1.5! max-sm:-mr-2! max-sm:pl-2!",
   drop: "max-sm:hidden",
   // A full-width row (a group heading, an opened note, the empty line) keeps the phone's whole width, not a shrunk table's.
   full: "max-sm:block max-sm:w-full",
 } as const
 
-export type TableStack = "lead" | "body" | "meta" | "pick"
+export type TableStack = "lead" | "body" | "meta" | "pick" | "end"
 
 /** A `stack` table, and whether its rows are being picked (the boxes show on a phone only then). */
 const Stacked = React.createContext(false)
@@ -259,7 +261,8 @@ function TableRow({
       onClick={(e) => {
         onClick?.(e)
         if (!onOpen || e.defaultPrevented) return
-        if ((e.target as HTMLElement).closest("a,button,input,label,select,textarea,[role=checkbox],[role=menu],[role=dialog]")) return
+        // A choice in a picker's list (a select's option, in a portal) bubbles to the row in React's tree, so it is excluded too.
+        if ((e.target as HTMLElement).closest("a,button,input,label,select,textarea,[role=checkbox],[role=menu],[role=dialog],[role=listbox],[role=option]")) return
         onOpen()
       }}
       className={cn(

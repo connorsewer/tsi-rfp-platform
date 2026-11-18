@@ -4,7 +4,7 @@ import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
 import { parseAsString, parseAsStringLiteral, useQueryStates } from "nuqs";
-import { memo, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
+import { Fragment, memo, useLayoutEffect, useMemo, useRef, useState, useTransition, type MouseEvent, type PointerEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -27,11 +27,14 @@ import { requirementKindHue } from "@/lib/design/identity";
 import { Segmented } from "@/components/tsi/sub-nav";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { GATEABLE_KINDS, listedGate } from "@/lib/extract/gateable";
+import { GATEABLE_KINDS } from "@/lib/extract/gateable";
 import type { ArtifactView, GateExpert, RequirementView, RequirementsData } from "@/lib/extract/requirements-view";
 import { FindField, ListToolbar, MoreOnly } from "@/components/tsi/list-toolbar";
 import { MatrixInMore } from "@/components/matrix/matrix-in-more";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
+import { RowTick } from "./row-tick";
+import { fadeMask, useTabStrip } from "@/components/rfp/use-tab-strip";
+import { byExpert, CHECKS, expertKey, GATE_ORIGINS, gateOrigin, NO_FILE, NO_OWNER, PLAN_VIEW_WORDS, PLAN_VIEWS, planCounts, planPreset, planViewOf, rowMatches, type GateOrigin, type PlanView } from "@/lib/extract/row-filter";
+import { Table, TableBody, TableCell, TableGroupRow, TableHead, TableHeader, TableNorm, TableRow, usualOf } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { ROLE } from "@/lib/design/roles";
@@ -45,10 +48,10 @@ import { COVERAGE_LEVELS, COVERAGE_WORDS } from "@/lib/library/coverage-words";
 import { GateForm } from "./gate-form";
 import { gateFormProps } from "@/lib/extract/gate-choices";
 import { formFields, type FormField } from "@/lib/extract/form-fields";
-import { AddArtifact, AssignPickedTo, GateCategory, JoinPicked, JoinWithNext, MakeGate, MarkPicked, MovePicked, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
+import { AddArtifact, AssignPickedTo, GateCategory, JoinWithNext, MakeGate, MarkPicked, PickedMore, RemoveRequirement, RequirementDialog, SplitRow, TakeOffGate } from "./requirement-edit";
 import { OwnerPicker } from "@/components/library/detail/owner-picker";
 import { Avatar } from "@/components/tsi/avatar";
-import { ConfirmPlaces, PlaceLine, PlaceMark } from "./answer-place";
+import { ConfirmPlaces, PlaceLine, PlaceMark, PlacePicked } from "./answer-place";
 import { DESTINATION_WORDS, placeInSentence, placeShows, usualPlace } from "@/lib/extract/destination-words";
 import { PrintLine, PrintMark } from "./heading-print";
 import { AnswerOnlyMark, QuestionPrintLine } from "./question-print";
@@ -67,7 +70,7 @@ import { ScanLegend, ScannedWords, WordsCheck } from "./scanned-words";
 import { PassageCrop, SourcePane } from "./source-pane";
 import type { Paint } from "./pdf-page";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ChoiceOfLine, GateChoicesLine, MakeOneGate, type OneGateAct, type SeparateAct } from "./one-gate";
+import { ChoiceOfLine, GateChoicesLine, type OneGateAct, type SeparateAct } from "./one-gate";
 import { choiceWords } from "@/lib/extract/choice-words";
 import { useZone } from "@/components/shell/zone";
 import { WhoCan } from "@/components/shell/who-can";
@@ -81,6 +84,8 @@ const VIEWS = ["all", "gates", "twice", "artifacts", "removed", "left_off"] as c
 /** D-376: the views' names; the two views off the list were folds under each file. */
 const VIEW_WORDS: Record<(typeof VIEWS)[number], string> = { all: "All", gates: "Gates", twice: "Listed twice", artifacts: "Forms and exhibits", removed: "Removed rows", left_off: "Left off the list" };
 const NO_DEPARTMENTS: ExpertDepartment[] = [];
+/** D-523: what Show can hold: a Plan view, or one of the views off the rows (Gates, Forms and exhibits, Removed rows, Left off). */
+type ShowValue = PlanView | Exclude<(typeof VIEWS)[number], "all">;
 const NO_PEOPLE: OwnerPerson[] = [];
 const BOX = "size-3.5 cursor-pointer after:hidden focus-visible:opacity-100 [&_svg]:size-3";
 
@@ -120,6 +125,11 @@ export interface EditActs {
   owner: Act;
   /** D-509: the expert for a row or the rows picked: `expert` is "person:<id>", "department:<id>" or "none". */
   expert?: Act;
+  /** D-532: where the picked headings' and questions' answers go, and its toast's Undo. */
+  placeRows?: Act;
+  unplaceRows?: (rfp_id: string, batch: string) => Promise<GateActionResult>;
+  /** D-523: rows ticked as worked through, or the tick taken off. */
+  check?: Act;
   /** D-209: a question or an instruction made a gate, a person-made gate taken off, a gate's category. */
   markGate?: Act;
   unmarkGate?: Act;
@@ -146,10 +156,7 @@ const KINDS = ["question", "instruction", "lead_in", "boilerplate", "heading"] a
  * (recorded Not a gate), and the rows with no gate at all. With Kind and How required, "No gate" lists the
  * likely gates nobody made.
  */
-const GATE_ORIGINS = ["signet", "person", "taken_off", "none"] as const;
-type GateOrigin = (typeof GATE_ORIGINS)[number];
 const GATE_ORIGIN_WORDS: Record<GateOrigin, string> = { signet: "Signet suggested", person: "By a person", taken_off: "Removed as a gate", none: "No gate" };
-const gateOrigin = (r: RequirementView): GateOrigin => (!r.gate ? "none" : r.gate.disposition === "not_a_gate" ? "taken_off" : r.gate.made_by ? "person" : "signet");
 
 /** "Heading 2" for a heading, the kind's own word otherwise. */
 const kindLabel = (r: Pick<RequirementView, "kind" | "heading_level">) => (r.kind === "heading" ? `Heading ${r.heading_level ?? 1}` : label(r.kind));
@@ -169,8 +176,6 @@ const chipName = (name: string, most = 24) => {
   return bare.length <= most ? bare : `…${bare.slice(-(most - 1)).trimStart()}`;
 };
 
-/** The File filter's value for the rows a person typed, which no file holds. */
-const NO_FILE = "none";
 
 const PARAMS = {
   filter: parseAsStringLiteral(VIEWS).withDefault("all"),
@@ -179,7 +184,7 @@ const PARAMS = {
   q: parseAsString.withDefault(""),
   library: parseAsStringLiteral(COVERAGE_LEVELS),
   /** "differ": only the rows the two reads differ on. "words": only the scanned rows whose words wait on a check. */
-  check: parseAsStringLiteral(["differ", "words"] as const),
+  check: parseAsStringLiteral(CHECKS),
   /** One file's rows only: the file whose "to confirm" was pressed, or the file picked beside the list while it shows. */
   file: parseAsString,
   /** D-235: one owner's rows, or "none" for the rows with no owner. */
@@ -195,6 +200,8 @@ const PARAMS = {
   act: parseAsStringLiteral(["split", "join", "expert"] as const),
   /** D-509: one expert's rows: "person:<id>", "department:<id>", "none", or "suggested" for rows nobody chose yet. */
   expert: parseAsString,
+  /** D-523: "expert" draws the rows in groups by who each goes to (the Plan page's By expert). */
+  group: parseAsStringLiteral(["expert"] as const),
 };
 
 /** D-270: what the Send to an expert dialog shows and does. Left out for a viewer, who sees only the list. */
@@ -209,16 +216,12 @@ export interface ExpertDocs {
 const sendTarget = (v: string | null): SendTarget | null =>
   v?.startsWith("file:") ? { package_item_id: v.slice(5) } : v?.startsWith("heading:") ? { heading_requirement_id: v.slice(8) } : null;
 
-/** The Owner filter's value for the rows nobody owns yet. */
-const NO_OWNER = "none";
 
 
 /** D-240: a row with no gate, or one recorded Not a gate, which Make a gate opens again. */
 const canGate = (r: RequirementView) => !r.gate || r.gate.disposition === "not_a_gate";
 const gateRow = (r: RequirementView) => ({ id: r.id, name: r.label, category: r.gate?.category ?? r.category, kind: r.kind, again: !!r.gate });
 
-/** A row the Gates filter lists and counts: a person who settled it as not a gate took it off that list. */
-const isGate = (r: RequirementView) => listedGate(r.gate?.disposition);
 
 /**
  * D-235, D-271: the experts on an open gate, quietly in its row: "asked Neil Carter", "1 of 3 say we meet it",
@@ -461,24 +464,15 @@ export function RequirementsView({
 
   // A question a read listed twice for one answer cell: the view shows each copy beside the row it repeats, so a person can remove it.
   const twice = useMemo(() => new Set(data.rows.flatMap((r) => (r.twin_of ? [r.id, r.twin_of.requirement_id] : []))), [data.rows]);
-  const matches = useMemo(() => {
-    const words = p.q.toLowerCase().split(/\s+/).filter(Boolean);
-    return data.rows.filter(
-      (r) =>
-        (p.filter !== "gates" || isGate(r)) &&
-        (p.filter !== "twice" || twice.has(r.id)) &&
-        (!p.kind || r.kind === p.kind) &&
-        (!p.mandatory || r.mandatory === p.mandatory) &&
-        (!p.library || r.library?.level === p.library) &&
-        (!p.check || (p.check === "words" ? r.scan?.open : r.reads_differ)) &&
-        (!p.file || (p.file === NO_FILE ? !r.file : r.file === p.file)) &&
-        (!p.owner || (p.owner === NO_OWNER ? !r.owner : r.owner?.id === p.owner)) &&
-        (!p.expert || expertKey(r) === p.expert) &&
-        (!p.words || (p.words === "changed") === !!r.words) &&
-        (!p.gate || gateOrigin(r) === p.gate) &&
-        words.every((w) => `${r.label} ${r.text} ${r.category} ${label(r.category)}`.toLowerCase().includes(w)),
-    );
-  }, [data.rows, twice, p.filter, p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  // The filters as the URL holds them now, for the list and for which Show view is lit.
+  const facets = useMemo(() => ({ kind: p.kind, mandatory: p.mandatory, library: p.library, check: p.check, file: p.file, owner: p.owner, expert: p.expert, words: p.words, gate: p.gate, q: p.q }), [p.kind, p.mandatory, p.library, p.check, p.file, p.owner, p.expert, p.words, p.gate, p.q]);
+  // D-523: By expert draws the same rows in groups; each row keeps its place in the list inside its group.
+  const groups = useMemo(() => {
+    const shown = data.rows.filter((r) => (p.filter !== "twice" || twice.has(r.id)) && rowMatches(r, { ...facets, gates: p.filter === "gates" }, label));
+    return p.group === "expert" && p.filter === "all" ? byExpert(shown, (r) => expertLabel(r.expert)) : [{ key: "", label: "", rows: shown }];
+  }, [data.rows, twice, facets, p.filter, p.group]);
+  const matches = useMemo(() => groups.flatMap((g) => g.rows), [groups]);
+  const groupStart = useMemo(() => new Map(p.group === "expert" && p.filter === "all" ? groups.flatMap((g) => (g.rows.length ? [[g.rows[0].id, g] as const] : [])) : []), [groups, p.group, p.filter]);
   // D-393: a row names its file where it differs from the row above it in the list shown, and on the first row; with
   // one file, or with the File filter set, no row does.
   const fileShown = useMemo(() => {
@@ -514,6 +508,8 @@ export function RequirementsView({
   // D-509: a writer is a question's; an expert is any row's that takes one.
   const pickedQuestions = pickedRows.filter((r) => r.kind === "question").map((r) => r.id);
   const pickedOwnable = pickedRows.map((r) => r.id);
+  // D-532: of the rows picked, the headings and questions that take a place (a File upload question takes a file).
+  const pickedPlaceable = data.rows.filter((r) => picked.has(r.id) && r.goes && r.goes.from !== "file");
   // D-302: once a question is in the pick, only the writing team can take it.
   // D-209: of the rows picked, the ones that can become a gate, in list order. D-240: a row recorded Not a gate can become one again.
   const pickedGateable = data.rows.filter((r) => picked.has(r.id) && GATEABLE_KINDS.includes(r.kind) && canGate(r)).map(gateRow);
@@ -655,6 +651,22 @@ export function RequirementsView({
     return n;
   }, [data.rows]);
   const counts = { all: f.requirements, gates: gateCount, twice: data.rows.filter((r) => r.twin_of).length, artifacts: data.artifacts.length, removed: removedCount(data.removed), left_off: leftOffCount(data.reads) };
+  // D-523: the Plan page's views lead Show; each is the filters it sets, so the view lit is the one the filters make.
+  const planCount = useMemo(() => planCounts(data.rows), [data.rows]);
+  const planNow = p.filter === "all" ? (planViewOf(facets, p.group) ?? "document") : null;
+  const showValue: ShowValue = planNow ?? (p.filter as Exclude<(typeof VIEWS)[number], "all">);
+  const showOptions = [
+    ...PLAN_VIEWS.filter((v) => v === "document" || v === planNow || (v === "expert" ? expertFacet.length > 0 : planCount[v] > 0)).map((v) => ({ value: v as ShowValue, label: PLAN_VIEW_WORDS[v], count: v === "unsure" || v === "no_writer" ? planCount[v] : undefined })),
+    ...VIEWS.filter((v) => v !== "all" && (counts[v] > 0 || v === p.filter)).map((v) => ({ value: v as ShowValue, label: VIEW_WORDS[v], count: counts[v] })),
+  ];
+  // The views' row scrolls sideways when narrow: the view chosen scrolls into view, and an edge that hides views fades (Design, 14 Nov).
+  const { navRef: viewsRef, fade: viewsFade } = useTabStrip<HTMLDivElement>(showValue, `${showValue}:${showOptions.length}`, "[data-pressed]");
+  const show = (v: ShowValue) => {
+    if (!(PLAN_VIEWS as readonly string[]).includes(v)) return void setP({ filter: v as (typeof VIEWS)[number], gate: null, group: null });
+    const preset = planPreset(v as PlanView);
+    // A view sets its own filters and puts every other one back to Any.
+    void setP({ filter: null, mandatory: null, library: null, file: null, expert: null, words: null, gate: null, q: null, group: preset.group, check: preset.facets.check ?? null, kind: preset.facets.kind ?? null, owner: preset.facets.owner ?? null });
+  };
   const usual = useSteady(useMemo(() => ({ kind: usualOf(data.rows.map((r) => r.kind)), mandatory: usualOf(data.rows.map((r) => r.mandatory)), response: usualOf(data.rows.map((r) => r.response)) }), [data.rows]));
   // The suggestion most open gates carry: the count line says it once and the Gate column marks only the others.
   const usualGate = useSteady(useMemo(() => {
@@ -695,8 +707,8 @@ export function RequirementsView({
   const belowOf = useMemo(() => new Map(data.rows.map((r, i) => [r.id, data.rows[i + 1] ?? null] as const)), [data.rows]);
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
-    () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend }),
-    [rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend],
+    () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
+    [rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies.mandatory, varies.response, paged, people, departments, canSend, groupStart.size],
   );
   const latest = useRef({ phone, picking, togglePick, pickInList, openRow, setP });
   useLayoutEffect(() => {
@@ -754,7 +766,7 @@ export function RequirementsView({
           confirm={confirm}
           actorName={actorName}
           reread={edit?.reread}
-          checking={p.check ? { mode: p.check, file: p.file } : null}
+          checking={p.check && p.check !== "unsure" ? { mode: p.check, file: p.file } : null}
           onCheck={(mode, file) => void setP(p.check === mode && (p.file ?? file) === file ? { check: null } : { check: mode, file, filter: null })}
           only={p.file}
           onEveryFile={() => void setP({ file: null, check: null })}
@@ -762,18 +774,20 @@ export function RequirementsView({
         />
         {experts && rowsView && <SentToExperts rfpId={rfpId} docs={experts.docs} close={experts.close} newLink={experts.newLink} />}
         {/* Rule 16: the one list toolbar (list-toolbar.tsx): views, facets, Find, then the secondary acts. */}
+        {/* Design, 14 Nov: one look for the views at every width. They take their own row, which scrolls sideways when narrow, so they stay segments with their counts. */}
+        <div ref={viewsRef} className={cn("mt-2 -mx-4 flex overflow-x-auto px-4 py-1 [scrollbar-width:none] @xl:-mx-7 @xl:px-7", fadeMask(viewsFade))}>
+          <Segmented
+            label="Show"
+            className="shrink-0"
+            value={showValue}
+            // D-297: the Gate filter and the Gates view choose on one axis, so a view puts the filter back to Any.
+            onValueChange={show}
+            options={showOptions}
+          />
+        </div>
         <ListToolbar
-          className="mt-2"
           filters={
             <>
-                <Segmented
-                  label="Show"
-                  className="shrink-0"
-                  value={p.filter}
-                  // D-297: the Gate filter and the Gates view choose on one axis, so a view puts the filter back to Any.
-                  onValueChange={(v) => void setP({ filter: v === "all" ? null : v, gate: null })}
-                  options={VIEWS.filter((v) => v === "all" || counts[v] > 0 || v === p.filter).map((v) => ({ value: v, label: VIEW_WORDS[v], count: counts[v] }))}
-                />
                 {rowsView && (
                   <>
                     {/* D-376: one file's rows at a time (Nikki, 11-04: a revised RFP and a sample agreement added to the list). Rows typed by hand have no file. */}
@@ -849,8 +863,9 @@ export function RequirementsView({
           role="toolbar"
           aria-label="Change the selected requirements"
           className={cn(
-            "flex h-10 items-center gap-x-2 overflow-hidden border-b border-border bg-selection pr-4 text-table @xl:pr-7",
-            matches.length > 0 ? "absolute inset-x-0 top-px z-30" : "shrink-0",
+            "flex min-h-10 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border bg-selection py-1 pr-4 text-table @xl:pr-7",
+            // Over the list's head when it fits on one line; on a narrow pane it wraps and takes its own room (D-535).
+            matches.length > 0 ? "absolute inset-x-0 top-px z-30 sm:@max-3xl:static sm:@max-3xl:shrink-0" : "shrink-0",
             "max-sm:sticky max-sm:top-auto max-sm:bottom-0 max-sm:order-last max-sm:h-auto max-sm:flex-wrap max-sm:gap-y-2 max-sm:border-t max-sm:border-b-0 max-sm:py-2.5 max-sm:pb-[max(0.625rem,env(safe-area-inset-bottom))] max-sm:text-body max-sm:shadow-[0_-8px_16px_-12px_oklch(0.2_0.03_257/.25)]",
           )}
         >
@@ -872,18 +887,15 @@ export function RequirementsView({
             {picked.size === 0 ? "Done" : "Clear"}
           </button>
           {picked.size > 0 && (
-          <span className="-my-0.5 ml-auto flex min-w-0 items-center gap-1 overflow-x-auto py-0.5 pr-1 [scrollbar-width:none] max-sm:-mr-4 max-sm:ml-0 max-sm:basis-full max-sm:gap-2 max-sm:pr-4 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
+          <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-sm:ml-0 max-sm:basis-full max-sm:justify-start max-sm:gap-2 max-sm:pl-4 max-sm:[&_button]:h-11 max-sm:[&_button]:px-3.5 max-sm:[&_button]:text-body">
             {pickedQuestions.length > 0 && writers.length > 0 && <AssignPickedTo rfpId={rfpId} ids={pickedQuestions} people={writers} assign={edit.owner} onDone={() => setPicked(new Set())} />}
+            {pickedPlaceable.length > 0 && edit.placeRows && <PlacePicked rfpId={rfpId} ids={pickedPlaceable.map((r) => r.id)} own={pickedPlaceable.filter((r) => r.goes?.from === "own").length} place={edit.placeRows} unplace={edit.unplaceRows} onDone={() => setPicked(new Set())} />}
             {pickedOwnable.length > 0 && edit.expert && <ExpertForPicked rfpId={rfpId} ids={pickedOwnable} people={people} departments={departments ?? []} set={edit.expert} onDone={() => setPicked(new Set())} />}
             {edit.askExperts && <SendGatesToExperts rfpId={rfpId} emailOn={emailOn} rows={pickedAskable} left={picked.size - pickedAskable.length} people={people} ask={edit.askExperts} departments={departments} sendDepartment={edit.sendDepartment} onDone={() => setPicked(new Set())} />}
-            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} />}
-            {edit.moveRows && <MovePicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} move={edit.moveRows} unmove={edit.unmoveRows} onDone={() => setPicked(new Set())} />}
-            {pickedOpenGates.length > 1 && edit.oneGate && <MakeOneGate rfpId={rfpId} rows={pickedOpenGates} make={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />}
-            {picked.size > 1 && edit.joinRows && <JoinPicked rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} join={edit.joinRows} unjoin={edit.unjoinRows} onDone={() => setPicked(new Set())} />}
-            {/* Mark as and Set requirement level lead on a narrow page, where the rest of the bar scrolls sideways. */}
-            <span className="order-first shrink-0 @2xl:order-last">
-              <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory }))} change={edit.kinds} setLevels={edit.levels} onDone={() => setPicked(new Set())} />
-            </span>
+            {pickedGateable.length > 0 && edit.markGate && <MakeGate rfpId={rfpId} rows={pickedGateable} mark={edit.markGate} unmark={edit.unmarkGate} onDone={() => setPicked(new Set())} variant="outline" />}
+            {/* D-535: one order at every width, the primary last. A narrow bar wraps rather than hiding an act. */}
+            <PickedMore rfpId={rfpId} ids={data.rows.filter((r) => picked.has(r.id)).map((r) => r.id)} headings={data.rows.filter((r) => r.kind === "heading")} gates={pickedOpenGates} move={edit.moveRows} unmove={edit.unmoveRows} join={edit.joinRows} unjoin={edit.unjoinRows} oneGate={edit.oneGate} separate={edit.separateGates} onDone={() => setPicked(new Set())} />
+            <MarkPicked rfpId={rfpId} rows={data.rows.filter((r) => picked.has(r.id)).map((r) => ({ id: r.id, kind: r.kind, heading_level: r.heading_level, mandatory: r.mandatory }))} change={edit.kinds} setLevels={edit.levels} onDone={() => setPicked(new Set())} />
           </span>
           )}
         </div>
@@ -939,24 +951,37 @@ export function RequirementsView({
               {/* D-509: who each row goes to, beside its gate. */}
               <TableHead hide="2xl" className={cn("w-[200px]", paged && "@5xl/page:hidden")}>Expert</TableHead>
               <TableHead hide="2xl" className={cn(gateWide ? "w-[236px]" : "w-[96px]", gateWide && paged && "@5xl/page:w-[178px]")} norm={gateCount > 0 ? gateNorm : undefined}>Gate</TableHead>
+              {/* D-523: the tick, at every width: a person works down the list against the RFP. */}
+              {/* The last column takes the page inset's 28 px from 36rem up, as the first does, or its button clips. */}
+              <TableHead className={cn("w-[96px]", !edit && "@xl:w-[112px]")}>Checked</TableHead>
               {edit && (
                 // The detail holds the same acts, so a pane too narrow for the column drops it.
-                <TableHead hide="xl" className="w-10">
+                <TableHead hide="xl" className="w-10 @xl:w-[68px]">
                   <span className="sr-only">More</span>
                 </TableHead>
               )}
             </TableRow>
           </TableHeader>
           <TableBody>
-            {matches.map((r) => (
-              <RequirementRow key={r.id} row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
-            ))}
+            {matches.map((r) => {
+              const starts = groupStart.get(r.id);
+              return (
+                <Fragment key={r.id}>
+                  {starts && (
+                    <TableGroupRow colSpan={12}>
+                      {starts.label} <span className="font-normal text-muted-foreground">{starts.rows.length}</span>
+                    </TableGroupRow>
+                  )}
+                  <RequirementRow row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
+                </Fragment>
+              );
+            })}
           </TableBody>
         </Table>
       )}
 
       {open && rowsView && (
-        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} departments={departments} picked={picked.size} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} departments={departments} picked={picked.size} placePicked={pickedPlaceable.length === 1 && pickedPlaceable[0].id === open.id ? 0 : pickedPlaceable.length} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -994,6 +1019,8 @@ interface RowLook {
   people: ExpertPerson[];
   departments: ExpertDepartment[];
   canSend: boolean;
+  /** D-523: By expert draws the rows under their expert's heading, so a row does not name its expert again. */
+  grouped: boolean;
 }
 
 /** What a row's presses do. One object for the whole list, so a row that did not change is not drawn again. */
@@ -1082,7 +1109,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
           <span className="hidden font-sans text-muted-foreground max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">{kindLabel(r)}</span>
         )}
         {/* D-509: on a phone the Expert column is hidden, so the row's expert reads here ("1.04 · Open gate · Joanna Budish"). */}
-        {OWNABLE_KINDS.includes(r.kind) && r.expert && (
+        {OWNABLE_KINDS.includes(r.kind) && r.expert && !look.grouped && (
           <span className="hidden font-sans max-sm:inline max-sm:before:mx-1.5 max-sm:before:text-tertiary max-sm:before:content-['·']">
             <ExpertCell expert={r.expert} />
           </span>
@@ -1094,7 +1121,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
         <span className="@container/req block">
         <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
           {/* D-174: a heading reads as one, and boilerplate steps back, so the questions stand out. */}
-          <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in") && "text-muted-foreground")}>
+          <span className={cn("min-w-0 flex-1 basis-48 text-pretty", r.kind === "heading" && "font-semibold", (r.kind === "boilerplate" || r.kind === "lead_in" || r.checked) && "text-muted-foreground")}>
             {/* D-332 E-16: two lines at every width (three on a phone), ending in "…" between words. The whole text stays in the
                 row for a screen reader (the clamp is CSS only), in the title, and in the detail a click or tap opens (D-105). */}
             <RowLines text={r.text} field={field} />
@@ -1173,10 +1200,13 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
         </TableCell>
       )}
       <TableCell hide="2xl" className={cn("max-w-0 truncate whitespace-nowrap", paged && "@5xl/page:hidden")}>
-        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) ? r.expert : undefined} />
+        <ExpertCell expert={OWNABLE_KINDS.includes(r.kind) && !look.grouped ? r.expert : undefined} />
       </TableCell>
       <TableCell hide="2xl" className="max-w-0 overflow-hidden whitespace-nowrap">
         <GateCell gate={r.gate} usualClass={usualGate.classification ?? undefined} quiet={openQuiet} />
+      </TableCell>
+      <TableCell stack="end" className="py-0" onClick={(e) => e.stopPropagation()}>
+        <RowTick rfpId={rfpId} row={r} set={edit?.check} />
       </TableCell>
       {edit && (
         <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
@@ -1205,6 +1235,7 @@ function Detail({
   writers,
   departments,
   picked,
+  placePicked = 0,
   onSendSection,
 }: {
   /** D-287: Previous and Next in the sheet's header on a phone. */
@@ -1232,6 +1263,8 @@ function Detail({
   departments?: Array<{ id: string; name: string; members: number }>;
   /** How many rows are picked. Then Make a gate lives on the bar and aims at them, never at this open row, and Edit says it changes this row only. */
   picked: number;
+  /** D-532: picked rows Goes in for N on the bar would set, or 0 when that is only this row; the place line points there. */
+  placePicked?: number;
 }) {
   const zone = useZone();
   const g = row.gate;
@@ -1297,7 +1330,7 @@ function Detail({
                 {expertLabel(row.expert)}
               </p>
             ))}
-          <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} />
+          <PlaceLine rfpId={rfpId} row={row} place={edit?.place} confirm={edit?.confirmPlaces} picked={placePicked} />
           <PrintLine rfpId={rfpId} row={row} set={edit?.printHeading} />
           <QuestionPrintLine rfpId={rfpId} row={row} set={edit?.printQuestion} />
           {onSendSection && (
@@ -1718,12 +1751,6 @@ function RowLines({ text, field }: { text: string; field?: FormField }) {
   );
 }
 
-/** D-509: a row's Expert filter value: who a person chose, "none", or "suggested" while nobody chose. */
-function expertKey(r: RequirementView): string | null {
-  if (!OWNABLE_KINDS.includes(r.kind)) return null;
-  if (!r.expert || r.expert.suggested) return "suggested";
-  return expertValue(r.expert);
-}
 
 /** D-509: the Expert column's words; Signet's suggestion reads quieter than a person's choice. A row with no expert and no suggestion stays blank, so the column is not a list of "No expert yet". */
 function ExpertCell({ expert }: { expert: RequirementView["expert"] | undefined }) {

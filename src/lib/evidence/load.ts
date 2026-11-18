@@ -1,4 +1,5 @@
 import { clipAtWord } from "@/lib/text/clip";
+import { factDeletePreview, whyFactStays } from "@/lib/facts/delete";
 import { actorLabel, KIND_TYPE, whoActedOn } from "@/lib/activity/actor-kind";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { expertReply, isExpertReplyId, EXPERT_REPLY_ORIGIN } from "@/lib/retrieve/expert-replies";
@@ -147,6 +148,8 @@ export interface FactEvidence {
   people: Array<{ person_id: string; name: string }>;
   /** Only a fact added in the app changes here; a KB row changes in the KB. */
   value_editable: boolean;
+  /** D-539: why the fact cannot be deleted (Library answers state it, or it is Certifications), with the answers that state it; null when it can go. */
+  delete_refused: { why: string; answers: Array<{ id: string; title: string }> } | null;
 }
 
 export interface RunEvidence {
@@ -305,6 +308,7 @@ function loadFact(db: Db, fact_id: string): FactEvidence | MissingEvidence {
       .all()
       .filter((p) => !left.has(p.person_id)),
     value_editable: f.source === APP_SOURCE,
+    delete_refused: deleteRefused(db, f.fact_id),
   };
 }
 
@@ -437,4 +441,11 @@ function loadItem(db: Db, content_item_id: string, response_item_id: string | un
     run: run ? runSummary(run) : null,
   };
   return out;
+}
+
+function deleteRefused(db: Db, fact_id: string): FactEvidence["delete_refused"] {
+  const p = factDeletePreview(db, fact_id);
+  if (!p) return { why: "That fact is not in the registry any more.", answers: [] };
+  const why = whyFactStays(p);
+  return why ? { why, answers: p.stated_by } : null;
 }

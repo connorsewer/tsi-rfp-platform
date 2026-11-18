@@ -8,23 +8,24 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
  * the edge fades), and measures one underline that slides to the tab on screen. Until the underline is
  * measured, the tab draws its own, so the first paint never lacks one; the slide starts from the second move.
  * `scrollKey` changes when the tab on screen should be scrolled into view again (the page, how far a bar
- * folds); `measureKey` whenever the tabs may have moved (its query too).
+ * folds); `measureKey` whenever the tabs may have moved (its query too). `current` finds the item on screen: a
+ * strip of view buttons (the Plan page's views, D-523) passes "[data-pressed]".
  */
-export function useTabStrip(scrollKey: string, measureKey: string) {
-  const navRef = useRef<HTMLElement>(null);
+export function useTabStrip<T extends HTMLElement = HTMLElement>(scrollKey: string, measureKey: string, current = '[aria-current="page"]') {
+  const navRef = useRef<T>(null);
   const [line, setLine] = useState<{ left: number; width: number; moved: boolean } | null>(null);
   const [fade, setFade] = useState({ start: false, end: false });
   useEffect(() => {
     const nav = navRef.current;
-    const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    const tab = nav?.querySelector<HTMLElement>(current);
     if (!nav || !tab || nav.scrollWidth <= nav.clientWidth) return;
     nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-  }, [scrollKey]);
+  }, [scrollKey, current]);
   useLayoutEffect(() => {
     const nav = navRef.current;
     if (!nav) return;
     const measure = () => {
-      const tab = nav.querySelector<HTMLElement>('[aria-current="page"]');
+      const tab = nav.querySelector<HTMLElement>(current);
       setLine((prev) => {
         if (!tab) return null;
         const next = { left: tab.offsetLeft, width: tab.offsetWidth, moved: !!prev };
@@ -43,7 +44,7 @@ export function useTabStrip(scrollKey: string, measureKey: string) {
       ro.disconnect();
       nav.removeEventListener("scroll", measure);
     };
-  }, [measureKey]);
+  }, [measureKey, current]);
   return { navRef, line, fade };
 }
 

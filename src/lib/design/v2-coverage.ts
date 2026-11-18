@@ -19,6 +19,7 @@ export const PAGE_COVERAGE: Record<string, Coverage> = {
   "rfps/[rfp_id]": "redirect",
 
   "rfps/[rfp_id]/overview": "v2",
+  "rfps/[rfp_id]/start": "v2",
   "rfps/[rfp_id]/decision": "v2",
   "rfps/[rfp_id]/decision/summary": "v2",
   "rfps/[rfp_id]/plan": "v2",

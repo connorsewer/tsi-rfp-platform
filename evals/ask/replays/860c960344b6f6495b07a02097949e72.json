@@ -1,0 +1,77 @@
+{
+ "key": "860c960344b6f6495b07a02097949e72",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09f9eb5b7cee1692006afc62f5858487d180fcebad4a42203c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f9eb5b7cee1692006afc62f5858487d180fcebad4a42203c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09f9eb5b7cee1692006afc62f5858487d180fcebad4a42203c",
+   "delta": "I couldn’t find a deleted CRM-linked RFP named Harborview Water District, so it has not been added again. The CRM page currently shows **not connected**. [[/settings/crm]]\n\nOn **CRM**, use **Sync now**, then **Add it again** beside the Harborview record if it appears. The next sync will add a new RFP; the deleted RFP’s work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09f9eb5b7cee1692006afc62f5858487d180fcebad4a42203c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f9eb5b7cee1692006afc62f5858487d180fcebad4a42203c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8434,
+     "noCache": 3,
+     "cacheRead": 8239,
+     "cacheWrite": 192
+    },
+    "outputTokens": {
+     "total": 94,
+     "text": 94,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8434,
+     "input_tokens_details": {
+      "cache_write_tokens": 192,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 192
+      },
+      "cached_tokens": 8239
+     },
+     "output_tokens": 94,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8528
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09f9eb5b7cee1692006afc62f465bc87d18b239ee99c8c155a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

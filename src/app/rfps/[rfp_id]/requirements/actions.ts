@@ -109,6 +109,9 @@ export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: 
   reason: field(formData, "reason") || null,
 }));
 
+/** D-523: rows ticked as worked through, or the tick taken off. The ids come comma-separated in `requirement_ids`. */
+export const checkRowsAction = serverAction("requirement_check", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), checked: field(formData, "checked") === "true" }));
+
 /**
  * D-509: the expert for the rows picked, or the open row. `expert` is "person:<id>", "department:<id>" or "none". The ids
  * come comma-separated in `requirement_ids`.
@@ -197,6 +200,9 @@ export const setHeadingPrintAction = serverAction("heading_print_set", (rfp_id: 
 /** D-342: whether a question's words are included above its answer in the Word response. */
 export const setQuestionPrintAction = serverAction("requirement_question_print_set", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), print: field(formData, "print") === "true" }));
 
+/** D-532: the picked rows' place from the pick bar; ids comma-separated, an empty `destination` hands each back. */
+export const setRowDestinationsAction = serverAction("destination_set_rows", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), destination: field(formData, "destination") || null }));
+export const undoRowDestinationsAction = serverAction("destination_set_rows_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 /** D-243: the suggested places confirmed, for the rows in `requirement_ids` (comma-separated) or, when empty, every row. */
 export const confirmDestinationsAction = serverAction("destinations_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
 /** D-250: Confirm all's Undo, the rows it stored in `requirement_ids` (comma-separated), in one press. */

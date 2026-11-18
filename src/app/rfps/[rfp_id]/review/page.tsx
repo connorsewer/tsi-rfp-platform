@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils";
 import { withdrawReviewLink } from "../drafting/review-link-actions";
 import { addRoutePerson } from "@/app/intake/actions";
 import { routeChoices } from "@/lib/intake/intake-view";
-import { approveQuestionDispatch, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
+import { approveQuestionDispatch, sendQuestionsToExpert, changeQuestionDue, changeQuestionExpert, changeQuestionWords, draftQuestion, recordQuestionAnswer, setQuestionStatements } from "./actions";
 import { RichBlocks } from "@/components/tsi/rich-text";
 import { readableCitations } from "@/components/write/citations";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -58,7 +58,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
   // A viewer reads the due date; the act would refuse them anyway.
   const canEdit = await seesRfpEdits(db, rfp_id);
   // The tab's one act, the same menu on both tabs: a question, a review of an answer, or a document.
-  const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
+  const ask = canEdit && <DraftSmeSheet rfpId={rfp_id} requirements={page.reqs} domains={page.domains} askTo={page.askTo} chosenTo={page.chosenTo} draft={draftQuestion.bind(null, rfp_id)} link={approveQuestionDispatch.bind(null, rfp_id)} />;
   if (!page.packets) {
     const { rows, roster } = page;
     const now = new Date();
@@ -70,6 +70,7 @@ export default async function SmeQuestionsPage({ params, searchParams }: PagePro
         live={rfpAsksLive(db, rfp_id, now)}
         roster={roster}
         approve={approveQuestionDispatch}
+        sendAll={canEdit ? sendQuestionsToExpert : undefined}
         record={recordQuestionAnswer}
         setDue={canEdit ? changeQuestionDue : undefined}
         reword={canEdit ? changeQuestionWords : undefined}

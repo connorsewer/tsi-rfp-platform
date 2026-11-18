@@ -17,8 +17,7 @@ import { isJobLive } from "@/lib/extract/jobs";
 import { usd } from "@/lib/format/money";
 import { SelectionBar, type AnswerExperts } from "@/components/write/selection-bar";
 import { askOn } from "@/lib/ask/flag";
-import { rfpLob } from "@/lib/people/directory";
-import { ownedDomains, routeToOwner } from "@/lib/review/sme";
+import { askRouting } from "@/lib/review/sme";
 import { acceptApproveRfpChange, approveCleanAnswersAction, decideRfpChange, draftRemainingAnswers, placeChangeAction, placeFactAction, redoRfpChange, reviseAnswer, undoRevision, writeBestGuessAction } from "../actions";
 import { pendingFor } from "@/lib/changes/proposed";
 import { changeRows, type ChangeRow } from "@/lib/export/changes-view";
@@ -115,14 +114,8 @@ function Bar({ rfpId, sections, cost }: { rfpId: string; sections: ReturnType<ty
   const db = getDb();
   const experts: AnswerExperts = {};
   for (const s of sections) for (const b of s.blocks) if (b.kind === "answer" && b.item) experts[b.requirement_id] = b.expert;
-  const domains = ownedDomains(db);
-  const lob = rfpLob(db, rfpId);
-  const askTo: Record<string, string> = {};
-  for (const d of domains) {
-    const to = routeToOwner(db, d, { lob });
-    if (to.person_id) askTo[d] = to.name;
-  }
-  return <SelectionBar rfpId={rfpId} ask={askOn()} cost={cost} experts={experts} revise={reviseAnswer} undo={undoRevision} domains={domains} askTo={askTo} draft={draftQuestion.bind(null, rfpId)} link={approveQuestionDispatch.bind(null, rfpId)} />;
+  const { domains, askTo, chosenTo } = askRouting(db, rfpId);
+  return <SelectionBar rfpId={rfpId} ask={askOn()} cost={cost} experts={experts} revise={reviseAnswer} undo={undoRevision} domains={domains} askTo={askTo} chosenTo={chosenTo} draft={draftQuestion.bind(null, rfpId)} link={approveQuestionDispatch.bind(null, rfpId)} />;
 }
 
 /** "1, 2 and 5". */

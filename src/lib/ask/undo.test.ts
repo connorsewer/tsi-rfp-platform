@@ -293,12 +293,13 @@ const CASES: Record<
   owner_assign_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], owner_id: "p-neil", reason: null }), changes: 2 },
   // D-509: the expert of two rows, one event each; Undo puts each back to no choice.
   requirement_expert_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], person_id: "p-neil" }), changes: 2 },
+  // D-523: two rows ticked, one event each; Undo takes both ticks off.
+  requirement_check: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], checked: true }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   owner_assign_scope: { input: (s) => ({ rfp_id: s.rfp_id, group: "unassigned", owner_id: "p-neil", reason: "Neil has the security section." }), changes: 4 },
   // Draft › Proposal and the registry. The details come back to the defaults; Joanna's fact to her, yearly, its last change and all.
   proposal_save_choices: { input: (s) => ({ rfp_id: s.rfp_id, answers: "approved", fields: { buyer_name: "Dana Ruiz", salutation: "Ms. Ruiz" } }), pages: (s) => [`/rfps/${s.rfp_id}/drafting/proposal`] },
   fact_set_owner: {
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
-    role: "super_admin",
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
   // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joanna's own words change or go, and come back.
@@ -363,6 +364,7 @@ const CASES: Record<
   },
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
   destination_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, destination: "portal" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
+  destination_set_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], destination: "spreadsheet_via_word" }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   destinations_confirm: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: null }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   // D-261: how a heading prints goes back to what it was.
   heading_print_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.scope.requirement_id, print: "hidden" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
@@ -465,7 +467,10 @@ const CASES: Record<
     input: () => ({ content_item_id: "ci-coi", entity: "TSI Canada", person: "Jordan Rivers" }),
     pages: () => ["/content", "/content/ci-coi", "/content/review"],
   },
-  fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), role: "super_admin", pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  fact_set_details: { input: () => ({ fact_id: "app-uptime", label: "Platform uptime", unit: "percent" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  // D-536: a writer's new value and check come back, the check the change replaced with them.
+  fact_change_value: { input: () => ({ fact_id: "app-uptime", value_text: "99.5%", where: "Q3 ops report" }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
+  fact_confirm: { input: () => ({ fact_id: "app-uptime", on: null }), pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`] },
   rfp_set_next_step: { input: (s) => ({ rfp_id: s.rfp_id, text: "Waiting on the buyer's addendum", due: "2026-10-30" }), pages: () => ["/rfps"] },
 };
 

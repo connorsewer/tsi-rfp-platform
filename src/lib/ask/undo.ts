@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { leaveTurnCards } from "@/lib/actions/cards";
 import type { ActionDef } from "@/lib/actions/define";
@@ -107,6 +108,8 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
       return `Brought back version ${typeof m.restored_from === "number" ? m.restored_from : "an earlier version"}'s words for ${q}`;
     case "requirement.owner_assigned":
       return m.owner_id ? `Assigned ${row}` : `Cleared the owner of ${row}`;
+    case "requirement.checked":
+      return e.new_state === "checked" ? `Checked ${row}` : `Took the check off ${row}`;
     case "requirement.expert_set":
       return e.new_state === "none" ? `Said ${row} needs no expert` : e.new_state ? `Chose the expert for ${row}` : `Cleared the expert of ${row}`;
     case "comment.added":
@@ -438,7 +441,7 @@ const count = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 export function undoTurn(db: Db, principal: Principal, turn_id: string): Undone {
   const turn = db.select().from(ask_turns).where(eq(ask_turns.turn_id, turn_id)).get();
   if (!turn || turn.actor_id !== principal.actor_id) return refusal("turn_missing");
-  if (principal.role !== "writer" && principal.role !== "super_admin") return refusal("role_writer");
+  if (!mayEdit(principal.role)) return refusal("role_writer");
   if (turn.status === "running") return refusal("undo_running");
   const writing = stillWriting(db, turn_id);
   if (writing === "drafting") return refusal("undo_drafting");

@@ -41,6 +41,14 @@ export interface QuestionnaireLayout {
   /** Narrative answer slot ("Proponent Substantiation", "Response", "Answer"). */
   answer_column: number | null;
   answer_column_letter: string | null;
+  /**
+   * How the answer column was found: by its header's words, the only answer header left once the
+   * question, yes/no, option and mark columns are out ("header"); by its header when another column's
+   * header could name the answer too ("header_ambiguous": a buyer's "Required Evidence" beside TSI's
+   * "Vendor Comments"); or as the first mostly empty column ("empty", right for a blank questionnaire,
+   * never for a filled one).
+   */
+  answer_by: "header" | "header_ambiguous" | "empty" | null;
   /** Short-form slot ("Proponent Response (Yes/No)", "Fully Meets"), when the sheet has one. */
   yes_no_column: number | null;
   /** 1-based rows that hold a question (have an id or question text and are not a merged section heading). */
@@ -160,10 +168,19 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
   // Prefer the explicit "substantiation" column; a "Proponent Response (Yes/No)" header also matches ANSWER_HEADER, so exclude it.
   const optionColumns = usingHeader ? header.flatMap((h, idx) => (h && OPTIONS_HEADER.test(h) ? [idx + 1] : [])) : [];
   let answer_column: number | null = usingHeader ? (findHeader(/substantiation/i) ?? findHeader(ANSWER_HEADER, [question_column, ...(yes_no_column ? [yes_no_column] : []), ...optionColumns])) : null;
+  const answerHeaders = usingHeader
+    ? header.flatMap((h, idx) => {
+        const c = idx + 1;
+        const out = c === question_column || c === yes_no_column || c === id_column || optionColumns.includes(c) || MARK_HEADER.test(h);
+        return h && !out && ANSWER_HEADER.test(h) ? [c] : [];
+      })
+    : [];
+  // A header-found column counts as "header" only when it is that one answer header (never a mark column the keyword pass let through).
+  let answer_by: QuestionnaireLayout["answer_by"] = answer_column ? (answerHeaders.length === 1 && answerHeaders[0] === answer_column ? "header" : "header_ambiguous") : null;
   if (!answer_column) {
     for (let c = question_column + 1; c <= maxCol; c++) {
       if (usingHeader && (MARK_HEADER.test(header[c - 1] ?? "") || optionColumns.includes(c))) continue;
-      if (dataRows > 0 && filledCount[c] / dataRows < 0.5) { answer_column = c; break; }
+      if (dataRows > 0 && filledCount[c] / dataRows < 0.5) { answer_column = c; answer_by = "empty"; break; }
     }
   }
   // Keyword pass can land question and answer on the same column (e.g. a header typo). Re-pick the question column by text volume, excluding the answer-side columns.
@@ -213,6 +230,7 @@ export function sheetLayout(sheet: ExcelJS.Worksheet): QuestionnaireLayout | nul
     question_column_letter: columnLetter(question_column),
     answer_column,
     answer_column_letter: answer_column ? columnLetter(answer_column) : null,
+    answer_by,
     yes_no_column,
     question_rows,
     mark_columns: usingHeader ? markColumns(header) : null,

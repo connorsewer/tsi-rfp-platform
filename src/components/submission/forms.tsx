@@ -483,13 +483,13 @@ export function StartFinalQaForm({ rfpId, actorName = "Nikki Parker", questions,
   );
 }
 
-/** Final QA, sign-off. The note is required: it is the record of what was checked. */
-export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit }: { rfpId: string; actorName?: string; submit: Submit }) {
+/** Final QA, sign-off. The note is the record of what was checked: required, unless final QA starts by itself (D-528, B10). */
+export function SignOffFinalQaForm({ rfpId, actorName = "Nikki Parker", submit, noteRequired = true }: { rfpId: string; actorName?: string; submit: Submit; noteRequired?: boolean }) {
   const ids = useId();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { pending, run } = useActSubmit(rfpId, submit, () => setNote(""), { snapshot: () => note, restore: setNote });
-  const missing = !note.trim() ? "Say what you checked." : null;
+  const missing = noteRequired && !note.trim() ? "Say what you checked." : null;
 
   return (
     <form

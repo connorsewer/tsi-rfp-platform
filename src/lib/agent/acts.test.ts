@@ -219,7 +219,7 @@ describe("the tools a key is served (D-189)", () => {
     const writer = names(db, key(db, [...LANES]));
     const admin = names(db, { ...key(db, [...LANES]), on_behalf_of: "connor.laughlin" });
     expect(admin).toEqual(writer);
-    expect(admin).not.toContain("fact_set_owner");
+    expect(admin).not.toContain("rfp_close");
   });
 
   it("promises no undo in any tool's words", () => {
@@ -524,6 +524,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-220: the tier on its own, after the plan.
       plan_set_tier: { ...any, tier: SUPPORT_TIER[0], override_reason: "" },
       gate_record: { ...any, gate_id: "g-1", final_disposition: "pass", notes: "Settled." },
+      // D-523: a tick, asked of the person on Requirements.
+      requirement_check: { ...any, requirement_ids: ["q-1"], checked: true },
       artifact_mark_provided: { ...any, required_artifact_id: "form-1" },
       answer_approve_clean: any,
       go_no_go_link: { ...any, person_id: "p-1", sequence: null },
@@ -534,9 +536,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       review_link_create: { ...any, response_item_id: "a-1", reviewer_person_id: "p-1", requested_action: null, due_at: null },
       review_link_withdraw: { ...any, review_id: "r-1" },
       answer_approve: { ...any, requirement_id: "q-1", version: 1, override_reason: null },
+      answer_approve_without_expert: { ...any, requirement_id: "q-1", version: 1, reason: "Nikki confirmed it on the call.", sme_question_ids: ["smeq-1"], override_reason: null },
       change_accept_approve: { ...any, change_id: "chg-1", seen_version: null },
       department_member_add: { department_id: "d-1", person_id: "p-1", lob: "all" },
       sme_question_send: { ...any, sme_question_id: "smeq-1", sme_person_id: null },
+      sme_questions_send_to_expert: { ...any, sme_person_id: "p-1", sme_question_ids: ["smeq-1"] },
       sme_question_expert_set: { ...any, sme_question_id: "smeq-1", sme_person_id: "p-1" },
       sme_answer_record: { ...any, sme_question_id: "smeq-1", answer_text: "18% on first placement." },
       buyer_questions_mark_sent: { ...any, buyer_question_ids: ["bq-1"] },
@@ -594,6 +598,11 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       library_review_packet_send: { content_item_ids: ["c-1"], reviewer_person_id: "p-1", note: "Check it.", due_at: null },
       // D-213: a document's date, on its own page.
       library_document_set_valid_through: { content_item_id: "c-1", valid_through: "2027-01-31" },
+      // D-536: a fact's confirm acts are every writer's, on Library › Facts.
+      fact_confirm: { fact_id: "f-1", on: null },
+      fact_change_value: { fact_id: "f-1", value_text: "99.5%", where: "Q3 ops report" },
+      fact_adopt_proposal: { key: "k-1", label: "Uptime", value_text: "99.9%", where: "Ops report", owner_id: null },
+      fact_wording_apply: { content_item_ids: ["c-1"], reason: null },
     };
     const names = definitions().filter(askable).map((d) => d.name);
     expect(names.sort()).toEqual(Object.keys(inputs).sort());
@@ -652,7 +661,7 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
   it("asks by name for no super admin's act, no line act, and no act with a tool of its own", async () => {
     const { db, rfp, q, dani } = seed();
     const agent = key(db, [...LANES]);
-    expect(await ask(db, agent, "fact_confirm", { fact_id: "f-1" })).toEqual({ error: expect.stringContaining("is a super admin's") });
+    expect(await ask(db, agent, "bid_decision_revise", { rfp_id: rfp.rfp_id })).toEqual({ error: expect.stringContaining("is a super admin's") });
     expect(await ask(db, agent, "submission_authorize", { rfp_id: rfp.rfp_id })).toEqual({ error: expect.stringContaining("is a person's own") });
     expect(await ask(db, agent, "owner_assign", { rfp_id: rfp.rfp_id, requirement_id: q.requirement_id, owner_id: dani.person_id })).toEqual({ error: "owner_assign is a tool of its own: call it, and it runs or goes on a card." });
     expect(await ask(db, agent, "approve_everything", {})).toEqual({ error: "No act named approve_everything." });

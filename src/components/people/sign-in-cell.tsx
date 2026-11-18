@@ -44,9 +44,9 @@ export interface SignInActs {
 }
 
 export const ROLES: Array<{ value: Role; label: string; hint: string }> = [
-  { value: "writer", label: "Writer", hint: "RFP and Library work" },
+  { value: "writer", label: "Writer", hint: "Edits RFPs, the Library and facts" },
   { value: "viewer", label: "Viewer", hint: "Sees everything, changes nothing" },
-  { value: "super_admin", label: "Super admin", hint: "Everything, plus people, roles, policy and RFP details" },
+  { value: "super_admin", label: "Super admin", hint: "Everything, plus people, roles and policy" },
 ];
 const labelOf = (r: Role) => ROLES.find((x) => x.value === r)?.label ?? r;
 

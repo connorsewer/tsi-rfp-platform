@@ -1,6 +1,6 @@
 {
  "key": "69d684c845b037cc9dd21bcf4bc3767b",
- "pages": "a8eb53f81314f675",
+ "pages": "b2a455c8101af857",
  "chunks": [
   {
    "type": "stream-start",
@@ -8,26 +8,26 @@
   },
   {
    "type": "tool-input-start",
-   "id": "call_N8rzMHVxYhditoYG7ahdib8z",
+   "id": "call_GvwvSFsr3dnj5NUHupowyzFb",
    "toolName": "app_help"
   },
   {
    "type": "tool-input-delta",
-   "id": "call_N8rzMHVxYhditoYG7ahdib8z",
+   "id": "call_GvwvSFsr3dnj5NUHupowyzFb",
    "delta": "{\"words\":\"what is new expert due dates\"}"
   },
   {
    "type": "tool-input-end",
-   "id": "call_N8rzMHVxYhditoYG7ahdib8z"
+   "id": "call_GvwvSFsr3dnj5NUHupowyzFb"
   },
   {
    "type": "tool-call",
-   "toolCallId": "call_N8rzMHVxYhditoYG7ahdib8z",
+   "toolCallId": "call_GvwvSFsr3dnj5NUHupowyzFb",
    "toolName": "app_help",
    "input": "{\"words\":\"what is new expert due dates\"}",
    "providerMetadata": {
     "openai": {
-     "itemId": "fc_02ea6862a0fa344e006af96143642487d1abd1794510ebb95c"
+     "itemId": "fc_04dbe6421867724c006afc20bc829487d1a7dfe95c41951685"
     }
    }
   },
@@ -38,10 +38,10 @@
    },
    "usage": {
     "inputTokens": {
-     "total": 8369,
+     "total": 8387,
      "noCache": 3,
-     "cacheRead": 4804,
-     "cacheWrite": 3562
+     "cacheRead": 0,
+     "cacheWrite": 8384
     },
     "outputTokens": {
      "total": 23,
@@ -49,25 +49,25 @@
      "reasoning": 0
     },
     "raw": {
-     "input_tokens": 8369,
+     "input_tokens": 8387,
      "input_tokens_details": {
-      "cache_write_tokens": 3562,
+      "cache_write_tokens": 8384,
       "cache_write_tokens_details": {
        "ttl_12h_tokens": 0,
-       "ttl_30m_tokens": 3562
+       "ttl_30m_tokens": 8384
       },
-      "cached_tokens": 4804
+      "cached_tokens": 0
      },
      "output_tokens": 23,
      "output_tokens_details": {
       "reasoning_tokens": 0
      },
-     "total_tokens": 8392
+     "total_tokens": 8410
     }
    },
    "providerMetadata": {
     "openai": {
-     "responseId": "resp_02ea6862a0fa344e006af96142bf2887d18aa563d83d6ba251",
+     "responseId": "resp_04dbe6421867724c006afc20bbcdd887d19baddb04b64c4b46",
      "serviceTier": "default",
      "reasoningContext": "all_turns"
     }

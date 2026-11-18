@@ -139,6 +139,8 @@ export function DocumentView({
   const markMap = useMemo(() => new Map(Object.entries(marks ?? {})), [marks]);
   const counts = markCounts(markMap);
   const approvedIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "approved").length;
+  // D-530: the section's "Approve N clean answers" counts the rows under it marked Clean, so the two always agree.
+  const cleanIn = (s: DocumentSection) => s.blocks.filter((b) => b.kind === "answer" && markMap.get(b.requirement_id) === "clean").length;
   const [mode, setMode] = useState<Mode>("writing");
   // "Only mine" is offered when some sections are the person's and some aren't; it narrows the outline, never the page.
   const someMine = sections.some((s) => s.mine) && sections.some((s) => !s.mine);
@@ -285,7 +287,7 @@ export function DocumentView({
                     {s.title}
                     {!print && <PrintTag print={s.print} />}
                   </h2>
-                  {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} />}
+                  {!print && s.requirement_id && <SectionHandOff rfpId={rfpId} section={s} canWrite={canWrite} clean={approve ? cleanIn(s) : 0} />}
                 </div>
               )}
               {!print && out[s.requirement_id ?? "opening"] && (

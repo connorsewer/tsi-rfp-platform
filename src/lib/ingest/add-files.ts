@@ -6,7 +6,7 @@ import type * as E from "@/lib/domain/enums";
 import { extractText } from "./extract-text";
 import { safeFilename } from "./filename";
 import { addPackageItems } from "./store";
-import { setReplaces } from "./replaces";
+import { CANNOT_REPLACE_RFP, mayReplace, setReplaces } from "./replaces";
 import { correctPackageItem } from "./corrections";
 import { isBackground, KEEP_UNREAD, validRound, type BackgroundKind } from "./file-roles";
 import { lastTriageEvent } from "./stage-checks";
@@ -94,7 +94,7 @@ export async function addFilesToRfp(db: Db, rfp_id: string, input: AddFilesInput
     const old = db.select().from(package_items).where(and(eq(package_items.package_item_id, f.replaces), eq(package_items.rfp_id, rfp_id))).get();
     if (!old) throw new AddFilesError("The file it replaces is not in this RFP's files.");
     if (db.select({ id: package_items.package_item_id }).from(package_items).where(eq(package_items.supersedes_package_item_id, f.replaces)).get()) throw new AddFilesError(`“${old.original_filename ?? old.normalized_display_name}” is already replaced by a later file. Choose the newest copy.`);
-    if (!!f.background !== isBackground(old)) throw new AddFilesError("A background file and a file of the RFP cannot replace each other.");
+    if (!mayReplace(!!f.background, isBackground(old))) throw new AddFilesError(CANNOT_REPLACE_RFP);
     if (files.filter((g) => g.replaces === f.replaces).length > 1) throw new AddFilesError("Two new files cannot replace the same earlier file.");
   }
   if (files.length === 0) throw new AddFilesError("Choose at least one file. Empty files are skipped.");
