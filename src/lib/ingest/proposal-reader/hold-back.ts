@@ -1,0 +1,122 @@
+/**
+ * D-552. What of a submitted proposal may reach a model. Connor's rule (Nov 4), "figures only": a
+ * block that states what TSI charges, with a figure, never leaves the app; text about how TSI charges
+ * with no figure is read. Then every amount of money left in what is sent becomes "[figure]".
+ * Pure functions; the reader calls them before any model call.
+ */
+
+/** One unit of the file the model labels by id: a passage, or a sheet's name. */
+export interface ProposalBlock {
+  /** The block's place in the file, from 1. The model names blocks by it. */
+  id: number;
+  kind: "heading" | "sheet" | "paragraph" | "list_item" | "table_row";
+  /** The file's words. Table cells are joined by " | ". */
+  text: string;
+  /** 1 to 6 for a heading or a sheet; 99 for every other block. */
+  level: number;
+  /** The table (or sheet) a row belongs to, from 1. */
+  table?: number;
+  /** Why the block is held back, when it is. A held block is never sent. */
+  held?: HoldReason;
+}
+
+export type HoldReason = "price figure" | "blank price figure" | "figure in a price table" | "table with prices" | "figure under a price heading";
+
+const BODY = 99;
+
+/**
+ * A charge word. "Rate" alone is not one: most rates in a proposal measure work ("Settlement Rate: 30%").
+ * It counts when it names what is charged (a fee, hourly or flat rate, a rate of, our rates, a column
+ * headed Rate), or when it sits beside an amount of money (see chargeFigure).
+ */
+const CHARGE_RATE = /\b(?:proposed|contingency|commission|fee|billing|hourly|daily|flat|service|placement|blended|pricing|discount|unit|per[- ]account)\s+rates?\b|\brates?\s+(?:of|card|sheet|schedule)\b|\b(?:our|tsi['’]?s|its|their)\s+rates?\b|(?:^|\|)\s*rates?\s*(?:\||$)/im;
+const FEE_WORD = /\b(?:budgets?|fees?|commissions?|contingenc(?:y|ies)|costs?|charges?|charged|pric(?:e|es|ed|ing)|discounts?|compensation|billing|invoic(?:e|ed|ing)|surcharges?|markups?|frais|taux|co[uû]ts?|prix|tarifs?|honoraires)\b/i;
+const MONEY = /(?:[$€£¥]|\b(?:USD|CAD|EUR|GBP|US\$|C\$)\s?)\s?\d|\d\s?(?:\$|€|£)(?!\w)|\b\d[\d,]*(?:\.\d+)?\s?(?:dollars?|cents?|euros?)\b/i;
+const MONEY_WORDS = /\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)\b[\s-]*(?:\w+[\s-]+){0,2}(?:dollars?|cents?|percent|per cent|pour cent)\b/i;
+const PERCENT = /\b\d{1,3}(?:[.,]\d+)?\s?%|\bpercent\b|\bper cent\b|\bpour cent\b/i;
+const PER_UNIT = /\bper (?:account|month|letter|call|hour|file|transaction|record|claim|placement|statement|item|minute|unit|piece|page|agent|seat|FTE|year|annum)\b|\bpar (?:compte|mois|lettre|appel|heure|dossier)\b/i;
+const BLANK_FIGURE = /\$\s?_{2,}|_{3,}\s?%/;
+const PRICE_HEADING = /\bbudget\b|\bpric(?:e|es|ing)\b|\bcosts?\b|\bfees?\b|\bcompensation\b|\brate (?:card|sheet|schedule)\b|\bcommercial (?:proposal|terms|offer)\b|\btarifs?\b|\bprix\b|\bfrais\b|\bbilling rates?\b/i;
+
+/** Rates and words that measure work or name something else, not what TSI charges. */
+const NOT_A_CHARGE = /\b(?:liquidation|recovery|collection|complaint|retention|abandonment|contact|response|success|resolution|conversion|error|accuracy|attrition|turnover|close|closure|completion|participation|utilization|denial|approval|payment|cure|default|interest|growth|win|renewal|occupancy|answer|call|right[- ]party|penetration|delinquency)\s+rates?\b|\bworkers['’]?\s+compensation\b|\bcost[- ]effective\b|\bat no (?:additional )?cost\b/gi;
+
+const feeWords = (text: string) => {
+  const t = text.replace(NOT_A_CHARGE, " ");
+  return FEE_WORD.test(t) || CHARGE_RATE.test(t);
+};
+
+/** How close (in characters) a figure must sit to a charge word to be a price. */
+const NEAR = 60;
+const FIGURES = [MONEY, MONEY_WORDS, PERCENT, PER_UNIT, BLANK_FIGURE].map((re) => new RegExp(re.source, "gi"));
+const MONEY_FIGURES = [MONEY, MONEY_WORDS, BLANK_FIGURE].map((re) => new RegExp(re.source, "gi"));
+const sentences = (text: string) => text.split(/(?<=[.!?;])\s+|\n|\s\|\s/);
+
+/** A sentence that states a price: a figure beside a charge word, or an amount of money beside a rate. */
+function chargeFigure(sentence: string): boolean {
+  const s = sentence.replace(NOT_A_CHARGE, (m) => " ".repeat(m.length));
+  const fees = [...s.matchAll(new RegExp(FEE_WORD.source, "gi")), ...s.matchAll(new RegExp(CHARGE_RATE.source, "gim"))].map((m) => m.index);
+  const near = (at: number[], i: number) => at.some((j) => Math.abs(j - i) <= NEAR);
+  for (const re of FIGURES) for (const m of s.matchAll(re)) if (near(fees, m.index)) return true;
+  // "Training Rate: $42.80" is a charge; "Settlement Rate: 30%" is a measure.
+  const rates = [...s.matchAll(/\brates?\b/gi)].map((m) => m.index);
+  for (const re of MONEY_FIGURES) for (const m of s.matchAll(re)) if (near(rates, m.index)) return true;
+  return false;
+}
+
+/** Why a block's own words hold it back, or null. */
+export function heldByWords(text: string): HoldReason | null {
+  if (BLANK_FIGURE.test(text) && feeWords(text)) return "blank price figure";
+  return sentences(text).some(chargeFigure) ? "price figure" : null;
+}
+
+const anyFigure = (t: string) =>
+  MONEY.test(t) ||
+  PERCENT.test(t) ||
+  PER_UNIT.test(t) ||
+  BLANK_FIGURE.test(t) ||
+  MONEY_WORDS.test(t) ||
+  /\b(?:hundred|thousand|million|billion)\b/i.test(t) ||
+  // A number, after the row's own item number ("3.2 | …").
+  /\b\d+(?:[.,]\d+)?\b/.test(t.replace(/^\s*\d+(?:\.\d+)*\s*\|?/, ""));
+
+/** Marks the blocks that must never be sent. Changes `held` in place and returns the blocks. */
+export function holdBack(blocks: ProposalBlock[]): ProposalBlock[] {
+  for (const b of blocks) {
+    const why = heldByWords(b.text);
+    if (why) b.held = why;
+  }
+  const byTable = new Map<number, ProposalBlock[]>();
+  for (const b of blocks) if (b.table) byTable.set(b.table, [...(byTable.get(b.table) ?? []), b]);
+  for (const rows of byTable.values()) {
+    const heldRows = rows.filter((r) => r.held).length;
+    // A table whose first row names a charge holds every row with a figure. A table where many rows are prices is held whole.
+    if (feeWords(rows[0].text)) for (const r of rows) if (r === rows[0] || anyFigure(r.text)) r.held ??= "figure in a price table";
+    if (heldRows >= 0.3 * rows.length) for (const r of rows) r.held ??= "table with prices";
+  }
+  // Under a short heading about price, fees or cost, a block with a figure is held, until the next heading
+  // of the same level or higher. Text under it with no figure (how TSI charges) is read.
+  for (let i = 0; i < blocks.length; i++) {
+    const h = blocks[i];
+    if (h.level === BODY || h.text.split(/\s+/).length > 14 || !PRICE_HEADING.test(h.text.replace(NOT_A_CHARGE, " "))) continue;
+    for (let j = i + 1; j < blocks.length && j <= i + 25 && blocks[j].level > h.level; j++) if (anyFigure(blocks[j].text)) blocks[j].held ??= "figure under a price heading";
+  }
+  return blocks;
+}
+
+/** What the model sees of a block it may read: every amount of money, and any figure beside a charge word, becomes "[figure]". */
+export function masked(text: string): string {
+  const out = text
+    .replace(new RegExp(`(?:${MONEY.source})[\\d,.]*(?:\\s?(?:[KMB]\\b|thousand|million|billion))?`, "gi"), "[figure]")
+    .replace(new RegExp(MONEY_WORDS.source, "gi"), "[figure]")
+    // Money-shaped numbers with no sign, as financial statements print them ("1,008,231.45", "380.00").
+    .replace(/\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\b|\b\d+\.\d{2}\b/g, "[figure]");
+  // Split keeping the separators, so table cells and lines read as they did.
+  return out
+    .split(/((?<=[.!?;])\s+|\n|\s\|\s)/)
+    .map((s, i) => (i % 2 === 0 && chargeFigure(s) ? s.replace(new RegExp(PERCENT.source, "gi"), "[figure]").replace(/\b\d[\d,.]*\b/g, "[figure]") : s))
+    .join("");
+}
+
+/** An amount of money still in text that would be sent. The reader refuses to send a part where this finds one. */
+export const MONEY_LEFT = MONEY;
