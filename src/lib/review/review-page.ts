@@ -68,7 +68,7 @@ function askSheet(db: Db, rfp_id: string, fix: ReturnType<typeof labelFixer>) {
     .all()
     .map((r) => ({
       id: r.id,
-      label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}`,
+      label: `${fix(r.label) ?? `Requirement ${r.ordinal + 1}`}: ${r.text.slice(0, 70)}${r.text.length > 70 ? "…" : ""}${r.status === REMOVED_STATUS ? " (removed)" : ""}`,
       main: r.status !== REMOVED_STATUS && (r.kind === "question" || gates.has(r.id)),
     }));
   return { reqs, ...askRouting(db, rfp_id) };

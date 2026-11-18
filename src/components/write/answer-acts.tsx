@@ -1095,7 +1095,7 @@ export function AskExpertSheet({
                 {someHidden && (
                   <p className="text-meta">
                     <button type="button" onClick={() => setEveryRow(!everyRow)} className={LINK_INLINE}>
-                      {everyRow ? "Show questions and gates only" : `Show every row (${requirements.length})`}
+                      {everyRow ? "Show questions and gates only" : `Show every row (${requirements.length.toLocaleString("en-US")})`}
                     </button>
                   </p>
                 )}

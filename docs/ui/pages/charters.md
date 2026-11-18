@@ -66,7 +66,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Title row: Intake, count line ("4 from the shared mailbox · 3 not read by Signet yet · the oldest is Late 41 days": intake work is due two days after it arrives, as on Today, D-355), Mailbox menu (icon at 400), New intake, Decide the oldest. At 400 the primary stays beside the title and the other two wrap under it.
   - Toolbar on one row: To review and All, search.
   - Full-bleed table: Received, Subject, Signet's read.
-- **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. The system read here is a short suggestion; its evidence is on the item.
+- **Not here:** The outcome form lives on [Intake item](#intake-item--intakeintake_event_id). Mailbox and portal configuration live in Settings › System. Signet's read here is a short suggestion; its evidence is on the item.
 - **Budget at 1280:** Four columns at most; Source is dropped when every row shares it and said once in the count line. Bold and a dot mark unread rows, which is how the count line's "3 not read by Signet yet" is found. Signet's read is one word plus "suggested" and, for a read row, a small muted confidence and fit cue under it; unread rows leave it empty. One primary and one secondary in the title row, even at 400.
 
 ### Intake item · `/intake/[intake_event_id]`
@@ -79,7 +79,7 @@ The frame around every page. A PR that adds anything to it (a top-bar button, a 
   - Signet's read: one block, "Not read yet" with "Read it now" as a quiet link, or the read with its evidence.
   - Decision: outcome choices as the flat radio list the trust form uses, Why, "Records as", Record outcome, in that order.
   - Source and Activity tabs, with only what the header does not already say.
-- **Not here:** The queue and its system read per row are on [Intake](#intake--intake). Converting creates the RFP; its work starts on Overview.
+- **Not here:** The queue and its Signet's read per row are on [Intake](#intake--intake). Converting creates the RFP; its work starts on Overview.
 - **Budget at 1280:** List column about 320 px. Detail: one block for the read, one for the decision. Six outcome choices at most, shown compact. One primary (Record outcome); "Read it now" is a text link. No status line floating under the title.
 
 ## Places
