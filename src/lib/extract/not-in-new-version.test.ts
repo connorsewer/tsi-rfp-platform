@@ -112,7 +112,7 @@ describe("Take off the list (D-524 PR 2)", () => {
 
   it("takes off a row with a gate, recording the gate as Not a gate, and Undo puts the gate back (D-545)", () => {
     const { db, rfp_id, gated } = setup();
-    expect(takeOffList(db, nikki, { rfp_id, requirement_ids: [gated] }).ok).toBe(true);
+    expect(takeOffList(db, nikki, { rfp_id, requirement_ids: [gated] })).toMatchObject({ ok: true, message: "1 question removed from the list. 1 gate recorded as Not a gate." });
     expect(status(db, gated)).toBe(REMOVED_STATUS);
     const gate = () => db.select().from(requirement_gates).where(eq(requirement_gates.requirement_id, gated)).get()!;
     expect(gate().final_disposition).toBe("not_a_gate");

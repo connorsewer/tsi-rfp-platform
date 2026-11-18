@@ -119,15 +119,17 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 export function takeOffList(db: Db, principal: Principal, input: { rfp_id: string; requirement_ids: readonly string[] }): { ok: boolean; message: string; batch?: string } {
   const p = takeOffPreview(db, input);
   if (!p.ok) return p;
-  const questions = db.transaction((t) => {
+  const { questions, gates } = db.transaction((t) => {
     const tx = txDb(t);
     let questions = 0;
+    let gates = 0;
     for (const v of p.rows) {
       const row = tx.select().from(requirements).where(eq(requirements.requirement_id, v.id)).get()!;
       questions += withdrawOpenQuestions(tx, principal, input.rfp_id, row.requirement_id);
       if (requirementDependents(tx, row.requirement_id).signet) setAsideSignetWork(tx, row.requirement_id, { principal, correlation_id: principal.correlation_id });
       // D-545: its gate never holds it; recorded as Not a gate in the same act, and the toast's Undo puts it back.
       const gate = settleGateWithRow(tx, { requirement_id: row.requirement_id, actor_id: principal.actor_id, correlation_id: principal.correlation_id, notes: "The question comes only from a file Signet no longer reads." });
+      if (gate) gates++;
       tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, row.requirement_id)).run();
       appendEvent(tx, principal, {
         rfp_id: input.rfp_id,
@@ -140,10 +142,10 @@ export function takeOffList(db: Db, principal: Principal, input: { rfp_id: strin
         metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, reason: NOT_IN_NEW_VERSION, answer: v.answer, approved: v.approved, ...(gate ? { gate_with_row: gate } : {}) },
       });
     }
-    return questions;
+    return { questions, gates };
   });
   const approved = p.rows.filter((r) => r.approved).length;
-  return { ok: true, message: `${count(p.rows.length, "question")} removed from the list${approved ? `, ${approved} with an approved answer` : ""}.${questions ? ` ${count(questions, "expert question")} withdrawn.` : ""}`, batch: principal.correlation_id };
+  return { ok: true, message: `${count(p.rows.length, "question")} removed from the list${approved ? `, ${approved} with an approved answer` : ""}.${questions ? ` ${count(questions, "expert question")} withdrawn.` : ""}${gates ? ` ${count(gates, "gate")} recorded as Not a gate.` : ""}`, batch: principal.correlation_id };
 }
 
 function chunked<T>(ids: readonly string[], read: (part: string[]) => T[]): T[] {
