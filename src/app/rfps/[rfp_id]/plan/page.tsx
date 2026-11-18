@@ -276,7 +276,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
             <p className="text-table text-pretty text-muted-foreground">The plan is being redrawn for the {label(tier ?? suggested).toLowerCase()} tier. Confirm it here when it is back.</p>
           ) : (
             <>
-              <div className="flex flex-col gap-1 text-table">
+              {(suggested || history[0]) && (
+                <div className="flex flex-col gap-1 text-table">
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   {suggested && (
                     <span>
@@ -297,7 +298,8 @@ export default async function PlanPage({ params }: PageProps<"/rfps/[rfp_id]/pla
                     {history[0].override_flag && ` · different from the suggestion: ${history[0].override_reason}`}
                   </p>
                 )}
-              </div>
+                </div>
+              )}
               {canEdit ? (
                 <ConfirmTierPlanForm
                   rfpId={rfp_id}
