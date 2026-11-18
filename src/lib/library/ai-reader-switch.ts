@@ -40,14 +40,14 @@ export function aiReaderFor(db: Db, actor_id: string): boolean {
 }
 
 const SAID: Record<AiReaderMode, string> = {
-  off: "The AI reader is off. Proposals are read by the rules readers.",
-  super_admins: "The AI reader is on for super admins. Everyone else's proposals are read by the rules readers.",
+  off: "The AI reader is off. Signet reads proposals the way it did before.",
+  super_admins: "The AI reader is on for super admins. Signet reads other people's proposals the way it did before.",
   on: "The AI reader is on for everyone.",
 };
 
 export function setAiReader(db: Db, input: { mode: AiReaderMode; actor_id: string }, now: Date = new Date()): { ok: boolean; message: string } {
   if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
-  if (!AI_READER_MODES.includes(input.mode)) return { ok: false, message: "Choose Off, Super admins or On." };
+  if (!AI_READER_MODES.includes(input.mode)) return { ok: false, message: "Choose Off, Super admins or Everyone." };
   const was = aiReaderSwitch(db);
   if (was.mode === input.mode) return { ok: true, message: SAID[input.mode] };
   const next: AiReaderSwitch = { mode: input.mode, changed_by: input.actor_id, changed_at: now.toISOString() };
