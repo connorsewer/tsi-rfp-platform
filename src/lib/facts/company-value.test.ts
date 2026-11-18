@@ -92,6 +92,10 @@ describe("D-547 a company's own value, set and taken back from the fact's panel"
     expect(r).toMatchObject({ ok: true, message: "TSI Canada now reads Number of sites as 2. 1 library answer was read again; 1 now disagree." });
     expect(link(canada.content_item_id)).toMatchObject({ verdict: "red" });
     expect(link(tsi.content_item_id)).toMatchObject({ verdict: "green" });
+    // Undo reads it again against TSI's value, which it borrows once more.
+    if (!r.ok) throw new Error(r.message);
+    expect(undoCompanyValue(db, as("neil.ortiz"), { batch: r.batch }).ok).toBe(true);
+    expect(link(canada.content_item_id)).toMatchObject({ verdict: "amber" });
   });
 
   it("names company values among what deleting the fact takes", () => {
