@@ -1,7 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { askedBefore, caretAtEdge, recall, type Recalled } from "./recall";
+import { askedBefore, caretAtEdge, composerKey, recall, type Recalled } from "./recall";
 
 const qs = ["Where does this RFP stand?", "Which questions still need an answer?", "What's due this week?"];
 
@@ -16,6 +16,16 @@ function press(keys: Array<"up" | "down">, draft = "", questions = qs): string[]
 }
 
 describe("recalling earlier questions", () => {
+  it("never sends a recalled question by itself: ↑ and ↓ only fill the draft, and only Enter sends", () => {
+    expect(composerKey("ArrowUp", false)).toBe("recall");
+    expect(composerKey("ArrowDown", true)).toBe("recall");
+    for (const key of ["ArrowUp", "ArrowDown", "Tab", "Escape", "a", " "]) expect(composerKey(key, true)).not.toBe("send");
+    expect(composerKey("Enter", false)).toBe("send");
+    expect(composerKey("Tab", true)).toBe("ghost");
+    expect(composerKey("Tab", false)).toBeNull();
+    expect(Object.keys(recall(qs, null, "", "up") ?? {}).sort()).toEqual(["at", "draft"]);
+  });
+
   it("steps back newest first and stops at the oldest", () => {
     expect(press(["up", "up", "up", "up"])).toEqual([qs[2], qs[1], qs[0], qs[0]]);
   });

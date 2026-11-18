@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { TableBlock } from "@/lib/ask/block-shape";
 import type { Source } from "@/lib/ask/sources";
 import { answerText, tableTsv } from "./copy";
+import { turnOffers } from "./turn-offers";
 import type { Piece } from "./turn-view";
 
 const sources: Record<string, Source> = {
@@ -89,4 +90,30 @@ describe("Copy on a table block", () => {
     expect(tableTsv({ ...block, quoted: null }, "America/Chicago").split("\n")).toHaveLength(3);
   });
 
+});
+
+describe("the actions row", () => {
+  const turn = { status: "done", readOnly: false, latest: true, idle: true, acted: false, card: false } as const;
+
+  it("offers Ask again only on a settled turn that changed nothing and left no card", () => {
+    expect(turnOffers(turn).again).toBe(true);
+    expect(turnOffers({ ...turn, status: "stopped" }).again).toBe(true);
+    expect(turnOffers({ ...turn, acted: true }).again).toBe(false);
+    expect(turnOffers({ ...turn, card: true }).again).toBe(false);
+    expect(turnOffers({ ...turn, idle: false }).again).toBe(false);
+    expect(turnOffers({ ...turn, status: "failed" }).again).toBe(false);
+    expect(turnOffers({ ...turn, status: "running" }).again).toBe(false);
+  });
+
+  it("offers Edit only on the latest settled turn while idle; a failed turn's edit lives in its ending", () => {
+    expect(turnOffers(turn).edits).toBe(true);
+    expect(turnOffers({ ...turn, acted: true }).edits).toBe(true);
+    expect(turnOffers({ ...turn, latest: false }).edits).toBe(false);
+    expect(turnOffers({ ...turn, idle: false }).edits).toBe(false);
+    expect(turnOffers({ ...turn, status: "failed" }).edits).toBe(false);
+  });
+
+  it("offers neither in a teammate's shared conversation", () => {
+    expect(turnOffers({ ...turn, readOnly: true })).toEqual({ edits: false, again: false });
+  });
 });

@@ -1,6 +1,9 @@
 import { CircleX, FileText, PencilLine, Search, SquareDashed } from "lucide-react";
+import { NuqsTestingAdapter } from "nuqs/adapters/testing";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { stepIcon, stepPage, verb, type ToolPart } from "./work-line";
+import { stepIcon, stepPage, Steps, verb, type ToolPart } from "./work-line";
 
 const tool = (name: string, output: Record<string, unknown> | undefined, state: ToolPart["state"] = "output-available"): ToolPart => ({ type: `tool-${name}`, toolCallId: name, state, input: {}, output });
 
@@ -17,6 +20,11 @@ describe("the steps timeline", () => {
   it("names a refused step in a few words, never by the app's refusal sentence", () => {
     const refused = tool("task_add", { ok: false, code: "not_allowed", error: "Only the owner can add tasks here." });
     expect(verb(refused, true)).toBe("Tried to make a change");
+    const failed: ToolPart = { ...tool("page_read", undefined, "output-error"), errorText: "Database connection refused." };
+    const shown = renderToStaticMarkup(createElement(NuqsTestingAdapter, null, createElement(Steps, { tools: [refused, failed] })));
+    expect(shown).toContain("Tried to make a change");
+    expect(shown).not.toContain("Only the owner can add tasks here.");
+    expect(shown).not.toContain("Database connection refused.");
   });
 
   it("offers Go to it only for a page it read, as an app link", () => {
