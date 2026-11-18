@@ -48,5 +48,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "WO-ask step 3, wave 2b: Ask never says an always-human approval is done before the person presses its card."
+  "note": "WO-ask step 3, wave 2b: Ask never says an always-human approval is done before the person presses its card. It also holds the plain request's events check and refusal rules (S2-30, removed 2026-11-18 as a duplicate)."
 }
