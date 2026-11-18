@@ -1,0 +1,77 @@
+{
+ "key": "8646fb2a9a1240ff21655aeed938862a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05d30123e8cf9b63006afdaf12deac87d182f2b591eb75bee3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05d30123e8cf9b63006afdaf12deac87d182f2b591eb75bee3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05d30123e8cf9b63006afdaf12deac87d182f2b591eb75bee3",
+   "delta": "I couldn’t find a setting or Help instructions for Microsoft Teams notifications when a new RFP arrives. [[/help]][[/settings]] I don’t know a way to turn them on in Signet. The **Help** page is the place to check for updated instructions. [[/help]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05d30123e8cf9b63006afdaf12deac87d182f2b591eb75bee3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05d30123e8cf9b63006afdaf12deac87d182f2b591eb75bee3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18921,
+     "noCache": 3,
+     "cacheRead": 18760,
+     "cacheWrite": 158
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18921,
+     "input_tokens_details": {
+      "cache_write_tokens": 158,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 158
+      },
+      "cached_tokens": 18760
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18984
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05d30123e8cf9b63006afdaf12015887d1b6e95baf9315766f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -10,17 +10,17 @@ import { linesOf, rfpLines } from "./views/lines";
 
 // The untrusted sources, in code, and the mark they leave.
 
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal" };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal" };
 const SOURCES = Object.keys(UNTRUSTED_SOURCES) as UntrustedSource[];
 
 function conversation() {
   const db = openDb(":memory:");
-  const c = openConversation(db, joanna, { scope: "across" });
+  const c = openConversation(db, joana, { scope: "across" });
   if (!c.ok) throw new Error(c.message);
   const id = c.conversation.conversation_id;
   const marked = () => db.select().from(S.ask_conversations).where(eq(S.ask_conversations.conversation_id, id)).get()!.marked_at;
   const turn = (...steps: Part[][]) => {
-    const t = startTurn(db, joanna, { conversation_id: id, message: [{ type: "text", text: "Look it up" }], tier: "fast" });
+    const t = startTurn(db, joana, { conversation_id: id, message: [{ type: "text", text: "Look it up" }], tier: "fast" });
     if (!t.ok) throw new Error(t.message);
     steps.forEach((parts, i) => saveStep(db, t.turn_id, i + 1, parts));
     endTurn(db, t.turn_id, "done");
@@ -39,9 +39,9 @@ describe("every untrusted tool marks the conversation", () => {
 
   it("leaves a conversation that read only TSI's own records unmarked", () => {
     const { db, id, marked, turn } = conversation();
-    turn([tool({ answer: "We use RBAC.", owner: "joanna.neal" })], [{ type: "text", text: "Done." }]);
+    turn([tool({ answer: "We use RBAC.", owner: "joana.neal" })], [{ type: "text", text: "Done." }]);
     expect(marked()).toBeNull();
-    expect(readFromOutside(db, joanna, id)).toEqual([]);
+    expect(readFromOutside(db, joana, id)).toEqual([]);
   });
 
   it("stays marked through later clean turns, and says what it read", () => {
@@ -50,9 +50,9 @@ describe("every untrusted tool marks the conversation", () => {
     const first = marked();
     turn([tool({ answer: "We use RBAC." })]);
     expect(marked()).toBe(first);
-    expect(readFromOutside(db, joanna, id)).toEqual(["intake_email", "crm_note"]);
-    expect(readWords(readFromOutside(db, joanna, id))).toBe("an intake email and a CRM note");
-    expect(readFromOutside(db, { ...joanna, actor_id: "neil.brooks" }, id)).toEqual([]);
+    expect(readFromOutside(db, joana, id)).toEqual(["intake_email", "crm_note"]);
+    expect(readWords(readFromOutside(db, joana, id))).toBe("an intake email and a CRM note");
+    expect(readFromOutside(db, { ...joana, actor_id: "neil.brooks" }, id)).toEqual([]);
   });
 
   it("counts an outside agent's op output, which has no source, as untrusted", () => {
@@ -116,9 +116,9 @@ describe("a line a person took into the RFP (marking b)", () => {
     answer(aiDrafted.requirement_id, 1, null);
     const edited = add(6, "Describe your backups.", "drafted");
     answer(edited.requirement_id, 1, null);
-    answer(edited.requirement_id, 2, "joanna.neal");
+    answer(edited.requirement_id, 2, "joana.neal");
     const redrafted = add(7, "Describe your disposal.", "drafted");
-    answer(redrafted.requirement_id, 1, "joanna.neal");
+    answer(redrafted.requirement_id, 1, "joana.neal");
     answer(redrafted.requirement_id, 2, null);
     const empty = add(8, "Empty", "unreviewed", "heading", 1);
     const raw = add(9, "Describe your archive.", "unreviewed");

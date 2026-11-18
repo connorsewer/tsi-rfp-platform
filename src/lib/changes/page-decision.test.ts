@@ -36,7 +36,7 @@ function answerChange() {
   const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Decide test", issuer_name: "Issuer", lifecycle_state: "drafting", submission_deadline: "2026-11-20T22:00:00.000Z" }).returning().get().rfp_id;
   const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Q", normalized_requirement: "q", category: "security", source_label: "4.01" }).returning().get();
   db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "We use RBAC." }).run();
-  const change = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joanna.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: "We use role-based access control." }] }))[0];
+  const change = batch(db, propose(db, { rfp_id, source: "chat", actor_id: "joana.neal", proposals: [{ target_type: "response_item", target_id: q.requirement_id, base_version: 1, base_text: "We use RBAC.", current_version: 1, proposed_text: "We use role-based access control." }] }))[0];
   return { rfp_id, change };
 }
 
