@@ -270,6 +270,7 @@ const EVENT_LABEL: Record<string, string> = {
   "library.coverage_read": "Library coverage read",
   "library.facts_changed": "Library answers reread for a changed fact",
   "library.swept": "Library tidied",
+  "library.ai_reader_switched": "AI reader for proposals TSI sent turned on or off",
   "fact.added": "Fact added",
   "fact.deleted": "Fact deleted",
   "fact.restored": "Deleted fact put back",
