@@ -329,7 +329,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   const tabs: DockTab[] = [
     ...(evShown ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
-    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} personName={railProps.actorName} /> }] : []),
+    // D-556: Ask waits until the width is known. On a phone the docked Panel is drawn first, then swapped for the
+    // sheet; Ask mounted in both and loaded its data twice. Evidence draws at once, so a shared link shows it from the server.
+    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: !roomyKnown ? null : <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} personName={railProps.actorName} /> }] : []),
   ];
   const docked = tabs.length > 0;
   // The rail keeps the person's choice on every page, so the header never jumps between stages;
@@ -549,9 +551,7 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
                     }
                   }}
                 >
-                  {/* D-556: the dock's contents wait until the width is known. On a phone the docked Panel is drawn
-                      first, then swapped for the sheet; Ask mounted in both and loaded its data twice. */}
-                  {roomyKnown && panel}
+                  {panel}
                 </Panel>
               </>
             )}

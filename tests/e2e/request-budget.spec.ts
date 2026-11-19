@@ -21,7 +21,11 @@ function appRequests(page: Page): Request[] {
 
 const describe = (rs: Request[]) => rs.map((r) => `${r.method()} ${new URL(r.url()).pathname}${new URL(r.url()).search}`);
 
-/** The page is drawn and the shell has answered: everything a load sends has gone out. */
+/**
+ * The page is drawn and the shell has answered: everything a load sends has gone out. Next starts the prefetches
+ * for links in view right after hydration, well inside networkidle's 500 ms quiet window, so a page that still
+ * sent them would fail here.
+ */
 async function settled(page: Page) {
   await page.waitForLoadState("networkidle");
 }
@@ -43,9 +47,15 @@ test("pointing at a link fetches its page ahead, once", async ({ page }) => {
   await page.goto("/today");
   await settled(page);
   const before = seen.length;
+  const toRfps = () => seen.slice(before).filter((r) => r.headers()["next-router-prefetch"] !== undefined && new URL(r.url()).pathname === "/rfps");
   const rfps = page.getByRole("link", { name: /^RFPs\b/ }).first();
   await rfps.hover();
-  await expect.poll(() => seen.slice(before).filter((r) => r.headers()["next-router-prefetch"] !== undefined).length).toBeGreaterThanOrEqual(1);
+  await expect.poll(() => toRfps().length).toBe(1);
+  // Away and back: the page is already fetched, so nothing more goes out.
+  await page.mouse.move(0, 0);
+  await rfps.hover();
+  await settled(page);
+  expect(describe(toRfps())).toHaveLength(1);
   await rfps.click();
   await expect(page).toHaveURL(/\/rfps$/);
 });

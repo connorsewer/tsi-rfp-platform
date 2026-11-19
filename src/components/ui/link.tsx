@@ -2,51 +2,60 @@
 
 import NextLink from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, type ComponentProps, type FocusEvent, type PointerEvent, type TouchEvent } from "react";
+import { useRef, type ComponentProps, type FocusEvent, type PointerEvent } from "react";
 
-/** How long a pointer rests on a link before its page is fetched ahead: a pass across the rail fetches nothing. */
+/** How long a pointer, a finger or focus rests on a link before its page is fetched ahead: a pass across the rail, a swipe through a list or focus moving through a menu fetches nothing. */
 const INTENT_MS = 80;
 
 /**
- * D-556. Every link in the app. A link fetches its page ahead when a person points at it, touches it or
- * moves focus to it, never because it came into view. Next's own default fetched every link on screen:
+ * D-556. Every link in the app. A link fetches its page ahead when a person rests a pointer or a finger on it,
+ * or focus stays on it, never because it came into view. Next's own default fetched every link on screen:
  * opening Today sent 35 requests, each rebuilding the rail on the one server thread every person waits on.
+ * A touch that turns into a scroll is cancelled by the browser (pointercancel), so swiping a list fetches nothing.
+ * A link that opens a new tab fetches nothing: the new tab loads its own page.
  * `prefetch` still passes through for a link that must be ready before anyone points at it.
  * ESLint bans importing `next/link` anywhere else.
  */
-export default function Link({ prefetch, onPointerEnter, onPointerLeave, onFocus, onTouchStart, ...props }: ComponentProps<typeof NextLink>) {
+export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPointerDown, onPointerCancel, onFocus, onBlur, ...props }: ComponentProps<typeof NextLink>) {
   const router = useRouter();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const href = typeof props.href === "string" ? props.href : null;
-  const ahead = () => {
-    if (href && prefetch !== false) router.prefetch(href);
-  };
+  const href = typeof props.href === "string" && props.target !== "_blank" && prefetch !== false ? props.href : null;
   const cancel = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
-  if (prefetch === true) return <NextLink prefetch {...props} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onFocus={onFocus} onTouchStart={onTouchStart} />;
+  const soon = () => {
+    cancel();
+    if (href) timer.current = setTimeout(() => router.prefetch(href), INTENT_MS);
+  };
+  if (prefetch === true) return <NextLink prefetch {...props} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onPointerCancel={onPointerCancel} onFocus={onFocus} onBlur={onBlur} />;
   return (
     <NextLink
       {...props}
       prefetch={false}
       onPointerEnter={(e: PointerEvent<HTMLAnchorElement>) => {
         onPointerEnter?.(e);
-        if (e.pointerType !== "mouse") return;
-        cancel();
-        timer.current = setTimeout(ahead, INTENT_MS);
+        if (e.pointerType === "mouse") soon();
+      }}
+      onPointerDown={(e: PointerEvent<HTMLAnchorElement>) => {
+        onPointerDown?.(e);
+        if (e.pointerType !== "mouse") soon();
       }}
       onPointerLeave={(e: PointerEvent<HTMLAnchorElement>) => {
         onPointerLeave?.(e);
         cancel();
       }}
-      onTouchStart={(e: TouchEvent<HTMLAnchorElement>) => {
-        onTouchStart?.(e);
-        ahead();
+      onPointerCancel={(e: PointerEvent<HTMLAnchorElement>) => {
+        onPointerCancel?.(e);
+        cancel();
       }}
       onFocus={(e: FocusEvent<HTMLAnchorElement>) => {
         onFocus?.(e);
-        ahead();
+        soon();
+      }}
+      onBlur={(e: FocusEvent<HTMLAnchorElement>) => {
+        onBlur?.(e);
+        cancel();
       }}
     />
   );
