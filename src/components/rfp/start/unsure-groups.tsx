@@ -109,7 +109,7 @@ function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; 
       {card.lessSure.length > 0 && (
         <>
           <p className="border-t border-border px-4 py-3 text-body text-pretty">
-            Signet is less sure of {card.lessSure.length + card.lessSureMore === 1 ? "this one" : `these ${card.lessSure.length + card.lessSureMore}`}. Look at them first.
+            {card.lessSure.length + card.lessSureMore === 1 ? "Look at this one first. Signet's guess is weaker for it." : `Look at these ${card.lessSure.length + card.lessSureMore} first. Signet's guess is weaker for them.`}
           </p>
           <ul className="divide-y divide-border border-t border-border">
             {card.lessSure.map((r) => (
@@ -129,7 +129,7 @@ function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; 
         </>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-        <span className="text-table text-muted-foreground">{card.lessSureMore > 0 ? `${card.lessSureMore} more less sure` : ""}</span>
+        <span className="text-table text-muted-foreground">{card.lessSureMore > 0 ? `${card.lessSureMore} more with a weaker guess` : ""}</span>
         <TextLink href={href}>Show all {card.rowIds.length}</TextLink>
       </div>
     </Card>

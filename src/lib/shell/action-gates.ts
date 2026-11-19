@@ -324,6 +324,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     attachArtifactFile: ["writer"],
     attachKeyPersonnelAction: ["writer"],
     changeKindsAction: ["writer"],
+    changeKindsEachAction: ["writer"],
     checkRowsAction: ["writer"],
     clearArtifactAction: ["writer"],
     closeExpertDocumentAction: ["writer"],
@@ -367,6 +368,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     rereadAction: ["writer"],
     sendExpertDocumentAction: ["writer"],
     unmarkGateAction: ["writer"],
+    unmarkKindsAction: ["writer"],
   },
   "app/rfps/[rfp_id]/review/actions.ts": {
     approveAnswer: ["writer"],

@@ -68,8 +68,8 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await shot(page, "lite-start-unsure-400");
     await page.emulateMedia({ colorScheme: "dark" });
     await page.setViewportSize({ width: 1280, height: 900 });
-    // The theme fades in; the shot waits for it to land.
-    await page.waitForTimeout(600);
+    // The theme fades in; the shot waits until no transition is running.
+    await page.waitForFunction(() => document.getAnimations().length === 0);
     await shot(page, "lite-start-unsure-dark-1280");
     await page.emulateMedia({ colorScheme: "light" });
     await page.getByRole("button", { name: "Mark 6 as not questions (the 2 below included)" }).click();
