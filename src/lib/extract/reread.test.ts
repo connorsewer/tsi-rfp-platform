@@ -67,7 +67,7 @@ describe("changeRequirementKinds", () => {
     await decomposeRequirements(db, reads({ P2: "boilerplate", P3: "instruction", P5: "instruction" }), rfp_id, "c1");
     const ids = db.select({ id: requirements.requirement_id }).from(requirements).orderBy(asc(requirements.ordinal)).all().map((r) => r.id);
     const r = changeRequirementKinds(db, { rfp_id, requirement_ids: ids.slice(1), kind: "question", actor_id: "nikki.parker" });
-    expect(r).toEqual({ ok: true, message: "2 marked Question to answer." });
+    expect(r).toEqual({ ok: true, message: "2 marked Question to answer.", batch: expect.any(String) });
     expect(rows(db).map((x) => x.kind)).toEqual(["boilerplate", "question", "question"]);
     const events = db.select().from(workflow_events).all().filter((e) => e.event_type === "requirement.edited");
     expect(events).toHaveLength(2);
