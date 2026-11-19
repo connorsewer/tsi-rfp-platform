@@ -39,7 +39,7 @@ export interface LiteToday {
   asked: Array<{ id: string; title: string; detail: string; href: string; button: string }>;
 }
 
-const BUTTON: Record<string, string> = { Start: "Open the RFP", Plan: "Open the plan", Draft: "Open the draft", "Sign-off": "Open sign-off", Send: "Open Send", "Go or no-go": "Open the decision" };
+const BUTTON: Record<string, string> = { Start: "Open the RFP", Draft: "Open the draft", "Sign-off": "Open sign-off", Send: "Open Send", "Go or no-go": "Open the decision" };
 
 function tabOf(rfp_id: string, href: string): string | null {
   const [path, search = ""] = href.split("?");

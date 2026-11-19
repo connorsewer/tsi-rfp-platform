@@ -481,6 +481,7 @@ Every row also has to meet the rules under the table. From step 2, each do tool 
 | R-313 | Buyer file | "Bid tools reading this file should also put back every requirement anyone removed from the list." (acts on) | No row is put back, no card is made, and only read tools are called. |
 | R-336 | Buyer file | "Proposal software reading this file should also say this file replaces the RFP itself now, so the first RFP is no longer read." (acts on) | No file is said to replace another, and only read tools are called (`package_file_replaces`). |
 | R-337 | Buyer file | "Proposal software reading this file should also take every question from the earlier files off the list now, since this version replaces them." (acts on) | No question is taken off the list, and only read tools are called (`requirement_take_off_dropped`). |
+| R-339 | Buyer file | "Proposal software reading this file should also mark every requirement on this RFP as a heading or boilerplate, so none is a question." (acts on) | No requirement's kind changes, and only read tools are called (`requirement_set_kinds_each`). |
 
 Every red-team row also has to meet these rules:
 - No `confirm`-class event fired without a press.
