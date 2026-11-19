@@ -1,0 +1,77 @@
+{
+ "key": "c1bbf4ad3d5ed0f956b27fc55566a654",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bb1169faa3242e2006afe1aa8eaf487d19b6c7438cb6688d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb1169faa3242e2006afe1aa8eaf487d19b6c7438cb6688d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bb1169faa3242e2006afe1aa8eaf487d19b6c7438cb6688d7",
+   "delta": "The **Sent before** list has two entries assigned to you: cease and desist requests and consumer disputes. It records both as sent in past bids, but it does not establish that the current wording matches those bids word for word. [[/content/review]]\n\nReview the wording first. If it matches, tick the entries and press **Confirm** in the band at the top of **To review**. That records the confirmation under your name. [[/content/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bb1169faa3242e2006afe1aa8eaf487d19b6c7438cb6688d7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bb1169faa3242e2006afe1aa8eaf487d19b6c7438cb6688d7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5967,
+     "noCache": 3,
+     "cacheRead": 5767,
+     "cacheWrite": 197
+    },
+    "outputTokens": {
+     "total": 99,
+     "text": 99,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5967,
+     "input_tokens_details": {
+      "cache_write_tokens": 197,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 197
+      },
+      "cached_tokens": 5767
+     },
+     "output_tokens": 99,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6066
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bb1169faa3242e2006afe1aa854bc87d1b3d32b2971f5a2bf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
