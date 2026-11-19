@@ -9,6 +9,7 @@ import { countedOutcomes, latestOutcomes, type CountedOutcome } from "./signals"
 import { notPractice } from "@/lib/tour/practice-scope";
 import { questionWords, sharedQuestions, similarity } from "./similar";
 import { proseText } from "@/lib/text/rich";
+import { isApprovedStatus } from "@/lib/review/approved";
 
 export { outcomePrior, outcomeSignals, type OutcomeSignal } from "./signals";
 
@@ -244,7 +245,7 @@ export function markAnswer(db: Db, input: MarkInput): Result<MarkRow> {
     reason: note,
     related_object_type: "response_item",
     related_object_id: answer.response_item_id,
-    metadata: { requirement_id: input.requirement_id, mark: input.mark, version: answer.version, approved: answer.status === "approved", source_content_item_ids: answer.source_content_item_ids },
+    metadata: { requirement_id: input.requirement_id, mark: input.mark, version: answer.version, approved: isApprovedStatus(answer.status), source_content_item_ids: answer.source_content_item_ids },
   });
   return { ok: true, value: row };
 }
