@@ -8,6 +8,7 @@ import "@/lib/draft/check-answer";
 import "@/lib/draft/notes";
 import "@/lib/draft/consistency";
 import "@/lib/library/cleanup-run";
+import "@/lib/library/proposal-ai-read";
 import "@/lib/export/response-read";
 import "@/lib/rfp/buyer-suggestions";
 import "@/lib/export/compliance-suggest";
