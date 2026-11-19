@@ -1,0 +1,77 @@
+{
+ "key": "356bf5c7c72f1ac452140727b3a3a386",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b9d7888711b019c006afe1abdbef087d18603b9956b3a3788",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9d7888711b019c006afe1abdbef087d18603b9956b3a3788",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b9d7888711b019c006afe1abdbef087d18603b9956b3a3788",
+   "delta": "Neil Carter has no library entries assigned to him, and none are due for recheck. No recheck link was made or sent. [[/people]][[/content]] You can check entry ownership on Library."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b9d7888711b019c006afe1abdbef087d18603b9956b3a3788",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b9d7888711b019c006afe1abdbef087d18603b9956b3a3788",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 29058,
+     "noCache": 3,
+     "cacheRead": 28743,
+     "cacheWrite": 312
+    },
+    "outputTokens": {
+     "total": 46,
+     "text": 46,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 29058,
+     "input_tokens_details": {
+      "cache_write_tokens": 312,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 312
+      },
+      "cached_tokens": 28743
+     },
+     "output_tokens": 46,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 29104
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b9d7888711b019c006afe1abc775487d1bcbf13cbdbc08036",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

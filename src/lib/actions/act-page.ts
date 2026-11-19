@@ -41,6 +41,8 @@ export const ACT_PAGE: Record<string, string> = {
   destinations_read_undo: "/rfps/[rfp_id]/requirements",
   requirement_split_undo: "/rfps/[rfp_id]/requirements",
   requirement_join_undo: "/rfps/[rfp_id]/requirements",
+  // Upload-to-draft P2: Undo on the toast after a group press on Start, or Mark as on Requirements.
+  requirement_set_kinds_undo: "/rfps/[rfp_id]/requirements",
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
   destination_set_rows_undo: "/rfps/[rfp_id]/requirements",

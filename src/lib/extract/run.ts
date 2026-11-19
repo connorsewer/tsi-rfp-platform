@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, jobs, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed, isLive, span } from "@/lib/rfp/lifecycle";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { applyReadingRules } from "./reading-rules";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
@@ -210,6 +211,8 @@ export async function runExtraction(
     await readPlaces(db, gateway, rfp_id, correlation_id);
 
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
+    // R1 and R2a, once gates are read (a gated row stays). No model call.
+    applyReadingRules(db, { rfp_id, correlation_id });
 
     if (rfp.lifecycle_state === "package_ready") {
       const now = new Date().toISOString();

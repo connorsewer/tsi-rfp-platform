@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { sentBefore } from "@/lib/library/sent-before";
 import { countGrouped, groupedNumber } from "@/lib/format/count";
 import { ListBar } from "@/components/library/detail/list-bar";
 import { listPlace } from "@/lib/library/list-place";
@@ -177,7 +178,7 @@ export default async function ContentDetailPage({ params, searchParams }: PagePr
         }
         meta={
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <TrustChip status={item.trust_status} by={decided ? actorName(item.approver_id, roster) : null} />
+            <TrustChip status={item.trust_status} by={decided ? actorName(item.approver_id, roster) : null} sent={sentBefore(db, { ids: [item.content_item_id] }).get(item.content_item_id)} />
             <span>{facts.join(" · ")}</span>
           </span>
         }

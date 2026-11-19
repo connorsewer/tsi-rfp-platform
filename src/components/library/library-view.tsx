@@ -51,6 +51,7 @@ const PARAMS = {
   list: list,
   shelf: list,
   trust: list,
+  sent: list,
   cleanup: list,
   lob: list,
   topic: list,
@@ -147,8 +148,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   const searching = !!p.q && search?.q !== p.q && !failed;
 
   const filters: LibraryFilters = useMemo(
-    () => ({ list: p.list, shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
-    [p.list, p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
+    () => ({ list: p.list, shelf: p.shelf, trust: p.trust, sent: p.sent, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
+    [p.list, p.shelf, p.trust, p.sent, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
   );
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const [more, setMore] = useState<{ q: string; map: Record<string, string> }>({ q: "", map: {} });
@@ -205,8 +206,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // D-264: a saved view is on when the URL holds exactly its params; picking one sets them and nothing else.
   const [viewDialog, setViewDialog] = useState<ViewDialogMode | null>(null);
   const nowParams = useMemo(
-    () => paramsOf({ list: p.list, shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, sort: p.sort, all: p.all }),
-    [p.list, p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.sort, p.all],
+    () => paramsOf({ list: p.list, shelf: p.shelf, trust: p.trust, sent: p.sent, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, sort: p.sort, all: p.all }),
+    [p.list, p.shelf, p.trust, p.sent, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.sort, p.all],
   );
   const savedViews = useMemo(() => (views?.all ?? []).map((v) => ({ ...v, count: filterRows(rows, parseLibraryParams(v.params).filters, now).length })), [views?.all, rows, now]);
   const activeView = savedViews.find((v) => sameParams(v.params, nowParams)) ?? null;
@@ -222,7 +223,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // A cleanup list is a view like the saved ones: All entries or a list starts clean, and the menu counts each with no other filter on.
   const pickList = (l: string | null) => void setP({ ...viewCleared, list: l ? [l] : null });
   const listCounts = useMemo(() => facetCounts(rows, {}, now).list, [rows, now]);
-  const clearFilters = () => void setP({ list: null, shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ list: null, shelf: null, trust: null, sent: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
@@ -638,7 +639,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               )}
             </div>
             )}
-            <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
+            <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, sent: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
                 className="px-(--gutter) py-6"

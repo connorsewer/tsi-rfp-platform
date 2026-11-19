@@ -322,7 +322,7 @@ describe("openActs", () => {
     expect(act.objectLabel).toBe("Library · 1 of 2 reviewed · 1 to review");
   });
 
-  it("offers an owner the unreviewed entries TSI already sent in bids (D-155)", () => {
+  it("offers an owner the Sent before entries TSI already sent in bids (D-155, D-378)", () => {
     const { db } = seed();
     const [item] = db
       .insert(S.content_items)
@@ -330,6 +330,9 @@ describe("openActs", () => {
       .returning()
       .all();
     db.insert(S.shipped_answers).values({ bid_key: "Healthcare 1/Denver", buyer: "Denver", shipped_on: "2026-05-01", kind: "question", question: "q", answer_text: "a", piece_hash: "h", source_file: "f.docx", ordinal: 1, content_item_id: item.content_item_id, match: "same" }).run();
+    // One bid is not Sent before; a second one makes it so.
+    expect(openActs(db, { ids: ["p-owner"], keeper: false }, NOW).find((a) => a.kind === "library_review")?.href ?? "").not.toMatch(/v=sent/);
+    db.insert(S.shipped_answers).values({ bid_key: "Healthcare 1/Oakland", buyer: "Oakland", shipped_on: "2026-06-01", kind: "question", question: "q", answer_text: "a", piece_hash: "h2", source_file: "g.docx", ordinal: 2, content_item_id: item.content_item_id, match: "same" }).run();
     const act = openActs(db, { ids: ["p-owner"], keeper: false }, NOW).find((a) => a.kind === "library_review")!;
     expect(act.title).toBe("Confirm 1 library item TSI already sent");
     expect(act.href).toBe("/content/review?v=sent&owner=p-owner");

@@ -1,7 +1,7 @@
 import { monthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { CircleCheck, Gauge } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";
@@ -51,6 +51,10 @@ import { cspMode } from "@/lib/shell/csp";
 import { cspReportCounts } from "@/lib/shell/csp-report";
 import { Tip } from "@/components/tsi/tip";
 import { cn } from "@/lib/utils";
+import { aiReaderSwitch } from "@/lib/library/ai-reader-switch";
+import { actorName } from "@/lib/shell/people";
+import { teamZone } from "@/lib/time/zone";
+import { AiReaderForm } from "./ai-reader-form";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const gb = (mb: number) => (mb >= 1024 ? `${Math.round((mb / 1024) * 10) / 10} GB` : `${mb.toLocaleString()} MB`);
@@ -76,6 +80,8 @@ function KeptLine({ who, can = "see and change this" }: { who: string; can?: str
   return <p className="text-table text-pretty text-muted-foreground">Only {who} can {can}.</p>;
 }
 
+const AI_READER_SUMMARY = { off: "Off", super_admins: "On for super admins", on: "On for everyone" } as const;
+
 export default async function SystemSettingsPage() {
   await showViewerTimes();
   const db = getDb();
@@ -88,6 +94,8 @@ export default async function SystemSettingsPage() {
   const ceilings = policy.spend.ceilings_usd;
   const demo = isDemoMode();
   const [viewer, isSuperAdmin, isOperator] = await Promise.all([me(), seesSuperAdminEdits(), seesOperatorEdits()]);
+  const aiReader = aiReaderSwitch(db);
+  const aiReaderChanged = aiReader.changed_by && aiReader.changed_at ? `Changed by ${actorName(aiReader.changed_by)} on ${new Date(aiReader.changed_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: teamZone() })}` : null;
   // Once OPERATOR_EMAILS names the operator, the platform's own groups are theirs; everyone else sees who keeps them.
   const kept = operatorEmails() !== null && !isOperator ? operatorWhoCan() : null;
   // Ask's trace is a super admin's to read, so it asks what a super admin's change asks (signed out, the admin password).
@@ -400,6 +408,22 @@ export default async function SystemSettingsPage() {
 
         <SettingsGroup id="word" title="Work in Word" summary={wordDeskOn() ? "On" : "Off"}>
           <p className="text-table text-pretty text-muted-foreground">{wordDeskLine()}</p>
+        </SettingsGroup>
+
+        {/* D-552. The AI reader of PDF and Excel proposals TSI sent. A block with a price figure is never sent to the AI. */}
+        <SettingsGroup
+          id="ai-reader"
+          title="AI reader for sent proposals"
+          summary={AI_READER_SUMMARY[aiReader.mode]}
+          state="It reads PDF and Excel proposals added to the Library and finds their answers. A person decides each answer in From RFPs. A block with a price figure is never sent to the AI. If the AI read fails, Signet reads the file the way it did before."
+        >
+          {isSuperAdmin ? (
+            <AiReaderForm mode={aiReader.mode} changed={aiReaderChanged} />
+          ) : (
+            <p className="text-table text-pretty">
+              {AI_READER_SUMMARY[aiReader.mode]}. <span className="text-muted-foreground">A super admin can change this.</span>
+            </p>
+          )}
         </SettingsGroup>
 
         <SettingsGroup

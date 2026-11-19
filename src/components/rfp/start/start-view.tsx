@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Card } from "@/components/tsi/card";
 import { PageFrame } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
  * do I start?", then the answer line, three tiles that each open their page, and the files with what goes back. The
  * Overview stays Full's; Activity is a quiet link at the foot.
  */
-export function StartView({ page, primary, addFiles }: { page: StartPage; primary: React.ReactNode; addFiles: React.ReactNode }) {
+export function StartView({ page, primary, addFiles, unsure }: { page: StartPage; primary: React.ReactNode; addFiles: React.ReactNode; /** Upload-to-draft P2: the unsure rows, one card per Signet guess. */ unsure?: React.ReactNode }) {
   const id = page.rfp_id;
   const { lead, tiles } = page;
   const facts = [page.due_at ? `Due ${formatDeadlineTime(page.due_at, page.due_zone)}` : null, page.owner ? `Deal owner ${page.owner}` : null].filter(Boolean).join(" · ");
@@ -33,7 +33,7 @@ export function StartView({ page, primary, addFiles }: { page: StartPage; primar
         <h2 className="text-title font-semibold text-balance">{lead.title}</h2>
         {lead.line && <p className="text-body text-pretty text-muted-foreground">{lead.line}</p>}
         {page.answers && <p className="text-body text-pretty">{page.answers}</p>}
-        {(primary || lead.second || page.unsure > 0) && (
+        {(primary || lead.second) && (
           <div className="mt-2 flex flex-wrap items-center gap-3">
             {primary}
             {lead.second && (
@@ -41,14 +41,10 @@ export function StartView({ page, primary, addFiles }: { page: StartPage; primar
                 {lead.second.label}
               </Link>
             )}
-            {page.unsure > 0 && (
-              <Link href={`/rfps/${id}/requirements`} className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}>
-                See what Signet is unsure of ({page.unsure})
-              </Link>
-            )}
           </div>
         )}
       </header>
+      {page.unsure > 0 && unsure}
       <Card bodyClassName="p-0">
         <ul className="grid grid-cols-1 divide-y divide-border @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
         {tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : "Open the draft", `/rfps/${id}/drafting/document`)}

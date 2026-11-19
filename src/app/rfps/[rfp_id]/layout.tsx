@@ -73,7 +73,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
   // D-289: the act this RFP waits on the person for; a closed RFP waits on no one.
   const move = CLOSED_STATES.has(rfp.lifecycle_state) ? null : status.waiting;
   // A closed RFP runs no steps, so its bar carries no working line.
-  const working = CLOSED_STATES.has(rfp.lifecycle_state) ? undefined : <ChainLine status={status} act={stopAct} />;
+  const working = CLOSED_STATES.has(rfp.lifecycle_state) ? undefined : <ChainLine rfpId={rfp_id} status={status} act={stopAct} />;
   const view = await myRfpViewChoice();
 
   return (

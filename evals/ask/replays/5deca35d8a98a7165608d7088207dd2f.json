@@ -1,0 +1,77 @@
+{
+ "key": "5deca35d8a98a7165608d7088207dd2f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_bp4zpvxTkk4auzDDfPvNNcuZ",
+   "toolName": "library_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_bp4zpvxTkk4auzDDfPvNNcuZ",
+   "delta": "{\"query\":\"data stored in Canada data residency Canadian servers hosting location\",\"limit\":20}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_bp4zpvxTkk4auzDDfPvNNcuZ"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_bp4zpvxTkk4auzDDfPvNNcuZ",
+   "toolName": "library_search",
+   "input": "{\"query\":\"data stored in Canada data residency Canadian servers hosting location\",\"limit\":20}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_07868900b265aa58006afe2ca95fbc87d1a8baa9e94ae6d249"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19106,
+     "noCache": 3,
+     "cacheRead": 17452,
+     "cacheWrite": 1651
+    },
+    "outputTokens": {
+     "total": 31,
+     "text": 31,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19106,
+     "input_tokens_details": {
+      "cache_write_tokens": 1651,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1651
+      },
+      "cached_tokens": 17452
+     },
+     "output_tokens": 31,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19137
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_07868900b265aa58006afe2ca84d7887d1829a13ab83cdab96",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

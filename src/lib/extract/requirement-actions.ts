@@ -12,8 +12,8 @@ import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
-import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
 import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
@@ -778,6 +778,42 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: Start's "not questions" card in one press, each row marked as its own guess, one Undo for all. */
+  requirement_set_kinds_each: defineAction({
+    name: "requirement_set_kinds_each",
+    title: "Mark groups of requirements, each group as its own kind",
+    describe: "Marks several groups of requirements, each as its own kind, in one change; a question with a draft or an expert question stays a question.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      marks: z
+        .array(z.object({ kind: fields.kind, requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page.") }))
+        .min(1)
+        .max(5)
+        .describe("Each group: the kind to mark it, and its rows."),
+    }),
+    preview: (i, { db }) => P.kindsEachPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementKindsEach(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: a Mark as press (one row, or a group on Start) taken back from its Undo: each row is as it was, unsure again where it was. */
+  requirement_set_kinds_undo: defineAction({
+    name: "requirement_set_kinds_undo",
+    title: "Undo a change of kind",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmarkKinds(db, principal, i),
   }),
 
   /** D-282: a join taken back from its toast on the page: the rows are separate again. */

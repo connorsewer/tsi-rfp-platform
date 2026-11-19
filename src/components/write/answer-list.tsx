@@ -5,7 +5,7 @@ import { Figure } from "@/components/tsi/figure";
 import { FindField } from "@/components/tsi/list-toolbar";
 import { POP, useChanged } from "./settle";
 import { Check, PenLine, Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
