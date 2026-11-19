@@ -357,7 +357,7 @@ export function RemoveRequirement({ rfpId, requirementId, name, words, remove, r
  * words back in front of the question, and the heading leaves the list. `from`: the open row, so the button names
  * the other row in both cases; the dialog's title names the pair.
  */
-export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen = false, heading, from, unjoin, onDone }: { rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean; heading?: string; from?: string; unjoin?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone?: () => void }) {
+export function JoinWithNext({ label, rfpId, requirementId, name, next, join, startOpen = false, heading, from, unjoin, onDone }: { label?: string; rfpId: string; requirementId: string; name: string; next: { id: string; name: string; text: string }; join: Act; startOpen?: boolean; heading?: string; from?: string; unjoin?: (rfp_id: string, batch: string) => Promise<{ ok: boolean; message: string }>; onDone?: () => void }) {
   const [open, setOpen] = useState(startOpen);
   const { pending, error, setError, run } = useAct(rfpId);
   return (
@@ -371,7 +371,7 @@ export function JoinWithNext({ rfpId, requirementId, name, next, join, startOpen
           setOpen(true);
         }}
       >
-        {`Join ${from === next.id ? name : next.name}`}
+        {label ?? `Join ${from === next.id ? name : next.name}`}
       </Button>
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent>

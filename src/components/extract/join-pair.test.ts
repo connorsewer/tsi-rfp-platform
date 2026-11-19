@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { RequirementView } from "@/lib/extract/requirements-view";
-import { joinPair } from "./requirements-view";
+import { joinName, joinPair } from "./requirements-view";
 
 /** D-427: which pair the row's Join offers. Only the fields joinPair reads are set. */
-const row = (id: string, kind: string, passages: string[], sent_section = false) => ({ requirement_id: id, kind, passages, sent_section }) as unknown as RequirementView;
+const row = (id: string, kind: string, passages: string[], sent_section = false) => ({ id, kind, passages, sent_section }) as unknown as RequirementView;
 
 describe("joinPair (D-427)", () => {
   const h = row("h", "heading", ["a"]);
@@ -22,5 +22,15 @@ describe("joinPair (D-427)", () => {
   it("offers nothing for a heading whose section went to an expert, or another heading", () => {
     expect(joinPair(row("h", "heading", ["a"], true), null, q)).toBeNull();
     expect(joinPair(row("x", "heading", ["z"]), null, q)).toBeNull();
+  });
+});
+
+describe("joinName (D-427)", () => {
+  const h = row("h", "heading", ["a"]);
+  const q = row("q", "question", ["a"]);
+  it("names the act the same way from either row of a cut pair", () => {
+    expect(joinName({ next: q, heading: true }, q)).toBe("Join with heading above");
+    expect(joinName({ next: q, heading: true }, h)).toBe("Join with question below");
+    expect(joinName({ next: q, heading: false }, h)).toBe("Join with next");
   });
 });
