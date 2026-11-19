@@ -12,11 +12,13 @@ const INTENT_MS = 80;
  * or focus stays on it, never because it came into view. Next's own default fetched every link on screen:
  * opening Today sent 35 requests, each rebuilding the rail on the one server thread every person waits on.
  * A touch that turns into a scroll is cancelled by the browser (pointercancel), so swiping a list fetches nothing.
+ * A press starts the fetch at once: a mouse button going down, or a finger lifting from a tap, comes before the click
+ * that changes page, so the page is on its way that much sooner.
  * A link that opens a new tab fetches nothing: the new tab loads its own page.
  * `prefetch` still passes through for a link that must be ready before anyone points at it.
  * ESLint bans importing `next/link` anywhere else.
  */
-export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPointerDown, onPointerCancel, onFocus, onBlur, ...props }: ComponentProps<typeof NextLink>) {
+export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel, onFocus, onBlur, ...props }: ComponentProps<typeof NextLink>) {
   // The router as Next's own Link reads it: absent outside the app (a unit test rendering one component), where nothing is fetched.
   const router = useContext(AppRouterContext);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -25,11 +27,15 @@ export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPoint
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
+  const now = () => {
+    cancel();
+    if (href) router?.prefetch(href);
+  };
   const soon = () => {
     cancel();
     if (href && router) timer.current = setTimeout(() => router?.prefetch(href), INTENT_MS);
   };
-  if (prefetch === true) return <NextLink prefetch {...props} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onPointerCancel={onPointerCancel} onFocus={onFocus} onBlur={onBlur} />;
+  if (prefetch === true) return <NextLink prefetch {...props} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={onPointerCancel} onFocus={onFocus} onBlur={onBlur} />;
   return (
     <NextLink
       {...props}
@@ -40,7 +46,13 @@ export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPoint
       }}
       onPointerDown={(e: PointerEvent<HTMLAnchorElement>) => {
         onPointerDown?.(e);
-        if (e.pointerType !== "mouse") soon();
+        if (e.pointerType === "mouse") now();
+        else soon();
+      }}
+      onPointerUp={(e: PointerEvent<HTMLAnchorElement>) => {
+        onPointerUp?.(e);
+        // A finger that lifts without the browser taking it over for a scroll is a tap.
+        if (e.pointerType !== "mouse" && timer.current) now();
       }}
       onPointerLeave={(e: PointerEvent<HTMLAnchorElement>) => {
         onPointerLeave?.(e);

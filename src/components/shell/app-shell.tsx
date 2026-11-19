@@ -18,7 +18,7 @@ import { matches, parseChord } from "@/lib/keys/chord";
 import { cn } from "@/lib/utils";
 import { STAGES } from "@/components/rfp/stages";
 import { Rail, type RailProps } from "./rail";
-import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
+import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, readPref, setPref, type Density, type Screen } from "./prefs";
 import { CommandPalette } from "./command-palette";
 import { useKeys } from "./keymap";
 import { AskLaunchProvider } from "@/components/ask/ask-button";
@@ -65,6 +65,8 @@ export interface AppShellProps {
   initialCollapsed: boolean;
   initialDensity: Density;
   initialEvidenceWidth: number;
+  /** D-556. The width this browser had last time, from its cookie, so the first draw matches the screen. */
+  initialScreen?: Screen;
   /** Ask's tab is in the dock (lib/ask/flag.ts). Off, Ask ships dark: no tab, no ⌘J, and openAsk does nothing. */
   ask?: boolean;
   topBar: React.ReactNode;
@@ -102,7 +104,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
   );
 }
 
-function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
+function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, initialScreen = "roomy", ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
   const shellState = useShellState();
   const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, rfpsAll: shellState.railRfpsAll, conversations: ask ? shellState.railConversations : [] };
   // While something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
@@ -148,9 +150,15 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const full = askOpen && askv === "full";
   const content = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialEvidenceWidth);
-  const wide = useMediaQuery("(min-width: 1024px)", true).matches;
+  const wide = useMediaQuery("(min-width: 1024px)", initialScreen !== "narrow").matches;
   // Below 1280 px the evidence panel overlays the page instead of squeezing it.
-  const { matches: roomy, known: roomyKnown } = useMediaQuery("(min-width: 1280px)", true);
+  const { matches: roomy, known: roomyKnown } = useMediaQuery("(min-width: 1280px)", initialScreen === "roomy");
+  // D-556: the width is kept for the next page the server draws.
+  useEffect(() => {
+    if (!roomyKnown) return;
+    const now: Screen = roomy ? "roomy" : wide ? "wide" : "narrow";
+    if (readPref(PREF_COOKIES.screen) !== now) setPref(PREF_COOKIES.screen, now);
+  }, [roomy, wide, roomyKnown]);
   // The content area's width, measured after mount, picks full size's layout. Unmeasured it is "two", as the server drew it.
   const [contentPx, setContentPx] = useState<number | null>(null);
   useEffect(() => {

@@ -7,7 +7,7 @@ import { cookies, headers } from "next/headers";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
-import { clampEvidenceWidth, PREF_COOKIES, type Density } from "@/components/shell/prefs";
+import { clampEvidenceWidth, PREF_COOKIES, screenOf, type Density } from "@/components/shell/prefs";
 import { THEME_SCRIPT } from "@/components/shell/theme";
 import { TopBar } from "@/components/shell/top-bar";
 import { ViewAsBanner } from "@/components/shell/view-as";
@@ -68,6 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const density: Density = jar.get(PREF_COOKIES.density)?.value === "compact" ? "compact" : "comfortable";
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
+  const screen = screenOf(jar.get(PREF_COOKIES.screen)?.value);
   // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046).
   const head = await headers();
   // A missing record renders under /_missing (proxy.ts); the shell reads the address that was asked for, as the browser does.
@@ -125,6 +126,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                           initialCollapsed={collapsed}
                           initialDensity={density}
                           initialEvidenceWidth={evidenceWidth}
+                          initialScreen={screen}
                           ask={askOn()}
                           banner={
                             <>
