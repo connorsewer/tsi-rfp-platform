@@ -5,7 +5,7 @@ import { Inbox, Search } from "lucide-react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { FindField } from "@/components/tsi/list-toolbar";
 import { PLACE_HUE } from "@/lib/design/identity";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useRef, useState } from "react";

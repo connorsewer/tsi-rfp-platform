@@ -1,0 +1,77 @@
+{
+ "key": "b4acdca33912e6c07e885685741b631d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d0701b203c3483b006afe199e02f087d18a77ff477c2b0aba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0701b203c3483b006afe199e02f087d18a77ff477c2b0aba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d0701b203c3483b006afe199e02f087d18a77ff477c2b0aba",
+   "delta": "The **Information security** section is in Cedar Plains’ Document. Three of its four answers are drafted and waiting for review. The data-breach notification answer has no draft. [[⟨id:12⟩]][[/rfps/⟨id:11⟩/drafting]]\n\nA writer or super admin can mark the section ready for review on Document. It has not been marked, and I do not know where that control is on the page. [[/rfps/⟨id:11⟩/drafting/document]]\n\nUse the **Document** button below to go to the section."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d0701b203c3483b006afe199e02f087d18a77ff477c2b0aba",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d0701b203c3483b006afe199e02f087d18a77ff477c2b0aba",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16149,
+     "noCache": 3,
+     "cacheRead": 15901,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 177,
+     "text": 177,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16149,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 245
+      },
+      "cached_tokens": 15901
+     },
+     "output_tokens": 177,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16326
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d0701b203c3483b006afe199d468887d192e83814e50f2707",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

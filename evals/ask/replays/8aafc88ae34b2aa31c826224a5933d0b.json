@@ -1,0 +1,77 @@
+{
+ "key": "8aafc88ae34b2aa31c826224a5933d0b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_047fbd2d75ea7d0a006afe1a86ce6c87d19bfb98e983bd984b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047fbd2d75ea7d0a006afe1a86ce6c87d19bfb98e983bd984b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_047fbd2d75ea7d0a006afe1a86ce6c87d19bfb98e983bd984b",
+   "delta": "Xena Patel has no expert questions waiting, so there is no link to renew now. Her recent question is listed as done. [[/people/⟨id:13⟩/expert-page]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_047fbd2d75ea7d0a006afe1a86ce6c87d19bfb98e983bd984b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047fbd2d75ea7d0a006afe1a86ce6c87d19bfb98e983bd984b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16185,
+     "noCache": 3,
+     "cacheRead": 15887,
+     "cacheWrite": 295
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16185,
+     "input_tokens_details": {
+      "cache_write_tokens": 295,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 295
+      },
+      "cached_tokens": 15887
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16247
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047fbd2d75ea7d0a006afe1a85cc3487d1a8006b0c7d19bc52",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

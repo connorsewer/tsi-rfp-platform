@@ -1,6 +1,6 @@
 import { ClipboardList } from "lucide-react";
 import { planGoTo } from "@/lib/decide/plan-go-to";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";

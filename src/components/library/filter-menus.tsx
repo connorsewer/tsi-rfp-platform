@@ -32,7 +32,7 @@ import { FACET_TITLES, facetLabel, fmt } from "./labels";
  */
 
 /** The facets the Filter menu offers, in its order. The cleanup lists are the View menu's. */
-export const MENU_FACETS = ["trust", "lob", "topic", "owner", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
+export const MENU_FACETS = ["trust", "sent", "lob", "topic", "owner", "cleanup", "type", "origin", "shelf"] as const satisfies readonly FacetKey[];
 type MenuFacet = (typeof MENU_FACETS)[number];
 
 type FacetState = {
@@ -42,13 +42,15 @@ type FacetState = {
 };
 
 /** Rule 7: a facet with one value filters nothing, so it isn't offered unless it is filtering. */
-const offered = (options: FacetOption[], on: string[]) => on.length > 0 || options.filter((o) => o.count > 0).length >= 2;
+const offered = (k: FacetKey, options: FacetOption[], on: string[]) => on.length > 0 || options.filter((o) => o.count > 0).length >= (ONE_CHOICE.has(k) ? 1 : 2);
+/** A facet whose rows either carry its one value or none, so one value still filters (Sent before). */
+const ONE_CHOICE = new Set<FacetKey>(["sent"]);
 
 export const FILTER_TRIGGER_ID = "library-filter";
 
 export function FilterMenu({ counts, selected, names, onToggle }: FacetState & { onToggle: (facet: FacetKey, value: string) => void }) {
   const active = MENU_FACETS.reduce((n, k) => n + (selected[k]?.length ?? 0), 0);
-  const facets = MENU_FACETS.filter((k) => offered(counts[k], selected[k] ?? []));
+  const facets = MENU_FACETS.filter((k) => offered(k, counts[k], selected[k] ?? []));
   return (
     <DropdownMenu>
       <Tip text="Filter (F)">
