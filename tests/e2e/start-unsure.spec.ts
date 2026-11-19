@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * Upload-to-draft P2 (seed-unsure.ts): Start lists the rows Signet is unsure of, one card per guess. One press marks a
@@ -15,6 +15,17 @@ async function start(page: Page) {
   }
   await page.goto(url);
   await expect(page.getByRole("heading", { name: /^Signet is unsure of/ })).toBeVisible();
+}
+
+/** The tab sits whole on a 400 px screen, at least `left` px from its edge, once the strip has scrolled it into view. */
+async function whole(tab: Locator, left: number) {
+  await expect(tab).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await tab.boundingBox();
+      return !!box && box.x >= left && box.x + box.width <= 400;
+    })
+    .toBe(true);
 }
 
 const shot = async (page: Page, name: string) => {
@@ -78,16 +89,12 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     // The tab on screen sits whole inside the strip, at least one gutter from the edge (Design MUST on #1120).
     await page.reload();
-    const tabBox = (await startTab.boundingBox())!;
-    expect(tabBox.x).toBeGreaterThanOrEqual(16);
-    expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(400);
+    await whole(startTab, 16);
     await shot(page, "lite-start-unsure-400");
     if (process.env.SHOTS) await buyer.screenshot({ path: `${process.env.SHOTS}/lite-start-buyer-card-400.png` });
     // The last tab of the path scrolls whole into view too.
     await page.goto(url.replace(/\/start$/, "/export"));
-    const sendBox = (await page.locator('[data-lite-tab="send"]').boundingBox())!;
-    expect(sendBox.x).toBeGreaterThanOrEqual(0);
-    expect(sendBox.x + sendBox.width).toBeLessThanOrEqual(400);
+    await whole(page.locator('[data-lite-tab="send"]'), 0);
     await start(page);
     await page.emulateMedia({ colorScheme: "dark" });
     await page.setViewportSize({ width: 1280, height: 900 });
