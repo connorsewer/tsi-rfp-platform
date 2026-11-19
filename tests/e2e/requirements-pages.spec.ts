@@ -132,6 +132,42 @@ test("the RFP header opens again when the list is back at the top, while the pag
   await expect(page.locator("[data-condensed]")).toHaveCount(0);
 });
 
+test("the page beside turning itself late does not fold the RFP header", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // The file comes slowly, as on a busy server, so the page beside turns to the row's words after the list is back at the top.
+  await page.route(/\/requirements\/file\//, async (route) => {
+    await new Promise((done) => setTimeout(done, 2_500));
+    await route.continue();
+  });
+  await requirements(page);
+  await page.locator("tbody tr", { hasText: "AS SPECIFIED: All materials" }).click();
+  const list = page.getByRole("table", { name: "Requirements" });
+  const scrollList = (top: number) => list.evaluate((t, to) => {
+    let n: HTMLElement | null = t as HTMLElement;
+    while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+    n!.scrollTop = to;
+  }, top);
+  await scrollList(400);
+  await expect(page.locator("[data-condensed]")).toHaveCount(1);
+  await scrollList(0);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+  // The page turns to row 16's words by code; the header stays open.
+  const turned = () =>
+    page.locator('[aria-label="FAU 2027-ITN-0008-AK.pdf, page 4"]').evaluate((el) => {
+      let n: HTMLElement | null = el as HTMLElement;
+      while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+      return n?.scrollTop ?? 0;
+    });
+  let last = -1;
+  await expect.poll(async () => {
+    const now = await turned();
+    const still = now > 32 && now === last;
+    last = now;
+    return still;
+  }, { timeout: 15_000, intervals: [300] }).toBe(true);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+});
+
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
   // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
   await page.setViewportSize({ width: 1440, height: 900 });
