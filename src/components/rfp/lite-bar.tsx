@@ -20,6 +20,8 @@ const TAB =
  * grouped by tab, two presses away (gap review item 1). There is no second row of views. No stepper and no "the RFP is
  * here" dot: Start says where the RFP is, and the breadcrumb names the view on screen. Start carries one count, what it
  * lists for a person (`startCount`, upload-to-draft P2b), hidden at 0; the other tabs carry none until theirs is cheap.
+ * On a phone the strip starts at the page gutter, and its scroll padding matches, so a tab snapped to the start is
+ * never cut by the edge fade (Design MUST on #1120).
  */
 export function LiteBar({ rfpId, status, has = {}, startCount = 0 }: { rfpId: string; status?: React.ReactNode; has?: { matrix?: boolean }; startCount?: number }) {
   const pathname = usePathname();
@@ -59,7 +61,7 @@ export function LiteBar({ rfpId, status, has = {}, startCount = 0 }: { rfpId: st
     <>
       <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border bg-surface px-4 @max-xl:sticky @max-xl:top-0 @max-xl:z-20 @xl:px-rfp">
         <div className="flex min-w-0 flex-auto items-end">
-          <nav ref={navRef} aria-label="RFP" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-1 overflow-x-auto [scrollbar-width:none] @max-xl:-ml-4 @max-xl:pl-2", fadeMask(fade))}>
+          <nav ref={navRef} aria-label="RFP" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-1 overflow-x-auto [scrollbar-width:none] @max-xl:-ml-4 @max-xl:scroll-pl-4 @max-xl:pl-4", fadeMask(fade))}>
             {path.map(tab)}
             <span aria-hidden className="mx-1.5 h-4 w-px shrink-0 bg-border" />
             {apart.map(tab)}

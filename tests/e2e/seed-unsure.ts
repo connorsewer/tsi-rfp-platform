@@ -37,3 +37,7 @@ rows.forEach(([label, text, kind, second_read_kind], ordinal) => {
 db.insert(requirement_reads).values({ rfp_id, package_item_id: file, correlation_id: "e2e-seed-unsure", passage_count: rows.length, accounted: rows.length, unaccounted_ids: [], furniture_ids: [], by_kind: {}, disagreements: rows.length, complete: true }).run();
 // P2b: one question for the buyer drafted and not sent, so Start lists 11 things and shows the buyer card.
 db.insert(buyer_questions).values({ rfp_id, question_text: "Is a performance bond required with the bid?", asked_by: "e2e" }).run();
+// An answered question is not counted on Start; the buyer card says how many there are.
+db.insert(buyer_questions)
+  .values({ rfp_id, question_text: "May the price form be signed electronically?", asked_by: "e2e", status: "answered", answer_text: "Yes.", answered_by: "e2e", answered_at: new Date().toISOString() })
+  .run();

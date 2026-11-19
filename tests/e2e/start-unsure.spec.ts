@@ -67,14 +67,28 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await expect(buyer).toBeVisible();
     await expect(buyer.getByRole("link", { name: "Open Buyer Q&A" })).toHaveAttribute("href", /\/qa$/);
     await expect(buyer.getByRole("button")).toHaveCount(0);
+    await expect(buyer).toContainText("The buyer has answered 1 question already.");
     await shot(page, "lite-start-unsure-1280");
+    if (process.env.SHOTS) await buyer.screenshot({ path: `${process.env.SHOTS}/lite-start-buyer-card-1280.png` });
     await page.setViewportSize({ width: 400, height: 860 });
     const press = page.getByRole("button", { name: "Mark 6 as not questions (the 2 below included)" });
     const box = (await press.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeLessThanOrEqual(64);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // The tab on screen sits whole inside the strip, at least one gutter from the edge (Design MUST on #1120).
+    await page.reload();
+    const tabBox = (await startTab.boundingBox())!;
+    expect(tabBox.x).toBeGreaterThanOrEqual(16);
+    expect(tabBox.x + tabBox.width).toBeLessThanOrEqual(400);
     await shot(page, "lite-start-unsure-400");
+    if (process.env.SHOTS) await buyer.screenshot({ path: `${process.env.SHOTS}/lite-start-buyer-card-400.png` });
+    // The last tab of the path scrolls whole into view too.
+    await page.goto(url.replace(/\/start$/, "/export"));
+    const sendBox = (await page.locator('[data-lite-tab="send"]').boundingBox())!;
+    expect(sendBox.x).toBeGreaterThanOrEqual(0);
+    expect(sendBox.x + sendBox.width).toBeLessThanOrEqual(400);
+    await start(page);
     await page.emulateMedia({ colorScheme: "dark" });
     await page.setViewportSize({ width: 1280, height: 900 });
     // The theme fades in; the shot waits until no transition is running.
