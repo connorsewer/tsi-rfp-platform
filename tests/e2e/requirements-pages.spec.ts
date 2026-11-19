@@ -25,12 +25,14 @@ async function requirements(page: Page, query = "") {
   }
   await page.goto(url + query);
   await expect(page.getByRole("list", { name: "Requirements by file" })).toBeVisible();
-  // The server draws the list before React takes it over; a row pressed before then opens nothing. The rows take
-  // over a moment after the page around them (their own boundary), so wait for a row's own handlers.
+  // The server draws the list before React takes it over; a row pressed before then opens nothing. React takes a long
+  // list over in slices and draws the result in one go at the end, which can move the row under a press already begun,
+  // so wait for a row's own handlers and then for the browser to go idle, which it does only once React has finished.
   await page.waitForFunction(() => {
     const row = document.querySelector("#main tbody tr[data-row]");
     return !!row && Object.keys(row).some((k) => k.startsWith("__reactProps$"));
   });
+  await page.evaluate(() => new Promise((done) => requestIdleCallback(() => done(null), { timeout: 5000 })));
 }
 
 test("a row turns the page to its words, and the words select their row", async ({ page }) => {
