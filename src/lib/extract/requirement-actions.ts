@@ -13,7 +13,7 @@ import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifa
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
 import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
-import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
+import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
 import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
@@ -778,6 +778,20 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: a Mark as press (one row, or a group on Start) taken back from its Undo: each row is as it was, unsure again where it was. */
+  requirement_set_kinds_undo: defineAction({
+    name: "requirement_set_kinds_undo",
+    title: "Undo a change of kind",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmarkKinds(db, principal, i),
   }),
 
   /** D-282: a join taken back from its toast on the page: the rows are separate again. */

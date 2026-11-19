@@ -324,7 +324,7 @@ export function changeRequirementKinds(
   const parts = [`${changed} marked ${named}.`];
   if (held) parts.push(`${held === 1 ? "1 stays a question: it has" : `${held} stay questions: they have`} a draft or an expert question.`);
   if (removed) parts.push(removed);
-  return { ok: true, message: parts.join(" ") };
+  return { ok: true, message: parts.join(" "), batch: correlation_id };
 }
 
 /** D-306: the "How required" words, for messages. */

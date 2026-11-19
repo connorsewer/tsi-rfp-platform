@@ -24,7 +24,7 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await page.getByRole("menuitem", { name: "Use Lite" }).click();
     await expect(bar(page)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${RFP}/drafting/registry$`));
-    await expect(bar(page).getByRole("link")).toHaveText(["Start", "Plan", "Draft", "Sign-off", "Send", "Go or no-go"]);
+    await expect(bar(page).getByRole("link")).toHaveText(["Start", "Draft", "Sign-off", "Send", "Go or no-go"]);
     // The facts registry sits under Draft; no second row of views, the breadcrumb names it.
     await expect(bar(page).getByRole("link", { name: "Draft" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Draft views" })).toHaveCount(0);
