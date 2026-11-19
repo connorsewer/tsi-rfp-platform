@@ -22,7 +22,9 @@ test("on a phone, Facts and Policy are phone rows that say the norm once", async
   const facts = await phone(browser, "/content/facts");
   const registry = facts.getByRole("table", { name: "Facts registry" });
   await expect(registry.locator("thead"), "no header row on a phone").toBeHidden();
-  await expect(registry.locator('[data-slot="table-norms"]')).toHaveText("Proof is Verified unless the row says Needs verification");
+  // L-34: most facts have no owner, so the line says it once and only the kept fact names its owner under its name.
+  await expect(registry.locator('[data-slot="table-norms"]')).toHaveText("Proof is Verified unless the row says Needs verification · Facts have no owner unless the row names one", { useInnerText: true });
+  await expect(registry.locator("tr", { hasText: "Clearlake acquisitions" }).getByText("No owner", { exact: true })).toBeHidden();
   // A long value wraps whole rather than lose its end.
   const certs = registry.locator("tr", { hasText: "Certifications" });
   await expect(certs.getByText(/ISO 27001 aligned \(not certified\)/).first()).toBeVisible();

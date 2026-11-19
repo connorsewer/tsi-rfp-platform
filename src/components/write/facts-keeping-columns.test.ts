@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { RegistryRow } from "@/lib/facts/registry-list";
 import type { Stewardship } from "@/lib/facts/stewardship";
-import { keepingLine, keepingNorms } from "./facts-registry";
+import { keepingLine, keepingNorms, usualOwner } from "./facts-registry";
 
 const steward = (s: Partial<Stewardship> = {}): Stewardship => ({
   fact_id: "f",
@@ -36,5 +36,18 @@ describe("L-34: a keeping column whose rows all hold one value is said once over
     const rows = [row({ owner: { person_id: "p1", name: "Joana" }, checked_at: "2026-11-01T12:00:00.000Z", review_every_days: 90 }), row()];
     const same = keepingNorms(rows);
     expect(keepingLine(rows, same, ZONE)).toBeNull();
+  });
+});
+
+describe("L-34 on a phone row: the usual owner is said once, and a row names its owner only where it differs", () => {
+  const joana = { person_id: "p1", name: "Joana" };
+  it("is no owner when most facts have none", () => {
+    expect(usualOwner([row(), row({ owner: joana }), row()])).toBeNull();
+  });
+  it("is the person most facts are kept by", () => {
+    expect(usualOwner([row({ owner: joana }), row({ owner: joana }), row()])).toEqual(joana);
+  });
+  it("is undefined when no owner holds a majority, so every row names its own", () => {
+    expect(usualOwner([row({ owner: joana }), row()])).toBeUndefined();
   });
 });

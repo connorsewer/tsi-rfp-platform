@@ -30,6 +30,7 @@ import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
 import { openWork } from "@/lib/rfp/open-work";
+import { waitsOnQuestions } from "./final-qa";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -180,7 +181,8 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             : qa.state === "ready"
               ? "Every question is done. Final QA is not started."
               : // S-34: one row per fact. The questions row already says how many are not done.
-                qa.notDone > 0 && open.has("questions_approved")
+                // Only the not-done reason repeats it: a lifecycle reason ("went past final QA without a sign-off") stays.
+                rfp && waitsOnQuestions(rfp.lifecycle_state, qa) && open.has("questions_approved")
                 ? "Final QA is not started."
                 : `Final QA is not started. ${qa.reason}`,
     },

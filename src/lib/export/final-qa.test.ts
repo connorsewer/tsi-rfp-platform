@@ -171,6 +171,18 @@ describe("the checklist's final QA item", () => {
   });
 });
 
+describe("the checklist's final QA item keeps a lifecycle reason (S-34)", () => {
+  it("says the RFP went past final QA without a sign-off, even with a question not done", () => {
+    const { db, rfp } = seed();
+    db.update(S.rfp_opportunities).set({ lifecycle_state: "submission_ready" }).run();
+    const qa = finalQaStatus(db, rfp.rfp_id);
+    expect(qa).toMatchObject({ state: "not_ready", notDone: 1 });
+    const detail = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "final_qa")!.detail;
+    expect(detail).toContain("went past final QA without a sign-off");
+    expect(detail).toBe(`Final QA is not started. ${(qa as { reason: string }).reason}`);
+  });
+});
+
 describe("the stage checks as gates (D-151)", () => {
   it("records the Draft checks open at the start and the Review checks open at the sign-off, and stops neither (D-545)", () => {
     vi.stubEnv("FINAL_QA_START", "press");

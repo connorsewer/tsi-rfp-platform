@@ -154,6 +154,7 @@ export function FactsRegistryView({
   const otherProofs = new Intl.ListFormat("en", { type: "disjunction" }).format(proofs.filter((k) => k !== norm).map((k) => PROOF_WORD[k]));
   // L-34 (tables.md › Picker cells): a keeping column whose rows all hold one value is not drawn; the line over the
   // rows says the value once, and the fact's panel keeps the same acts. Once any row differs, the column comes back.
+  // Read from every fact, not only the shown ones, so a filter or a find does not make a column come and go as the list narrows.
   const same = keepingNorms(rows);
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   // On Library › Facts the owner is a picker, so it is drawn while the facts have different owners (D-534, L-34).
@@ -161,9 +162,14 @@ export function FactsRegistryView({
   const checkedColumn = !!keeping && !same.checked;
   const nextColumn = !!keeping && !same.next;
   const keepingSay = keeping ? keepingLine(rows, same, zone) : null;
+  // L-34 on a phone row: the owner shows under a fact's name only where it differs from the usual one, which a phone-only
+  // part of the line says once. (The wide row draws the Owner column while owners differ, so it needs no such part.)
+  const phoneOwner = keeping && !same.owner ? usualOwner(rows) : undefined;
+  const phoneOwnerSay = phoneOwner === undefined ? null : phoneOwner ? `Facts are kept by ${phoneOwner.name} unless the row names someone else` : "Facts have no owner unless the row names one";
   const norms = [
     ...(norm ? [{ column: "Proof", usual: PROOF_WORD[norm], say: otherProofs ? `Proof is ${PROOF_WORD[norm]} unless the row says ${otherProofs}` : undefined }] : []),
     ...(keepingSay ? [{ column: "Keeping", usual: keepingSay, say: keepingSay }] : []),
+    ...(phoneOwnerSay ? [{ column: "Owner", usual: phoneOwnerSay, say: phoneOwnerSay, narrow: true }] : []),
   ];
   const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : (people.find((x) => x.person_id === id)?.name ?? id));
 
@@ -260,7 +266,7 @@ export function FactsRegistryView({
               </TableHead>
               {/* The verdict is the last thing a narrow pane drops. As wide as its longest chip, "Needs verification", and no wider:
                   most rows leave it blank (the norm line over the rows says why). */}
-              <TableHead className={keeping ? "w-[10.5rem]" : "w-[12rem]"} norm={norm ? PROOF_WORD[norm] : undefined}>
+              <TableHead contentWidth className="w-[9.5rem]" norm={norm ? PROOF_WORD[norm] : undefined}>
                 Proof
               </TableHead>
               {keeping ? (
@@ -324,7 +330,13 @@ export function FactsRegistryView({
                       {r.value_text}
                       {unitSuffix(r) && <span className="text-meta text-muted-foreground"> {unitSuffix(r)}</span>}
                     </span>
-                    {keeping && <PhoneKeeping steward={r.steward} />}
+                    {keeping && (
+                      <PhoneKeeping
+                        steward={r.steward}
+                        owner={!same.owner && (phoneOwner === undefined || (r.steward.owner?.person_id ?? null) !== (phoneOwner?.person_id ?? null))}
+                        next={!same.next}
+                      />
+                    )}
                     {/* Below 4xl the Source column steps aside too: its word and note stay as a quiet line. */}
                     <span className={cn("hidden items-baseline gap-2 text-meta text-muted-foreground", keeping ? "@max-7xl:flex" : "@max-4xl:flex")}>
                       <span className="min-w-0 truncate" title={r.note || undefined}>
@@ -512,14 +524,29 @@ function nextWords(s: Stewardship, zone: string): string {
   return isPast(s.due_at) ? `Due since ${monthDayYear(s.due_at, zone)}` : monthDayYear(s.due_at, zone);
 }
 
-/** On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's panel has the rest. */
-function PhoneKeeping({ steward }: { steward: Stewardship }) {
+/**
+ * On a phone the keeping columns drop: who keeps the fact and its next check ride in one line under its name; the fact's
+ * panel has the rest. L-34: a part the line over the rows already says (the same on every row, or the usual owner) is
+ * left out, so the line shows only where this fact differs.
+ */
+function PhoneKeeping({ steward, owner, next: showNext }: { steward: Stewardship; owner: boolean; next: boolean }) {
   const zone = useZone();
-  const next = nextWords(steward, zone);
-  return (
-    <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">
-      {steward.owner?.name ?? "No owner"}
-      {next !== "—" && <> · <span className={cn(steward.state === "due" && "font-semibold text-foreground")}>{next === "Due now" ? "Check due now" : next.startsWith("Due") ? `Check ${next.toLowerCase()}` : `Next check ${next}`}</span></>}
-    </span>
-  );
+  const words = nextWords(steward, zone);
+  const parts = [
+    owner ? <span key="owner">{steward.owner?.name ?? "No owner"}</span> : null,
+    showNext && words !== "—" ? (
+      <span key="next" className={cn(steward.state === "due" && "font-semibold text-foreground")}>
+        {words === "Due now" ? "Check due now" : words.startsWith("Due") ? `Check ${words.toLowerCase()}` : `Next check ${words}`}
+      </span>
+    ) : null,
+  ].filter(Boolean);
+  if (!parts.length) return null;
+  return <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">{parts.flatMap((p, i) => (i ? [" · ", p] : [p]))}</span>;
+}
+
+/** The owner more than half the facts share (`null` for no owner), or undefined when none does (rule 7's usual value). */
+export function usualOwner(rows: RegistryRow[]): { person_id: string; name: string } | null | undefined {
+  const usual = columnNorm(rows.map((r) => r.steward.owner?.person_id ?? null), { quietWhenUsual: false }).usual;
+  if (usual === undefined) return undefined;
+  return usual === null ? null : (rows.find((r) => r.steward.owner?.person_id === usual)?.steward.owner ?? undefined);
 }
