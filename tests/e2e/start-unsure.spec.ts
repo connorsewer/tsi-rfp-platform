@@ -74,6 +74,7 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await page.getByRole("button", { name: "Mark 8 as instructions (the 2 below included)" }).click();
     await expect(page.getByText(/^8 marked Instruction\. By /)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Signet is unsure of 2 rows." })).toBeVisible();
+    await expect(page.locator("#main").getByRole("link", { name: "Show the 8" })).toBeVisible();
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).not.toContainText("Start Start");
     await shot(page, "lite-start-after-press-1280");

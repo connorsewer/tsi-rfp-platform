@@ -18,6 +18,8 @@ type Unmark = (rfp_id: string, batch: string) => Promise<Said>;
 interface Done {
   batch: string;
   line: string;
+  /** How many rows the press named, for "Show the 8". */
+  rows: number;
 }
 
 /**
@@ -56,7 +58,7 @@ export function UnsureGroups({ rfpId, unsure, mark, unmark }: { rfpId: string; u
         return router.refresh();
       }
       const batch = r.batch;
-      setDone((d) => [{ batch, line: `${r.message} By ${who}.` }, ...d]);
+      setDone((d) => [{ batch, line: `${r.message} By ${who}.`, rows: ids.length }, ...d]);
       offer({ message: r.message, undo: () => takeBack(batch) });
       router.refresh();
     });
@@ -77,7 +79,9 @@ export function UnsureGroups({ rfpId, unsure, mark, unmark }: { rfpId: string; u
         <ul aria-live="polite" className="flex flex-col gap-2">
           {done.map((d) => (
             <li key={d.batch} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border px-4 py-2">
-              <span className="min-w-0 text-body text-pretty">{d.line}</span>
+              <span className="min-w-0 flex-1 text-body text-pretty">{d.line}</span>
+              {/* Design: each row stays in reach, to bring one back without undoing the whole press. */}
+              <TextLink href={href}>{d.rows === 1 ? "Show it" : `Show the ${d.rows}`}</TextLink>
               <Button variant="ghost" className="min-h-11" onClick={() => !pending && start(async () => void (await takeBack(d.batch)))}>
                 Undo
               </Button>
