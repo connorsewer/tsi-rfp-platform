@@ -34,6 +34,10 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   sqlite.pragma("busy_timeout = 5000");
   // The WAL default: a commit is safe if the app crashes; only a power cut can lose the last one.
   sqlite.pragma("synchronous = NORMAL");
+  // D-555: SQLite's default page cache is 2 MB per connection, far below the live file, so every read
+  // went back to the disk. 64 MB per connection keeps the hot tables in memory; sorts and temp b-trees stay in memory too.
+  sqlite.pragma("cache_size = -65536");
+  sqlite.pragma("temp_store = MEMORY");
   const db = drizzle(sqlite, { schema });
   if (!snapshot) migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
   // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.

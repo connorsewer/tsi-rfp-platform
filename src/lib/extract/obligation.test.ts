@@ -9,6 +9,7 @@ describe("obligationPhrase", () => {
     "Respondents shall attach a signed form.",
     "Failure to sign the form disqualifies the bid.",
     "Each firm is required to disclose conflicts.",
+    "The Contractor agrees to indemnify the Company.",
   ])("finds the obligation in %s", (text) => {
     expect(obligationPhrase(text)).toBeTruthy();
   });

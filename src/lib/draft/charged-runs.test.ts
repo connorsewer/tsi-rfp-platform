@@ -23,15 +23,15 @@ function seed() {
 describe("runs a person starts and pays for", () => {
   it("charges Make answers agree to the person who pressed it", async () => {
     const { db, rfp } = seed();
-    expect(startConsistency(db, offline, { rfp_id: rfp.rfp_id, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(startConsistency(db, offline, { rfp_id: rfp.rfp_id, actor_id: "joana.neal" })).toMatchObject({ ok: true });
     await drain(db);
-    expect(db.select().from(S.jobs).get()?.payload).toMatchObject({ actor_id: "joanna.neal", spend_owner: "joanna.neal", via: "button" });
+    expect(db.select().from(S.jobs).get()?.payload).toMatchObject({ actor_id: "joana.neal", spend_owner: "joana.neal", via: "button" });
   });
 
   it("charges Apply the drafting notes to the person who pressed it", async () => {
     const { db, rfp } = seed();
-    expect(applyDraftingNotes(db, offline, { rfp_id: rfp.rfp_id, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(applyDraftingNotes(db, offline, { rfp_id: rfp.rfp_id, actor_id: "joana.neal" })).toMatchObject({ ok: true });
     await drain(db);
-    expect(db.select().from(S.jobs).get()?.payload).toMatchObject({ spend_owner: "joanna.neal", via: "button" });
+    expect(db.select().from(S.jobs).get()?.payload).toMatchObject({ spend_owner: "joana.neal", via: "button" });
   });
 });

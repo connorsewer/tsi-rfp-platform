@@ -1,9 +1,9 @@
 /**
  * `npx tsx scripts/reread-company-facts.ts [--apply] [--actor "Connor Laughlin"]`
  *
- * D-547, once after migration 0102 is live. Library answers tagged for TSI Canada, DebtNext or VetVantage
+ * D-547, once after migration 0107 is live. Library answers tagged for TSI Canada, DebtNext or VetVantage
  * were last read against TSI's value. Each one that states a fact is read again against its company's value
- * now: the company's own value where it keeps one (0102 moved those from the line), or TSI's value marked as
+ * now: the company's own value where it keeps one (0107 moved those from the line), or TSI's value marked as
  * borrowed (amber, never red). Model-free: the same re-read a company value change runs (`fanOutCompanyValue`).
  *
  * Without `--apply` it does every re-read inside one transaction, prints what would change, and rolls it all

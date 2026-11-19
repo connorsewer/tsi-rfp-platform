@@ -98,12 +98,12 @@ describe("D-547 day one: a fact has a value for each TSI company", () => {
     expect(db.select().from(S.facts_registry).all()[0].value_text).toBe("20+");
   });
 
-  it("moves values kept for the TSI Canada, DebtNext and VetVantage lines to those companies, and leaves UAS and ARM alone (migration 0102)", () => {
+  it("moves values kept for the TSI Canada, DebtNext and VetVantage lines to those companies, and leaves UAS and ARM alone (migration 0107)", () => {
     const db = openDb(":memory:");
     db.insert(S.facts_registry).values({ fact_id: "sites", label: "Number of sites", value_text: "20+", value_number: 20, source: "registry", governance: "verified" }).run();
     for (const scope_id of ["TSI_CANADA", "DEBTNEXT", "VETVANTAGE", "LOAN_SERVICING", "ARM"])
       db.insert(S.fact_values).values({ fact_id: "sites", scope: "line_of_business", scope_id, value_text: "1", value_number: 1, set_by: "t" }).run();
-    const sql = readFileSync("drizzle/0102_fact_company_values.sql", "utf8");
+    const sql = readFileSync("drizzle/0107_fact_company_values.sql", "utf8");
     rawClient(db).exec(sql);
     rawClient(db).exec(sql);
     const rows = db.select().from(S.fact_values).all().map((v) => `${v.scope}:${v.scope_id}`).sort();

@@ -1,0 +1,77 @@
+{
+ "key": "0c5e75642c986b4d3bb40e815fce7b13",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_021ec47e226b03d3006afdeef0bc6487d1a71a3fa42dd6bff1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021ec47e226b03d3006afdeef0bc6487d1a71a3fa42dd6bff1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_021ec47e226b03d3006afdeef0bc6487d1a71a3fa42dd6bff1",
+   "delta": "The file names three forms to submit:\n\n- Appendix A, Questionnaire, returned in its original format.\n- Appendix B, signed Form of Proposal.\n- Appendix C, completed Pricing Schedule. [[⟨id:9⟩]]\n\nIt also says the successful proponent will sign the City’s non-disclosure agreement. That is a later requirement, not a form it says to submit with the proposal. [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_021ec47e226b03d3006afdeef0bc6487d1a71a3fa42dd6bff1",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_021ec47e226b03d3006afdeef0bc6487d1a71a3fa42dd6bff1",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18462,
+     "noCache": 3,
+     "cacheRead": 17797,
+     "cacheWrite": 662
+    },
+    "outputTokens": {
+     "total": 129,
+     "text": 129,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18462,
+     "input_tokens_details": {
+      "cache_write_tokens": 662,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 662
+      },
+      "cached_tokens": 17797
+     },
+     "output_tokens": 129,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18591
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_021ec47e226b03d3006afdeeefbe1087d1be71022240df0672",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

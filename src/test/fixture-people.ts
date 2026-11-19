@@ -7,8 +7,7 @@
 export const FIXTURE_PEOPLE = [
   "a-nikki", "a-super_admin", "a.b", "alex.chen", "barb.smith", "connor", "connor.admin", "connor.laughlin",
   "dana", "dana.expert", "dani.ortiz", "dani.smathers", "hasan.zaidi", "joana", "joana.c", "joana.neal", "joana.ramos",
-  "joana.reyes", "joana.silva", "joana.x", "joanna", "joanna.budish", "joanna.c", "joanna.cruz", "joanna.neal",
-  "joanna.neal-2", "joanna.writer", "joel.petersen", "lucien.shnayderman", "neil", "neil.brooks", "neil.carter",
+  "joana.reyes", "joana.silva", "joana.x", "joana.budish", "joana.cruz", "joana.neal-2", "joana.writer", "joel.petersen", "lucien.shnayderman", "neil", "neil.brooks", "neil.carter",
   "neil.harper", "neil.joseph", "neil.ortiz", "neil.r", "neil.thomas", "neil.walsh", "neil.writer", "nikki",
   "nikki.parker", "p-ryan", "review-1", "review-2", "ryan.hale", "sadie.adams", "sam.admin", "sarah.anderson",
   "sarah.sanchez", "tester", "val.ruiz", "vic.viewer", "walt.brennan", "wendy.one", "wyn.okafor",

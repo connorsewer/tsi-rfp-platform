@@ -417,7 +417,7 @@ export function PersonDialog({
               <ChoiceSelect
                 value={v.drafting_speed ?? "standard"}
                 onValueChange={(x) => setV((s) => ({ ...s, drafting_speed: x as DraftingSpeed }))}
-                options={DRAFTING_SPEED.map((d) => ({ value: d, label: `${SPEED_WORDS[d]}: ${SPEED_MEANS[d].toLowerCase().replace(/\.$/, "")}` }))}
+                options={DRAFTING_SPEED.map((d) => ({ value: d, label: SPEED_WORDS[d], hint: SPEED_MEANS[d] }))}
               />
             </FormField>}
             {p.person_id && addFile && !p.left && (

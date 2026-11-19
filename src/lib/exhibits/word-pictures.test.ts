@@ -42,10 +42,10 @@ function seed() {
   uploads.push(path.join(process.cwd(), "data", "uploads", rfp_id));
   const q = db.insert(S.requirements).values({ rfp_id, ordinal: 0, requirement_text: "Describe your team.", normalized_requirement: "team", category: "other", source_label: "4.01", status: "drafted" }).returning().get();
   db.insert(S.response_items).values({ rfp_id, requirement_id: q.requirement_id, version: 1, response_text: "Our team is local.\n\nIt answers within a day.", status: "drafted" }).run();
-  const added = addExhibit(db, { rfp_id, actor_id: "joanna.neal", name: "Org chart.png", bytes: RED, how: "upload" });
+  const added = addExhibit(db, { rfp_id, actor_id: "joana.neal", name: "Org chart.png", bytes: RED, how: "upload" });
   if (!added.ok) throw new Error(added.message);
   const chart = added.exhibit_id!;
-  expect(putFigure(db, { rfp_id, requirement_id: q.requirement_id, exhibit_id: chart, after: 1, actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+  expect(putFigure(db, { rfp_id, requirement_id: q.requirement_id, exhibit_id: chart, after: 1, actor_id: "joana.neal" })).toMatchObject({ ok: true });
   return { db, rfp_id, q, chart };
 }
 
@@ -91,7 +91,7 @@ describe("a graphic in the Word copy", () => {
   it("is in the approved answers' file", async () => {
     const s = seed();
     s.db.update(S.response_items).set({ status: "approved" }).where(eq(S.response_items.requirement_id, s.q.requirement_id)).run();
-    const file = await exportApprovedDocx(s.db, s.rfp_id, "joanna.neal");
+    const file = await exportApprovedDocx(s.db, s.rfp_id, "joana.neal");
     uploads.push(file);
     expect(await mediaOf(fs.readFileSync(file))).toHaveLength(1);
   });
@@ -108,11 +108,11 @@ describe("a graphic in the Word copy", () => {
     expect(r).toMatchObject({ ok: true, pictures: 1 });
     const [row] = picturesOf(s.db, (r as { document_import_id: string }).document_import_id);
     expect(row).toMatchObject({ kind: "new_version", exhibit_id: s.chart, decision: "pending" });
-    expect(await decideWordPicture(s.db, { picture_id: row.picture_id, rfp_id: s.rfp_id, decision: "accepted", actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(await decideWordPicture(s.db, { picture_id: row.picture_id, rfp_id: s.rfp_id, decision: "accepted", actor_id: "joana.neal" })).toMatchObject({ ok: true });
     expect(versionsOf(s.db, s.chart).map((v) => v.how)).toContain("word_import");
     expect(figureIds(text(s))).toEqual([s.chart]);
     // Decided once: the same row can't be decided again.
-    expect(await decideWordPicture(s.db, { picture_id: row.picture_id, rfp_id: s.rfp_id, decision: "rejected", actor_id: "joanna.neal" })).toMatchObject({ ok: false });
+    expect(await decideWordPicture(s.db, { picture_id: row.picture_id, rfp_id: s.rfp_id, decision: "rejected", actor_id: "joana.neal" })).toMatchObject({ ok: false });
   });
 
   it("taken out in Word, raises a row that takes it out of the answer only when accepted", async () => {
@@ -124,7 +124,7 @@ describe("a graphic in the Word copy", () => {
     const r = await importEditedDocument(s.db, { rfp_id: s.rfp_id, file_name: "copy.docx", buffer: file, actor_id: "nikki.parker" });
     const [row] = picturesOf(s.db, (r as { document_import_id: string }).document_import_id);
     expect(row).toMatchObject({ kind: "taken_out", exhibit_id: s.chart });
-    expect(await decideWordPicture(s.db, { picture_id: row.picture_id, rfp_id: s.rfp_id, decision: "rejected", actor_id: "joanna.neal" })).toMatchObject({ ok: true });
+    expect(await decideWordPicture(s.db, { picture_id: row.picture_id, rfp_id: s.rfp_id, decision: "rejected", actor_id: "joana.neal" })).toMatchObject({ ok: true });
     expect(text(s)).toContain(figureLine(s.chart));
   });
 
@@ -147,7 +147,7 @@ describe("a graphic in the Word copy", () => {
     const rows = picturesOf(s.db, (r as { document_import_id: string }).document_import_id);
     expect(rows).toMatchObject([{ kind: "new_graphic", decision: "pending" }]);
     // Two presses at once (Accept all and the row's Accept): one adds the picture, the other is refused.
-    const both = await Promise.all([1, 2].map(() => decideWordPicture(s.db, { picture_id: rows[0].picture_id, rfp_id: s.rfp_id, decision: "accepted", actor_id: "joanna.neal" })));
+    const both = await Promise.all([1, 2].map(() => decideWordPicture(s.db, { picture_id: rows[0].picture_id, rfp_id: s.rfp_id, decision: "accepted", actor_id: "joana.neal" })));
     expect(both.map((b) => b.ok).sort()).toEqual([false, true]);
     const ids = figureIds(text(s));
     expect(ids).toHaveLength(2);

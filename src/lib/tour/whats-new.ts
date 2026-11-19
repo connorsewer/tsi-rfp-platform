@@ -30,6 +30,13 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-18", place: "People", text: "Pop-up windows now stay inside the screen when you choose a long value. On People, Answer length shows Standard or Full, and the list says what each one means.", topic: "drafting-speed", ...admins },
+  { date: "2026-11-18", place: "Settings", text: "A super admin can turn on the AI reader for PDF and Excel proposals added to the Library. It finds more answers and keeps each one whole. A block with a price figure is never sent to the AI.", href: "/settings/system#ai-reader", ...admins },
+  { date: "2026-11-18", place: "Library", text: "The cleanup list in the View menu now spells Joana's name correctly.", topic: "assign-view", ...admins },
+  { date: "2026-11-18", place: "Final QA", text: "Final QA starts by itself when the last question is approved or its file is tied. You can still start it, sign it off, authorize and record the receipt at any time, with no note needed.", topic: "final-qa", ...writers },
+  { date: "2026-11-18", place: "Answers", text: "Words you add to an answer through Ask no longer go to an expert by themselves. They stay marked as your words with no source, and Approve clean leaves the answer for you to read and approve.", topic: "add-words", ...writers },
+  { date: "2026-11-17", place: "Export", text: "Send lists fewer things: answers whose checks never read them or whose Library source changed after approval, Submission instructions read, an unread addendum and missing required files.", topic: "final-qa", ...writers },
+  { date: "2026-11-17", place: "Library", text: "Facts shows each fact once, with the figure TSI uses now. An older figure it replaced no longer shows in the list.", topic: "facts", ...anyone },
   { date: "2026-11-17", place: "Facts", text: "Every writer can now add, change and confirm facts, edit RFP details, update a Library entry from an answer, and assign or archive any saved view. Undo takes each change back.", topic: "facts", ...writers },
   { date: "2026-11-17", place: "Answers", text: "The expert you choose for a question on Requirements is now the expert on Answers. Ask an expert drafts the question to that person, not to the person Signet suggested.", topic: "row-expert", ...writers },
   { date: "2026-11-17", place: "Facts", text: "Facts now shows each fact's owner, the day it was last checked, how often it is checked and when the next check is due. Filter by owner or cycle, sort by owner or by either day, and download the rows you see for Excel.", topic: "facts", ...anyone },

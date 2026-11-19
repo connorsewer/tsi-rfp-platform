@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import { eq } from "drizzle-orm";
-import { afterAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import { content_items, document_passages, package_items, portal_checklists, required_artifacts, requirement_gates, requirements, response_items, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { latestResponses } from "@/lib/domain/latest-version";
@@ -465,6 +465,12 @@ describe("crmPreview", () => {
 });
 
 describe("submission", () => {
+  // The old way pinned: final QA by the press, and Send listing every check (D-528, D-529 off).
+  beforeEach(() => {
+    vi.stubEnv("FINAL_QA_START", "press");
+    vi.stubEnv("SEND_CHECKS", "all");
+  });
+  afterEach(() => vi.unstubAllEnvs());
   it("names an approved answer the checks never read, and blocks on it", () => {
     const { db, rfp } = seed([{ text: "Approved." }, { text: "Also approved." }]);
     const latest = [...latestResponses(db, rfp.rfp_id).values()][1];
@@ -529,12 +535,12 @@ describe("submission", () => {
       { key: "letter_signed", ok: false, blocking: false, advisory: true, label: "Sign the letter" },
     ]);
     // A person marks it; the latest mark wins, and taking it back opens the row again.
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked done." });
-    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: true, confirmed: { by: "joanna.neal", note: null } });
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).message).toBe("Already marked done.");
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: false, actor_id: "joanna.neal" })).toEqual({ ok: true, message: "Marked not done." });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joana.neal" })).toEqual({ ok: true, message: "Marked done." });
+    expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: true, confirmed: { by: "joana.neal", note: null } });
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joana.neal" }).message).toBe("Already marked done.");
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: false, actor_id: "joana.neal" })).toEqual({ ok: true, message: "Marked not done." });
     expect(keys().find((i) => i.key === "letter_signed")).toMatchObject({ ok: false });
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "signature", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "signature", done: true, actor_id: "joana.neal" }).ok).toBe(false);
     // The dark cover has no place for the client's logo.
     download("full_bleed");
     expect(keys().map((i) => i.key)).toEqual(["letter_signed"]);
@@ -543,10 +549,10 @@ describe("submission", () => {
     expect(counted).not.toContain("letter_signed");
     // Submitted: only a row marked done stays, as the record, and marking is refused.
     download("editorial");
-    markReminder(db, { rfp_id: rfp.rfp_id, reminder: "client_logo", done: true, actor_id: "joanna.neal" });
+    markReminder(db, { rfp_id: rfp.rfp_id, reminder: "client_logo", done: true, actor_id: "joana.neal" });
     db.update(rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
     expect(keys().map((i) => [i.key, i.ok])).toEqual([["client_logo", true]]);
-    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joanna.neal" }).ok).toBe(false);
+    expect(markReminder(db, { rfp_id: rfp.rfp_id, reminder: "letter_signed", done: true, actor_id: "joana.neal" }).ok).toBe(false);
     const events = db.select().from(workflow_events).where(eq(workflow_events.event_type, "submission.reminder_marked")).all();
     expect(events.every((e) => e.actor_type === "user")).toBe(true);
   });
@@ -560,14 +566,16 @@ describe("submission", () => {
     expect(item.detail).toContain("still undecided");
   });
 
-  it("holds the Submit checks as a blocking item that no condition writes around (D-151)", () => {
+  it("shows the Submit checks as unmet, and an authorization over them records them (D-151, D-545)", () => {
     const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true, checks: false });
     signOffFinalQaAfterReview(db, rfp.rfp_id);
     const item = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "submit_checks")!;
     expect(item).toMatchObject({ ok: false, blocking: true });
     expect(item.detail).toBe("Still to confirm: submission instructions reviewed, package complete.");
-    const refused = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["Going anyway."] });
-    expect(refused.ok === false && refused.error).toBe("Confirm the Submit checks before authorizing the submission: Submission instructions reviewed, Package complete: every file the response needs is here.");
+    const anyway = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] });
+    expect(anyway.ok).toBe(true);
+    const event = db.select().from(workflow_events).all().filter((e) => e.event_type === "submission.authorized").at(-1)!;
+    expect((event.metadata as { unmet_items: string[] }).unmet_items).toContain("submit_checks");
 
     confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "submit", keys: ["submission_instructions_checked"], notes: { submission_instructions_checked: "One PDF, portal upload, by 2 pm." }, actor_id: "nikki.parker" });
     confirmStageChecks(db, { rfp_id: rfp.rfp_id, stage: "submit", keys: ["package_complete"], actor_id: "nikki.parker" });
@@ -599,25 +607,19 @@ describe("submission", () => {
     expect(confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "Checked." }).ok).toBe(false);
   });
 
-  it("refuses an authorization over unmet items until a condition explains it", async () => {
+  it("authorizes over unmet items with no condition, and records them (D-545)", async () => {
     const { db, rfp } = seed([{ text: "Approved." }, { text: "Open.", status: "needs_domain_review" }], { pricing: true, signed: true });
     const input = { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal" as const, package_version: "v1", conditions: [] as string[] };
 
-    const refused = authorizeSubmission(db, input);
-    expect(refused.ok).toBe(false);
-    expect(refused.ok === false && refused.error).toContain("every question is done");
-
     await exportApprovedDocx(db, rfp.rfp_id);
-    const accepted = authorizeSubmission(db, { ...input, conditions: ["Q1 is answered by the pricing appendix and does not need a narrative."] });
+    const accepted = authorizeSubmission(db, input);
     expect(accepted.ok).toBe(true);
     expect(accepted.ok === true && accepted.value.package_checksum).toMatch(/^[0-9a-f]{64}$/);
     expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("submission_ready");
   });
 
-  it("needs an authorization before a receipt", () => {
+  it("records a receipt after an authorization", () => {
     const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true });
-    const early = recordReceipt(db, { rfp_id: rfp.rfp_id, submitted_by: "nikki.parker", submission_method: "portal", confirmation_type: "portal_screen", evidence_references: [] });
-    expect(early.ok).toBe(false);
 
     signOff(db, rfp.rfp_id);
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: "nikki.parker", note: "The solicitation asks for the response only." });
@@ -738,12 +740,12 @@ describe("latest version per requirement (A10, E2)", () => {
 });
 
 describe("authorizeSubmission scope", () => {
-  it("refuses an RFP that has not reached drafting", () => {
+  it("refuses only an RFP already sent or closed (D-545)", () => {
     const { db, rfp } = seed([{ text: "Approved." }], { pricing: true, signed: true });
-    db.update(rfp_opportunities).set({ lifecycle_state: "package_acquisition" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
-    const refused = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: ["x"] });
-    expect(refused.ok === false && refused.error).toContain("This RFP is in Triage.");
-    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("package_acquisition");
+    db.update(rfp_opportunities).set({ lifecycle_state: "awaiting_outcome" }).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).run();
+    const refused = authorizeSubmission(db, { rfp_id: rfp.rfp_id, authorized_by: "nikki.parker", submission_method: "portal", package_version: "v1", conditions: [] });
+    expect(refused.ok).toBe(false);
+    expect(db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp.rfp_id)).get()!.lifecycle_state).toBe("awaiting_outcome");
   });
 
   it("hashes only the branded proposal the .zip made and the latest fill, never the plain Word document or every file in the folder (D-419)", async () => {

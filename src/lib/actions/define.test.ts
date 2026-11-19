@@ -10,7 +10,7 @@ import { isActionRefusal } from "./refusal";
 
 // One way to run an action. Parse, then who, then the closed check, then the run.
 
-const as = (role: Principal["role"]): Principal => ({ person_id: "p-1", actor_id: "joanna.neal", role, via: "button", correlation_id: "c-1" });
+const as = (role: Principal["role"]): Principal => ({ person_id: "p-1", actor_id: "joana.neal", role, via: "button", correlation_id: "c-1" });
 
 function setup(state: "drafting" | "won_closed" = "drafting") {
   const db = openDb(":memory:");
@@ -32,7 +32,7 @@ const noteDef = defineAction({
 describe("runAction", () => {
   it("runs with the parsed input and the principal", async () => {
     const { db, rfp_id } = setup();
-    expect(await runAction(noteDef, as("writer"), { rfp_id, text: "Call the buyer", extra: 1 }, { db })).toEqual({ ok: true, message: "joanna.neal: Call the buyer" });
+    expect(await runAction(noteDef, as("writer"), { rfp_id, text: "Call the buyer", extra: 1 }, { db })).toEqual({ ok: true, message: "joana.neal: Call the buyer" });
   });
 
   it("refuses input that does not parse, naming the field, before anything else", async () => {
@@ -170,14 +170,14 @@ describe("Ask's door", () => {
       });
     }
     acting("on", "on", "enforce");
-    expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({ ok: true, message: "joanna.neal: Call the buyer" });
+    expect(await runAction(noteDef, viaAsk, { rfp_id, text: "Call the buyer" }, { db })).toEqual({ ok: true, message: "joana.neal: Call the buyer" });
   });
 
   it("leaves every other door as it was", async () => {
     const { db, rfp_id } = setup();
     acting("", "", "");
     for (const via of ["button", "task", "routine", "mcp"] as const) {
-      expect(await runAction(noteDef, { ...as("writer"), via }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "joanna.neal: x" });
+      expect(await runAction(noteDef, { ...as("writer"), via }, { rfp_id, text: "x" }, { db })).toEqual({ ok: true, message: "joana.neal: x" });
     }
   });
 });
