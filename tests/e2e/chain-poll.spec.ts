@@ -11,21 +11,20 @@ import { SGI } from "./every-page";
  */
 test.describe("the status line while a step runs", () => {
   let db: Database.Database;
-  let job_id = "";
   test.beforeAll(() => {
     db = new Database(E2E.db);
   });
   test.afterAll(() => {
-    db.prepare("delete from jobs where job_id = ?").run(job_id);
+    db.prepare("delete from jobs where correlation_id = 'e2e-chain-poll'").run();
     db.close();
   });
 
   test("new words change the line without reading the page; the step landing reads it once", async ({ page }) => {
-    job_id = randomUUID();
+    const job_id = randomUUID();
     const now = () => new Date().toISOString();
     db.prepare(
       `insert into jobs (job_id, kind, rfp_id, correlation_id, payload, status, progress, progress_message, created_at, started_at, heartbeat_at, attempts)
-       values (?, 'coverage', ?, 'e2e', '{}', 'running', 0.1, 'Reading part 1', ?, ?, ?, 1)`,
+       values (?, 'coverage', ?, 'e2e-chain-poll', '{}', 'running', 0.1, 'Reading part 1', ?, ?, ?, 1)`,
     ).run(job_id, SGI, now(), now(), now());
 
     let pageReads = 0;
@@ -48,5 +47,35 @@ test.describe("the status line while a step runs", () => {
     await expect(page.getByText("Read 3 questions against the library.").first()).toBeVisible({ timeout: 10_000 });
     await expect(line).toHaveCount(0);
     expect(pageReads).toBe(1);
+  });
+
+  test("a page read that is lost is asked for again, and the line still lands", async ({ page }) => {
+    const job_id = randomUUID();
+    const now = () => new Date().toISOString();
+    db.prepare(
+      `insert into jobs (job_id, kind, rfp_id, correlation_id, payload, status, progress, progress_message, created_at, started_at, heartbeat_at, attempts)
+       values (?, 'coverage', ?, 'e2e-chain-poll', '{}', 'running', 0.1, 'Reading part 1', ?, ?, ?, 1)`,
+    ).run(job_id, SGI, now(), now(), now());
+
+    await page.goto(`/rfps/${SGI}/requirements`);
+    const line = page.getByRole("status").filter({ hasText: "Working on it" });
+    await expect(line).toContainText("Reading part 1");
+
+    // The first page read after the step lands never comes back, as when a restart drops it.
+    let dropped = 0;
+    await page.route(
+      (url) => url.pathname.startsWith(`/rfps/${SGI}`),
+      (route) => {
+        const h = route.request().headers();
+        if (h["rsc"] === "1" && !h["next-router-prefetch"] && dropped === 0) {
+          dropped++;
+          return new Promise<void>(() => {});
+        }
+        return route.continue();
+      },
+    );
+    db.prepare("update jobs set status = 'succeeded', progress = 1, progress_message = 'Read 4 questions against the library.', finished_at = ? where job_id = ?").run(now(), job_id);
+    await expect.poll(() => dropped, { timeout: 10_000 }).toBe(1);
+    await expect(line).toHaveCount(0, { timeout: 25_000 });
   });
 });

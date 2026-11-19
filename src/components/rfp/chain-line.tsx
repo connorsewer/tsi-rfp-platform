@@ -59,30 +59,45 @@ export function ChainLine({
 
   // D-557. The next ask goes 4 s after the last one landed, never on a clock (refresh-guard.test.ts). The page is read
   // again only when the chain call shows something the page draws has moved; the new page then starts the watch over.
+  // A page read gives no result, so one that is lost (a restart, a dropped connection) is caught by one more ask 15 s
+  // later; a read that lands first clears it. A hidden tab does not ask, and asks once when it is shown again.
   useEffect(() => {
     if (!live) return;
     const page = chainPageKey(drawn);
     let stopped = false;
     let next: ReturnType<typeof setTimeout> | undefined;
-    const ask = async () => {
+    const later = (ms: number) => {
+      clearTimeout(next);
+      if (!stopped) next = setTimeout(ask, ms);
+    };
+    async function ask() {
+      if (document.hidden) return;
       try {
         const res = await fetch(`/api/rfps/${encodeURIComponent(rfpId)}/chain`, { cache: "no-store" });
         if (stopped) return;
         if (res.ok) {
           const progress = (await res.json()) as ChainProgress;
           if (stopped) return;
-          if (chainPageKey(progress) !== page) return startReading(() => router.refresh());
+          if (chainPageKey(progress) !== page) {
+            startReading(() => router.refresh());
+            return later(15_000);
+          }
           setPolled({ for: drawn, progress });
         }
       } catch {
         // Offline for a moment: the next ask tries again.
       }
-      if (!stopped) next = setTimeout(ask, 4_000);
+      later(4_000);
+    }
+    const shown = () => {
+      if (!document.hidden) later(0);
     };
-    next = setTimeout(ask, 4_000);
+    document.addEventListener("visibilitychange", shown);
+    later(4_000);
     return () => {
       stopped = true;
       clearTimeout(next);
+      document.removeEventListener("visibilitychange", shown);
     };
   }, [live, drawn, rfpId, router]);
 
