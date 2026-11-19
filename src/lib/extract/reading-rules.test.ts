@@ -45,7 +45,7 @@ describe("applyReadingRules", () => {
   it("sets aside the same contract text after Read again, and the rows Read again adds too", async () => {
     const { db, rfp_id } = setup();
     await decomposeRequirements(db, reads(["P2", "P3"]), rfp_id, "c1");
-    expect(applyReadingRules(db, { rfp_id, correlation_id: "c1" })).toEqual({ set_aside: 2, settled: 0 });
+    expect(applyReadingRules(db, { rfp_id, correlation_id: "c1" })).toEqual({ set_aside: 2, settled: 0, placed: 0 });
 
     // The same reading again: nothing comes back onto the list.
     await rereadRequirements(db, reads(["P2", "P3"]), rfp_id, "c2", "nikki.parker");
