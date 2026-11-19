@@ -57,7 +57,8 @@ const memo = new WeakMap<Db, Map<string, { key: string; acts: Act[] }>>();
  */
 export function railActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
   const viewer = asViewer(who);
-  const whoKey = `${viewer.keeper ? "keeper" : "-"}:${viewer.ids.join(",")}`;
+  // The role is in the key: acts a role cannot complete are left out, and two callers build viewers on their own (D-555).
+  const whoKey = `${viewer.keeper ? "keeper" : "-"}:${viewer.role ?? ""}:${viewer.ids.join(",")}`;
   const key = `${actsStamp(db)}|${now.toISOString().slice(0, 16)}`;
   let byViewer = memo.get(db);
   if (!byViewer) memo.set(db, (byViewer = new Map()));
