@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { currentStage, lensFor, LITE_LANDING, LITE_TABS, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
+import { APART_VIEWS, currentStage, lensFor, LITE_LANDING, LITE_TABS, liteMoreViews, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
 
 const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview", "start"];
 
@@ -132,6 +132,21 @@ describe("Lite tabs (D-516)", () => {
       expect(lit?.key, tab.key).toBe(tab.key);
       expect(liteTabViews(tab.key)).toContain(sub);
     }
+  });
+
+  it("puts every view except a tab's own page in More views, under the tab it lights, so each is two presses away", () => {
+    const listed = liteMoreViews({ matrix: true }).flatMap((g) => g.views.map((v) => ({ tab: g.tab.key, v })));
+    const all = [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)];
+    for (const v of all) {
+      const own = LITE_TABS.some((t) => t.path === v.path);
+      const hits = listed.filter((l) => l.v === v);
+      expect(hits.length, v.path).toBe(own ? 0 : 1);
+      if (!own) expect(hits[0].tab, v.path).toBe(v.lite);
+    }
+    expect(liteMoreViews().flatMap((g) => g.views).some((v) => v.only === "matrix")).toBe(false);
+    // The tab on screen leads the menu; no item repeats its tab's name.
+    expect(liteMoreViews({}, "send")[0].tab.key).toBe("send");
+    for (const g of liteMoreViews({ matrix: true })) for (const v of g.views) expect(v.liteLabel ?? v.label, v.path).not.toBe(g.tab.label);
   });
 
   it("gives every Full view a Lite tab, so the two bars cannot drift", () => {
