@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { requirements, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import type { Principal } from "@/lib/actions/principal";
+import { recordEvent } from "@/lib/export/paths";
 import { changeRequirementKinds } from "./edit";
 import { REQUIREMENT_REVERSERS } from "./requirement-undo";
 import { settleSplitsWithPlace } from "./place-settle";
@@ -55,5 +56,12 @@ describe("settleSplitsWithPlace (R2a)", () => {
     expect(rowOf(s.db, s.inCell)).toMatchObject({ kind: "question", second_read_kind: "instruction" });
     expect(settleSplitsWithPlace(s.db, { rfp_id: s.rfp_id, correlation_id: "read-2" }).settled).toBe(0);
     expect(rowOf(s.db, s.inCell).second_read_kind).toBe("instruction");
+  });
+
+  it("settles a row whose only event is Signet's own (Read again's words changed)", () => {
+    const s = setup();
+    recordEvent(s.db, { rfp_id: s.rfp_id, event_type: "requirement.edited", actor_type: "system", actor_id: "extract.reread", correlation_id: "read-0", related_object_type: "requirement", related_object_id: s.inCell, metadata: { changed: ["text"] } });
+    expect(settleSplitsWithPlace(s.db, { rfp_id: s.rfp_id, correlation_id: "read-1" })).toEqual({ settled: 2 });
+    expect(rowOf(s.db, s.inCell).second_read_kind).toBeNull();
   });
 });

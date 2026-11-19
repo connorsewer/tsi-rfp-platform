@@ -5,9 +5,10 @@
  *
  * - `keep`: a question, an instruction, or a row with a gate. It stays on the list as read.
  * - `review`: a duty on the bidder in contract words ("Contractor shall carry $5M cyber insurance"). It stays
- *   on the list, in "Contract terms to review", and it is not counted as unsure.
+ *   on the list, in "Contract terms to review". It counts as unsure only while its D-208 mark waits for a person.
  * - `set_aside`: a clause, a definition or other contract text TSI does not answer. It leaves the list with
- *   the reason `terms_scope`, and anyone can put it back, one row or the whole file.
+ *   the reason `terms_scope`. Anyone can put a row back from Left off the list; the whole file comes back
+ *   when its type changes away from terms.
  *
  * Pure: no db. The act that applies it and the count that reads it both call `termsPlace`, so the rule lives
  * in one place. A row a person worked on, and a row with a gate, always keep their place.
