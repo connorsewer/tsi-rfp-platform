@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-19", place: "Requirements", text: "A bold title in front of a question, such as Service Availability, now becomes its own heading row above the question when the RFP is read. To put them back in one row, use More > Join with heading above.", topic: "headings", ...writers },
   { date: "2026-11-18", place: "People", text: "Pop-up windows now stay inside the screen when you choose a long value. On People, Answer length shows Standard or Full, and the list says what each one means.", topic: "drafting-speed", ...admins },
   { date: "2026-11-18", place: "Settings", text: "A super admin can turn on the AI reader for PDF and Excel proposals added to the Library. It finds more answers and keeps each one whole. A block with a price figure is never sent to the AI.", href: "/settings/system#ai-reader", ...admins },
   { date: "2026-11-18", place: "Library", text: "The cleanup list in the View menu now spells Joana's name correctly.", topic: "assign-view", ...admins },
