@@ -1,7 +1,7 @@
 import { monthDay } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { CircleCheck, Gauge } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 import { monthDayTime, monthDayYear } from "@/lib/format/date";
 import { label } from "@/components/rfp/labels";

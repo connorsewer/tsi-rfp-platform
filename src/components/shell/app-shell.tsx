@@ -18,7 +18,7 @@ import { matches, parseChord } from "@/lib/keys/chord";
 import { cn } from "@/lib/utils";
 import { STAGES } from "@/components/rfp/stages";
 import { Rail, type RailProps } from "./rail";
-import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, setPref, type Density } from "./prefs";
+import { clampEvidenceWidth, EVIDENCE_WIDTH, PREF_COOKIES, readPref, setPref, type Density, type Screen } from "./prefs";
 import { CommandPalette } from "./command-palette";
 import { useKeys } from "./keymap";
 import { AskLaunchProvider } from "@/components/ask/ask-button";
@@ -45,16 +45,17 @@ if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => (traversal = { n: traversal.n + 1, place: placeOf(window.location.pathname, new URLSearchParams(window.location.search)) }), { capture: true });
 }
 
-function useMediaQuery(query: string, initial: boolean) {
-  const [matches, setMatches] = useState(initial);
+/** Whether the query matches, `initial` until the browser has been asked; `known` says it has, or that `initial` was remembered from this browser. */
+function useMediaQuery(query: string, initial: boolean, remembered = false): { matches: boolean; known: boolean } {
+  const [state, setState] = useState({ matches: initial, known: remembered });
   useEffect(() => {
     const m = window.matchMedia(query);
-    const on = () => setMatches(m.matches);
+    const on = () => setState({ matches: m.matches, known: true });
     on();
     m.addEventListener("change", on);
     return () => m.removeEventListener("change", on);
   }, [query]);
-  return matches;
+  return state;
 }
 
 export interface AppShellProps {
@@ -64,6 +65,8 @@ export interface AppShellProps {
   initialCollapsed: boolean;
   initialDensity: Density;
   initialEvidenceWidth: number;
+  /** D-556. The width this browser had last time, from its cookie, so the first draw matches the screen. Unset on a first visit. */
+  initialScreen?: Screen;
   /** Ask's tab is in the dock (lib/ask/flag.ts). Off, Ask ships dark: no tab, no ⌘J, and openAsk does nothing. */
   ask?: boolean;
   topBar: React.ReactNode;
@@ -101,7 +104,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
   );
 }
 
-function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
+function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, initialScreen, ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
   const shellState = useShellState();
   const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, rfpsAll: shellState.railRfpsAll, conversations: ask ? shellState.railConversations : [] };
   // While something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
@@ -147,9 +150,16 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const full = askOpen && askv === "full";
   const content = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialEvidenceWidth);
-  const wide = useMediaQuery("(min-width: 1024px)", true);
+  const wide = useMediaQuery("(min-width: 1024px)", initialScreen !== "narrow", initialScreen !== undefined).matches;
   // Below 1280 px the evidence panel overlays the page instead of squeezing it.
-  const roomy = useMediaQuery("(min-width: 1280px)", true);
+  // A remembered width counts as known, so Ask draws from the server; a first visit waits one frame for the browser.
+  const { matches: roomy, known: roomyKnown } = useMediaQuery("(min-width: 1280px)", (initialScreen ?? "roomy") === "roomy", initialScreen !== undefined);
+  // D-556: the width is kept for the next page the server draws.
+  useEffect(() => {
+    if (!roomyKnown) return;
+    const now: Screen = roomy ? "roomy" : wide ? "wide" : "narrow";
+    if (readPref(PREF_COOKIES.screen) !== now) setPref(PREF_COOKIES.screen, now);
+  }, [roomy, wide, roomyKnown]);
   // The content area's width, measured after mount, picks full size's layout. Unmeasured it is "two", as the server drew it.
   const [contentPx, setContentPx] = useState<number | null>(null);
   useEffect(() => {
@@ -328,7 +338,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
 
   const tabs: DockTab[] = [
     ...(evShown ? [{ id: "evidence" as const, label: "Evidence", content: <EvidencePanel ev={ev} onClose={closePanel} onSelect={(next) => void setEv(next)} /> }] : []),
-    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} personName={railProps.actorName} /> }] : []),
+    // D-556: Ask waits until the width is known. On a phone the docked Panel is drawn first, then swapped for the
+    // sheet; Ask mounted in both and loaded its data twice. Evidence draws at once, so a shared link shows it from the server.
+    ...(askOpen ? [{ id: "ask" as const, label: "Ask", content: !roomyKnown ? null : <AskPanel opening={opening} focusKey={focusAsk} full={full} onSize={sizeAsk} onClose={closeAsk} conversation={askId} workspace={workspace} canvas={canvas} onCanvas={setCovered} personName={railProps.actorName} /> }] : []),
   ];
   const docked = tabs.length > 0;
   // The rail keeps the person's choice on every page, so the header never jumps between stages;
