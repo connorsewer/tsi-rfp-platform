@@ -3415,3 +3415,15 @@ Built overnight on 16 Nov from the Lite plan (item 6) behind `policy.submission.
 - **Not changed.** RFPs already read, such as Corvallis, keep their rows until a person presses Read again. The question row shows no source number of its own until D-433.
 - **Titles in capitals stay whole (11-19, rebase).** A title written all in capitals ("CONFLICTS OF INTEREST:") is not cut: Nikki's FAU list keeps those numbered conditions as one row, and cutting them dropped FAU's exact matches from 112 to 110 of 115. Titles in ordinary case (Corvallis, Oakland) are cut. With this, every stored extraction case scores as on main.
 - No migration, schema, enum, contract or prompt change.
+
+## D-558 · 2026-11-19 · A title alone on a PDF item's first line is read as its own heading row (Fix 2 of the RFP reading review)
+
+Connor approved on 11-19 (review https://claude.ai/artifact/CYRreRggWw6SJZg4NcN8nQ; plan /mnt/project-files/rfp-reading/fix2-title-line-plan.md rev 2, Code GO). Builds on D-427.
+
+- **The problem.** Oakland's RFP prints each item as a short title on its own line, with the question on the lines below ("4. Legal Collections and Post-Judgment Services" / "Describe the criteria…"). The title is not bold, so D-427 did not see it, and the PDF cutter makes one passage of both. People confirmed two rows. Oakland found 87% of confirmed rows (90 of 104).
+- **The cutter (`pdf-layout.ts`, `ownLineTitle`).** A passage gets `style.title_line` when all of these hold: 2 or more lines, not carried over a page, not a table row or page furniture, not bold and no bold `lead`; the first line (without its item number) is 1 to 8 words, starts with a capital, and ends with no mark and no small word ("by", "the", "and"…); the next line starts with a capital; the first line is under 75% of the widest line below it in the same column.
+- **The read.** `runInTitle(style)` (title-split.ts) gives `lead`, or else `title_line`, never for a scanned page. Every D-427 guard still applies (both reads say question, titles in capitals stay whole, label words, no answer cell, no taught kind). The pair, Join with heading above, Undo and Read again are D-427's.
+- **Reader `pdfjs-layout@3`, ids kept.** Read again re-cuts PDFs with the new rule. Passage ids still hash `pdfjs-layout@1` (`idReaderOf`), so stored reads still play and rows people worked on keep their passage. Word is not changed: bumping `docx-blocks@1` would rename every Word passage, and Word has no line widths.
+- **Not shown to the model.** No prompt, id or word changes: $0. The proposal reader does not read `title_line` (a test pins it).
+- **Measured ($0, stored reads).** Oakland found 90% (94 of 104), exact 47% (49 of 104), mandatory 19 of 24, precision 89%. Oregon unchanged (13 of 14). Every case in eval:ci unchanged. Left for later: Oakland items written "Training and Implementation - Describe…" on one line, and an item carried over a page break.
+- No migration, schema, enum, contract or prompt change.

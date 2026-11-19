@@ -380,6 +380,8 @@ function toPassage(b: Block): Passage {
     }
   }
 
+  const title_line = lead || bold ? undefined : ownLineTitle(b, text.slice(0, body_start).trim());
+
   const anchor = spans(b);
   const pages = anchor.map((s) => ("page" in s ? s.page : 0));
   return {
@@ -391,9 +393,37 @@ function toPassage(b: Block): Passage {
     page_end: pages.length > 1 ? pages[pages.length - 1] : null,
     locator: `page ${pages[0]}`,
     anchor,
-    style: { font, size, ...(bold ? { bold } : {}), ...(lead ? { lead } : {}), ...(bullet ? { bullet } : {}) },
+    style: { font, size, ...(bold ? { bold } : {}), ...(lead ? { lead } : {}), ...(title_line ? { title_line } : {}), ...(bullet ? { bullet } : {}) },
     chars: countChars(text),
   };
+}
+
+/** The most words a title on its own line has. */
+/** Small words a sentence can stop on at a line's end, and a title never ends on. */
+const OPEN_END = /\b(a|an|and|as|at|by|for|from|in|of|on|or|the|to|with)$/i;
+/** The most words a title on its own line has. */
+const TITLE_LINE_WORDS = 8;
+
+/**
+ * A title on its own short first line, with the item's words on the lines below it
+ * ("4. Legal Collections and Post-Judgment Services" / "Describe the criteria…"), as Oakland prints its items.
+ * Only the cut is told here; the read decides whether it becomes a heading row (D-427, `runInTitle`).
+ */
+function ownLineTitle(b: Block, marker: string): string | undefined {
+  if (b.shape === "furniture" || b.shape === "table_row" || b.carried || b.lines.length < 2) return undefined;
+  const [first, second, ...more] = b.lines;
+  let title = lineText(first).trim();
+  // The item number printed on the same line is not part of the title.
+  if (!first.marker && marker && title.startsWith(marker)) title = title.slice(marker.length).trim();
+  const words = title.split(/\s+/).filter(Boolean);
+  if (!words.length || words.length > TITLE_LINE_WORDS || CLOSED.test(title) || /,["”’')\]]*$/.test(title)) return undefined;
+  if (!/^\p{Lu}/u.test(title) || !/^\p{Lu}/u.test(lineText(second).trim())) return undefined;
+  // A sentence that wraps early ("Proposals must be received by" / "November 12…") stops on a small word; a title does not.
+  if (OPEN_END.test(title)) return undefined;
+  // The widest line below it in the same column: a line beside it (a second column) says nothing about its length.
+  const column = [second, ...more].filter((l) => l.x0 < first.x1 && l.x1 > first.x0);
+  const widest = Math.max(0, ...column.map((l) => l.x1 - l.x0));
+  return first.x1 - first.x0 < 0.75 * widest ? title : undefined;
 }
 
 /** Cuts one page's lines into blocks. */
