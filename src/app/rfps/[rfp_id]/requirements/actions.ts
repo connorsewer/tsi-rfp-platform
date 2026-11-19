@@ -157,6 +157,7 @@ export const joinRowsAction = serverAction("requirement_join", (rfp_id: string, 
 /** D-282: the join taken back from its toast. */
 export const unjoinRowsAction = serverAction("requirement_join_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 export const unmarkKindsAction = serverAction("requirement_set_kinds_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+export const changeKindsEachAction = serverAction("requirement_set_kinds_each", (rfp_id: string, marks: Array<{ kind: string; requirement_ids: string[] }>) => ({ rfp_id, marks }));
 
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));

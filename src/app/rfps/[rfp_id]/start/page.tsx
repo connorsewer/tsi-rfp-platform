@@ -17,7 +17,7 @@ import { seesRfpEdits } from "@/lib/shell/who-can";
 import { cn } from "@/lib/utils";
 import { putBackFirstDrafts } from "../drafting/actions";
 import { addFiles, replacesFileAction } from "../package/actions";
-import { changeKindsAction, rereadAction, unmarkKindsAction } from "../requirements/actions";
+import { changeKindsEachAction, rereadAction, unmarkKindsAction } from "../requirements/actions";
 
 export const metadata = { title: "Start · Signet" };
 export const dynamic = "force-dynamic";
@@ -50,6 +50,6 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
     <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} hasRequirements={frame.counts.requirements > 0} reread={rereadAction} earlier={earlier} replace={replacesFileAction} />
   ) : null;
   // Upload-to-draft P2: the unsure rows by Signet's guess. Read only while there are any, so a settled RFP pays nothing.
-  const unsure = page.unsure > 0 ? <UnsureGroups rfpId={rfp_id} unsure={startUnsure(db, rfp_id)} mark={canEdit ? changeKindsAction : undefined} unmark={canEdit ? unmarkKindsAction : undefined} /> : null;
+  const unsure = page.unsure > 0 ? <UnsureGroups rfpId={rfp_id} unsure={startUnsure(db, rfp_id)} mark={canEdit ? changeKindsEachAction : undefined} unmark={canEdit ? unmarkKindsAction : undefined} /> : null;
   return <StartView page={page} primary={primary} addFiles={addFilesButton} unsure={unsure} />;
 }

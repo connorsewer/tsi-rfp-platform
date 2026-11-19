@@ -8,10 +8,10 @@ import { useUndo } from "@/components/shell/undo";
 import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
-import type { StartUnsure, UnsureCard, UnsureGuess } from "@/lib/rfp/start-unsure";
+import type { StartUnsure, UnsureCard, UnsureMark } from "@/lib/rfp/start-unsure";
 
 type Said = { ok: boolean; message: string; batch?: string };
-type Mark = (rfp_id: string, formData: FormData) => Promise<Said>;
+type Mark = (rfp_id: string, marks: UnsureMark[]) => Promise<Said>;
 type Unmark = (rfp_id: string, batch: string) => Promise<Said>;
 
 /** A press recorded on this visit: what it did, by whom, and the batch its Undo takes back. */
@@ -23,7 +23,7 @@ interface Done {
 }
 
 /**
- * Upload-to-draft P2 (mockup board 10): Start's unsure rows, one card per Signet guess. One press marks the whole group,
+ * Upload-to-draft P2 (mockup board 10): Start's unsure rows, a few cards by Signet's guess. One press marks the whole group,
  * the rows Signet is less sure of come first with "It is a question", and each press shows what it did with its Undo
  * (on the card and on the toast, ⌘Z). Without `mark` (a reader) the cards show the same counts and no buttons.
  */
@@ -44,21 +44,18 @@ export function UnsureGroups({ rfpId, unsure, mark, unmark }: { rfpId: string; u
   };
 
   // DESIGN rule 7: never disabled; a second press while one runs does nothing.
-  const press = (ids: string[], kind: UnsureGuess) => {
+  // One press marks each row as its own guess, in one change with one Undo; a heading starts at level 1 (server side).
+  const press = (marks: UnsureMark[]) => {
     if (pending || !mark) return;
-    const fd = new FormData();
-    fd.set("requirement_ids", ids.join(","));
-    fd.set("kind", kind);
-    // A row marked a heading starts at level 1; Requirements changes the level.
-    fd.set("heading_level", kind === "heading" ? "1" : "");
+    const rows = marks.reduce((n, m) => n + m.requirement_ids.length, 0);
     start(async () => {
-      const r = await mark(rfpId, fd);
+      const r = await mark(rfpId, marks);
       if (!r.ok || !r.batch) {
         toast(r.message, { duration: 10_000 });
         return router.refresh();
       }
       const batch = r.batch;
-      setDone((d) => [{ batch, line: `${r.message} By ${who}.`, rows: ids.length }, ...d]);
+      setDone((d) => [{ batch, line: `${r.message} By ${who}.`, rows }, ...d]);
       offer({ message: r.message, undo: () => takeBack(batch) });
       router.refresh();
     });
@@ -96,14 +93,14 @@ export function UnsureGroups({ rfpId, unsure, mark, unmark }: { rfpId: string; u
   );
 }
 
-function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; href: string; canEdit: boolean; pending: boolean; press: (ids: string[], kind: UnsureGuess) => void }) {
-  const { kind } = card;
+function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; href: string; canEdit: boolean; pending: boolean; press: (marks: UnsureMark[]) => void }) {
+  const asks = card.key !== "question";
   const action =
-    kind && card.press && canEdit ? (
-      <Button variant="outline" aria-busy={pending || undefined} className="h-auto min-h-11 whitespace-normal text-left" onClick={() => press(card.rowIds, kind)}>
+    card.marks.length && card.press && canEdit ? (
+      <Button variant="outline" aria-busy={pending || undefined} className="h-auto min-h-11 whitespace-normal text-left" onClick={() => press(card.marks)}>
         {card.press}
       </Button>
-    ) : kind === null ? (
+    ) : card.key === "scan" ? (
       <TextLink href={href}>Check the words</TextLink>
     ) : null;
   return (
@@ -121,8 +118,8 @@ function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; 
                   {r.label && <span className="text-meta text-muted-foreground">{r.label}</span>}
                   <span className="font-reading text-body text-pretty break-words">{r.text}</span>
                 </span>
-                {canEdit && kind !== "question" && (
-                  <Button variant="outline" aria-busy={pending || undefined} className="min-h-11" onClick={() => press([r.id], "question")}>
+                {canEdit && asks && (
+                  <Button variant="outline" aria-busy={pending || undefined} className="min-h-11" onClick={() => press([{ kind: "question", requirement_ids: [r.id] }])}>
                     It is a question
                   </Button>
                 )}

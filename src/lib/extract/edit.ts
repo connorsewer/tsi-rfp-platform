@@ -262,7 +262,17 @@ export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question
  */
 export function changeRequirementKinds(
   db: Db,
-  input: Via & { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string; /** A reading rule's run settles as Signet, under the run's id, so one Undo takes the run back. */ as_signet?: { correlation_id: string } },
+  input: Via & {
+    rfp_id: string;
+    requirement_ids: string[];
+    kind: string;
+    heading_level?: string | number | null;
+    actor_id: string;
+    /** A reading rule's run settles as Signet, under the run's id, so one Undo takes the run back. */
+    as_signet?: { correlation_id: string };
+    /** A person's press that marks several kinds at once (`changeRequirementKindsEach`) writes them all under one id, for one Undo. */
+    batch?: string;
+  },
 ): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
   if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Choose what kind of item they are." };
@@ -271,7 +281,7 @@ export function changeRequirementKinds(
   if (heading_level === undefined) return { ok: false, message: "Choose the heading's level: 1 to 4." };
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
-  const correlation_id = input.as_signet?.correlation_id ?? randomUUID();
+  const correlation_id = input.as_signet?.correlation_id ?? input.batch ?? randomUUID();
   let changed = 0;
   let held = 0;
   let gone = 0;
@@ -325,6 +335,22 @@ export function changeRequirementKinds(
   if (held) parts.push(`${held === 1 ? "1 stays a question: it has" : `${held} stay questions: they have`} a draft or an expert question.`);
   if (removed) parts.push(removed);
   return { ok: true, message: parts.join(" "), batch: correlation_id };
+}
+
+/**
+ * Upload-to-draft P2: one press on Start's "not questions" card. Each row is marked as its own guess (an instruction guess
+ * stays an instruction, so it stays on the check list; a boilerplate guess becomes boilerplate), all under one batch, so
+ * one Undo takes the whole press back (`unmarkKinds`). A heading starts at level 1. The message joins each kind's own.
+ */
+export function changeRequirementKindsEach(db: Db, input: Via & { rfp_id: string; marks: ReadonlyArray<{ kind: string; requirement_ids: string[] }>; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
+  const marks = input.marks.filter((m) => m.requirement_ids.length);
+  if (!marks.length) return { ok: false, message: "Choose at least one requirement." };
+  const batch = randomUUID();
+  const said = marks.map((m) => changeRequirementKinds(db, { rfp_id: input.rfp_id, requirement_ids: m.requirement_ids, kind: m.kind, heading_level: m.kind === "heading" ? 1 : null, actor_id: input.actor_id, via: input.via, batch }));
+  const done = said.filter((r) => r.ok);
+  if (!done.length) return { ok: false, message: said.map((r) => r.message).join(" ") };
+  return { ok: true, message: done.map((r) => r.message).join(" "), batch };
 }
 
 /** D-306: the "How required" words, for messages. */

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
 import { package_items, people, requirement_reads, requirements, rfp_opportunities, source_references } from "@/lib/domain/schema";
-import { changeRequirementKinds } from "@/lib/extract/edit";
+import { changeRequirementKinds, changeRequirementKindsEach } from "@/lib/extract/edit";
 import { listStates } from "@/lib/extract/list-confirm";
 import { unsureOf } from "@/lib/extract/read-scope";
 import { unmarkKinds } from "@/lib/extract/requirement-undo";
@@ -19,7 +19,7 @@ function setup() {
     .get().package_item_id;
   db.insert(requirement_reads).values({ rfp_id, package_item_id: file, correlation_id: "c", passage_count: 0, accounted: 0, unaccounted_ids: [], furniture_ids: [], by_kind: {}, disagreements: 0, complete: true }).run();
   let ordinal = 0;
-  const row = (kind: "question" | "boilerplate", text: string, second_read_kind: "instruction" | "heading" | null, label: string | null = null) => {
+  const row = (kind: "question" | "boilerplate", text: string, second_read_kind: "instruction" | "heading" | "boilerplate" | null, label: string | null = null) => {
     const ref = db.insert(source_references).values({ source_object_type: "package_item", source_object_id: file, locator_type: "page", locator_value: "1", captured_by: "extract" }).returning().get().source_reference_id;
     return db.insert(requirements).values({ rfp_id, ordinal: ordinal++, requirement_text: text, normalized_requirement: text, category: "general", kind, mandatory_level: "mandatory", source_label: label, source_reference_ids: [ref], second_read_kind }).returning().get().requirement_id;
   };
@@ -33,20 +33,21 @@ describe("startUnsure: Start's cards, one per guess (upload-to-draft P2)", () =>
     const b = row("question", "Describe your call center hours.", "instruction", "3.4.2");
     const c = row("question", "Scope of Services", "heading");
     const d = row("boilerplate", "The Contractor must keep records for 3 years.", "instruction");
+    const e = row("question", "All rights reserved.", "boilerplate");
     const u = startUnsure(db, rfp_id);
-    // Split rows guessed "not a question" share one card that marks boilerplate; a duty in the words stays an instruction.
-    expect(u.cards.map((x) => [x.key, x.kind, x.rowIds])).toEqual([
-      ["not_question", "boilerplate", [a, b]],
-      ["heading", "heading", [c]],
-      ["duty", "instruction", [d]],
+    // Split rows guessed "not a question" share one card, and its press marks each row as its own guess; a duty has its own card.
+    expect(u.cards.map((x) => [x.key, x.marks, x.rowIds])).toEqual([
+      ["not_question", [{ kind: "instruction", requirement_ids: [a, b] }, { kind: "boilerplate", requirement_ids: [e] }], [a, b, e]],
+      ["heading", [{ kind: "heading", requirement_ids: [c] }], [c]],
+      ["duty", [{ kind: "instruction", requirement_ids: [d] }], [d]],
     ]);
     expect(u.cards[0].lessSure).toEqual([{ id: b, label: "3.4.2", text: "Describe your call center hours." }]);
-    expect(u.cards[0].press).toBe("Mark 2 as boilerplate (the 1 below included)");
+    expect(u.cards[0].press).toBe("Mark 3 as not questions (the 1 below included)");
     expect(u.cards[1].press).toBe("Mark it as a heading");
-    // The reads carry no heading level, so a heading group press marks level 1 (the page sends it); Undo and Mark as change it.
+    // The reads carry no heading level, so a heading group press marks level 1 (server side); Undo and Mark as change it.
     expect(u.cards[2].press).toBe("Mark it as an instruction");
     expect(u.total).toBe(listStates(db, rfp_id).reduce((n, s) => n + unsureOf(s), 0));
-    expect(u.guessed).toBe(4);
+    expect(u.guessed).toBe(5);
   });
 
   it("words each card in plain English", () => {
@@ -54,7 +55,7 @@ describe("startUnsure: Start's cards, one per guess (upload-to-draft P2)", () =>
     expect(cardTitle("duty", 11)).toBe("Signet thinks these 11 are duties for TSI, not questions");
     expect(cardTitle("question", 11)).toBe("Signet thinks these 11 are questions");
     expect(cardTitle("heading", 1)).toBe("Signet thinks this row is a heading, not a question");
-    expect(pressWords("not_question", 191, 11)).toBe("Mark 191 as boilerplate (the 11 below included)");
+    expect(pressWords("not_question", 218, 11)).toBe("Mark 218 as not questions (the 11 below included)");
     expect(pressWords("duty", 2, 2)).toBe("Mark 2 as instructions");
     expect(pressWords("question", 11, 3)).toBe("Mark 11 as questions");
   });
@@ -82,5 +83,30 @@ describe("unmarkKinds: a group press taken back", () => {
     for (const id of ids) expect(db.select().from(requirements).where(eq(requirements.requirement_id, id)).get()).toMatchObject({ kind: "question", second_read_kind: "instruction" });
     expect(startUnsure(db, rfp_id).total).toBe(2);
     expect(unmarkKinds(db, principal, { rfp_id, batch: marked.batch! }).ok).toBe(false);
+  });
+});
+
+describe("changeRequirementKindsEach: the not-questions card in one press", () => {
+  it("keeps an instruction guess an instruction (on the check list), and one Undo takes back every kind", () => {
+    const { db, rfp_id, row } = setup();
+    const person = db.insert(people).values({ name: "Joana", email: "joana@example.test" }).returning().get();
+    const instruction = row("question", "Submit three bound copies.", "instruction");
+    const boilerplate = row("question", "All rights reserved.", "boilerplate");
+    const heading = row("question", "Scope of Services", "heading");
+    const kinds = () => [instruction, boilerplate, heading].map((id) => db.select().from(requirements).where(eq(requirements.requirement_id, id)).get());
+    const marked = changeRequirementKindsEach(db, { rfp_id, actor_id: person.person_id, marks: startUnsure(db, rfp_id).cards.flatMap((c) => c.marks) });
+    expect(marked).toEqual({ ok: true, message: "1 marked Instruction. 1 marked Boilerplate. 1 marked Heading 1.", batch: expect.any(String) });
+    expect(kinds()).toMatchObject([
+      { kind: "instruction", second_read_kind: null },
+      { kind: "boilerplate", second_read_kind: null },
+      { kind: "heading", heading_level: 1, second_read_kind: null },
+    ]);
+    const principal: Principal = { person_id: person.person_id, actor_id: person.person_id, role: "writer", via: "button", correlation_id: "press" };
+    expect(unmarkKinds(db, principal, { rfp_id, batch: marked.batch! })).toEqual({ ok: true, message: "Put 3 rows back as they were." });
+    expect(kinds()).toMatchObject([
+      { kind: "question", second_read_kind: "instruction" },
+      { kind: "question", second_read_kind: "boilerplate" },
+      { kind: "question", second_read_kind: "heading" },
+    ]);
   });
 });

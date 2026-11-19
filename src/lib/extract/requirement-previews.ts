@@ -694,3 +694,11 @@ export function takeOffDroppedPreview(db: Db, i: { rfp_id: string; requirement_i
     from: "buyer_file",
   };
 }
+
+/** Upload-to-draft P2: one press marking each group of rows as its own kind (Start's "not questions" card). */
+export function kindsEachPreview(db: Db, i: { rfp_id: string; marks: ReadonlyArray<{ kind: string; requirement_ids: string[] }> }): Preview {
+  const each = i.marks.filter((m) => m.requirement_ids.length).map((m) => kindsPreview(db, { rfp_id: i.rfp_id, requirement_ids: m.requirement_ids, kind: m.kind, heading_level: m.kind === "heading" ? 1 : null }));
+  const ok = each.filter((p): p is ActionPreview => !("code" in p));
+  if (!ok.length) return each[0] ?? nope(NO_ROW);
+  return { says: ok.map((p) => p.says).join("; "), shows: { marks: ok.map((p) => p.shows) }, versions: Object.assign({}, ...ok.map((p) => p.versions)), from: "buyer_file" };
+}
