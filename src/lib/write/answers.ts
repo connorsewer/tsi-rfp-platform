@@ -1,5 +1,5 @@
 import { questionStates } from "@/lib/review/question-done";
-import { addedWordsOf } from "./added-words";
+import { addedWordsShown } from "./added-words";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { restrictedIds, restrictedWords } from "@/lib/library/restricted";
 import type { Db } from "@/lib/domain/db";
@@ -233,8 +233,8 @@ export function answerDetail(db: Db, rfpId: string, requirementId: string, versi
       source_content_item_ids: item.source_content_item_ids,
       // D-141: the restricted library entries this version cites, read live so a later mark shows too.
       restricted: [...restrictedIds(db, item.source_content_item_ids)].map(([id, r]) => ({ id, title: r.title, trust_status: r.trust_status, words: restrictedWords(r) })),
-      // D-421: words a person added through Ask that an expert has still to confirm.
-      added_words: addedWordsOf(item.required_domain_reviews),
+      // D-540: words a person added through Ask that no source holds, while the answer still holds them.
+      added_words: addedWordsShown(db, item),
     },
     /** An older version whose words differ from the latest's, so restoring it writes something new. */
     restorable: !!item && item !== versions[0] && item.response_text !== versions[0].response_text,
