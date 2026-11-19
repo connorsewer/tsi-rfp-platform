@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { CircleDashed, FolderOpen, Info, Send } from "lucide-react";
 import { RunExtraction } from "@/components/extract/run-extraction";

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

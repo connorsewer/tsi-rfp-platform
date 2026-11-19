@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, ChevronLeft, ChevronUp } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { createContext, useContext, useState } from "react";
 import { cn } from "@/lib/utils";
 import { LINK_ALONE, LINK_QUIET } from "@/components/tsi/text-link";

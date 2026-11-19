@@ -7,7 +7,7 @@ import type { ReviewActionResult } from "@/app/rfps/[rfp_id]/review/actions";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ChevronDown } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 
 type Act = (formData: FormData) => Promise<ReviewActionResult>;
 
