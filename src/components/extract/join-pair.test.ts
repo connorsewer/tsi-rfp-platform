@@ -1,0 +1,26 @@
+import { describe, expect, it } from "vitest";
+import type { RequirementView } from "@/lib/extract/requirements-view";
+import { joinPair } from "./requirements-view";
+
+/** D-427: which pair the row's Join offers. Only the fields joinPair reads are set. */
+const row = (id: string, kind: string, passages: string[], sent_section = false) => ({ requirement_id: id, kind, passages, sent_section }) as unknown as RequirementView;
+
+describe("joinPair (D-427)", () => {
+  const h = row("h", "heading", ["a"]);
+  const q = row("q", "question", ["a"]);
+  const n = row("n", "question", ["b"]);
+
+  it("offers a cut heading the question below it", () => {
+    expect(joinPair(h, null, q)).toEqual({ first: h, next: q, heading: true });
+  });
+  it("offers a cut question the heading above it before the row below", () => {
+    expect(joinPair(q, h, n)).toEqual({ first: h, next: q, heading: true });
+  });
+  it("offers a plain question the row below it", () => {
+    expect(joinPair(n, q, row("m", "question", ["c"]))).toMatchObject({ first: n, heading: false });
+  });
+  it("offers nothing for a heading whose section went to an expert, or another heading", () => {
+    expect(joinPair(row("h", "heading", ["a"], true), null, q)).toBeNull();
+    expect(joinPair(row("x", "heading", ["z"]), null, q)).toBeNull();
+  });
+});
