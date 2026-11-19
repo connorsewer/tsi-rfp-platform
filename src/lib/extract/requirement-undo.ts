@@ -358,6 +358,42 @@ export function unjoinRows(db: Db, principal: Principal, input: { rfp_id: string
   return { ok: true, message: `${named(requirementRow(db, edited.related_object_id ?? ""))} and the ${removed.length === 1 ? "row" : `${removed.length} rows`} joined into it are separate again.` };
 }
 
+/** The reason kinds taken back on a page carry, which Activity shows beside them. */
+export const UNMARKED = "Undo put these rows back as they were.";
+
+/**
+ * Upload-to-draft P2: a press of Mark as (one row or a whole group of unsure rows on Start) taken back from its Undo. Every
+ * row the press changed gets its kind back, and a row the two reads differed on is unsure again, by the reversers Undo
+ * this turn uses, all or none. It refuses, in a sentence, once someone has worked on one of the rows since. All or none, not
+ * Undo this turn's keep-the-rest: one press is one change to the person, so it comes back whole or stays whole.
+ */
+export function unmarkKinds(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): { ok: boolean; message: string } {
+  const events = db
+    .select()
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.correlation_id, input.batch)))
+    .orderBy(desc(workflow_events.sequence))
+    .all()
+    .filter((e) => e.event_type === "requirement.edited" && Array.isArray(meta(e).changed) && (meta(e).changed as unknown[]).includes("kind"));
+  if (!events.length) return { ok: false, message: "There is no change of kind to undo." };
+  if (events.some((e) => alreadyReversed(db, input.rfp_id, e.event_id))) return { ok: false, message: "That change is already undone." };
+  const by = { principal, undoes_turn: input.batch, reason: UNMARKED };
+  // A reverse that stays throws, so the transaction takes back the ones that ran before it.
+  class Stays extends Error {}
+  try {
+    db.transaction((tx) => {
+      for (const e of events) {
+        const done = REQUIREMENT_REVERSERS["requirement.edited"](txDb(tx), e, by);
+        if (!done.ok) throw new Stays(done.why);
+      }
+    });
+  } catch (err) {
+    if (err instanceof Stays) return { ok: false, message: err.message };
+    throw err;
+  }
+  return { ok: true, message: events.length === 1 ? "Put back as it was." : `Put ${events.length} rows back as they were.` };
+}
+
 /** The reason a row put back carries, which Activity shows beside it. */
 export const PUT_BACK = "Put back on Requirements.";
 

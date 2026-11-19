@@ -257,7 +257,7 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, from,
   const topics = row.topic.map(topicLabel);
   const lastUsed = shortDate(row.lastUsed);
   // Under a trust heading the verdict is said already; ungrouped, the row marks only the exceptions to Unreviewed (rule 7).
-  const showTrust = !grouped && row.trust !== "imported_unreviewed";
+  const showTrust = !grouped && (row.trust !== "imported_unreviewed" || !!row.sent);
   const link = (
     <Link
       href={entryHref(row.id, words, from ? { ...from, at: index, next: nextId } : null)}
@@ -340,7 +340,7 @@ function ReadingRow({ row, index, total, itemIndex, measure, names, words, from,
             </p>
           )}
           <div className="mt-2 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-meta text-tertiary">
-            {showTrust && <TrustChip status={row.trust} />}
+            {showTrust && <TrustChip status={row.trust} sent={row.sent} />}
             {row.lob.length > 0 && <LobTag values={row.lob} text={lobText(row.lob)} />}
             {topics.length > 0 && <span>{topics.join(", ")}</span>}
             {metaFlags.length > 0 && (
