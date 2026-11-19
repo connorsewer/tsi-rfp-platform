@@ -29,8 +29,9 @@ async function requirements(page: Page, query = "") {
   // list over in slices and draws the result in one go at the end, which can move the row under a press already begun,
   // so wait for a row's own handlers and then for the browser to go idle, which it does only once React has finished.
   await page.waitForFunction(() => {
-    const row = document.querySelector("#main tbody tr[data-row]");
-    return !!row && Object.keys(row).some((k) => k.startsWith("__reactProps$"));
+    // A view with no rows (a filter that matches none) has only the page around them to wait for.
+    const row = document.querySelector("#main tbody tr[data-row]") ?? document.querySelector("#main");
+    return !!row && Object.keys(row).some((k) => k.startsWith("__reactProps$") || k.startsWith("__reactFiber$"));
   });
   await page.evaluate(() => new Promise((done) => requestIdleCallback(() => done(null), { timeout: 5000 })));
 }
