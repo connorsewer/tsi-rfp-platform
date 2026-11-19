@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, like, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { content_items, outcome_records, rfp_opportunities, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { policy } from "@/config/policy";
+import { DAY_MS } from "@/lib/time/day";
 import { undoId } from "./bulk";
 import { NONE } from "./facets";
 import { sentBefore, type SentBefore } from "./sent-before";
@@ -152,7 +153,7 @@ export interface LastSentBeforeBatch {
 
 /** The latest Sent before batch someone confirmed, while it can still be undone from the To review band; null when none or undone. */
 export function lastSentBeforeBatch(db: Db, now = new Date()): LastSentBeforeBatch | null {
-  const since = new Date(now.getTime() - UNDO_DAYS * 86_400_000).toISOString();
+  const since = new Date(now.getTime() - UNDO_DAYS * DAY_MS).toISOString();
   const last = db
     .select({ batch_id: workflow_events.correlation_id, actor_id: workflow_events.actor_id, entries: sql<number>`count(*)`, at: sql<string>`max(${workflow_events.event_at})` })
     .from(workflow_events)

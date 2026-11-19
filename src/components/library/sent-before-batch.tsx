@@ -186,7 +186,7 @@ function BatchSheet({
     <>
       <SheetHeader className="pr-12">
         <SheetTitle className="text-balance">Confirm {whose(owner)} answers that TSI sent before</SheetTitle>
-        <SheetDescription>Each one went out word for word in 2 or more bids in the last 12 months. Confirming approves the ones you select under your name.</SheetDescription>
+        <SheetDescription>Confirm approves the answers you select, each sent word for word in 2 or more bids this year, under your name.</SheetDescription>
       </SheetHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2">
         {ready.length > 0 && <Group title="Ready to confirm" items={ready} picked={picked} toggle={toggle} setAll={setAll} />}
