@@ -14,6 +14,8 @@ export const isErased = (p: { name: string; email: string | null }) => p.name.st
 export function actorName(actorId: string | null | undefined, roster?: Map<string, string>): string {
   if (!actorId) return "Nobody";
   if (actorId.startsWith(FORMER_PREFIX)) return FORMER_COLLEAGUE;
+  // A reading rule's own id (extract.termsScope, extract.placeSettle, extract.placeSet) is Signet.
+  if (actorId.startsWith("extract.")) return "Signet";
   const hit = roster?.get(actorId);
   if (hit) return hit;
   if (/^[a-z]+\.[a-z]+$/.test(actorId) && !actorId.includes("_")) {
