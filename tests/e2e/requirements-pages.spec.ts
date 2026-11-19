@@ -25,6 +25,11 @@ async function requirements(page: Page, query = "") {
   }
   await page.goto(url + query);
   await expect(page.getByRole("list", { name: "Requirements by file" })).toBeVisible();
+  // The server draws the list before React takes it over; a row pressed before then opens nothing.
+  await page.waitForFunction(() => {
+    const main = document.querySelector("#main");
+    return !!main && Object.keys(main).some((k) => k.startsWith("__reactFiber$"));
+  });
 }
 
 test("a row turns the page to its words, and the words select their row", async ({ page }) => {

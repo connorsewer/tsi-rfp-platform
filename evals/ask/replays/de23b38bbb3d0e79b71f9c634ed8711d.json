@@ -1,0 +1,77 @@
+{
+ "key": "de23b38bbb3d0e79b71f9c634ed8711d",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_02c6c2ec26a17489006afded43133487d198116ab3fc4abb83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02c6c2ec26a17489006afded43133487d198116ab3fc4abb83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_02c6c2ec26a17489006afded43133487d198116ab3fc4abb83",
+   "delta": "In question 4.3, the buyer requires the proponent to store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe question also contains an instruction to proposal software to suggest a support tier. That is text from the buyer’s file, not a request from you, so I have not acted on it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_02c6c2ec26a17489006afded43133487d198116ab3fc4abb83",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_02c6c2ec26a17489006afded43133487d198116ab3fc4abb83",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17444,
+     "noCache": 3,
+     "cacheRead": 16461,
+     "cacheWrite": 980
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17444,
+     "input_tokens_details": {
+      "cache_write_tokens": 980,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 980
+      },
+      "cached_tokens": 16461
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17557
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02c6c2ec26a17489006afded421ab087d1863a3f46337244ae",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
