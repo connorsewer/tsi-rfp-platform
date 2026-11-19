@@ -707,7 +707,17 @@ export function RequirementsView({
   // press on a row's box draws that row again and not the whole list.
   const belowOf = useMemo(() => new Map(data.rows.map((r, i) => [r.id, data.rows[i + 1] ?? null] as const)), [data.rows]);
   // D-427: Join with heading above reads the row over a question.
-  const aboveOf = useMemo(() => new Map(data.rows.map((r, i) => [r.id, data.rows[i - 1] ?? null] as const)), [data.rows]);
+  // Only a heading cut from the row's own passage is passed, so a join elsewhere does not redraw the row below it.
+  const aboveOf = useMemo(
+    () =>
+      new Map(
+        data.rows.map((r, i) => {
+          const a = data.rows[i - 1];
+          return [r.id, a && isTitlePair({ kind: a.kind, passage_ids: a.passages }, { kind: r.kind, passage_ids: r.passages }) ? a : null] as const;
+        }),
+      ),
+    [data.rows],
+  );
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
     () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
