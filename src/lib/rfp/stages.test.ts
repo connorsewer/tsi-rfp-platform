@@ -113,7 +113,7 @@ describe("Lite tabs (D-516)", () => {
   it("lights exactly the expected Lite tab for every RFP page on disk", () => {
     const expected: Record<string, LiteTabKey> = {
       "": "start", start: "start", overview: "start", timeline: "start",
-      package: "plan", requirements: "plan", extraction: "plan", plan: "plan", qa: "plan",
+      package: "start", requirements: "start", extraction: "start", plan: "start", qa: "start",
       drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", "drafting/changes": "draft", "review/approve": "draft",
       review: "signoff",
       export: "send", "export/changes/x": "send", exhibits: "send", submission: "send", "review/final-qa": "send", "submission/debrief": "send",

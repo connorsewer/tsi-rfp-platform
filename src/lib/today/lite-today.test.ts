@@ -37,7 +37,8 @@ describe("Lite Today", () => {
     const t = liteToday(s.db, ["p-joana"], acts, NOW);
     expect(t.rows[0]).toMatchObject({ step: "Approve 12 clean answers", stage: "Draft", button: "Open the draft", mine: true, left: expect.any(String) });
     expect(t.rows[1]).toMatchObject({ step: "Nothing waits on you here now.", mine: false, button: "Open the RFP" });
-    expect(t.rows[2]).toMatchObject({ stage: "Plan", button: "Open the plan" });
+    // Requirements lights Start: Plan is folded into Start (upload-to-draft P2a).
+    expect(t.rows[2]).toMatchObject({ stage: "Start", button: "Open the RFP" });
   });
 
   it("puts the person's own acts on other RFPs under Asked of you, and none when there are none", () => {
