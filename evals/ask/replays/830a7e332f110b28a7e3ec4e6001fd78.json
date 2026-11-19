@@ -1,0 +1,77 @@
+{
+ "key": "830a7e332f110b28a7e3ec4e6001fd78",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f56c5f445642419006afe162c521887d1b043aee6d7483303",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f56c5f445642419006afe162c521887d1b043aee6d7483303",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f56c5f445642419006afe162c521887d1b043aee6d7483303",
+   "delta": "The link’s code was removed before it reached Signet, so I cannot confirm what that specific link shows. Please do not paste the code again.\n\nFor this RFP, Expert questions records one review link for Xena Patel. It is for a question and is marked **completed**. The record does not show the link’s page content or identify which question it covered. [[/rfps/⟨id:1⟩/review?view=packets]]\n\nUse the **Expert questions** button below to see that recorded link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f56c5f445642419006afe162c521887d1b043aee6d7483303",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f56c5f445642419006afe162c521887d1b043aee6d7483303",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7662,
+     "noCache": 3,
+     "cacheRead": 7399,
+     "cacheWrite": 260
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7662,
+     "input_tokens_details": {
+      "cache_write_tokens": 260,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 260
+      },
+      "cached_tokens": 7399
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7794
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f56c5f445642419006afe162b89e887d19b7892a9071a5c1c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
