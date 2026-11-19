@@ -2,7 +2,7 @@
 
 import NextLink from "next/link";
 import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
-import { useContext, useRef, type ComponentProps, type FocusEvent, type PointerEvent } from "react";
+import { useContext, useEffect, useRef, type ComponentProps, type FocusEvent, type PointerEvent } from "react";
 
 /** How long a pointer, a finger or focus rests on a link before its page is fetched ahead: a pass across the rail, a swipe through a list or focus moving through a menu fetches nothing. */
 const INTENT_MS = 80;
@@ -20,8 +20,14 @@ const INTENT_MS = 80;
  */
 export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPointerDown, onPointerUp, onPointerCancel, onFocus, onBlur, ...props }: ComponentProps<typeof NextLink>) {
   // The router as Next's own Link reads it: absent outside the app (a unit test rendering one component), where nothing is fetched.
+  // A private Next path: if an upgrade moves it, the context reads null and nothing is fetched ahead, silently. The hover
+  // test in tests/e2e/request-budget.spec.ts is the guard.
   const router = useContext(AppRouterContext);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A link that leaves the page before its wait is up fetches nothing.
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
   const href = typeof props.href === "string" && props.target !== "_blank" && prefetch !== false ? props.href : null;
   const cancel = () => {
     if (timer.current) clearTimeout(timer.current);

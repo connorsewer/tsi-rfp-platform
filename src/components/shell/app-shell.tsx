@@ -45,9 +45,9 @@ if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => (traversal = { n: traversal.n + 1, place: placeOf(window.location.pathname, new URLSearchParams(window.location.search)) }), { capture: true });
 }
 
-/** Whether the query matches, `initial` until the browser has been asked; `known` says it has. */
-function useMediaQuery(query: string, initial: boolean): { matches: boolean; known: boolean } {
-  const [state, setState] = useState({ matches: initial, known: false });
+/** Whether the query matches, `initial` until the browser has been asked; `known` says it has, or that `initial` was remembered from this browser. */
+function useMediaQuery(query: string, initial: boolean, remembered = false): { matches: boolean; known: boolean } {
+  const [state, setState] = useState({ matches: initial, known: remembered });
   useEffect(() => {
     const m = window.matchMedia(query);
     const on = () => setState({ matches: m.matches, known: true });
@@ -65,7 +65,7 @@ export interface AppShellProps {
   initialCollapsed: boolean;
   initialDensity: Density;
   initialEvidenceWidth: number;
-  /** D-556. The width this browser had last time, from its cookie, so the first draw matches the screen. */
+  /** D-556. The width this browser had last time, from its cookie, so the first draw matches the screen. Unset on a first visit. */
   initialScreen?: Screen;
   /** Ask's tab is in the dock (lib/ask/flag.ts). Off, Ask ships dark: no tab, no ⌘J, and openAsk does nothing. */
   ask?: boolean;
@@ -104,7 +104,7 @@ export function AppShell({ initialState, ...props }: AppShellProps) {
   );
 }
 
-function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, initialScreen = "roomy", ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
+function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvidenceWidth, initialScreen, ask = false, topBar, banner, children }: Omit<AppShellProps, "initialState">) {
   const shellState = useShellState();
   const rail = { ...railProps, counts: shellState.counts, rfps: shellState.railRfps, rfpsAll: shellState.railRfpsAll, conversations: ask ? shellState.railConversations : [] };
   // While something in Ask waits on the person, opening Ask (the button with its dot, or ⌘J) opens that conversation.
@@ -150,9 +150,10 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const full = askOpen && askv === "full";
   const content = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialEvidenceWidth);
-  const wide = useMediaQuery("(min-width: 1024px)", initialScreen !== "narrow").matches;
+  const wide = useMediaQuery("(min-width: 1024px)", initialScreen !== "narrow", initialScreen !== undefined).matches;
   // Below 1280 px the evidence panel overlays the page instead of squeezing it.
-  const { matches: roomy, known: roomyKnown } = useMediaQuery("(min-width: 1280px)", initialScreen === "roomy");
+  // A remembered width counts as known, so Ask draws from the server; a first visit waits one frame for the browser.
+  const { matches: roomy, known: roomyKnown } = useMediaQuery("(min-width: 1280px)", (initialScreen ?? "roomy") === "roomy", initialScreen !== undefined);
   // D-556: the width is kept for the next page the server draws.
   useEffect(() => {
     if (!roomyKnown) return;

@@ -68,7 +68,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const density: Density = jar.get(PREF_COOKIES.density)?.value === "compact" ? "compact" : "comfortable";
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
-  const screen = screenOf(jar.get(PREF_COOKIES.screen)?.value);
+  const screenCookie = jar.get(PREF_COOKIES.screen)?.value;
+  const screen = screenCookie === undefined ? undefined : screenOf(screenCookie);
   // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046).
   const head = await headers();
   // A missing record renders under /_missing (proxy.ts); the shell reads the address that was asked for, as the browser does.
