@@ -32,6 +32,7 @@ export interface PolicyViewRow {
 }
 
 export const GROUP_LABEL: Record<string, string> = {
+  reading: "Reading",
   intake: "Intake",
   decision: "Decision",
   tiers: "Tiers",
@@ -58,6 +59,7 @@ interface Words {
   stricter?: "higher" | "lower";
 }
 const WORDS: Record<string, Words> = {
+  "reading.terms_scope": { name: "A terms file keeps only what TSI must act on", effect: "On: after reading, contract text in a terms file is set aside under Left off the list, one press to put back. Off: every row of a terms file is listed." },
   "intake.triage_accept": { name: "How confident Signet must be to label an Intake notice", effect: "Below this, the notice keeps no label and a person reads it.", stricter: "higher" },
   "decision.loss_theme_accept": { name: "How confident Signet must be to file a loss under a theme", effect: "Below this, the loss is not counted under any theme on Insights.", stricter: "higher" },
   "decision.gate_judge_accept": { name: "How confident Signet must be to judge a gate", effect: "Below this, the requirement is left for the person assessing the bid.", stricter: "higher" },
@@ -137,6 +139,7 @@ const WORDS: Record<string, Words> = {
 const USED_ON: Record<string, string[]> = {
   "decision.loss_theme_accept": ["Triage"],
   "decision.gate_judge_accept": ["Triage", "Today"],
+  "reading.terms_scope": ["Plan"],
   "intake.triage_accept": ["Intake"],
   "decision.decision_sla_hours": ["Triage", "Today"],
   "decision.pre_decision_effort_cap_hours": ["Triage"],
