@@ -107,6 +107,7 @@ describe("titleSplit (D-427)", () => {
 describe("Word bold titles (D-427)", () => {
   it("keeps a bold run at the start of a paragraph that has words after it", () => {
     expect(htmlLead("<strong>Service Dates:</strong> Is Contractor able to provide service?")).toBe("Service Dates:");
+    expect(htmlLead("<b>Service Dates:</b> Is Contractor able to provide service?")).toBe("Service Dates:");
     expect(htmlLead("<strong>All bold</strong>")).toBeUndefined();
     expect(htmlLead("Plain <strong>later</strong> words")).toBeUndefined();
     const xml = '<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>Price:</w:t></w:r><w:r><w:t xml:space="preserve"> What percent?</w:t></w:r></w:p>';

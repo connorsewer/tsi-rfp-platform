@@ -21,7 +21,8 @@ const clean = (s: string) => s.replace(/\s+/g, " ").trim();
  */
 export function htmlLead(inner: string): string | undefined {
   // A block's html keeps its own open tag ("<p>", "<li>").
-  const m = /^\s*(?:<(?:p|li)\b[^>]*>\s*)?((?:<strong>[\s\S]*?<\/strong>\s*)+)/.exec(inner);
+  // Bold comes as <strong>, or <b> from some style maps.
+  const m = /^\s*(?:<(?:p|li)\b[^>]*>\s*)?((?:<(strong|b)>[\s\S]*?<\/\2>\s*)+)/.exec(inner);
   if (!m) return undefined;
   const lead = clean(stripHtml(m[1]));
   const rest = clean(stripHtml(inner.slice(m[0].length)));
