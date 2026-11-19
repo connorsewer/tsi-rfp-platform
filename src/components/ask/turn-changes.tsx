@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useQueryState } from "nuqs";
 import { useMemo } from "react";
 import { placeChangeAction, placeFactAction, redoRfpChange } from "@/app/rfps/[rfp_id]/drafting/actions";

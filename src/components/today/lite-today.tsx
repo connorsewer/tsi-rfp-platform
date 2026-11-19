@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Card } from "@/components/tsi/card";
 import { TextLink } from "@/components/tsi/text-link";
 import { buttonVariants } from "@/components/ui/button";

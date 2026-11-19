@@ -12,7 +12,7 @@ const BIDDER = "(?:bidders?|proposers?|respondents?|vendors?|offerors?|contracto
 
 const PATTERNS: RegExp[] = [
   /\bmust\b/i,
-  new RegExp(`\\b${BIDDER}\\s+(?:will|shall|are\\s+required|is\\s+required|are\\s+responsible|is\\s+responsible)\\b`, "i"),
+  new RegExp(`\\b${BIDDER}\\s+(?:will|shall|agrees?\\s+to|are\\s+required|is\\s+required|are\\s+responsible|is\\s+responsible)\\b`, "i"),
   /\b(?:is|are)\s+required\s+to\b/i,
   /\b(?:is|are)\s+required\b/i,
   /\bfailure\s+to\b/i,

@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getDb } from "@/lib/domain/db";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { rfpLanding } from "@/lib/rfp/landing";
-import { shownMe, myActs } from "@/lib/shell/me";
+import { shownMe, myRfpActs } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
 
@@ -16,6 +16,6 @@ export default async function RfpIndex({ params, searchParams }: PageProps<"/rfp
   const query = new URLSearchParams();
   for (const [k, v] of Object.entries(await searchParams)) for (const one of [v].flat()) if (one !== undefined) query.append(k, one);
   const qs = query.size ? `?${query}` : "";
-  // The layout already read this request's acts (myActs is once per request), so the landing reuses them.
-  redirect(await rfpLanding(rfp_id, frame.facts, (await shownMe()).role, myActs, qs, await myRfpViewChoice()));
+  // The landing picks among this RFP's acts only, so it reads them (myRfpActs, once per request, shared with the layout), not every RFP's.
+  redirect(await rfpLanding(rfp_id, frame.facts, (await shownMe()).role, () => myRfpActs(rfp_id), qs, await myRfpViewChoice()));
 }

@@ -29,8 +29,10 @@ import { proposalAsksReaderTask } from "./proposal-asks-reader";
 import { expertFileReaderTask } from "./expert-file-reader";
 import { statementSplitterTask } from "./statement-splitter";
 import { unclearSpotReaderTask } from "./unclear-spot-reader";
+import { proposalBlockLabellerTask } from "./proposal-block-labeller";
 
 export {
+  proposalBlockLabellerTask,
   pictureReaderTask,
   requirementClassifierTask,
   questionCheckerTask,
@@ -113,4 +115,5 @@ export const TASKS = {
   "AI-TASK-045": unclearSpotReaderTask,
   "AI-TASK-046": proposalLetterWriterTask,
   "AI-TASK-047": bestGuessWriterTask,
+  "AI-TASK-053": proposalBlockLabellerTask,
 } as const;

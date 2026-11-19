@@ -2,7 +2,7 @@ import { lateWords } from "@/lib/rfp/deadline-state";
 import { LateMark } from "@/components/tsi/deadline-chip";
 import { usdCompact } from "@/lib/format/money";
 import { ClockAlert } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { deadlineShort } from "@/lib/format/deadline";
 import { Meter } from "@/components/tsi/meter";
 import { LifecyclePill, lifecycleWord } from "@/components/rfp/lifecycle-pill";
