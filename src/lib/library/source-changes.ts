@@ -49,8 +49,20 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
   if (!rfps.length) return [];
   const rfpName = new Map(rfps.map((r) => [r.rfp_id, r.rfp_name] as const));
 
-  const latest = new Map<string, typeof response_items.$inferSelect>();
-  for (const r of db.select().from(response_items).where(inArray(response_items.rfp_id, [...rfpName.keys()])).all()) {
+  // Only the columns the flag reads: this runs inside every Today and RFP-page read, and the answer's
+  // own text and JSON columns are the bulk of each row.
+  const latest = new Map<string, Pick<typeof response_items.$inferSelect, "response_item_id" | "rfp_id" | "requirement_id" | "version" | "source_content_item_ids" | "created_at" | "owner_approved_at">>();
+  for (const r of db
+    .select({
+      response_item_id: response_items.response_item_id,
+      rfp_id: response_items.rfp_id,
+      requirement_id: response_items.requirement_id,
+      version: response_items.version,
+      source_content_item_ids: response_items.source_content_item_ids,
+      created_at: response_items.created_at,
+      owner_approved_at: response_items.owner_approved_at,
+    })
+    .from(response_items).where(inArray(response_items.rfp_id, [...rfpName.keys()])).all()) {
     if ((latest.get(r.requirement_id)?.version ?? 0) < r.version) latest.set(r.requirement_id, r);
   }
   const answers = [...latest.values()].filter((r) => r.source_content_item_ids.length > 0);
@@ -67,9 +79,16 @@ export function sourceChanges(db: Db, opts: { rfp_id?: string } = {}): SourceCha
   );
 
   // The newest person-made version of each cited entry.
-  const newest = new Map<string, typeof content_item_versions.$inferSelect>();
+  const newest = new Map<string, Pick<typeof content_item_versions.$inferSelect, "content_item_id" | "version" | "created_at" | "related_object_id" | "title" | "actor_id">>();
   for (const v of db
-    .select()
+    .select({
+      content_item_id: content_item_versions.content_item_id,
+      version: content_item_versions.version,
+      created_at: content_item_versions.created_at,
+      related_object_id: content_item_versions.related_object_id,
+      title: content_item_versions.title,
+      actor_id: content_item_versions.actor_id,
+    })
     .from(content_item_versions)
     .where(and(inArray(content_item_versions.content_item_id, cited), ne(content_item_versions.via, "import")))
     .orderBy(desc(content_item_versions.version))

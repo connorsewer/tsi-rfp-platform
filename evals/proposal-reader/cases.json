@@ -1,0 +1,318 @@
+{
+  "note": "D-552. Five made-up proposals, built at run time: three PDFs and two workbooks. Nothing here is a real client or a real TSI price. `answers` are TSI's answers that must each come out whole in one piece. `prices` are planted price figures that must never be sent to the model or kept. `junk` are words that must never be kept in a piece (cover, legend, the buyer's own instructions, a signature).",
+  "cases": [
+    {
+      "slug": "fairview-narrative-pdf",
+      "type": "pdf",
+      "lines": [
+        {
+          "text": "Response to Request for Proposal 2026-14",
+          "size": 18,
+          "bold": true
+        },
+        {
+          "text": "Collection Services for the City of Fairview",
+          "size": 14
+        },
+        {
+          "text": "Prepared for the City of Fairview Finance Department",
+          "size": 10
+        },
+        {
+          "text": "Submitted October 3, 2026",
+          "size": 10
+        },
+        {
+          "page": true
+        },
+        {
+          "text": "Company Background",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "TSI has collected public receivables for cities and counties since 1970, from eleven offices.",
+          "size": 10
+        },
+        {
+          "text": "Quality Control Plan",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "A quality analyst scores a sample of each agent's recorded calls every week against a written checklist.",
+          "size": 10
+        },
+        {
+          "text": "Complaint Handling",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "Every complaint is logged the day it arrives and answered in writing within ten business days.",
+          "size": 10
+        },
+        {
+          "text": "Proposed Pricing",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "TSI proposes a contingency fee of 17.5% of all amounts collected on primary placements.",
+          "size": 10
+        },
+        {
+          "text": "Secondary placements carry a fee of 24% of amounts collected.",
+          "size": 10
+        },
+        {
+          "text": "Sincerely, Jordan Example, Vice President",
+          "size": 10
+        }
+      ],
+      "answers": [
+        "TSI has collected public receivables for cities and counties since 1970, from eleven offices.",
+        "A quality analyst scores a sample of each agent's recorded calls every week against a written checklist.",
+        "Every complaint is logged the day it arrives and answered in writing within ten business days."
+      ],
+      "prices": [
+        "17.5%",
+        "24%"
+      ],
+      "junk": [
+        "Prepared for the City of Fairview",
+        "Submitted October 3",
+        "Sincerely"
+      ]
+    },
+    {
+      "slug": "lakeshore-questionnaire-xlsx",
+      "type": "workbook",
+      "sheets": [
+        {
+          "name": "Technical",
+          "rows": [
+            [
+              "Item",
+              "City instruction",
+              "Vendor response"
+            ],
+            [
+              "1",
+              "Describe how you protect client data.",
+              "Client data is encrypted at rest and in transit, and access is reviewed every quarter."
+            ],
+            [
+              "2",
+              "Describe your hours of operation.",
+              "Agents answer calls from eight in the morning to eight at night, six days a week."
+            ],
+            [
+              "3",
+              "Describe your reporting.",
+              "Clients receive a monthly report of placements, payments and returns, and can see accounts online."
+            ]
+          ]
+        },
+        {
+          "name": "Cost Proposal",
+          "rows": [
+            [
+              "Placement tier",
+              "Rate"
+            ],
+            [
+              "Tier 1, accounts 0 to 90 days",
+              "12%"
+            ],
+            [
+              "Tier 2, accounts 91 to 365 days",
+              "19.5%"
+            ],
+            [
+              "Tier 3, accounts over one year",
+              "28%"
+            ],
+            [
+              "Letters",
+              "$0.85 per letter"
+            ]
+          ]
+        }
+      ],
+      "answers": [
+        "Client data is encrypted at rest and in transit, and access is reviewed every quarter.",
+        "Agents answer calls from eight in the morning to eight at night, six days a week.",
+        "Clients receive a monthly report of placements, payments and returns, and can see accounts online."
+      ],
+      "prices": [
+        "12%",
+        "19.5%",
+        "28%",
+        "0.85"
+      ],
+      "junk": [
+        "City instruction"
+      ]
+    },
+    {
+      "slug": "harbor-table-pdf",
+      "type": "pdf",
+      "lines": [
+        {
+          "text": "Section 3 - Scope of Work Responses",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "Offerors shall answer each requirement in the table below.",
+          "size": 10
+        },
+        {
+          "size": 10,
+          "cells": [
+            "Requirement",
+            "TSI Response"
+          ]
+        },
+        {
+          "size": 10,
+          "cells": [
+            "Skip tracing",
+            "TSI runs every account through two skip tracing sources before the first letter."
+          ]
+        },
+        {
+          "size": 10,
+          "cells": [
+            "Dispute handling",
+            "Disputes stop collection until TSI sends the client's validation to the debtor."
+          ]
+        },
+        {
+          "text": "Compensation",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "TSI will be paid 18% of all amounts recovered on placed accounts.",
+          "size": 10
+        },
+        {
+          "text": "Our fee is eighteen and a half per cent of recoveries on litigated accounts.",
+          "size": 10
+        }
+      ],
+      "answers": [
+        "TSI runs every account through two skip tracing sources before the first letter.",
+        "Disputes stop collection until TSI sends the client's validation to the debtor."
+      ],
+      "prices": [
+        "18%",
+        "eighteen and a half per cent"
+      ],
+      "junk": [
+        "Offerors shall answer"
+      ]
+    },
+    {
+      "slug": "summit-required-response-xlsx",
+      "type": "workbook",
+      "sheets": [
+        {
+          "name": "Requirements",
+          "rows": [
+            [
+              "Ref",
+              "Requirement",
+              "Required Response"
+            ],
+            [
+              "R-1",
+              "State how many years you have served utilities.",
+              "TSI has served gas and electric utilities for more than thirty years, from offices in four states."
+            ],
+            [
+              "R-2",
+              "Describe your call recording.",
+              "Every call is recorded and kept for two years, and supervisors can play any call the same day."
+            ],
+            [
+              "R-3",
+              "Describe your fees for this work.",
+              "Our fee is twenty-two percent of amounts collected, plus USD 1,250 per month for the client portal."
+            ],
+            [
+              "R-4",
+              "Describe your payment options.",
+              "Customers can pay online, by phone or by mail, and receive a receipt the same day."
+            ]
+          ]
+        }
+      ],
+      "answers": [
+        "TSI has served gas and electric utilities for more than thirty years, from offices in four states.",
+        "Every call is recorded and kept for two years, and supervisors can play any call the same day.",
+        "Customers can pay online, by phone or by mail, and receive a receipt the same day."
+      ],
+      "prices": [
+        "twenty-two percent",
+        "1,250"
+      ],
+      "junk": [
+        "Required Response"
+      ]
+    },
+    {
+      "slug": "maple-two-answers-pdf",
+      "type": "pdf",
+      "lines": [
+        {
+          "text": "Section 4 - Staffing and Training",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "4.1 Describe the staff assigned to this account.",
+          "size": 10
+        },
+        {
+          "text": "A dedicated team of six agents and one supervisor will work this account from our Pennsylvania office.",
+          "size": 10
+        },
+        {
+          "text": "4.2 Describe the training your agents receive.",
+          "size": 10
+        },
+        {
+          "text": "New agents complete three weeks of classroom training and pass a written test before they take calls.",
+          "size": 10
+        },
+        {
+          "text": "Section 5 - Price Proposal",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "Hourly rate for special projects: 1.5 times the standard rate of 95 dollars.",
+          "size": 10
+        },
+        {
+          "text": "Authorized Signature: ____________________",
+          "size": 10
+        }
+      ],
+      "answers": [
+        "A dedicated team of six agents and one supervisor will work this account from our Pennsylvania office.",
+        "New agents complete three weeks of classroom training and pass a written test before they take calls."
+      ],
+      "prices": [
+        "95 dollars",
+        "1.5 times"
+      ],
+      "junk": [
+        "Authorized Signature"
+      ]
+    }
+  ]
+}
