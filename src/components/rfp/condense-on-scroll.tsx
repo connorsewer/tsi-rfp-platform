@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { SCROLLED_BY_CODE } from "@/lib/scroll/by-code";
 
 /**
  * Once the work under the RFP header scrolls, the header folds to its name row, so
@@ -13,25 +14,6 @@ import { cn } from "@/lib/utils";
  * D-294: while the header is folded the root carries `data-rfp-tucked`, so the top bar's crumb names the RFP
  * (breadcrumb.tsx) at every width, as it does on a phone once the name scrolls away (title-handoff.tsx).
  */
-/**
- * Scrolls a pane by code, such as the page beside a list turning to the open row's words, without folding or opening
- * the RFP header: only a person's scroll moves it. The pane is marked until its scroll ends (or 1.5 s, where a browser
- * sends no scrollend), and the header passes over scrolls from a marked pane.
- */
-export function scrollByCode(pane: HTMLElement | null, run: () => void) {
-  if (!pane) return run();
-  pane.setAttribute("data-scrolled-by-code", "");
-  let done = 0;
-  const end = () => {
-    window.clearTimeout(done);
-    pane.removeEventListener("scrollend", end);
-    pane.removeAttribute("data-scrolled-by-code");
-  };
-  pane.addEventListener("scrollend", end);
-  done = window.setTimeout(end, 1_500);
-  run();
-}
-
 export function CondenseOnScroll({ className, children }: { className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [condensed, setCondensed] = useState(false);
@@ -52,7 +34,7 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
     };
     const onScroll = (e: Event) => {
       const el = e.target;
-      if (!(el instanceof HTMLElement) || el === frame || el.closest("[data-scrolled-by-code]")) return;
+      if (!(el instanceof HTMLElement) || el === frame || el.closest(`[${SCROLLED_BY_CODE}]`)) return;
       if (el.scrollTop <= 4) fold(false);
       else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) fold(true);
     };
