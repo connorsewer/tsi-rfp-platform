@@ -1,5 +1,5 @@
 import { SearchX } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { PageFrame } from "@/components/tsi/page-header";
 import { Button } from "@/components/ui/button";

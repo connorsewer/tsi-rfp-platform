@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { label } from "@/components/rfp/labels";
 import { GovernanceChip } from "@/components/tsi/governance-chip";
 import { SuggestedTag } from "@/components/tsi/suggested-tag";

@@ -10,6 +10,7 @@ import type { Db } from "@/lib/domain/db";
 import type { LineOfBusiness } from "@/lib/domain/enums";
 import { jobs, rfp_opportunities, shipped_answers, workflow_events } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
+import { noPriceFigure } from "@/lib/ingest/proposal-reader/hold-back";
 import { ZipTooLargeError } from "@/lib/ingest/zip-guard";
 import { proposalFormatOf, type ProposalFormat, type ProposalFormatKind } from "@/lib/retrieve/import/proposal-formats";
 import { brandOf, type ProposalPiece } from "@/lib/retrieve/import/proposals";
@@ -39,7 +40,7 @@ export const isAddedBid = (bid_key: string): boolean => bid_key.startsWith(ADDED
 /** One bid per buyer and day, so its response and its executive summary count as one bid, and adding a file again finds its pieces. */
 export const addedBidKey = (buyer: string, sent_on: string) => `${ADDED_BID_PREFIX}${buyer.trim().replace(/\s+/g, " ")} ${sent_on}`;
 
-/** Pricing stays with the bid and out of the Library and every model's context (standard.md, step 3), so it isn't kept at all. */
+/** Price figures stay with the bid and out of the Library and every model's context (standard.md, step 3). */
 const PRICING = /\bpric(?:e|es|ing)\b|\bfee schedule\b|\bcost proposal\b|\brate sheet\b/i;
 
 export const BUYER_MAX = 200;
@@ -95,8 +96,14 @@ export async function rulesRead(file: string, format: ProposalFormat): Promise<P
   }
 }
 
-/** Pieces under a pricing question or section are never kept, whichever reader found them. */
-export const withoutPricing = (pieces: ProposalPiece[]): ProposalPiece[] => pieces.filter((p) => !PRICING.test(`${p.section} ${p.question}`));
+/** The question's own item number ("6.1"), which is not a figure. */
+const ITEM_NUMBER = /^\s*\d+(?:\.\d+)*\.?\s/;
+
+/**
+ * A piece under a pricing question or section is never kept when it has a figure, whichever reader found it.
+ * Text that only explains how TSI charges, with no figure, is kept (Connor, Nov 18: "figures stay out").
+ */
+export const withoutPricing = (pieces: ProposalPiece[]): ProposalPiece[] => pieces.filter((p) => !PRICING.test(`${p.section} ${p.question}`) || (noPriceFigure(p.question.replace(ITEM_NUMBER, "")) && noPriceFigure(p.answer)));
 
 /** When the file was last saved, from its own properties, without reading it. */
 export function savedOnOf(buffer: Buffer, file_name: string): string | null {

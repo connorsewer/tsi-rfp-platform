@@ -5,7 +5,7 @@ import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { bandFor } from "@/lib/draft/confidence";
 import { momentWords } from "@/lib/format/date";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";

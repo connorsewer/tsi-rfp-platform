@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { HIT_Y } from "@/components/ui/hit-area";
 import { cn } from "@/lib/utils";
 

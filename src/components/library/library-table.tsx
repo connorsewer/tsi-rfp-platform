@@ -2,7 +2,7 @@
 
 import { columnVisibilityFeature, createColumnHelper, tableFeatures, useTable, type ColumnVisibilityState, type Updater } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { TrustChip } from "./trust-chip";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -136,7 +136,7 @@ function useColumns(roster: Record<string, string>, words: string[]) {
         }),
         helper.accessor("trust", {
           header: "Trust",
-          cell: (c) => <TrustChip status={c.getValue()} />,
+          cell: (c) => <TrustChip status={c.getValue()} sent={c.row.original.sent} />,
         }),
         helper.accessor("topic", {
           header: "Topic",

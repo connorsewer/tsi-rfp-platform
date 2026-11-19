@@ -1,5 +1,5 @@
 {
-  "note": "D-552. Five made-up proposals, built at run time: three PDFs and two workbooks. Nothing here is a real client or a real TSI price. `answers` are TSI's answers that must each come out whole in one piece. `prices` are planted price figures that must never be sent to the model or kept. `junk` are words that must never be kept in a piece (cover, legend, the buyer's own instructions, a signature).",
+  "note": "D-552. Seven made-up proposals, built at run time: five PDFs and two workbooks. Nothing here is a real client or a real TSI price. `answers` are TSI's answers that must each come out whole in one piece. `prices` are planted price figures that must never be sent to the model or kept. `junk` are words that must never be kept in a piece (cover, legend, the buyer's own instructions, a signature).",
   "cases": [
     {
       "slug": "fairview-narrative-pdf",
@@ -313,6 +313,84 @@
       "junk": [
         "Authorized Signature"
       ]
+    },
+    {
+      "slug": "cedar-subheadings-pdf",
+      "type": "pdf",
+      "lines": [
+        {
+          "text": "1. Describe your quality assurance program.",
+          "size": 11,
+          "bold": true
+        },
+        {
+          "text": "Call Monitoring",
+          "size": 10,
+          "bold": true
+        },
+        {
+          "text": "A quality analyst listens to five recorded calls for each agent every week and scores them against a written checklist.",
+          "size": 10
+        },
+        {
+          "text": "Agent Coaching",
+          "size": 10,
+          "bold": true
+        },
+        {
+          "text": "Supervisors review each score with the agent within two days and set one goal for the next week.",
+          "size": 10
+        },
+        {
+          "text": "2. Describe your client reporting.",
+          "size": 11,
+          "bold": true
+        },
+        {
+          "text": "Clients receive a weekly report of new placements, payments and closed accounts, and a monthly summary by placement tier.",
+          "size": 10
+        }
+      ],
+      "answers": [
+        "Call Monitoring A quality analyst listens to five recorded calls for each agent every week and scores them against a written checklist. Agent Coaching Supervisors review each score with the agent within two days and set one goal for the next week.",
+        "Clients receive a weekly report of new placements, payments and closed accounts, and a monthly summary by placement tier."
+      ],
+      "prices": [],
+      "junk": []
+    },
+    {
+      "slug": "birch-pricing-approach-pdf",
+      "type": "pdf",
+      "lines": [
+        {
+          "text": "Pricing Approach",
+          "size": 14,
+          "bold": true
+        },
+        {
+          "text": "6. Describe how you will price this work.",
+          "size": 10
+        },
+        {
+          "text": "TSI prices this work by the hour worked, so the client pays only for the time agents spend on its accounts.",
+          "size": 10
+        },
+        {
+          "text": "6.1 State your fee per loan.",
+          "size": 10
+        },
+        {
+          "text": "TSI charges twelve per loan placed.",
+          "size": 10
+        }
+      ],
+      "answers": [
+        "TSI prices this work by the hour worked, so the client pays only for the time agents spend on its accounts."
+      ],
+      "prices": [
+        "twelve per loan"
+      ],
+      "junk": []
     }
   ]
 }

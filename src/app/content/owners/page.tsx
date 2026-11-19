@@ -5,7 +5,7 @@ import { PageFrame, PageHeader } from "@/components/tsi/page-header";
 import { Card } from "@/components/tsi/card";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { UserRound } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { buttonVariants } from "@/components/ui/button";
 import { TextLink } from "@/components/tsi/text-link";
 import { getDb } from "@/lib/domain/db";

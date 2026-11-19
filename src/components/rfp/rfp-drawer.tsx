@@ -3,7 +3,7 @@
 import { count } from "@/lib/format/count";
 import { weekdayMonthDay } from "@/lib/format/date";
 import { ArrowRight, CircleCheck, FileText } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useQueryState } from "nuqs";
 import { useRef } from "react";
 import { label } from "@/components/rfp/labels";
