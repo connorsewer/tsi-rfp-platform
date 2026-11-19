@@ -30,6 +30,8 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-18", place: "People", text: "Pop-up windows now stay inside the screen when you choose a long value. On People, Answer length shows Standard or Full, and the list says what each one means.", topic: "drafting-speed", ...admins },
+  { date: "2026-11-18", place: "Settings", text: "A super admin can turn on the AI reader for PDF and Excel proposals added to the Library. It finds more answers and keeps each one whole. A block with a price figure is never sent to the AI.", href: "/settings/system#ai-reader", ...admins },
   { date: "2026-11-18", place: "Library", text: "The cleanup list in the View menu now spells Joana's name correctly.", topic: "assign-view", ...admins },
   { date: "2026-11-18", place: "Final QA", text: "Final QA starts by itself when the last question is approved or its file is tied. You can still start it, sign it off, authorize and record the receipt at any time, with no note needed.", topic: "final-qa", ...writers },
   { date: "2026-11-18", place: "Answers", text: "First drafts now open with a lead-in sentence, keep headings for long answers only, and leave a blank for a price or for which services you propose, for a person to fill.", topic: "draft", ...writers },
