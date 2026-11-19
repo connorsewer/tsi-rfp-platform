@@ -260,7 +260,10 @@ export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question
  * would make, so a re-read keeps them. A question with a draft or an expert question stays a
  * question, and the message says how many.
  */
-export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string }): EditResult {
+export function changeRequirementKinds(
+  db: Db,
+  input: Via & { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string; /** A reading rule's run settles as Signet, under the run's id, so one Undo takes the run back. */ as_signet?: { correlation_id: string } },
+): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
   if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Choose what kind of item they are." };
   const kind = input.kind as RequirementKind;
@@ -268,7 +271,7 @@ export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; re
   if (heading_level === undefined) return { ok: false, message: "Choose the heading's level: 1 to 4." };
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
-  const correlation_id = randomUUID();
+  const correlation_id = input.as_signet?.correlation_id ?? randomUUID();
   let changed = 0;
   let held = 0;
   let gone = 0;
@@ -297,7 +300,7 @@ export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; re
       recordEvent(tx, {
         rfp_id: input.rfp_id,
         event_type: "requirement.edited",
-        actor_type: "user",
+        actor_type: input.as_signet ? "system" : "user",
         actor_id: input.actor_id,
         correlation_id,
         related_object_type: "requirement",

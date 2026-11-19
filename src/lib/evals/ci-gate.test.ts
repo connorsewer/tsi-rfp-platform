@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { FloorsSchema, gate, type AskResult, type ExtractionResult } from "./ci-gate";
 import type { DraftScore } from "./draft-eval";
 import { scoreReads, type EvalRead } from "./judge-eval";
+import type { ProposalReaderScore } from "./proposal-reader-eval";
 import type { ScanScore } from "./scan-eval";
 
 const floors = FloorsSchema.parse({ extraction: { recall: 0.9, precision: 0.8 }, judge: { red_recall: 0.8, max_false_green: 0.02 } });
@@ -139,6 +140,28 @@ describe("the eval step in CI (D-116)", () => {
       const shipped = FloorsSchema.parse(JSON.parse(fs.readFileSync("evals/floors.json", "utf8")));
       expect(shipped.scans.max_false_alarms).toBe(0);
       expect(() => FloorsSchema.parse({ extraction: {}, judge: {}, scans: { words: 0.9 } })).toThrow();
+    });
+  });
+
+  describe("the AI reader of proposals TSI sent (D-552)", () => {
+    const f = FloorsSchema.parse({ extraction: {}, judge: {}, proposal_reader: { answers_whole: 1, max_prices_kept: 0, max_junk_kept: 0 } });
+    const r = (over: Partial<ProposalReaderScore> = {}): ProposalReaderScore => ({ answers: 8, whole: 8, answers_whole: 1, prices_sent: 0, prices_kept: 0, junk_kept: 0, fell_back: [], not_stored: [], misses: [], ...over });
+    const run = (s: ProposalReaderScore) => gate(f, [], null, [], null, null, null, s);
+
+    it("passes a read at its floors, and fails a planted price sent to the model whatever the floors say", () => {
+      expect(run(r()).failures).toEqual([]);
+      expect(run(r({ prices_sent: 1, misses: ['c: sent "18%"'] })).failures).toEqual(['AI reader: 1 planted price was sent to the model (c: sent "18%")']);
+      expect(gate(FloorsSchema.parse({ extraction: {}, judge: {} }), [], null, [], null, null, null, r({ prices_sent: 1 })).failures).toHaveLength(1);
+    });
+
+    it("fails an answer cut apart, a kept price or junk line, and a stored read that now falls back", () => {
+      expect(run(r({ whole: 7, answers_whole: 7 / 8, prices_kept: 1, junk_kept: 1, fell_back: ["c (the AI read did not finish)"] })).failures).toHaveLength(4);
+    });
+
+    it("warns on a read that is not stored", () => {
+      const out = run(r({ answers: 0, whole: 0, answers_whole: null, not_stored: ["c"] }));
+      expect(out.failures).toEqual([]);
+      expect(out.warnings.filter((w) => w.startsWith("AI reader"))).toHaveLength(1);
     });
   });
 });
