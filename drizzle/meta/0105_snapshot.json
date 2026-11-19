@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "6d0e5b96-dd30-4347-ab11-6ae80439cb41",
-  "prevId": "c152ab24-ee2f-43b0-a3df-bdba48657ef2",
+  "prevId": "3128e4a1-6d98-4516-a487-2baabada5be9",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -2556,13 +2556,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "writer_id": {
-          "name": "writer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "approver_id": {
           "name": "approver_id",
           "type": "text",
@@ -2619,6 +2612,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "writer_id": {
+          "name": "writer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         }
       },
@@ -5094,13 +5094,6 @@
           "notNull": false,
           "autoincrement": false
         },
-        "writer_id": {
-          "name": "writer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
         "review_every_days": {
           "name": "review_every_days",
           "type": "integer",
@@ -5128,6 +5121,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
+          "autoincrement": false
+        },
+        "writer_id": {
+          "name": "writer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
           "autoincrement": false
         }
       },
@@ -6109,6 +6109,13 @@
           "columns": [
             "rfp_id",
             "kind"
+          ],
+          "isUnique": false
+        },
+        "jobs_finished_idx": {
+          "name": "jobs_finished_idx",
+          "columns": [
+            "finished_at"
           ],
           "isUnique": false
         }
@@ -8267,6 +8274,13 @@
             "rfp_id"
           ],
           "isUnique": false
+        },
+        "requirement_gates_requirement_idx": {
+          "name": "requirement_gates_requirement_idx",
+          "columns": [
+            "requirement_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -10342,6 +10356,13 @@
           "name": "sme_questions_rfp_idx",
           "columns": [
             "rfp_id"
+          ],
+          "isUnique": false
+        },
+        "sme_questions_requirement_idx": {
+          "name": "sme_questions_requirement_idx",
+          "columns": [
+            "requirement_id"
           ],
           "isUnique": false
         }
