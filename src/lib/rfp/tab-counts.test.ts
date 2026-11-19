@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import { package_items, people, requirement_reads, requirements, rfp_opportunities, source_references } from "@/lib/domain/schema";
@@ -47,5 +48,20 @@ describe("startCount: the one number for Lite Start (upload-to-draft P2b)", () =
     const db = openDb(":memory:");
     const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Empty", issuer_name: "A buyer", lifecycle_state: "drafting" }).returning().get().rfp_id;
     expect(startCount(db, rfp_id)).toEqual({ unsure: 0, buyer: 0, total: 0 });
+  });
+
+  it("is 0 on a closed RFP, so the tab, the title and Today agree there too", () => {
+    const { db, rfp_id, row } = setup();
+    row("Proposals must be delivered by 2 PM.", "instruction");
+    expect(startCount(db, rfp_id).total).toBe(1);
+    db.update(rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
+    expect(startCount(db, rfp_id)).toEqual({ unsure: 0, buyer: 0, total: 0 });
+  });
+
+  it("takes the unsure sum a caller already has, and it equals the one it would read", () => {
+    const { db, rfp_id, row } = setup();
+    row("Proposals must be delivered by 2 PM.", "instruction");
+    const read = countNow(db, rfp_id);
+    expect(countNow(db, rfp_id, { unsure: read.unsure })).toEqual(read);
   });
 });

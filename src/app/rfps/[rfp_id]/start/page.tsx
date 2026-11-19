@@ -53,7 +53,7 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
   ) : null;
   // Upload-to-draft P2: the unsure rows by Signet's guess. Read only while there are any, so a settled RFP pays nothing.
   // P2b: the one number Start lists for a person, the same the Start tab and Today show.
-  const needs = startCount(db, rfp_id);
+  const needs = startCount(db, rfp_id, { unsure: page.unsure });
   const unsure = needs.unsure > 0 ? <UnsureGroups rfpId={rfp_id} unsure={startUnsure(db, rfp_id)} mark={canEdit ? changeKindsEachAction : undefined} unmark={canEdit ? unmarkKindsAction : undefined} /> : null;
   return <StartView page={page} primary={primary} addFiles={addFilesButton} unsure={unsure} needs={needs} buyerAnswered={needs.buyer > 0 ? buyerQaCounts(db, rfp_id).answered : 0} />;
 }
