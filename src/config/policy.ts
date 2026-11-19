@@ -34,6 +34,10 @@ const approved = <T>(value: T, approver: string, at: string, note: string): Poli
 });
 
 export const policy = {
+  reading: {
+    /** Lite gap review R1. After both reads, a file typed terms keeps only what TSI must act on; contract text is set aside, one press to put back. */
+    terms_scope: pending(true, "Connor Laughlin", "Lite gap review, 18 Nov: a terms file gave 1,665 of 2,382 rows on the PECO walk copy. Rows with a gate, a question, an instruction or a duty on the bidder always stay."),
+  },
   intake: {
     /** D-035. Jev's read of an inbound notice (fit, line of business, Canada, RFx type, urgency) counts at or above this. */
     triage_accept: pending(0.8, "Nikki Parker", "Checked on 13 sample notices: clear reads 0.86 to 1.00; a vendor questionnaire read 0.52 fit and was left to the written read."),

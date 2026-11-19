@@ -399,14 +399,14 @@ export function putBackCheck(db: Db, rfp_id: string, requirement_id: string): { 
  * event names the removal it puts back (`put_back_of`) and does not reverse it, so the removal stays in the
  * record: Undo of the Put back then takes back only the Put back.
  */
-export function putBackRow(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string }): { ok: boolean; message: string; requirement_id?: string } {
+export function putBackRow(db: Db, principal: Principal, input: { rfp_id: string; requirement_id: string }, reason: string = PUT_BACK): { ok: boolean; message: string; requirement_id?: string } {
   const c = putBackCheck(db, input.rfp_id, input.requirement_id);
   if (!c.ok) return { ok: false, message: c.why };
   const { row, removal } = c;
-  const done = bringBack(db, removal, { principal, reason: PUT_BACK }, { put_back_of: removal.event_id });
+  const done = bringBack(db, removal, { principal, reason }, { put_back_of: removal.event_id });
   if (!done.ok) return { ok: false, message: done.why };
   // D-524: a row Remove from the list removed comes back with the expert questions it withdrew.
-  putBackQuestions(db, { principal, reason: PUT_BACK }, removal);
+  putBackQuestions(db, { principal, reason }, removal);
   const words = row.requirement_text.length > 60 ? `${row.requirement_text.slice(0, 60).replace(/\s+\S*$/, "")}…` : row.requirement_text;
   return { ok: true, message: `Put back: ${words}`, requirement_id: row.requirement_id };
 }
