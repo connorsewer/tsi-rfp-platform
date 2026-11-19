@@ -3,6 +3,7 @@ import { chainStatus } from "@/lib/chain/status";
 import { rfpShortName } from "@/lib/rfp/short-name";
 import { locateLiteTab } from "@/lib/rfp/stages";
 import { deadlineState } from "@/lib/rfp/deadline-state";
+import { startCount } from "@/lib/rfp/tab-counts";
 import { readInstant } from "@/lib/time/zone";
 import { practiceIds } from "@/lib/tour/practice-scope";
 import { TEAM_QUEUE } from "@/lib/shell/actor";
@@ -29,6 +30,8 @@ export interface LiteTodayRow {
   button: string;
   /** The person's own step waits here, so this row's button is the page's one primary. */
   mine: boolean;
+  /** What Start lists for a person on this RFP, the number on its Start tab (`startCount`, P2b). */
+  start: number;
 }
 
 export interface LiteToday {
@@ -62,15 +65,16 @@ export function liteToday(db: Db, person_ids: string[] | null, acts: Act[], now:
     // D-053: deadlines are stored with and without zones, so they are compared as instants, never as strings. None last.
     .sort((a, b) => due(a.r) - due(b.r));
   const rows = rfps.map(({ r }): LiteTodayRow => {
+    const start = startCount(db, r.rfp_id).total;
     const status = chainStatus(db, r.rfp_id, team ? "team" : { ids: person_ids, keeper: false }, now, acts);
     const due = deadlineState(r.submission_deadline, r.submission_timezone, now);
     const left = due ? due.words : null;
     if (status.waiting) {
       const stage = tabOf(r.rfp_id, status.waiting.href);
-      return { rfp_id: r.rfp_id, name: rfpShortName(r), due_at: r.submission_deadline, left, stage, step: status.waiting.title, href: status.waiting.href, button: (stage && BUTTON[stage]) ?? "Open the RFP", mine: true };
+      return { rfp_id: r.rfp_id, name: rfpShortName(r), due_at: r.submission_deadline, left, stage, step: status.waiting.title, href: status.waiting.href, button: (stage && BUTTON[stage]) ?? "Open the RFP", mine: true, start };
     }
     const busy = status.drafting ?? (status.running ? status.running.message : null);
-    return { rfp_id: r.rfp_id, name: rfpShortName(r), due_at: r.submission_deadline, left, stage: null, step: busy ?? "Nothing waits on you here now.", href: `/rfps/${r.rfp_id}`, button: "Open the RFP", mine: false };
+    return { rfp_id: r.rfp_id, name: rfpShortName(r), due_at: r.submission_deadline, left, stage: null, step: busy ?? "Nothing waits on you here now.", href: `/rfps/${r.rfp_id}`, button: "Open the RFP", mine: false, start };
   });
   const theirs = new Set(rfps.map((x) => x.r.rfp_id));
   const asked = acts
