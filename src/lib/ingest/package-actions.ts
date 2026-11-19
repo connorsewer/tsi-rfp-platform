@@ -127,6 +127,18 @@ function corrected(row: typeof package_items.$inferSelect, i: Correction) {
 const FIELD_WORDS = { document_type: "type", version_status: "version", required_for_response: "Required", requirements_source: "Read for requirements" } as const;
 const valueWords = (k: keyof typeof FIELD_WORDS, v: unknown) => (typeof v === "boolean" ? (v ? "yes" : "no") : v == null ? "none" : label(String(v)).toLowerCase());
 
+/** Item 4 S1, "Let Signet decide" on one file. */
+function signetPreview(db: Db, i: Correction): Preview {
+  const row = fileRow(db, i);
+  if (!row) return nope("That file is not in this RFP's files. Read Files and checks again for its id.");
+  return {
+    says: `Let Signet decide ${quoted(row.original_filename ?? row.normalized_display_name)}: back to what the inventory gave it, and read or not by its type`,
+    shows: { before: { requirements_source: row.requirements_source }, after: { requirements_source: null } },
+    versions: { [`package_items:${row.package_item_id}`]: digest(row.document_type, row.version_status, row.required_for_response, row.requirements_source, roundOf(db, i.rfp_id, row.package_item_id)) },
+    from: "buyer_file",
+  };
+}
+
 function correctPreview(db: Db, i: Correction): Preview {
   const row = fileRow(db, i);
   if (!row) return nope("That file is not in this RFP's files. Read Files and checks again for its id.");
@@ -444,11 +456,17 @@ export const PACKAGE_ACTIONS = {
       version_status: z.string().nullish().describe(`The file's version: one of ${VERSION_STATUS.join(", ")}, or null to keep it.`),
       required_for_response: z.boolean().nullish().describe("Whether the response must answer or return this file, or null to keep it."),
       requirements_source: z.boolean().nullish().describe("Whether its requirements are read (Read for requirements), or null to keep it."),
+      to_signet: z.boolean().nullish().describe("Let Signet decide: the file goes back to what the inventory gave it, Signet decides from its type whether it is read, and the next inventory may type it again. The other fields are ignored. True to hand it back, or null for the correction the other fields describe."),
     }),
-    preview: (i, { db }) => correctPreview(db, i),
+    preview: (i, { db }) => (i.to_signet ? signetPreview(db, i) : correctPreview(db, i)),
     rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}`],
     run: async (i, { db, principal }): Promise<Said> => {
+      if (i.to_signet) {
+        const p = signetPreview(db, i);
+        if ("ok" in p) return p;
+        return correctPackageItem(db, { rfp_id: i.rfp_id, package_item_id: i.package_item_id, actor_id: principal.actor_id, document_type: "", version_status: "", required_for_response: false, to_signet: true });
+      }
       const p = correctPreview(db, i);
       if ("ok" in p) return p;
       const row = fileRow(db, i)!;

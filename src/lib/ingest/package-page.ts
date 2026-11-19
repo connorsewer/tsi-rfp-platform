@@ -3,7 +3,7 @@ import { latestStepJob } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import { document_chunks, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isJobLive } from "@/lib/extract/jobs";
-import { filesToRead, markedSinceLastRead, requirementFilesOf, rowsFromUnreadFiles } from "@/lib/extract/sources";
+import { filesToRead, markedSinceLastRead, readBefore, requirementFilesOf, rowsFromUnreadFiles } from "@/lib/extract/sources";
 import { packageChanges, READABLE } from "@/lib/ingest/add-files";
 import { KEEP_UNREAD } from "@/lib/ingest/file-roles";
 import { addendaToCheck } from "@/lib/ingest/addendum-impact";
@@ -48,7 +48,8 @@ export function packagePage(db: Db, rfp_id: string) {
   const reading = isJobLive(latestStepJob(db, rfp_id, "inventory"));
   // Which files requirements are read from, rows still there from a file no longer read,
   // and files marked Read since the last read. The last two wait on Read the RFP again.
-  const sources = requirementFilesOf(items);
+  const readsBefore = readBefore(db, rfp_id);
+  const sources = requirementFilesOf(items, readsBefore);
   const readsRequirements = new Set(filesToRead(sources));
   const fromUnread = unread ? new Map<string, number>() : rowsFromUnreadFiles(db, rfp_id);
   const markedSinceRead = unread ? [] : markedSinceLastRead(db, rfp_id);
@@ -59,7 +60,7 @@ export function packagePage(db: Db, rfp_id: string) {
   const pillAgrees = !!attestedBy || state !== "complete_attested";
   const filesSinceAttest = attestedBy ? changes.since_attestation.length : 0;
   const defaults = triageDefaults(db, rfp_id);
-  return { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, fromUnread, markedSinceRead, years };
+  return { items, chunkStats, checklist, attestedBy, missing, changes, addenda, notInventoried, roster, corrected, unread, firstRead, reading, state, pillAgrees, filesSinceAttest, defaults, readsRequirements, readsBefore, fromUnread, markedSinceRead, years };
 }
 
 export type PackagePage = NonNullable<ReturnType<typeof packagePage>>;
