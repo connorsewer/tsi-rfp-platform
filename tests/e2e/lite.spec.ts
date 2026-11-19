@@ -17,7 +17,7 @@ async function backToFull(page: Page) {
   }
 }
 
-test("Lite shows five tabs over the same pages, and Full comes back on the same page", async ({ page }) => {
+test("Lite shows four tabs over the same pages, and Full comes back on the same page", async ({ page }) => {
   await open(page, `${RFP}/drafting/registry`);
   try {
     await page.getByRole("button", { name: "More for this RFP" }).click();
@@ -33,6 +33,10 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await open(page, RFP);
     await expect(page).toHaveURL(new RegExp(`${RFP}/start$`));
     await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
+    // Plan folded into Start (upload-to-draft P2): an old link to Requirements opens it under Start, and the breadcrumb says so.
+    await open(page, `${RFP}/requirements`);
+    await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Requirements");
     // Send holds Final QA and Debrief, so nothing in Full is out of reach.
     await bar(page).getByRole("link", { name: "Send" }).click();
     // Every other view is in More views, grouped by tab, two presses from any page.

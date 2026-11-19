@@ -90,7 +90,7 @@ export function startUnsure(db: Db, rfp_id: string): StartUnsure {
         return {
           guess,
           title: `Check the words of ${count(g.rowIds.length, "scanned row")}`,
-          line: `Signet read ${plural(g.rowIds.length, "this row", "these rows")} from a scan. A person checks the words, then Signet can tell what ${plural(g.rowIds.length, "it is", "they are")}.`,
+          line: `Scanned text can have wrong words. A person reads ${plural(g.rowIds.length, "this row", "these rows")} against the page, then Signet can tell what ${plural(g.rowIds.length, "it is", "they are")}.`,
           press: null,
           rowIds: g.rowIds,
           lessSure: [],

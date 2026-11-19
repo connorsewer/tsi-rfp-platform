@@ -103,7 +103,7 @@ function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; 
       <TextLink href={href}>Check the words</TextLink>
     ) : null;
   return (
-    <Card title={card.title} heading="h3" actions={action} bodyClassName="p-0">
+    <Card id={`unsure-${guess ?? "scan"}`} title={card.title} heading="h3" actions={action} bodyClassName="p-0">
       <p className="px-4 py-3 text-body text-pretty text-muted-foreground">{card.line}</p>
       {card.lessSure.length > 0 && (
         <>
