@@ -2,7 +2,7 @@
 
 import { lateWords } from "@/lib/rfp/deadline-state";
 import { Clock } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRef, useState } from "react";
 import type { RunChart } from "@/lib/rfp/overview";
 import { cn } from "@/lib/utils";

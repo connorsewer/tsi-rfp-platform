@@ -4,7 +4,7 @@ import { Ellipsis, FileText } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { openCommentForm } from "@/components/write/comment-store";
 import { AnswerFigures } from "@/components/exhibits/figure-slot";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useQueryState } from "nuqs";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Segmented } from "@/components/tsi/sub-nav";

@@ -81,6 +81,10 @@ export const policy = {
     /** Complexity levels that push a candidate up a tier. */
     white_glove_complexity: pending(["high", "exceptional"] as const, "CRO", "Proposed trigger from interviews."),
   },
+  reading: {
+    /** Lite gap review R1. After both reads, a file typed terms keeps only what TSI must act on; contract text is set aside, one press to put back. */
+    terms_scope: pending(true, "Connor Laughlin", "Lite gap review: Connor approved the reading rules on 18 Nov (20:43 UTC). A terms file gave 1,665 of 2,382 rows on the PECO walk copy. Rows with a gate, a question, an instruction or a duty on the bidder always stay."),
+  },
   drafting: {
     source_support_min: pending(0.8, "Nikki Parker", "Below this: domain review required."),
     freshness_min: pending(0.75, "Nikki Parker", "Below this: content-owner review required."),

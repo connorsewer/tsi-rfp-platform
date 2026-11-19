@@ -324,6 +324,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     attachArtifactFile: ["writer"],
     attachKeyPersonnelAction: ["writer"],
     changeKindsAction: ["writer"],
+    changeKindsEachAction: ["writer"],
     checkRowsAction: ["writer"],
     clearArtifactAction: ["writer"],
     closeExpertDocumentAction: ["writer"],
@@ -367,6 +368,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     rereadAction: ["writer"],
     sendExpertDocumentAction: ["writer"],
     unmarkGateAction: ["writer"],
+    unmarkKindsAction: ["writer"],
   },
   "app/rfps/[rfp_id]/review/actions.ts": {
     approveAnswer: ["writer"],
@@ -481,6 +483,9 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   "app/settings/system/cases/actions.ts": {
     labelCaseAction: ["writer"],
     undoCaseAction: ["writer"],
+  },
+  "app/settings/system/ai-reader-actions.ts": {
+    setAiReaderAction: ["superAdmin"],
   },
   "app/settings/system/email-actions.ts": {
     sendTestEmailAction: ["superAdmin"],
@@ -619,6 +624,7 @@ export const ADMIN_ONLY: Record<string, AdminReason> = {
   "app/settings/agents/actions.ts revokeKeyAction": "platform",
   "app/settings/agents/actions.ts setRoutineAction": "platform",
   "app/settings/system/ask-flags/actions.ts labelFlagAction": "platform",
+  "app/settings/system/ai-reader-actions.ts setAiReaderAction": "platform",
   "app/settings/system/email-actions.ts sendTestEmailAction": "platform",
   "app/settings/system/email-actions.ts setEmailOnAction": "platform",
   "app/settings/system/email-actions.ts setEmailOwnerAction": "platform",

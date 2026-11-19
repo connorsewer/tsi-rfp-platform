@@ -1,23 +1,24 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { saveMyRfpViewAction } from "@/app/settings/rfp-view-actions";
-import { SubNav } from "@/components/tsi/sub-nav";
+import { Check, ChevronDown } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-import { LITE_TABS, liteTabViews, locateLiteTab } from "./stages";
+import { LITE_TABS, liteMoreViews, locateLiteTab } from "./stages";
 import { fadeMask, useTabStrip } from "./use-tab-strip";
 
 const TAB =
   "flex h-10 pointer-coarse:h-11 pointer-coarse:min-w-11 shrink-0 snap-start items-center justify-center border-b-2 px-2 text-control font-medium whitespace-nowrap transition-colors duration-(--dur-1) outline-none focus-visible:focus-ring focus-visible:-outline-offset-2";
 
 /**
- * D-516. Signet Lite's bar: five tabs, then Go or no-go apart, and a way back to Full. The tabs are
- * places over the same pages Full shows, so it never hides one: the tab on screen lists its views on
- * a row under it, as Full's stages do, until its own page holds that work. No stepper, no "the RFP is
- * here" dot and no counts: Start says where the RFP is.
+ * D-516. Signet Lite's bar: five tabs, then Go or no-go apart, "More views", and a way back to Full. The tabs are
+ * places over the same pages Full shows, so it never hides one: every other view is in the one "More views" menu,
+ * grouped by tab, two presses away (gap review item 1). There is no second row of views. No stepper, no "the RFP is
+ * here" dot and no counts: Start says where the RFP is, and the breadcrumb names the view on screen.
  */
 export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: React.ReactNode; has?: { matrix?: boolean } }) {
   const pathname = usePathname();
@@ -27,7 +28,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
   const rest = pathname.split("/").slice(3).filter(Boolean);
   const { tab: active, sub: activeSub } = locateLiteTab(rest, search);
   const { navRef, line, fade } = useTabStrip(pathname, `${pathname}?${search}`);
-  const views = active ? liteTabViews(active.key).filter((v) => !v.only || has[v.only] || v === activeSub) : [];
+  const more = liteMoreViews(has, active?.key);
   const path = LITE_TABS.filter((t) => !t.apart);
   const apart = LITE_TABS.filter((t) => t.apart);
   const tab = (t: (typeof LITE_TABS)[number]) => {
@@ -54,7 +55,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
     });
   return (
     <>
-      <div className={cn("flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border bg-surface px-4 @xl:px-rfp", views.length < 2 && "@max-xl:sticky @max-xl:top-0 @max-xl:z-20")}>
+      <div className="flex min-w-0 flex-wrap items-end gap-x-4 border-b border-border bg-surface px-4 @max-xl:sticky @max-xl:top-0 @max-xl:z-20 @xl:px-rfp">
         <div className="flex min-w-0 flex-auto items-end">
           <nav ref={navRef} aria-label="RFP" className={cn("relative -mb-px flex min-w-0 snap-x items-center gap-1 overflow-x-auto [scrollbar-width:none] @max-xl:-ml-4 @max-xl:pl-2", fadeMask(fade))}>
             {path.map(tab)}
@@ -68,6 +69,43 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
               />
             )}
           </nav>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <button
+                  type="button"
+                  className="ml-2 flex h-10 shrink-0 items-center gap-1 px-2 text-control font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:focus-ring data-popup-open:text-foreground pointer-coarse:h-11"
+                />
+              }
+            >
+              More views
+              <ChevronDown aria-hidden className="size-3.5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-auto max-w-[min(20rem,calc(100vw-2rem))] min-w-56">
+              {more.map((g, i) => (
+                <DropdownMenuGroup key={g.tab.key}>
+                  {i > 0 && <DropdownMenuSeparator />}
+                  <DropdownMenuLabel>{g.tab.label}</DropdownMenuLabel>
+                  {g.views.map((v) => (
+                    <DropdownMenuItem
+                      key={v.path}
+                      aria-current={v === activeSub ? "page" : undefined}
+                      className={cn("justify-between gap-3 pointer-coarse:min-h-11", v === activeSub && "font-medium text-foreground")}
+                      render={<Link href={`/rfps/${rfpId}/${v.path}`} />}
+                    >
+                      {v.liteLabel ?? v.label}
+                      {v === activeSub && (
+                        <span className="flex items-center gap-1 text-meta text-muted-foreground">
+                          <Check aria-hidden className="size-3.5" />
+                          You are here
+                        </span>
+                      )}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuGroup>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <button
             type="button"
             onClick={full}
@@ -80,11 +118,6 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
         </div>
         {status && <div data-chain className="flex min-w-64 flex-1 basis-64 justify-end py-1.5 empty:hidden @max-xl:basis-full @max-xl:justify-start">{status}</div>}
       </div>
-      {views.length > 1 && (
-        <div className="min-w-0 border-b border-border bg-surface px-4 @max-xl:sticky @max-xl:top-0 @max-xl:z-20 @xl:px-rfp">
-          <SubNav label={`${active!.label} views`} rule={false} className="w-auto" items={views.map((v) => ({ href: `/rfps/${rfpId}/${v.path}`, active: activeSub === v, label: v.label }))} />
-        </div>
-      )}
     </>
   );
 }

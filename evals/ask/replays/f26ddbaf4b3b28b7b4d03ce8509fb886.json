@@ -1,0 +1,77 @@
+{
+ "key": "f26ddbaf4b3b28b7b4d03ce8509fb886",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03612accf194473c006afe1a6329e487d1832dc05a200ebfed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03612accf194473c006afe1a6329e487d1832dc05a200ebfed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03612accf194473c006afe1a6329e487d1832dc05a200ebfed",
+   "delta": "Start on **Intake**. If the email has already arrived there, open its item and choose **Outcome › Convert to an RFP**. [[/intake]]\n\nIf you have a saved email file instead, choose **Import emails…** on Intake, then convert the item it creates. You can also create the RFP directly from **RFPs › Add RFP**, but the Intake route keeps the email with it. [[/intake]][[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03612accf194473c006afe1a6329e487d1832dc05a200ebfed",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03612accf194473c006afe1a6329e487d1832dc05a200ebfed",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18190,
+     "noCache": 3,
+     "cacheRead": 18004,
+     "cacheWrite": 183
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18190,
+     "input_tokens_details": {
+      "cache_write_tokens": 183,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 183
+      },
+      "cached_tokens": 18004
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18291
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03612accf194473c006afe1a624d7c87d1a6faec84326e1880",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { buttonVariants } from "@/components/ui/button";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";

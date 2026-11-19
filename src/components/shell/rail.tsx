@@ -2,7 +2,7 @@
 
 import { LateMark } from "@/components/tsi/deadline-chip";
 import { CircleHelp, PanelLeft, Rows3, Rows4 } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useSearchParams } from "next/navigation";
 import { useAddress } from "@/components/shell/address";
 import { useEffect, useState, type FocusEvent, type PointerEvent, type ReactNode } from "react";
