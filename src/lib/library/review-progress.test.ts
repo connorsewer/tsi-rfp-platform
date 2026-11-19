@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
@@ -64,6 +65,15 @@ describe("libraryReviewProgress", () => {
     // The top-100 pool is the one To review's "Most used" view counts from.
     expect(p.top).toEqual({ size: reviewQueue(db, "all", rows).top, reviewed: 3 });
     expect(p.top.size).toBe(11);
+  });
+
+  it("moves as soon as a review is recorded, though the count is kept between reads (D-555)", () => {
+    const db = seed();
+    const before = libraryReviewProgress(db);
+    db.update(S.content_items).set({ trust_status: "approved_trusted" }).where(eq(S.content_items.title, "stale")).run();
+    const after = libraryReviewProgress(db);
+    expect(after.toReview).toBe(before.toReview - 1);
+    expect(after.approved).toBe(before.approved + 1);
   });
 
   it("is the number on the To review tab and in Today's top-100 row", () => {

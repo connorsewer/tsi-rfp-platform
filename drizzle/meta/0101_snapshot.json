@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "ed99e154-00e3-487a-b959-526a5fb4762a",
-  "prevId": "c152ab24-ee2f-43b0-a3df-bdba48657ef2",
+  "prevId": "3128e4a1-6d98-4516-a487-2baabada5be9",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -6113,6 +6113,13 @@
             "kind"
           ],
           "isUnique": false
+        },
+        "jobs_finished_idx": {
+          "name": "jobs_finished_idx",
+          "columns": [
+            "finished_at"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {},
@@ -8269,6 +8276,13 @@
             "rfp_id"
           ],
           "isUnique": false
+        },
+        "requirement_gates_requirement_idx": {
+          "name": "requirement_gates_requirement_idx",
+          "columns": [
+            "requirement_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -10344,6 +10358,13 @@
           "name": "sme_questions_rfp_idx",
           "columns": [
             "rfp_id"
+          ],
+          "isUnique": false
+        },
+        "sme_questions_requirement_idx": {
+          "name": "sme_questions_requirement_idx",
+          "columns": [
+            "requirement_id"
           ],
           "isUnique": false
         }
