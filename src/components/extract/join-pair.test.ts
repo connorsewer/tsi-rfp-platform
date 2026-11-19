@@ -29,8 +29,8 @@ describe("joinName (D-427)", () => {
   const h = row("h", "heading", ["a"]);
   const q = row("q", "question", ["a"]);
   it("names the act the same way from either row of a cut pair", () => {
-    expect(joinName({ next: q, heading: true }, q)).toBe("Join with heading above");
-    expect(joinName({ next: q, heading: true }, h)).toBe("Join with question below");
-    expect(joinName({ next: q, heading: false }, h)).toBe("Join with next");
+    expect(joinName({ next: q, heading: true }, q)).toBe("Join with heading above…");
+    expect(joinName({ next: q, heading: true }, h)).toBe("Join with question below…");
+    expect(joinName({ next: q, heading: false }, h)).toBe("Join with next…");
   });
 });

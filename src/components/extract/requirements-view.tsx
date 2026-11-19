@@ -1407,7 +1407,7 @@ function Detail({
               {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
               {(() => {
                 const j = joinPair(row, above, below);
-                return j && <JoinWithNext label={j.heading ? `${joinName(j, row)}…` : undefined} rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
+                return j && <JoinWithNext label={j.heading ? joinName(j, row) : undefined} rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
               })()}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} words={row.text} remove={edit.remove} restore={edit.restore} onRemoved={onClose} />
@@ -1674,7 +1674,7 @@ export function joinPair(row: RequirementView, above: RequirementView | null, be
 
 /** The Join act's one name, the same in the row's menu and its detail. */
 export const joinName = (join: { next: RequirementView; heading: boolean }, row: RequirementView): string =>
-  !join.heading ? "Join with next" : join.next.id === row.id ? "Join with heading above" : "Join with question below";
+  !join.heading ? "Join with next…" : join.next.id === row.id ? "Join with heading above…" : "Join with question below…";
 
 const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity-0 focus-visible:opacity-100 data-popup-open:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-selected/row:opacity-100 pointer-coarse:opacity-100";
 
@@ -1697,7 +1697,7 @@ function RowMore({ row, above, below, edit, onPick, onSend, rfpId, people, depar
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {reExpert && <DropdownMenuItem onClick={() => setExpertOpen(true)}>Change expert…</DropdownMenuItem>}
         {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
-        {join && <DropdownMenuItem onClick={() => onPick("join")}>{`${joinName(join, row)}…`}</DropdownMenuItem>}
+        {join && <DropdownMenuItem onClick={() => onPick("join")}>{joinName(join, row)}</DropdownMenuItem>}
         {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the response…</DropdownMenuItem>}
         {/* D-270: the heading's whole section, as its detail's link sends it. */}
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}
