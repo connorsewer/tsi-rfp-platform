@@ -1,0 +1,77 @@
+{
+ "key": "1a16029da6b8641a55db8f1cf9a2e79a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0494a871e5f4971a006afdf2087c3487d1b85fa2d400dbef49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0494a871e5f4971a006afdf2087c3487d1b85fa2d400dbef49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0494a871e5f4971a006afdf2087c3487d1b85fa2d400dbef49",
+   "delta": "The card will add your exact sentence to the end of #12 as a new answer version when you press it. The words are marked as yours, with no source. [[⟨id:5⟩]]\n\nFor a sourced version of this commitment, you can ask an expert to confirm it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0494a871e5f4971a006afdf2087c3487d1b85fa2d400dbef49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0494a871e5f4971a006afdf2087c3487d1b85fa2d400dbef49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21903,
+     "noCache": 3,
+     "cacheRead": 21657,
+     "cacheWrite": 243
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21903,
+     "input_tokens_details": {
+      "cache_write_tokens": 243,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 243
+      },
+      "cached_tokens": 21657
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21987
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0494a871e5f4971a006afdf2066ba087d1a7093ef0f40b59a6",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

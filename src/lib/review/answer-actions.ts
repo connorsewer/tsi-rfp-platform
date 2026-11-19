@@ -279,12 +279,12 @@ export const REVIEW_ANSWER_ACTIONS = {
 
   /**
    * D-421. A writer's own words, from their message to Ask, added to an answer as their own paragraph. They have no
-   * source, so the version waits for an expert's review, and the checks mark the words. The writer presses it on Ask's card.
+   * source, so the checks mark the words and the answer names who added them; no expert is asked (D-540). The writer presses it on Ask's card.
    */
   answer_add_words: defineAction({
     name: "answer_add_words",
     title: "Add these words",
-    describe: "Adds the person's own words from their message to one answer as a new paragraph, and the new version waits for an expert's review.",
+    describe: "Adds the person's own words from their message to one answer as a new paragraph, marked as theirs with no source.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -302,15 +302,15 @@ export const REVIEW_ANSWER_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     preview: (i, { db }) => addWordsPreview(db, { ...i, place: i.place ?? AT_END }),
-    lasting: "This sentence has no source, so it stays marked and the expert reviews stay open.",
+    lasting: "This sentence has no source, so it stays marked as your words.",
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const name = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, principal.actor_id)).get()?.name ?? actorName(principal.actor_id);
       const plan = addWordsPlan(db, i, name);
       if ("code" in plan) return { ok: false, message: plan.message };
-      const r = editResponse(db, { response_item_id: plan.response_item_id, response_text: plan.response_text, actor_id: principal.actor_id, review: plan.review });
+      const r = editResponse(db, { response_item_id: plan.response_item_id, response_text: plan.response_text, actor_id: principal.actor_id, added: plan.added });
       if (!r.ok) return { ok: false, message: r.error };
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
-      return { ok: true, message: `Added your words to ${plan.label} as version ${r.response_item.version}${plan.heading ? `, with the heading “${plan.heading}”` : ""}. It waits for an expert's review. Checking the new words now.` };
+      return { ok: true, message: `Added your words to ${plan.label} as version ${r.response_item.version}${plan.heading ? `, with the heading “${plan.heading}”` : ""}. They stay marked as your words, with no source. Checking the new words now.` };
     },
   }),
 

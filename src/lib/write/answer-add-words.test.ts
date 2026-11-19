@@ -8,7 +8,7 @@ import { MESSAGE, theirWords } from "@/lib/actions/wording";
 import { askable } from "@/lib/agent/acts";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { addedWordsOf, AT_END, headingLine, headingSaid, placeOptions, reviewFor, splitHeading, withWords } from "./answer-add-words";
+import { addedWordsOf, addedWordsOn, AT_END, headingLine, headingSaid, placeOptions, reviewFor, splitHeading, withWords } from "./answer-add-words";
 import { headingLines } from "./added-words";
 import { waitingOn } from "@/lib/changes/proposed";
 
@@ -145,7 +145,7 @@ describe("Add these words on Ask's card", () => {
     expect(await mintCard(s.db, def, nikki, s.input, { source: MESSAGE })).toMatchObject({ ok: false, code: "invalid_input" });
   });
 
-  it("adds the words where the person picks, as their edit via Ask, waiting for an expert's review", async () => {
+  it("adds the words where the person picks, as their edit via Ask, marked as theirs with no expert asked (D-540)", async () => {
     const s = setup();
     const made = await mintCard(s.db, def, nikki, s.input, { source: MESSAGE });
     expect(made).toMatchObject({ ok: true, says: "Add your words to 3.1, as version 2" });
@@ -155,14 +155,16 @@ describe("Add these words on Ask's card", () => {
     expect(r).toMatchObject({ ok: true });
     const [, v2] = versions(s.db, s.requirement_id);
     expect(v2.response_text).toBe(ANSWER.replace("account age. [a2]", `account age. [a2]\n\n${WORDS}`));
-    expect(v2.status).toBe("needs_domain_review");
+    // No expert is asked on the words' account: the status and the reviews stay as they were.
+    expect(v2.status).toBe("drafted");
     expect(v2.edited_by).toBe("nikki.parker");
-    expect(v2.required_domain_reviews).toEqual(["service_and_solution", `Expert review: confirm the words Nikki Parker added through Ask, which no source holds: “${WORDS}”`]);
+    expect(v2.required_domain_reviews).toEqual(["service_and_solution"]);
     const edited = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.edited")).get()!;
-    expect(edited.metadata).toMatchObject({ added_words: true, via: "ask", wording: { source: MESSAGE } });
+    expect(edited.metadata).toMatchObject({ added_words: { by: "Nikki Parker", words: WORDS, heading: null }, via: "ask", wording: { source: MESSAGE } });
+    expect(addedWordsOn(s.db, v2)).toEqual([{ by: "Nikki Parker", words: WORDS }]);
   });
 
-  it("adds a short heading with the words, says so on the card, and the review quotes the words alone (D-422)", async () => {
+  it("adds a short heading with the words, says so on the card, and the mark quotes the words alone (D-422)", async () => {
     const words = "Sample Reports\nSample reports are in Appendix A.";
     const s = setup(`Add a section for this:\n${words}`);
     const made = await mintCard(s.db, def, nikki, { ...s.input, words }, { source: MESSAGE });
@@ -171,7 +173,7 @@ describe("Add these words on Ask's card", () => {
     expect(r, JSON.stringify(r)).toMatchObject({ ok: true, message: expect.stringContaining("as version 2, with the heading “Sample Reports”.") });
     const [, v2] = versions(s.db, s.requirement_id);
     expect(v2.response_text).toBe(`${ANSWER}\n\n# Sample Reports\n\nSample reports are in Appendix A.`);
-    expect(v2.required_domain_reviews.at(-1)).toBe(reviewFor("Nikki Parker", "Sample reports are in Appendix A."));
+    expect(addedWordsOn(s.db, v2)).toEqual([{ by: "Nikki Parker", words: "Sample reports are in Appendix A." }]);
   });
 
   it("asks where the words go: nothing is picked for the person", async () => {
