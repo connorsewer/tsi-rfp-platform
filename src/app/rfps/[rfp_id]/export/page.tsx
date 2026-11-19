@@ -1,5 +1,5 @@
 import { countLocale } from "@/lib/format/count";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";

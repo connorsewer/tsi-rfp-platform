@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { titleParts } from "@/lib/library/reading";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useSearchParams } from "next/navigation";
 import { liteTabViews, locate, locateLiteTab } from "@/components/rfp/stages";
 import { CONTENT_SEGMENT_LABELS, PLACE_ICONS, SEGMENT_LABELS } from "./nav";

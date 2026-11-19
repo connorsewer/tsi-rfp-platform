@@ -45,16 +45,17 @@ if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => (traversal = { n: traversal.n + 1, place: placeOf(window.location.pathname, new URLSearchParams(window.location.search)) }), { capture: true });
 }
 
-function useMediaQuery(query: string, initial: boolean) {
-  const [matches, setMatches] = useState(initial);
+/** Whether the query matches, `initial` until the browser has been asked; `known` says it has. */
+function useMediaQuery(query: string, initial: boolean): { matches: boolean; known: boolean } {
+  const [state, setState] = useState({ matches: initial, known: false });
   useEffect(() => {
     const m = window.matchMedia(query);
-    const on = () => setMatches(m.matches);
+    const on = () => setState({ matches: m.matches, known: true });
     on();
     m.addEventListener("change", on);
     return () => m.removeEventListener("change", on);
   }, [query]);
-  return matches;
+  return state;
 }
 
 export interface AppShellProps {
@@ -147,9 +148,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
   const full = askOpen && askv === "full";
   const content = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(initialEvidenceWidth);
-  const wide = useMediaQuery("(min-width: 1024px)", true);
+  const wide = useMediaQuery("(min-width: 1024px)", true).matches;
   // Below 1280 px the evidence panel overlays the page instead of squeezing it.
-  const roomy = useMediaQuery("(min-width: 1280px)", true);
+  const { matches: roomy, known: roomyKnown } = useMediaQuery("(min-width: 1280px)", true);
   // The content area's width, measured after mount, picks full size's layout. Unmeasured it is "two", as the server drew it.
   const [contentPx, setContentPx] = useState<number | null>(null);
   useEffect(() => {
@@ -548,7 +549,9 @@ function Shell({ rail: railProps, initialCollapsed, initialDensity, initialEvide
                     }
                   }}
                 >
-                  {panel}
+                  {/* D-556: the dock's contents wait until the width is known. On a phone the docked Panel is drawn
+                      first, then swapped for the sheet; Ask mounted in both and loaded its data twice. */}
+                  {roomyKnown && panel}
                 </Panel>
               </>
             )}
