@@ -97,7 +97,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           <dt className="text-muted-foreground">Checked</dt>
           {/* L-34: the row's Last checked picker, here too, so a past check can be recorded while the column is not drawn. */}
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-1">
-            <CheckedPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit />
+            <CheckedPick factId={fact.fact_id} label={fact.label} steward={steward} canEdit={data.can_edit === true} />
             {steward.checked_at && steward.checked_by && <span className="text-muted-foreground">by {actorName(steward.checked_by)}</span>}
           </dd>
           <dt className="text-muted-foreground">Next check</dt>

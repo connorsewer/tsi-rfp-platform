@@ -154,9 +154,7 @@ describe("the checklist's final QA item", () => {
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, note: "The solicitation asks for the response only." });
 
     expect(item()).toMatchObject({ label: "Final QA is signed off", ok: false, blocking: true });
-    // S-34: one row per fact. The questions row says how many are not done, so this row does not say it again.
-    expect(item().detail).toBe("Final QA is not started.");
-    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toContain("1 question is not done yet.");
+    expect(item().detail).toBe("Final QA is not started. 1 of 2 questions is not done yet.");
 
     approve(db, db.select().from(S.response_items).all().find((r) => r.status === "drafted")!.response_item_id);
     expect(item().detail).toBe("Every question is done. Final QA is not started.");
@@ -168,18 +166,6 @@ describe("the checklist's final QA item", () => {
     expect(state(db, rfp.rfp_id)).toBe("submission_ready");
     // Still signed off after authorization moves the RFP on.
     expect(finalQaStatus(db, rfp.rfp_id).state).toBe("signed_off");
-  });
-});
-
-describe("the checklist's final QA item keeps a lifecycle reason (S-34)", () => {
-  it("says the RFP went past final QA without a sign-off, even with a question not done", () => {
-    const { db, rfp } = seed();
-    db.update(S.rfp_opportunities).set({ lifecycle_state: "submission_ready" }).run();
-    const qa = finalQaStatus(db, rfp.rfp_id);
-    expect(qa).toMatchObject({ state: "not_ready", notDone: 1 });
-    const detail = submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "final_qa")!.detail;
-    expect(detail).toContain("went past final QA without a sign-off");
-    expect(detail).toBe(`Final QA is not started. ${(qa as { reason: string }).reason}`);
   });
 });
 

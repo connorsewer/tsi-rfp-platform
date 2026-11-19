@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mandatoryWords } from "./submission";
+import { mandatoryWords } from "./send-page";
 
 const row = (id: string) => ({ id, ref: `#${id}` });
 

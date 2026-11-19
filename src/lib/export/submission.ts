@@ -30,7 +30,6 @@ import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
 import { openWork } from "@/lib/rfp/open-work";
-import { waitsOnQuestions } from "./final-qa";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -63,18 +62,6 @@ export interface ChecklistItem {
  * blocking item nobody has checked yet is drawn and counted as blocking, with "Not checked" beside it.
  */
 export const blocksSubmission = (item: Pick<ChecklistItem, "blocking" | "ok">) => item.blocking && !item.ok;
-
-/**
- * S-34: one row per fact. An undecided gate is said once, on the gates row, so the mandatory row names
- * only the other open requirements.
- */
-export function mandatoryWords(blocking: { id: string; ref: string }[], undecidedGates: Set<string>): string {
-  const others = blocking.filter((r) => !undecidedGates.has(r.id));
-  const requirements = (n: number) => (n === 1 ? "1 mandatory requirement" : `${n} mandatory requirements`);
-  if (others.length === blocking.length) return `${requirements(others.length)} still open: ${refList(others.map((r) => r.ref))}.`;
-  if (others.length === 0) return "Each mandatory requirement still open is an undecided gate, listed on the gates row.";
-  return `${requirements(others.length)} still open besides the undecided gates: ${refList(others.map((r) => r.ref))}.`;
-}
 
 export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date()): ChecklistItem[] {
   // D-481: the blocking rows read open work, so Send, Final QA and the pages count the same things.
@@ -180,11 +167,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
             ? `Final QA started${qa.started_by ? ` by ${qa.started_by}` : ""}. It needs a sign-off.`
             : qa.state === "ready"
               ? "Every question is done. Final QA is not started."
-              : // S-34: one row per fact. The questions row already says how many are not done.
-                // Only the not-done reason repeats it: a lifecycle reason ("went past final QA without a sign-off") stays.
-                rfp && waitsOnQuestions(rfp.lifecycle_state, qa) && open.has("questions_approved")
-                ? "Final QA is not started."
-                : `Final QA is not started. ${qa.reason}`,
+              : `Final QA is not started. ${qa.reason}`,
     },
     ...(stopsSend("draft_checks")
       ? [{ key: "draft_checks", label: "The Draft checks are confirmed", ok: false, blocking: true, detail: checksDetail(draftChecks) }]
@@ -279,7 +262,7 @@ export function submissionChecklist(db: Db, rfp_id: string, now: Date = new Date
       detail:
         matrix.blocking.length === 0
           ? `All ${matrix.rows.filter((r) => r.type !== "Document").length} mandatory requirements show where the response meets them.`
-          : mandatoryWords(matrix.blocking, new Set(open.has("open_gates") ? gates.ids : [])),
+          : `${matrix.blocking.length} mandatory ${matrix.blocking.length === 1 ? "requirement" : "requirements"} still open: ${refList(matrix.blocking.map((r) => r.ref))}.`,
     },
     {
       // A pursue settles the gates as Triage work; any left undecided are conditions to confirm here.
