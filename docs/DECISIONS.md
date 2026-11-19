@@ -422,6 +422,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-518 | 2026-11-13 | A long read of the requirements counts its parts on the job line, and a read of the whole package also reads the files added while it ran | here | |
 | D-447 | 2026-11-08 | Who acted comes from the actor id, never the word a caller wrote: the writer stores it, every reader and page uses it, and a proposal reads as a person's only when their press started it | here | Amends D-189 |
 | D-545 | 2026-11-18 | Nothing stops a bid: final QA, its sign-off, the authorization and the receipt are records of who and what was open, never gates | here | Connor 11-18; amends D-030, D-151, D-480, D-528, D-529 |
+| D-556 | 2026-11-19 | Links fetch a page ahead on a person's intent (hover, touch, focus), never on sight; one Link component, raw next/link banned; Ask mounts once on phones | here | Connor 11-19 (speed thread) |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3381,3 +3382,10 @@ Built overnight on 16 Nov from the Lite plan (item 6) behind `policy.submission.
 - **Words.** Export's head reads "N things still open before the send" and "None of these stops the send"; its act names the record it makes, "Authorize the submission" or, with checks open, "Authorize anyway", beside "It already went out" (rule 8: Signet never sends). "Ready to send." is a state line, shown when nothing is open. The Authorize form needs only the method. Final QA shows Start whenever it can start, with "N of M questions are done".
 - **Not here.** The names `stops`, `blocking` and `OpenWorkStop` in open work now mean "open before this step"; renaming them waits for D-481 part 2 to merge. No migration, schema or enum change.
 - **Tests.** `src/lib/export/no-stops.test.ts` (both switch positions); the old refusal pins in final-qa, export, send-rules, submit-acts, compliance-matrix and open-work tests now pin what is recorded.
+
+## D-556 · 2026-11-19 · Links fetch a page ahead on a person's intent, never on sight
+- **Why.** Connor, 19 Nov: pages take 5 to 10 s. Every link used Next's default prefetch, so each link that came into view fetched its page, and each fetch rendered the root layout (the rail's acts, counts and RFPs) on the one server thread everyone waits on. Measured on the fixture build: opening Today sent 34 prefetches, Requirements 44, the RFPs list 38; every `router.refresh()` (a running job refreshes every 4 s) sent them all again.
+- **The rule.** Every link is `src/components/ui/link.tsx`. It renders Next's link with `prefetch={false}` and fetches the page ahead (`router.prefetch`) when a mouse rests on it for 80 ms, a finger touches it, or focus moves to it. `prefetch` passes through when a link must be ready before anyone points at it. ESLint bans `next/link` everywhere else.
+- **Ask on phones.** The shell no longer mounts the docked Ask panel before it knows the screen width; on a phone the docked panel mounted, then the sheet, and Ask loaded its data twice.
+- **Test.** `tests/e2e/request-budget.spec.ts`: a load of Today, Requirements or the RFPs list sends no prefetch and at most 3 requests to the app; pointing at a link fetches its page. It fails on the build before this change (34, 44 and 38 prefetches).
+- **Not here.** Rail out of the root layout (S1), several processes (S2), merge windows (S3): the speed plan, for Connor.

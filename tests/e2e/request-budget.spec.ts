@@ -33,8 +33,8 @@ for (const path of ["/today", `/rfps/${SGI}/requirements`, "/rfps"]) {
     await settled(page);
     const prefetches = seen.filter((r) => r.headers()["next-router-prefetch"] !== undefined);
     expect(describe(prefetches)).toEqual([]);
-    // The document, the shell's read and the update check: 3 is the budget, with room for none of the above.
-    expect(describe(seen).length, describe(seen).join("\n")).toBeLessThanOrEqual(4);
+    // The document, the shell's one read and the update check: 3 is the budget.
+    expect(describe(seen).length, describe(seen).join("\n")).toBeLessThanOrEqual(3);
   });
 }
 
@@ -43,7 +43,7 @@ test("pointing at a link fetches its page ahead, once", async ({ page }) => {
   await page.goto("/today");
   await settled(page);
   const before = seen.length;
-  const rfps = page.getByRole("navigation").getByRole("link", { name: "RFPs", exact: true }).first();
+  const rfps = page.getByRole("link", { name: /^RFPs\b/ }).first();
   await rfps.hover();
   await expect.poll(() => seen.slice(before).filter((r) => r.headers()["next-router-prefetch"] !== undefined).length).toBeGreaterThanOrEqual(1);
   await rfps.click();
