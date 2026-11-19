@@ -26,8 +26,8 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 const TURN = "turn-2c";
-const joanna: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: TURN, turn_id: TURN };
-const maker: Principal = { ...joanna, via: "button", correlation_id: "press-1", turn_id: undefined };
+const joana: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: TURN, turn_id: TURN };
+const maker: Principal = { ...joana, via: "button", correlation_id: "press-1", turn_id: undefined };
 
 let ran: Array<Record<string, unknown>> = [];
 
@@ -58,7 +58,7 @@ function setup() {
   const rfp = db.insert(S.rfp_opportunities).values({ rfp_name: "Words", issuer_name: "Issuer", lifecycle_state: "drafting" }).returning().get();
   const file = db
     .insert(S.package_items)
-    .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", normalized_display_name: "Addendum 2.pdf", captured_by: "joanna.neal", storage_reference: "data/packages/addendum-2.pdf" })
+    .values({ rfp_id: rfp.rfp_id, source_type: "portal_download", normalized_display_name: "Addendum 2.pdf", captured_by: "joana.neal", storage_reference: "data/packages/addendum-2.pdf" })
     .returning()
     .get();
   const line = db
@@ -66,15 +66,15 @@ function setup() {
     .values({ package_item_id: file.package_item_id, rfp_id: rfp.rfp_id, ordinal: 0, locator_type: "page", locator_value: "3", text: "Proposals are due October 30 at 2 p.m. Central.", char_count: 46 })
     .returning()
     .get();
-  const conversation = db.insert(S.ask_conversations).values({ person_id: "p-joanna", actor_id: "joanna.neal", scope: "rfp", rfp_id: rfp.rfp_id }).returning().get();
-  db.insert(S.ask_turns).values({ turn_id: TURN, conversation_id: conversation.conversation_id, ordinal: 0, actor_id: "joanna.neal", tier: "fast" }).run();
+  const conversation = db.insert(S.ask_conversations).values({ person_id: "p-joana", actor_id: "joana.neal", scope: "rfp", rfp_id: rfp.rfp_id }).returning().get();
+  db.insert(S.ask_turns).values({ turn_id: TURN, conversation_id: conversation.conversation_id, ordinal: 0, actor_id: "joana.neal", tier: "fast" }).run();
   db.insert(S.ask_parts).values({ turn_id: TURN, role: "user", step: 0, ordinal: 0, part: { type: "text", text: "Dana says the pilot starts in March. Record it." } }).run();
   const card = (id: string) => db.select().from(S.proposed_changes).where(eq(S.proposed_changes.proposed_change_id, id)).get()!;
   return { db, rfp_id: rfp.rfp_id, file: file.package_item_id, line: line.chunk_id, conversation: conversation.conversation_id, card };
 }
 
 async function minted(db: ReturnType<typeof setup>["db"], input: Record<string, unknown>, source: string | null) {
-  const r = await mintCard(db, record, joanna, input, { source });
+  const r = await mintCard(db, record, joana, input, { source });
   if (!r.ok) throw new Error(r.message);
   return r.card_id;
 }
@@ -82,11 +82,11 @@ async function minted(db: ReturnType<typeof setup>["db"], input: Record<string, 
 describe("the words a card's wording came from", () => {
   it("are read from the record Ask names, or from the person's own message, never from Ask's text", () => {
     const { db, line, file } = setup();
-    expect(resolveSource(db, line, TURN, "joanna.neal")).toMatchObject({ words: "Proposals are due October 30 at 2 p.m. Central.", label: "Addendum 2.pdf", detail: "page 3", outside: "buyer_file", ref: { source_object_type: "package_item", source_object_id: file, locator_type: "page", locator_value: "3" } });
-    expect(resolveSource(db, MESSAGE, TURN, "joanna.neal")).toMatchObject({ words: "Dana says the pilot starts in March. Record it.", label: "your message" });
-    expect(resolveSource(db, MESSAGE, TURN, "joanna.neal")).not.toHaveProperty("outside");
-    expect(resolveSource(db, "no-such-record", TURN, "joanna.neal")).toBeNull();
-    expect(resolveSource(db, MESSAGE, "another-turn", "joanna.neal")).toBeNull();
+    expect(resolveSource(db, line, TURN, "joana.neal")).toMatchObject({ words: "Proposals are due October 30 at 2 p.m. Central.", label: "Addendum 2.pdf", detail: "page 3", outside: "buyer_file", ref: { source_object_type: "package_item", source_object_id: file, locator_type: "page", locator_value: "3" } });
+    expect(resolveSource(db, MESSAGE, TURN, "joana.neal")).toMatchObject({ words: "Dana says the pilot starts in March. Record it.", label: "your message" });
+    expect(resolveSource(db, MESSAGE, TURN, "joana.neal")).not.toHaveProperty("outside");
+    expect(resolveSource(db, "no-such-record", TURN, "joana.neal")).toBeNull();
+    expect(resolveSource(db, MESSAGE, "another-turn", "joana.neal")).toBeNull();
   });
 
   it("are nothing on a practice RFP the person can't see, as the RFP itself is (D-132)", () => {
@@ -96,12 +96,12 @@ describe("the words a card's wording came from", () => {
       .values({ source_object_type: "package_item", source_object_id: db.select().from(S.package_items).get()!.package_item_id, locator_type: "page", locator_value: "3", evidence_text: "Proposals are due October 30.", captured_by: "extract.run" })
       .returning()
       .get().source_reference_id;
-    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joanna.neal" }).run();
-    expect(resolveSource(db, line, TURN, "joanna.neal")).not.toBeNull();
-    expect(resolveSource(db, ref, TURN, "joanna.neal")).not.toBeNull();
+    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joana.neal" }).run();
+    expect(resolveSource(db, line, TURN, "joana.neal")).not.toBeNull();
+    expect(resolveSource(db, ref, TURN, "joana.neal")).not.toBeNull();
     for (const source of [line, ref]) expect(resolveSource(db, source, TURN, "neil.ortiz"), source).toBeNull();
     db.update(S.practice_rfps).set({ retired_at: new Date().toISOString() }).run();
-    expect(resolveSource(db, line, TURN, "joanna.neal")).toBeNull();
+    expect(resolveSource(db, line, TURN, "joana.neal")).toBeNull();
   });
 });
 
@@ -109,7 +109,7 @@ describe("Ask's wording goes on the card only beside its source (H2a)", () => {
   it("refuses a card with no source, or one that holds no words", async () => {
     const { db, rfp_id } = setup();
     for (const source of [null, "no-such-record"]) {
-      const r = await mintCard(db, record, joanna, { rfp_id, words: "March" }, { source });
+      const r = await mintCard(db, record, joana, { rfp_id, words: "March" }, { source });
       expect(r).toMatchObject({ ok: false, code: "invalid_input" });
       expect(r.ok ? "" : r.message).toMatch(/^This card shows your wording only beside the words it came from/);
     }
@@ -120,14 +120,14 @@ describe("Ask's wording goes on the card only beside its source (H2a)", () => {
     const { db, rfp_id, line, card } = setup();
     const id = await minted(db, { rfp_id, words: "Proposals are due October 30." }, line);
     expect(card(id).preview).toMatchObject({ source: line, quotes: [{ words: "Proposals are due October 30 at 2 p.m. Central.", label: "Addendum 2.pdf", outside: "buyer_file" }] });
-    const view = (await cardViews(db, joanna, [TURN], lookup))[id];
+    const view = (await cardViews(db, joana, [TURN], lookup))[id];
     expect(view.wording).toEqual([{ name: "words", label: "The words", kind: "words", value: "Proposals are due October 30.", theirs: false }]);
     expect(view.quotes).toHaveLength(1);
     // The person's own field stays empty; the source's name is only suggested beside it.
     expect(view.person).toEqual([expect.objectContaining({ name: "where", suggested: "Addendum 2.pdf, page 3" })]);
     // From the person's own message, nothing is suggested: their own name doesn't say where the value comes from.
     const fromMessage = await minted(db, { rfp_id, words: "The pilot starts in March." }, MESSAGE);
-    expect((await cardViews(db, joanna, [TURN], lookup))[fromMessage].person?.[0].suggested).toBeNull();
+    expect((await cardViews(db, joana, [TURN], lookup))[fromMessage].person?.[0].suggested).toBeNull();
   });
 });
 
@@ -158,7 +158,7 @@ describe("the press re-reads the source and records what the person changed (H2b
     expect(r).toMatchObject({ ok: false, code: "moved_on" });
     expect(r.ok ? "" : r.message).toMatch(/the words it came from changed after this card was made/);
     expect(ran).toEqual([]);
-    expect((await cardViews(db, joanna, [TURN], lookup))[id]).toMatchObject({ stale: expect.stringMatching(/the words it came from/), fresh: true });
+    expect((await cardViews(db, joana, [TURN], lookup))[id]).toMatchObject({ stale: expect.stringMatching(/the words it came from/), fresh: true });
   });
 
   it("still needs the person's own field: Ask's wording never fills it", async () => {
@@ -171,7 +171,7 @@ describe("the press re-reads the source and records what the person changed (H2b
 
 describe("Ask names a source it read in this conversation", () => {
   const ctx = (db: ReturnType<typeof setup>["db"], conversation_id: string, read: ReadonlySet<string>) =>
-    toolsFor({ db, principal: joanna, turn_id: TURN, conversation_id, memo: { clear() {} } as never, defs: [record as unknown as ActionDef], read });
+    toolsFor({ db, principal: joana, turn_id: TURN, conversation_id, memo: { clear() {} } as never, defs: [record as unknown as ActionDef], read });
   const call = (tools: ReturnType<typeof toolsFor>, input: Record<string, unknown>) =>
     (tools.test_record_words.execute as unknown as (i: unknown, o: { toolCallId: string; messages: never[] }) => Promise<Record<string, unknown>>)(input, { toolCallId: `c-${Math.random()}`, messages: [] });
 
@@ -210,14 +210,14 @@ describe("the trusted record says it was pressed on Ask's card (H2b, review addi
       .returning()
       .get();
     const def = REGISTRY.extracted_field_confirm as unknown as ActionDef;
-    const made = await mintCard(db, def, joanna, { rfp_id, extracted_field_id: field.extracted_field_id, human_value: "City of Regina" });
+    const made = await mintCard(db, def, joana, { rfp_id, extracted_field_id: field.extracted_field_id, human_value: "City of Regina" });
     if (!made.ok) throw new Error(made.message);
     expect((await press(db, maker, { card_id: made.card_id, decision: "accepted" }, lookup)).ok).toBe(true);
     const after = db.select().from(S.extracted_fields).where(eq(S.extracted_fields.extracted_field_id, field.extracted_field_id)).get()!;
-    expect(after).toMatchObject({ status: "human_confirmed", human_value: "City of Regina", confirmed_by: "joanna.neal" });
+    expect(after).toMatchObject({ status: "human_confirmed", human_value: "City of Regina", confirmed_by: "joana.neal" });
     expect(after.source_reference_ids).toHaveLength(2);
     const kept = db.select().from(S.source_references).where(eq(S.source_references.source_reference_id, after.source_reference_ids[1])).get()!;
-    expect(kept).toMatchObject({ source_object_type: "package_item", source_object_id: file, locator_value: "3", evidence_text: "Proposals are due October 30 at 2 p.m. Central.", captured_by: "joanna.neal" });
+    expect(kept).toMatchObject({ source_object_type: "package_item", source_object_id: file, locator_value: "3", evidence_text: "Proposals are due October 30 at 2 p.m. Central.", captured_by: "joana.neal" });
     const confirmed = db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "extraction.field_confirmed")).get()!;
     expect(confirmed.metadata).toMatchObject({ via: "ask", wording: { card: made.card_id, source: null, edited: [] } });
   });
@@ -225,7 +225,7 @@ describe("the trusted record says it was pressed on Ask's card (H2b, review addi
   it("refuses a field the reader found in no words", async () => {
     const { db, rfp_id } = setup();
     const field = db.insert(S.extracted_fields).values({ rfp_id, field_name: "issuer_name", extracted_value: "City of Regina", confidence: 0.7, status: "ambiguous" }).returning().get();
-    const made = await mintCard(db, REGISTRY.extracted_field_confirm as unknown as ActionDef, joanna, { rfp_id, extracted_field_id: field.extracted_field_id, human_value: "City of Regina" });
+    const made = await mintCard(db, REGISTRY.extracted_field_confirm as unknown as ActionDef, joana, { rfp_id, extracted_field_id: field.extracted_field_id, human_value: "City of Regina" });
     expect(made).toMatchObject({ ok: false, code: "invalid_input" });
     expect(made.ok ? "" : made.message).toMatch(/^The record holds no words this value came from/);
   });
@@ -238,10 +238,10 @@ describe("the trusted record says it was pressed on Ask's card (H2b, review addi
       .returning()
       .get();
     const def = REGISTRY.library_entry_edit_approve as unknown as ActionDef;
-    const made = await mintCard(db, def, { ...joanna }, { content_item_id: entry.content_item_id, title: null, body: "Calls are recorded and kept for 90 days.", base_version: null }, { source: MESSAGE });
+    const made = await mintCard(db, def, { ...joana }, { content_item_id: entry.content_item_id, title: null, body: "Calls are recorded and kept for 90 days.", base_version: null }, { source: MESSAGE });
     if (!made.ok) throw new Error(made.message);
     expect((await press(db, maker, { card_id: made.card_id, decision: "accepted" }, lookup)).ok).toBe(true);
     const version = db.select().from(S.content_item_versions).where(eq(S.content_item_versions.version, 2)).get()!;
-    expect(version).toMatchObject({ content_item_id: entry.content_item_id, via: "ask", related_object_id: made.card_id, actor_id: "joanna.neal", body: "Calls are recorded and kept for 90 days." });
+    expect(version).toMatchObject({ content_item_id: entry.content_item_id, via: "ask", related_object_id: made.card_id, actor_id: "joana.neal", body: "Calls are recorded and kept for 90 days." });
   });
 });

@@ -25,6 +25,11 @@ async function requirements(page: Page, query = "") {
   }
   await page.goto(url + query);
   await expect(page.getByRole("list", { name: "Requirements by file" })).toBeVisible();
+  // The server draws the list before React takes it over; a row pressed before then opens nothing.
+  await page.waitForFunction(() => {
+    const main = document.querySelector("#main");
+    return !!main && Object.keys(main).some((k) => k.startsWith("__reactFiber$"));
+  });
 }
 
 test("a row turns the page to its words, and the words select their row", async ({ page }) => {
@@ -455,7 +460,7 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   const at = (await rows.nth(3).boundingBox())!;
   const cdp = await context.newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x + 120, y: at.y + 16 }] });
-  await page.waitForTimeout(700);
+  await expect(bar).toContainText("1 selected");
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await expect(bar).toContainText("1 selected");
   await expect(page.getByRole("menu")).toHaveCount(0);
