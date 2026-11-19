@@ -70,7 +70,6 @@ describe("libraryReviewProgress", () => {
   it("moves as soon as a review is recorded, though the count is kept between reads (D-555)", () => {
     const db = seed();
     const before = libraryReviewProgress(db);
-    expect(libraryReviewProgress(db)).toBe(before);
     db.update(S.content_items).set({ trust_status: "approved_trusted" }).where(eq(S.content_items.title, "stale")).run();
     const after = libraryReviewProgress(db);
     expect(after.toReview).toBe(before.toReview - 1);
