@@ -90,24 +90,24 @@ export function UnsureGroups({ rfpId, unsure, mark, unmark }: { rfpId: string; u
         </ul>
       )}
       {unsure.cards.map((c) => (
-        <GroupCard key={c.guess ?? "scan"} card={c} href={href} canEdit={!!mark} pending={pending} press={press} />
+        <GroupCard key={c.key} card={c} href={href} canEdit={!!mark} pending={pending} press={press} />
       ))}
     </section>
   );
 }
 
 function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; href: string; canEdit: boolean; pending: boolean; press: (ids: string[], kind: UnsureGuess) => void }) {
-  const { guess } = card;
+  const { kind } = card;
   const action =
-    guess && card.press && canEdit ? (
-      <Button variant="outline" aria-busy={pending || undefined} className="h-auto min-h-11 whitespace-normal text-left" onClick={() => press(card.rowIds, guess)}>
+    kind && card.press && canEdit ? (
+      <Button variant="outline" aria-busy={pending || undefined} className="h-auto min-h-11 whitespace-normal text-left" onClick={() => press(card.rowIds, kind)}>
         {card.press}
       </Button>
-    ) : guess === null ? (
+    ) : kind === null ? (
       <TextLink href={href}>Check the words</TextLink>
     ) : null;
   return (
-    <Card id={`unsure-${guess ?? "scan"}`} title={card.title} heading="h3" actions={action} bodyClassName="p-0">
+    <Card id={`unsure-${card.key}`} title={card.title} heading="h3" actions={action} bodyClassName="p-0">
       <p className="px-4 py-3 text-body text-pretty text-muted-foreground">{card.line}</p>
       {card.lessSure.length > 0 && (
         <>
@@ -121,7 +121,7 @@ function GroupCard({ card, href, canEdit, pending, press }: { card: UnsureCard; 
                   {r.label && <span className="text-meta text-muted-foreground">{r.label}</span>}
                   <span className="font-reading text-body text-pretty break-words">{r.text}</span>
                 </span>
-                {canEdit && guess !== "question" && (
+                {canEdit && kind !== "question" && (
                   <Button variant="outline" aria-busy={pending || undefined} className="min-h-11" onClick={() => press([r.id], "question")}>
                     It is a question
                   </Button>

@@ -7,7 +7,7 @@ import { listStates } from "@/lib/extract/list-confirm";
 import { unsureOf } from "@/lib/extract/read-scope";
 import { unmarkKinds } from "@/lib/extract/requirement-undo";
 import type { Principal } from "@/lib/actions/principal";
-import { cardTitle, pressWords, startUnsure } from "./start-unsure";
+import { cardOf, cardTitle, pressWords, startUnsure } from "./start-unsure";
 
 function setup() {
   const db = openDb(":memory:");
@@ -34,25 +34,37 @@ describe("startUnsure: Start's cards, one per guess (upload-to-draft P2)", () =>
     const c = row("question", "Scope of Services", "heading");
     const d = row("boilerplate", "The Contractor must keep records for 3 years.", "instruction");
     const u = startUnsure(db, rfp_id);
-    expect(u.cards.map((x) => [x.guess, x.rowIds])).toEqual([
-      ["instruction", [a, b, d]],
-      ["heading", [c]],
+    // Split rows guessed "not a question" share one card that marks boilerplate; a duty in the words stays an instruction.
+    expect(u.cards.map((x) => [x.key, x.kind, x.rowIds])).toEqual([
+      ["not_question", "boilerplate", [a, b]],
+      ["heading", "heading", [c]],
+      ["duty", "instruction", [d]],
     ]);
     expect(u.cards[0].lessSure).toEqual([{ id: b, label: "3.4.2", text: "Describe your call center hours." }]);
-    expect(u.cards[0].press).toBe("Mark 3 as instructions (the 1 below included)");
+    expect(u.cards[0].press).toBe("Mark 2 as boilerplate (the 1 below included)");
     expect(u.cards[1].press).toBe("Mark it as a heading");
     // The reads carry no heading level, so a heading group press marks level 1 (the page sends it); Undo and Mark as change it.
+    expect(u.cards[2].press).toBe("Mark it as an instruction");
     expect(u.total).toBe(listStates(db, rfp_id).reduce((n, s) => n + unsureOf(s), 0));
     expect(u.guessed).toBe(4);
   });
 
   it("words each card in plain English", () => {
-    expect(cardTitle("instruction", 141)).toBe("Signet thinks these 141 are instructions, not questions");
+    expect(cardTitle("not_question", 191)).toBe("Signet thinks these 191 are not questions");
+    expect(cardTitle("duty", 11)).toBe("Signet thinks these 11 are duties for TSI, not questions");
     expect(cardTitle("question", 11)).toBe("Signet thinks these 11 are questions");
-    expect(cardTitle("boilerplate", 1)).toBe("Signet thinks this row is standard text, not questions");
-    expect(pressWords("instruction", 141, 9)).toBe("Mark 141 as instructions (the 9 below included)");
-    expect(pressWords("instruction", 2, 2)).toBe("Mark 2 as instructions");
+    expect(cardTitle("heading", 1)).toBe("Signet thinks this row is a heading, not a question");
+    expect(pressWords("not_question", 191, 11)).toBe("Mark 191 as boilerplate (the 11 below included)");
+    expect(pressWords("duty", 2, 2)).toBe("Mark 2 as instructions");
     expect(pressWords("question", 11, 3)).toBe("Mark 11 as questions");
+  });
+
+  it("puts each group on its card by guess and reason", () => {
+    expect(cardOf({ guess: "instruction", reason: "reads_differ" })).toBe("not_question");
+    expect(cardOf({ guess: "boilerplate", reason: "reads_differ" })).toBe("not_question");
+    expect(cardOf({ guess: "instruction", reason: "duty_words" })).toBe("duty");
+    expect(cardOf({ guess: "heading", reason: "reads_differ" })).toBe("heading");
+    expect(cardOf({ guess: null, reason: "scanned_words" })).toBe("scan");
   });
 });
 

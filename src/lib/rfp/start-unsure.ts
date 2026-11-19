@@ -24,9 +24,42 @@ export interface UnsureRow {
   text: string;
 }
 
+/**
+ * Which card a row sits on. The reads' split rows Signet guesses are not questions (instruction or boilerplate) share one
+ * card that marks them boilerplate (the app's word, as Requirements and the press's message say it): on live (11-19), writers
+ * settling such rows one at a time made 29 of 33 "instruction" guesses boilerplate, and kept all 8 "boilerplate" guesses. A row whose own words name a duty (D-208) stays an
+ * instruction, on the check list. Headings order the list, so they keep their own card.
+ */
+export type CardKey = "not_question" | "duty" | "heading" | "question" | "scan";
+
+/** The kind a card's press marks its rows, or null where no kind press applies (scanned words a person reads). */
+const KIND_OF: Record<CardKey, UnsureGuess | null> = {
+  not_question: "boilerplate",
+  duty: "instruction",
+  heading: "heading",
+  question: "question",
+  scan: null,
+};
+
+export function cardOf(g: Pick<UnsureGroup, "guess" | "reason">): CardKey {
+  if (g.guess === null) return "scan";
+  if (g.reason === "duty_words")
+    return g.guess === "instruction"
+      ? "duty"
+      : g.guess === "question"
+        ? "question"
+        : g.guess === "heading"
+          ? "heading"
+          : "not_question";
+  return g.guess === "instruction" || g.guess === "boilerplate"
+    ? "not_question"
+    : g.guess;
+}
+
 export interface UnsureCard {
-  /** The guess, or null for scanned words to check. */
-  guess: UnsureGuess | null;
+  key: CardKey;
+  /** What the press marks the rows as, or null for scanned words to check. */
+  kind: UnsureGuess | null;
   title: string;
   line: string;
   /** The group press's words, or null where no kind press applies (scanned words). */
@@ -45,62 +78,126 @@ export interface StartUnsure {
   cards: UnsureCard[];
 }
 
-/** The kind's name for a count of rows, and what happens to it, in the team's words. */
-const WORDS: Record<UnsureGuess, { one: string; many: string; line: string }> = {
-  instruction: { one: "an instruction", many: "instructions", line: "Instructions stay in the buyer's files and on the check list. They get no answer." },
-  boilerplate: { one: "standard text", many: "standard text", line: "Standard text stays in the buyer's files. It gets no answer." },
-  heading: { one: "a heading", many: "headings", line: "Headings stay in the buyer's files and order the list. They get no answer." },
-  question: { one: "a question", many: "questions", line: "Signet drafts an answer for each one you mark." },
+/** Each card's words, in the team's words: the title, what happens to the rows, and the press's name for them. */
+const WORDS: Record<
+  Exclude<CardKey, "scan">,
+  { one: string; many: string; line: string; mark: [one: string, many: string] }
+> = {
+  not_question: {
+    one: "this row is not a question",
+    many: "are not questions",
+    line: "Boilerplate stays in the buyer's files. It gets no answer.",
+    mark: ["boilerplate", "boilerplate"],
+  },
+  duty: {
+    one: "this row is a duty for TSI, not a question",
+    many: "are duties for TSI, not questions",
+    line: "Instructions stay in the buyer's files and on the check list. They get no answer.",
+    mark: ["an instruction", "instructions"],
+  },
+  heading: {
+    one: "this row is a heading, not a question",
+    many: "are headings, not questions",
+    line: "Headings stay in the buyer's files and order the list. They get no answer.",
+    mark: ["a heading", "headings"],
+  },
+  question: {
+    one: "this row is a question",
+    many: "are questions",
+    line: "Signet drafts an answer for each one you mark.",
+    mark: ["a question", "questions"],
+  },
 };
 
-/** "Signet thinks these 141 are instructions, not questions." */
-export function cardTitle(guess: UnsureGuess, n: number): string {
-  const w = WORDS[guess];
-  const what = n === 1 ? `this row is ${w.one}` : `these ${n} are ${w.many}`;
-  return `Signet thinks ${what}${guess === "question" ? "" : ", not questions"}`;
+/** "Signet thinks these 191 are not questions." */
+export function cardTitle(key: Exclude<CardKey, "scan">, n: number): string {
+  const w = WORDS[key];
+  return `Signet thinks ${n === 1 ? w.one : `these ${n} ${w.many}`}`;
 }
 
-/** "Mark 141 as instructions (the 9 below included)": the button says what it does to the rows shown first (Design MUST 2). */
-export function pressWords(guess: UnsureGuess, n: number, lessSure: number): string {
-  const w = WORDS[guess];
-  const head = n === 1 ? `Mark it as ${w.one}` : `Mark ${n} as ${w.many}`;
+/** "Mark 191 as boilerplate (the 11 below included)": the button says what it does to the rows shown first (Design MUST 2). */
+export function pressWords(
+  key: Exclude<CardKey, "scan">,
+  n: number,
+  lessSure: number,
+): string {
+  const [one, many] = WORDS[key].mark;
+  const head = n === 1 ? `Mark it as ${one}` : `Mark ${n} as ${many}`;
   // When every row is listed below, the count already says so.
-  if (!lessSure || lessSure >= n || guess === "question") return head;
+  if (!lessSure || lessSure >= n || key === "question") return head;
   return `${head} (the ${lessSure} below included)`;
 }
 
 export function startUnsure(db: Db, rfp_id: string): StartUnsure {
-  const groups = unsureGroups(db, rfp_id);
-  // One card per guess: the reads can differ, or the words name a duty, and both can guess the same kind.
-  const byGuess = new Map<UnsureGuess | null, { rowIds: string[]; lessSureIds: string[] }>();
-  for (const g of groups) {
-    const at = byGuess.get(g.guess) ?? { rowIds: [], lessSureIds: [] };
+  const byCard = new Map<
+    CardKey,
+    { rowIds: string[]; lessSureIds: string[] }
+  >();
+  for (const g of unsureGroups(db, rfp_id)) {
+    const key = cardOf(g);
+    const at = byCard.get(key) ?? { rowIds: [], lessSureIds: [] };
     at.rowIds.push(...g.rowIds);
     at.lessSureIds.push(...g.lessSureIds);
-    byGuess.set(g.guess, at);
+    byCard.set(key, at);
   }
-  const shownIds = [...byGuess.values()].flatMap((g) => g.lessSureIds.slice(0, LESS_SURE_SHOWN));
-  const rows = new Map(
-    (shownIds.length ? db.select({ id: requirements.requirement_id, label: requirements.source_label, text: requirements.requirement_text }).from(requirements).where(inArray(requirements.requirement_id, shownIds)).all() : []).map((r) => [r.id, r] as const),
+  const shownIds = [...byCard.values()].flatMap((g) =>
+    g.lessSureIds.slice(0, LESS_SURE_SHOWN),
   );
-  const cards: UnsureCard[] = [...byGuess.entries()]
-    .map(([guess, g]): UnsureCard => {
-      const lessSure = g.lessSureIds.slice(0, LESS_SURE_SHOWN).flatMap((id) => (rows.has(id) ? [rows.get(id)!] : []));
-      if (guess === null) {
+  const rows = new Map(
+    (shownIds.length
+      ? db
+          .select({
+            id: requirements.requirement_id,
+            label: requirements.source_label,
+            text: requirements.requirement_text,
+          })
+          .from(requirements)
+          .where(inArray(requirements.requirement_id, shownIds))
+          .all()
+      : []
+    ).map((r) => [r.id, r] as const),
+  );
+  const cards: UnsureCard[] = [...byCard.entries()]
+    .map(([key, g]): UnsureCard => {
+      const n = g.rowIds.length;
+      if (key === "scan") {
         return {
-          guess,
-          title: `Check the words of ${count(g.rowIds.length, "scanned row")}`,
-          line: `Scanned text can have wrong words. A person reads ${plural(g.rowIds.length, "this row", "these rows")} against the page, then Signet can tell what ${plural(g.rowIds.length, "it is", "they are")}.`,
+          key,
+          kind: null,
+          title: `Check the words of ${count(n, "scanned row")}`,
+          line: `Scanned text can have wrong words. A person reads ${plural(n, "this row", "these rows")} against the page, then Signet can tell what ${plural(n, "it is", "they are")}.`,
           press: null,
           rowIds: g.rowIds,
           lessSure: [],
           lessSureMore: 0,
         };
       }
-      return { guess, title: cardTitle(guess, g.rowIds.length), line: WORDS[guess].line, press: pressWords(guess, g.rowIds.length, lessSure.length), rowIds: g.rowIds, lessSure, lessSureMore: g.lessSureIds.length - lessSure.length };
+      const lessSure = g.lessSureIds
+        .slice(0, LESS_SURE_SHOWN)
+        .flatMap((id) => (rows.has(id) ? [rows.get(id)!] : []));
+      return {
+        key,
+        kind: KIND_OF[key],
+        title: cardTitle(key, n),
+        line: WORDS[key].line,
+        press: pressWords(key, n, lessSure.length),
+        rowIds: g.rowIds,
+        lessSure,
+        lessSureMore: g.lessSureIds.length - lessSure.length,
+      };
     })
     // Guessed groups by size, then the scanned words a person checks one at a time.
-    .sort((a, b) => (a.guess === null ? 1 : 0) - (b.guess === null ? 1 : 0) || b.rowIds.length - a.rowIds.length);
+    .sort(
+      (a, b) =>
+        (a.key === "scan" ? 1 : 0) - (b.key === "scan" ? 1 : 0) ||
+        b.rowIds.length - a.rowIds.length,
+    );
   const total = cards.reduce((s, c) => s + c.rowIds.length, 0);
-  return { total, guessed: cards.filter((c) => c.guess !== null).reduce((s, c) => s + c.rowIds.length, 0), cards };
+  return {
+    total,
+    guessed: cards
+      .filter((c) => c.key !== "scan")
+      .reduce((s, c) => s + c.rowIds.length, 0),
+    cards,
+  };
 }

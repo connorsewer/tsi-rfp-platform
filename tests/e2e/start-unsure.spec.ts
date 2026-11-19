@@ -25,10 +25,11 @@ test("Start groups the unsure rows by Signet's guess, and each press has its Und
   await page.setViewportSize({ width: 1280, height: 900 });
   await start(page);
   await expect(page.getByRole("heading", { name: "Signet is unsure of 10 rows." })).toBeVisible();
-  const instructions = page.getByRole("region", { name: "Signet thinks these 8 are instructions, not questions" });
-  await expect(instructions.getByRole("button", { name: "Mark 8 as instructions (the 2 below included)" })).toBeVisible();
+  const instructions = page.getByRole("region", { name: "Signet thinks these 6 are not questions" });
+  await expect(instructions.getByRole("button", { name: "Mark 6 as boilerplate (the 2 below included)" })).toBeVisible();
   await expect(instructions.getByRole("button", { name: "It is a question" })).toHaveCount(2);
   await expect(page.getByRole("region", { name: "Signet thinks these 2 are headings, not questions" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Signet thinks these 2 are duties for TSI, not questions" }).getByRole("button", { name: "Mark 2 as instructions" })).toBeVisible();
   await shot(page, "start-unsure-1280");
 
   // One row out of the group: it becomes a question, and Undo puts it back unsure.
@@ -39,11 +40,11 @@ test("Start groups the unsure rows by Signet's guess, and each press has its Und
   await expect(page.getByRole("heading", { name: "Signet is unsure of 10 rows." })).toBeVisible();
 
   // The whole group in one press.
-  await instructions.getByRole("button", { name: "Mark 8 as instructions (the 2 below included)" }).click();
-  await expect(page.getByText(/^8 marked Instruction\. By /)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Signet is unsure of 2 rows." })).toBeVisible();
+  await instructions.getByRole("button", { name: "Mark 6 as boilerplate (the 2 below included)" }).click();
+  await expect(page.getByText(/^6 marked Boilerplate\. By /)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Signet is unsure of 4 rows." })).toBeVisible();
   await shot(page, "start-unsure-after-press-1280");
-  await page.locator("#main").getByRole("listitem").filter({ hasText: /^8 marked Instruction/ }).getByRole("button", { name: "Undo" }).click();
+  await page.locator("#main").getByRole("listitem").filter({ hasText: /^6 marked Boilerplate/ }).getByRole("button", { name: "Undo" }).click();
   await expect(page.getByRole("heading", { name: "Signet is unsure of 10 rows." })).toBeVisible();
 });
 
@@ -59,7 +60,7 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     await shot(page, "lite-start-unsure-1280");
     await page.setViewportSize({ width: 400, height: 860 });
-    const press = page.getByRole("button", { name: "Mark 8 as instructions (the 2 below included)" });
+    const press = page.getByRole("button", { name: "Mark 6 as boilerplate (the 2 below included)" });
     const box = (await press.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeLessThanOrEqual(64);
@@ -71,14 +72,14 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await page.waitForTimeout(600);
     await shot(page, "lite-start-unsure-dark-1280");
     await page.emulateMedia({ colorScheme: "light" });
-    await page.getByRole("button", { name: "Mark 8 as instructions (the 2 below included)" }).click();
-    await expect(page.getByText(/^8 marked Instruction\. By /)).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Signet is unsure of 2 rows." })).toBeVisible();
-    await expect(page.locator("#main").getByRole("link", { name: "Show the 8" })).toBeVisible();
+    await page.getByRole("button", { name: "Mark 6 as boilerplate (the 2 below included)" }).click();
+    await expect(page.getByText(/^6 marked Boilerplate\. By /)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Signet is unsure of 4 rows." })).toBeVisible();
+    await expect(page.locator("#main").getByRole("link", { name: "Show the 6" })).toBeVisible();
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).not.toContainText("Start Start");
     await shot(page, "lite-start-after-press-1280");
-    await page.locator("#main").getByRole("listitem").filter({ hasText: /^8 marked Instruction/ }).getByRole("button", { name: "Undo" }).click();
+    await page.locator("#main").getByRole("listitem").filter({ hasText: /^6 marked Boilerplate/ }).getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("heading", { name: "Signet is unsure of 10 rows." })).toBeVisible();
   } finally {
     await page.setViewportSize({ width: 1280, height: 900 });
