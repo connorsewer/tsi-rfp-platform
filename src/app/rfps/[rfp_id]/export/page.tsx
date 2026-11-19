@@ -1,5 +1,5 @@
 import { countLocale } from "@/lib/format/count";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
@@ -120,7 +120,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
 
   // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
   const readyToSend = !!send && send.stops.length === 0 && !send.authorized;
-  const hasNotes = places.toConfirm > 0 || marks.unmarked > 0 || marks.no_cost > 0;
+  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0;
   const sendNotes = (
     <>
       {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
@@ -128,6 +128,13 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
         <Quiet>
           {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
           <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
+        </Quiet>
+      )}
+      {/* Item 4 S2: a record of what Signet placed outside Word, so the team can look before export. Never a stop. */}
+      {places.placedBySignet > 0 && (
+        <Quiet>
+          {countLocale(places.placedBySignet, "answer")} {places.placedBySignet === 1 ? "goes" : "go"} outside Word, placed by Signet.{" "}
+          <TextLink inline href={`/rfps/${rfp_id}/requirements`}>See them on Requirements</TextLink>
         </Quiet>
       )}
       {/* D-451: the buyer's X columns. Neither line blocks the download. */}
@@ -205,7 +212,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 what={
                   <>
                     {open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
-                    {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} a person sent somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
+                    {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} that {places.leftOut === 1 ? "goes" : "go"} somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
                   </>
                 }
                 tip="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under “Not yet approved”."

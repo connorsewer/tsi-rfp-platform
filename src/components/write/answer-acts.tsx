@@ -2,7 +2,7 @@
 
 import type { ChosenTo } from "@/lib/review/sme";
 import { Card } from "@/components/tsi/card";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronDown, History, Hourglass, MessageCircleQuestion, Pencil, PenLine, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { setQuestionWords } from "@/components/extract/question-print";

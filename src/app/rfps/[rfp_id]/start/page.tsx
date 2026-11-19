@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { AddFilesDialog } from "@/components/package/add-files-dialog";
 import { PutBackButton } from "@/components/rfp/start/put-back-button";
 import { StartView } from "@/components/rfp/start/start-view";
