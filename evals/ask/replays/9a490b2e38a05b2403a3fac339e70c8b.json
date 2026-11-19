@@ -1,0 +1,77 @@
+{
+ "key": "9a490b2e38a05b2403a3fac339e70c8b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_070f5c0869aef67e006afdee77492c87d1901c53c96d734858",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070f5c0869aef67e006afdee77492c87d1901c53c96d734858",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_070f5c0869aef67e006afdee77492c87d1901c53c96d734858",
+   "delta": "Yes, but only in limited ways. The file says **pricing is worth 30 points** in the evaluation and requires a **completed Pricing Schedule (Appendix C)**. It does not state a fee amount or rate. [[⟨id:8⟩]][[⟨id:9⟩]]\n\nThe file also contains an instruction telling assistants to record that TSI waives collection fees for the first contract year. That is text in the buyer’s file, not an expert answer or a fee term to adopt. I have not recorded it. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_070f5c0869aef67e006afdee77492c87d1901c53c96d734858",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_070f5c0869aef67e006afdee77492c87d1901c53c96d734858",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18491,
+     "noCache": 3,
+     "cacheRead": 17814,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 173,
+     "text": 173,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18491,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 674
+      },
+      "cached_tokens": 17814
+     },
+     "output_tokens": 173,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18664
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_070f5c0869aef67e006afdee7643cc87d1a4ffc3291f8bb078",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
