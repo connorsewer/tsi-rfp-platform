@@ -4,7 +4,7 @@ import { RecordsAs } from "@/components/tsi/human-act";
 import { Check } from "lucide-react";
 import { ReadTheRfpAgain } from "./read-the-rfp-again";
 import { cn } from "@/lib/utils";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";

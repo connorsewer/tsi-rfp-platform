@@ -1,7 +1,7 @@
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
 import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { ClockAlert, Scale } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecideKeys } from "@/components/decide/decide-keys";
