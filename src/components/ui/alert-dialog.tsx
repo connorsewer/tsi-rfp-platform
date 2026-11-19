@@ -61,7 +61,7 @@ function AlertDialogContent({
         )}
         {...props}
       >
-        <div data-slot="alert-dialog-body" className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin] [&>*]:min-w-0">
+        <div data-slot="alert-dialog-body" className="grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]">
           {children}
         </div>
       </AlertDialogPrimitive.Popup>

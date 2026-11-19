@@ -578,6 +578,16 @@
   ::selection {
     background: var(--selection);
   }
+  /*
+   * A pop-up window's content never sets its width. Its body, and the one form or wrapper inside it,
+   * lay out in a single column as wide as the window, so a long chosen value or file name ends in an
+   * ellipsis instead of pushing fields and buttons past the right edge. In the base layer, so a
+   * grid-cols class on that wrapper (two columns from sm up, say) still wins.
+   */
+  :is([data-slot="dialog-body"], [data-slot="alert-dialog-body"]),
+  :is([data-slot="dialog-body"], [data-slot="alert-dialog-body"]) > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @layer components {

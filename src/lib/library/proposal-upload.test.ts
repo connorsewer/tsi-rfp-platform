@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { decideCandidate, libraryInbox } from "./inbox";
-import { addedBidKey, addedProposalsFor, addSubmittedProposal, isAddedBid } from "./proposal-upload";
+import { addedBidKey, addedProposalsFor, addSubmittedProposal, isAddedBid, type ProposalAdded } from "./proposal-upload";
 import { importShipped, shippedEvidence } from "./shipped";
 
 const LICENSES =
@@ -62,7 +62,8 @@ const NOW = new Date("2026-10-19T17:00:00Z");
 const store = fs.mkdtempSync(path.join(os.tmpdir(), "proposals-"));
 afterAll(() => fs.rmSync(store, { recursive: true, force: true }));
 const add = async (db: Db, buffer: Buffer, extra: { buyer?: string; sent_on?: string | null; file_name?: string } = {}) =>
-  addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", storeDir: store, ...extra }, NOW);
+  // The AI reader is off in these tests, so every add is read at once.
+  addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer, buyer: "Denver Health", sent_on: "2026-10-01", actor_id: "nikki.parker", storeDir: store, ...extra }, NOW) as Promise<ProposalAdded | { ok: false; message: string }>;
 
 describe("adding a submitted proposal (D-254)", () => {
   it("matches each answer to the library, leaves pricing out, and records who added it", async () => {
@@ -128,7 +129,7 @@ describe("adding a submitted proposal (D-254)", () => {
     // 01:20 UTC on the 20th is 7:20 PM on the 19th in Central, the team's day when it is added ten minutes later.
     const evening = new Date("2026-10-20T01:30:00Z");
     const r = await addSubmittedProposal(db, { file_name: "TSI Response to Denver Health.docx", buffer: await proposal(RESPONSE, "2026-10-20T01:20:00Z"), buyer: "Denver Health", sent_on: null, actor_id: "nikki.parker", storeDir: store }, evening);
-    expect(r.ok && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-19"));
+    expect(r.ok && "bid_key" in r && r.bid_key).toBe(addedBidKey("Denver Health", "2026-10-19"));
   });
 
   it("says what is wrong instead of adding", async () => {
