@@ -8,7 +8,7 @@ import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";

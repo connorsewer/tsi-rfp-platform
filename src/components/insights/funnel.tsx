@@ -1,5 +1,5 @@
 import { usdCompact } from "@/lib/format/money";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { Funnel } from "@/lib/insights/leadership";
 import { cn } from "@/lib/utils";
 import { foldPassReasons } from "@/lib/insights/panel";

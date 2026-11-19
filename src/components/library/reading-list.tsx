@@ -2,7 +2,7 @@
 
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { Circle } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { LobTag } from "@/components/tsi/lob-tag";

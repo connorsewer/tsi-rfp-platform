@@ -1,5 +1,5 @@
 import { Cpu } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { buttonVariants } from "@/components/ui/button";
 import { Avatar } from "@/components/tsi/avatar";
 import { Card } from "@/components/tsi/card";
