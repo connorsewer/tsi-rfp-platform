@@ -11,6 +11,7 @@ import { ANSWER_DESTINATION, type AnswerDestination, type WorkflowEventType } fr
 import { DESTINATION_WORDS, isDestination, placeInSentence, type Shown } from "./destination-words";
 import { package_items, requirements, workflow_events } from "@/lib/domain/schema";
 import { count } from "@/lib/format/count";
+import { typeByRule } from "@/lib/domain/actor-kind";
 import { actorName } from "@/lib/shell/people";
 import { fileOfRows } from "./list-confirm";
 import { headingPaths, inDocumentOrder, isHeading } from "./outline";
@@ -49,6 +50,10 @@ export interface Destination {
   at: string | null;
   /** The heading it comes from, on `section`. */
   heading: { id: string; text: string } | null;
+  /** Item 4 S2: the row is a heading. The to-confirm count is of answers, so a heading is not in it. */
+  isHeading?: boolean;
+  /** Item 4 S2: Signet set it (placeFirm), on `own` or `section`. */
+  bySignet?: boolean;
 }
 
 type Row = typeof requirements.$inferSelect;
@@ -60,18 +65,22 @@ const FORM_FILES = ["submission_form", "pricing_form"];
 
 /** A question's own suggestion, from its answer type, its answer cell and the file it was read from. */
 function suggestOne(r: Row, file: { name: string | null; type: string } | undefined): Suggestion {
-  if (takesFile(r)) return { value: "upload", reason: "Its answer type is File upload.", firm: true };
-  if (r.response_type === "portal_text") return { value: "portal", reason: "Its answer type is Portal text.", firm: true };
-  if (r.answer_slot) return { value: "spreadsheet", reason: "It has an answer cell in the buyer's spreadsheet.", firm: true };
-  if (file && FORM_FILES.includes(file.type)) return { value: "buyer_form", reason: `It was read from ${file.name ?? "one of the buyer's forms"}, one of the buyer's forms.`, firm: true };
-  // An answer type the reader gave, with nothing else behind it: a person confirms it.
-  if (r.response_type === "form" || r.response_type === "pricing") return { value: "buyer_form", reason: `Its answer type is ${r.response_type === "form" ? "Form" : "Pricing"}.`, firm: false };
-  return { value: "word", reason: "It is answered in our response.", firm: false };
+  if (takesFile(r)) return { value: "upload", reason: "Its answer type is File upload.", basis: "file_upload" };
+  if (r.response_type === "portal_text") return { value: "portal", reason: "Its answer type is Portal text.", basis: "portal_type" };
+  if (r.answer_slot) return { value: "spreadsheet", reason: "It has an answer cell in the buyer's spreadsheet.", basis: "answer_cell" };
+  if (file && FORM_FILES.includes(file.type)) return { value: "buyer_form", reason: `It was read from ${file.name ?? "one of the buyer's forms"}, one of the buyer's forms.`, basis: "form_file" };
+  if (r.response_type === "form" || r.response_type === "pricing") return { value: "buyer_form", reason: `Its answer type is ${r.response_type === "form" ? "Form" : "Pricing"}.`, basis: "form_type" };
+  return { value: "word", reason: "It is answered in our response.", basis: "default" };
 }
 
 type PlaceRead = NonNullable<Row["place_read"]>;
-/** What the RFP says. It is firm unless the row's own facts point somewhere else than Word and than what it says. */
-const saidSo = (p: PlaceRead, own?: Suggestion): Suggestion => ({ value: p.value as Shown, reason: `The RFP says "${p.quote}".`, said: true, firm: !own || own.value === "word" || own.value === p.value });
+/** What the RFP says. Where the row's own facts point somewhere other than Word and other than what it says, the two disagree. */
+const saidSo = (p: PlaceRead, own?: Suggestion): Suggestion => ({
+  value: p.value as Shown,
+  reason: `The RFP says "${p.quote}".`,
+  said: true,
+  basis: !own || own.value === "word" || own.value === p.value ? "rfp_words" : "rfp_words_disagree",
+});
 
 /**
  * The rows of a heading's section: every row whose heading path runs through it. The path is the
@@ -87,12 +96,28 @@ interface Worked {
   suggestion: Map<string, Suggestion>;
 }
 
+/** What a suggestion rests on. `firmSuggestion` says which of these Signet sets by itself (item 4 S2). */
+export type SuggestionBasis =
+  | "rfp_words" // D-248: the RFP's instructions say where it goes.
+  | "rfp_words_disagree" // the RFP's words, against the row's own facts that point to another place than Word.
+  | "answer_cell" // it has an answer cell in the buyer's spreadsheet.
+  | "file_upload" // its answer type is File upload.
+  | "portal_type" // its answer type is Portal text.
+  | "form_file" // its source file's type (package_items.document_type) is a submission or pricing form: the form holds its answer.
+  | "form_type" // its answer type is Form or Pricing, which the reader gave, with nothing else behind it.
+  | "heading_all" // a heading: every question under it goes there.
+  | "heading_some" // a heading: most, not all, of its questions go there.
+  | "default"; // nothing points anywhere: our Word response.
+
 /**
- * `firm`: the reason is a fact about the row, not a guess (item 4 S2): the RFP's own words, an answer cell, an answer
- * type of File upload or Portal, a buyer's form file, or a heading whose every question goes there firmly. Signet sets
- * a firm place by itself (placeFirm); any other is left for a person to confirm.
+ * Item 4 S2. Firm means a fact about the row, never a guess, because a wrong place takes an answer out of Word unseen.
+ * Pure: one place for the rule. A heading is never firm, as Signet stores only on questions.
  */
-type Suggestion = { value: Shown; reason: string; said?: boolean; firm: boolean };
+export function firmSuggestion(basis: SuggestionBasis): boolean {
+  return basis === "rfp_words" || basis === "answer_cell" || basis === "file_upload" || basis === "portal_type" || basis === "form_file";
+}
+
+type Suggestion = { value: Shown; reason: string; said?: boolean; basis: SuggestionBasis };
 
 function work(db: Db, rfp_id: string): Worked {
   const rows = inDocumentOrder(db, rfp_id);
@@ -130,16 +155,13 @@ function work(db: Db, rfp_id: string): Worked {
       tally.set(v, (tally.get(v) ?? 0) + 1);
     }
     const top = [...tally.entries()].sort((a, b) => b[1] - a[1]);
-    if (!top.length) return suggestion.set(r.requirement_id, { value: "word", reason: "There are no questions under it yet.", firm: false });
+    if (!top.length) return suggestion.set(r.requirement_id, { value: "word", reason: "There are no questions under it yet.", basis: "default" });
     const [value, n] = top.length > 1 && top[0][1] === top[1][1] ? (["word", tally.get("word") ?? 0] as const) : top[0];
     const every = n === asked.length;
-    suggestion.set(r.requirement_id, { value, reason: every ? `Every question under it goes there.` : `${n} of ${count(asked.length, "question")} under it go there.`, firm: every && asked.every((q) => suggestion.get(q.requirement_id)!.firm) });
+    suggestion.set(r.requirement_id, { value, reason: every ? `Every question under it goes there.` : `${n} of ${count(asked.length, "question")} under it go there.`, basis: every ? "heading_all" : "heading_some" });
   });
   return { rows, paths, suggestion };
 }
-
-/** Who set a place, in words: Signet for its own firm places, else the person. */
-const placedBy = (id: string | null, roster?: Map<string, string>) => (!id ? null : id === PLACE_SET_ACTOR ? "Signet" : actorName(id, roster));
 
 function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destination> {
   const paths = w.paths;
@@ -147,20 +169,20 @@ function resolve(w: Worked, roster?: Map<string, string>): Map<string, Destinati
   for (const r of w.rows) {
     if (!carries(r)) continue;
     const s = w.suggestion.get(r.requirement_id)!;
-    const base = { suggested: s.value, reason: s.reason, said: !!s.said, by: null, at: null, heading: null };
+    const base = { suggested: s.value, reason: s.reason, said: !!s.said, by: null, at: null, heading: null, ...(isHeading(r) && { isHeading: true }) };
     if (takesFile(r)) {
       out.set(r.requirement_id, { ...base, value: "upload", from: "file" });
       continue;
     }
     if (r.destination) {
-      out.set(r.requirement_id, { ...base, value: r.destination, from: "own", by: placedBy(r.destination_by, roster), at: r.destination_at });
+      out.set(r.requirement_id, { ...base, value: r.destination, from: "own", by: r.destination_by ? actorName(r.destination_by, roster) : null, at: r.destination_at, ...(r.destination_by === PLACE_SET_ACTOR && { bySignet: true }) });
       continue;
     }
     // The nearest heading above with a value; a heading's own path ends with itself, so it is skipped.
     const above = (paths.get(r.requirement_id) ?? []).filter((h) => h.requirement_id !== r.requirement_id);
     const h = [...above].reverse().find((x) => x.destination);
     if (h?.destination) {
-      out.set(r.requirement_id, { ...base, value: h.destination, from: "section", by: placedBy(h.destination_by, roster), at: h.destination_at, heading: { id: h.requirement_id, text: h.requirement_text } });
+      out.set(r.requirement_id, { ...base, value: h.destination, from: "section", by: h.destination_by ? actorName(h.destination_by, roster) : null, at: h.destination_at, heading: { id: h.requirement_id, text: h.requirement_text }, ...(h.destination_by === PLACE_SET_ACTOR && { bySignet: true }) });
       continue;
     }
     out.set(r.requirement_id, { ...base, value: s.value, from: "suggested" });
@@ -387,42 +409,37 @@ export function confirmDestinations(db: Db, principal: Principal, input: { rfp_i
 export const PLACE_SET_ACTOR = "extract.placeSet";
 
 /**
- * Item 4 S2. After reading, Signet sets where an answer goes when its suggestion is firm (the RFP's own words, an answer
- * cell, a File upload or Portal answer type, a buyer's form file, or a heading whose every question goes there firmly),
+ * Item 4 S2. After reading, Signet sets where a question's answer goes when its suggestion is firm (`firmSuggestion`),
  * so export follows it (D-250 follows only a set place) and nobody is asked to confirm it. The same write as a person's
- * Confirm, as Signet, under the read's correlation id: one `requirement.destination_set` per row, undone by its reverser.
- * A Word suggestion is never stored, as with Confirm. A row a person placed, or any row with a place event before (a
- * person's Undo of Signet's place stands), is left as it is. No model call. Returns how many rows it set.
+ * Confirm, as Signet, under the read's correlation id: one `requirement.destination_set` per question, undone by its
+ * reverser. A Word suggestion is never stored, as with Confirm. No model call. Returns how many questions it set.
  */
 export function placeFirm(db: Db, input: { rfp_id: string; correlation_id: string }): { placed: number } {
   const w = work(db, input.rfp_id);
-  const before = resolve(w);
-  const ids = w.rows.map((r) => r.requirement_id);
-  const placedBefore = new Set(
-    ids.length
-      ? db
-          .select({ id: workflow_events.related_object_id })
-          .from(workflow_events)
-          .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.event_type, "requirement.destination_set"), inArray(workflow_events.related_object_id, ids)))
-          .all()
-          .map((e) => e.id)
-      : [],
+  const now = resolve(w);
+  // Only a question on the list that nobody is unsure of: a split row's place waits until it is settled.
+  const rows = w.rows.filter((r) => r.kind === "question" && !r.second_read_kind && !takesFile(r) && now.get(r.requirement_id)?.from === "suggested");
+  if (!rows.length) return { placed: 0 };
+  // A person's choice stands both ways: a row with a person's place event (a confirm, change, clear or Undo), or one
+  // Signet placed before, is left as it is, so a person's Undo of Signet's place is not done again on a later read.
+  const decided = new Set(
+    db
+      .select({ id: workflow_events.related_object_id, actor_id: workflow_events.actor_id, actor_type: typeByRule() })
+      .from(workflow_events)
+      .where(and(eq(workflow_events.rfp_id, input.rfp_id), eq(workflow_events.event_type, "requirement.destination_set"), inArray(workflow_events.related_object_id, rows.map((r) => r.requirement_id))))
+      .all()
+      .filter((e) => e.actor_type !== "system" || e.actor_id === PLACE_SET_ACTOR)
+      .map((e) => e.id),
   );
   const signet = { actor_id: PLACE_SET_ACTOR, correlation_id: input.correlation_id, via: "task" as const };
-  const now = new Map<string, AnswerDestination | null>();
   let placed = 0;
   db.transaction(() => {
-    for (const r of w.rows) {
-      const above = (w.paths.get(r.requirement_id) ?? []).filter((h) => h !== r);
-      const given = [...above].reverse().map((h) => now.get(h.requirement_id)).find((v) => v) ?? null;
-      let value: AnswerDestination | null = r.destination;
-      const s = w.suggestion.get(r.requirement_id);
-      if (s?.firm && s.value !== "word" && before.get(r.requirement_id)?.from === "suggested" && !placedBefore.has(r.requirement_id) && given !== s.value) {
-        write(db, signet, r, s.value as AnswerDestination, "confirmed");
-        value = s.value as AnswerDestination;
-        placed++;
-      }
-      if (isHeading(r)) now.set(r.requirement_id, value);
+    for (const r of rows) {
+      const s = w.suggestion.get(r.requirement_id)!;
+      if (decided.has(r.requirement_id) || s.value === "word" || !firmSuggestion(s.basis)) continue;
+      // Stored on the question itself, never on its heading: a question added under the heading later has no firm reason of its own.
+      write(db, signet, r, s.value as AnswerDestination, "confirmed");
+      placed++;
     }
   });
   return { placed };
@@ -471,11 +488,12 @@ export function saidCount(map: Map<string, Destination>): number {
 }
 
 /**
- * The count the page asks a person about: suggestions that send an answer somewhere other than our
- * Word response. A Word suggestion is where an answer goes anyway, so it isn't held up as a question.
+ * The count the page asks a person about: questions whose suggestion sends the answer somewhere other than our
+ * Word response. A Word suggestion is where an answer goes anyway, so it isn't held up as a question. A heading is
+ * not an answer, so it is not counted (item 4 S2): its questions are, one by one.
  */
 export function toConfirm(map: Map<string, Destination>): number {
-  return [...map.values()].filter((d) => d.from === "suggested" && d.value !== "word").length;
+  return [...map.values()].filter((d) => d.from === "suggested" && d.value !== "word" && !d.isHeading).length;
 }
 
 /** A place Ask set goes back to what it was, while the row still has the one it was given. */
@@ -503,13 +521,23 @@ const reverseDestination: Reverser = (db, e, by) => {
 
 /** Rows a person placed, for Read again: a row someone placed is a row someone worked on. */
 export function placedRows(db: Db, rfp_id: string): string[] {
-  return db
+  const set = db
     .select({ id: requirements.requirement_id, d: requirements.destination })
     .from(requirements)
     .where(eq(requirements.rfp_id, rfp_id))
     .all()
     .filter((r) => r.d)
     .map((r) => r.id);
+  // Item 4 S2: a row whose place a person changed, cleared or undid is theirs too, so Read again keeps it and Signet
+  // does not place it again.
+  const person = db
+    .select({ id: workflow_events.related_object_id, actor_type: typeByRule() })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement.destination_set")))
+    .all()
+    .filter((e) => e.actor_type !== "system" && e.id)
+    .map((e) => e.id!);
+  return [...new Set([...set, ...person])];
 }
 
 const READ_ACTOR = "extract.readPlaces";
