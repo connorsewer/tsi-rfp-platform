@@ -154,7 +154,9 @@ describe("the checklist's final QA item", () => {
     confirmNoArtifacts(db, { rfp_id: rfp.rfp_id, actor_id: NIKKI, note: "The solicitation asks for the response only." });
 
     expect(item()).toMatchObject({ label: "Final QA is signed off", ok: false, blocking: true });
-    expect(item().detail).toBe("Final QA is not started. 1 of 2 questions is not done yet.");
+    // S-34: one row per fact. The questions row says how many are not done, so this row does not say it again.
+    expect(item().detail).toBe("Final QA is not started.");
+    expect(submissionChecklist(db, rfp.rfp_id).find((i) => i.key === "questions_approved")!.detail).toContain("1 question is not done yet.");
 
     approve(db, db.select().from(S.response_items).all().find((r) => r.status === "drafted")!.response_item_id);
     expect(item().detail).toBe("Every question is done. Final QA is not started.");

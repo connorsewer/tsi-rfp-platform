@@ -75,14 +75,14 @@ export function toConfirm(r: OpenWorkReads): { answers: number; blanks: string[]
 }
 
 /** Gates a person has not decided. */
-export function gatesNotDecided(r: OpenWorkReads): { refs: string[]; open: boolean } {
-  const refs = r.db
+export function gatesNotDecided(r: OpenWorkReads): { ids: string[]; refs: string[]; open: boolean } {
+  const ids = r.db
     .select({ requirement_id: requirement_gates.requirement_id })
     .from(requirement_gates)
     .where(and(eq(requirement_gates.rfp_id, r.rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
     .all()
-    .map((g) => r.ref(g.requirement_id, "a requirement"));
-  return { refs, open: refs.length > 0 };
+    .map((g) => g.requirement_id);
+  return { ids, refs: ids.map((id) => r.ref(id, "a requirement")), open: ids.length > 0 };
 }
 
 /** The buyer's forms and exhibits (D-150, D-021, D-024), and the package items marked pricing or submission form. */
