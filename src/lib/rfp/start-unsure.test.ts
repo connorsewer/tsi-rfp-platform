@@ -109,4 +109,13 @@ describe("changeRequirementKindsEach: the not-questions card in one press", () =
       { kind: "question", second_read_kind: "heading" },
     ]);
   });
+
+  it("still marks the other kinds when one changes no row, and says which did not change", () => {
+    const { db, rfp_id, row } = setup();
+    const person = db.insert(people).values({ name: "Joana", email: "joana@example.test" }).returning().get();
+    const instruction = row("question", "Submit three bound copies.", "instruction");
+    const already = row("boilerplate", "All rights reserved.", null);
+    const marked = changeRequirementKindsEach(db, { rfp_id, actor_id: person.person_id, marks: [{ kind: "instruction", requirement_ids: [instruction] }, { kind: "boilerplate", requirement_ids: [already] }] });
+    expect(marked).toEqual({ ok: true, message: "1 marked Instruction. Nothing changed: it is already marked Boilerplate.", batch: expect.any(String) });
+  });
 });

@@ -347,10 +347,13 @@ export function changeRequirementKindsEach(db: Db, input: Via & { rfp_id: string
   const marks = input.marks.filter((m) => m.requirement_ids.length);
   if (!marks.length) return { ok: false, message: "Choose at least one requirement." };
   const batch = randomUUID();
-  const said = marks.map((m) => changeRequirementKinds(db, { rfp_id: input.rfp_id, requirement_ids: m.requirement_ids, kind: m.kind, heading_level: m.kind === "heading" ? 1 : null, actor_id: input.actor_id, via: input.via, batch }));
-  const done = said.filter((r) => r.ok);
-  if (!done.length) return { ok: false, message: said.map((r) => r.message).join(" ") };
-  return { ok: true, message: done.map((r) => r.message).join(" "), batch };
+  // One transaction, so an error part way rolls back every kind. A kind that changes no row (each one a question with a
+  // draft, say) is not an error: the other kinds still change, and its own words stay in the message, so the person sees it.
+  const said = db.transaction((tx) =>
+    marks.map((m) => changeRequirementKinds(tx as unknown as Db, { rfp_id: input.rfp_id, requirement_ids: m.requirement_ids, kind: m.kind, heading_level: m.kind === "heading" ? 1 : null, actor_id: input.actor_id, via: input.via, batch })),
+  );
+  const message = said.map((r) => r.message).join(" ");
+  return said.some((r) => r.ok) ? { ok: true, message, batch } : { ok: false, message };
 }
 
 /** D-306: the "How required" words, for messages. */

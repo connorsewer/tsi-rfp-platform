@@ -28,8 +28,9 @@ export interface UnsureRow {
  * Which card a row sits on. The reads' split rows that Signet guesses are not questions (instruction or boilerplate) share
  * one card: to a writer the choice is "question or not" (on live, 11-19, writers made 39 of 43 such rows not questions).
  * Its press marks each row as its own guess, so an instruction stays on the check list; a writer who wants boilerplate
- * marks the row on Requirements. A row whose own words name a duty (D-208) has its own card. Headings order the list, so
- * they keep their own card too.
+ * marks the row on Requirements. A row whose own words name a duty (D-208) and that Signet guesses an instruction has its
+ * own card; a duty-words row Signet guesses boilerplate goes on the not-questions card and is marked boilerplate, its own
+ * guess. So the duty card is not every duty-words row. Headings order the list, so they keep their own card too.
  */
 export type CardKey = "not_question" | "duty" | "heading" | "question" | "scan";
 
