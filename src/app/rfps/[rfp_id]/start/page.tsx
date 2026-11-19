@@ -10,7 +10,9 @@ import { putBackPreview } from "@/lib/draft/take-back";
 import { count } from "@/lib/format/count";
 import { rfpFrameForPage } from "@/lib/rfp/frame";
 import { startPage } from "@/lib/rfp/start";
+import { buyerQaCounts } from "@/lib/rfp/buyer-questions";
 import { startUnsure } from "@/lib/rfp/start-unsure";
+import { startCount } from "@/lib/rfp/tab-counts";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
@@ -50,6 +52,8 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
     <AddFilesDialog rfpId={rfp_id} actorId={signed.actorId} submit={addFiles} hasRequirements={frame.counts.requirements > 0} reread={rereadAction} earlier={earlier} replace={replacesFileAction} />
   ) : null;
   // Upload-to-draft P2: the unsure rows by Signet's guess. Read only while there are any, so a settled RFP pays nothing.
-  const unsure = page.unsure > 0 ? <UnsureGroups rfpId={rfp_id} unsure={startUnsure(db, rfp_id)} mark={canEdit ? changeKindsEachAction : undefined} unmark={canEdit ? unmarkKindsAction : undefined} /> : null;
-  return <StartView page={page} primary={primary} addFiles={addFilesButton} unsure={unsure} />;
+  // P2b: the one number Start lists for a person, the same the Start tab and Today show.
+  const needs = startCount(db, rfp_id);
+  const unsure = needs.unsure > 0 ? <UnsureGroups rfpId={rfp_id} unsure={startUnsure(db, rfp_id)} mark={canEdit ? changeKindsEachAction : undefined} unmark={canEdit ? unmarkKindsAction : undefined} /> : null;
+  return <StartView page={page} primary={primary} addFiles={addFilesButton} unsure={unsure} needs={needs} buyerAnswered={needs.buyer > 0 ? buyerQaCounts(db, rfp_id).answered : 0} />;
 }

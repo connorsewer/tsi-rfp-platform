@@ -17,10 +17,11 @@ const TAB =
 /**
  * D-516. Signet Lite's bar: five tabs, then Go or no-go apart, "More views", and a way back to Full. The tabs are
  * places over the same pages Full shows, so it never hides one: every other view is in the one "More views" menu,
- * grouped by tab, two presses away (gap review item 1). There is no second row of views. No stepper, no "the RFP is
- * here" dot and no counts: Start says where the RFP is, and the breadcrumb names the view on screen.
+ * grouped by tab, two presses away (gap review item 1). There is no second row of views. No stepper and no "the RFP is
+ * here" dot: Start says where the RFP is, and the breadcrumb names the view on screen. Start carries one count, what it
+ * lists for a person (`startCount`, upload-to-draft P2b), hidden at 0; the other tabs carry none until theirs is cheap.
  */
-export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: React.ReactNode; has?: { matrix?: boolean } }) {
+export function LiteBar({ rfpId, status, has = {}, startCount = 0 }: { rfpId: string; status?: React.ReactNode; has?: { matrix?: boolean }; startCount?: number }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const router = useRouter();
@@ -42,6 +43,7 @@ export function LiteBar({ rfpId, status, has = {} }: { rfpId: string; status?: R
         className={cn(TAB, on ? cn("text-foreground", line ? "border-transparent" : "border-foreground") : "border-transparent text-muted-foreground hover:text-foreground")}
       >
         {t.label}
+        {t.key === "start" && startCount > 0 && <span className="ml-1.5 text-meta tabular-nums text-muted-foreground">{startCount.toLocaleString()}</span>}
       </Link>
     );
   };

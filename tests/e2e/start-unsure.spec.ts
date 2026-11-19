@@ -58,6 +58,15 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
   try {
     await expect(lite).toBeVisible();
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
+    // P2b: one number, on the Start tab and in Start's title.
+    const startTab = page.locator('[data-lite-tab="start"]');
+    await expect(startTab).toHaveText("Start11");
+    await expect(page.getByRole("heading", { name: "11 things need you." })).toBeVisible();
+    // The buyer card links to Buyer Q&A and never sends from Start.
+    const buyer = page.getByRole("region", { name: "1 question for the buyer is ready to send" });
+    await expect(buyer).toBeVisible();
+    await expect(buyer.getByRole("link", { name: "Open Buyer Q&A" })).toHaveAttribute("href", /\/qa$/);
+    await expect(buyer.getByRole("button")).toHaveCount(0);
     await shot(page, "lite-start-unsure-1280");
     await page.setViewportSize({ width: 400, height: 860 });
     const press = page.getByRole("button", { name: "Mark 6 as not questions (the 2 below included)" });
@@ -75,12 +84,15 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await page.getByRole("button", { name: "Mark 6 as not questions (the 2 below included)" }).click();
     await expect(page.getByText(/^6 marked Instruction\. By /)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Signet is unsure of 4 rows." })).toBeVisible();
+    await expect(startTab).toHaveText("Start5");
+    await expect(page.getByRole("heading", { name: "5 things need you." })).toBeVisible();
     await expect(page.locator("#main").getByRole("link", { name: "Show the 6" })).toBeVisible();
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).not.toContainText("Start Start");
     await shot(page, "lite-start-after-press-1280");
     await page.locator("#main").getByRole("listitem").filter({ hasText: /^6 marked Instruction/ }).getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("heading", { name: "Signet is unsure of 10 rows." })).toBeVisible();
+    await expect(startTab).toHaveText("Start11");
   } finally {
     await page.setViewportSize({ width: 1280, height: 900 });
     if (await lite.isVisible()) {

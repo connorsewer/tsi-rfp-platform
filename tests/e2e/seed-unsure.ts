@@ -4,7 +4,7 @@
  * rows ask for an answer ("Describe…", "Provide…"), so Signet is less sure of them. Nothing calls a model.
  */
 import { openDb } from "@/lib/domain/db";
-import { package_items, requirement_reads, requirements, rfp_opportunities, source_references } from "@/lib/domain/schema";
+import { buyer_questions, package_items, requirement_reads, requirements, rfp_opportunities, source_references } from "@/lib/domain/schema";
 
 const db = openDb(process.env.DATABASE_PATH!);
 const rfp_id = db
@@ -35,3 +35,5 @@ rows.forEach(([label, text, kind, second_read_kind], ordinal) => {
   db.insert(requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind, mandatory_level: "mandatory", source_label: label, source_reference_ids: [ref], second_read_kind }).run();
 });
 db.insert(requirement_reads).values({ rfp_id, package_item_id: file, correlation_id: "e2e-seed-unsure", passage_count: rows.length, accounted: rows.length, unaccounted_ids: [], furniture_ids: [], by_kind: {}, disagreements: rows.length, complete: true }).run();
+// P2b: one question for the buyer drafted and not sent, so Start lists 11 things and shows the buyer card.
+db.insert(buyer_questions).values({ rfp_id, question_text: "Is a performance bond required with the bid?", asked_by: "e2e" }).run();
