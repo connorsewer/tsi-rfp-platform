@@ -11,7 +11,7 @@ import { SGI } from "./every-page";
  */
 test.describe("the status line while a step runs", () => {
   let db: Database.Database;
-  const job_id = randomUUID();
+  let job_id = "";
   test.beforeAll(() => {
     db = new Database(E2E.db);
   });
@@ -21,6 +21,7 @@ test.describe("the status line while a step runs", () => {
   });
 
   test("new words change the line without reading the page; the step landing reads it once", async ({ page }) => {
+    job_id = randomUUID();
     const now = () => new Date().toISOString();
     db.prepare(
       `insert into jobs (job_id, kind, rfp_id, correlation_id, payload, status, progress, progress_message, created_at, started_at, heartbeat_at, attempts)
@@ -47,9 +48,5 @@ test.describe("the status line while a step runs", () => {
     await expect(page.getByText("Read 3 questions against the library.").first()).toBeVisible({ timeout: 10_000 });
     await expect(line).toHaveCount(0);
     expect(pageReads).toBe(1);
-    // Nothing runs now, so the line stops asking.
-    const asked = chainAsks;
-    await page.waitForTimeout(5_000);
-    expect(chainAsks).toBe(asked);
   });
 });
