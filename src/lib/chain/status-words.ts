@@ -1,5 +1,5 @@
 import { count } from "@/lib/format/count";
-import type { ChainJob, ChainStatus } from "./status";
+import type { ChainJob, ChainProgress, ChainStatus } from "./status";
 import type { StepKind } from "./steps";
 
 /**
@@ -21,4 +21,13 @@ export function packageRead(s: Pick<ChainStatus, "running" | "failed">): ChainJo
   if (s.running && READ_KINDS.includes(s.running.kind)) return s.running;
   if (s.failed && READ_KINDS.includes(s.failed.kind)) return s.failed;
   return null;
+}
+
+/**
+ * D-557. Whether anything a page shows has moved while a step runs: which steps exist and how each stands, the
+ * drafting count, the answers being checked and the step that stopped. A step's progress words are left out: they
+ * change the line, not the page.
+ */
+export function chainPageKey(p: ChainProgress): string {
+  return JSON.stringify([p.jobs.map((j) => [j.job_id, j.status]), p.drafting, p.checking, p.failed?.job_id ?? null]);
 }
