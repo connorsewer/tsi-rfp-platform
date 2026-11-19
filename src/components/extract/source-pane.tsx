@@ -1,6 +1,6 @@
 "use client";
 
-import { scrollByCode } from "@/lib/scroll/by-code";
+import { scrollByCode } from "@/components/ui/scroll-by-code";
 import { ChevronDown } from "lucide-react";
 import { parseAsString, useQueryState } from "nuqs";
 import { useEffect, useMemo, useRef, useState } from "react";

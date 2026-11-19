@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { SCROLLED_BY_CODE } from "@/lib/scroll/by-code";
+import { SCROLLED_BY_CODE } from "@/components/ui/scroll-by-code";
 
 /**
  * Once the work under the RFP header scrolls, the header folds to its name row, so

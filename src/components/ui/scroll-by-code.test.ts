@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SCROLLED_BY_CODE, scrollByCode } from "./by-code";
+import { SCROLLED_BY_CODE, scrollByCode } from "./scroll-by-code";
 
 /** Just what scrollByCode touches of an element. */
 function pane() {
