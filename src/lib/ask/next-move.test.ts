@@ -43,7 +43,8 @@ describe("the ghost next move", () => {
 
   it("shows only in an empty box, idle and not editing; Tab takes it; Enter never sends it", () => {
     expect(composer).toMatch(/const shown = ghost && !draft && !running && !editing \? ghost : null;/);
-    expect(composer).toMatch(/if \(e\.key === "Tab" && shown\) \{\s*e\.preventDefault\(\);\s*onGhost\(shown\);/);
+    // Tab takes it: composerKey (composer.test.ts) gives Tab to the ghost only while one shows.
+    expect(composer).toMatch(/if \(act === "ghost" && shown\) \{\s*e\.preventDefault\(\);\s*onGhost\(shown\);/);
     // Enter submits the draft, which is empty while the ghost shows: the ghost is never in it.
     expect(composer).not.toMatch(/onSubmit\([^)]*shown/);
     expect(composer).toMatch(/Suggestion: \{shown\}, Tab to use it/);
