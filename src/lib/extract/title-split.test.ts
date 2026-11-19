@@ -269,3 +269,36 @@ describe("titleSplit: a title in capitals", () => {
     expect(titleSplit("SLA:", "SLA: Describe your service levels.")).toEqual({ title: "SLA", rest: "Describe your service levels." });
   });
 });
+
+describe("review fixes (D-427)", () => {
+  it("leaves a colon or dash written after the bold words out of the question", () => {
+    expect(titleSplit("Price", "Price: What percent will you charge?")).toEqual({ title: "Price", rest: "What percent will you charge?" });
+    expect(titleSplit("Price", "Price – What percent will you charge?")).toEqual({ title: "Price", rest: "What percent will you charge?" });
+  });
+
+  it("cuts a title each time it is written, so a repeated title over a second question is not left in its words", async () => {
+    const PRICE: Para = ["Price:", " What percent will you charge?"];
+    const { db, rfp_id } = await setup([PRICE, ["Price:", " What is your hourly rate?"]]);
+    await decomposeRequirements(db, reads({ P1: "question", P2: "question" }), rfp_id, "c1");
+    expect(shape(db, rfp_id)).toEqual([
+      ["heading", "Price"],
+      ["question", "What percent will you charge?"],
+      ["heading", "Price"],
+      ["question", "What is your hourly rate?"],
+    ]);
+  });
+
+  it("still reads a lead-in above a question whose title was cut", async () => {
+    const { db, rfp_id } = await setup(["The Contractor shall:", SERVICE]);
+    await decomposeRequirements(db, reads({ P1: "boilerplate", P2: "question" }), rfp_id, "c1");
+    expect(live(db, rfp_id).map((r) => r.kind)).toEqual(["lead_in", "heading", "question"]);
+  });
+
+  it("refuses to join a heading back in while a person moved other rows under it", async () => {
+    const { db, rfp_id } = await setup([SERVICE, "Describe your staffing."]);
+    await decomposeRequirements(db, reads({ P1: "question", P2: "question" }), rfp_id, "c1");
+    const [h, q, other] = live(db, rfp_id);
+    db.update(requirements).set({ parent_requirement_id: h.requirement_id }).where(eq(requirements.requirement_id, other.requirement_id)).run();
+    expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toBe("#1 has other rows under it. Move them under another heading first, then join.");
+  });
+});

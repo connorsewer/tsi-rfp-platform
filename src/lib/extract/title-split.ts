@@ -5,7 +5,7 @@
  * (`requirements.ts`) and Join (`edit.ts`) decide with these.
  */
 
-/** Bold words that label a part of the question rather than name a section (Code and Design review, 7 Nov). */
+/** Bold words that label a part of the question rather than name a section (D-427). */
 const LABEL_WORDS = /^(note|important|example|option(\s+\S+)?|warning|tip|response|vendor response|required|mandatory|question\s*\S*)$/i;
 
 /** The most words a title has. A longer bold run is a sentence, not a section's name. */
@@ -26,7 +26,8 @@ export function titleSplit(lead: string | null | undefined, body: string): { tit
   if (!bold) return null;
   const text = body.trim();
   if (!text.startsWith(bold)) return null;
-  const rest = text.slice(bold.length).trim();
+  // A colon or dash the buyer wrote after the bold words belongs to the title, not the question.
+  const rest = text.slice(bold.length).replace(/^\s*[:\-–—]\s*/, "").trim();
   const title = titleWords(bold);
   if (!title || !rest) return null;
   // The bold words are the sentence or the question itself.

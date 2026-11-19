@@ -325,14 +325,13 @@ export async function decomposeRequirements(
           ? titleSplit(head.style?.lead, bodyOf([head]))
           : null;
       const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
-      if (title) headingWords.add(sameTitle(title.words));
       plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++, title });
     }
 
     let fileDisagreements = 0;
     let readOnce = 0;
     // The rows of this file in reading order, as written: a lead-in is told by the row after it.
-    const written: Array<{ requirement_id: string; kind: string; text: string; taught: boolean } | null> = [];
+    const written: Array<{ requirement_id: string; kind: string; text: string; taught: boolean; cut?: boolean } | null> = [];
     for (const { start, ids, requirement_id, fresh, at, title: planned } of plan) {
       if (!fresh) {
         written.push(null);
@@ -405,7 +404,7 @@ export async function decomposeRequirements(
         });
         requirements_written++;
         by_kind.heading = (by_kind.heading ?? 0) + 1;
-        written.push({ requirement_id: title.requirement_id, kind: "heading", text: title.words, taught: false });
+        written.push({ requirement_id: title.requirement_id, kind: "heading", text: title.words, taught: false, cut: true });
       }
       db.insert(requirements)
         .values({
@@ -440,7 +439,9 @@ export async function decomposeRequirements(
     // D-221: boilerplate that ends on a colon right above a question introduces it ("The Contractor shall:"),
     // so it is a lead-in, carried into the response word for word, not a row to confirm.
     written.forEach((r, i) => {
-      if (r?.kind !== "boilerplate" || r.taught || written[i + 1]?.kind !== "question" || !readsAsLeadIn(r.text)) return;
+      // A title the read cut from the question (D-427) stands between them and does not count.
+      const next = written.slice(i + 1).find((w) => !w?.cut);
+      if (r?.kind !== "boilerplate" || r.taught || next?.kind !== "question" || !readsAsLeadIn(r.text)) return;
       db.update(requirements).set({ kind: "lead_in", second_read_kind: null }).where(eq(requirements.requirement_id, r.requirement_id)).run();
       by_kind.boilerplate -= 1;
       by_kind.lead_in = (by_kind.lead_in ?? 0) + 1;

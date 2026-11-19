@@ -1666,9 +1666,9 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact, people, reminders =
 export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
   const pair = (h: RequirementView, q: RequirementView) => !h.sent_section && isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
   if (below && pair(row, below)) return { first: row, next: below, heading: true };
-  // A question with a question below keeps Join with next; its heading joins from the heading's own menu.
-  if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
+  // A question cut from the heading above joins back into it first; Join rows still joins it with the row below.
   if (above && pair(above, row)) return { first: above, next: row, heading: true };
+  if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
   return null;
 }
 

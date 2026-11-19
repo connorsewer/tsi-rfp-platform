@@ -425,7 +425,7 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
   const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
   // D-427: a heading cut from this question joins back as a picked pair does, into the question.
-  if (isTitlePair(r, next)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id });
+  if (isTitlePair(r, next)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
   if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
@@ -555,7 +555,10 @@ export function planJoin(
     if (sent) return `${name(heading)} cannot be joined in. Its section was sent to an expert.`;
     const title = heading.requirement_text.trim();
     const text = `${title}${/[:.?!]$/.test(title) ? "" : ":"} ${question.requirement_text.trim()}`;
-    if (text.length > 8000) return "Together they are too long for one question.";
+    if (tooLong(text, question.requirement_text)) return "Together they are too long for one question.";
+    // Rows a person moved under the heading would be left under a removed row.
+    const others = db.select({ id: requirements.requirement_id, status: requirements.status }).from(requirements).where(eq(requirements.parent_requirement_id, heading.requirement_id)).all().filter((c) => c.id !== question.requirement_id && c.status !== REMOVED_STATUS);
+    if (others.length) return `${name(heading)} has other rows under it. Move them under another heading first, then join.`;
     // A question a person moved under the heading goes back to the heading's own section.
     const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
     return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
