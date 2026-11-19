@@ -17,7 +17,8 @@ export interface FacetChip {
 /**
  * Today's filter chips. DESIGN.md rule 16: the row fits on one line in the pane; where it would
  * wrap, it is a select naming the current choice and its count. The row's own width is kept from
- * when it last showed, so a wider pane brings the chips back.
+ * when it last showed, so a wider pane brings the chips back. Until it has measured, the row shows its
+ * first line only, so the queue below never moves when the row folds into the select.
  */
 export function FacetChips({ chips, label }: { chips: FacetChip[]; label: string }) {
   const router = useRouter();
@@ -41,11 +42,13 @@ export function FacetChips({ chips, label }: { chips: FacetChip[]; label: string
     return () => ro.disconnect();
   }, [chips.length, fits]);
   const current = chips.find((c) => c.on) ?? chips[0];
+  // Until measured, one line only: the server cannot know the pane's width, and a wrapped row that then folded
+  // into the select moved the whole queue up on every load (0.15 of layout shift on a phone).
 
   return (
     <div ref={box} data-slot="fit" data-measured={measured || undefined} className="mt-2 min-w-0">
       {fits ? (
-        <nav aria-label={label} className="flex flex-wrap gap-1">
+        <nav aria-label={label} className={cn("flex flex-wrap gap-1", !measured && "max-h-6 overflow-hidden")}>
           {chips.map((f) => (
             <Link
               key={f.key || "all"}
