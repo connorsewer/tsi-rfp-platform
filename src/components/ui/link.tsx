@@ -1,8 +1,8 @@
 "use client";
 
 import NextLink from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, type ComponentProps, type FocusEvent, type PointerEvent } from "react";
+import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared-runtime";
+import { useContext, useRef, type ComponentProps, type FocusEvent, type PointerEvent } from "react";
 
 /** How long a pointer, a finger or focus rests on a link before its page is fetched ahead: a pass across the rail, a swipe through a list or focus moving through a menu fetches nothing. */
 const INTENT_MS = 80;
@@ -17,7 +17,8 @@ const INTENT_MS = 80;
  * ESLint bans importing `next/link` anywhere else.
  */
 export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPointerDown, onPointerCancel, onFocus, onBlur, ...props }: ComponentProps<typeof NextLink>) {
-  const router = useRouter();
+  // The router as Next's own Link reads it: absent outside the app (a unit test rendering one component), where nothing is fetched.
+  const router = useContext(AppRouterContext);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const href = typeof props.href === "string" && props.target !== "_blank" && prefetch !== false ? props.href : null;
   const cancel = () => {
@@ -26,7 +27,7 @@ export default function Link({ prefetch, onPointerEnter, onPointerLeave, onPoint
   };
   const soon = () => {
     cancel();
-    if (href) timer.current = setTimeout(() => router.prefetch(href), INTENT_MS);
+    if (href && router) timer.current = setTimeout(() => router?.prefetch(href), INTENT_MS);
   };
   if (prefetch === true) return <NextLink prefetch {...props} onPointerEnter={onPointerEnter} onPointerLeave={onPointerLeave} onPointerDown={onPointerDown} onPointerCancel={onPointerCancel} onFocus={onFocus} onBlur={onBlur} />;
   return (

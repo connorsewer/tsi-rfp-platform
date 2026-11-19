@@ -50,12 +50,14 @@ test("pointing at a link fetches its page ahead, once", async ({ page }) => {
   const toRfps = () => seen.slice(before).filter((r) => r.headers()["next-router-prefetch"] !== undefined && new URL(r.url()).pathname === "/rfps");
   const rfps = page.getByRole("link", { name: /^RFPs\b/ }).first();
   await rfps.hover();
-  await expect.poll(() => toRfps().length).toBe(1);
-  // Away and back: the page is already fetched, so nothing more goes out.
+  await expect.poll(() => toRfps().length).toBeGreaterThanOrEqual(1);
+  await settled(page);
+  // One fetch ahead is the page's tree and its parts, so count what it sent, then point again.
+  const once = toRfps().length;
   await page.mouse.move(0, 0);
   await rfps.hover();
   await settled(page);
-  expect(describe(toRfps())).toHaveLength(1);
+  expect(describe(toRfps())).toHaveLength(once);
   await rfps.click();
   await expect(page).toHaveURL(/\/rfps$/);
 });
