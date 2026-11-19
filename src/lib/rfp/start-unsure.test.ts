@@ -41,6 +41,7 @@ describe("startUnsure: Start's cards, one per guess (upload-to-draft P2)", () =>
     expect(u.cards[0].lessSure).toEqual([{ id: b, label: "3.4.2", text: "Describe your call center hours." }]);
     expect(u.cards[0].press).toBe("Mark 3 as instructions (the 1 below included)");
     expect(u.cards[1].press).toBe("Mark it as a heading");
+    // The reads carry no heading level, so a heading group press marks level 1 (the page sends it); Undo and Mark as change it.
     expect(u.total).toBe(listStates(db, rfp_id).reduce((n, s) => n + unsureOf(s), 0));
     expect(u.guessed).toBe(4);
   });

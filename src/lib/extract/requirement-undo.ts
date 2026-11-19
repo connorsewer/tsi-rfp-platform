@@ -364,7 +364,8 @@ export const UNMARKED = "Undo put these rows back as they were.";
 /**
  * Upload-to-draft P2: a press of Mark as (one row or a whole group of unsure rows on Start) taken back from its Undo. Every
  * row the press changed gets its kind back, and a row the two reads differed on is unsure again, by the reversers Undo
- * this turn uses, all or none. It refuses, in a sentence, once someone has worked on one of the rows since.
+ * this turn uses, all or none. It refuses, in a sentence, once someone has worked on one of the rows since. All or none, not
+ * Undo this turn's keep-the-rest: one press is one change to the person, so it comes back whole or stays whole.
  */
 export function unmarkKinds(db: Db, principal: Principal, input: { rfp_id: string; batch: string }): { ok: boolean; message: string } {
   const events = db
