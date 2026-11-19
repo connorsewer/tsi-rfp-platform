@@ -16,7 +16,7 @@ import { AddFilesError, addedLine, addFilesToRfp } from "@/lib/ingest/add-files"
 import { ADD_FILES_NOTE_MAX, formatBytes, UPLOAD_LIMIT_BYTES, UPLOAD_LIMIT_MB } from "@/lib/ingest/upload-limits";
 import { addLibraryDocument, libraryFileProblem, sameFile, uploadFacts } from "@/lib/library/document-upload";
 import { asSentCondition, sentLabel } from "@/lib/library/approved-sent";
-import { addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readSubmittedProposal } from "@/lib/library/proposal-upload";
+import { addSubmittedProposal, BUYER_MAX, foundLine, proposalFacts, proposalFileProblem, readsWithAi, readSubmittedProposal, savedOnOf } from "@/lib/library/proposal-upload";
 import { DOC_TYPE_LABELS, DOC_TYPES } from "@/lib/retrieve/import/document-classify";
 import { DOCUMENT_ORIGIN } from "@/lib/retrieve/import/documents";
 import { classifyInBackground } from "@/lib/intake/auto-classify";
@@ -86,6 +86,17 @@ async function proposalPreview(db: Db, actor_id: string, i: ProposalInput): Prom
   if (problem) return nope(problem);
   const bytes = fileBytes(file);
   if (!bytes) return refusal("ask_file_missing");
+  // D-552: the AI reader reads it in the background after the press, so the preview reads nothing and calls no model.
+  if (readsWithAi(db, actor_id, file.name)) {
+    const facts = proposalFacts(db, i, { saved_on: i.sent_on?.trim() ? null : savedOnOf(bytes, file.name) });
+    if ("error" in facts) return nope(facts.error);
+    return {
+      says: `Add ${named(file)} as the proposal sent to ${quoted(facts.buyer)} on ${facts.sent_on}. Signet reads it with AI in the background and matches its answers against the library. Repeats count toward their entries; new and reworded answers wait in From RFPs for a person to decide`,
+      shows: { file: viewOf(file), buyer: facts.buyer, sent_on: facts.sent_on, reader: "ai", rfp: facts.rfp },
+      versions: { [`ask_files:${file.file_id}`]: file.sha256.slice(0, 16) },
+      from: "ask_file",
+    };
+  }
   const read = await readSubmittedProposal(bytes, file.name);
   if ("error" in read) return nope(read.error);
   const facts = proposalFacts(db, i, read);
