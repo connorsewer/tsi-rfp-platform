@@ -1,5 +1,6 @@
 "use client";
 
+import { isTitlePair } from "@/lib/extract/title-split";
 import { ownWords, VERDICT_LABEL } from "@/lib/review/verdict-words";
 import { Ellipsis, ListChecks, Paperclip } from "lucide-react";
 import { ProposeFact } from "@/components/extract/propose-fact";
@@ -705,6 +706,18 @@ export function RequirementsView({
   // The rows draw from one look and one set of acts that keep their identity between renders (`RequirementRow`), so a
   // press on a row's box draws that row again and not the whole list.
   const belowOf = useMemo(() => new Map(data.rows.map((r, i) => [r.id, data.rows[i + 1] ?? null] as const)), [data.rows]);
+  // D-427: Join with heading above reads the row over a question.
+  // Only a heading cut from the row's own passage is passed, so a join elsewhere does not redraw the row below it.
+  const aboveOf = useMemo(
+    () =>
+      new Map(
+        data.rows.map((r, i) => {
+          const a = data.rows[i - 1];
+          return [r.id, a && isTitlePair({ kind: a.kind, passage_ids: a.passages }, { kind: r.kind, passage_ids: r.passages }) ? a : null] as const;
+        }),
+      ),
+    [data.rows],
+  );
   const canSend = !!(experts?.send && experts.targets);
   const look = useMemo<RowLook>(
     () => ({ rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies: { mandatory: varies.mandatory, response: varies.response }, paged, people, departments: departments ?? NO_DEPARTMENTS, canSend, grouped: groupStart.size > 0 }),
@@ -972,7 +985,7 @@ export function RequirementsView({
                       {starts.label} <span className="font-normal text-muted-foreground">{starts.rows.length}</span>
                     </TableGroupRow>
                   )}
-                  <RequirementRow row={r} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
+                  <RequirementRow row={r} above={aboveOf.get(r.id) ?? null} below={belowOf.get(r.id) ?? null} active={r.id === active} current={r.id === p.req} picked={picked.has(r.id)} field={fields.get(r.id)} fileLabel={fileShown.has(r.id) ? (r.file ? bareName(fileName(r.file)) : fileName(NO_FILE)) : null} look={look} acts={rowActs} />
                 </Fragment>
               );
             })}
@@ -981,7 +994,7 @@ export function RequirementsView({
       )}
 
       {open && rowsView && (
-        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} departments={departments} picked={picked.size} placePicked={pickedPlaceable.length === 1 && pickedPlaceable[0].id === open.id ? 0 : pickedPlaceable.length} />
+        <Detail key={`${open.id}:${p.act ?? ""}`} act={p.act} onActDone={() => void setP({ act: null })} step={step} onSendSection={experts?.send && experts.targets && open.kind === "heading" ? () => void setP({ send: `heading:${open.id}` }) : undefined} row={open} above={data.rows[data.rows.findIndex((r) => r.id === open.id) - 1] ?? null} below={data.rows[data.rows.findIndex((r) => r.id === open.id) + 1] ?? null} rfpId={rfpId} actorId={actorId} actorName={actorName} record={record} edit={edit} onClose={() => void setP({ req: null, act: null })} reads={data.reads} rows={data.rows} confirmWords={confirmWords} people={people} writers={writers} departments={departments} picked={picked.size} placePicked={pickedPlaceable.length === 1 && pickedPlaceable[0].id === open.id ? 0 : pickedPlaceable.length} />
       )}
       </div>
       {experts?.send && experts.targets && (
@@ -1040,7 +1053,7 @@ interface RowActs {
  * One row of the list. A big RFP lists hundreds (PECO: about 750), so a row draws again only when its own props change:
  * picking a row or moving the cursor draws that row again, not the whole list.
  */
-const RequirementRow = memo(function RequirementRow({ row: r, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
+const RequirementRow = memo(function RequirementRow({ row: r, above, below, active, current, picked, field, fileLabel, look, acts }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; active: boolean; current: boolean; picked: boolean; /** Rows of one form question: the field, named first. */ field: FormField | undefined; /** D-393: the file's name where the row names it, else null. */ fileLabel: string | null; look: RowLook; acts: RowActs }) {
   const { rfpId, edit, phone, longPress, openQuiet, usualGate, usual, place, kindColumn, kindTagged, varies, paged, people, departments, canSend } = look;
   // Shift on the box, between its click and its change.
   const shift = useRef(false);
@@ -1210,7 +1223,7 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
       </TableCell>
       {edit && (
         <TableCell hide="xl" className="w-10 py-0" onClick={(e) => e.stopPropagation()}>
-          <RowMore rfpId={rfpId} people={people} departments={departments} row={r} below={below} edit={edit} onPick={(act) => acts.more(r.id, act)} onSend={canSend && r.kind === "heading" ? () => acts.send(r.id) : undefined} />
+          <RowMore rfpId={rfpId} people={people} departments={departments} row={r} above={above} below={below} edit={edit} onPick={(act) => acts.more(r.id, act)} onSend={canSend && r.kind === "heading" ? () => acts.send(r.id) : undefined} />
         </TableCell>
       )}
     </TableRow>
@@ -1220,7 +1233,9 @@ const RequirementRow = memo(function RequirementRow({ row: r, below, active, cur
 function Detail({
   step,
   act,
+  onActDone,
   row,
+  above,
   below,
   rfpId,
   actorId,
@@ -1244,8 +1259,11 @@ function Detail({
   onSendSection?: () => void;
   /** X-3: the act the row's More menu picked, opened as the detail opens. */
   act?: "split" | "join" | "expert" | null;
+  /** Clears the picked act once it is done, so an Undo that brings the rows back does not open it again. */
+  onActDone?: () => void;
   row: RequirementView;
-  /** The row under this one in the list, for Join. */
+  /** The rows over and under this one in the list, for Join. */
+  above: RequirementView | null;
   below: RequirementView | null;
   rfpId: string;
   actorId: string;
@@ -1397,7 +1415,10 @@ function Detail({
               />
               <RequirementDialog rfpId={rfpId} save={edit.add} below={{ id: row.id, name: row.label }} />
               {!g && edit.markGate && picked === 0 && GATEABLE_KINDS.includes(row.kind) && <MakeGate rfpId={rfpId} rows={[gateRow(row)]} mark={edit.markGate} unmark={edit.unmarkGate} />}
-              {row.kind !== "heading" && below && below.kind !== "heading" && <JoinWithNext rfpId={rfpId} requirementId={row.id} name={row.label} next={{ id: below.id, name: below.label, text: below.text }} join={edit.join} startOpen={act === "join"} />}
+              {(() => {
+                const j = joinPair(row, above, below);
+                return j && <JoinWithNext label={j.heading ? joinName(j, row) : undefined} rfpId={rfpId} requirementId={j.first.id} name={j.heading ? j.first.text : j.first.label} next={{ id: j.next.id, name: j.next.label, text: j.next.text }} join={edit.join} startOpen={act === "join"} heading={j.heading ? j.first.text : undefined} from={row.id} unjoin={edit.unjoinRows} onDone={onActDone} />;
+              })()}
               {edit.split && /\S\s+\S/.test(row.text) && <SplitRow rfpId={rfpId} row={{ id: row.id, name: row.label, text: row.text, kind: row.kind, heading_level: row.heading_level }} split={edit.split} unsplit={edit.unsplit} startOpen={act === "split"} />}
               <RemoveRequirement rfpId={rfpId} requirementId={row.id} name={row.label} words={row.text} remove={edit.remove} restore={edit.restore} onRemoved={onClose} />
             </div>
@@ -1648,13 +1669,31 @@ function Artifacts({ artifacts, rfpId, actorId, addArtifact, people, reminders =
  * Each opens the row's detail, where the same acts live, with the picked one started.
  */
 /** On 83 rows a standing "…" is loud: it shows on the row under the pointer or the cursor, while its menu is open, and always on touch. */
+/**
+ * The pair Join with next acts on for a row: the row and the row below, neither a heading; or (D-427) a heading and
+ * the question cut from the same passage, from either row of the pair.
+ */
+export function joinPair(row: RequirementView, above: RequirementView | null, below: RequirementView | null): { first: RequirementView; next: RequirementView; heading: boolean } | null {
+  const pair = (h: RequirementView, q: RequirementView) => !h.sent_section && isTitlePair({ kind: h.kind, passage_ids: h.passages }, { kind: q.kind, passage_ids: q.passages });
+  if (below && pair(row, below)) return { first: row, next: below, heading: true };
+  // A question cut from the heading above joins back into it first; Join rows still joins it with the row below.
+  if (above && pair(above, row)) return { first: above, next: row, heading: true };
+  if (row.kind !== "heading" && below && below.kind !== "heading") return { first: row, next: below, heading: false };
+  return null;
+}
+
+/** The Join act's one name, the same in the row's menu and its detail. */
+export const joinName = (join: { next: RequirementView; heading: boolean }, row: RequirementView): string =>
+  !join.heading ? "Join with next…" : join.next.id === row.id ? "Join with heading above…" : "Join with question below…";
+
 const ROW_MORE = "text-muted-foreground data-popup-open:bg-surface-hover opacity-0 focus-visible:opacity-100 data-popup-open:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 group-data-selected/row:opacity-100 pointer-coarse:opacity-100";
 
-function RowMore({ row, below, edit, onPick, onSend, rfpId, people, departments }: { row: RequirementView; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void; rfpId: string; people: ExpertPerson[]; departments: ExpertDepartment[] }) {
+function RowMore({ row, above, below, edit, onPick, onSend, rfpId, people, departments }: { row: RequirementView; above: RequirementView | null; below: RequirementView | null; edit: EditActs; onPick: (act: "split" | "join" | null) => void; onSend?: () => void; rfpId: string; people: ExpertPerson[]; departments: ExpertDepartment[] }) {
   const more = useRef<HTMLButtonElement>(null);
   const [expertOpen, setExpertOpen] = useState(false);
   const canSplit = !!edit.split && /\S\s+\S/.test(row.text);
-  const canJoin = row.kind !== "heading" && !!below && below.kind !== "heading";
+  const join = joinPair(row, above, below);
+  const canJoin = !!join;
   const prints = (row.kind === "heading" && !!row.prints) || (row.kind === "question" && !!edit.printQuestion);
   // D-509: every row that takes an expert can change it here.
   const reExpert = OWNABLE_KINDS.includes(row.kind) && !!edit.expert;
@@ -1668,7 +1707,7 @@ function RowMore({ row, below, edit, onPick, onSend, rfpId, people, departments 
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {reExpert && <DropdownMenuItem onClick={() => setExpertOpen(true)}>Change expert…</DropdownMenuItem>}
         {canSplit && <DropdownMenuItem onClick={() => onPick("split")}>Split…</DropdownMenuItem>}
-        {canJoin && <DropdownMenuItem onClick={() => onPick("join")}>Join with next…</DropdownMenuItem>}
+        {join && <DropdownMenuItem onClick={() => onPick("join")}>{joinName(join, row)}</DropdownMenuItem>}
         {prints && <DropdownMenuItem onClick={() => onPick(null)}>In the response…</DropdownMenuItem>}
         {/* D-270: the heading's whole section, as its detail's link sends it. */}
         {onSend && <DropdownMenuItem onClick={onSend}>Send this section to an expert…</DropdownMenuItem>}

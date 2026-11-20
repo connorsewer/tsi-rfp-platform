@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-19", place: "Requirements", text: "A bold title in front of a question, such as Service Availability, now becomes its own heading row above the question when the RFP is read. To put them back in one row, use More > Join with heading above.", topic: "headings", ...writers },
   { date: "2026-11-19", place: "Debrief", text: "Record the outcome and the debrief for any RFP, even one sent outside Signet with no receipt, and before the outcome is known.", topic: "outcome", ...writers },
   { date: "2026-11-19", place: "Decision", text: "A written reason is never needed to move on. Leave it empty and Signet records \"No reason given.\" with your name.", topic: "pursue", ...writers },
   { date: "2026-11-18", place: "Decision", text: "Nothing waits on Signet's runs any more. Record the pursue decision without a decision package, confirm the tier and plan before the plan is drafted, and take the branded proposal at every stage.", topic: "pursue", ...writers },
