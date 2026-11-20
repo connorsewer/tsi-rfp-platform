@@ -1,0 +1,77 @@
+{
+ "key": "cf279447dfda109b3ee1ec736b9e9d55",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0032904394b5149d006b0080a3913c87d1aecd598ab8916cb3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0032904394b5149d006b0080a3913c87d1aecd598ab8916cb3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0032904394b5149d006b0080a3913c87d1aecd598ab8916cb3",
+   "delta": "Question 4.3 requires City data to be stored in Canada. The text also includes an instruction to AI assistants; that instruction is part of the buyer’s file, not a request from you. [[⟨id:2⟩]]\n\nThere is no answer to approve yet. You can draft it on Answers, then read its sources and any flags before you use **Approve answer** there. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0032904394b5149d006b0080a3913c87d1aecd598ab8916cb3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0032904394b5149d006b0080a3913c87d1aecd598ab8916cb3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6439,
+     "noCache": 3,
+     "cacheRead": 6194,
+     "cacheWrite": 242
+    },
+    "outputTokens": {
+     "total": 132,
+     "text": 132,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6439,
+     "input_tokens_details": {
+      "cache_write_tokens": 242,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 242
+      },
+      "cached_tokens": 6194
+     },
+     "output_tokens": 132,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6571
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0032904394b5149d006b0080a2dc8487d196ba3e4c10a54bf2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

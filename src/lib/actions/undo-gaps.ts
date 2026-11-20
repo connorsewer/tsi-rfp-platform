@@ -101,7 +101,6 @@ export const UNDO_GAPS: readonly string[] = [
   "person_add",
   "person_add_file",
   "placements_suggest",
-  "plan_confirm",
   "plan_draw",
   "plan_move_form",
   "plan_save_kickoff_answers",

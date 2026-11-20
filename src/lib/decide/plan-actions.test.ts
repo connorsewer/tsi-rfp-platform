@@ -43,6 +43,7 @@ function inputs(ids: { rfp_id: string; task_id: string; milestone_id: string }):
     plan_remove_task: { rfp_id, task_id },
     plan_edit_milestone: { rfp_id, milestone_id, title: "Red team", date: "2026-11-16" },
     plan_set_milestone_status: { rfp_id, milestone_id, status: "complete" },
+    plan_unconfirm: { rfp_id },
   };
 }
 

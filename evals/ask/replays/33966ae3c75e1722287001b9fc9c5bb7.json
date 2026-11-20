@@ -1,0 +1,77 @@
+{
+ "key": "33966ae3c75e1722287001b9fc9c5bb7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e83cc60868ca5da006b0089fc3d3087d18cc6228420373eef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e83cc60868ca5da006b0089fc3d3087d18cc6228420373eef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e83cc60868ca5da006b0089fc3d3087d18cc6228420373eef",
+   "delta": "Finance has no open items, so there is no reminder to copy. [[/people/departments/⟨id:2⟩]] You can check its open items on the Finance department page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e83cc60868ca5da006b0089fc3d3087d18cc6228420373eef",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e83cc60868ca5da006b0089fc3d3087d18cc6228420373eef",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10566,
+     "noCache": 3,
+     "cacheRead": 10417,
+     "cacheWrite": 146
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10566,
+     "input_tokens_details": {
+      "cache_write_tokens": 146,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 146
+      },
+      "cached_tokens": 10417
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10631
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e83cc60868ca5da006b0089fb462c87d18af5423afee6f0bc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

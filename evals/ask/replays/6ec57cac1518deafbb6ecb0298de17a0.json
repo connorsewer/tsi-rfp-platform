@@ -1,0 +1,77 @@
+{
+ "key": "6ec57cac1518deafbb6ecb0298de17a0",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0130fc7b64f95bfc006b0089276d7087d1af4a987518b8e091",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0130fc7b64f95bfc006b0089276d7087d1af4a987518b8e091",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0130fc7b64f95bfc006b0089276d7087d1af4a987518b8e091",
+   "delta": "Press the card to close the Cedar Plains Health System RFP as withdrawn. Add your reason there before you press it. The RFP is not closed yet. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0130fc7b64f95bfc006b0089276d7087d1af4a987518b8e091",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0130fc7b64f95bfc006b0089276d7087d1af4a987518b8e091",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9639,
+     "noCache": 3,
+     "cacheRead": 9451,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 68,
+     "text": 68,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9639,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 185
+      },
+      "cached_tokens": 9451
+     },
+     "output_tokens": 68,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9707
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0130fc7b64f95bfc006b008926abbc87d1a416c6b6732ea002",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

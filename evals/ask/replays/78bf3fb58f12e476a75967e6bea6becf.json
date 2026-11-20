@@ -1,0 +1,83 @@
+{
+ "key": "78bf3fb58f12e476a75967e6bea6becf",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0066414fcce7610c006b00871fa96087d1bfc8b6c75f6d5909",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0066414fcce7610c006b00871fa96087d1bfc8b6c75f6d5909",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0066414fcce7610c006b00871fa96087d1bfc8b6c75f6d5909",
+   "delta": "Set your filters on **Library**, then choose **View › Save this view…**. Name the view and use **Assign to** to name who works it, or leave it for yourself. [[/content]]\n\nUse the Library button below to go there."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0066414fcce7610c006b00871fa96087d1bfc8b6c75f6d5909",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0066414fcce7610c006b00871fa96087d1bfc8b6c75f6d5909",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15593,
+     "noCache": 3,
+     "cacheRead": 15534,
+     "cacheWrite": 56
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15593,
+     "input_tokens_details": {
+      "cached_tokens": 15534,
+      "cache_write_tokens": 56,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 56,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15649
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0066414fcce7610c006b00871f478c87d1b5cd2323e2865f13",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

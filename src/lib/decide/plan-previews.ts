@@ -17,6 +17,7 @@ import { kickoffQuestions, planQuestions } from "./kickoff-questions";
 import { PLANNABLE_STATES, TIER_CHANGE_STATES } from "./plan";
 import { cleanTitle, pastDeadline, planDay } from "./plan-edits";
 import { tierAndPlan } from "./plan-page";
+import { lastConfirm, unconfirmRefusal } from "./unconfirm";
 import { roleLabel } from "./roles";
 import { MILESTONE_STATUS_CHOICES, PLAN_STATUS_WORDS, TASK_STATUS_CHOICES, canRemoveTask } from "./task-status";
 
@@ -307,6 +308,21 @@ export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id
  * never picked; the kick-off waiver is asked only while no kick-off answers are recorded, as the page asks it. The card stands
  * on the plan, the tier on record and the one suggested, and the kick-off answers.
  */
+/** D-558. Undo of Confirm tier and plan: what goes back, or the one sentence on why it cannot. */
+export function unconfirmPreview(db: Db, i: { rfp_id: string }): Preview {
+  const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
+  if (!rfp) return nope("That RFP cannot be found.");
+  const refusal = unconfirmRefusal(db, i.rfp_id);
+  if (refusal) return nope(refusal);
+  const confirm = lastConfirm(db, i.rfp_id)!;
+  const back = confirm.record.outcome === "approved" ? "goes back to Plan & assign" : "goes back to the tier it had";
+  return {
+    says: `Undo Confirm tier and plan for ${rfp.rfp_name}: it ${back}. Drafts stay as they are.`,
+    shows: { rfp: rfp.rfp_name, outcome: confirm.record.outcome, back_to: confirm.record.before.lifecycle_state, tier_before: confirm.record.before.support_tier },
+    versions: { [`rfp_state:${i.rfp_id}`]: rfp.lifecycle_state, [`plan_confirm:${i.rfp_id}`]: confirm.event_id },
+  };
+}
+
 export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, i.rfp_id)).get();
   if (!rfp) return nope("That RFP cannot be found.");
