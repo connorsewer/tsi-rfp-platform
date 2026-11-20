@@ -1,25 +1,27 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
-import type { ChainStatus } from "@/lib/chain/status";
-import { workingWords } from "@/lib/chain/status-words";
+import type { ChainProgress, ChainStatus } from "@/lib/chain/status";
+import { chainPageKey, workingWords } from "@/lib/chain/status-words";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { TextLink, LINK_ALONE } from "@/components/tsi/text-link";
-import { useRefreshWhile } from "@/components/shell/use-refresh-while";
 
 /**
  * D-067. One quiet line in the stage bar: what the AI is working on or a
- * step that stopped. The act the RFP waits on you for is the name row's chip (D-289, YourMoveChip). While a step runs the page
- * re-reads itself; when a step it watched lands, a toast says what came back.
+ * step that stopped. The act the RFP waits on you for is the name row's chip (D-289, YourMoveChip). While a step runs the line
+ * asks the RFP's chain call every 4 seconds and reads the whole page again only when something on it moved (D-557): a step
+ * landed or stopped, a drafted answer, an answer checked. When a step it watched lands, a toast says what came back.
  */
 export function ChainLine({
-  status,
+  rfpId,
+  status: drawn,
   act,
 }: {
+  rfpId: string;
   status: ChainStatus;
   /** Retry and Dismiss for a stopped step; left out for a viewer. */
   act?: { retry: () => Promise<{ ok: boolean; message: string }>; dismiss: () => Promise<{ ok: boolean; message: string }> };
@@ -28,6 +30,10 @@ export function ChainLine({
   const pathname = usePathname();
   const seen = useRef<Map<string, string> | null>(null);
   const [pending, start] = useTransition();
+  const [, startReading] = useTransition();
+  // The line's latest words from the chain call, for the page it was drawn with; a new page brings its own.
+  const [polled, setPolled] = useState<{ for: ChainStatus; progress: ChainProgress } | null>(null);
+  const status: ChainStatus = polled?.for === drawn ? { ...drawn, ...polled.progress } : drawn;
   // Background steps, drafting runs and answer checks, on one line.
   const working = workingWords(status);
   const live = !!working;
@@ -51,7 +57,49 @@ export function ChainLine({
     }
   }, [status.jobs]);
 
-  useRefreshWhile(live, 4_000);
+  // D-557. The next ask goes 4 s after the last one landed, never on a clock (refresh-guard.test.ts). The page is read
+  // again only when the chain call shows something the page draws has moved; the new page then starts the watch over.
+  // A page read gives no result, so one that is lost (a restart, a dropped connection) is caught by one more ask 15 s
+  // later; a read that lands first clears it. A hidden tab does not ask, and asks once when it is shown again.
+  useEffect(() => {
+    if (!live) return;
+    const page = chainPageKey(drawn);
+    let stopped = false;
+    let next: ReturnType<typeof setTimeout> | undefined;
+    const later = (ms: number) => {
+      clearTimeout(next);
+      if (!stopped) next = setTimeout(ask, ms);
+    };
+    async function ask() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch(`/api/rfps/${encodeURIComponent(rfpId)}/chain`, { cache: "no-store" });
+        if (stopped) return;
+        if (res.ok) {
+          const progress = (await res.json()) as ChainProgress;
+          if (stopped) return;
+          if (chainPageKey(progress) !== page) {
+            startReading(() => router.refresh());
+            return later(15_000);
+          }
+          setPolled({ for: drawn, progress });
+        }
+      } catch {
+        // Offline for a moment: the next ask tries again.
+      }
+      later(4_000);
+    }
+    const shown = () => {
+      if (!document.hidden) later(0);
+    };
+    document.addEventListener("visibilitychange", shown);
+    later(4_000);
+    return () => {
+      stopped = true;
+      clearTimeout(next);
+      document.removeEventListener("visibilitychange", shown);
+    };
+  }, [live, drawn, rfpId, router]);
 
   const failed = status.failed;
   // A stopped step stays until a person retries or dismisses it.

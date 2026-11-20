@@ -2,7 +2,7 @@
 
 import type { ChosenTo } from "@/lib/review/sme";
 import { Card } from "@/components/tsi/card";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { ChevronDown, History, Hourglass, MessageCircleQuestion, Pencil, PenLine, Undo2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { setQuestionWords } from "@/components/extract/question-print";
@@ -56,6 +56,7 @@ import { SavedFirstNotice, type SavedFirstShown } from "./saved-first-notice";
 import { sameWords } from "@/lib/write/saved-first-parts";
 import { sendingNow } from "@/components/shell/update-notice";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { Optional } from "@/components/tsi/form-field";
 
 /** "1,240 characters of 1,000": over the limit it is an error, so it carries the icon (DESIGN.md Color). */
 function Count({ count, limit }: { count: number; limit: number | null }) {
@@ -457,10 +458,6 @@ export function ActionBar(props: ActionBarProps) {
       setMode("approve");
       return;
     }
-    if (mode === "approve" && !reason.trim()) {
-      act.setError("Say why this can go to the buyer as written. The reason is kept with the approval.");
-      return;
-    }
     // D-100: with a next answer to read, the approval is held for Undo and
     // the next answer opens at once. The server still reads the text for blocked claims; a refusal
     // comes back as a toast whose Open returns here.
@@ -492,10 +489,6 @@ export function ActionBar(props: ActionBarProps) {
   const withoutExpert = props.withoutExpert;
   const approveWithout = useCallback(() => {
     if (!withoutExpert) return;
-    if (!reason.trim()) {
-      act.setError(`Say why it can be approved without ${expertNames(withoutExpert.asks)}\u2019s input. The reason is kept with the approval.`);
-      return;
-    }
     const fd = new FormData();
     fd.set("response_item_id", responseItemId);
     fd.set("reason", reason.trim());
@@ -512,7 +505,7 @@ export function ActionBar(props: ActionBarProps) {
       },
     });
     idle();
-  }, [withoutExpert, reason, act, responseItemId, hold, props.requirementId, router, idle]);
+  }, [withoutExpert, reason, responseItemId, hold, props.requirementId, router, idle]);
 
   // Approve needs the checks on these exact words. Until they have read this version, the
   // one button is "Check and approve": it starts the checks (or waits on the ones running) and
@@ -660,11 +653,12 @@ export function ActionBar(props: ActionBarProps) {
               </li>
             ))}
           </ul>
-          <InlineForm bare label="Why this can go to the buyer as written" value={reason} onChange={setReason} error={act.error} />
+          <InlineForm bare optional label="Why this can go to the buyer as written" value={reason} onChange={setReason} error={act.error} />
         </div>
       )}
       {mode === "without" && withoutExpert && (
         <InlineForm
+          optional
           label={`Why it can be approved without ${expertNames(withoutExpert.asks)}’s input`}
           hint={`${withoutExpert.asks.length === 1 ? "The question to them closes" : "Their questions close"}, and their link says it is no longer needed. Send back opens ${withoutExpert.asks.length === 1 ? "it" : "them"} again.`}
           value={reason}
@@ -812,7 +806,7 @@ export function ActionBar(props: ActionBarProps) {
         {mode === "without" && withoutExpert && (
           <>
             {/* On a phone the long button keeps the row; who records it is the same signed-in person. */}
-            <p className="min-w-0 flex-1 text-table text-muted-foreground @max-xl/acts:hidden">Recorded as <Recorder fallback="Nikki Parker" />, with the reason.</p>
+            <p className="min-w-0 flex-1 text-table text-muted-foreground @max-xl/acts:hidden">Recorded as <Recorder fallback="Nikki Parker" />.</p>
             <span className="hidden flex-1 @max-xl/acts:block" />
             <Button variant="ghost" onClick={leave}>
               Cancel
@@ -824,12 +818,12 @@ export function ActionBar(props: ActionBarProps) {
         )}
         {mode === "approve" && (
           <>
-            <p className="min-w-0 flex-1 text-table text-muted-foreground">Recorded as <Recorder fallback="Nikki Parker" />, with the reason.</p>
+            <p className="min-w-0 flex-1 text-table text-muted-foreground">Recorded as <Recorder fallback="Nikki Parker" />.</p>
             <Button variant="ghost" onClick={leave}>
               Cancel
             </Button>
             <Button onClick={approve} pending={act.pending}>
-              {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve with this reason"}
+              {overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve"}
               <KbdHint className={HINT} onDark>⌘↵</KbdHint>
             </Button>
           </>
@@ -870,6 +864,7 @@ function InlineForm({
   onChange,
   error,
   bare,
+  optional,
 }: {
   label: string;
   hint?: string;
@@ -877,14 +872,17 @@ function InlineForm({
   onChange: (v: string) => void;
   error: string | null;
   bare?: boolean;
+  /** D-545: a reason that only goes on the record is never required. */
+  optional?: boolean;
 }) {
   const id = useId();
   return (
     <div className={cn("flex flex-col gap-1.5", bare ? "mt-3" : "border-b border-border px-6 py-3")}>
       <label htmlFor={id} className="text-table">
         {text}
+        {optional && <Optional />}
       </label>
-      <Textarea id={id} autoFocus required value={value} onChange={(e) => onChange(e.target.value)} className="min-h-16" aria-describedby={`${id}-hint`} />
+      <Textarea id={id} autoFocus required={!optional} value={value} onChange={(e) => onChange(e.target.value)} className="min-h-16" aria-describedby={`${id}-hint`} />
       {error ? (
         <FormError id={`${id}-hint`} className="text-meta">
           {error}

@@ -1,0 +1,77 @@
+{
+ "key": "99c36795a06c58886e10f9b2b00a5541",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04c69175b003f476006b00841ed50487d1807059b3b591e328",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c69175b003f476006b00841ed50487d1807059b3b591e328",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04c69175b003f476006b00841ed50487d1807059b3b591e328",
+   "delta": "**Confirm checks saves one record**, not three separate confirmations. You can fill in any of the fields and leave the others empty, then press **Record Triage checks**. [[/rfps/⟨id:1⟩/package]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04c69175b003f476006b00841ed50487d1807059b3b591e328",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04c69175b003f476006b00841ed50487d1807059b3b591e328",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11630,
+     "noCache": 3,
+     "cacheRead": 11226,
+     "cacheWrite": 401
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11630,
+     "input_tokens_details": {
+      "cache_write_tokens": 401,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 401
+      },
+      "cached_tokens": 11226
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11702
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04c69175b003f476006b00841dfb1487d193c1ac7021a1654c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

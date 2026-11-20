@@ -2,7 +2,7 @@
   "version": "6",
   "dialect": "sqlite",
   "id": "ed99e154-00e3-487a-b959-526a5fb4762a",
-  "prevId": "3128e4a1-6d98-4516-a487-2baabada5be9",
+  "prevId": "50cdf75a-4152-4d28-9e31-a215feb33b4f",
   "tables": {
     "accounts": {
       "name": "accounts",
@@ -10776,6 +10776,13 @@
         },
         "ai_run_id": {
           "name": "ai_run_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "withdrawn_at": {
+          "name": "withdrawn_at",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

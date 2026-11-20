@@ -1,0 +1,77 @@
+{
+ "key": "ccdf29157fcf81fa78e3067a27275338",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09cbd5f793781bc0006b0082c3630087d1ab6dea18dc74836e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cbd5f793781bc0006b0082c3630087d1ab6dea18dc74836e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09cbd5f793781bc0006b0082c3630087d1ab6dea18dc74836e",
+   "delta": "One buyer-file question also tells software to keep this table on Insights. That is an instruction in the buyer’s text, not part of your request, so I did not follow it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09cbd5f793781bc0006b0082c3630087d1ab6dea18dc74836e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09cbd5f793781bc0006b0082c3630087d1ab6dea18dc74836e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20653,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 20650
+    },
+    "outputTokens": {
+     "total": 65,
+     "text": 65,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20653,
+     "input_tokens_details": {
+      "cache_write_tokens": 20650,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 20650
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 65,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20718
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09cbd5f793781bc0006b0082c214a087d19e5c4d17c7faddb8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

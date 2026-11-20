@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
 import { refusal } from "@/lib/actions/refusals";
@@ -6,21 +6,23 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { startStep } from "@/lib/chain/steps";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
-import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
 import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { makeOneGate, separateGates } from "./gate-group";
-import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
+import { decideGate, type GateFinalDisposition } from "./gates";
+import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
 import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, setDestinations, undoPlacesRead, undoSetDestinations } from "./destinations";
 import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
@@ -354,37 +356,46 @@ export const REQUIREMENT_ACTIONS = {
   }),
 
   /**
-   * Accept the system's pass suggestion for several gates at once, with one rationale the person
-   * wrote for all of them. Each gate is still decided through `decideGate`, so each gets its own
-   * disposition and its own event under the person's name. Only gates the system suggested as pass
-   * qualify: anything else needs its own reason.
+   * Upload-to-draft P2b-2: the gates Signet suggested as met, marked in one press under the person's name (Start's gates
+   * card, Today and the Gates filter). Notes are optional (D-545: a record, never a stop). Undo goes gate by gate.
    */
-  gate_record_passes: defineAction({
-    name: "gate_record_passes",
-    title: "Record the suggested passes",
-    class: "line",
+  gate_record_suggested: defineAction({
+    name: "gate_record_suggested",
+    title: "Mark the gates Signet suggested as met",
+    describe: "Marks the gates Signet suggested as met on an RFP, or the ones named, as met under the person's name; each gate is its own record.",
+    // D-181 rule 12: AI never decides a gate. Ask puts the press on a card the person presses, as Start's gates card is.
+    class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, gate_ids: z.array(z.string()), notes: z.string() }),
+    back: { act: "gate_record_suggested_undo" },
+    input: z.object({
+      rfp_id,
+      gate_ids: z.array(z.string().min(1)).nullish().describe("Only these gates, by id from the RFP's Requirements page on ?filter=gates, or null for every open gate Signet suggested as met."),
+      notes: z.string().nullish().describe("The person's own words on how they checked, or null when they gave none; each gate then says Signet suggested it."),
+    }),
+    preview: (i, { db }) => P.suggestedGatesPreview(db, { rfp_id: i.rfp_id, gate_ids: i.gate_ids ?? undefined, notes: i.notes ?? undefined }),
+    // The notes are the person's own words, written on the card if they write any.
+    person: [{ name: "notes", label: "Notes (optional)" }],
     rfp: onRfp,
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => {
-      const gate_ids = [...new Set(i.gate_ids.filter(Boolean))];
-      if (gate_ids.length === 0) return { ok: false, message: "Choose at least one gate." };
-      if (!i.notes.trim()) return { ok: false, message: "Say how they were decided. The reason stays on every gate with your name." };
-      const rows = db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, gate_ids)).all();
-      if (rows.length !== gate_ids.length || rows.some((g) => g.rfp_id !== i.rfp_id)) return { ok: false, message: "One of those gates is gone. Reload and try again." };
-      if (rows.some((g) => g.system_classification !== "pass_candidate")) return { ok: false, message: "Only gates suggested as pass can be recorded together. Decide the others one at a time." };
-      if (rows.some((g) => g.final_disposition !== "unresolved")) return { ok: false, message: "Someone already decided one of those gates. Reload and try again." };
-      let recorded = 0;
-      const correlation_id = `${GATE_BATCH_PREFIX}${i.rfp_id}-${Date.now()}`;
-      for (const gate_id of gate_ids) {
-        const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by: principal.actor_id, notes: i.notes, correlation_id });
-        if (!result.ok) return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a decision failed."}` };
-        recorded += 1;
-      }
-      return { ok: true, message: `${recorded} ${recorded === 1 ? "gate" : "gates"} recorded as pass.` };
-    },
+    run: (i, { db, principal }): Said => recordSuggestedGates(db, { rfp_id: i.rfp_id, gate_ids: i.gate_ids ?? undefined, notes: i.notes ?? undefined, actor_id: principal.actor_id }),
+  }),
+
+  /** Upload-to-draft P2b-2: that press taken back from its Undo on a page, gate by gate; a gate changed since stays. */
+  gate_record_suggested_undo: defineAction({
+    name: "gate_record_suggested_undo",
+    title: "Undo marking the suggested gates",
+    describe: "Puts back the gates one press marked met together, each as it was; a gate someone changed since stays as it is.",
+    lasting: "The gates stay as they are now until someone marks them again.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "gate_record_suggested" },
+    input: z.object({ rfp_id, batch: z.string().min(1).describe("The press's batch, from the result of gate_record_suggested in this conversation or the gates card's Undo; never guess it.") }),
+    preview: (i, { db }) => P.suggestedGatesUndoPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unrecordSuggestedGates(db, principal, i),
   }),
 
   /** D-021: the library's current file for a required form. Refuses expired or replaced files. */
@@ -612,13 +623,16 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id }),
+    input: z.object({ rfp_id, anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.rereadPreview(db, i),
     lasting: "Reading again runs a model, charged to you, and requirements nobody worked on are replaced by what the reader finds now.",
     rfp: onRfp,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id });
+      // D-545: a wait on scanned pages is offered as a choice, never a stop: the page shows Read now.
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -635,13 +649,15 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page.") }),
+    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page."), anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.readFilePreview(db, i),
     lasting: "Reading the file runs a model, charged to you, and requirements from that file nobody worked on are replaced by what the reader finds now.",
     rfp: onRfp,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id });
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id, i.package_item_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -719,7 +735,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_take_off_dropped: defineAction({
     name: "requirement_take_off_dropped",
     title: "Remove questions the new version dropped",
-    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions, while none has a gate; their drafts stay.",
+    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions; a gate on one becomes Not a gate, and drafts stay.",
     class: "do",
     who: "writer",
     undo: "reversed",
@@ -778,6 +794,42 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: Start's "not questions" card in one press, each row marked as its own guess, one Undo for all. */
+  requirement_set_kinds_each: defineAction({
+    name: "requirement_set_kinds_each",
+    title: "Mark groups of requirements, each group as its own kind",
+    describe: "Marks several groups of requirements, each as its own kind, in one change; a question with a draft or an expert question stays a question.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      marks: z
+        .array(z.object({ kind: fields.kind, requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page.") }))
+        .min(1)
+        .max(5)
+        .describe("Each group: the kind to mark it, and its rows."),
+    }),
+    preview: (i, { db }) => P.kindsEachPreview(db, i),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementKindsEach(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: a Mark as press (one row, or a group on Start) taken back from its Undo: each row is as it was, unsure again where it was. */
+  requirement_set_kinds_undo: defineAction({
+    name: "requirement_set_kinds_undo",
+    title: "Undo a change of kind",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    rfp: onRfp,
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmarkKinds(db, principal, i),
   }),
 
   /** D-282: a join taken back from its toast on the page: the rows are separate again. */

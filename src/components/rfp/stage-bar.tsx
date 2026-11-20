@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, History, LayoutDashboard } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, useLayoutEffect, useRef, useState } from "react";
 import { fadeMask, useTabStrip } from "./use-tab-strip";

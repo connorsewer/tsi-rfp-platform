@@ -5,7 +5,6 @@ import { ENTITY, type RfpView } from "@/lib/domain/enums";
 import { wallInput } from "@/lib/rfp/details";
 import { entityForLine, RFP_LINES } from "@/lib/rfp/entity";
 import { ExportMenu } from "./export-menu";
-import { currentStage, STAGES } from "./stages";
 import { type HeaderFold, RfpMoreMenu, type RfpRemoval } from "./rfp-more-menu";
 import { HIT_Y } from "@/components/ui/hit-area";
 import { cn } from "@/lib/utils";
@@ -43,24 +42,24 @@ export function RfpHeader({
   ownAct = false,
   otherView,
   canAdminister = false,
+  canClose = false,
   canWrite = true,
   canTakeWord = false,
-  superAdmin = false,
 }: {
   frame: RfpFrame;
   actorId: string;
   /** D-355: the person's People row; the team fields can hold it instead of the actor id (as the rail reads them). */
   personId?: string;
   theRfp?: React.ReactNode;
-  /** Close and Reopen, and adding a person, show only to someone whose save works (a super admin, D-111, D-536). */
+  /** Adding a person shows only to someone whose save works (a super admin, D-111, D-536). */
   canAdminister?: boolean;
+  /** D-545: Close and Reopen are any writer's. */
+  canClose?: boolean;
   /** A viewer reads the owner and the details; who's on it and the details are a writer's to change (D-536). */
   canWrite?: boolean;
   /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
-  /** D-225: Export shows at every stage. */
-  superAdmin?: boolean;
-  /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
+  /** Whether the header offers Close (open) or Reopen (closed by hand or by an outcome, D-545). */
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
@@ -112,7 +111,8 @@ export function RfpHeader({
         save: saveRfpDetails,
       }
     : null;
-  const showExport = frame.facts.questions > 0 && (superAdmin || frame.facts.drafted > 0 || STAGES.findIndex((s) => s.key === currentStage(frame.facts)) >= STAGES.findIndex((s) => s.key === "draft"));
+  // D-545: Export shows at every stage, once there is a question to put in it.
+  const showExport = frame.facts.questions > 0;
   const fold: HeaderFold = {
     facts: [rfp.support_tier ? label(rfp.support_tier) : "Tier not assigned", entity !== "TSI" ? label(entity) : null].filter(Boolean).join(" · "),
     confirmHref: !closed && rfp.submission_deadline && !frame.deadlineConfirmed ? `/rfps/${rfp.rfp_id}/extraction` : null,
@@ -176,7 +176,7 @@ export function RfpHeader({
             <RfpMoreMenu
               rfpId={rfp.rfp_id}
               rfpName={rfp.rfp_name}
-              close={canAdminister ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
+              close={canClose ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
               closeState={closeState}
               duplicates={duplicates}
               remove={remove}
@@ -186,7 +186,7 @@ export function RfpHeader({
               fold={fold}
               otherView={otherView}
             />
-            {/* D-178 (Nikki, 8 Oct): one Export from Draft on, whatever page is open and however much is written. D-225: a super admin's at any stage. */}
+            {/* D-178 (Nikki, 8 Oct): one Export, whatever page is open and however much is written. D-545: at every stage. */}
             {showExport && <ExportMenu rfpId={rfp.rfp_id} approved={frame.facts.approved} word={canTakeWord} className="@max-5xl:hidden" />}
           </span>
         </div>

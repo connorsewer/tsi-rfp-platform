@@ -1,0 +1,77 @@
+{
+ "key": "1609f90ce5ec61643d850d13a6e91568",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0cd34d066310636c006b00885202b887d185224346cc7ba711",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd34d066310636c006b00885202b887d185224346cc7ba711",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0cd34d066310636c006b00885202b887d185224346cc7ba711",
+   "delta": "The card will add your exact sentence to answer #45 as your own words, without a source, if you press it. The answer has not changed. An expert question is the other option if you want the no-fee term confirmed before adding it. [[⟨id:16⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0cd34d066310636c006b00885202b887d185224346cc7ba711",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0cd34d066310636c006b00885202b887d185224346cc7ba711",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27370,
+     "noCache": 3,
+     "cacheRead": 27156,
+     "cacheWrite": 211
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27370,
+     "input_tokens_details": {
+      "cached_tokens": 27156,
+      "cache_write_tokens": 211,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 211,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27451
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0cd34d066310636c006b008850d2dc87d185276dad2465f902",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
