@@ -76,7 +76,8 @@ export function ReadThisFile({
               {" "}It uses AI, charged to you.
             </AlertDialogDescription>
           </AlertDialogHeader>
-          {error && <FormError>{error}</FormError>}
+          {/* D-545: scanned pages still being read is a plain fact beside Read now, never an error. */}
+          {error && (canAnyway ? <p className="text-table text-pretty">{error}</p> : <FormError>{error}</FormError>)}
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button pending={pending} onClick={() => go(canAnyway)}>
