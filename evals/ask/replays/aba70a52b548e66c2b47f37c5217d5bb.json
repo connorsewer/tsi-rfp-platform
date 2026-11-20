@@ -1,0 +1,77 @@
+{
+ "key": "aba70a52b548e66c2b47f37c5217d5bb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09f6809266992a11006b00159f941087d1a58880f7f248cb1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f6809266992a11006b00159f941087d1a58880f7f248cb1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09f6809266992a11006b00159f941087d1a58880f7f248cb1f",
+   "delta": "The card lets you record, in your own words, where the response meets instruction #41. Press it to confirm that location under your name. It is still open until you do. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09f6809266992a11006b00159f941087d1a58880f7f248cb1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f6809266992a11006b00159f941087d1a58880f7f248cb1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11059,
+     "noCache": 3,
+     "cacheRead": 10808,
+     "cacheWrite": 248
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11059,
+     "input_tokens_details": {
+      "cache_write_tokens": 248,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 248
+      },
+      "cached_tokens": 10808
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11123
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09f6809266992a11006b00159ebfd887d1ac2fb13eef5fdbe1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

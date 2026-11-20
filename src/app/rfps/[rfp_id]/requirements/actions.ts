@@ -45,8 +45,10 @@ const detailFields = (formData: FormData) => ({
 /** The only UI path to a final disposition. A person and a rationale, every time. */
 export const recordGateDisposition = serverAction("gate_record", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_id: field(formData, "gate_id"), final_disposition: field(formData, "final_disposition"), notes: field(formData, "notes") }));
 
-/** The system's pass suggestion for several gates at once, with one rationale the person wrote for all of them. */
-export const recordSuggestedPasses = serverAction("gate_record_passes", (rfp_id: string, formData: FormData) => ({ rfp_id, gate_ids: formData.getAll("gate_id").map(String), notes: field(formData, "notes") }));
+/** Upload-to-draft P2b-2: the gates Signet suggested as met, in one press; the checked ones, or every one when none is named. */
+export const recordSuggestedGatesAction = serverAction("gate_record_suggested", (rfp_id: string, gate_ids?: string[], notes?: string) => ({ rfp_id, ...(gate_ids ? { gate_ids } : {}), ...(notes?.trim() ? { notes } : {}) }));
+/** That press's Undo, gate by gate. */
+export const unrecordSuggestedGatesAction = serverAction("gate_record_suggested_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
 /** D-021: attach the library's current file for a required artifact. Refuses expired or replaced files. */
 export const attachArtifactFile = serverAction("artifact_attach_file", (rfp_id: string, formData: FormData) => ({ rfp_id, required_artifact_id: field(formData, "required_artifact_id"), content_item_id: field(formData, "content_item_id") }));

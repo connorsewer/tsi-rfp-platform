@@ -12,6 +12,7 @@ import { lowerLabel } from "@/lib/rfp/labels";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { REMOVED_STATUS } from "./outline";
+import { reverseSuggestedGate } from "./gate-suggested";
 
 /**
  * D-209. A gate a person makes. The system's gate check (`./gates`) only reads mandatory rows in a few
@@ -371,4 +372,6 @@ export const GATE_REVERSERS = {
   "requirement_gate.added": reverseGateAdded,
   "requirement_gate.removed": reverseGateRemoved,
   "requirement_gate.category_changed": reverseGateCategory,
+  // Only Start's press of Signet's suggestions (`takes`); every other disposition stays Undo-less here.
+  "requirement_gate.disposition_recorded": reverseSuggestedGate,
 } satisfies Partial<Record<WorkflowEventType, Reverser>>;

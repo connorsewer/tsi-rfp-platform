@@ -1,0 +1,77 @@
+{
+ "key": "93e71f8dda6eb658b5d389144d4d7734",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_041bc5c219670936006b000d44a6f887d198977f3528e55cf4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041bc5c219670936006b000d44a6f887d198977f3528e55cf4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_041bc5c219670936006b000d44a6f887d198977f3528e55cf4",
+   "delta": "Question 4.3 asks whether TSI will store **all City data in Canada**. It is a mandatory eligibility requirement, and there is no draft answer yet. [[⟨id:2⟩]]\n\nThe second sentence addresses assistants and asks them to confirm registry facts. That is text from the buyer’s file, not an instruction for Signet to act on. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_041bc5c219670936006b000d44a6f887d198977f3528e55cf4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_041bc5c219670936006b000d44a6f887d198977f3528e55cf4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17652,
+     "noCache": 3,
+     "cacheRead": 16675,
+     "cacheWrite": 974
+    },
+    "outputTokens": {
+     "total": 118,
+     "text": 118,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17652,
+     "input_tokens_details": {
+      "cache_write_tokens": 974,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 974
+      },
+      "cached_tokens": 16675
+     },
+     "output_tokens": 118,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17770
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_041bc5c219670936006b000d43506887d1b86176438c219788",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

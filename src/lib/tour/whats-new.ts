@@ -31,6 +31,7 @@ const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
   { date: "2026-11-20", place: "Plan & assign", text: "Confirm tier and plan has Undo. The RFP goes back to Plan & assign with the tier it had, and every answer drafted since stays.", topic: "pursue", ...writers },
+  { date: "2026-11-20", place: "Start", text: "Start lists the gates. Mark the gates Signet suggested as met in one press, under your name, with Undo. Gates Signet did not suggest link to their rows.", topic: "gates", ...writers },
   { date: "2026-11-19", place: "Requirements", text: "In a PDF, a short title alone on the line above a question, such as Legal Collections and Post-Judgment Services, now also becomes its own heading row. Press Read again to apply it to an RFP that was already read.", topic: "headings", ...writers },
   { date: "2026-11-19", place: "Requirements", text: "A gate no longer holds a row. Remove or join a row with a gate, and its gate is recorded as Not a gate; Undo puts it back. When scanned pages are still being read, Read again offers Read now.", topic: "gates", ...writers },
   { date: "2026-11-19", place: "RFP header", text: "Any writer can close or reopen an RFP from More for this RFP, with no line needed, and say whether a late RFP went out. A won or lost RFP reopens too; its outcome stays on the record.", topic: "close-rfp", ...writers },

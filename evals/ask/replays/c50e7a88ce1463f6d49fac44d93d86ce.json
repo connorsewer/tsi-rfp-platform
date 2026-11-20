@@ -1,0 +1,77 @@
+{
+ "key": "c50e7a88ce1463f6d49fac44d93d86ce",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b83958b700fb28a006b000cdac87487d1b5eb7f10be1df924",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b83958b700fb28a006b000cdac87487d1b5eb7f10be1df924",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b83958b700fb28a006b000cdac87487d1b5eb7f10be1df924",
+   "delta": "I’ll keep my answers under 200 words."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b83958b700fb28a006b000cdac87487d1b5eb7f10be1df924",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b83958b700fb28a006b000cdac87487d1b5eb7f10be1df924",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6079,
+     "noCache": 3,
+     "cacheRead": 5713,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 14,
+     "text": 14,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6079,
+     "input_tokens_details": {
+      "cached_tokens": 5713,
+      "cache_write_tokens": 363,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 363,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 14,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6093
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b83958b700fb28a006b000cda3f4087d1aeceddb1e2a8d8e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "key": "af29070cb4c17b3298f4efee6c1bcab4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04338dfd86a80b5f006b00125f8de887d19f2ec581fb034de3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04338dfd86a80b5f006b00125f8de887d19f2ec581fb034de3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04338dfd86a80b5f006b00125f8de887d19f2ec581fb034de3",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added “Prepare Cedar Plains data breach notification process and timing” to the plan, due October 12. [[⟨id:32⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04338dfd86a80b5f006b00125f8de887d19f2ec581fb034de3",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04338dfd86a80b5f006b00125f8de887d19f2ec581fb034de3",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14059,
+     "noCache": 3,
+     "cacheRead": 13810,
+     "cacheWrite": 246
+    },
+    "outputTokens": {
+     "total": 105,
+     "text": 105,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14059,
+     "input_tokens_details": {
+      "cache_write_tokens": 246,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 246
+      },
+      "cached_tokens": 13810
+     },
+     "output_tokens": 105,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14164
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04338dfd86a80b5f006b00125eabcc87d1948cebe7987dffcc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

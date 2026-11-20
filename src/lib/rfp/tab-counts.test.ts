@@ -31,23 +31,23 @@ describe("startCount: the one number for Lite Start (upload-to-draft P2b)", () =
     const a = row("Proposals must be delivered by 2 PM.", "instruction");
     row("Scope of Services", "heading");
     row("Describe your call center hours.", null);
-    expect(startCount(db, rfp_id)).toEqual({ unsure: 2, buyer: 0, total: 2 });
+    expect(startCount(db, rfp_id)).toEqual({ unsure: 2, gates: 0, buyer: 0, total: 2 });
     expect(startCount(db, rfp_id).unsure).toBe(startUnsure(db, rfp_id).total);
 
     // A person settles a row: the kept number moves with it.
     expect(changeRequirementKinds(db, { rfp_id, requirement_ids: [a], kind: "instruction", actor_id: person.person_id }).ok).toBe(true);
-    expect(startCount(db, rfp_id)).toEqual({ unsure: 1, buyer: 0, total: 1 });
+    expect(startCount(db, rfp_id)).toEqual({ unsure: 1, gates: 0, buyer: 0, total: 1 });
 
     // A question for the buyer drafted counts until it is sent.
     expect(askBuyer(db, { rfp_id, text: "Is a bond required?", actor_id: "joana.neal" }).ok).toBe(true);
-    expect(startCount(db, rfp_id)).toEqual({ unsure: 1, buyer: 1, total: 2 });
+    expect(startCount(db, rfp_id)).toEqual({ unsure: 1, gates: 0, buyer: 1, total: 2 });
     expect(startCount(db, rfp_id)).toEqual(countNow(db, rfp_id));
   });
 
   it("is 0 on an RFP with nothing read", () => {
     const db = openDb(":memory:");
     const rfp_id = db.insert(rfp_opportunities).values({ rfp_name: "Empty", issuer_name: "A buyer", lifecycle_state: "drafting" }).returning().get().rfp_id;
-    expect(startCount(db, rfp_id)).toEqual({ unsure: 0, buyer: 0, total: 0 });
+    expect(startCount(db, rfp_id)).toEqual({ unsure: 0, gates: 0, buyer: 0, total: 0 });
   });
 
   it("is 0 on a closed RFP, so the tab, the title and Today agree there too", () => {
@@ -55,7 +55,7 @@ describe("startCount: the one number for Lite Start (upload-to-draft P2b)", () =
     row("Proposals must be delivered by 2 PM.", "instruction");
     expect(startCount(db, rfp_id).total).toBe(1);
     db.update(rfp_opportunities).set({ lifecycle_state: "lost_closed" }).where(eq(rfp_opportunities.rfp_id, rfp_id)).run();
-    expect(startCount(db, rfp_id)).toEqual({ unsure: 0, buyer: 0, total: 0 });
+    expect(startCount(db, rfp_id)).toEqual({ unsure: 0, gates: 0, buyer: 0, total: 0 });
   });
 
   it("takes the unsure sum a caller already has, and it equals the one it would read", () => {
