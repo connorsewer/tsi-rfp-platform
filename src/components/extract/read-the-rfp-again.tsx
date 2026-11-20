@@ -72,7 +72,7 @@ export function ReadTheRfpAgain({
           <AlertDialogHeader>
             <AlertDialogTitle>Read the RFP again?</AlertDialogTitle>
             <AlertDialogDescription>
-              Anything a person confirmed or changed stays as it is, and rows a person moved keep their place. Open gates are suggested again, and if the library was checked before, that check runs again, charged to you.
+              Anything a person confirmed or changed stays as it is, and rows a person moved keep their place. It uses AI, charged to you.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {/* D-545: scanned pages still being read is a plain fact beside Read now, never an error. */}

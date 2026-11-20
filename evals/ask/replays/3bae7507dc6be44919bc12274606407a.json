@@ -1,0 +1,77 @@
+{
+ "key": "3bae7507dc6be44919bc12274606407a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a558c82e4f635e9006b008a278f6487d1b8790afdef9d270d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a558c82e4f635e9006b008a278f6487d1b8790afdef9d270d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a558c82e4f635e9006b008a278f6487d1b8790afdef9d270d",
+   "delta": "I could not make Neil Carter a recheck link. There is no recheck due for his library entries, or one is already out on a link. [[/people]]\n\nYou can check for rechecks on Today. I did not send anything. [[/today]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a558c82e4f635e9006b008a278f6487d1b8790afdef9d270d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a558c82e4f635e9006b008a278f6487d1b8790afdef9d270d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22365,
+     "noCache": 3,
+     "cacheRead": 22128,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 58,
+     "text": 58,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22365,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 234
+      },
+      "cached_tokens": 22128
+     },
+     "output_tokens": 58,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22423
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a558c82e4f635e9006b008a268f9887d182115c5d98b56bd5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

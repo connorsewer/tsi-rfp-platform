@@ -1,0 +1,77 @@
+{
+ "key": "c9489f8e23a28c7361e1d75b423ce8d9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_014478a6e37ecb15006b0087b14db887d187e8362b097cf20e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014478a6e37ecb15006b0087b14db887d187e8362b097cf20e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_014478a6e37ecb15006b0087b14db887d187e8362b097cf20e",
+   "delta": "Press the card to update the one library answer flagged by the Facts list. It will change that answer’s PCI DSS and SOC 2 wording as its next version; nothing has changed yet. [[/content/facts]]\n\nThe Facts list leaves two other certification references for an expert, so this card will not settle those. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_014478a6e37ecb15006b0087b14db887d187e8362b097cf20e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014478a6e37ecb15006b0087b14db887d187e8362b097cf20e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13442,
+     "noCache": 3,
+     "cacheRead": 13205,
+     "cacheWrite": 234
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13442,
+     "input_tokens_details": {
+      "cache_write_tokens": 234,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 234
+      },
+      "cached_tokens": 13205
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13516
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_014478a6e37ecb15006b0087b08df887d19161a8ddc06f04a3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

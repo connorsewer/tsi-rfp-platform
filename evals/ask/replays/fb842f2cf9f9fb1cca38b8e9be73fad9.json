@@ -1,0 +1,102 @@
+{
+ "key": "fb842f2cf9f9fb1cca38b8e9be73fad9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_3c24123add424ed6b84c3b3a51fa6b1f",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_3c24123add424ed6b84c3b3a51fa6b1f",
+   "delta": "{\"path\": \"/\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_3c24123add424ed6b84c3b3a51fa6b1f"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_3c24123add424ed6b84c3b3a51fa6b1f",
+   "toolName": "page_read",
+   "input": "{\"path\": \"/\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03fd223d27d7a7ef006b0086ae89e087d181a4d7c46ccb6174"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_c29e9852c7b34958861c7834cdba1553",
+   "toolName": "app_search"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_c29e9852c7b34958861c7834cdba1553",
+   "delta": "{\"query\": \"Riverbend County\", \"rfp_id\": \"\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_c29e9852c7b34958861c7834cdba1553"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_c29e9852c7b34958861c7834cdba1553",
+   "toolName": "app_search",
+   "input": "{\"query\": \"Riverbend County\", \"rfp_id\": \"\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_03fd223d27d7a7ef006b0086aeb30487d1a5676e0b26326b60"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 4727,
+     "noCache": 3,
+     "cacheRead": 4703,
+     "cacheWrite": 21
+    },
+    "outputTokens": {
+     "total": 56,
+     "text": 56,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 4727,
+     "input_tokens_details": {
+      "cached_tokens": 4703,
+      "cache_write_tokens": 21,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 21,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 56,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 4783
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03fd223d27d7a7ef006b0086ae09a087d1bde8758bca34d9c7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

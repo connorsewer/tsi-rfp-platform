@@ -6,7 +6,9 @@ import type * as E from "@/lib/domain/enums";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { kickoffAndProjectPlanGeneratorTask, type KickoffAndProjectPlanInput } from "@/lib/ai-gateway/tasks/kickoff-and-project-plan-generator";
 import { decisionInputs, emit, latestPackage, loadRfp, requireState, timeToDeadline, transition, type DecisionInputs } from "./context";
-import { assignTier, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
+import { recordEvent } from "@/lib/domain/events";
+import { assignTier, currentTierAssignment, latestTierRecommendation, recommendTier, TIER_DELIVERABLES, tierHistory, type AssignTierResult, type SupportTier } from "./tier";
+import { CONFIRMED_EVENT, type ConfirmedRecord } from "./unconfirm";
 import { keepWinThemes, pastBidNotes, scoringText, winThemeInputs, type WinTheme } from "./win-themes";
 import { buyerContext, keepKickoffDrafts } from "./kickoff-drafts";
 
@@ -343,9 +345,9 @@ export interface ConfirmTierAndPlanInput {
 
 export type ConfirmTierAndPlanResult =
   /** The tier is on the record and the plan approved: the RFP is drafting. */
-  | { status: "approved"; tier: AssignTierResult | null; plan: ApprovePlanResult }
+  | { status: "approved"; tier: AssignTierResult | null; plan: ApprovePlanResult; confirmed_event_id: string }
   /** The tier differs from the one the plan was drafted for: it is recorded, and the plan needs redrawing for it. */
-  | { status: "replan"; tier: AssignTierResult };
+  | { status: "replan"; tier: AssignTierResult; confirmed_event_id: string };
 
 /**
  * "Confirm tier and plan", one act. From pursue approved it records the tier
@@ -365,13 +367,33 @@ export function confirmTierAndPlan(db: Db, input: ConfirmTierAndPlanInput): Conf
   const drafted = planTier(db, input.rfp_id) ?? rfp.support_tier;
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const changesTier = rfp.lifecycle_state === "pursue_approved" || rfp.support_tier !== input.tier;
+  // D-558: what the confirm found, so Undo (plan_unconfirm) puts back exactly that and nothing a later act wrote.
+  const before: ConfirmedRecord["before"] = {
+    lifecycle_state: rfp.lifecycle_state,
+    support_tier: rfp.support_tier,
+    assignment_id: currentTierAssignment(db, input.rfp_id)?.support_tier_assignment_id ?? null,
+    next_action: rfp.next_action,
+    next_action_due_at: rfp.next_action_due_at,
+  };
+  const confirmed = (outcome: ConfirmedRecord["outcome"], tier: AssignTierResult | null) =>
+    recordEvent(db, {
+      correlation_id,
+      rfp_id: input.rfp_id,
+      event_type: CONFIRMED_EVENT,
+      actor_type: "user",
+      actor_id: confirmed_by,
+      reason: outcome === "replan" ? "Tier recorded; the plan is redrawn for it." : "Tier and plan confirmed.",
+      related_object_type: "rfp_opportunity",
+      related_object_id: input.rfp_id,
+      metadata: { outcome, before, assignment_id: tier?.assignment.support_tier_assignment_id ?? null } satisfies ConfirmedRecord,
+    }).event_id;
   return db.transaction(() => {
     const tier = changesTier
       ? assignTier(db, { rfp_id: input.rfp_id, assigned_tier: input.tier, assigned_by: confirmed_by, override_reason: input.override_reason, correlation_id })
       : null;
-    if (tier && hasPlan && drafted !== input.tier) return { status: "replan" as const, tier };
+    if (tier && hasPlan && drafted !== input.tier) return { status: "replan" as const, tier, confirmed_event_id: confirmed("replan", tier) };
     const plan = approvePlan(db, { rfp_id: input.rfp_id, approved_by: confirmed_by, kickoff_waiver_reason: input.kickoff_waiver_reason, correlation_id });
-    return { status: "approved" as const, tier, plan };
+    return { status: "approved" as const, tier, plan, confirmed_event_id: confirmed("approved", tier) };
   });
 }
 

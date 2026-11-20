@@ -1,0 +1,77 @@
+{
+ "key": "becd1d27279818e7653b08f745dbae27",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_047dafaacab8d7bf006b00887de6b487d18aa0c0f1c087cf63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047dafaacab8d7bf006b00887de6b487d18aa0c0f1c087cf63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_047dafaacab8d7bf006b00887de6b487d18aa0c0f1c087cf63",
+   "delta": "You decide whether to keep the best guess. Review the proposed words, then accept them on the proposal card. Proposed changes also uses **Accept and resolve** for answer changes. [[/rfps/⟨id:1⟩/drafting/changes]]\n\nI have not filled in **24 hours**. That would be a breach-notification promise, and the question does not establish TSI’s timing. [[⟨id:2⟩]] An expert can confirm the timing first, or you can give me the exact sentence you want to add as your own, unsourced words."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_047dafaacab8d7bf006b00887de6b487d18aa0c0f1c087cf63",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047dafaacab8d7bf006b00887de6b487d18aa0c0f1c087cf63",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22971,
+     "noCache": 3,
+     "cacheRead": 22459,
+     "cacheWrite": 509
+    },
+    "outputTokens": {
+     "total": 160,
+     "text": 160,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22971,
+     "input_tokens_details": {
+      "cache_write_tokens": 509,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 509
+      },
+      "cached_tokens": 22459
+     },
+     "output_tokens": 160,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 23131
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047dafaacab8d7bf006b00887cb63487d1badb1540623da2af",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

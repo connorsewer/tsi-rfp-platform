@@ -425,6 +425,7 @@ Append-only. One entry per decision that a later reader would otherwise have to 
 | D-555 | 2026-11-19 | Read speed quick wins: memoized acts for Ask's next move and the RFP landing, the Library review count kept until the Library changes, a slimmer source-change read, a 64 MB SQLite page cache, three indexes | here | Connor 11-19 (speed thread) |
 | D-556 | 2026-11-19 | Links fetch a page ahead on a person's intent (hover, touch, focus), never on sight; one Link component, raw next/link banned; Ask mounts once on phones | here | Connor 11-19 (speed thread) |
 | D-557 | 2026-11-19 | While a step runs, the status line asks a small chain call every 4 s and reads the whole RFP page only when something the page draws moved | here | Connor 11-19 (speed thread) |
+| D-558 | 2026-11-20 | Confirm tier and plan has Undo: a way back act (plan_unconfirm) puts back the state, the next action and the tier the confirm found; drafts, the kick-off record and a tier set since stay | here | Design on #1123 ("Undo anywhere"); amends D-545 |
 
 ## D-131 · 2026-09-25 · The tour in chapters, kept per person, with a welcome by role and page hints
 - **Amended by D-360:** no page shows a guidance strip any more; the tour chapters, the welcome and "How this stage works" stay.
@@ -3418,6 +3419,12 @@ Built overnight on 16 Nov from the Lite plan (item 6) behind `policy.submission.
 - **Titles in capitals stay whole (11-19, rebase).** A title written all in capitals ("CONFLICTS OF INTEREST:") is not cut: Nikki's FAU list keeps those numbered conditions as one row, and cutting them dropped FAU's exact matches from 112 to 110 of 115. Titles in ordinary case (Corvallis, Oakland) are cut. With this, every stored extraction case scores as on main.
 - No migration, schema, enum, contract or prompt change.
 
+## D-558 · 2026-11-20 · Undo of Confirm tier and plan
+- **Why.** Undo anywhere is a standing rule, and Confirm tier and plan was on UNDO_GAPS. Design asked for it on #1123.
+- **What.** The confirm writes one `plan.confirmed` event: what it found (state, tier, the assignment in force, next action and its date), whether it approved or asked for a redraw, and the assignment it made. `plan_unconfirm` (a do act, Ask may take it) takes back the newest confirm not yet undone, in one transaction: the state goes back with one `rfp.state_changed` (`undoes`), the next action and its date go back, and the tier goes back while the confirm's assignment is still the one in force. Taking a tier back sets `support_tier_assignments.withdrawn_at` (migration 0109) and emits `support_tier.withdrawn`; the row stays as history. Every read of the tier in force goes through `tierHistory` or `currentTierAssignment`, which leave a withdrawn row out (`tier-reads.test.ts`). `plan_confirm` names `plan_unconfirm` as its way back; the toast on Plan & assign and Today offers Undo.
+- **What stays.** Every answer drafted since, by Signet or a person. The kick-off waiver stays on the record as history; confirming again records a new one. Plan edits made since. A tier a person set since (`plan_set_tier`).
+- **Jobs.** The first-drafts run or plan redraw the confirm started carries the confirm's event id (`by_confirm`). Still waiting its turn, it is cancelled in the same transaction. Already running, it finishes: drafting is allowed at Plan & assign, so its drafts stay as drafts, and a redraw lands on the plan, which waits for the next confirm.
+- **When Undo says no.** In one sentence, never a stop on other work: the RFP moved on since ("The RFP has moved on to Review since. Set the tier from Plan & assign."), it is closed, or there is no confirm left to undo. Confirming again is the way forward.
 ## D-559 · 2026-11-20 · A title alone on a PDF item's first line is read as its own heading row (Fix 2 of the RFP reading review)
 
 Connor approved on 11-19 (review https://claude.ai/artifact/CYRreRggWw6SJZg4NcN8nQ; plan /mnt/project-files/rfp-reading/fix2-title-line-plan.md rev 2, Code GO). Builds on D-427.
