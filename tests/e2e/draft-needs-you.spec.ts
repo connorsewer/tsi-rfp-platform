@@ -22,6 +22,11 @@ const filter = (page: Page) => page.getByRole("group", { name: "Show" });
 const pressed = (page: Page, name: string) => expect(filter(page).getByRole("button", { name: new RegExp(`^${name},`) })).toHaveAttribute("aria-pressed", "true");
 const press = (page: Page, name: string) => filter(page).getByRole("button", { name: new RegExp(`^${name},`) }).click();
 const card = (page: Page) => page.getByRole("region", { name: /of \d+ that need you/ });
+// The theme fades in; a shot taken mid-fade makes every act look disabled (Design MUST 1).
+const settle = async (page: Page, scheme: "light" | "dark") => {
+  await page.waitForFunction((want) => document.documentElement.dataset.theme === want, scheme);
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+};
 const count = async (page: Page, name: string) => Number(((await filter(page).getByRole("button", { name: new RegExp(`^${name},`) }).getAttribute("aria-label")) ?? "").replace(/\D+/g, ""));
 
 for (const width of [1280, 400]) {
@@ -40,6 +45,7 @@ for (const width of [1280, 400]) {
     if (process.env.SHOTS) {
       for (const scheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme: scheme });
+        await settle(page, scheme);
         await page.screenshot({ path: `${process.env.SHOTS}/draft-needs-you-${width}${scheme === "dark" ? "-dark" : ""}.png`, fullPage: true });
       }
       await page.emulateMedia({ colorScheme: "light" });
@@ -77,6 +83,10 @@ test("the keys line is hidden on a touch screen", async ({ browser }) => {
   const page = await ctx.newPage();
   await draft(page);
   await expect(page.getByText(/^Keys:/)).toBeHidden();
+  // Design MUST 4: Skip is a 44 px target to a touch.
+  const skip = await card(page).getByRole("link", { name: "Skip" }).boundingBox();
+  expect(skip!.height).toBeGreaterThanOrEqual(44);
+  expect(skip!.width).toBeGreaterThanOrEqual(44);
   await ctx.close();
 });
 
@@ -98,7 +108,10 @@ test("the open answer has exactly one dark button in every Needs you state", asy
     for (let i = 0; i <= rows; i++) {
       const state = (await card(page).locator("p").first().innerText()).split("\n").join(" ");
       seen.push(state);
+      if (process.env.SHOTS) await card(page).screenshot({ path: `${process.env.SHOTS}/draft-state-${seen.length}.png` });
       await expect(card(page).locator("[data-variant=default]"), state).toHaveCount(1);
+      // Design MUST 2: one Edit act on the card, whatever its words.
+      await expect(card(page).getByRole("button", { name: /^(Edit|Fill the blank|Read again)/ }).filter({ visible: true }), state).toHaveCount(/Not drafted/.test(state) ? 0 : 1);
       if (i < rows) {
         const before = await card(page).getAttribute("aria-label");
         await page.locator("body").press("j");
@@ -119,4 +132,14 @@ test("A on the open answer names the same approval as its button", async ({ page
   // Two keys name it, one action: ⌘↵ and A.
   await expect(help.getByText("Check and approve the answer")).toHaveCount(2);
   await expect(help.getByText("Next answer that needs you")).toBeVisible();
+});
+
+// Design MUST 2, 3: while a change waits, its block holds the one Edit and the one Reject; Send back is in More.
+test("a waiting change shows one Edit, and Send back only in More", async ({ page }) => {
+  await draft(page);
+  await expect(card(page).locator("p").first()).toContainText("Change waiting");
+  await expect(card(page).getByRole("button", { name: /^Edit/ })).toHaveCount(1);
+  await expect(card(page).getByRole("button", { name: "Send back" })).toHaveCount(0);
+  await card(page).getByRole("button", { name: "More" }).filter({ visible: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Send back" })).toBeVisible();
 });

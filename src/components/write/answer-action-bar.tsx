@@ -43,6 +43,8 @@ export function AnswerActionBar({
   perDraft,
   role,
   lead,
+  changeWaiting,
+  editShown,
 }: {
   db: Db;
   rfpId: string;
@@ -57,6 +59,10 @@ export function AnswerActionBar({
   role: Parameters<typeof takesWord>[0];
   /** "quiet" draws Approve at normal weight, so another act on the card is the one dark button (Draft's focus card). */
   lead?: "approve" | "quiet";
+  /** A change to this answer waits on the card: its block holds the one Edit and Reject. */
+  changeWaiting?: boolean;
+  /** The card shows the edit as its own step, so the bar does not show Edit answer too. */
+  editShown?: boolean;
 }) {
   const item = detail.item;
   if (!item) return null;
@@ -97,6 +103,8 @@ export function AnswerActionBar({
       people={roster}
       createLink={createReviewLink.bind(null, rfpId, item.response_item_id)}
       lead={lead}
+      changeWaiting={changeWaiting}
+      editShown={editShown}
       extras={{
         redraft: { cost: perDraft ? `about ${usd(perDraft)}` : null, run: draftOneAnswer },
         tie: { req: { requirement_id: r.requirement_id, label: r.label, text: r.text }, others, questions: questionsOf(db, rfpId) },

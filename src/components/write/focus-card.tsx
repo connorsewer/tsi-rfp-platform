@@ -123,6 +123,8 @@ export function FocusCard({
               perDraft={perDraft}
               role={role}
               lead={lead}
+              changeWaiting={mark === "proposed_change" && changes.length > 0}
+              editShown={!!editAct}
             />
           </div>
         )}
