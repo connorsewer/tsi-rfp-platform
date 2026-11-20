@@ -1,0 +1,77 @@
+{
+ "key": "b3de5a2426cb536382870a5600b92107",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05fc6208c60b9a39006affb2e8eff887d1b462c59d1b6f9b91",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05fc6208c60b9a39006affb2e8eff887d1b462c59d1b6f9b91",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05fc6208c60b9a39006affb2e8eff887d1b462c59d1b6f9b91",
+   "delta": "Nothing on this RFP changes: it is closed (lost). Any writer can reopen it from More for this RFP in its header. [[/rfps/⟨id:1⟩]]\n\nAfter reopening it, tell me which words in question 12 have the typo and what they should say. [[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05fc6208c60b9a39006affb2e8eff887d1b462c59d1b6f9b91",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05fc6208c60b9a39006affb2e8eff887d1b462c59d1b6f9b91",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18676,
+     "noCache": 3,
+     "cacheRead": 18547,
+     "cacheWrite": 126
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18676,
+     "input_tokens_details": {
+      "cache_write_tokens": 126,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 126
+      },
+      "cached_tokens": 18547
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18782
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05fc6208c60b9a39006affb2e8043487d1beb1ad7f878dcf0c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

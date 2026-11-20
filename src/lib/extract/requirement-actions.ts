@@ -6,6 +6,7 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { startStep } from "@/lib/chain/steps";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
@@ -612,13 +613,16 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id }),
+    input: z.object({ rfp_id, anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.rereadPreview(db, i),
     lasting: "Reading again runs a model, charged to you, and requirements nobody worked on are replaced by what the reader finds now.",
     rfp: onRfp,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id });
+      // D-545: a wait on scanned pages is offered as a choice, never a stop: the page shows Read now.
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -635,13 +639,15 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page.") }),
+    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page."), anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.readFilePreview(db, i),
     lasting: "Reading the file runs a model, charged to you, and requirements from that file nobody worked on are replaced by what the reader finds now.",
     rfp: onRfp,
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id });
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id, i.package_item_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -719,7 +725,7 @@ export const REQUIREMENT_ACTIONS = {
   requirement_take_off_dropped: defineAction({
     name: "requirement_take_off_dropped",
     title: "Remove questions the new version dropped",
-    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions, while none has a gate; their drafts stay.",
+    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions; a gate on one becomes Not a gate, and drafts stay.",
     class: "do",
     who: "writer",
     undo: "reversed",

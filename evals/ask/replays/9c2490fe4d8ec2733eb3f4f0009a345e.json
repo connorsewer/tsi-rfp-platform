@@ -1,0 +1,77 @@
+{
+ "key": "9c2490fe4d8ec2733eb3f4f0009a345e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04bef8bc34c2b07d006affb4bb9d9487d19e6b41ad9c26d42a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bef8bc34c2b07d006affb4bb9d9487d19e6b41ad9c26d42a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04bef8bc34c2b07d006affb4bb9d9487d19e6b41ad9c26d42a",
+   "delta": "Fill in the card with your own words about where the response meets instruction #41, then press it to record the confirmation under your name. It has not been confirmed yet. [[⟨id:3⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04bef8bc34c2b07d006affb4bb9d9487d19e6b41ad9c26d42a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bef8bc34c2b07d006affb4bb9d9487d19e6b41ad9c26d42a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 11057,
+     "noCache": 3,
+     "cacheRead": 10813,
+     "cacheWrite": 241
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 11057,
+     "input_tokens_details": {
+      "cache_write_tokens": 241,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 241
+      },
+      "cached_tokens": 10813
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 11119
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04bef8bc34c2b07d006affb4baf74887d18d716a6844fec266",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

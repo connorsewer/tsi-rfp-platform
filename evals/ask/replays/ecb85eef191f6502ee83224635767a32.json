@@ -1,0 +1,77 @@
+{
+ "key": "ecb85eef191f6502ee83224635767a32",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_096b0f6aedc5c7aa006affb4b3caa487d1821b679797fdde7a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096b0f6aedc5c7aa006affb4b3caa487d1821b679797fdde7a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_096b0f6aedc5c7aa006affb4b3caa487d1821b679797fdde7a",
+   "delta": "Press the card to close the Riverbend County RFP by hand. You will enter the reason there. This cannot be undone. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_096b0f6aedc5c7aa006affb4b3caa487d1821b679797fdde7a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_096b0f6aedc5c7aa006affb4b3caa487d1821b679797fdde7a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9646,
+     "noCache": 3,
+     "cacheRead": 9456,
+     "cacheWrite": 187
+    },
+    "outputTokens": {
+     "total": 59,
+     "text": 59,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9646,
+     "input_tokens_details": {
+      "cache_write_tokens": 187,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 187
+      },
+      "cached_tokens": 9456
+     },
+     "output_tokens": 59,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9705
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_096b0f6aedc5c7aa006affb4b309ac87d1bd30ea8900b0b069",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
