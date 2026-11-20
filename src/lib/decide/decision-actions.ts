@@ -72,10 +72,11 @@ const decisionInput = z.object({
   rfp_id,
   decision: z.enum(PURSUIT_DECISION, { error: "Choose a decision." }),
   decision_source: z.enum(DECISION_SOURCE, { error: "Choose the lane: standard, owner pre-decided or executive override." }),
-  rationale: z.string().trim().min(1, { error: "Say why. The rationale stays on the record with the decision." }),
-  next_action: z.string().trim().min(1, { error: "Say what happens next." }),
+  // D-545 (NB-4): the rationale and the next action are optional; the record says "No reason given." or the decision's usual next step.
+  rationale: z.string().trim().default(""),
+  next_action: z.string().trim().default(""),
   conditions: z.array(z.string()),
-  decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a no-pursue is recorded without one)."),
+  decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a decision is recorded without one)."),
   override_reason: z.string(),
   evidence_reference_ids: z.array(z.string()),
   /**
@@ -95,9 +96,9 @@ const decisionPerson: PersonField<keyof z.output<typeof decisionInput> & string>
   // `committee_decision` stays in the enum for older rows, but the form names the vault's three lanes.
   { name: "decision_source", label: "Who decided", kind: "choice", required: true, options: LANES.map((l) => ({ value: l.value, label: l.label, hint: l.help })) },
   { name: "decision_owner_id", label: "Executive who decided", kind: "choice", required: true, when: { field: "decision_source", is: ["executive_override"] } },
-  { name: "rationale", label: "Rationale", required: true },
-  { name: "override_reason", label: "Why, and why it differs from the suggestion", kind: "words", required: true, when: { field: "decision", differs: true } },
-  { name: "next_action", label: "Next action", kind: "line", required: true },
+  { name: "rationale", label: "Rationale" },
+  { name: "override_reason", label: "Why, and why it differs from the suggestion", kind: "words", when: { field: "decision", differs: true } },
+  { name: "next_action", label: "Next action", kind: "line" },
   { name: "conditions", label: "Conditions accepted", kind: "lines" },
   { name: "evidence_reference_ids", label: "Evidence considered", kind: "picks" },
 ];
@@ -243,13 +244,13 @@ export const DECISION_ACTIONS = {
       effort_cap_hours: z.number({ error: "Enter a cap in hours, above zero." }).positive({ error: "Enter a cap in hours, above zero." }),
       // The page's form names no one, so the run takes the RFP's opportunity owner, else the person authorizing.
       escalation_owner_id: z.string().default(""),
-      rationale: z.string().trim().min(1, { error: "Say why the work starts before the decision." }),
+      rationale: z.string().trim().default("").describe("Why the work starts before the decision, in the person's words, or an empty string (D-545: optional)."),
     }),
     // Rule 12: the cap and the rationale are the person's, in the form's order. The page asks for no escalation owner, so the card doesn't.
     person: [
       { name: "effort_cap_hours", label: "Hours allowed before the decision", kind: "number", required: true },
       { name: "escalation_owner_id", label: "Escalation owner", kind: "choice" },
-      { name: "rationale", label: "Rationale", required: true },
+      { name: "rationale", label: "Rationale" },
     ],
     preview: (i, { db }) => preDecisionPreview(db, i),
     rfp: onRfp,

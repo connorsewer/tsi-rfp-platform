@@ -1,0 +1,77 @@
+{
+ "key": "52a8739d0b66cbcb817d691e7e155221",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0d7b1e7c615fd5df006b008971bddc87d187cd0e4b5c61c17b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7b1e7c615fd5df006b008971bddc87d187cd0e4b5c61c17b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0d7b1e7c615fd5df006b008971bddc87d187cd0e4b5c61c17b",
+   "delta": "The trust-decision card will record your decision if you fill it in and press it. The entry says findings are tracked to closure, but it does not say that last year’s findings are all closed. [[/content/⟨id:1⟩]] Please check that claim before putting it in your note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0d7b1e7c615fd5df006b008971bddc87d187cd0e4b5c61c17b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0d7b1e7c615fd5df006b008971bddc87d187cd0e4b5c61c17b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9959,
+     "noCache": 3,
+     "cacheRead": 9765,
+     "cacheWrite": 191
+    },
+    "outputTokens": {
+     "total": 80,
+     "text": 80,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9959,
+     "input_tokens_details": {
+      "cache_write_tokens": 191,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 191
+      },
+      "cached_tokens": 9765
+     },
+     "output_tokens": 80,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10039
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0d7b1e7c615fd5df006b008970c49c87d1a517bfd44c94c701",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -295,6 +295,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     submitTaskStatus: ["writer"],
     submitTier: ["writer"],
     submitTierAndPlan: ["writer"],
+    undoTierAndPlan: ["writer"],
   },
   "app/rfps/[rfp_id]/qa/actions.ts": {
     askBuyerAction: ["writer"],
@@ -324,6 +325,7 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     attachArtifactFile: ["writer"],
     attachKeyPersonnelAction: ["writer"],
     changeKindsAction: ["writer"],
+    changeKindsEachAction: ["writer"],
     checkRowsAction: ["writer"],
     clearArtifactAction: ["writer"],
     closeExpertDocumentAction: ["writer"],
@@ -360,13 +362,15 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
     markArtifactProvidedAction: ["writer"],
     readLibraryCoverage: ["writer"],
     recordGateDisposition: ["writer"],
-    recordSuggestedPasses: ["writer"],
+    recordSuggestedGatesAction: ["writer"],
+    unrecordSuggestedGatesAction: ["writer"],
     removeArtifactAction: ["writer"],
     removeRequirementAction: ["writer"],
     restoreRowAction: ["writer"],
     rereadAction: ["writer"],
     sendExpertDocumentAction: ["writer"],
     unmarkGateAction: ["writer"],
+    unmarkKindsAction: ["writer"],
   },
   "app/rfps/[rfp_id]/review/actions.ts": {
     approveAnswer: ["writer"],
@@ -526,13 +530,13 @@ const BY_FILE: Record<string, Record<string, GateSet>> = {
   },
   "app/work/actions.ts": {
     assignOwner: ["writer"],
-    closeRfpAction: ["superAdmin"],
+    closeRfpAction: ["writer"],
     createRfp: ["writer"],
     decideCrmMatchAction: ["writer"],
-    reopenRfpAction: ["superAdmin"],
+    reopenRfpAction: ["writer"],
     saveRfpDetails: ["writer"],
     setNextStepAction: ["writer"],
-    settlePastDeadlineAction: ["superAdmin"],
+    settlePastDeadlineAction: ["writer"],
   },
   "app/work/delete-actions.ts": {
     deleteContentAction: ["superAdmin"],
@@ -584,9 +588,6 @@ export type AdminReason = "cannot_undo" | "trust" | "always_human" | "people" | 
  */
 export const ADMIN_ONLY: Record<string, AdminReason> = {
   // Cannot be undone, or ends an RFP's life.
-  rfp_close: "cannot_undo",
-  rfp_reopen: "cannot_undo",
-  rfp_settle_past_deadline: "cannot_undo",
   "app/work/delete-actions.ts deleteContentAction": "cannot_undo",
   "app/work/delete-actions.ts deleteRfpAction": "cannot_undo",
   // What TSI vouches for.

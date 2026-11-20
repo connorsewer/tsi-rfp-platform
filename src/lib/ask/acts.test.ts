@@ -146,6 +146,11 @@ describe("which acts Ask may take", () => {
 
   // The model fills every field a tool has (a live run once sent `to: "none"`), so null is how it
   // leaves one out: a field it may leave out takes null too, and its describe says what null means.
+  // D-181 rule 12: AI never decides a gate. Marking many gates met is a card the person presses, as one gate's record is.
+  it("never runs a gate decision itself, one gate or many", () => {
+    for (const name of ["gate_record", "gate_record_suggested"]) expect(actWay(definitions().find((d) => d.name === name)!), name).not.toBe("runs");
+  });
+
   it("lets the model leave out a field with null wherever it may leave it out", () => {
     // What null means, not a bare mention: "or null for the newest", "null when it is", "Null only with `to`".
     const saysNull = /\b(?:or\s+)?null\s+(?:for|to|when|if|only|means)\b/i;
@@ -204,6 +209,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   requirement_add_passage: { row: "the new row", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_edit: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_set_kinds: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
+  requirement_set_kinds_each: { row: "the first requirement marked", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   // Its row is gone from the list once it runs, so nothing lights.
   requirement_remove: { row: "the requirement", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },
   requirement_restore: { row: "the requirement put back", file: "src/components/extract/requirements-view.tsx", mark: "data-row={r.id}" },

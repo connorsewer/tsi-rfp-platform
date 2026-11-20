@@ -1,0 +1,77 @@
+{
+ "key": "e533b156650a51b6202b56973d2eaf12",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a4326d59828b9f5006b00833d8a0087d1bf0a031d7cacd4a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4326d59828b9f5006b00833d8a0087d1bf0a031d7cacd4a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a4326d59828b9f5006b00833d8a0087d1bf0a031d7cacd4a8",
+   "delta": "Yes. **From RFPs** has eight items waiting for library review: six approved RFP answers and two expert replies. The page does not show that they are assigned specifically to you. [[/content/inbox]]\n\nOne approved answer is Cedar Plains’ response about patient disputes. [[response_item:⟨id:7⟩]]\n\nUse **Library › From RFPs** to review the items and choose **Add to library** or update a matching entry. [[/content/inbox]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a4326d59828b9f5006b00833d8a0087d1bf0a031d7cacd4a8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4326d59828b9f5006b00833d8a0087d1bf0a031d7cacd4a8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18578,
+     "noCache": 3,
+     "cacheRead": 18360,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 120,
+     "text": 120,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18578,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 215
+      },
+      "cached_tokens": 18360
+     },
+     "output_tokens": 120,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18698
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a4326d59828b9f5006b00833ca9d887d18cc4181bc7818bde",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

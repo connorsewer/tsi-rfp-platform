@@ -16,6 +16,7 @@ import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-words";
 import { approveRefusal, approveResponse, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * An answer's own acts on Answers and Today, defined once. The
@@ -185,11 +186,11 @@ export const REVIEW_ANSWER_ACTIONS = {
       rfp_id,
       requirement_id,
       version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
-      override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check doubts a statement, in the person's words, or null (D-545: optional)."),
     }),
-    // The press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
-    // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
-    person: [{ name: "override_reason", label: "Why this can go to the buyer as written", required: true }],
+    // The press is the person's approval; the reason why it can ship is theirs, offered only over a doubted statement and
+    // never required (D-545): with none, the record says "No reason given."
+    person: [{ name: "override_reason", label: "Why this can go to the buyer as written" }],
     preview: (i, { db }) => approvePreview(db, i),
     rfp: onRfp,
     refresh: rfpAndToday,
@@ -199,7 +200,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       const unchecked = uncheckedOf(db, found.a.response_item_id);
       if (unchecked) return { ok: false, message: unchecked };
       const id = found.a.response_item_id;
-      const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined });
+      const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined, over_doubts: true });
       return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.` } : { ok: false, message: r.error };
     },
   }),
@@ -221,13 +222,13 @@ export const REVIEW_ANSWER_ACTIONS = {
       rfp_id,
       requirement_id,
       version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
-      reason: z.string().trim().min(1, { error: "Say why it can be approved without the expert." }).max(300).describe("Why the answer needs no expert input now, in the person's words."),
+      reason: z.string().trim().max(300).default("").describe("Why the answer needs no expert input now, in the person's words, or an empty string (D-545: optional)."),
       sme_question_ids: z.array(z.string().min(1)).max(50).describe("The expert questions the dialog showed as open for this answer, from the RFP's expert questions."),
-      override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check doubts a statement, in the person's words, or null (D-545: optional)."),
     }),
     person: [
-      { name: "reason", label: "Why it can be approved without the expert", required: true },
-      { name: "override_reason", label: "Why this can go to the buyer as written", required: true },
+      { name: "reason", label: "Why it can be approved without the expert" },
+      { name: "override_reason", label: "Why this can go to the buyer as written" },
     ],
     preview: (i, { db }) => {
       const shown = approvePreview(db, i);
@@ -252,7 +253,7 @@ export const REVIEW_ANSWER_ACTIONS = {
       if (!r.ok) return { ok: false, message: r.error };
       const names = [...new Set(r.closed.map((c) => c.name ?? "the expert"))];
       const by = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, principal.actor_id)).get()?.name ?? actorName(principal.actor_id);
-      return { ok: true, message: `Approved by ${by} without ${names.map((n) => `${n}'s`).join(" and ")} input: ${i.reason.trim()}` };
+      return { ok: true, message: `Approved by ${by} without ${names.map((n) => `${n}'s`).join(" and ")} input: ${reasonOrNone(i.reason)}` };
     },
   }),
 

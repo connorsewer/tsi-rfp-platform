@@ -2,7 +2,7 @@ import { ArrowRight, Download, ExternalLink } from "lucide-react";
 import { restrictedOf, restrictedWords } from "@/lib/library/restricted";
 import { Fragment } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { rfpShortName } from "@/components/rfp/short-name";
 import { label } from "@/components/rfp/labels";

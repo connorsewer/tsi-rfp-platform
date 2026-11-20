@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, BookOpenText, Compass, FlaskConical, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
 import { forgetTourAction, startPracticeAction, welcomeShownAction, welcomedAction } from "@/app/onboarding-actions";

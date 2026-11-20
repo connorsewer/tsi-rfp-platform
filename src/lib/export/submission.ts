@@ -30,6 +30,7 @@ import { formPointers } from "./places";
 import { log } from "@/lib/log/logger";
 import { SUBMIT_CHECK, sendChecksAtApproval } from "./send-rules";
 import { openWork } from "@/lib/rfp/open-work";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-export item 4. The submission record: what is still missing, the
@@ -715,8 +716,8 @@ export function resolveOutcomeMismatch(db: Db, input: ResolveMismatchInput): Res
   const current = latestOutcome(db, input.rfp_id);
   if (!current || current.reconciliation_status !== "mismatch") return { ok: false, error: "There is no outcome mismatch to resolve on this RFP." };
   if (!input.resolved_by.trim()) return { ok: false, error: "Name the person resolving the mismatch." };
-  const reason = input.reason.trim();
-  if (!reason) return { ok: false, error: "Say why this is the final outcome. Both sources stay on the record." };
+  // D-545 (NB-4): why is optional; the record says "No reason given." when none is written.
+  const reason = reasonOrNone(input.reason);
   if (input.final_outcome === "unknown") return { ok: false, error: "Choose an outcome. Unknown does not resolve anything." };
 
   const row = db

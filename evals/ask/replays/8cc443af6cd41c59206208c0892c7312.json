@@ -1,0 +1,77 @@
+{
+ "key": "8cc443af6cd41c59206208c0892c7312",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a03942f20c86b05006b0085c0d9f087d1bea6da247ab54f8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a03942f20c86b05006b0085c0d9f087d1bea6da247ab54f8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a03942f20c86b05006b0085c0d9f087d1bea6da247ab54f8d",
+   "delta": "**Cedar Plains is in Draft and on the plan’s pace.** Sadie Adams recorded the decision to pursue it. The proposal is due through a portal on October 16. [[/rfps/⟨id:4⟩/overview]]\n\n- **Progress:** 4 of 20 answers are approved, 11 await review, and 5 have no draft. You own three of the answers without drafts: breach notification, call-recording consent, and data retention. [[/rfps/⟨id:4⟩/drafting]]\n- **Review risk:** Two answers are flagged. The recovery-results draft promises a 30% first-year increase. The check marks that promise as an expanded claim and says it is not in the facts registry. Do not treat that figure as confirmed. [[/rfps/⟨id:4⟩/review/approve]]\n- **Waiting on:** Xena Patel has an open question about how often the recovery plan is tested and when it was last tested. It is due October 8 in Chicago time. [[⟨id:32⟩]]\n- **Ownership:** Three questions still have no writer. The plan has no milestones or kick-off answers recorded. [[/rfps/⟨id:4⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a03942f20c86b05006b0085c0d9f087d1bea6da247ab54f8d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a03942f20c86b05006b0085c0d9f087d1bea6da247ab54f8d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12029,
+     "noCache": 3,
+     "cacheRead": 10466,
+     "cacheWrite": 1560
+    },
+    "outputTokens": {
+     "total": 360,
+     "text": 360,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12029,
+     "input_tokens_details": {
+      "cache_write_tokens": 1560,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1560
+      },
+      "cached_tokens": 10466
+     },
+     "output_tokens": 360,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12389
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a03942f20c86b05006b0085c02c4487d1a832b5a642cbd413",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "95f52c69549df4450ae6531fea944afb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06fce1241faa2f43006b0089878d6087d1a9887e20c8059204",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fce1241faa2f43006b0089878d6087d1a9887e20c8059204",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06fce1241faa2f43006b0089878d6087d1a9887e20c8059204",
+   "delta": "Press the approval card to approve version 1 of answer #46 under your name. It is **not approved yet**. [[⟨id:2⟩]]\n\nBefore pressing, note that the answer promises a **30% increase in first-year recoveries**. Its checks flag that promise as expanding beyond the source and not being in the facts registry. [[⟨id:23⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06fce1241faa2f43006b0089878d6087d1a9887e20c8059204",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06fce1241faa2f43006b0089878d6087d1a9887e20c8059204",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19539,
+     "noCache": 3,
+     "cacheRead": 19297,
+     "cacheWrite": 239
+    },
+    "outputTokens": {
+     "total": 119,
+     "text": 119,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19539,
+     "input_tokens_details": {
+      "cache_write_tokens": 239,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 239
+      },
+      "cached_tokens": 19297
+     },
+     "output_tokens": 119,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19658
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06fce1241faa2f43006b0089861d7087d1b1081e4ba5f71bb5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

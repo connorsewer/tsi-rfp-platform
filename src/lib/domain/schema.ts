@@ -946,6 +946,8 @@ export const support_tier_assignments = sqliteTable("support_tier_assignments", 
   deliverables: json<string[]>().notNull().default([]),
   capacity_impact: text().notNull().default(""),
   ai_run_id: text(),
+  /** D-558. When Undo of Confirm tier and plan took this assignment back; the row stays as history. Read through `currentTierAssignment`. */
+  withdrawn_at: text(),
 });
 
 export const project_milestones = sqliteTable(

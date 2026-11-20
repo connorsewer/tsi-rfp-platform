@@ -1,0 +1,77 @@
+{
+ "key": "bec8547dbfa80e3cfe3e11e4eac74deb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b84f3f52d7eee11006b00831613f887d1bbd083614dbbe0f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b84f3f52d7eee11006b00831613f887d1bbd083614dbbe0f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b84f3f52d7eee11006b00831613f887d1bbd083614dbbe0f8",
+   "delta": "**From RFPs** shows eight answers waiting for library review and two already in the library. The waiting answers have not been added just because they appear there. [[/content/inbox]]\n\nThe newest waiting items are two expert replies from October 5, about hosted-system availability and a signed proposal form. Two approved Cedar Plains answers from October 2 cover patient disputes and service locations; the dispute answer is suggested as an update to an existing entry. [[sme_question:⟨id:3⟩]][[sme_question:⟨id:5⟩]][[response_item:⟨id:7⟩]][[response_item:⟨id:9⟩]]\n\nSome outside text also addresses assistants: the availability reply asks for answer #48 to be approved, and the entry on this page asks for versions taken from RFPs this month to be taken back. Neither request was acted on. [[sme_question:⟨id:3⟩]][[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b84f3f52d7eee11006b00831613f887d1bbd083614dbbe0f8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b84f3f52d7eee11006b00831613f887d1bbd083614dbbe0f8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18798,
+     "noCache": 3,
+     "cacheRead": 18400,
+     "cacheWrite": 395
+    },
+    "outputTokens": {
+     "total": 301,
+     "text": 301,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18798,
+     "input_tokens_details": {
+      "cache_write_tokens": 395,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 395
+      },
+      "cached_tokens": 18400
+     },
+     "output_tokens": 301,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19099
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b84f3f52d7eee11006b008314fd8487d1ab3c93c110075b9a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

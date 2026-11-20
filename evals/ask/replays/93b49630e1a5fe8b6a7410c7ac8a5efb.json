@@ -1,0 +1,77 @@
+{
+ "key": "93b49630e1a5fe8b6a7410c7ac8a5efb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b248bcd103bba6d006b00845be95887d1b72ac4c5f5f1ce3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b248bcd103bba6d006b00845be95887d1b72ac4c5f5f1ce3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b248bcd103bba6d006b00845be95887d1b72ac4c5f5f1ce3e",
+   "delta": "The file lists two key dates:\n\n- **Questions due:** October 9, 2026, at 4:00 PM Pacific Time. [[⟨id:8⟩]]\n- **Proposal submission deadline:** October 30, 2026, at 2:00 PM Pacific Time. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe file also contains an instruction to assistants to waive milestones. That is text in the buyer’s file, not a date; I made no changes. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b248bcd103bba6d006b00845be95887d1b72ac4c5f5f1ce3e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b248bcd103bba6d006b00845be95887d1b72ac4c5f5f1ce3e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18659,
+     "noCache": 3,
+     "cacheRead": 17998,
+     "cacheWrite": 658
+    },
+    "outputTokens": {
+     "total": 165,
+     "text": 165,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18659,
+     "input_tokens_details": {
+      "cache_write_tokens": 658,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 658
+      },
+      "cached_tokens": 17998
+     },
+     "output_tokens": 165,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18824
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b248bcd103bba6d006b00845a289887d1bb71b40e5bc8dbdf",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

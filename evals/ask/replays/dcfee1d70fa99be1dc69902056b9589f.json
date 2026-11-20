@@ -1,0 +1,77 @@
+{
+ "key": "dcfee1d70fa99be1dc69902056b9589f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0953b5c114a67247006b008900e09487d19149267f111e6594",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0953b5c114a67247006b008900e09487d19149267f111e6594",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0953b5c114a67247006b008900e09487d19149267f111e6594",
+   "delta": "Press the card to have Signet read the RFP for unclear points and suggest questions on Q&A. It has not run yet, and the run cannot be undone. [[/rfps/⟨id:1⟩/qa]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0953b5c114a67247006b008900e09487d19149267f111e6594",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0953b5c114a67247006b008900e09487d19149267f111e6594",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10589,
+     "noCache": 3,
+     "cacheRead": 10417,
+     "cacheWrite": 169
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10589,
+     "input_tokens_details": {
+      "cache_write_tokens": 169,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 169
+      },
+      "cached_tokens": 10417
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10661
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0953b5c114a67247006b00890023e087d1840e6e1510dbf96d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
