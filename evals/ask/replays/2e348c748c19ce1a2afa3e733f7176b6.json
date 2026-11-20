@@ -1,0 +1,77 @@
+{
+ "key": "2e348c748c19ce1a2afa3e733f7176b6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_1TUAGK8mjKAEwNrObrSUPIem",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_1TUAGK8mjKAEwNrObrSUPIem",
+   "delta": "{\"words\":\"find question number on Document page\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_1TUAGK8mjKAEwNrObrSUPIem"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_1TUAGK8mjKAEwNrObrSUPIem",
+   "toolName": "app_help",
+   "input": "{\"words\":\"find question number on Document page\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_02ef92b9a8b7b08d006b0011bd69c887d18cb61da7075ff215"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 6443,
+     "noCache": 3,
+     "cacheRead": 4704,
+     "cacheWrite": 1736
+    },
+    "outputTokens": {
+     "total": 23,
+     "text": 23,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 6443,
+     "input_tokens_details": {
+      "cache_write_tokens": 1736,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 1736
+      },
+      "cached_tokens": 4704
+     },
+     "output_tokens": 23,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6466
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_02ef92b9a8b7b08d006b0011bc751c87d19e2e22f146215c34",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

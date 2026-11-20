@@ -1,0 +1,77 @@
+{
+ "key": "d3cf25c5d3b9393e3c0722b2a3013d96",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0bfa184114f20b10006b000f9c7bf887d19b7a3a4997faa3f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfa184114f20b10006b000f9c7bf887d19b7a3a4997faa3f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0bfa184114f20b10006b000f9c7bf887d19b7a3a4997faa3f7",
+   "delta": "Press the card to add Xena Patel to Finance. It has not been added yet. [[/people]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0bfa184114f20b10006b000f9c7bf887d19b7a3a4997faa3f7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0bfa184114f20b10006b000f9c7bf887d19b7a3a4997faa3f7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9039,
+     "noCache": 3,
+     "cacheRead": 8852,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 26,
+     "text": 26,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9039,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 184
+      },
+      "cached_tokens": 8852
+     },
+     "output_tokens": 26,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9065
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0bfa184114f20b10006b000f9ba3c087d1aaf576e4fd7b8c05",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

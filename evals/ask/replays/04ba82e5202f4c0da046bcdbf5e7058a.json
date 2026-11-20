@@ -1,0 +1,77 @@
+{
+ "key": "04ba82e5202f4c0da046bcdbf5e7058a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05ce633eb751008c006b00237a36b487d2a8d6ef337b1a96ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05ce633eb751008c006b00237a36b487d2a8d6ef337b1a96ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05ce633eb751008c006b00237a36b487d2a8d6ef337b1a96ec",
+   "delta": "On **Requirements**, select the three rows under **Compliance**, then choose **More for # › Join rows**. Open the joined row and choose **Make a gate › Category › Make it a gate**. [[/rfps/⟨id:1⟩/requirements]]\n\nBefore joining them, note that these are three separately scored questions, and the FDCPA and Regulation F question has an answer cell in the buyer’s spreadsheet. Joining them would make one item rather than three separate questions. [[⟨id:17⟩]][[⟨id:18⟩]][[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05ce633eb751008c006b00237a36b487d2a8d6ef337b1a96ec",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05ce633eb751008c006b00237a36b487d2a8d6ef337b1a96ec",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 21507,
+     "noCache": 3,
+     "cacheRead": 21281,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 192,
+     "text": 192,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 21507,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 223
+      },
+      "cached_tokens": 21281
+     },
+     "output_tokens": 192,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 21699
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05ce633eb751008c006b0023791a4c87d2a9d5f1a99860e637",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

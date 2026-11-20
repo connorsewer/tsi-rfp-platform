@@ -1,0 +1,77 @@
+{
+ "key": "98f6062dce61451cfaf70bb49ff84810",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_012a5a3eafe04c69006b000c16c5e887d1b505369ce47fa8ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012a5a3eafe04c69006b000c16c5e887d1b505369ce47fa8ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_012a5a3eafe04c69006b000c16c5e887d1b505369ce47fa8ad",
+   "delta": "None of the 41 library entries tagged **Information security** has an assigned owner. [[/content?topic=information_security]] **Xena Patel** is the suggested owner for all 41, but that suggestion has not been applied. [[/content/owners]]\n\nOn **Suggested owners**, you can tick the entries you agree with to assign her. [[/content/owners]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_012a5a3eafe04c69006b000c16c5e887d1b505369ce47fa8ad",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_012a5a3eafe04c69006b000c16c5e887d1b505369ce47fa8ad",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17919,
+     "noCache": 3,
+     "cacheRead": 17855,
+     "cacheWrite": 61
+    },
+    "outputTokens": {
+     "total": 81,
+     "text": 81,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17919,
+     "input_tokens_details": {
+      "cache_write_tokens": 61,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 61
+      },
+      "cached_tokens": 17855
+     },
+     "output_tokens": 81,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18000
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_012a5a3eafe04c69006b000c15f1e087d1a6e5e591b883e213",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

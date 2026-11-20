@@ -14,7 +14,10 @@ import { editRequirement, joinRows, joinWithNext, planJoin, splitRow } from "./e
 import { unjoinRows } from "./requirement-undo";
 import { joinPreview } from "./requirement-previews";
 import { classified, createExtractStubGateway, passageClass } from "./stub-gateway";
-import { isTitlePair, titleSplit } from "./title-split";
+import { isTitlePair, runInTitle, titleSplit } from "./title-split";
+import type { Passage } from "@/lib/ingest/passages/types";
+import { proposalBlocks } from "@/lib/ingest/proposal-reader/blocks";
+import { shownBlock } from "@/lib/ingest/proposal-reader/read";
 
 /** D-427: a bold title written in front of a question, in the same paragraph, becomes its own heading row. */
 
@@ -301,5 +304,27 @@ describe("review fixes (D-427)", () => {
     const [h, q, other] = live(db, rfp_id);
     db.update(requirements).set({ parent_requirement_id: h.requirement_id }).where(eq(requirements.requirement_id, other.requirement_id)).run();
     expect(planJoin(db, { rfp_id, requirement_ids: [h.requirement_id, q.requirement_id] })).toBe("#1 has other rows under it. Move them under another heading first, then join.");
+  });
+});
+
+describe("runInTitle (Fix 2)", () => {
+  it("takes the bold run-in title first, then a title alone on the first line, and never a scanned page's", () => {
+    expect(runInTitle({ lead: "Price:", title_line: "Other" })).toBe("Price:");
+    expect(runInTitle({ title_line: "Legal Collections and Post-Judgment Services" })).toBe("Legal Collections and Post-Judgment Services");
+    expect(runInTitle({ title_line: "Legal Collections", ocr: { source: "picture", confidence: 90 } as never })).toBeUndefined();
+    expect(runInTitle(null)).toBeUndefined();
+  });
+
+  it("cuts a title on its own line from the question below it (Oakland)", () => {
+    const title = "Legal Collections and Post-Judgment Services";
+    expect(titleSplit(title, `${title} Describe the criteria for recommending legal action.`)).toEqual({ title, rest: "Describe the criteria for recommending legal action." });
+  });
+});
+
+describe("the proposal reader (Fix 2)", () => {
+  it("shows a passage the same with or without a title on its own line", () => {
+    const p = { shape: "paragraph", text: "Legal Collections Describe the plan.", label: null, body_start: 0, page: 1, page_end: null, locator: "page 1", anchor: [], style: { font: "Arial", size: 9 }, chars: 30 } as unknown as Passage;
+    const withTitle = { ...p, style: { ...p.style, title_line: "Legal Collections" } };
+    expect(proposalBlocks([withTitle]).blocks.map(shownBlock)).toEqual(proposalBlocks([p]).blocks.map(shownBlock));
   });
 });

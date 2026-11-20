@@ -20,7 +20,7 @@ import { rowWords, withoutStrayBullets, type RowPassage } from "./row-words";
 import { rowsAsWords } from "@/lib/text/rich";
 import { staysFurniture } from "./page-furniture";
 import { count } from "@/lib/format/count";
-import { sameTitle, titleSplit } from "./title-split";
+import { runInTitle, sameTitle, titleSplit } from "./title-split";
 import { REMOVED_STATUS } from "./outline";
 
 /**
@@ -322,7 +322,7 @@ export async function decomposeRequirements(
       const head = byShort.get(start)!;
       const cut =
         ids.length === 1 && classes.get(start)?.kind === "question" && second.get(start) === "question" && !answerSlotFor([head.locator, head.label ?? ""], layouts, item.checksum)
-          ? titleSplit(head.style?.lead, bodyOf([head]))
+          ? titleSplit(runInTitle(head.style), bodyOf([head]))
           : null;
       const title = cut && !headingWords.has(sameTitle(cut.title)) && !lessons.kinds.has(sameKey(bodyOf([head]))) ? { requirement_id: crypto.randomUUID(), at: ordinal++, words: cut.title, rest: cut.rest } : undefined;
       plan.push({ start, ids, requirement_id, fresh: true, at: ordinal++, title });

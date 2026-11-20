@@ -524,6 +524,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-220: the tier on its own, after the plan.
       plan_set_tier: { ...any, tier: SUPPORT_TIER[0], override_reason: "" },
       gate_record: { ...any, gate_id: "g-1", final_disposition: "pass", notes: "Settled." },
+      // P2b-2: the gates Signet suggested as met, marked together on a card the person presses.
+      gate_record_suggested: { ...any, gate_ids: null, notes: null },
       // D-523: a tick, asked of the person on Requirements.
       requirement_check: { ...any, requirement_ids: ["q-1"], checked: true },
       artifact_mark_provided: { ...any, required_artifact_id: "form-1" },

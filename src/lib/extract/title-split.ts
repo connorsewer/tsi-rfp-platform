@@ -5,6 +5,8 @@
  * (`requirements.ts`) and Join (`edit.ts`) decide with these.
  */
 
+import type { PassageStyle } from "@/lib/ingest/passages/types";
+
 /** Bold words that label a part of the question rather than name a section (D-427). */
 const LABEL_WORDS = /^(note|important|example|option(\s+\S+)?|warning|tip|response|vendor response|required|mandatory|question\s*\S*)$/i;
 
@@ -16,6 +18,13 @@ export const titleWords = (title: string) => title.trim().replace(/\s*:\s*$/, ""
 
 /** For comparing a title with a heading row already on the list: no trailing colon, no case. */
 export const sameTitle = (text: string) => titleWords(text).replace(/\s+/g, " ").toLowerCase();
+
+/**
+ * The title a passage opens with, by how the file shows it: bold run-in words (`lead`), or else a short
+ * title alone on its first line (`title_line`, Fix 2). A scanned page's lines are the engine's guess, so they are not used.
+ */
+export const runInTitle = (style: Pick<PassageStyle, "lead" | "title_line" | "ocr"> | null | undefined): string | undefined =>
+  style?.lead ?? (style?.ocr ? undefined : style?.title_line);
 
 /**
  * The heading's words and the question's words, when the passage's body (its words after its number)

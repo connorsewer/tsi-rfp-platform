@@ -1,4 +1,4 @@
-import { eq, inArray } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction } from "@/lib/actions/define";
 import { refusal } from "@/lib/actions/refusals";
@@ -21,7 +21,8 @@ import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
 import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { makeOneGate, separateGates } from "./gate-group";
-import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
+import { decideGate, type GateFinalDisposition } from "./gates";
+import { recordSuggestedGates, unrecordSuggestedGates } from "./gate-suggested";
 import { confirmList } from "./list-confirm";
 import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, setDestinations, undoPlacesRead, undoSetDestinations } from "./destinations";
 import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
@@ -339,36 +340,44 @@ export const REQUIREMENT_ACTIONS = {
   }),
 
   /**
-   * Accept the system's pass suggestion for several gates at once, with one rationale the person
-   * wrote for all of them. Each gate is still decided through `decideGate`, so each gets its own
-   * disposition and its own event under the person's name. Only gates the system suggested as pass
-   * qualify: anything else needs its own reason.
+   * Upload-to-draft P2b-2: the gates Signet suggested as met, marked in one press under the person's name (Start's gates
+   * card, Today and the Gates filter). Notes are optional (D-545: a record, never a stop). Undo goes gate by gate.
    */
-  gate_record_passes: defineAction({
-    name: "gate_record_passes",
-    title: "Record the suggested passes",
-    class: "line",
+  gate_record_suggested: defineAction({
+    name: "gate_record_suggested",
+    title: "Mark the gates Signet suggested as met",
+    describe: "Marks the gates Signet suggested as met on an RFP, or the ones named, as met under the person's name; each gate is its own record.",
+    // D-181 rule 12: AI never decides a gate. Ask puts the press on a card the person presses, as Start's gates card is.
+    class: "confirm",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, gate_ids: z.array(z.string()), notes: z.string() }),
+    back: { act: "gate_record_suggested_undo" },
+    input: z.object({
+      rfp_id,
+      gate_ids: z.array(z.string().min(1)).nullish().describe("Only these gates, by id from the RFP's Requirements page on ?filter=gates, or null for every open gate Signet suggested as met."),
+      notes: z.string().nullish().describe("The person's own words on how they checked, or null when they gave none; each gate then says Signet suggested it."),
+    }),
+    preview: (i, { db }) => P.suggestedGatesPreview(db, { rfp_id: i.rfp_id, gate_ids: i.gate_ids ?? undefined, notes: i.notes ?? undefined }),
+    // The notes are the person's own words, written on the card if they write any.
+    person: [{ name: "notes", label: "Notes (optional)" }],
     refresh: rfpAndToday,
-    run: (i, { db, principal }): Said => {
-      const gate_ids = [...new Set(i.gate_ids.filter(Boolean))];
-      if (gate_ids.length === 0) return { ok: false, message: "Choose at least one gate." };
-      if (!i.notes.trim()) return { ok: false, message: "Say how they were decided. The reason stays on every gate with your name." };
-      const rows = db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, gate_ids)).all();
-      if (rows.length !== gate_ids.length || rows.some((g) => g.rfp_id !== i.rfp_id)) return { ok: false, message: "One of those gates is gone. Reload and try again." };
-      if (rows.some((g) => g.system_classification !== "pass_candidate")) return { ok: false, message: "Only gates suggested as pass can be recorded together. Decide the others one at a time." };
-      if (rows.some((g) => g.final_disposition !== "unresolved")) return { ok: false, message: "Someone already decided one of those gates. Reload and try again." };
-      let recorded = 0;
-      const correlation_id = `${GATE_BATCH_PREFIX}${i.rfp_id}-${Date.now()}`;
-      for (const gate_id of gate_ids) {
-        const result = decideGate(db, { gate_id, final_disposition: "pass", decided_by: principal.actor_id, notes: i.notes, correlation_id });
-        if (!result.ok) return { ok: false, message: `${recorded} recorded, then: ${result.error ?? "a decision failed."}` };
-        recorded += 1;
-      }
-      return { ok: true, message: `${recorded} ${recorded === 1 ? "gate" : "gates"} recorded as pass.` };
-    },
+    run: (i, { db, principal }): Said => recordSuggestedGates(db, { rfp_id: i.rfp_id, gate_ids: i.gate_ids ?? undefined, notes: i.notes ?? undefined, actor_id: principal.actor_id }),
+  }),
+
+  /** Upload-to-draft P2b-2: that press taken back from its Undo on a page, gate by gate; a gate changed since stays. */
+  gate_record_suggested_undo: defineAction({
+    name: "gate_record_suggested_undo",
+    title: "Undo marking the suggested gates",
+    describe: "Puts back the gates one press marked met together, each as it was; a gate someone changed since stays as it is.",
+    lasting: "The gates stay as they are now until someone marks them again.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    back: { act: "gate_record_suggested" },
+    input: z.object({ rfp_id, batch: z.string().min(1).describe("The press's batch, from the result of gate_record_suggested in this conversation or the gates card's Undo; never guess it.") }),
+    preview: (i, { db }) => P.suggestedGatesUndoPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unrecordSuggestedGates(db, principal, i),
   }),
 
   /** D-021: the library's current file for a required form. Refuses expired or replaced files. */

@@ -1,0 +1,77 @@
+{
+ "key": "cbeebf862ab1cb8573e5f3805e2e687f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0febb818e2f4aa09006b000dab045087d18550b36e7283107f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0febb818e2f4aa09006b000dab045087d18550b36e7283107f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0febb818e2f4aa09006b000dab045087d18550b36e7283107f",
+   "delta": "The buyer wants an **electronic upload through BC Bid** by **October 30, 2026, at 2:00 PM Pacific Time**. Late proposals will not be accepted. [[⟨id:8⟩]]\n\nThe submission must include Appendix A in its original format, a signed Form of Proposal (Appendix B), and a completed Pricing Schedule (Appendix C). [[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0febb818e2f4aa09006b000dab045087d18550b36e7283107f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0febb818e2f4aa09006b000dab045087d18550b36e7283107f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19529,
+     "noCache": 3,
+     "cacheRead": 18855,
+     "cacheWrite": 671
+    },
+    "outputTokens": {
+     "total": 125,
+     "text": 125,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19529,
+     "input_tokens_details": {
+      "cache_write_tokens": 671,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 671
+      },
+      "cached_tokens": 18855
+     },
+     "output_tokens": 125,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19654
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0febb818e2f4aa09006b000da9d6a087d194c30588fc5da958",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

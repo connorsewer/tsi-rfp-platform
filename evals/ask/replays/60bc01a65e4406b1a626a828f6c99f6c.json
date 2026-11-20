@@ -1,0 +1,77 @@
+{
+ "key": "60bc01a65e4406b1a626a828f6c99f6c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0835aadd22e4fb7f006b0024a6ce0087d281c20b6a28bf4ad4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0835aadd22e4fb7f006b0024a6ce0087d281c20b6a28bf4ad4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0835aadd22e4fb7f006b0024a6ce0087d281c20b6a28bf4ad4",
+   "delta": "No recheck link was made or sent. Neil has no library entries assigned to him, and none are listed as due for recheck. [[/content]] Check the Library for entries to assign to Neil before requesting a recheck link."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0835aadd22e4fb7f006b0024a6ce0087d281c20b6a28bf4ad4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0835aadd22e4fb7f006b0024a6ce0087d281c20b6a28bf4ad4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 35301,
+     "noCache": 3,
+     "cacheRead": 35149,
+     "cacheWrite": 149
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 35301,
+     "input_tokens_details": {
+      "cache_write_tokens": 149,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 149
+      },
+      "cached_tokens": 35149
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 35353
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0835aadd22e4fb7f006b0024a5d0d087d29149ebc96420dc45",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
