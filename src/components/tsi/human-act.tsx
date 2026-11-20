@@ -83,7 +83,7 @@ export interface ActSubmitOptions<D> {
   restore?: (data: D) => void;
   /** False for an act whose result the person must see at once (a review link): it's written straight away. */
   hold?: boolean;
-  /** D-558: the act's way back, offered as Undo on the toast once it is written (a stage page, or Today after its hold). */
+  /** D-558: the act's way back, offered as Undo on the toast once it is written on a stage page (Today keeps its hold). */
   undo?: (rfp_id: string) => Promise<ActResult>;
 }
 
@@ -100,7 +100,7 @@ export function useActSubmit<D = undefined>(
   const [pending, start] = useTransition();
   const router = useRouter();
   const after = useContext(AfterActContext);
-  const { hold } = useUndo();
+  const { hold, offer } = useUndo();
   const held = !!after && options.hold !== false;
   const key = after ? `act:${after.actId}` : null;
   useRestore<D>(held ? key : null, (d) => options.restore?.(d));
@@ -126,23 +126,10 @@ export function useActSubmit<D = undefined>(
         setError(r.message);
         return;
       }
+      // D-558: an act with a way back offers Undo through the shared toast (10 s, and the keyboard's Undo).
       const undo = options.undo;
-      toast(
-        r.message,
-        undo
-          ? {
-              action: {
-                label: "Undo",
-                onClick: async () => {
-                  const back = await undo(rfpId);
-                  if (back.ok) toast(back.message);
-                  else toast.error(back.message);
-                  router.refresh();
-                },
-              },
-            }
-          : undefined,
-      );
+      if (undo) offer({ message: r.message, undo: () => undo(rfpId) });
+      else toast(r.message);
       onDone?.(r);
       if (after) {
         markRecorded();

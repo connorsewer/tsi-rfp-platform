@@ -125,11 +125,11 @@ export function ConfirmTierPlanForm({
             className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 placeholder:text-tertiary focus-visible:focus-ring"
           />
           <p className={HELP}>
-            No kick-off answers are recorded, so the kick-off is noted as skipped (
+            No kick-off answers are recorded, so the kick-off is noted as skipped. It moves the RFP into drafting.{" "}
+            {firstDrafts ?? "First drafts start on what the library covers."}{" "}
             <Link href={`/rfps/${rfpId}/plan#kickoff-h`} className="underline underline-offset-2 hover:text-foreground focus-visible:focus-ring">
-              Kick-off questions
+              Open the kick-off questions.
             </Link>
-            ). It moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}
           </p>
         </div>
       )}
