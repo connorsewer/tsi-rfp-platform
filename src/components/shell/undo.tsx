@@ -241,7 +241,9 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
   // start, so the held act lands before the act pressed: an Accept, then a Save on the same answer, or a Reject, then
   // Accept all, land in that order. A press that only moves or opens keeps Undo: a link (the provider lives in the shell,
   // and leaving the page writes it), a tab, a control that opens a menu or a fold, and a shortcut that only moves
-  // (`onlyMoves`). The toast's own Undo is not a press elsewhere, nor is Cmd+Z.
+  // (`onlyMoves`). The toast's own Undo is not a press elsewhere, nor is Cmd+Z. It listens for click, not pointerdown:
+  // a flush on pointerdown refreshes the page before mouseup, the next card can move under the pointer, and the second
+  // press is lost. Click still runs before the pressed control's own handler, so the held act still starts first.
   useEffect(() => {
     const WRITES =
       "button:not([aria-expanded]):not([aria-haspopup]):not([role=tab]), [role=menuitem], [role=menuitemradio], [role=menuitemcheckbox], [role=option], [role=switch], [role=checkbox], input[type=submit], input[type=checkbox], input[type=radio]";
@@ -255,12 +257,12 @@ export function UndoProvider({ children }: { children: React.ReactNode }) {
     const off = onKeyAct(() => {
       if (store.pending.size) void flush();
     });
-    document.addEventListener("pointerdown", press, true);
+    document.addEventListener("click", press, true);
     document.addEventListener("submit", press, true);
     document.addEventListener("keydown", key, true);
     return () => {
       off();
-      document.removeEventListener("pointerdown", press, true);
+      document.removeEventListener("click", press, true);
       document.removeEventListener("submit", press, true);
       document.removeEventListener("keydown", key, true);
     };
