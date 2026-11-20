@@ -14,7 +14,7 @@
  * the database to data/backups/ and, where backups run (the live site), takes a bucket backup; if either fails it stops
  * before writing. Then it writes every question in one transaction, under the named person. Running it again adds
  * nothing it added before, and never brings back a question someone dismissed.
- * It opens the database without running migrations, so migration 0106 must be live first. Env: DATABASE_PATH
+ * It opens the database without running migrations, so migration 0110 must be live first. Env: DATABASE_PATH
  * (default ./data/rfp.sqlite).
  */
 import Database from "better-sqlite3";
