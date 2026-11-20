@@ -1,0 +1,77 @@
+{
+ "key": "e843bd87ef7be8dbaf4677c88b778537",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_014a6fa432c303c8006b0085b6874c87d1955cce17f23f474a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014a6fa432c303c8006b0085b6874c87d1955cce17f23f474a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_014a6fa432c303c8006b0085b6874c87d1955cce17f23f474a",
+   "delta": "I found one data retention question in this RFP:\n\n- **#42:** “Describe your data retention and destruction practices for Cedar Plains records. Retention periods are scored against Exhibit Q.” It is assigned to you and does not have a draft answer. [[⟨id:3⟩]]\n\nUse the **Answers** button below to go to the question."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_014a6fa432c303c8006b0085b6874c87d1955cce17f23f474a",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_014a6fa432c303c8006b0085b6874c87d1955cce17f23f474a",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9015,
+     "noCache": 3,
+     "cacheRead": 8789,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 87,
+     "text": 87,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9015,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 223
+      },
+      "cached_tokens": 8789
+     },
+     "output_tokens": 87,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9102
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_014a6fa432c303c8006b0085b5e27887d19bccfe12ed2777b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "key": "e10488e7b3c34a98b7128e994d1af1e3",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_6016c2ca0d2e468fbfdd0859f943973e",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_6016c2ca0d2e468fbfdd0859f943973e",
+   "delta": "{\"words\":\"save filtered Library view return to saved view\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_6016c2ca0d2e468fbfdd0859f943973e"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_6016c2ca0d2e468fbfdd0859f943973e",
+   "toolName": "app_help",
+   "input": "{\"words\":\"save filtered Library view return to saved view\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_021d738a9d864d3b006b00871d7ecc87d18a9b7783bdba4cd6"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15366,
+     "noCache": 3,
+     "cacheRead": 9124,
+     "cacheWrite": 6239
+    },
+    "outputTokens": {
+     "total": 25,
+     "text": 25,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15366,
+     "input_tokens_details": {
+      "cached_tokens": 9124,
+      "cache_write_tokens": 6239,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 6239,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 25,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15391
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_021d738a9d864d3b006b00871d018087d199d0f4d21e5beb18",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

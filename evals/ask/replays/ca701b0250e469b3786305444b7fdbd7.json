@@ -1,0 +1,77 @@
+{
+ "key": "ca701b0250e469b3786305444b7fdbd7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_06f8197583f5b1e8006b00872fc59c87d18d903bc6e1acbec6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f8197583f5b1e8006b00872fc59c87d18d903bc6e1acbec6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_06f8197583f5b1e8006b00872fc59c87d18d903bc6e1acbec6",
+   "delta": "If the email is already in **Intake**, open its item and choose **Outcome › Convert to an RFP**. [[/intake]]\n\nIf you have a saved email file, go to **Intake** and choose **Import emails…** first. If you need to enter the email by hand, choose **New intake** instead. [[/intake]]\n\nYou can also start directly on **RFPs** with **Add RFP**. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_06f8197583f5b1e8006b00872fc59c87d18d903bc6e1acbec6",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_06f8197583f5b1e8006b00872fc59c87d18d903bc6e1acbec6",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18812,
+     "noCache": 3,
+     "cacheRead": 18573,
+     "cacheWrite": 236
+    },
+    "outputTokens": {
+     "total": 102,
+     "text": 102,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18812,
+     "input_tokens_details": {
+      "cache_write_tokens": 236,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 236
+      },
+      "cached_tokens": 18573
+     },
+     "output_tokens": 102,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18914
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_06f8197583f5b1e8006b00872ee8a887d1891dfbde4594433c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
