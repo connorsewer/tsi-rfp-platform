@@ -1,0 +1,77 @@
+{
+ "key": "183fd07946ab71a04ce3ff1c22f18ffb",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c599f73e656e7ca006b0014564dc487d1a316f91d2bdbc01d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c599f73e656e7ca006b0014564dc487d1a316f91d2bdbc01d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c599f73e656e7ca006b0014564dc487d1a316f91d2bdbc01d",
+   "delta": "The card will add your exact sentence to #45 as your own words when you press it. It has no source for the no-fee claim, so please check it before adding it. [[⟨id:16⟩]]\n\nYou could also ask an expert to confirm the charge."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c599f73e656e7ca006b0014564dc487d1a316f91d2bdbc01d",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c599f73e656e7ca006b0014564dc487d1a316f91d2bdbc01d",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27353,
+     "noCache": 3,
+     "cacheRead": 27138,
+     "cacheWrite": 212
+    },
+    "outputTokens": {
+     "total": 79,
+     "text": 79,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27353,
+     "input_tokens_details": {
+      "cache_write_tokens": 212,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 212
+      },
+      "cached_tokens": 27138
+     },
+     "output_tokens": 79,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 27432
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c599f73e656e7ca006b0014555c8887d184734841f3319451",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

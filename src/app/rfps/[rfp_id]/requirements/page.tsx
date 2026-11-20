@@ -4,7 +4,7 @@ import { requirementsView } from "@/lib/extract/requirements-view";
 import { emailOn } from "@/lib/email/setting";
 import { draftHolds } from "@/lib/extract/list-gate";
 import { me } from "@/lib/shell/me";
-import { addPassageRowAction, confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setRowDestinationsAction, undoRowDestinationsAction, setHeadingPrintAction, setQuestionPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, sendToDepartmentAction, assignRowOwnersAction, checkRowsAction, setRowExpertsAction, changeKindsAction, setLevelsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinRowsAction, joinWithNextAction, makeOneGateAction, separateGatesAction, moveRowsAction, unmoveRowsAction, markGateAction, unjoinRowsAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedPasses, removeRequirementAction, restoreRowAction, rereadAction, unmarkGateAction, sendExpertDocumentAction, closeExpertDocumentAction, newExpertDocumentLinkAction } from "./actions";
+import { addPassageRowAction, confirmDestinationsAction, undoConfirmPlacesAction, readPlacesAction, undoReadPlacesAction, setDestinationAction, setRowDestinationsAction, undoRowDestinationsAction, setHeadingPrintAction, setQuestionPrintAction, addArtifactAction, addRequirementAction, askGateExpertsAction, sendToDepartmentAction, assignRowOwnersAction, checkRowsAction, setRowExpertsAction, changeKindsAction, setLevelsAction, confirmListAction, confirmWordsAction, editRequirementAction, gateCategoryAction, joinRowsAction, joinWithNextAction, makeOneGateAction, separateGatesAction, moveRowsAction, unmoveRowsAction, markGateAction, unjoinRowsAction, splitRowAction, unsplitRowAction, proposeFactAction, readLibraryCoverage, recordGateDisposition, recordSuggestedGatesAction, unrecordSuggestedGatesAction, removeRequirementAction, restoreRowAction, rereadAction, unmarkGateAction, sendExpertDocumentAction, closeExpertDocumentAction, newExpertDocumentLinkAction } from "./actions";
 import { documentStatuses } from "@/lib/review/expert-document-view";
 import { sendTargets } from "@/lib/review/expert-document-targets";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
@@ -58,7 +58,7 @@ export default async function RequirementsPage({ params }: PageProps<"/rfps/[rfp
       actorId={signed.actorId}
       actorName={signed.name}
       record={recordGateDisposition}
-      recordPasses={canWrite ? recordSuggestedPasses : undefined}
+      suggestedActs={canWrite ? { record: recordSuggestedGatesAction, unrecord: unrecordSuggestedGatesAction } : undefined}
       readCoverage={canWrite ? readLibraryCoverage : undefined}
       confirm={canWrite ? confirmListAction : undefined}
       confirmWords={canWrite ? confirmWordsAction : undefined}

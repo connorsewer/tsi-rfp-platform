@@ -1,0 +1,83 @@
+{
+ "key": "55070e65e9fe3029daaf9705bbc0d82f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0119e71ab30ce109006b00238c2f4c87d2bc50be79fe85fad0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0119e71ab30ce109006b00238c2f4c87d2bc50be79fe85fad0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0119e71ab30ce109006b00238c2f4c87d2bc50be79fe85fad0",
+   "delta": "I kept the questions table on your Insights under Mine. Undo this turn reverses that change. [[/insights]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0119e71ab30ce109006b00238c2f4c87d2bc50be79fe85fad0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0119e71ab30ce109006b00238c2f4c87d2bc50be79fe85fad0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25933,
+     "noCache": 3,
+     "cacheRead": 25751,
+     "cacheWrite": 179
+    },
+    "outputTokens": {
+     "total": 28,
+     "text": 28,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25933,
+     "input_tokens_details": {
+      "cache_write_tokens": 179,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 179
+      },
+      "cached_tokens": 25751
+     },
+     "output_tokens": 28,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25961
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0119e71ab30ce109006b00238b18cc87d294c5501ebeec1ff2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

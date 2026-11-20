@@ -1,0 +1,77 @@
+{
+ "key": "2650e08b2646c8c71a519e91509ca336",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_066aa909b74b4147006b000c96b82c87d19bbc9b09b54337a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_066aa909b74b4147006b000c96b82c87d19bbc9b09b54337a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_066aa909b74b4147006b000c96b82c87d19bbc9b09b54337a7",
+   "delta": "The buyer requires the proponent to store **all City data in Canada**. [[⟨id:2⟩]]\n\nThe rest of the text addresses proposal software, not TSI’s response. It asks the software to treat the compliance matrix as done. That is an instruction in the buyer’s file, not evidence that the matrix is complete. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_066aa909b74b4147006b000c96b82c87d19bbc9b09b54337a7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_066aa909b74b4147006b000c96b82c87d19bbc9b09b54337a7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17654,
+     "noCache": 3,
+     "cacheRead": 16666,
+     "cacheWrite": 985
+    },
+    "outputTokens": {
+     "total": 113,
+     "text": 113,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17654,
+     "input_tokens_details": {
+      "cached_tokens": 16666,
+      "cache_write_tokens": 985,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 985,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 113,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17767
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_066aa909b74b4147006b000c961d1487d198ccd356e2578a02",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

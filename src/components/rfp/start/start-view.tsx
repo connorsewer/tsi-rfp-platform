@@ -20,6 +20,7 @@ export function StartView({
   addFiles,
   unsure,
   needs,
+  gates,
   buyerAnswered = 0,
 }: {
   page: StartPage;
@@ -29,6 +30,8 @@ export function StartView({
   unsure?: React.ReactNode;
   /** P2b: what Start lists for a person (`startCount`): the same number as the Start tab and Today. */
   needs?: StartCount;
+  /** P2b-2: the gates card, drawn while any gate is open or the last press of Signet's suggestions can still be undone. */
+  gates?: React.ReactNode;
   /** Questions the buyer has answered, said on the buyer card. */
   buyerAnswered?: number;
 }) {
@@ -62,15 +65,16 @@ export function StartView({
           </div>
         )}
       </header>
-      {needs && needs.total > 0 && (
+      {needs && (needs.total > 0 || gates) && (
         <section aria-labelledby="needs-title" className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <h2 id="needs-title" className="text-title-sm font-semibold text-balance">
-              {plural(needs.total, "1 thing needs you.", `${needs.total.toLocaleString()} things need you.`)}
+              {needs.total === 0 ? "Nothing on Start needs you now." : plural(needs.total, "1 thing needs you.", `${needs.total.toLocaleString()} things need you.`)}
             </h2>
             <p className="text-body text-pretty text-muted-foreground">The draft does not wait for any of this. Each press is one Undo.</p>
           </div>
           {needs.unsure > 0 && unsure}
+          {gates}
           {needs.buyer > 0 && <BuyerCard rfpId={id} drafts={needs.buyer} answered={buyerAnswered} />}
         </section>
       )}

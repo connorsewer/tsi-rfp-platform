@@ -1,0 +1,77 @@
+{
+ "key": "0ee7719e4ba260449653909831da0fc6",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_047c3088c6903af2006b001398cbd087d1a8925102c3da497b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047c3088c6903af2006b001398cbd087d1a8925102c3da497b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_047c3088c6903af2006b001398cbd087d1a8925102c3da497b",
+   "delta": "Press the card to update the one library answer flagged by Facts. It will create a new version using the Facts wording rules; no wording has changed yet. [[/content/facts]]\n\nFacts leaves two other certification-related cases for an expert, so this card will not settle those. [[/content/facts]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_047c3088c6903af2006b001398cbd087d1a8925102c3da497b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_047c3088c6903af2006b001398cbd087d1a8925102c3da497b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 13504,
+     "noCache": 3,
+     "cacheRead": 13206,
+     "cacheWrite": 295
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 13504,
+     "input_tokens_details": {
+      "cache_write_tokens": 295,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 295
+      },
+      "cached_tokens": 13206
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 13570
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_047c3088c6903af2006b0013981c7487d19dc4bd18dd1d5a09",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "fdea99adb2d4f39e6dc8394087f1ca72",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e71aa21a6e4ff5e006b00137ed14487d19d0e36c6e54ebadb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e71aa21a6e4ff5e006b00137ed14487d19d0e36c6e54ebadb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e71aa21a6e4ff5e006b00137ed14487d19d0e36c6e54ebadb",
+   "delta": "I could not find Harborview Water District as a deleted RFP linked to a CRM record, so I have not added it again. [[/settings/crm]] CRM currently shows **not connected**. [[/settings/crm]]\n\nOn **CRM**, use **Sync now**, then **Add it again** beside the Harborview record if it appears. The next sync adds a new RFP; the old work does not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e71aa21a6e4ff5e006b00137ed14487d19d0e36c6e54ebadb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e71aa21a6e4ff5e006b00137ed14487d19d0e36c6e54ebadb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8332,
+     "noCache": 3,
+     "cacheRead": 7970,
+     "cacheWrite": 359
+    },
+    "outputTokens": {
+     "total": 97,
+     "text": 97,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8332,
+     "input_tokens_details": {
+      "cache_write_tokens": 359,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 359
+      },
+      "cached_tokens": 7970
+     },
+     "output_tokens": 97,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8429
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e71aa21a6e4ff5e006b00137de5d887d196b3cd904503b65d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

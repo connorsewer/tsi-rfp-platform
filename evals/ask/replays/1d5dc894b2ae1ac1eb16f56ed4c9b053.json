@@ -1,0 +1,77 @@
+{
+ "key": "1d5dc894b2ae1ac1eb16f56ed4c9b053",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_011ac79e1731ade5006b00119072ac87d1875a3d6630fa5445",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_011ac79e1731ade5006b00119072ac87d1875a3d6630fa5445",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_011ac79e1731ade5006b00119072ac87d1875a3d6630fa5445",
+   "delta": "I found one question about data retention in this RFP. **Question #42** asks for TSI’s data retention and destruction practices for Cedar Plains records. It says retention periods are scored against Exhibit Q. The answer has not been drafted, and you are its owner. [[⟨id:3⟩]][[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_011ac79e1731ade5006b00119072ac87d1875a3d6630fa5445",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_011ac79e1731ade5006b00119072ac87d1875a3d6630fa5445",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8861,
+     "noCache": 3,
+     "cacheRead": 8626,
+     "cacheWrite": 232
+    },
+    "outputTokens": {
+     "total": 111,
+     "text": 111,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8861,
+     "input_tokens_details": {
+      "cache_write_tokens": 232,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 232
+      },
+      "cached_tokens": 8626
+     },
+     "output_tokens": 111,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8972
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_011ac79e1731ade5006b00118f87dc87d1b49297654cbac5e4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
