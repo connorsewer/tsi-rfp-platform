@@ -3416,7 +3416,7 @@ Built overnight on 16 Nov from the Lite plan (item 6) behind `policy.submission.
 - **Titles in capitals stay whole (11-19, rebase).** A title written all in capitals ("CONFLICTS OF INTEREST:") is not cut: Nikki's FAU list keeps those numbered conditions as one row, and cutting them dropped FAU's exact matches from 112 to 110 of 115. Titles in ordinary case (Corvallis, Oakland) are cut. With this, every stored extraction case scores as on main.
 - No migration, schema, enum, contract or prompt change.
 
-## D-558 · 2026-11-19 · A title alone on a PDF item's first line is read as its own heading row (Fix 2 of the RFP reading review)
+## D-559 · 2026-11-20 · A title alone on a PDF item's first line is read as its own heading row (Fix 2 of the RFP reading review)
 
 Connor approved on 11-19 (review https://claude.ai/artifact/CYRreRggWw6SJZg4NcN8nQ; plan /mnt/project-files/rfp-reading/fix2-title-line-plan.md rev 2, Code GO). Builds on D-427.
 
