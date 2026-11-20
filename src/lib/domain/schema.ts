@@ -29,6 +29,10 @@ export const people = sqliteTable("people", {
   away_until: text(),
   /** D-164. The IANA zone this person reads times in; null follows the team's zone. */
   time_zone: text(),
+  /** D-515. The speed RFPs this person is deal owner on draft at, unless the RFP says otherwise. Null: Standard. */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
+  /** D-516. Lite or Full, this person's own choice; null follows the default, Full. */
+  rfp_view: text({ enum: E.RFP_VIEW }),
   created_at: now().notNull(),
 });
 
@@ -265,6 +269,8 @@ export const rfp_opportunities = sqliteTable("rfp_opportunities", {
   risk_summary: text(),
   /** D-178. How every answer on this RFP should read: drafting and revising follow it. */
   drafting_notes: text(),
+  /** D-515. Standard or Full answers on this RFP. Null follows the deal owner's own setting (`draft/speed.ts`). */
+  drafting_speed: text({ enum: E.DRAFTING_SPEED }),
   /** Command center fields (BR-020). */
   next_action: text(),
   next_action_due_at: text(),
@@ -860,7 +866,8 @@ export const requirement_gates = sqliteTable(
      */
     choice_requirement_ids: json<string[]>(),
   },
-  (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
+  // D-555: Today and the RFP pages join gates to their requirement; without this SQLite built a throwaway index on every read.
+  (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id), index("requirement_gates_requirement_idx").on(t.requirement_id)],
 );
 
 export const triage_decision_packages = sqliteTable(
@@ -1285,7 +1292,7 @@ export const sme_questions = sqliteTable(
     /** D-402: on a "We meet this", the choice the expert named for each one-choice gate the question covers ({gate row id: chosen row id}). */
     gate_choices: json<Record<string, string>>(),
   },
-  (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
+  (t) => [index("sme_questions_rfp_idx").on(t.rfp_id), index("sme_questions_requirement_idx").on(t.requirement_id)],
 );
 
 /**
@@ -1959,7 +1966,8 @@ export const jobs = sqliteTable(
     // those count toward their kind's limit, not toward the queue's own places.
     claimed_at: text(),
   },
-  (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind)],
+  // D-555: the rail's change stamp reads max(finished_at) on every page and poll.
+  (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind), index("jobs_finished_idx").on(t.finished_at)],
 );
 
 /**

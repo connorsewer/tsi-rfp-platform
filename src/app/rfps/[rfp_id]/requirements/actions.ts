@@ -99,7 +99,8 @@ export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: 
 
 export const setLevelsAction = serverAction("requirement_set_levels", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), mandatory_level: field(formData, "mandatory_level") }));
 
-export const rereadAction = serverAction("rfp_read_again", (rfp_id: string) => ({ rfp_id }));
+/** D-545: `anyway` reads now, past scanned pages still being read. */
+export const rereadAction = serverAction("rfp_read_again", (rfp_id: string, anyway?: boolean) => ({ rfp_id, ...(anyway ? { anyway: true } : {}) }));
 
 /** D-205: one owner for the rows picked, or the open row; an empty `owner_id` clears it. The ids come comma-separated in `requirement_ids`. */
 export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: string, formData: FormData) => ({
@@ -108,6 +109,9 @@ export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: 
   owner_id: field(formData, "owner_id").trim() || null,
   reason: field(formData, "reason") || null,
 }));
+
+/** D-523: rows ticked as worked through, or the tick taken off. The ids come comma-separated in `requirement_ids`. */
+export const checkRowsAction = serverAction("requirement_check", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), checked: field(formData, "checked") === "true" }));
 
 /**
  * D-509: the expert for the rows picked, or the open row. `expert` is "person:<id>", "department:<id>" or "none". The ids
@@ -153,6 +157,8 @@ export const joinRowsAction = serverAction("requirement_join", (rfp_id: string, 
 
 /** D-282: the join taken back from its toast. */
 export const unjoinRowsAction = serverAction("requirement_join_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+export const unmarkKindsAction = serverAction("requirement_set_kinds_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+export const changeKindsEachAction = serverAction("requirement_set_kinds_each", (rfp_id: string, marks: Array<{ kind: string; requirement_ids: string[] }>) => ({ rfp_id, marks }));
 
 /** D-262: the split taken back from its toast. */
 export const unsplitRowAction = serverAction("requirement_split_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
@@ -197,6 +203,9 @@ export const setHeadingPrintAction = serverAction("heading_print_set", (rfp_id: 
 /** D-342: whether a question's words are included above its answer in the Word response. */
 export const setQuestionPrintAction = serverAction("requirement_question_print_set", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_id: field(formData, "requirement_id"), print: field(formData, "print") === "true" }));
 
+/** D-532: the picked rows' place from the pick bar; ids comma-separated, an empty `destination` hands each back. */
+export const setRowDestinationsAction = serverAction("destination_set_rows", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), destination: field(formData, "destination") || null }));
+export const undoRowDestinationsAction = serverAction("destination_set_rows_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 /** D-243: the suggested places confirmed, for the rows in `requirement_ids` (comma-separated) or, when empty, every row. */
 export const confirmDestinationsAction = serverAction("destinations_confirm", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean) }));
 /** D-250: Confirm all's Undo, the rows it stored in `requirement_ids` (comma-separated), in one press. */

@@ -15,7 +15,8 @@ import { actorName } from "@/lib/shell/people";
 import { people, accounts } from "@/lib/domain/schema";
 import { eq } from "drizzle-orm";
 import { AT_END, addWordsPlan, addWordsPreview } from "@/lib/write/answer-add-words";
-import { approveRefusal, approveResponse, editResponse, restoreVersion, sendBack, writeResponse } from "./states";
+import { approveRefusal, approveResponse, approveWithoutExpert, editResponse, openSentAsks, restoreVersion, sendBack, writeResponse } from "./states";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * An answer's own acts on Answers and Today, defined once. The
@@ -162,7 +163,10 @@ export const REVIEW_ANSWER_ACTIONS = {
       const found = newestOf(db, i);
       if ("ok" in found) return found;
       const r = sendBack(db, { response_item_id: found.a.response_item_id, actor_id: principal.actor_id, reason: i.reason });
-      return r.ok ? { ok: true, message: "Sent back to drafting." } : { ok: false, message: r.error };
+      if (!r.ok) return { ok: false, message: r.error };
+      // B5's way back: a question it closed returns to its expert, unless their link no longer works.
+      const again = r.needs_sending ?? [];
+      return { ok: true, message: again.length ? `Sent back to drafting. The questions to ${again.join(" and ")} need sending again: their link no longer works.` : "Sent back to drafting." };
     },
   }),
 
@@ -179,11 +183,11 @@ export const REVIEW_ANSWER_ACTIONS = {
       rfp_id,
       requirement_id,
       version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
-      override_reason: z.string().trim().nullish().describe("Why it is approved though a check blocks it, or null when no check blocks it."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check doubts a statement, in the person's words, or null (D-545: optional)."),
     }),
-    // The press is the person's approval; the reason why it can ship is theirs, asked only over a contradicted claim.
-    // The page asks it before Approve goes through, so the card does too, while a contradicted claim stands.
-    person: [{ name: "override_reason", label: "Why this can go to the buyer as written", required: true }],
+    // The press is the person's approval; the reason why it can ship is theirs, offered only over a doubted statement and
+    // never required (D-545): with none, the record says "No reason given."
+    person: [{ name: "override_reason", label: "Why this can go to the buyer as written" }],
     preview: (i, { db }) => approvePreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => {
@@ -192,8 +196,59 @@ export const REVIEW_ANSWER_ACTIONS = {
       const unchecked = uncheckedOf(db, found.a.response_item_id);
       if (unchecked) return { ok: false, message: unchecked };
       const id = found.a.response_item_id;
-      const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined });
+      const r = approveResponse(db, { response_item_id: id, actor_id: principal.actor_id, override_reason: i.override_reason || undefined, over_doubts: true });
       return r.ok ? { ok: true, message: `Approved version ${r.response_item.version}.` } : { ok: false, message: r.error };
+    },
+  }),
+
+  /**
+   * Signet Lite B5 (D-489). Approve, and close the expert questions already sent for this answer, with the person's name
+   * and reason, when the answer came another way. The expert's link says the question is no longer needed. Send back on
+   * this version opens them again. One the expert answered since the dialog opened is never closed.
+   */
+  answer_approve_without_expert: defineAction({
+    name: "answer_approve_without_expert",
+    title: "Approve without the expert's input",
+    describe: "Approves one version of an answer and closes the expert questions sent for it, with the person's reason.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    back: { act: "answer_send_back" },
+    input: z.object({
+      rfp_id,
+      requirement_id,
+      version: z.number().int().positive().describe("The version to approve, from the open answer on the Answers page: its newest."),
+      reason: z.string().trim().max(300).default("").describe("Why the answer needs no expert input now, in the person's words, or an empty string (D-545: optional)."),
+      sme_question_ids: z.array(z.string().min(1)).max(50).describe("The expert questions the dialog showed as open for this answer, from the RFP's expert questions."),
+      override_reason: z.string().trim().nullish().describe("Why it is approved though a check doubts a statement, in the person's words, or null (D-545: optional)."),
+    }),
+    person: [
+      { name: "reason", label: "Why it can be approved without the expert" },
+      { name: "override_reason", label: "Why this can go to the buyer as written" },
+    ],
+    preview: (i, { db }) => {
+      const shown = approvePreview(db, i);
+      if ("ok" in shown) return shown;
+      const open = openSentAsks(db, i.requirement_id);
+      if (!open.length) return refuse("invalid_input", "No expert question is open on this answer, so use Approve.");
+      const names = [...new Set(open.map((q) => (q.sme_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name : null) ?? "the expert"))];
+      return {
+        ...shown,
+        says: `${shown.says}, and close the ${open.length === 1 ? "question" : `${open.length} questions`} to ${names.join(" and ")}`,
+        versions: { ...shown.versions, ...Object.fromEntries(open.map((q) => [`sme_questions:${q.sme_question_id}`, digest(q.status)])) },
+      };
+    },
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => {
+      const found = versionOf(db, i.rfp_id, i.requirement_id, i.version);
+      if (typeof found === "string") return { ok: false, message: found };
+      const unchecked = uncheckedOf(db, found.a.response_item_id);
+      if (unchecked) return { ok: false, message: unchecked };
+      const r = approveWithoutExpert(db, { response_item_id: found.a.response_item_id, actor_id: principal.actor_id, reason: i.reason, seen: i.sme_question_ids, override_reason: i.override_reason || undefined });
+      if (!r.ok) return { ok: false, message: r.error };
+      const names = [...new Set(r.closed.map((c) => c.name ?? "the expert"))];
+      const by = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, principal.actor_id)).get()?.name ?? actorName(principal.actor_id);
+      return { ok: true, message: `Approved by ${by} without ${names.map((n) => `${n}'s`).join(" and ")} input: ${reasonOrNone(i.reason)}` };
     },
   }),
 
@@ -219,12 +274,12 @@ export const REVIEW_ANSWER_ACTIONS = {
 
   /**
    * D-421. A writer's own words, from their message to Ask, added to an answer as their own paragraph. They have no
-   * source, so the version waits for an expert's review, and the checks mark the words. The writer presses it on Ask's card.
+   * source, so the checks mark the words and the answer names who added them; no expert is asked (D-540). The writer presses it on Ask's card.
    */
   answer_add_words: defineAction({
     name: "answer_add_words",
     title: "Add these words",
-    describe: "Adds the person's own words from their message to one answer as a new paragraph, and the new version waits for an expert's review.",
+    describe: "Adds the person's own words from their message to one answer as a new paragraph, marked as theirs with no source.",
     class: "confirm",
     who: "writer",
     undo: "none",
@@ -241,15 +296,15 @@ export const REVIEW_ANSWER_ACTIONS = {
     messageOnly: true,
     refresh: rfpAndToday,
     preview: (i, { db }) => addWordsPreview(db, { ...i, place: i.place ?? AT_END }),
-    lasting: "This sentence has no source, so it stays marked and the expert reviews stay open.",
+    lasting: "This sentence has no source, so it stays marked as your words.",
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const name = db.select({ name: people.name }).from(accounts).innerJoin(people, eq(people.person_id, accounts.person_id)).where(eq(accounts.actor_id, principal.actor_id)).get()?.name ?? actorName(principal.actor_id);
       const plan = addWordsPlan(db, i, name);
       if ("code" in plan) return { ok: false, message: plan.message };
-      const r = editResponse(db, { response_item_id: plan.response_item_id, response_text: plan.response_text, actor_id: principal.actor_id, review: plan.review });
+      const r = editResponse(db, { response_item_id: plan.response_item_id, response_text: plan.response_text, actor_id: principal.actor_id, added: plan.added });
       if (!r.ok) return { ok: false, message: r.error };
       checkInBackground(db, await gatewayOf(gateway), r.response_item.response_item_id, chargedToStarter(principal.actor_id));
-      return { ok: true, message: `Added your words to ${plan.label} as version ${r.response_item.version}${plan.heading ? `, with the heading “${plan.heading}”` : ""}. It waits for an expert's review. Checking the new words now.` };
+      return { ok: true, message: `Added your words to ${plan.label} as version ${r.response_item.version}${plan.heading ? `, with the heading “${plan.heading}”` : ""}. They stay marked as your words, with no source. Checking the new words now.` };
     },
   }),
 

@@ -6,6 +6,7 @@
  */
 import type { Role } from "@/lib/auth/accounts";
 import type { PracticeTask } from "./practice";
+import { DUE_WINDOW_DAYS } from "@/lib/insights/filter-words";
 
 export interface TourStep {
   /** Path with `{rfp}` for the RFP the chapter walks; may carry its own query. */
@@ -172,10 +173,10 @@ const FLOW: TourStep[] = [
   {
     path: "/rfps/{rfp}/review/final-qa",
     title: "Final QA",
-    body: "The last read of the whole response, once every question is done and the Q&A, addenda and portal are checked.",
+    body: "The last read of the whole response. Start it any time; Signet records what was still open.",
     anchor: "#s-final-qa",
-    next: "Start final QA, then Sign off final QA",
-    names: ["Start final QA", "Sign off final QA"],
+    next: "Read the whole response, then Sign off final QA",
+    names: ["Sign off final QA"],
   },
   {
     path: "/rfps/{rfp}/submission",
@@ -372,7 +373,7 @@ const INSIGHTS: TourStep[] = [
   {
     path: "/insights",
     title: "Leadership",
-    body: "Live RFPs, what is due in the next 30 days, the win rate and how long bids take. Win rate counts only final outcomes, where the app and the CRM agree.",
+    body: `Live RFPs, what is due in the next ${DUE_WINDOW_DAYS} days, the win rate and how long bids take. Win rate counts only final outcomes, where the app and the CRM agree.`,
     anchor: "nav[aria-label='Insights views']",
   },
   {

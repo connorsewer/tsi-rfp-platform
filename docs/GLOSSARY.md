@@ -41,6 +41,13 @@ _Avoid_: dashboard, summary page
 **Closed RFP**:
 An RFP that was submitted and settled, or passed on. Its work can be read but not changed, except to reopen it, debrief it, record its outcome, or make and share its go/no-go summary.
 
+**Lite**:
+How a person can choose to see RFPs (D-516): five tabs, Start, Plan, Draft, Sign-off and Send, with Go or no-go at the end, over the same pages as Full. Each person chooses in Settings; it changes nothing anyone else sees.
+_Avoid_: Light, simple mode
+
+**Full**:
+The default way to see an RFP: every stage and its views on the stage bar. The other choice is Lite.
+
 **Go/no-go summary**:
 One page for sales and executives on whether to bid: the decision or the system's suggestion first, then fit, value, risks, effort and what's open, each line with its page. Each version is frozen when made; a link, a Word file or a CRM note carries one version.
 _Avoid_: brief, report, executive summary
@@ -179,7 +186,7 @@ _Avoid_: view (for display options)
 The trust state of an entry sent back for another look (`review_needed`), counted as "3 in review". Every entry in review is also to review.
 _Avoid_: waiting, sent back (as a count)
 **Cleanup list**:
-One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joanna 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
+One person's share of the library cleanup: the entries whose open cleanup flags they work, in Nikki's order, so each entry is on exactly one list ("Joana 412"). A flag a person settled (a reference marked one client, a version kept apart) takes the entry off the list. A filter on Entries ("Cleanup for"), not an owner: an entry's owner stays its subject-area owner. The split is `src/lib/library/cleanup-lists.ts`.
 _Avoid_: cleanup owner, assigned to (for a cleanup list)
 
 **Used**:

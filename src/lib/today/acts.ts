@@ -6,8 +6,11 @@ import { and, asc, desc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { questionsInScope } from "@/lib/write/owners";
 import { openRequestViews, REQUEST_STAGE } from "@/lib/agent/requests";
 import { bandFor } from "@/lib/draft/confidence";
+import type { DRAFTING_KIND } from "@/lib/extract/jobs";
+import type { StepKind } from "@/lib/chain/steps";
 import type { Db } from "@/lib/domain/db";
 import {
+  content_items,
   bid_decisions,
   extracted_fields,
   intake_events,
@@ -42,11 +45,12 @@ import { addendaToCheck } from "@/lib/ingest/addendum-impact";
 import { pursueWaitsOnTriage, STAGE_GATE, STAGE_NAME, stageStatus, triageAttested, type CheckStage } from "@/lib/ingest/stage-checks";
 import { buyerQa } from "@/lib/rfp/buyer-questions";
 import { openSuggestions } from "@/lib/rfp/buyer-suggestions";
-import { documentsToRenew } from "@/lib/library/artifact-match";
+import { documentsToRenew, EXPIRING_DAYS } from "@/lib/library/artifact-match";
 import { directoryGaps, leaversWithWork } from "@/lib/people/directory";
 import { rechecksDue } from "@/lib/library/review-cadence";
 import { sourceChanges } from "@/lib/library/source-changes";
 import { inboxCount } from "@/lib/library/inbox";
+import { sentBefore } from "@/lib/library/sent-before";
 import { VERDICT_WORDS, verdictsToConfirm } from "@/lib/library/expert-verdicts";
 import { policy } from "@/config/policy";
 import { GATE_BATCH_PREFIX } from "@/lib/extract/gates";
@@ -81,6 +85,7 @@ import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { readParams } from "@/lib/library/views";
 import { reviewCount, topReviewLine } from "@/lib/library/progress";
 import { isApprovedStatus } from "@/lib/review/approved";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * WO-UI-06. Every act waiting for a person, derived from current rows on each
@@ -216,7 +221,6 @@ const hasAuthorization = (db: Db, rfp_id: string) =>
     .from(submission_authorizations)
     .where(and(eq(submission_authorizations.rfp_id, rfp_id), eq(submission_authorizations.status, "authorized")))
     .get();
-const DAY = 86_400_000;
 /** D-259: how many days ahead Today reminds of the questions deadline and a pre-bid meeting, and how long it looks for posted answers. */
 const QUESTIONS_NOTICE = 5;
 const PRE_BID_NOTICE = 7;
@@ -240,7 +244,7 @@ function groupFor(dueAt: string | null, now: Date): ActGroup {
 
 /** D-148: a "same RFP?" question is due a day after it was asked, or at the bid's deadline if sooner. */
 function matchDue(asked: string, ...deadlines: Array<string | null>): string {
-  const times = [new Date(asked).getTime() + 86_400_000, ...deadlines.map((d) => (d ? new Date(d).getTime() : NaN))].filter(Number.isFinite);
+  const times = [new Date(asked).getTime() + DAY_MS, ...deadlines.map((d) => (d ? new Date(d).getTime() : NaN))].filter(Number.isFinite);
   return new Date(Math.min(...times)).toISOString();
 }
 
@@ -346,12 +350,13 @@ const roleCanDo = (kind: ActKind, role: Role | undefined): boolean =>
 export const asViewer = (v: string | Viewer): Viewer => (typeof v === "string" ? { ids: [v], keeper: v === TEAM_QUEUE } : v);
 
 /** The open RFPs a viewer's acts come from, and the practice RFPs left out of every act. */
-interface OpenRfps {
+export interface OpenRfps {
   rfps: Array<typeof rfp_opportunities.$inferSelect>;
   hidden: Set<string>;
 }
 
-function openRfps(db: Db, viewer: Viewer): OpenRfps {
+/** Full Today and Lite Today both list RFPs from here, so the two never disagree on which RFPs are open. */
+export function openRfps(db: Db, viewer: Viewer): OpenRfps {
   // CRM-imported bids with no work here are pipeline, not a to-do list (crm-tracked.ts).
   const tracked = trackedOnlyRfpIds(db);
   // D-132: someone's practice RFP is on their Today only.
@@ -399,7 +404,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
   const liveJobs = rfpIds.length
     ? db.select().from(jobs).where(and(inArray(jobs.rfp_id, rfpIds), inArray(jobs.status, ["queued", "running"]))).all()
     : [];
-  const jobFor = (rfpId: string, kind: string) => {
+  const jobFor = (rfpId: string, kind: StepKind | typeof DRAFTING_KIND) => {
     const j = liveJobs.find((x) => x.rfp_id === rfpId && x.kind === kind);
     if (!j) return null;
     return `${j.progress_message ?? `${label(kind)} running`}${j.progress ? `, ${Math.round(j.progress * 100)}%` : ""}`;
@@ -639,8 +644,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // approve_plan
-    if (rfp.lifecycle_state === "tier_assigned" && (rfpMilestones.length > 0 || drafting)) {
+    // approve_plan: a tier is recorded and the plan waits for a person, drafted or not (D-545).
+    if (rfp.lifecycle_state === "tier_assigned") {
       const first = rfpMilestones[0];
       drafts.push({
         ...base,
@@ -934,12 +939,12 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
+        priority: due && !passed && new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // D-259: with nothing written for the buyer, the questions deadline is still worth a reminder in its last days.
     const asked = buyer.drafts.length + buyer.sent.length + buyer.answered.length;
-    if (!suggested && !asked && due && !passed && new Date(due).getTime() - now.getTime() <= QUESTIONS_NOTICE * DAY) {
+    if (!suggested && !asked && due && !passed && new Date(due).getTime() - now.getTime() <= QUESTIONS_NOTICE * DAY_MS) {
       drafts.push({
         ...base,
         id: `send_buyer_questions:${rfp.rfp_id}`,
@@ -954,13 +959,13 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/qa`,
         stage: "Plan & assign › Buyer Q&A",
         formKind: "link",
-        priority: new Date(due).getTime() - now.getTime() < 3 * DAY ? "deadline_risk" : "content",
+        priority: new Date(due).getTime() - now.getTime() < 3 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // pre_bid_meeting (D-259): a reminder in the week before the buyer's meeting, until it starts.
     const preBid = rfp.pre_bid_datetime;
     const toMeeting = preBid ? new Date(preBid).getTime() - now.getTime() : NaN;
-    if (preBid && toMeeting > 0 && toMeeting <= PRE_BID_NOTICE * DAY) {
+    if (preBid && toMeeting > 0 && toMeeting <= PRE_BID_NOTICE * DAY_MS) {
       drafts.push({
         ...base,
         id: `pre_bid_meeting:${rfp.rfp_id}`,
@@ -974,7 +979,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         href: `${root}/plan`,
         stage: "Plan & assign",
         formKind: "link",
-        priority: toMeeting < 2 * DAY ? "deadline_risk" : "content",
+        priority: toMeeting < 2 * DAY_MS ? "deadline_risk" : "content",
       });
     }
     // D-259: the date the buyer said its answers would be posted. Waiting on them until then; past it, a person looks.
@@ -1002,9 +1007,9 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
           ? { priority: "milestone_delay" as const }
           : { priority: "informational" as const, group: "waiting" as const, waitingOn: { name: rfp.issuer_name || "The buyer", status: posted ? `Answers due ${monthDay(posted)}` : "Awaiting answers" } }),
       });
-    } else if (Number.isFinite(postedAt) && now.getTime() >= postedAt - DAY && now.getTime() <= postedAt + ANSWERS_LOOK * DAY) {
+    } else if (Number.isFinite(postedAt) && now.getTime() >= postedAt - DAY_MS && now.getTime() <= postedAt + ANSWERS_LOOK * DAY_MS) {
       // Answers to every bidder's questions can change what TSI writes, even when TSI asked nothing. A file that came in since is the answer.
-      const since = new Date(postedAt - DAY).toISOString();
+      const since = new Date(postedAt - DAY_MS).toISOString();
       const arrived = !!db
         .select({ id: package_items.package_item_id })
         .from(package_items)
@@ -1077,7 +1082,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
         objectLabel: `${short} · ${qa.started_by ? `started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}` : "in final QA"}`,
         dueAt: rfp.submission_deadline,
         dueLabel: null,
-        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The submission cannot be authorized without a written condition until someone signs final QA off with a note on what they checked.`,
+        evidenceSummary: `${short} is in final QA${qa.started_by ? `, started by ${isMe(qa.started_by) ? "you" : actorName(qa.started_by, roster)}${qa.started_at ? ` on ${shortDate(qa.started_at)}` : ""}` : ""}. The sign-off records who read it and what was still open.`,
         href: `${root}/review/final-qa`,
         stage: "Review › Final QA",
         formKind: "stage_form",
@@ -1085,8 +1090,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // authorize_submission, record_receipt. In final QA, authorizing waits for the sign-off.
-    if (authorizable && !checksOpen) {
+    // authorize_submission, record_receipt. Open Submit checks show beside it, never in its place (D-545).
+    if (authorizable) {
       if (!hasAuthorization(db, rfp.rfp_id)) {
         drafts.push({
           ...base,
@@ -1096,7 +1101,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
           objectLabel: `${short} · ${label(rfp.lifecycle_state).toLowerCase()}`,
           dueAt: rfp.submission_deadline,
           dueLabel: null,
-          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. Submitting needs a named person's authorization. Nothing is sent from this app.`,
+          evidenceSummary: `${short} is at ${label(rfp.lifecycle_state).toLowerCase()}. The authorization records a named person. Nothing is sent from this app.${checks && checksOpen ? ` Still open: ${checks.open.map((c) => c.label.split(":")[0].toLowerCase()).join(", ")}. The record keeps ${checks.open.length === 1 ? "it" : "them"}.` : ""}`,
           href: `${root}/submission`,
           stage: "Submit › Checklist",
           formKind: "stage_form",
@@ -1256,7 +1261,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
         ...base,
         title: "Decide an intake item routed to you",
         objectLabel: `Intake · ${subject}`,
-        dueAt: route.link?.due_at ?? (r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY).toISOString() : null),
+        dueAt: route.link?.due_at ?? (r.reviewed_at ? new Date(new Date(r.reviewed_at).getTime() + 2 * DAY_MS).toISOString() : null),
         evidenceSummary: `${from ?? "Someone"} routed this to you${r.reviewed_at ? ` on ${shortDate(r.reviewed_at)}` : ""}. Decide what happens next: convert it, add it to an existing RFP, keep it for later, or close it.`,
         priority: "milestone_delay",
         mine: true,
@@ -1305,7 +1310,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
   }
 
   // library_review: the custodian gets the top-100 target; anyone else, the items they own.
-  const libraryAct = libraryReview(db, viewer);
+  const libraryAct = libraryReview(db, viewer, now);
   if (libraryAct) drafts.push(libraryAct);
 
   // X-2: a saved view someone else gave this person, for two weeks after it was given (D-264).
@@ -1495,7 +1500,7 @@ function teamDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): 
         objectLabel: rfpShortName(rfp),
         rfpId: rfp.rfp_id,
         rfpName: rfp.rfp_name,
-        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY).toISOString() : null,
+        dueAt: converted_at ? new Date(new Date(converted_at).getTime() + DAY_MS).toISOString() : null,
         dueLabel: null,
         evidenceSummary: "It came in through Intake, so the CRM has no record of it. You see the record before anything is sent, and the CRM sync keeps it current after.",
         href: `/rfps/${rfp.rfp_id}#crm-add`,
@@ -1771,7 +1776,7 @@ function receiptAct(db: Db, rfp: typeof rfp_opportunities.$inferSelect, base: { 
     kind: "record_receipt",
     title: "Record the submission receipt",
     objectLabel: `${short} · submitted, no receipt yet`,
-    dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY).toISOString() : null,
+    dueAt: rfp.submission_deadline ? new Date(new Date(rfp.submission_deadline).getTime() + DAY_MS).toISOString() : null,
     dueLabel: null,
     evidenceSummary: `${short} is marked submitted, but no receipt is on the record. Capture the confirmation from wherever it was submitted.`,
     href: `${root}/submission`,
@@ -1815,7 +1820,7 @@ const ASSIGNED_VIEW_DAYS = 14;
  */
 function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
   if (!viewer.ids.length) return [];
-  const since = new Date(now.getTime() - ASSIGNED_VIEW_DAYS * 86_400_000).toISOString();
+  const since = new Date(now.getTime() - ASSIGNED_VIEW_DAYS * DAY_MS).toISOString();
   return db
     .select()
     .from(library_views)
@@ -1845,7 +1850,7 @@ function assignedViews(db: Db, viewer: Viewer, now: Date): Draft[] {
     });
 }
 
-function libraryReview(db: Db, viewer: Viewer): Draft | null {
+function libraryReview(db: Db, viewer: Viewer, now: Date): Draft | null {
   const n = (q: ReturnType<typeof sql>) => Number(db.get<{ n: number }>(q)?.n ?? 0);
   // Library upkeep is a standing weekly batch; it never outranks an RFP blocker.
   const target = null;
@@ -1876,11 +1881,15 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
   const owners = sql.join(viewer.ids.map((id) => sql`${id}`), sql`, `);
   const mine = n(sql`select count(*) as n from content_items where trust_status = 'review_needed' and owner_id in (${owners})`);
   if (mine === 0) {
-    // D-155: an owner's unreviewed entries that already went out in shipped bids are the batch worth confirming.
-    const sent = n(
-      sql`select count(distinct c.content_item_id) as n from content_items c join shipped_answers s on s.content_item_id = c.content_item_id
-          where c.owner_id in (${owners}) and c.trust_status in ('imported_unreviewed', 'stale') and s.match in ('same', 'newer', 'older')`,
-    );
+    // D-155, D-378 PR 2: an owner's Sent before entries (sent word for word in 2 or more bids this year) are the batch worth confirming.
+    // Only the viewer's own unreviewed entries are read, so Today does not pay for the whole Library.
+    const owned = db
+      .select({ id: content_items.content_item_id })
+      .from(content_items)
+      .where(and(eq(content_items.trust_status, "imported_unreviewed"), inArray(content_items.owner_id, viewer.ids)))
+      .all()
+      .map((r) => r.id);
+    const sent = owned.length ? sentBefore(db, { ids: owned, now }).size : 0;
     if (sent === 0) return null;
     return {
       id: `library_review:sent:${viewer.ids[0]}`,
@@ -1892,7 +1901,7 @@ function libraryReview(db: Db, viewer: Viewer): Draft | null {
       dueAt: target,
       dueLabel: "Weekly",
       group: "anytime",
-      evidenceSummary: `${count(sent, "library item")} you own went out in sent proposals but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, so confirming takes one decision.`,
+      evidenceSummary: `${count(sent, "library item")} you own went out word for word in 2 or more bids this year but ${sent === 1 ? "has not" : "have not"} been confirmed. Each shows the bids it went out in, and one batch confirms them all.`,
       href: `/content/review?v=sent&owner=${encodeURIComponent(viewer.ids[0])}`,
       stage: "Library › To review",
       formKind: "library_review",
@@ -2028,7 +2037,7 @@ function renewDocuments(db: Db, viewer: Viewer, now: Date): Draft | null {
   const expired = docs.filter((d) => d.state === "expired").length;
   const first = docs[0];
   const expiring = docs.length - expired;
-  const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within 30 days` : ""].filter(Boolean).join(" and ");
+  const counts = [expired ? `${count(expired, "file")} ${expired === 1 ? "has" : "have"} expired` : "", expiring ? `${count(expiring, "file")} ${expiring === 1 ? "expires" : "expire"} within ${EXPIRING_DAYS} days` : ""].filter(Boolean).join(" and ");
   return {
     id: viewer.keeper ? "renew_documents:library" : `renew_documents:${viewer.ids[0]}`,
     kind: "renew_documents",

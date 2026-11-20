@@ -10,7 +10,7 @@ import { pursueWaitsOnTriage } from "@/lib/ingest/stage-checks";
 import { label } from "@/lib/rfp/labels";
 import { actorName } from "@/lib/shell/people";
 import { latestPackage, requireState, type DecisionPackageRow } from "./context";
-import { canDecide, canPassWithoutPackage, canRevise, decisionHistory, type BidDecisionRow } from "./decision";
+import { canDecide, canRevise, decisionHistory, type BidDecisionRow } from "./decision";
 import { decisionRoster, pursueForm } from "./decision-view";
 import { REVISED_ACT } from "./form-words";
 import { latestAuthorization } from "./predecision";
@@ -41,7 +41,7 @@ const decisionVersions = (rfp_id: string, state: string, pkg: DecisionPackageRow
 /**
  * The pursue decision's card (`bid_decision_record`), or a super admin's revision of the decision in force
  * (`bid_decision_revise`, D-091). It reads the package the page reads, the latest, and refuses any other; it offers the
- * decisions the page offers (only no-pursue before a package exists), with the package's suggestion as the dashed mark.
+ * decisions the page offers (every one, with a package or without, D-545), with the package's suggestion as the dashed mark.
  */
 export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id: string | null }, revises: boolean): Preview {
   const rfp = rfpOf(db, i.rfp_id);
@@ -50,13 +50,13 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   const final = decisionHistory(db, i.rfp_id)[0] ?? null;
   const named = i.decision_package_id?.trim() || null;
   if (named !== (pkg?.decision_package_id ?? null))
-    return nope(pkg ? "That is not the RFP's latest decision package. Read Decision again for its id." : "No decision package yet, so there is none to name. A no-pursue is recorded without one.");
+    return nope(pkg ? "That is not the RFP's latest decision package. Read Decision again for its id." : "No decision package yet, so there is none to name. The decision is recorded without one.");
   const state = rfp.lifecycle_state;
   if (revises) {
     if (!final) return nope("There is no decision to revise yet. Record one first.");
     if (canDecide(state)) return nope(`${quoted(label(final.decision))} leaves the RFP waiting on its pursue decision. Record the decision rather than revise it.`);
     if (!canRevise(state)) return nope("The plan has started, so the decision cannot be revised here. Close the RFP, or reopen it, from its details.");
-  } else if (pkg ? !canDecide(state) : !!final || !canPassWithoutPackage(state)) {
+  } else if (!canDecide(state)) {
     return nope(final ? inForce(final) : "No pursue decision is open on this RFP yet.");
   }
 
@@ -67,10 +67,7 @@ export function decisionPreview(db: Db, i: { rfp_id: string; decision_package_id
   return {
     says: revises
       ? `Record a revised pursue decision on ${rfp.rfp_name} in place of ${quoted(label(final!.decision))}, which stays on the record${from}, under your name`
-      : pkg
-        ? `Record the pursue decision on ${rfp.rfp_name}${from}, under your name`
-        : // Before a package exists the page records only a no-pursue, so the card says that is all pressing can do.
-          `Record a no-pursue decision on ${rfp.rfp_name}${from}, under your name`,
+      : `Record the pursue decision on ${rfp.rfp_name}${from}, under your name`,
     shows: {
       rfp: rfp.rfp_name,
       package: pkg && { version: pkg.version, generated_at: pkg.generated_at, suggested: pkg.recommended_decision },

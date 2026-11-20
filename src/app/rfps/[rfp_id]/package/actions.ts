@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { gateway } from "@/lib/ai-gateway/index";
 import { getDb } from "@/lib/domain/db";
 import { AddFilesError, addedLine, addFilesToRfp, type AddFilesInput } from "@/lib/ingest/add-files";
+import { REPLACES_FIELD } from "@/lib/ingest/replaces";
 import { kindLine, ROUND_FIELD } from "@/lib/ingest/file-roles";
 import { ANSWER_FIELD, answerFields, isFileAnswer, NOT_CHOSEN } from "@/lib/ingest/file-answer";
 import type { AddendumDate } from "@/lib/ingest/addendum-impact";
@@ -78,8 +79,22 @@ export const correctFile = serverAction("package_file_correct", (rfp_id: string,
   round: formData.has("round") ? Number(formData.get("round")) : null,
 }));
 
+/** D-524. A person says which earlier file this one replaces, or none (an empty value). */
+export const replacesFileAction = serverAction("package_file_replaces", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  package_item_id: text(formData, "package_item_id"),
+  replaces: text(formData, REPLACES_FIELD) || null,
+}));
+
+/** D-524 PR 2: the questions the buyer's new version dropped, off the list in one act, and the toast's Undo. */
+export const takeOffDroppedAction = serverAction("requirement_take_off_dropped", (rfp_id: string, formData: FormData) => ({
+  rfp_id,
+  requirement_ids: formData.getAll("requirement_id").map(String),
+}));
+export const undoTakeOffAction = serverAction("requirement_take_off_dropped_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
+
 /** Read this file: the read one file's type calls for, from its row on Files, as a background job charged to whoever starts it. */
-export const readFileAction = serverAction("rfp_read_file", (rfp_id: string, package_item_id: string) => ({ rfp_id, package_item_id }));
+export const readFileAction = serverAction("rfp_read_file", (rfp_id: string, package_item_id: string, anyway?: boolean) => ({ rfp_id, package_item_id, ...(anyway ? { anyway: true } : {}) }));
 
 /** AI-TASK-002 over the files already stored, as a background job (D-067), charged to whoever starts it. */
 export const inventory = serverAction("package_inventory", (rfp_id: string) => ({ rfp_id }));
@@ -90,9 +105,12 @@ export interface AddFilesActionResult {
   /** The inventory restarted on its own so the new files get typed. */
   inventory_started?: boolean;
   added?: Array<{
+    id: string;
     name: string;
-    /** When the earlier file of the same name arrived; null for a new name. */
+    /** When the earlier file it replaces arrived; null when it replaces none. */
     replaces: string | null;
+    /** D-524: the earlier file's name, which differs when a person chose it. */
+    replaces_name: string | null;
     identical: boolean;
     text: "read" | "no_text" | "not_readable" | "kept" | "failed";
     /** Read for requirements (true), not (false), or the app decides by type (null). */
@@ -115,6 +133,8 @@ export interface AddFilesActionResult {
 export async function addFiles(rfp_id: string, formData: FormData): Promise<AddFilesActionResult> {
   // D-384: one answer per picked file to "What is this file?", in the order the files are sent.
   const answers = formData.getAll(ANSWER_FIELD).map(String);
+  // D-524: one "Replaces" per picked file, in the same order; empty is no earlier file.
+  const replaces = formData.getAll(REPLACES_FIELD).map(String);
   const round = Number(formData.get(ROUND_FIELD));
   const files: AddFilesInput["files"] = [];
   for (const [i, entry] of formData.getAll("files").entries()) {
@@ -122,7 +142,7 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
     const answer = answers[i] ?? "";
     if (!isFileAnswer(answer)) return { ok: false, message: NOT_CHOSEN };
     const f = answerFields(answer);
-    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()), requirements_source: f.requirements, ...(f.kind ? { background: { kind: f.kind, round: f.kind === "earlier_round" ? round : null } } : {}), ...(f.type ? { document_type: f.type } : {}) });
+    files.push({ original_filename: entry.name, buffer: Buffer.from(await entry.arrayBuffer()), requirements_source: f.requirements, ...(f.kind ? { background: { kind: f.kind, round: f.kind === "earlier_round" ? round : null } } : {}), ...(f.type ? { document_type: f.type } : {}), ...(replaces[i] ? { replaces: replaces[i] } : {}) });
   }
   try {
     const result = await addFilesToRfp(getDb(), rfp_id, {
@@ -137,8 +157,10 @@ export async function addFiles(rfp_id: string, formData: FormData): Promise<AddF
       inventory_started: !!typing,
       message: addedLine(result.added, !!typing),
       added: result.added.map((a) => ({
+        id: a.package_item_id,
         name: a.original_filename,
         replaces: a.supersedes?.captured_at ?? null,
+        replaces_name: a.supersedes?.original_filename ?? null,
         identical: a.supersedes?.identical_bytes ?? false,
         text: a.text.status,
         ...(a.text.status === "failed" ? { reason: a.text.message } : {}),

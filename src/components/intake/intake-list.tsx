@@ -5,7 +5,7 @@ import { Inbox, Search } from "lucide-react";
 import { EmptyState } from "@/components/tsi/empty-state";
 import { FindField } from "@/components/tsi/list-toolbar";
 import { PLACE_HUE } from "@/lib/design/identity";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useRef, useState } from "react";
@@ -112,10 +112,11 @@ export function IntakeList({
 
   useKeys(
     [
-      { keys: "j", label: "Next item", run: () => move(1) },
-      { keys: "k", label: "Previous item", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next item", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous item", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected item",
         run: (e) => {
           if (!cursor || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
@@ -131,7 +132,7 @@ export function IntakeList({
           trigger.click();
         },
       },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Intake" },
   );
@@ -178,7 +179,7 @@ export function IntakeList({
                       <span className="truncate" title={r.sender ?? undefined}>
                         {r.sender ?? label(r.channel)}
                       </span>
-                      {/* The same words as the desktop table's System read cell: a decided item's outcome, "Not read", or Signet's read marked suggested. */}
+                      {/* The same words as the desktop table's Signet's read cell: a decided item's outcome, "Not read", or Signet's read marked suggested. */}
                       {r.converted || r.review_outcome ? (
                         <span className="shrink-0">· {r.converted ? "Converted" : r.routed_to ? `Routed to ${r.routed_to}` : outcomeLabel(r.review_outcome!)}</span>
                       ) : (
@@ -231,7 +232,7 @@ export function IntakeList({
               </TableHead>
             )}
             {/* One word and "suggested" for a row the classifier has read, "Not read" for one it has not. */}
-            <TableHead className="w-[220px]" norm={quietNotRead ? "Not read" : undefined}>System read</TableHead>
+            <TableHead className="w-[220px]" norm={quietNotRead ? "Not read" : undefined}>{"Signet's read"}</TableHead>
             {show === "all" && (
               <TableHead hide="5xl" className="w-[180px]">
                 State

@@ -5,7 +5,7 @@ import { Figure } from "@/components/tsi/figure";
 import { FindField } from "@/components/tsi/list-toolbar";
 import { POP, useChanged } from "./settle";
 import { Check, PenLine, Search } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -192,9 +192,9 @@ export function AnswerList({
   useEffect(() => publishSteps(), [selectedId, ids, rows, filter, q]);
   useKeys(
     [
-      { keys: "/", label: "Filter the answers", run: () => inputRef.current?.focus() },
-      { keys: "j", label: "Next answer", run: () => step(1) },
-      { keys: "k", label: "Previous answer", run: () => step(-1) },
+      { keys: "/", moves: true, label: "Filter the answers", run: () => inputRef.current?.focus() },
+      { keys: "j", moves: true, label: "Next answer", run: () => step(1) },
+      { keys: "k", moves: true, label: "Previous answer", run: () => step(-1) },
     ],
     { group: "Draft › Answers" },
   );

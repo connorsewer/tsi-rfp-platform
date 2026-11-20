@@ -3,6 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { document_chunks, extracted_fields, jobs, package_items, requirements, rfp_opportunities } from "@/lib/domain/schema";
 import { isClosed, isLive, span } from "@/lib/rfp/lifecycle";
 import type { AiGateway } from "@/lib/ai-gateway/contracts";
+import { applyReadingRules } from "./reading-rules";
 import { extractMetadata, type ExtractMetadataResult } from "./metadata";
 import { decomposeRequirements, type DecomposeResult } from "./requirements";
 import { assessGates, type AssessGatesResult } from "./gates";
@@ -14,6 +15,7 @@ import { plainError } from "@/lib/ai-gateway/plain-error";
 import { recordEvent } from "@/lib/domain/events";
 import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { count } from "@/lib/format/count";
+import type { StepKind } from "@/lib/chain/steps";
 
 /**
  * WO-extract item 6. metadata -> requirements -> gates, with a `jobs` row the
@@ -40,6 +42,8 @@ export interface RunExtractionOptions {
   maxChars?: number;
   /** A job row the caller already opened (the detached start). Otherwise one is opened here. */
   job_id?: string;
+  /** D-545: read now, without waiting for scanned pages still being read; their rows are read when they finish. */
+  anyway?: boolean;
 }
 
 /** Whether any package file has text stored: what extraction reads. */
@@ -48,11 +52,12 @@ export function hasReadFiles(db: Db, rfp_id: string): boolean {
 }
 
 /** Why extraction cannot run for this RFP, or null when it can. The page asks before it starts a job. */
-export function extractionRefusal(db: Db, rfp_id: string): string | null {
+export function extractionRefusal(db: Db, rfp_id: string, opts: { anyway?: boolean } = {}): string | null {
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return "No such RFP.";
   // Scanned pages not read yet: the words would be read from the passages as they stand (parsing step 4).
-  const scanning = scanReadWaiting(db, rfp_id);
+  // D-545: a person can read now anyway; the scanned pages' rows are read when they finish (readScansThatWaited).
+  const scanning = opts.anyway ? null : scanReadWaiting(db, rfp_id);
   if (scanning) return scanning;
   if (RUNNABLE_STATES.includes(rfp.lifecycle_state)) return null;
   // D-151: the package is read as soon as its files are in; no attestation first.
@@ -70,7 +75,7 @@ export function extractionRefusal(db: Db, rfp_id: string): string | null {
  * run adds no row twice.
  */
 export function extractionUnfinished(db: Db, rfp_id: string): boolean {
-  const run = (kind: string, status?: "succeeded") =>
+  const run = (kind: StepKind, status?: "succeeded") =>
     !!db
       .select({ id: jobs.job_id })
       .from(jobs)
@@ -84,7 +89,7 @@ export function extractionUnfinished(db: Db, rfp_id: string): boolean {
 function extractionRan(db: Db, rfp_id: string): boolean {
   if (extractionUnfinished(db, rfp_id)) return false;
   return (
-    !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction"), eq(jobs.status, "succeeded"))).limit(1).get() ||
+    !!db.select({ id: jobs.job_id }).from(jobs).where(and(eq(jobs.rfp_id, rfp_id), eq(jobs.kind, "extraction" satisfies StepKind), eq(jobs.status, "succeeded"))).limit(1).get() ||
     !!db.select({ id: extracted_fields.extracted_field_id }).from(extracted_fields).where(eq(extracted_fields.rfp_id, rfp_id)).limit(1).get() ||
     !!db.select({ id: requirements.requirement_id }).from(requirements).where(eq(requirements.rfp_id, rfp_id)).limit(1).get()
   );
@@ -103,7 +108,6 @@ export function markPackageReady(db: Db, rfp_id: string, correlation_id: string,
     correlation_id,
     rfp_id,
     event_type: "rfp.state_changed",
-    actor_type: "system",
     actor_id,
     previous_state: "package_acquisition",
     new_state: "package_ready",
@@ -152,7 +156,7 @@ export async function runExtraction(
   correlation_id: string,
   opts: RunExtractionOptions = {},
 ): Promise<RunExtractionResult> {
-  const job_id = opts.job_id ?? startJob(db, { kind: "extraction", rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
+  const job_id = opts.job_id ?? startJob(db, { kind: "extraction" satisfies StepKind, rfp_id, correlation_id, progress_message: "Reading the package" }).job_id;
   const job = { job_id };
   let stopVouching: (() => void) | null = null;
 
@@ -165,7 +169,7 @@ export async function runExtraction(
   try {
     // A row opened here runs inline, so this call vouches for it; a handed-in row has its worker.
     if (!opts.job_id) stopVouching = vouch(db, job_id);
-    const refusal = extractionRefusal(db, rfp_id);
+    const refusal = extractionRefusal(db, rfp_id, { anyway: opts.anyway });
     if (!refusal) markPackageReady(db, rfp_id, correlation_id, "extract.runExtraction");
     if (refusal) {
       finish({ status: "failed", progress: 0, progress_message: refusal, error: refusal });
@@ -210,6 +214,8 @@ export async function runExtraction(
     await readPlaces(db, gateway, rfp_id, correlation_id);
 
     const gates = await assessGates(db, gateway, rfp_id, correlation_id);
+    // R1 and R2a, once gates are read (a gated row stays). No model call.
+    applyReadingRules(db, { rfp_id, correlation_id });
 
     if (rfp.lifecycle_state === "package_ready") {
       const now = new Date().toISOString();

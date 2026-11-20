@@ -1,6 +1,7 @@
 import { SuggestedTag } from "@/components/tsi/suggested-tag";
+import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { ClockAlert, Scale } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { ActionButton } from "@/components/decide/action-button";
 import { DecideKeys } from "@/components/decide/decide-keys";
@@ -29,7 +30,7 @@ import { WhoCan } from "@/components/shell/who-can";
 import { cn } from "@/lib/utils";
 import { policy } from "@/config/policy";
 import { getDb } from "@/lib/domain/db";
-import { canDecide as decidable, canPassWithoutPackage, canRevise } from "@/lib/decide/decision";
+import { canDecide as decidable, canRevise } from "@/lib/decide/decision";
 import { decisionView, factorLines, pursueForm, slaConsequence } from "@/lib/decide/decision-view";
 import type { DimensionName } from "@/lib/decide/rank";
 import { TIER_DELIVERABLES } from "@/lib/decide/tier";
@@ -99,6 +100,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   const { rfp, pkg, decisions, auth, tiers, tierRec, runs, events, gateCount } = v;
   const roster = new Map(v.roster.map((p) => [p.id, p.name] as const));
   const who = (id: string | null | undefined) => actorName(id, roster);
+  const actedBy = whoActedOn(db, v.events, roster);
   const notes = teamNotes(db, rfp_id);
   const closed = rfp.lifecycle_state.endsWith("_closed");
   // The pursue form's props, as the always-human card on Ask draws them too.
@@ -141,15 +143,16 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
       what="package"
       label={pkg ? "Generate a new version" : "Generate the decision package"}
       busyLabel="Writing the decision package"
-      variant={pkg ? "outline" : "default"}
+      // D-545: with no package the decision form is on the page, and it is the one primary.
+      variant={pkg || (canDecide && canWrite) ? "outline" : "default"}
       running={running}
     />
   );
 
   if (!pkg) {
-    // Passing on a bid doesn't wait on a package. A no-pursue recorded without one shows here as the decision.
+    // D-545: no decision waits on a package. One recorded without it shows here as the decision.
     const passed = decisions[0] ?? null;
-    const canPass = !passed && canPassWithoutPackage(rfp.lifecycle_state) && canWrite;
+    const canPass = canDecide && canWrite;
     return (
       <PageFrame width="reading" className="gap-card-gap">
         {passed ? (
@@ -158,8 +161,9 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
               {who(passed.decision_owner_id)} · {eventTime(passed.decided_at)} · recorded without a decision package
             </p>
             <p className="text-table text-pretty">{passed.rationale}</p>
-            <p className="text-table">
+            <p className="flex flex-wrap gap-x-4 gap-y-1 text-table">
               <TextLink href={`/rfps/${rfp_id}/decision/summary`}>Go/no-go summary</TextLink>
+              {canAssignTier && <TextLink href={`/rfps/${rfp_id}/plan#tier-h`}>Open Plan & assign</TextLink>}
             </p>
             {firstNoteLink}
           </Card>
@@ -167,7 +171,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
           <Card id="package-h" title="Decision package" bodyClassName="px-4">
             <EmptyState icon={Scale}
               variant="panel"
-              title="No decision package yet. Generate it after Signet has read the RFP. You do not need one to pass on the bid."
+              title="No decision package yet. Generate it after Signet has read the RFP. You do not need one to record the decision."
               action={canWrite ? generate : <WhoCan action="app/rfps/[rfp_id]/decision/actions.ts runDecisionPackage" act="generate the package" />}
             />
             {firstNoteLink && <div className="pb-4">{firstNoteLink}</div>}
@@ -175,7 +179,12 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
         )}
         {fromTheTeam(null)}
         {canPass && (
-          <Card id="pass-h" title="Record no pursue now" bodyClassName="p-4">
+          <Card id="pass-h" title="Record pursue decision" bodyClassName="flex flex-col gap-3 p-4">
+            {pursueWaitsOnTriage(db, rfp_id) && (
+              <Quiet>
+                A pursue waits on the Triage checks. Confirm them on <TextLink inline href={`/rfps/${rfp_id}/package`}>Triage › Files and checks</TextLink>; a no-pursue does not.
+              </Quiet>
+            )}
             <DecisionForm rfpId={rfp_id} actorId={signed.actorId} {...form} submit={submitBidDecision} />
           </Card>
         )}
@@ -242,7 +251,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
   // The system's read is a flush row like Fit and risk's (muted label, value, confidence), never a box in the card;
   // rule 12's dashed edge and word ride on the value as the suggested tag.
   const suggestion = (
-    <RailBlock id="rec-h" label="System read">
+    <RailBlock id="rec-h" label="Signet's read">
       <p className="flex flex-wrap items-center gap-2 text-table font-semibold">
         {label(pkg.recommended_decision)}
         <SuggestedTag />
@@ -431,7 +440,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                 {pkg.decision_due_at ? `Decide by ${eventTime(pkg.decision_due_at)}` : "No decision date on the package"} · SLA {sla.value} hours · Decision owner:{" "}
                 {pkg.required_decision_owner_id && pkg.required_decision_owner_id !== "unassigned" ? who(pkg.required_decision_owner_id) : "not assigned"}
               </p>
-              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay, slaPending: sla.status === "pending_approval" })}</Quiet>
+              <Quiet>{slaConsequence({ due: pkg.decision_due_at, deadline: rfp.submission_deadline, decidedAt: final ? decidedAt(0) : null, now, fmt: monthDay, zone: rfp.submission_timezone, slaPending: sla.status === "pending_approval" })}</Quiet>
               {auth && (
                 <p className="text-table">
                   Pre-decision work: <span className="font-semibold">{auth.effort_cap_hours} hours</span>
@@ -623,7 +632,7 @@ export default async function DecisionPage({ params }: PageProps<"/rfps/[rfp_id]
                       </TextLink>
                       <span className="text-muted-foreground">
                         {" "}
-                        · {e.actor_type === "user" ? who(e.actor_id) : "System"} · {eventTime(e.event_at)}
+                        · {actorLabel(actedBy(e))} · {eventTime(e.event_at)}
                       </span>
                     </li>
                   ))}

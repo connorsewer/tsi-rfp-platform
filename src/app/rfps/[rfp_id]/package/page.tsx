@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { CircleDashed, FolderOpen, Info, Send } from "lucide-react";
 import { RunExtraction } from "@/components/extract/run-extraction";
@@ -32,13 +32,17 @@ import { formatBytes } from "@/lib/ingest/upload-limits";
 import { me } from "@/lib/shell/me";
 import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
-import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction } from "./actions";
+import { addFiles, attest, checkAddendumAction, correctFile, handleMissingAction, inventory, readFileAction, reopenMissingAction, replacesFileAction, takeOffDroppedAction, undoTakeOffAction } from "./actions";
 import { rereadAction } from "../requirements/actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { WhoCan } from "@/components/shell/who-can";
 import { seesRfpEdits } from "@/lib/shell/who-can";
 import { Tip } from "@/components/tsi/tip";
-import { backgroundKind, KEEP_UNREAD, kindLine } from "@/lib/ingest/file-roles";
+import { backgroundKind, isBackground, KEEP_UNREAD, kindLine } from "@/lib/ingest/file-roles";
+import { isReplaced, replacedIds } from "@/lib/ingest/replaces-names";
+import type { ReplaceCandidate } from "@/components/package/replaces-select";
+import { TakeOffDropped } from "@/components/package/take-off-dropped";
+import { droppedRows } from "@/lib/extract/not-in-new-version";
 
 export const metadata = { title: "Files and checks · Signet" };
 export const dynamic = "force-dynamic";
@@ -76,11 +80,17 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
   const nameOf = new Map(items.map((i) => [i.package_item_id, i.original_filename ?? i.normalized_display_name] as const));
   // Another read of the files would collide with one that's running, so no row offers one meanwhile.
   const readingFiles = reading || (["reread", "extraction"] as const).some((k) => isJobLive(latestStepJob(db, rfp_id, k)));
-  const addProps = { hasRequirements: !unread, reread: rereadAction };
+  // D-524: one fact for "replaced", and the files a new one may replace (none replaces them yet).
+  const replaced = replacedIds(items);
+  const candidate = (i: (typeof items)[number]): ReplaceCandidate => ({ id: i.package_item_id, name: nameOf.get(i.package_item_id)!, background: isBackground(i) });
+  const earlier = items.filter((i) => !isReplaced(i, replaced)).map(candidate);
+  const addProps = { hasRequirements: !unread, reread: rereadAction, earlier, replace: replacesFileAction };
+  // D-524 PR 2: the questions that came only from files no longer read, for one act that takes them off the list.
+  const dropped = canEdit && fromUnread.size > 0 ? droppedRows(db, rfp_id) : [];
   // The attestation is one button; its sheet opens on its own only while a gap is being noted.
   const attestOpen = !!gap;
   // Columns with nothing to say are left out.
-  const showVersion = items.some((i) => i.version_status !== "unknown" || changes.superseded_by.has(i.package_item_id));
+  const showVersion = items.some((i) => i.version_status !== "unknown" || replaced.has(i.package_item_id));
   const showPages = items.some((i) => i.page_count !== null);
   const showRequired = items.some((i) => i.required_for_response);
   const showSize = items.some((i) => i.size_bytes !== null);
@@ -111,7 +121,15 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
           {/* Nikki, 9 Oct: the requirements on file don't match which files are read for them. A hint beside Read the RFP again, not an alert. */}
           {(fromUnread.size > 0 || markedSinceRead.length > 0) && (
             <div className="grid gap-0.5 text-meta text-pretty text-muted-foreground">
-              {[...fromUnread].map(([id, n]) => (
+              {/* D-524 PR 2: after a read, what is left from those files has someone's work on it, so the line names the questions and offers the act. */}
+              {dropped.length > 0 ? (
+                <div className="grid justify-items-start gap-1.5">
+                  <p>
+                    {dropped.length === 1 ? "1 question" : `${dropped.length} questions`} on <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> {dropped.length === 1 ? "comes" : "come"} only from files that Signet no longer reads.
+                  </p>
+                  <TakeOffDropped rfpId={rfp_id} actorId={signed.actorId} rows={dropped} act={takeOffDroppedAction} undo={undoTakeOffAction} />
+                </div>
+              ) : [...fromUnread].map(([id, n]) => (
                 <p key={id}>
                   {n === 1 ? "1 requirement" : `${n} requirements`} on <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Requirements</TextLink> came from {nameOf.get(id)}, which is no longer read for requirements.{" "}
                   {canEdit ? "Read the RFP again to take out the ones nobody has worked on." : "A writer can read the RFP again to take them out."}
@@ -192,7 +210,8 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                   const chunks = chunkStats.get(item.package_item_id);
                   const name = item.original_filename ?? item.normalized_display_name;
                   const scan = scans.get(item.package_item_id);
-                  const superseded = changes.superseded_by.has(item.package_item_id);
+                  const superseded = isReplaced(item, replaced);
+                  const newer = changes.superseded_by.get(item.package_item_id);
                   const kind = backgroundKind(item);
                   const fix = corrected.get(item.package_item_id);
                   // Hidden, not greyed, while a read of the files runs: the act refuses a second one anyway.
@@ -205,14 +224,16 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                         <div className="truncate" title={item.checksum ? `${name}\nsha256 ${item.checksum}` : name}>{name}</div>
                         {/* A narrow pane gives the name the room, and says what Signet did under it. */}
                         <div className="truncate text-meta font-normal text-muted-foreground @xl:hidden">{did}</div>
+                        {/* D-524: the newer copy's name in the row itself, not only in a tip a phone can't hover. */}
+                        {newer && <div className="text-meta font-normal whitespace-normal [overflow-wrap:anywhere]">Replaced by “{nameOf.get(newer)}”</div>}
                         {scan && <div className="truncate text-meta font-normal text-muted-foreground" title={scan.reading ? undefined : scanSummary(scan)}>{scan.reading ? `Reading ${count(scan.pending || scan.pictures + scan.layers + scan.not_read.length, "scanned page")}` : scanSummary(scan, "short")}</div>}
                       </TableCell>
                       <Tip plain text={fix?.fields.has("document_type") ? fixNote : undefined}><TableCell hide="xl" className={cn("whitespace-nowrap", notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") && "text-tertiary")}>
                         {kind ? "Background" : notInventoried.has(item.package_item_id) && !fix?.fields.has("document_type") ? "Not inventoried yet" : label(item.document_type === "reference" ? "background" : item.document_type)}
                       </TableCell></Tip>
                       {showVersion && (
-                        <Tip plain text={superseded ? "A later file with the same name replaces this one. Both are kept." : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell hide="xl" className="whitespace-nowrap">
-                          {superseded ? "Superseded" : kind === KEEP_UNREAD ? "" : kind ? kindLine(kind, years.get(item.package_item_id)) : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
+                        <Tip plain text={superseded ? undefined : fix?.fields.has("version_status") ? fixNote : undefined}><TableCell hide="xl" className="whitespace-nowrap">
+                          {superseded ? "Replaced" : kind === KEEP_UNREAD ? "" : kind ? kindLine(kind, years.get(item.package_item_id)) : item.version_status === "unknown" ? <span className="text-tertiary">Unknown</span> : label(item.version_status)}
                         </TableCell></Tip>
                       )}
                       {showRequired && (
@@ -258,6 +279,12 @@ export default async function FilesPage({ params, searchParams }: PageProps<"/rf
                                   requirements_source: item.requirements_source,
                                   reads_requirements: readsRequirements.has(item.package_item_id),
                                   round: years.get(item.package_item_id) ?? null,
+                                }}
+                                replaces={{
+                                  value: item.supersedes_package_item_id,
+                                  // The file it replaces now is replaced (by this one), so it is offered too.
+                                  candidates: items.filter((i) => !isReplaced(i, replaced) || i.package_item_id === item.supersedes_package_item_id).map(candidate),
+                                  save: replacesFileAction,
                                 }}
                               />
                             </span>

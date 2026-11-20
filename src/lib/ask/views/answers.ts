@@ -57,6 +57,8 @@ async function readAnswers({ db, principal, params, search }: ViewContext, defau
       clean_to_approve: p.clean,
       without_an_owner: p.unassigned,
       last_submission: p.last && p.last.ready > 0 ? { year: p.last.bid.year, ready: p.last.ready, ...(p.last.bid.went_out ? {} : { cancelled_before_submission: true }) } : null,
+      // D-515: how fully new drafts answer, and whether the deal owner's setting chose it.
+      drafting_speed: { speed: p.draftingNotes.speed.speed, ...(p.draftingNotes.speed.from === "owner" ? { from_deal_owner: p.draftingNotes.speed.owner } : {}) },
       drafting_notes: { notes: p.draftingNotes.notes || null, answers_to_apply_to: p.draftingNotes.targets.length, approved: p.draftingNotes.approved, applying: p.draftingNotes.running, changes_waiting: p.pendingChanges },
       consistency: p.consistency,
     },

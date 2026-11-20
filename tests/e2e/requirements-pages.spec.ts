@@ -25,6 +25,15 @@ async function requirements(page: Page, query = "") {
   }
   await page.goto(url + query);
   await expect(page.getByRole("list", { name: "Requirements by file" })).toBeVisible();
+  // The server draws the list before React takes it over; a row pressed before then opens nothing. React takes a long
+  // list over in slices and draws the result in one go at the end, which can move the row under a press already begun,
+  // so wait for a row's own handlers and then for the browser to go idle, which it does only once React has finished.
+  await page.waitForFunction(() => {
+    // A view with no rows (a filter that matches none) has only the page around them to wait for.
+    const row = document.querySelector("#main tbody tr[data-row]") ?? document.querySelector("#main");
+    return !!row && Object.keys(row).some((k) => k.startsWith("__reactProps$") || k.startsWith("__reactFiber$"));
+  });
+  await page.evaluate(() => new Promise((done) => requestIdleCallback(() => done(null), { timeout: 5000 })));
 }
 
 test("a row turns the page to its words, and the words select their row", async ({ page }) => {
@@ -123,15 +132,51 @@ test("the RFP header opens again when the list is back at the top, while the pag
   await expect(page.locator("[data-condensed]")).toHaveCount(0);
 });
 
+test("the page beside turning itself late does not fold the RFP header", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // The file comes slowly, as on a busy server, so the page beside turns to the row's words after the list is back at the top.
+  await page.route(/\/requirements\/file\//, async (route) => {
+    await new Promise((done) => setTimeout(done, 2_500));
+    await route.continue();
+  });
+  await requirements(page);
+  await page.locator("tbody tr", { hasText: "AS SPECIFIED: All materials" }).click();
+  const list = page.getByRole("table", { name: "Requirements" });
+  const scrollList = (top: number) => list.evaluate((t, to) => {
+    let n: HTMLElement | null = t as HTMLElement;
+    while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+    n!.scrollTop = to;
+  }, top);
+  await scrollList(400);
+  await expect(page.locator("[data-condensed]")).toHaveCount(1);
+  await scrollList(0);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+  // The page turns to row 16's words by code; the header stays open.
+  const turned = () =>
+    page.locator('[aria-label="FAU 2027-ITN-0008-AK.pdf, page 4"]').evaluate((el) => {
+      let n: HTMLElement | null = el as HTMLElement;
+      while (n && n.scrollHeight <= n.clientHeight) n = n.parentElement;
+      return n?.scrollTop ?? 0;
+    });
+  let last = -1;
+  await expect.poll(async () => {
+    const now = await turned();
+    const still = now > 32 && now === last;
+    last = now;
+    return still;
+  }, { timeout: 15_000, intervals: [300] }).toBe(true);
+  await expect(page.locator("[data-condensed]")).toHaveCount(0);
+});
+
 test("a list is confirmed once every kind is settled, under the person's name", async ({ page }) => {
   // Ten rows settled one by one, each a server round trip: about 30 s here, near the 60 s default on a busy CI runner.
   await page.setViewportSize({ width: 1440, height: 900 });
-  // Draft waits for the list: no draft button on a held question, and a line saying why.
+  // D-521 step 3: drafting no longer waits for the list, before or after it is confirmed.
   await requirements(page);
   const drafting = url.replace(/requirements$/, "drafting");
   await page.goto(drafting);
-  await expect(page.getByText("Drafting waits on the requirements list.", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Draft this answer" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Draft this answer" }).first()).toBeVisible();
+  await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
 
   await page.goto(url);
   // The confirm is live from the start; pressed early, it says what comes first.
@@ -161,8 +206,7 @@ test("a list is confirmed once every kind is settled, under the person's name", 
   await expect(page.getByText(/^Confirmed by .+ · /)).toBeVisible();
   await expect(confirm).toHaveCount(0);
   await page.goto(drafting);
-  await expect(page.getByRole("button", { name: "Draft this answer" })).toBeVisible();
-  await expect(page.getByText("Drafting waits on the requirements list.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Draft this answer" }).first()).toBeVisible();
 });
 
 test("a long passage in Correct this question keeps Save in view, on a laptop and a phone", async ({ page }) => {
@@ -185,14 +229,15 @@ test("a long passage in Correct this question keeps Save in view, on a laptop an
 test("with rows picked, Edit says it changes the open row only and points to Mark as", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await requirements(page);
-  await page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" }).click();
-  const boxes = page.locator("tbody tr").getByRole("checkbox");
-  await boxes.nth(1).check();
-  await boxes.nth(2).check();
+  const open = page.locator("tbody tr", { hasText: "MISTAKES: Proposers are expected" });
+  await open.click();
+  // Pick the two rows under the open one, which is on screen: rows at the top of the list can sit under the list's sticky
+  // head once the page turns to the open row, and a press there lands on the head (CI, 16 Nov).
+  for (const n of [1, 2]) await open.locator(`xpath=following-sibling::tr[${n}]`).getByRole("checkbox").check();
   await expect(page.getByRole("toolbar", { name: "Change the selected requirements" }).getByRole("button", { name: "Mark as" })).toBeVisible();
   await page.getByRole("button", { name: "Edit", exact: true }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you selected in the list, close this and use Mark as or Set requirement level on the bar above the list\.$/)).toBeVisible();
+  await expect(dialog.getByText(/^Save updates only this (question|heading|instruction|lead-in|row)\. To change the 2 rows you selected in the list, close this and use Mark as on the bar above the list\.$/)).toBeVisible();
   // Under Type too, since that is the field a person goes to.
   await expect(dialog.getByText("This row only. To change Type on the 2 selected rows, use Mark as.", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -360,12 +405,48 @@ test("Join rows makes picked rows next to each other one, and Undo on its toast 
   await boxes.nth(1).check();
   await boxes.nth(2).check();
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
-  await bar.getByRole("button", { name: "Join rows" }).click();
+  await bar.getByRole("button", { name: "More for 2" }).click();
+  await page.getByRole("menuitem", { name: "Join rows" }).click();
   await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
   await expect(rows).toHaveCount(count - 1);
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(rows).toHaveCount(count);
 });
+
+test("More for N joins the rows picked at the press, not when the menu first opened (D-535)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await requirements(page);
+  const rows = page.locator("tbody tr");
+  const count = await rows.count();
+  const boxes = rows.getByRole("checkbox");
+  for (const n of [1, 2, 3]) await boxes.nth(n).check();
+  const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+  await bar.getByRole("button", { name: "More for 3" }).click();
+  await page.keyboard.press("Escape");
+  await boxes.nth(3).uncheck();
+  await bar.getByRole("button", { name: "More for 2" }).click();
+  await page.getByRole("menuitem", { name: "Join rows" }).click();
+  await expect(page.getByText(/^2 rows joined into /)).toBeVisible();
+  await expect(rows).toHaveCount(count - 1);
+  // The pick clears after a join, so the bar's acts go. Undo leaves the list as the other tests expect it.
+  await expect(bar.getByRole("button", { name: /^More for/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(rows).toHaveCount(count);
+});
+
+for (const width of [1024, 1280]) {
+  test(`the selection bar shows every act at ${width} with none scrolled out of sight (D-535)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await requirements(page);
+    // The widest case: every row picked, so every kind of row is in the pick and every act shows.
+    await page.getByRole("checkbox", { name: /^Select all \d+ requirements shown$/ }).first().check();
+    const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
+    for (const name of [/^Writer for/, /^Goes in for/, /^Expert for/, /^Make \d+ gates/, /^More for/, "Mark as"]) await expect(bar.getByRole("button", { name })).toBeVisible();
+    const acts = bar.locator(":scope > span").last();
+    // Nothing scrolls out of sight: a bar too narrow for every act wraps to a second line instead.
+    expect(await acts.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}
 
 test("Move under… puts picked rows at the end of a heading's section, and Undo on its toast puts them back (D-313)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -374,8 +455,9 @@ test("Move under… puts picked rows at the end of a heading's section, and Undo
   const before = await rows.allInnerTexts();
   await rows.getByRole("checkbox").nth(1).check();
   const bar = page.getByRole("toolbar", { name: "Change the selected requirements" });
-  await bar.getByRole("button", { name: "Move under…" }).click();
-  await page.getByRole("menuitem").last().click();
+  await bar.getByRole("button", { name: "More for 1" }).click();
+  await page.getByRole("menuitem", { name: "Move under…" }).click();
+  await page.getByRole("menu", { name: "Move under…" }).getByRole("menuitem").last().click();
   await expect(page.getByText(/ moved under /)).toBeVisible();
   await expect.poll(() => rows.allInnerTexts()).not.toEqual(before);
   await expect(rows).toHaveCount(before.length);
@@ -404,6 +486,13 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   await expect(page).not.toHaveURL(/req=/);
   const box = (await bar.boundingBox())!;
   expect(box.y + box.height).toBeGreaterThan(844 - 2);
+  // D-535: on touch, More for N is a bottom sheet, never a submenu inside a menu.
+  await bar.getByRole("button", { name: "More for 2" }).click();
+  const sheet = page.getByRole("dialog", { name: "More for 2" });
+  await expect(sheet.getByRole("button", { name: "Join rows" })).toBeVisible();
+  await expect(sheet.getByRole("group", { name: "Move under…" }).getByRole("button", { name: "Top of the list" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(sheet).toBeHidden();
   await bar.getByRole("button", { name: "Clear" }).click();
   await expect(bar).toBeHidden();
 
@@ -411,7 +500,7 @@ test("on a phone the list is rows, and picking starts from More or a long press,
   const at = (await rows.nth(3).boundingBox())!;
   const cdp = await context.newCDPSession(page);
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: at.x + 120, y: at.y + 16 }] });
-  await page.waitForTimeout(700);
+  await expect(bar).toContainText("1 selected");
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await expect(bar).toContainText("1 selected");
   await expect(page.getByRole("menu")).toHaveCount(0);

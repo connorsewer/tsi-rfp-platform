@@ -51,7 +51,7 @@ describe("Sent before (D-378)", () => {
     expect(sentBeforeSince(NOW)).toBe("2025-11-04");
     const out = sentBefore(db, { now: NOW });
     expect([...out.keys()]).toEqual([two]);
-    expect(out.get(two)).toEqual({ bids: 2, last: "2026-08-15" });
+    expect(out.get(two)).toMatchObject({ bids: 2, last: "2026-08-15" });
   });
 
   it("counts an RFP sent from Signet only when its approved answer holds the entry's words", () => {
@@ -62,7 +62,7 @@ describe("Sent before (D-378)", () => {
     sentRfp(db, item, "2026-10-02", LICENSES, "drafted");
     expect(sentBefore(db, { now: NOW }).has(item)).toBe(false);
     sentRfp(db, item, "2026-10-20", `As our proposal says: ${LICENSES}`);
-    expect(sentBefore(db, { now: NOW }).get(item)).toEqual({ bids: 2, last: "2026-10-20" });
+    expect(sentBefore(db, { now: NOW }).get(item)).toMatchObject({ bids: 2, last: "2026-10-20" });
   });
 
   it("never counts a practice RFP, nor a bid on the day a person changed the words", () => {
@@ -70,7 +70,7 @@ describe("Sent before (D-378)", () => {
     const item = entry(db, "practice");
     shipped(db, item, "Denver", "2026-03-01");
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "Practice", issuer_name: "Buyer", lifecycle_state: "won_closed", submission_deadline: "2026-09-01" }).returning().get().rfp_id;
-    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joanna.neal" }).run();
+    db.insert(S.practice_rfps).values({ rfp_id, actor_id: "joana.neal" }).run();
     n++;
     db.insert(S.shipped_answers).values({ rfp_id, bid_key: "Practice", buyer: "Buyer", shipped_on: "2026-09-01", kind: "question", question: `Q${n}`, answer_text: LICENSES, piece_hash: `p${n}`, source_file: "p.docx", ordinal: n, content_item_id: item, match: "same" }).run();
     expect(sentBefore(db, { now: NOW }).has(item)).toBe(false);

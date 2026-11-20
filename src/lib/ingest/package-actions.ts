@@ -26,6 +26,7 @@ import { READABLE } from "./add-files";
 import { BACKGROUND_KINDS, KEEP_UNREAD, settleRole, validRound } from "./file-roles";
 import { DOCUMENT_TYPES } from "./document-types";
 import { extractText } from "./extract-text";
+import { replacesRefusal, setReplaces } from "./replaces";
 
 // D-283: Keep without reading is chosen only as a file is added, before any text is taken out; no correction sets it.
 const SETTABLE_TYPES = DOCUMENT_TYPES.filter((t) => t !== KEEP_UNREAD);
@@ -147,6 +148,24 @@ function correctPreview(db: Db, i: Correction): Preview {
       after: { ...Object.fromEntries(changed.map((k) => [k, next[k]])), ...(yearChanged ? { year: yearNext } : {}) },
     },
     versions: { [`package_items:${row.package_item_id}`]: digest(row.document_type, row.version_status, row.required_for_response, row.requirements_source, year) },
+    from: "buyer_file",
+  };
+}
+
+/** D-524: what saying which file a new one replaces would do, or why it can't. */
+function replacesPreview(db: Db, i: { rfp_id: string; package_item_id: string; replaces: string | null }): Preview {
+  const row = fileRow(db, i);
+  if (!row) return nope("That file is not in this RFP's files. Read Files and checks again for its id.");
+  const why = replacesRefusal(db, i);
+  if (why) return nope(why);
+  if ((row.supersedes_package_item_id ?? null) === i.replaces) return refusal("act_no_change", { what: "That file" });
+  const old = i.replaces ? fileRow(db, { rfp_id: i.rfp_id, package_item_id: i.replaces }) : undefined;
+  const was = row.supersedes_package_item_id ? fileRow(db, { rfp_id: i.rfp_id, package_item_id: row.supersedes_package_item_id }) : undefined;
+  const name = (f: typeof row) => quoted(f.original_filename ?? f.normalized_display_name);
+  return {
+    says: old ? `Say ${name(row)} replaces ${name(old)}: Signet stops reading and filling ${name(old)}, which stays listed` : `Say ${name(row)} replaces no earlier file${was ? `, so ${name(was)} is read again` : ""}`,
+    shows: { file: row.original_filename ?? row.normalized_display_name, replaces: old ? (old.original_filename ?? old.normalized_display_name) : null, before: was ? (was.original_filename ?? was.normalized_display_name) : null },
+    versions: { [`package_items:${row.package_item_id}`]: digest(row.supersedes_package_item_id ?? null, old?.package_item_id ?? null) },
     from: "buyer_file",
   };
 }
@@ -437,6 +456,31 @@ export const PACKAGE_ACTIONS = {
       } catch {
         return { ...done, message: `${done.message} Its text could not be read.` };
       }
+    },
+  }),
+
+  /**
+   * D-524. A person says a file replaces an earlier one of another name (a buyer's "v3" for its "v2"),
+   * or that it replaces none. The earlier file stays listed but is no longer read or filled.
+   */
+  package_file_replaces: defineAction({
+    name: "package_file_replaces",
+    title: "Set what a new version replaces",
+    describe: "Says a file is the buyer's new version of an earlier one, which stays listed but is no longer read or filled.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      package_item_id: package_item_id.describe("The new file's id, from Files and checks."),
+      replaces: z.string().min(1).nullable().describe("The earlier file's id, from Files and checks, or null when it replaces no file."),
+    }),
+    preview: (i, { db }) => replacesPreview(db, i),
+    refresh: (i) => [`/rfps/${i.rfp_id}`],
+    run: (i, { db, principal }): Said => {
+      const p = replacesPreview(db, i);
+      if ("ok" in p) return p;
+      return setReplaces(db, { ...i, by: { actor_type: principal.via === "mcp" ? "integration" : "user", actor_id: principal.actor_id, correlation_id: principal.correlation_id, via: principal.via } });
     },
   }),
 

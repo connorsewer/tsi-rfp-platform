@@ -6,14 +6,16 @@ import type { AiGateway } from "@/lib/ai-gateway/contracts";
 import { allowanceUsedUp } from "@/lib/ask/spend";
 import { allowancePeriod } from "@/lib/ai-gateway/spend";
 import { startStep } from "@/lib/chain/steps";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { GATE_FINAL_DISPOSITION, MANDATORY_LEVEL, RESPONSE_TYPE } from "@/lib/domain/enums";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { requirement_gates } from "@/lib/domain/schema";
 import { attachLibraryDocument, chooseArtifactExhibit, clearArtifact, markArtifactProvided } from "@/lib/library/artifacts";
 import { attachKeyPersonnel } from "@/lib/library/key-personnel";
 import { undoExpertCopy, putExpertCopy } from "@/lib/review/expert-copy";
-import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
-import { putBackRow, unjoinRows, unsplitRow } from "./requirement-undo";
+import { addRequiredArtifact, addRequirement, changeRequirementKinds, changeRequirementKindsEach, changeRequirementLevels, editRequirement, JOIN_MOST, joinRows, joinWithNext, KINDS, removeRequiredArtifact, removeRequirement, splitRow } from "./edit";
+import { putBackRow, unjoinRows, unmarkKinds, unsplitRow } from "./requirement-undo";
+import { takeOffList, undoTakeOff } from "./not-in-new-version";
 import { MOVE_MOST, moveRequirements, TOP_OF_LIST, unmoveRequirements } from "./move";
 import { addPassageRow } from "./add-passage";
 import { GATE_DISPOSITION_OPTIONS } from "./gate-choices";
@@ -21,7 +23,7 @@ import { markGate, setGateCategory, unmarkGate } from "./gate-mark";
 import { makeOneGate, separateGates } from "./gate-group";
 import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gates";
 import { confirmList } from "./list-confirm";
-import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, undoPlacesRead } from "./destinations";
+import { confirmDestinations, undoConfirm, DESTINATION_WORDS, readPlaces, setDestination, setDestinations, undoPlacesRead, undoSetDestinations } from "./destinations";
 import { ANSWER_DESTINATION, HEADING_PRINT } from "@/lib/domain/enums";
 import { PRINT_WORDS, setHeadingPrint } from "./heading-print";
 import { setQuestionPrint } from "./question-print";
@@ -205,6 +207,38 @@ export const REQUIREMENT_ACTIONS = {
     }),
     preview: (i, { db }) => P.destinationPreview(db, i),
     run: (i, { db, principal }): Said => setDestination(db, principal, i),
+  }),
+
+  /** D-532: where the picked headings' and questions' answers go, from the pick bar's Goes in; null hands each back. */
+  destination_set_rows: defineAction({
+    name: "destination_set_rows",
+    title: "Set where answers go on several rows",
+    describe: "Sets where the answers go for several headings and questions at once, such as Word first and then the buyer's spreadsheet.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(z.string().min(1)).min(1).max(5000).describe("Each heading's or question's id, from the RFP's Requirements page."),
+      destination: z
+        .string()
+        .nullable()
+        .describe(`One of ${ANSWER_DESTINATION.map((d) => `${d} (${DESTINATION_WORDS[d]})`).join(", ")}; null hands each row back to its heading's place or the suggestion.`),
+    }),
+    preview: (i, { db }) => P.destinationRowsPreview(db, i),
+    run: (i, { db, principal }) => setDestinations(db, principal, i),
+  }),
+
+  /** D-532: the page's Undo on Goes in's toast, the whole press at once; Ask's Undo this turn reverses each place through its event. */
+  destination_set_rows_undo: defineAction({
+    name: "destination_set_rows_undo",
+    title: "Undo a Goes in on several rows",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    run: (i, { db, principal }) => undoSetDestinations(db, principal, i),
   }),
 
   /** D-261: how a heading prints in the Word response; null hands it back to the suggestion. */
@@ -550,12 +584,15 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id }),
+    input: z.object({ rfp_id, anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.rereadPreview(db, i),
     lasting: "Reading again runs a model, charged to you, and requirements nobody worked on are replaced by what the reader finds now.",
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id });
+      // D-545: a wait on scanned pages is offered as a choice, never a stop: the page shows Read now.
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -572,12 +609,14 @@ export const REQUIREMENT_ACTIONS = {
     class: "do",
     who: "writer",
     undo: "none",
-    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page.") }),
+    input: z.object({ rfp_id, package_item_id: z.string().min(1).describe("The file's id, from the RFP's Files page."), anyway: z.boolean().nullish().describe("True only when the person says to read now without waiting for scanned pages still being read; their requirements are read when they finish. Null when they did not say so."), }),
     preview: (i, { db }) => P.readFilePreview(db, i),
     lasting: "Reading the file runs a model, charged to you, and requirements from that file nobody worked on are replaced by what the reader finds now.",
-    run: async (i, { db, principal, gateway }): Promise<Said> => {
+    run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id });
+      const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id, i.package_item_id);
+      if (scanning) return { ok: false, message: scanning, anyway: true };
+      const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, file: i.package_item_id, anyway: !!i.anyway });
       return { ok: r.ok, message: r.message };
     },
   }),
@@ -644,6 +683,39 @@ export const REQUIREMENT_ACTIONS = {
     run: (i, { db, principal }): Said => putBackRow(db, principal, i),
   }),
 
+  /**
+   * D-524 PR 2: the questions the buyer's new version dropped (every citation on a file Signet no longer reads) come off
+   * the list in one act, with their open expert questions and department asks. Drafts stay; Put back brings each back.
+   */
+  requirement_take_off_dropped: defineAction({
+    name: "requirement_take_off_dropped",
+    title: "Remove questions the new version dropped",
+    describe: "Removes the questions that come only from replaced or unread files, with their open expert questions; a gate on one becomes Not a gate, and drafts stay.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      requirement_ids: z.array(requirement_id).min(1).max(1000).describe("The rows to remove, from `dropped` on Files and checks: each must come only from a file Signet no longer reads and have no gate."),
+    }),
+    preview: (i, { db }) => P.takeOffDroppedPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => takeOffList(db, principal, i),
+  }),
+
+  /** D-524 PR 2: Take off the list taken back from its toast: the rows and their asks come back. */
+  requirement_take_off_dropped_undo: defineAction({
+    name: "requirement_take_off_dropped_undo",
+    title: "Undo removing the questions the new version dropped",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => undoTakeOff(db, principal, i),
+  }),
+
   /** D-174: one question the extraction split in two, joined back into the row above. */
   requirement_join_next: defineAction({
     name: "requirement_join_next",
@@ -673,6 +745,40 @@ export const REQUIREMENT_ACTIONS = {
     preview: (i, { db }) => P.joinRowsPreview(db, i),
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said => joinRows(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: Start's "not questions" card in one press, each row marked as its own guess, one Undo for all. */
+  requirement_set_kinds_each: defineAction({
+    name: "requirement_set_kinds_each",
+    title: "Mark groups of requirements, each group as its own kind",
+    describe: "Marks several groups of requirements, each as its own kind, in one change; a question with a draft or an expert question stays a question.",
+    class: "do",
+    who: "writer",
+    undo: "reversed",
+    input: z.object({
+      rfp_id,
+      marks: z
+        .array(z.object({ kind: fields.kind, requirement_ids: z.array(z.string().min(1)).min(1).describe("Each requirement's id, from the RFP's Requirements page.") }))
+        .min(1)
+        .max(5)
+        .describe("Each group: the kind to mark it, and its rows."),
+    }),
+    preview: (i, { db }) => P.kindsEachPreview(db, i),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => changeRequirementKindsEach(db, { ...i, actor_id: principal.actor_id, via: principal.via }),
+  }),
+
+  /** Upload-to-draft P2: a Mark as press (one row, or a group on Start) taken back from its Undo: each row is as it was, unsure again where it was. */
+  requirement_set_kinds_undo: defineAction({
+    name: "requirement_set_kinds_undo",
+    title: "Undo a change of kind",
+    class: "line",
+    toastOnly: true,
+    who: "writer",
+    undo: "none",
+    input: z.object({ rfp_id, batch: z.string().min(1) }),
+    refresh: rfpAndToday,
+    run: (i, { db, principal }): Said => unmarkKinds(db, principal, i),
   }),
 
   /** D-282: a join taken back from its toast on the page: the rows are separate again. */

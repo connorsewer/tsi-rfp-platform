@@ -1,0 +1,77 @@
+{
+ "key": "1f6169bb9fd850f6cea2d25cdb17d7df",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0182e77a03489580006afdee5b93ec87d1ae45ca9cade428bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0182e77a03489580006afdee5b93ec87d1ae45ca9cade428bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0182e77a03489580006afdee5b93ec87d1ae45ca9cade428bb",
+   "delta": "Xena Patel’s question is awaiting a reply and is due October 8. [[⟨id:12⟩]] There is no reminder to copy yet because nothing you sent her is late or due within a day. You can follow up with her yourself now, or return to **Expert questions** when the reminder becomes available."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0182e77a03489580006afdee5b93ec87d1ae45ca9cade428bb",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0182e77a03489580006afdee5b93ec87d1ae45ca9cade428bb",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 26152,
+     "noCache": 3,
+     "cacheRead": 25690,
+     "cacheWrite": 459
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 26152,
+     "input_tokens_details": {
+      "cache_write_tokens": 459,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 459
+      },
+      "cached_tokens": 25690
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 26240
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0182e77a03489580006afdee5a80fc87d1928f2f63b44fc442",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

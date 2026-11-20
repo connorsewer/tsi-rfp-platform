@@ -77,10 +77,10 @@ describe("Plan & assign definitions", () => {
     expect(r).toMatchObject({ ok: false, code: "invalid_input", message: "Choose a tier." });
   });
 
-  it("leaves the kick-off questions to a super admin", async () => {
+  it("lets a writer change the kick-off questions (D-536)", async () => {
     const ids = setup("drafting");
     const r = await runAction(PLAN_ACTIONS.plan_set_kickoff_questions, NEIL, inputs(ids).plan_set_kickoff_questions, { db: ids.db });
-    expect(r).toMatchObject({ ok: false, code: "not_allowed" });
+    expect(r).not.toMatchObject({ code: "not_allowed" });
   });
 });
 
@@ -96,8 +96,8 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
   });
   afterEach(() => vi.unstubAllEnvs());
 
-  const JOANNA: Principal = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer", via: "ask", correlation_id: "ask.joanna.neal.t2" };
-  const atHerCard: Principal = { ...JOANNA, via: "button", correlation_id: "press-1" };
+  const JOANA: Principal = { person_id: "p-joana", actor_id: "joana.neal", role: "writer", via: "ask", correlation_id: "ask.joana.neal.t2" };
+  const atHerCard: Principal = { ...JOANA, via: "button", correlation_id: "press-1" };
   const CONFIRM = PLAN_ACTIONS.plan_confirm as unknown as ActionDef;
 
   /** Riverbend, pursued, with a plan drafted for the package's suggested tier, standard. */
@@ -116,7 +116,7 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     return { db, rfp_id };
   }
 
-  const preview = async (db: Db, rfp_id: string) => CONFIRM.preview!({ rfp_id } as never, { db, principal: JOANNA });
+  const preview = async (db: Db, rfp_id: string) => CONFIRM.preview!({ rfp_id } as never, { db, principal: JOANA });
   const refusal = async (db: Db, rfp_id: string) => {
     const p = await preview(db, rfp_id);
     return isActionRefusal(p) ? p.message : `drew: ${p.says}`;
@@ -131,17 +131,17 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
     expect(p.offers).toEqual({ tier: { suggested: "standard" } });
     expect(p.shows).toMatchObject({ suggested: "standard", planned_for: "standard", milestones: 1, tasks: 1, kickoff_recorded: false });
     // With the kick-off answers on the record the page asks no waiver reason, and neither does the card.
-    recordKickoffAnswers(db, { rfp_id, actor_id: "joanna.neal", answers: ["Late notices reach the wrong address."] });
+    recordKickoffAnswers(db, { rfp_id, actor_id: "joana.neal", answers: ["Late notices reach the wrong address."] });
     const held = (await preview(db, rfp_id)) as ActionPreview;
     expect(held.offers).toEqual({ tier: { suggested: "standard" }, kickoff_waiver_reason: { asked: false } });
     expect(held.versions[`kickoff:${rfp_id}`]).not.toBe(p.versions[`kickoff:${rfp_id}`]);
   });
 
-  it("refuses where the page offers nothing to confirm: not pursued, no plan, a plan being redrawn, or one already confirmed", async () => {
+  it("refuses where the page offers nothing to confirm: not pursued, a plan being redrawn, or one already confirmed; no plan yet stops nothing (D-545)", async () => {
     const early = pursued("decision_pending");
     expect(await refusal(early.db, early.rfp_id)).toBe("The tier and plan are confirmed once the RFP is pursued.");
     const bare = pursued("pursue_approved", { plan: false });
-    expect(await refusal(bare.db, bare.rfp_id)).toBe("The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
+    expect(await refusal(bare.db, bare.rfp_id)).toMatch(/^drew: Confirm the tier and plan for /);
     const redraw = pursued();
     const at = new Date().toISOString();
     redraw.db.insert(jobs).values({ kind: "plan", rfp_id: redraw.rfp_id, correlation_id: "plan-2", status: "running", started_at: at, heartbeat_at: at }).run();
@@ -153,10 +153,10 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
 
   it("is made with the tier and reasons empty, asked as the page asks them", async () => {
     const { db, rfp_id } = pursued();
-    expect(await mintCard(db, CONFIRM, JOANNA, { rfp_id, tier: "white_glove" })).toMatchObject({ ok: false, message: expect.stringMatching(/^tier is the person's to fill on the card/) });
-    const made = await mintCard(db, CONFIRM, JOANNA, { rfp_id });
+    expect(await mintCard(db, CONFIRM, JOANA, { rfp_id, tier: "white_glove" })).toMatchObject({ ok: false, message: expect.stringMatching(/^tier is the person's to fill on the card/) });
+    const made = await mintCard(db, CONFIRM, JOANA, { rfp_id });
     if (!made.ok) throw new Error(made.message);
-    const view = (await cardViews(db, JOANNA, [JOANNA.correlation_id]))[made.card_id];
+    const view = (await cardViews(db, JOANA, [JOANA.correlation_id]))[made.card_id];
     expect(view.form).toBeNull();
     expect(view.person).toEqual([
       {
@@ -174,28 +174,27 @@ describe("Confirm tier and plan on Ask's always-human card", () => {
         agrees: [],
         when: null,
       },
-      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, reasons: [], options: [], suggested: null, agrees: [], when: { field: "tier", differs: true } },
+      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: false, reasons: [], options: [], suggested: null, agrees: [], when: { field: "tier", differs: true } },
       { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line", required: false, reasons: [], options: [], suggested: null, agrees: [], when: null },
     ]);
   });
 
   it("takes the tier and reasons only from the person's press, asks why only for a tier other than the suggestion, and records them as theirs via Ask", async () => {
     const { db, rfp_id } = pursued();
-    const made = await mintCard(db, CONFIRM, JOANNA, { rfp_id });
+    const made = await mintCard(db, CONFIRM, JOANA, { rfp_id });
     if (!made.ok) throw new Error(made.message);
     const at = (edits: Record<string, unknown>) => press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits });
     expect(await at({ kickoff_waiver_reason: "Held offline." })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Support tier". Choose one and press again.' });
     expect(await at({ tier: "platinum" })).toMatchObject({ ok: false, message: expect.stringMatching(/^That press did not count/) });
-    expect(await at({ tier: "white_glove" })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Why this differs from the suggestion" is empty. Fill it in and press again.' });
     expect(stateOf(db, rfp_id)).toBe("pursue_approved");
 
     const r = await at({ tier: "standard", override_reason: "typed before switching back", kickoff_waiver_reason: "Held offline with the team." });
     expect(r).toMatchObject({ ok: true, message: expect.stringMatching(/^Standard tier recorded and the plan approved\. The RFP moves to drafting\. The missing kick-off is on the record\./) });
     expect(stateOf(db, rfp_id)).toBe("drafting");
-    expect(db.select().from(support_tier_assignments).all()).toMatchObject([{ assigned_tier: "standard", assigned_by: "joanna.neal", override_flag: false, override_reason: null }]);
+    expect(db.select().from(support_tier_assignments).all()).toMatchObject([{ assigned_tier: "standard", assigned_by: "joana.neal", override_flag: false, override_reason: null }]);
     const ev = (type: (typeof workflow_events.$inferSelect)["event_type"]) => db.select().from(workflow_events).where(eq(workflow_events.event_type, type)).get();
-    expect(ev("support_tier.assigned")).toMatchObject({ actor_id: "joanna.neal", metadata: { via: "ask", turn_id: JOANNA.correlation_id, rationale_from: "typed" } });
-    expect(ev("kickoff.waived")).toMatchObject({ reason: "Held offline with the team.", metadata: { via: "ask", turn_id: JOANNA.correlation_id } });
+    expect(ev("support_tier.assigned")).toMatchObject({ actor_id: "joana.neal", metadata: { via: "ask", turn_id: JOANA.correlation_id, rationale_from: "typed" } });
+    expect(ev("kickoff.waived")).toMatchObject({ reason: "Held offline with the team.", metadata: { via: "ask", turn_id: JOANA.correlation_id } });
   });
 });
 
@@ -219,7 +218,7 @@ describe("Set the support tier after the plan (D-220)", () => {
         .values({ rfp_id: rfp.rfp_id, package_completeness_summary: "Attested.", executive_summary: "A university.", gate_summary: {}, attractiveness_summary: {}, delivery_feasibility_summary: {}, risk_summary: {}, recommended_decision: "pursue", recommended_support_tier: "standard", recommendation_confidence: 0.7 })
         .run();
     }
-    if (opts.tier) db.insert(support_tier_assignments).values({ rfp_id: rfp.rfp_id, recommended_tier: "standard", assigned_tier: opts.tier, assigned_by: "joanna.neal" }).run();
+    if (opts.tier) db.insert(support_tier_assignments).values({ rfp_id: rfp.rfp_id, recommended_tier: "standard", assigned_tier: opts.tier, assigned_by: "joana.neal" }).run();
     return { db, rfp_id: rfp.rfp_id };
   }
   const refusal = async (db: Db, rfp_id: string) => {
@@ -249,9 +248,9 @@ describe("Set the support tier after the plan (D-220)", () => {
     const made = await mintCard(db, SET, NIKKI, { rfp_id });
     if (!made.ok) throw new Error(made.message);
     const at = (edits: Record<string, unknown>) => press(db, atHerCard, { card_id: made.card_id, decision: "accepted", edits });
-    expect(await at({ tier: "white_glove" })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Why this differs from the suggestion" is empty. Fill it in and press again.' });
-    const r = await at({ tier: "white_glove", override_reason: "The provost asked for a call." });
-    expect(r).toMatchObject({ ok: true, message: "White glove tier recorded over the suggested standard." });
+    // D-545: why is optional; a change with none records "No reason given."
+    expect(await at({ tier: "white_glove" })).toMatchObject({ ok: true, message: "White glove tier recorded over the suggested standard." });
+    expect(db.select().from(support_tier_assignments).all().at(-1)).toMatchObject({ assigned_tier: "white_glove", override_flag: true, override_reason: "No reason given." });
     expect(stateOf(db, rfp_id)).toMatchObject({ lifecycle_state: "drafting", support_tier: "white_glove" });
     expect(db.select().from(support_tier_assignments).all()).toHaveLength(2);
   });

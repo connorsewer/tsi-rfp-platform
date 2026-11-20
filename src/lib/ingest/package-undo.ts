@@ -8,6 +8,7 @@ import type { Db } from "@/lib/domain/db";
 import { rounds } from "./corrections";
 import { KEEP_UNREAD } from "./file-roles";
 import { missingKey } from "./missing";
+import { setReplaces } from "./replaces";
 
 /**
  * The reverse of each Files and checks act Undo this turn takes back
@@ -83,7 +84,31 @@ const reverseCorrected: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+/**
+ * D-524. A person's "Replaces" goes back to the link the file had before, while the file still has
+ * the link the act left and the earlier link can stand again. A name match while a file was added is
+ * part of adding it, not a person's act, so Undo doesn't take it.
+ */
+const reverseReplaces: Reverser = Object.assign(
+  (db: Db, e: WorkflowEventRow, by: Parameters<Reverser>[2]) => {
+    const m = meta(e) as { supersedes_package_item_id?: string | null; before?: string | null; original_filename?: string | null };
+    const name = `“${m.original_filename ?? "That file"}”`;
+    const row = e.related_object_id ? db.select().from(package_items).where(eq(package_items.package_item_id, e.related_object_id)).get() : undefined;
+    if (!row || !e.rfp_id) return { ok: false as const, why: `${name} is no longer in the files, so there is nothing to put back.` };
+    if ((row.supersedes_package_item_id ?? null) !== (m.supersedes_package_item_id ?? null)) return { ok: false as const, why: `${name} has changed since, so it stays as it is now.` };
+    const back = setReplaces(
+      db,
+      { rfp_id: e.rfp_id, package_item_id: row.package_item_id, replaces: m.before ?? null, by: { actor_type: "user", actor_id: by.principal.actor_id, correlation_id: by.principal.correlation_id, via: by.principal.via } },
+      { reason: by.reason ?? UNDID, metadata: reverses(e, by) },
+    );
+    if (!back.ok) return { ok: false as const, why: `${back.message} So ${name} stays as it is now.` };
+    return { ok: true as const };
+  },
+  { takes: (e: WorkflowEventRow) => meta(e).by_person === true },
+);
+
 export const PACKAGE_REVERSERS = {
+  "package_item.superseded": reverseReplaces,
   "package.missing_handled": reverseMissing,
   "package.missing_reopened": reverseMissing,
   "package_item.corrected": reverseCorrected,

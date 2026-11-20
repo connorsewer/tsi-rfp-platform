@@ -1,0 +1,77 @@
+{
+ "key": "ee8f0f3c71ad55db6c62434425d61e17",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fcaa3c7750839f4006afe15daa6fc87d19cae8c6639c4fd28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fcaa3c7750839f4006afe15daa6fc87d19cae8c6639c4fd28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fcaa3c7750839f4006afe15daa6fc87d19cae8c6639c4fd28",
+   "delta": "This entry says that patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is an imported, unreviewed answer. It has no supporting evidence or recorded use in a proposal. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fcaa3c7750839f4006afe15daa6fc87d19cae8c6639c4fd28",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fcaa3c7750839f4006afe15daa6fc87d19cae8c6639c4fd28",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5097,
+     "noCache": 3,
+     "cacheRead": 4731,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 101,
+     "text": 101,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5097,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 363
+      },
+      "cached_tokens": 4731
+     },
+     "output_tokens": 101,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5198
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fcaa3c7750839f4006afe15d9ea4887d1a83c9cbfe48536f2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

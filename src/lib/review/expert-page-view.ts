@@ -5,6 +5,7 @@ import { deskEntries, type DeskEntry, type DeskScope, type Preview } from "./exp
 import type { ExpertDocumentRow } from "./expert-document";
 import { deskDocuments } from "./expert-document-view";
 import { DONE_SHOWN_DAYS, pageRfps, type PageRow } from "./expert-page";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * What an expert's link lists for one RFP (D-212) or for every RFP (D-273): the documents sent whole,
@@ -71,7 +72,7 @@ export function rfpSection(db: Db, scope: DeskScope, token: string, rfp: { name:
 
 /** Every RFP on a person's link across RFPs: the ones with something waiting first, soonest due first, then the rest. */
 export function pageSections(db: Db, page: Pick<PageRow, "person_id">, token: string, now: Date = new Date(), preview?: Preview): RfpSection[] {
-  const since = new Date(now.getTime() - DONE_SHOWN_DAYS * 24 * 60 * 60 * 1000);
+  const since = new Date(now.getTime() - DONE_SHOWN_DAYS * DAY_MS);
   return pageRfps(db, page.person_id)
     .map((r) => rfpSection(db, { rfp_id: r.rfp_id, person_id: page.person_id }, token, r, { now, since, preview }))
     .filter((s) => s.things || s.done.length || s.docs.length)

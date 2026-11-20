@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { defineAction, seesLink } from "@/lib/actions/define";
 import { policy } from "@/config/policy";
@@ -15,12 +15,14 @@ import { emailOn } from "@/lib/email/setting";
 import { monthDay } from "@/lib/format/date";
 import { coverFor, isAway, rfpLob } from "@/lib/people/directory";
 import { label } from "@/lib/rfp/labels";
+import { expertState } from "@/lib/write/expert-undo";
 import { dayInZone, endOfDayOrNull, teamZone } from "@/lib/time/zone";
 import { expertMovedMessage, makeExpertRequest, moveQuestionToExpert } from "./expert-desk";
 import { hasOpenPage, linkAgain } from "./expert-page";
 import { dueInput, dueRefusal, dueSentence, sendDueAt } from "./due-choice";
-import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, routeToOwner, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
+import { approveDispatch, draftSmeQuestion, pickedDue, ownedDomains, QUESTION_BODY_MAX, QUESTION_SUBJECT_MAX, recordAnswer, recipientFor, rowArea, setQuestionDue, setQuestionWords, wordsLocked } from "./sme";
 import { readSmeReply } from "./sme-check";
+import { expertEmailWords, sendToExpert } from "./send-to-expert";
 import { askOnGates, planGateAsk, type GateAskSkipped } from "./gate-ask";
 import { filesForRecord, markRecorded, WRITER_FILE_LIMIT } from "./writer-files";
 import { draftFor, makeStatements, NO_DRAFT, setStatements, statementListProblem, statementQuestion, statementsFor, STATEMENT_LIMIT } from "./statements";
@@ -91,24 +93,28 @@ function areasOf(db: Db, person_id: string, lob: string | null): string[] {
  * someone the person picked on this turn, still on People with a sign-in that isn't turned off, and
  * not away; the area is the one given, or the only one they answer for.
  */
-function routed(db: Db, i: Input, turn_id: string | undefined): { domain: string; to?: string; name: string } | ActionRefusal {
+function routed(db: Db, i: Input, requirement: NonNullable<ReturnType<typeof requirementOn>>, turn_id: string | undefined): { domain: string; to?: string; name: string | null } | ActionRefusal {
   const lob = rfpLob(db, i.rfp_id);
   const owned = ownedDomains(db);
   if (i.domain && !owned.includes(i.domain)) return refuse("invalid_input", `domain: nobody answers for "${i.domain}". Review's areas: ${owned.join(", ")}.`);
   if (!i.to) {
-    if (!i.domain) return refuse("invalid_input", `domain: name the subject area. Review's areas: ${owned.join(", ")}.`);
-    return { domain: i.domain, name: routeToOwner(db, i.domain, { lob }).name };
+    // D-537: the row's expert as a person chose it, else the subject area's; null when that names nobody yet.
+    // A chosen expert needs no area to be found, so the row's own area files the question when none is given.
+    const domain = i.domain ?? (requirement.expert_set_by ? rowArea(requirement) : null);
+    if (!domain) return refuse("invalid_input", `domain: name the subject area. Review's areas: ${owned.join(", ")}.`);
+    const to = recipientFor(db, requirement, domain);
+    return { domain, name: to.person_id ? to.name : null };
   }
   // A form error, never a sentence for the person: they named nobody the model put here. The model
-  // makes `to` null, so the subject area picks, or tells them to pick the person they named with @.
+  // makes `to` null, so the question's expert is asked, or tells them to pick the person they named with @.
   const mentioned = turn_id ? mentionedIn(db, turn_id) : [];
   const picked = mentioned.find((m) => m.person_id === i.to);
   if (!picked)
     return refuse(
       "invalid_input",
       mentioned.length
-        ? `to: only someone picked with @ in this message: ${mentioned.map((m) => `${m.name} (${m.person_id})`).join(", ")}. Otherwise make it null and the subject area picks who is asked.`
-        : "to: nobody was picked with @ in this message, so make it null and the subject area picks who is asked. If the person named someone in their own words, draft nothing and tell them to pick that person with @.",
+        ? `to: only someone picked with @ in this message: ${mentioned.map((m) => `${m.name} (${m.person_id})`).join(", ")}. Otherwise make it null and the question's expert is asked.`
+        : "to: nobody was picked with @ in this message, so make it null and the question's expert is asked. If the person named someone in their own words, draft nothing and tell them to pick that person with @.",
     );
   const theirs = areasOf(db, i.to, lob);
   let domain = i.domain ?? undefined;
@@ -147,17 +153,20 @@ export const SME_ACTIONS = {
     preview: (i, { db, principal }) => {
       const requirement = requirementOn(db, i);
       if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
-      const r = routed(db, i, principal.turn_id);
+      const r = routed(db, i, requirement, principal.turn_id);
       if ("ok" in r) return r;
       return {
-        says: `Draft a question to ${r.name} about ${nameOf(requirement)}. It waits on Review for a person to approve sending it.`,
-        versions: { [`requirements:${requirement.requirement_id}`]: digest(requirement.status, r.domain, r.to ?? null) },
+        says: r.name
+          ? `Draft a question to ${r.name} about ${nameOf(requirement)}. It waits on Review for a person to approve sending it.`
+          : `Draft a question about ${nameOf(requirement)}. It waits on Review for a person to pick who to ask and approve sending it.`,
+        // The row's expert decides who is asked (D-537), so a change of expert since the card makes it stale.
+        versions: { [`requirements:${requirement.requirement_id}`]: digest(requirement.status, r.domain, r.to ?? null, expertState(requirement)) },
       };
     },
     run: async (i, { db, principal, gateway }) => {
       const requirement = requirementOn(db, i);
       if (!requirement) return refuse("invalid_input", "requirement_id: that question is not on this RFP.");
-      const r = routed(db, i, principal.turn_id);
+      const r = routed(db, i, requirement, principal.turn_id);
       if ("ok" in r) return r;
       const answer = db
         .select({ id: response_items.response_item_id })
@@ -485,6 +494,83 @@ export const SME_ACTIONS = {
         message: `${link.replaced ? `Link made. ${who}'s earlier link stopped working. ` : "Link made. "}${linkNote(mailed, "Nothing was sent: paste it into your own email or text.")}`,
         path: link.path,
         expires_at: link.expires_at,
+        emailed_to: mailed.sent ? mailed.to : null,
+      };
+    },
+  }),
+
+  /**
+   * Signet Lite B6: one press sends one expert every question waiting for them on this RFP that the press names,
+   * on their one link, with one email naming every question when a new link is made. The ids are the questions
+   * the person saw, so one that arrived since stays waiting. The page holds the press 6 s for Undo before it
+   * runs; once run, sending is a person's act outside the app (confirm), with no Undo, like sme_question_send.
+   */
+  sme_questions_send_to_expert: defineAction({
+    name: "sme_questions_send_to_expert",
+    title: "Send an expert their waiting questions",
+    describe: "Sends one expert the named questions waiting for them on this RFP, all on their one link, in one email when a new link is made.",
+    class: "confirm",
+    who: "writer",
+    undo: "none",
+    back: { outside: "The questions are with the expert, on their link and in any email, outside Signet." },
+    input: z.object({
+      rfp_id,
+      sme_person_id: z.string().min(1).describe("The expert on the People list the questions are for."),
+      sme_question_ids: z.array(z.string().min(1)).min(1, { error: "Choose at least one question." }).max(200).describe("The exact questions the person saw waiting for this expert, from the RFP's expert questions."),
+    }),
+    // The press is the person's word; the button names the count and the expert, and the questions' words are on the page.
+    person: [],
+    preview: (i, { db }) => {
+      // In the order the press named them, as the page listed them.
+      const order = new Map(i.sme_question_ids.map((id, n) => [id, n]));
+      const qs = db
+        .select()
+        .from(sme_questions)
+        .where(and(eq(sme_questions.rfp_id, i.rfp_id), inArray(sme_questions.sme_question_id, i.sme_question_ids)))
+        .all()
+        .sort((a, b) => order.get(a.sme_question_id)! - order.get(b.sme_question_id)!);
+      if (qs.length !== new Set(i.sme_question_ids).size) return refuse("invalid_input", "A question on this press is not on this RFP.");
+      if (qs.some((q) => q.sme_person_id !== i.sme_person_id || q.status !== "pending_dispatch_approval")) return refuse("invalid_input", "A question on this press was already sent, closed or moved to someone else.");
+      const name = db.select({ name: people.name }).from(people).where(eq(people.person_id, i.sme_person_id)).get()?.name ?? "them";
+      const how = hasOpenPage(db, i.sme_person_id) ? "on the link they already have" : emailOn(db) ? "on a new link, emailed once" : "on a new link, shown once to paste";
+      return {
+        says: `Send ${qs.length === 1 ? "1 question" : `${qs.length} questions`} to ${name} under your name, ${how}`,
+        shows: { questions: qs.map((q) => expertQuestionText(q.subject)) },
+        versions: Object.fromEntries(qs.map((q) => [`sme_questions:${q.sme_question_id}`, digest(q.status, q.sme_person_id)])),
+      };
+    },
+    refresh: (i) => [`/rfps/${i.rfp_id}`, "/today"],
+    run: async (i, { db, principal, forPerson }) => {
+      const r = sendToExpert(db, { rfp_id: i.rfp_id, sme_person_id: i.sme_person_id, sme_question_ids: i.sme_question_ids, actor_id: principal.actor_id });
+      if (!r.ok) return { ok: false, message: r.message };
+      const s = r.sent;
+      const n = s.count === 1 ? "1 question" : `${s.count} questions`;
+      if (!s.path) {
+        // D-273, D-470: they already have a link, so the questions are on it; nothing went out. Not "Sent".
+        const kept = linkAgain(db, { person_id: s.person_id, actor_id: principal.actor_id, sees: seesLink({ principal, forPerson }) });
+        if (kept) return { ok: true, message: `On ${s.name}'s link now: ${n}. Here is the link, to send to them.`, path: kept.path, expires_at: kept.expires_at, emailed_to: null, again: true as const };
+        return { ok: true, message: `On ${s.name}'s link now: ${n}. It works until ${monthDay(s.expires_at)}. Tell them it is there.`, expires_at: s.expires_at, emailed_to: null };
+      }
+      // Code's read: one email after the commit, naming every question; if it fails, the questions stay on the link.
+      const words = expertEmailWords(s);
+      const mailed = await emailLink(db, {
+        kind: "expert_question",
+        person_id: s.person_id,
+        path: s.path,
+        requested_by: principal.actor_id,
+        review_ids: s.review_ids,
+        rfp_id: i.rfp_id,
+        due_at: s.due_at,
+        expires_at: s.expires_at,
+        count: words.count,
+        topic: words.topic,
+        body: words.body,
+      });
+      return {
+        ok: true,
+        message: `${mailed.sent ? `Sent ${n} to ${s.name}.` : `${n[0].toUpperCase()}${n.slice(1)} on ${s.name}'s new link.`} ${s.replaced ? "Their earlier link stopped working. " : ""}${linkNote(mailed, "Nothing was emailed: paste the link into your own email or text.")}`,
+        path: s.path,
+        expires_at: s.expires_at,
         emailed_to: mailed.sent ? mailed.to : null,
       };
     },

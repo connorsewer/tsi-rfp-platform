@@ -1,0 +1,77 @@
+{
+ "key": "eaa6b5f940b3614c8ab2c43b11fa61c7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a2a7e2deaa5bdf8006affb45679c887d1a3a1ab22ef4ff2e8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2a7e2deaa5bdf8006affb45679c887d1a3a1ab22ef4ff2e8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a2a7e2deaa5bdf8006affb45679c887d1a3a1ab22ef4ff2e8",
+   "delta": "Neil has no library entries assigned to him, so there is no recheck link to make or send. [[/content?owner=⟨id:13⟩]] You can check his entries on Library."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a2a7e2deaa5bdf8006affb45679c887d1a3a1ab22ef4ff2e8",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a2a7e2deaa5bdf8006affb45679c887d1a3a1ab22ef4ff2e8",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 27997,
+     "noCache": 3,
+     "cacheRead": 27718,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 27997,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 276
+      },
+      "cached_tokens": 27718
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28059
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a2a7e2deaa5bdf8006affb455885087d1840199dbf2d8c1a2",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -21,6 +21,9 @@ import { pickedBytes, pickedKey } from "@/lib/ingest/picked-files";
 import { ANSWER_FIELD, type FileAnswer, guessAnswer, listsRequirements, NOT_CHOSEN } from "@/lib/ingest/file-answer";
 import { ROUND_FIELD, ROUND_MAX, ROUND_MIN, validRound } from "@/lib/ingest/file-roles";
 import { FileAnswerSelect } from "./file-answer-select";
+import { NO_EARLIER, ReplacesSelect, type ReplaceCandidate } from "./replaces-select";
+import { guessReplaces, REPLACES_FIELD } from "@/lib/ingest/replaces-names";
+import { isKind } from "@/lib/ingest/file-roles";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 import { cn } from "@/lib/utils";
 
@@ -45,6 +48,8 @@ export function AddFilesDialog({
   asLink,
   hasRequirements = false,
   reread,
+  earlier = [],
+  replace,
 }: {
   rfpId: string;
   actorId: string;
@@ -56,7 +61,11 @@ export function AddFilesDialog({
   /** Requirements are already read: a file ticked to read waits for Read the RFP again. */
   hasRequirements?: boolean;
   /** Read the RFP again, offered in the result when a ticked file waits for it. A writer's act. */
-  reread?: (rfp_id: string) => Promise<{ ok: boolean; message: string }>;
+  reread?: (rfp_id: string, anyway?: boolean) => Promise<{ ok: boolean; message: string; anyway?: boolean }>;
+  /** D-524: the files a new one may replace (no later file replaces them yet). Replaces shows only when there are some. */
+  earlier?: ReplaceCandidate[];
+  /** D-524: change what an added file replaces, after it is added (package_file_replaces, with its Undo). */
+  replace?: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
 }) {
   const zone = useZone();
   const [open, setOpen] = useState(false);
@@ -65,6 +74,8 @@ export function AddFilesDialog({
   const [answers, setAnswers] = useState<Record<string, FileAnswer>>({});
   const [unchosen, setUnchosen] = useState(false);
   const [round, setRound] = useState("");
+  // D-524: the person's "Replaces" by pickedKey; a file not in the map shows Signet's guess from the names.
+  const [replacing, setReplacing] = useState<Record<string, string>>({});
   const [result, setResult] = useState<AddFilesActionResult | null>(null);
   const [pending, start] = useTransition();
   const router = useRouter();
@@ -77,6 +88,24 @@ export function AddFilesDialog({
   const needsYear = files.some((f) => answerOf(f) === "earlier_round");
   const yearOk = validRound(Number(round));
   const done = result?.ok === true;
+  const guessOf = (f: File, background: boolean) =>
+    guessReplaces(
+      f.name,
+      earlier.map((c) => ({ package_item_id: c.id, original_filename: c.name, normalized_display_name: c.name, version_status: c.background ? "reference" : "current", supersedes_package_item_id: null })),
+      { background },
+    ) ?? NO_EARLIER;
+  const replacesOf = (f: File, key: string) => {
+    const a = answerOf(f);
+    return replacing[key] ?? guessOf(f, a !== "" && isKind(a));
+  };
+
+  // The line says Signet guessed only while a guess is on screen: an answer or a Replaces the person has not changed.
+  const showsGuess = (f: File) => {
+    const key = pickedKey(f);
+    if (answers[key] === undefined && guessAnswer(f.name, hasRequirements) !== null) return true;
+    const a = answerOf(f);
+    return earlier.length > 0 && a !== "" && replacing[key] === undefined && guessOf(f, isKind(a)) !== NO_EARLIER;
+  };
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -84,6 +113,7 @@ export function AddFilesDialog({
       setResult(null);
       setFiles([]);
       setAnswers({});
+      setReplacing({});
       setUnchosen(false);
       setRound("");
     }
@@ -102,7 +132,7 @@ export function AddFilesDialog({
       <DialogContent className="max-h-[85vh] sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{done ? "Added to the package" : "Add files to the package"}</DialogTitle>
-          {!done && files.some((f) => guessAnswer(f.name, hasRequirements) !== null) && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
+          {!done && files.some(showsGuess) && <DialogDescription>Signet guessed from the file names.</DialogDescription>}
         </DialogHeader>
 
         {done && result ? (
@@ -115,11 +145,17 @@ export function AddFilesDialog({
                     {f.replaces
                       ? f.identical
                         ? `Same bytes as the copy added ${formatDateTime(f.replaces, zone)}. Kept as a resend.`
-                        : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
+                        : f.replaces_name && f.replaces_name !== f.name
+                          ? `Replaces “${f.replaces_name}”.`
+                          : `Replaces the copy added ${formatDateTime(f.replaces, zone)}.`
                       : "New to this package."}{" "}
                     {TEXT_LINE[f.text]}. {f.text === "kept" ? "" : f.background ? `Background: ${f.background}. No requirements added.` : f.read_for_requirements === true ? "Its requirements are added to the list." : f.read_for_requirements === false ? "No requirements added." : ""}
                   </span>
                   {f.reason && <span className="text-pretty text-muted-foreground">{f.reason}</span>}
+                  {/* D-524 (Design): a guess is changeable after it is sent too, here, not only from the file's pencil. */}
+                  {replace && earlier.length > 0 && !f.identical && (
+                    <ChangeReplaces rfpId={rfpId} file={f} earlier={earlier} replace={replace} onChanged={(name) => setResult((r) => (r ? { ...r, added: r.added?.map((x) => (x.id === f.id ? { ...x, replaces: name ? (x.replaces ?? "") : null, replaces_name: name } : x)) } : r))} />
+                  )}
                 </li>
               ))}
             </ul>
@@ -154,7 +190,7 @@ export function AddFilesDialog({
           </div>
         ) : (
           <form
-            className="grid gap-4"
+            className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"
             onSubmit={(event) => {
               event.preventDefault();
               if (tooBig) return;
@@ -185,9 +221,11 @@ export function AddFilesDialog({
                 onFiles={setFiles}
                 row={(file, key) => {
                   const answer = answerOf(file);
+                  const replaces = replacesOf(file, key);
                   return (
-                    <div className="order-last basis-full pb-1">
+                    <div className="order-last grid basis-full gap-2 pb-1">
                       <input type="hidden" name={ANSWER_FIELD} value={answer} />
+                      <input type="hidden" name={REPLACES_FIELD} value={earlier.length && answer !== "" ? (replaces === NO_EARLIER ? "" : replaces) : ""} />
                       <FileAnswerSelect
                         value={answer}
                         keepUnread
@@ -198,6 +236,13 @@ export function AddFilesDialog({
                           setUnchosen(false);
                         }}
                       />
+                      {/* D-524: in view, since a wrong guess stops the earlier file being read. Shown once the RFP has files and this one is typed. */}
+                      {earlier.length > 0 && answer !== "" && (
+                        <div className="grid gap-1">
+                          <span className="text-meta text-muted-foreground">Replaces</span>
+                          <ReplacesSelect value={replaces} onChange={(v) => setReplacing((prev) => ({ ...prev, [key]: v }))} candidates={earlier} background={isKind(answer)} aria-label={`What ${file.name} replaces`} />
+                        </div>
+                      )}
                     </div>
                   );
                 }}
@@ -268,4 +313,65 @@ function answersHelp(picked: number, listed: FileAnswer[], hasRequirements: bool
   if (listed.length === 0) return null;
   const what = listed.length > 1 ? "These files are" : listed[0] === "terms" ? "The contract is" : "The RFP is";
   return `${what} added to the requirements the next time you press Read the RFP again.`;
+}
+
+/** D-524: change what one just-added file replaces, from the result. The same act as the pencil's, with its Undo. */
+function ChangeReplaces({
+  rfpId,
+  file,
+  earlier,
+  replace,
+  onChanged,
+}: {
+  rfpId: string;
+  file: { id: string; name: string; replaces_name: string | null; background?: string };
+  earlier: ReplaceCandidate[];
+  replace: (rfp_id: string, formData: FormData) => Promise<{ ok: boolean; message: string }>;
+  onChanged: (name: string | null) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const now = earlier.find((c) => c.name === file.replaces_name)?.id ?? NO_EARLIER;
+  const [value, setValue] = useState(now);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const router = useRouter();
+  if (!open)
+    return (
+      <span>
+        <button type="button" className={cn(LINK_ALONE, "text-meta")} onClick={() => setOpen(true)}>
+          {file.replaces_name ? "Change what it replaces" : "Say it replaces an earlier file"}
+        </button>
+      </span>
+    );
+  return (
+    <div className="grid gap-2">
+      <ReplacesSelect value={value} onChange={setValue} candidates={earlier} background={!!file.background} self={file.id} aria-label={`What ${file.name} replaces`} />
+      {error && <FormError className="text-meta">{error}</FormError>}
+      <div className="flex flex-wrap gap-2">
+        <Button
+          type="button"
+          size="sm"
+          pending={pending}
+          onClick={() => {
+            const fd = new FormData();
+            fd.set("package_item_id", file.id);
+            fd.set(REPLACES_FIELD, value === NO_EARLIER ? "" : value);
+            setError(null);
+            start(async () => {
+              const r = await replace(rfpId, fd);
+              if (!r.ok) return setError(r.message);
+              onChanged(value === NO_EARLIER ? null : (earlier.find((c) => c.id === value)?.name ?? null));
+              setOpen(false);
+              router.refresh();
+            });
+          }}
+        >
+          Save
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
 }

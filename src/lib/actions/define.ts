@@ -29,8 +29,10 @@ export type UndoKind = "reversed" | "none";
 /** D-488: the act that takes back an act Undo cannot reverse, or what left Signet when nothing can. */
 export type WayBack = { readonly act: string } | { readonly outside: string };
 
-/** Who may run it: anyone who can write (a writer or super admin), or a super admin alone. */
-export type Who = "writer" | "super_admin";
+/** Who may run it (D-536, `lib/auth/may`): anyone who edits, or a super admin alone. */
+export type { Who } from "@/lib/auth/may";
+import type { Who } from "@/lib/auth/may";
+import { mayRun } from "@/lib/auth/may";
 
 export interface ActionContext {
   db: Db;
@@ -375,8 +377,7 @@ export function checkAction<S extends z.ZodType>(def: ActionDef<S, unknown>, pri
   if (!parsed.success) return refusal("input_misfit", { says: parsed.error.issues[0]?.message });
   const input = parsed.data as z.output<S>;
 
-  const allowed = def.who === "super_admin" ? principal.role === "super_admin" : principal.role === "super_admin" || principal.role === "writer";
-  if (!allowed) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
+  if (!mayRun(def.who, principal.role)) return refusal(def.who === "super_admin" ? "role_super_admin" : "role_writer");
 
   const rfp_id = def.rfp?.(input);
   if (rfp_id) {

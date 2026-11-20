@@ -146,7 +146,6 @@ export async function suggestPlacements(db: Db, gateway: Pick<AiGateway, "genera
     rfp_id,
     event_type: "requirement.compliance_suggested",
     actor_id,
-    actor_type: "system",
     correlation_id,
     reason: placements.length ? `${count(placements.length, "place")} suggested for ${count(open.length, "instruction")}` : "No places found",
     related_object_type: "rfp_opportunity",

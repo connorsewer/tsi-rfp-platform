@@ -29,6 +29,7 @@ const EVENT_LABEL: Record<string, string> = {
   "exhibit.put_back": "Exhibit put back on this RFP",
   "requirement.owner_assigned": "Writer assigned",
   "requirement.expert_set": "Expert chosen",
+  "requirement.checked": "Row checked",
   "requirement_gate.added": "Made a gate",
   "requirement_gate.removed": "Removed as a gate",
   "requirement_gate.category_changed": "Gate category changed",
@@ -172,6 +173,7 @@ const EVENT_LABEL: Record<string, string> = {
   "proposed_change.rejected": "Proposed change rejected",
   "proposed_change.put_back": "Best guess put back",
   "drafting.notes_saved": "Drafting notes saved",
+  "drafting.speed_set": "Drafting speed set",
   "drafting.stopped": "Drafting run stopped",
   "export.xlsx_filled": "Questionnaire filled",
   "export.xlsx_working_copy": "Excel working copy downloaded",
@@ -256,6 +258,7 @@ const EVENT_LABEL: Record<string, string> = {
   "department.ask_moved": "Moved to another department",
   "department.ask_due_changed": "Department reply-by date changed",
   "department.ask_taken_back": "Taken back from a department",
+  "department.ask_reopened": "Back with a department",
   "department.reminder_copied": "Department reminder copied",
   "content.created": "Library entry added",
   "content.edited": "Library entry edited",
@@ -268,7 +271,10 @@ const EVENT_LABEL: Record<string, string> = {
   "library.coverage_read": "Library coverage read",
   "library.facts_changed": "Library answers reread for a changed fact",
   "library.swept": "Library tidied",
+  "library.ai_reader_switched": "AI reader for proposals TSI sent turned on or off",
   "fact.added": "Fact added",
+  "fact.deleted": "Fact deleted",
+  "fact.restored": "Deleted fact put back",
   "fact.value_changed": "Fact changed",
   "fact.details_set": "Fact name or unit changed",
   "fact.confirmed": "Fact confirmed",
@@ -391,6 +397,7 @@ const AI_WORK_NAME: Record<string, string> = {
   "AI-TASK-041": "Reading what the RFP asks the letter and summary for",
   "AI-TASK-046": "Drafting the proposal letter",
   "AI-TASK-047": "Writing a best guess",
+  "AI-TASK-053": "Reading a proposal TSI sent",
   JUDGE: "Checks and ranking",
 };
 
@@ -399,7 +406,7 @@ export const aiWorkKey = (task_id: string, kind: string) => (kind === "judge" ? 
 export const aiWorkName = (key: string) => AI_WORK_NAME[key] ?? "Other AI work";
 
 /** The three kinds of actor as a person reads them. Integrations are the AI gateway and the CRM. */
-export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "System", integration: "Integration" };
+export const ACTOR_KIND_LABEL: Record<string, string> = { user: "Person", system: "Signet", integration: "Integration" };
 
 /** Where a related object is shown, by stage, so an audit row is one click from its evidence. */
 const OBJECT_HOME: Record<string, { path: string; stage: string }> = {

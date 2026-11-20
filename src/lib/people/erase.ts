@@ -338,6 +338,10 @@ export function erasePerson(
   if (blockers.length) return { ok: false, message: `${p.name} still has open work. Hand it over first.`, blockers };
 
   // Rewriting an id the app itself also writes as would hide the app's own record under theirs.
+  // D-447: this keeps reading the stored word on purpose. Erase cannot be undone, and the proposals once
+  // stored as system under a person's id (the ones no press started) are Signet's: rewriting them under
+  // `former.` would make them a person's. The writer now gives every new row the rule's word, so no new
+  // row can trip this. To erase Nikki or Joana, exempt only the press-proven rows by event_id, and ask Connor.
   if (account) {
     const shared = db
       .select({ n: sql<number>`count(*)` })

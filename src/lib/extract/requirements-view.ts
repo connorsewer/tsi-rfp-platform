@@ -5,7 +5,7 @@ import { carriedKind, lessonsFor, taughtLines } from "./learned";
 import { readableLocator } from "@/lib/decide/decision-view";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
+import { document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirement_reads, requirements, sme_questions, source_references } from "@/lib/domain/schema";
 import { artifactLibraryStates, type AttachedDoc } from "@/lib/library/artifact-match";
 import { personnelStates, type PersonnelState } from "@/lib/library/key-personnel";
 import { actorName } from "@/lib/shell/people";
@@ -23,6 +23,7 @@ import { headingPaths, inDocumentOrder, isHeading, levelOf, REMOVED_STATUS } fro
 import { fileOfRows, listStates } from "./list-confirm";
 import { twinsOfRows } from "./answer-cell-twins";
 import type { RequiredFormKind, RequiredFormTiming } from "./listed-forms";
+import { checkedRows } from "./checked";
 import { wordsChanged, type WordsChange } from "./words-changed";
 
 /**
@@ -150,6 +151,8 @@ export interface RequirementView {
   /** Parsing step 3: the file the row came from, and the passages its words were copied from, for the page beside the list. */
   file: string | null;
   passages: string[];
+  /** D-427: a heading whose section was sent to an expert, which Join leaves alone. */
+  sent_section: boolean;
   /**
    * Set when the row names passages and none of them is in the file's current read: Read again cut the
    * file differently and kept this row because someone worked on it, so its words show on no page.
@@ -165,6 +168,8 @@ export interface RequirementView {
   words: WordsChange | null;
   /** The row this one repeats, when a read listed one question twice for one answer cell (PECO); null otherwise. */
   twin_of: { requirement_id: string; label: string | null } | null;
+  /** D-523: set when a person ticked the row as worked through, with who and when; null otherwise. */
+  checked: { by: string; at: string } | null;
 }
 
 /** A library file as the artifacts list shows it (D-021). */
@@ -347,6 +352,9 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
 
   const roster = peopleNames(db);
   const expertOf = questionExperts(db, rfp_id);
+  const sentSections = new Set(
+    db.select({ id: expert_documents.heading_requirement_id }).from(expert_documents).where(eq(expert_documents.rfp_id, rfp_id)).all().flatMap((d) => (d.id ? [d.id] : [])),
+  );
   const gateByReq = new Map(gates.map((g) => [g.requirement_id, g] as const));
   const read = latestCoverage(db, rfp_id);
   const libraryByReq = new Map((read?.rows ?? []).map((r) => [r.requirement_id, r] as const));
@@ -400,6 +408,7 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
   const gone = passagesGone(db, reqs);
   // D-393: a row typed by hand has no file words, so a change to it is not marked.
   const changedWords = wordsChanged(db, rfp_id, new Map(reqs.filter((r) => fileOf.get(r.requirement_id)).map((r) => [r.requirement_id, r.requirement_text] as const)), roster);
+  const ticked = checkedRows(db, rfp_id);
   const goes = destinations(db, rfp_id, roster);
   const prints = headingPrints(db, rfp_id, { roster });
   const wordsSetBy = reqs.some((r) => r.question_print === false) ? questionPrintSetters(db, rfp_id, roster) : new Map<string, { by: string; at: string }>();
@@ -442,10 +451,15 @@ export function requirementsView(db: Db, rfp_id: string): RequirementsData {
       expert: OWNABLE_KINDS.includes(r.kind) ? expertOf(r) : null,
       file: fileOf.get(r.requirement_id) ?? null,
       passages: r.passage_ids ?? [],
+      sent_section: sentSections.has(r.requirement_id),
       passage_gone: gone.has(r.requirement_id),
       scan: scanOf.get(r.requirement_id) ?? null,
       words: changedWords.get(r.requirement_id) ?? null,
       twin_of: twinOf.get(r.requirement_id) ?? null,
+      checked: (() => {
+        const t = ticked.get(r.requirement_id);
+        return t ? { by: actorName(t.by, roster), at: t.at } : null;
+      })(),
       library: (() => {
         const c = libraryByReq.get(r.requirement_id);
         return c ? { level: c.level, best: c.best ? { id: c.best.content_item_id, title: c.best.title, trust_status: c.best.trust_status, score: c.best.score } : null } : null;

@@ -63,11 +63,11 @@ function reads(s: ReturnType<typeof seed>): Read[] {
   ];
 }
 
-const name = (id: string) => (id === "joanna.neal" ? "Joanna Neal" : id);
+const name = (id: string) => (id === "joana.neal" ? "Joana Neal" : id);
 
 function writeSummary(db: Db, rfp_id: string, summary: string) {
   const now = proposalSettings(db, rfp_id).settings;
-  saveProposalSettings(db, { rfp_id, actor_id: "joanna.neal", choices: { ...now, fields: { ...now.fields, lead: "", summary } } });
+  saveProposalSettings(db, { rfp_id, actor_id: "joana.neal", choices: { ...now, fields: { ...now.fields, lead: "", summary } } });
 }
 
 describe("what the RFP asks the letter and summary for (D-269)", () => {
@@ -147,10 +147,10 @@ describe("what the RFP asks the letter and summary for (D-269)", () => {
     await checkPart(s.db, gatewayOf(reads(s), () => 0.95), { rfp_id: s.rfp_id, part: "letter", correlation_id: "c1" });
     const commit = asksView(s.db, s.rfp_id, "letter", name)!.asks.find((a) => a.kind === "commitment")!;
     expect(commit).toMatchObject({ state: "unchecked" });
-    expect(markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: commit.id, kind: "done_in_word", actor_id: "joanna.neal" }).ok).toBe(false);
-    expect(markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: commit.id, kind: "confirmed", actor_id: "joanna.neal" }).ok).toBe(true);
-    expect(asksView(s.db, s.rfp_id, "letter", name)!.asks.find((a) => a.kind === "commitment")).toMatchObject({ state: "confirmed", by: "Joanna Neal" });
-    markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: commit.id, kind: "cleared", actor_id: "joanna.neal" });
+    expect(markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: commit.id, kind: "done_in_word", actor_id: "joana.neal" }).ok).toBe(false);
+    expect(markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: commit.id, kind: "confirmed", actor_id: "joana.neal" }).ok).toBe(true);
+    expect(asksView(s.db, s.rfp_id, "letter", name)!.asks.find((a) => a.kind === "commitment")).toMatchObject({ state: "confirmed", by: "Joana Neal" });
+    markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: commit.id, kind: "cleared", actor_id: "joana.neal" });
     expect(asksView(s.db, s.rfp_id, "letter", name)!.asks.find((a) => a.kind === "commitment")).toMatchObject({ state: "unchecked" });
   });
 
@@ -159,8 +159,8 @@ describe("what the RFP asks the letter and summary for (D-269)", () => {
     await checkPart(s.db, gatewayOf(reads(s), () => 0.1), { rfp_id: s.rfp_id, part: "letter", correlation_id: "c1" });
     const ask = asksView(s.db, s.rfp_id, "letter", name)!.asks.find((a) => a.kind === "content")!;
     expect(ask.state).toBe("missing");
-    markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: ask.id, kind: "done_in_word", actor_id: "joanna.neal" });
-    expect(asksView(s.db, s.rfp_id, "letter", name)!.asks.find((a) => a.id === ask.id)).toMatchObject({ state: "done", by: "Joanna Neal" });
+    markAsk(s.db, { rfp_id: s.rfp_id, part: "letter", ask_id: ask.id, kind: "done_in_word", actor_id: "joana.neal" });
+    expect(asksView(s.db, s.rfp_id, "letter", name)!.asks.find((a) => a.id === ask.id)).toMatchObject({ state: "done", by: "Joana Neal" });
   });
 
   it("keeps a person's own list, which Undo puts back, and gives the summary writer what to cover", async () => {
@@ -168,7 +168,7 @@ describe("what the RFP asks the letter and summary for (D-269)", () => {
     writeSummary(s.db, s.rfp_id, "TSI has served public agencies since 1989.");
     await checkPart(s.db, gatewayOf(reads(s), () => 0.9), { rfp_id: s.rfp_id, part: "summary", correlation_id: "c1" });
     const [background, objectives] = asksView(s.db, s.rfp_id, "summary", name)!.asks;
-    const r = editAsks(s.db, { rfp_id: s.rfp_id, part: "summary", lines: [{ id: background.id, words: background.words }, { id: objectives.id, words: "What Cedar Plains wants from the RFI" }, { id: null, words: "Our Canadian contact centers" }], actor_id: "joanna.neal" });
+    const r = editAsks(s.db, { rfp_id: s.rfp_id, part: "summary", lines: [{ id: background.id, words: background.words }, { id: objectives.id, words: "What Cedar Plains wants from the RFI" }, { id: null, words: "Our Canadian contact centers" }], actor_id: "joana.neal" });
     expect(r).toMatchObject({ ok: true, event_id: expect.any(String) });
     const v = asksView(s.db, s.rfp_id, "summary", name)!;
     // A line left as it was keeps its check; a reworded one is checked afresh; the style ask stays.
@@ -179,7 +179,7 @@ describe("what the RFP asks the letter and summary for (D-269)", () => {
       ["Readable by non-technical managers", "style", "unchecked"],
     ]);
     expect(summaryCovers(s.db, s.rfp_id).map((t) => t.text)).toEqual(["The company's background", "What Cedar Plains wants from the RFI", "Our Canadian contact centers"]);
-    expect(undoAsksEdit(s.db, { rfp_id: s.rfp_id, event_id: r.event_id!, actor_id: "joanna.neal" }).ok).toBe(true);
+    expect(undoAsksEdit(s.db, { rfp_id: s.rfp_id, event_id: r.event_id!, actor_id: "joana.neal" }).ok).toBe(true);
     expect(asksView(s.db, s.rfp_id, "summary", name)!.asks.map((a) => a.id)).toContain(objectives.id);
   });
 

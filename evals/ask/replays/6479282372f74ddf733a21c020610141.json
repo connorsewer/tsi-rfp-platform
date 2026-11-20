@@ -1,0 +1,77 @@
+{
+ "key": "6479282372f74ddf733a21c020610141",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_003545068e8363e0006affb1afbca087d1953db8fe599fbcea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003545068e8363e0006affb1afbca087d1953db8fe599fbcea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_003545068e8363e0006affb1afbca087d1953db8fe599fbcea",
+   "delta": "Press the card to confirm **one PDF through the Cedar Plains Health System supplier portal** as the submission method. The buyer says email and paper proposals will not be accepted. [[⟨id:5⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_003545068e8363e0006affb1afbca087d1953db8fe599fbcea",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_003545068e8363e0006affb1afbca087d1953db8fe599fbcea",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10468,
+     "noCache": 3,
+     "cacheRead": 10204,
+     "cacheWrite": 261
+    },
+    "outputTokens": {
+     "total": 62,
+     "text": 62,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10468,
+     "input_tokens_details": {
+      "cache_write_tokens": 261,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 261
+      },
+      "cached_tokens": 10204
+     },
+     "output_tokens": 62,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10530
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_003545068e8363e0006affb1aedba487d1a732b7d1ae3f72b8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

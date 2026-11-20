@@ -10,6 +10,7 @@ import { clearLeftoverFlag, fillChain } from "./event-chain";
 import { log } from "../log/logger";
 import { loadTeamZone } from "../time/team-zone";
 import { keepCountersIn } from "../shell/request-guard";
+import { ensureDemoActor } from "./actor-kind";
 
 /** The hosted app is the node user; a root process on its database can leave a -wal or -shm only root can write. */
 export const ROOT_ON_LIVE_DB =
@@ -33,6 +34,10 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   sqlite.pragma("busy_timeout = 5000");
   // The WAL default: a commit is safe if the app crashes; only a power cut can lose the last one.
   sqlite.pragma("synchronous = NORMAL");
+  // D-555: SQLite's default page cache is 2 MB per connection, far below the live file, so every read
+  // went back to the disk. 64 MB per connection keeps the hot tables in memory; sorts and temp b-trees stay in memory too.
+  sqlite.pragma("cache_size = -65536");
+  sqlite.pragma("temp_store = MEMORY");
   const db = drizzle(sqlite, { schema });
   if (!snapshot) migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
   // Keeps the query planner's statistics current (new indexes included); cheap, and a no-op when nothing changed.
@@ -43,9 +48,18 @@ export function openDb(file = process.env.DATABASE_PATH ?? "./data/rfp.sqlite") 
   if (leftover.length) log.warn("event_chain", "cleared a declared-change flag left set", { reasons: leftover });
   // Events written before the chain get their hashes once, oldest first (new columns only).
   fillChain(db as unknown as Parameters<typeof fillChain>[0]);
+  // D-447: with sign-in off, the one actor every press is written as is a person on People.
+  if (file !== ":memory:") ensureDemoActor(db);
   if (file === ":memory:" && !snapshot) migratedMemory = sqlite.serialize();
+  if (file === ":memory:") memoryDb.opened?.(db);
   return db;
 }
+
+/**
+ * Called on each new in-memory database, after the snapshot is taken. Only the test setup sets it: it gives
+ * the fixture people their `people` rows, so the writer reads them as people (D-447, src/test/setup.ts).
+ */
+export const memoryDb: { opened?: (db: Db) => void } = {};
 
 /**
  * The first ":memory:" database a process opens, serialized right after migrations. Every later one

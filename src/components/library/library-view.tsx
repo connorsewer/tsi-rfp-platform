@@ -14,7 +14,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { WORD_MAX } from "@/lib/library/bulk-choices";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cleanupListWords } from "@/lib/library/cleanup-lists";
-import { FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type LibrarySort, type Queue } from "@/lib/library/facets";
+import { REVIEW_DUE_DAYS, FACET_KEYS, QUEUES, isRetired, SORTS, defaultSort, facetCounts, filterRows, hasFilters, parseLibraryParams, sortRows, type FacetKey, type LibraryFilters, type LibraryRow, type LibrarySort, type Queue } from "@/lib/library/facets";
 import { sameParams, type SavedView } from "@/lib/library/view-params";
 import { ViewDialog, mayChange, paramsOf, type SavedViewsProps, type ViewDialogMode } from "./saved-views";
 import type { LibraryHealth } from "@/lib/library/load";
@@ -50,6 +50,7 @@ const PARAMS = {
   list: list,
   shelf: list,
   trust: list,
+  sent: list,
   cleanup: list,
   lob: list,
   topic: list,
@@ -64,7 +65,7 @@ const PARAMS = {
   view: parseAsStringLiteral(LIBRARY_LAYOUTS),
 };
 
-const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: "review due in 30 days" };
+export const QUEUE_WORDS: Record<Queue, string> = { review: "in review", unreviewed: "never reviewed", expiring: `review due in ${REVIEW_DUE_DAYS} days` };
 export interface LibraryViewProps {
   rows: LibraryRow[];
   health: LibraryHealth;
@@ -146,8 +147,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   const searching = !!p.q && search?.q !== p.q && !failed;
 
   const filters: LibraryFilters = useMemo(
-    () => ({ list: p.list, shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
-    [p.list, p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
+    () => ({ list: p.list, shelf: p.shelf, trust: p.trust, sent: p.sent, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, all: p.all === "1" }),
+    [p.list, p.shelf, p.trust, p.sent, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.all],
   );
   const hitMap = useMemo(() => (search && p.q ? new Map(search.hits.map((h) => [h.id, h])) : null), [search, p.q]);
   const [more, setMore] = useState<{ q: string; map: Record<string, string> }>({ q: "", map: {} });
@@ -204,8 +205,8 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // D-264: a saved view is on when the URL holds exactly its params; picking one sets them and nothing else.
   const [viewDialog, setViewDialog] = useState<ViewDialogMode | null>(null);
   const nowParams = useMemo(
-    () => paramsOf({ list: p.list, shelf: p.shelf, trust: p.trust, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, sort: p.sort, all: p.all }),
-    [p.list, p.shelf, p.trust, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.sort, p.all],
+    () => paramsOf({ list: p.list, shelf: p.shelf, trust: p.trust, sent: p.sent, cleanup: p.cleanup, lob: p.lob, topic: p.topic, owner: p.owner, type: p.type, origin: p.origin, queue: p.queue, sort: p.sort, all: p.all }),
+    [p.list, p.shelf, p.trust, p.sent, p.cleanup, p.lob, p.topic, p.owner, p.type, p.origin, p.queue, p.sort, p.all],
   );
   const savedViews = useMemo(() => (views?.all ?? []).map((v) => ({ ...v, count: filterRows(rows, parseLibraryParams(v.params).filters, now).length })), [views?.all, rows, now]);
   const activeView = savedViews.find((v) => sameParams(v.params, nowParams)) ?? null;
@@ -221,7 +222,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
   // A cleanup list is a view like the saved ones: All entries or a list starts clean, and the menu counts each with no other filter on.
   const pickList = (l: string | null) => void setP({ ...viewCleared, list: l ? [l] : null });
   const listCounts = useMemo(() => facetCounts(rows, {}, now).list, [rows, now]);
-  const clearFilters = () => void setP({ list: null, shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
+  const clearFilters = () => void setP({ list: null, shelf: null, trust: null, sent: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null, queue: null });
   const toggleFacet = (k: FacetKey, v: string) => {
     const cur = p[k];
     void setP({ [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] });
@@ -320,10 +321,11 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
 
   useKeys(
     [
-      { keys: "j", label: "Next entry", run: () => move(1) },
-      { keys: "k", label: "Previous entry", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next entry", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous entry", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected entry",
         run: (e) => {
           if (!selectedId || (e.target as HTMLElement).closest?.("a,button,[role=button],aside[aria-label=Evidence]")) return false;
@@ -340,23 +342,23 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
           if (at >= 0) pick(selectedId, at, false);
         },
       },
-      { keys: "shift+x", label: "Pick every entry shown", enabled: canWrite, run: () => pickAll() },
+      { keys: "shift+x", moves: true, label: "Pick every entry shown", enabled: canWrite, run: () => pickAll() },
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Clear picks",
         enabled: picked.size > 0,
         // Esc in a field or the evidence panel belongs there.
         run: (e) => (typingIn(e.target) || (e.target as HTMLElement).closest?.("aside[aria-label=Evidence]") ? false : clearPicks()),
       },
       {
-        keys: "/",
+        keys: "/", moves: true,
         label: "Search",
         run: () => {
           searchRef.current?.focus();
           searchRef.current?.select();
         },
       },
-      { keys: "f", label: "Filter", run: () => void document.getElementById(FILTER_TRIGGER_ID)?.click() },
+      { keys: "f", moves: true, label: "Filter", run: () => void document.getElementById(FILTER_TRIGGER_ID)?.click() },
       {
         keys: "c",
         label: "Copy the selected entry's answer",
@@ -639,7 +641,7 @@ export function LibraryView({ rows, health, progress, roster, nowIso, initialSea
               )}
             </div>
             )}
-            <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
+            <FilterChips counts={counts} names={roster} selected={filters} onToggle={toggleFacet} onClear={() => void setP({ shelf: null, trust: null, sent: null, cleanup: null, lob: null, topic: null, owner: null, type: null, origin: null })} />
             {view.length === 0 ? (
               <EmptyState icon={Search} hue="orchid"
                 className="px-(--gutter) py-6"

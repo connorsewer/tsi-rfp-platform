@@ -1,5 +1,6 @@
 "use client";
 
+import { mayEdit } from "@/lib/auth/may";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -10,7 +11,7 @@ import { SubmitButton } from "@/components/tsi/submit-button";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
+import { REVIEW_DUE_DAYS, FACET_KEYS, type FacetKey, type FacetOption } from "@/lib/library/facets";
 import { cleanParams, type SavedView } from "@/lib/library/view-params";
 import { FACET_TITLES, facetLabel, fmt } from "./labels";
 
@@ -55,14 +56,14 @@ export function viewParts(params: Record<string, string>, names?: Record<string,
         })
       : [],
   );
-  if (params.queue) parts.push(`Queue: ${params.queue === "review" ? "In review" : params.queue === "unreviewed" ? "Never reviewed" : "Review due in 30 days"}`);
+  if (params.queue) parts.push(`Queue: ${params.queue === "review" ? "In review" : params.queue === "unreviewed" ? "Never reviewed" : `Review due in ${REVIEW_DUE_DAYS} days`}`);
   if (params.all) parts.push("Retired shown");
   return parts;
 }
 
-/** Whether this person may assign or archive the view: a super admin any, a writer the ones they made. */
-export function mayChange(v: SavedView, me: SavedViewsProps["me"]): boolean {
-  return me.role === "super_admin" || (me.role === "writer" && v.createdBy === me.actorId);
+/** Whether this person may assign or archive the view: anyone who edits, any view (D-536). */
+export function mayChange(_v: SavedView, me: SavedViewsProps["me"]): boolean {
+  return mayEdit(me.role);
 }
 
 export type ViewDialogMode = { kind: "save"; params: Record<string, string> } | { kind: "assign"; view: SavedView } | { kind: "archive"; view: SavedView };
@@ -84,9 +85,9 @@ function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDia
   const { me } = views;
   const view = mode.kind === "save" ? null : mode.view;
   const [name, setName] = useState("");
-  // A writer's new view is theirs to work; a super admin picks who.
-  const [who, setWho] = useState(view ? (view.assigneeId ?? NOBODY) : me.role === "super_admin" ? NOBODY : me.personId);
-  const roster = me.role === "super_admin" ? views.people : views.people.filter((p) => p.id === me.personId);
+  // A new view is the person's own to work until they pick someone else.
+  const [who, setWho] = useState(view ? (view.assigneeId ?? NOBODY) : me.personId);
+  const roster = views.people;
   // Someone on the view who can't sign in to write any more still shows, so the menu says the truth.
   const listed = view?.assigneeId && !roster.some((p) => p.id === view.assigneeId) ? [...roster, { id: view.assigneeId, name: view.assigneeName ?? "Someone no longer here" }] : roster;
   const options = [{ value: NOBODY, label: "Nobody" }, ...listed.map((p) => ({ value: p.id, label: p.id === me.personId ? `${p.name} (you)` : p.name }))];
@@ -146,7 +147,7 @@ function ViewForm({ mode, views, acts, names, counts, onClose }: { mode: ViewDia
         </FormField>
       )}
       {mode.kind !== "archive" && (
-        <FormField label="Assign to" hint={me.role === "super_admin" ? place : `${place} Only a super admin assigns a view to someone else.`}>
+        <FormField label="Assign to" hint={place}>
           <ChoiceSelect value={who} onValueChange={setWho} options={options} />
         </FormField>
       )}

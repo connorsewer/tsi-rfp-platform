@@ -1,3 +1,4 @@
+import { clearFixturePeople } from "@/test/people";
 import fs from "node:fs";
 import { setRestricted } from "@/lib/library/restricted";
 import os from "node:os";
@@ -7,7 +8,8 @@ import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { openDb } from "@/lib/domain/db";
-import { content_items, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { content_items, facts_registry, verification_ledger, workflow_events } from "@/lib/domain/schema";
+import { deleteFact, undoFactDelete } from "@/lib/facts/delete";
 import { promoteContentItem } from "@/lib/domain/trust";
 import { demoteUnledgeredTrust } from "./trust";
 import { cellLine, parseLibraryDocXml, readNumbering } from "./import/library-doc";
@@ -226,7 +228,8 @@ describe("facts-registry parser", () => {
     expect(overlay.map((r) => r.label)).toEqual(["Company headcount", "Certifications"]);
     expect(overlay.every((r) => r.source === "demo_overlay" && r.governance === "approved")).toBe(true);
     expect(overlay[0]).toMatchObject({ value_text: "10,000+", value_number: 10000 });
-    expect(overlay[1].value_text).toContain("HITRUST aligned (neither certified");
+    expect(overlay[1].value_text).toContain("ISO 27001 aligned (not certified)");
+    expect(overlay[1].value_text).not.toMatch(/HITRUST/);
   });
 });
 
@@ -324,6 +327,7 @@ describe("importAll", () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-import-"));
     try {
       const db = openDb(":memory:");
+      clearFixturePeople(db);
       const counts = await importAll(db, await fixtures(dir));
 
       expect(counts.responsive_rows).toBe(2);
@@ -541,6 +545,26 @@ describe("importAll with the full Responsive Word export (D-039)", () => {
       await importAll(db, opts);
       expect(row().last_reviewed_at).toBe("2026-09-24T15:00:00.000Z");
       expect(row().next_review_due_at).toBe("2027-03-24");
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves out a fact a person deleted in the app, and brings it back once Undo puts it back (D-539)", { timeout: 30_000 }, async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "retrieve-fact-delete-"));
+    try {
+      const db = openDb(":memory:");
+      clearFixturePeople(db);
+      const paths = await fixtures(dir);
+      await importAll(db, paths);
+      const at = { person_id: "p-nikki", actor_id: "nikki.lead", role: "super_admin" as const, via: "button" as const, correlation_id: "fact_delete-import" };
+      const gone = deleteFact(db, at, { fact_id: "pulse-denial-overturn" });
+      expect(gone).toMatchObject({ ok: true });
+      await importAll(db, paths);
+      expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, "pulse-denial-overturn")).get()).toBeUndefined();
+      expect(undoFactDelete(db, { ...at, correlation_id: "fact_delete_undo-import" }, { batch: "fact_delete-import" })).toMatchObject({ ok: true });
+      await importAll(db, paths);
+      expect(db.select().from(facts_registry).where(eq(facts_registry.fact_id, "pulse-denial-overturn")).get()).toMatchObject({ value_text: "86%" });
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

@@ -83,9 +83,9 @@ describe("type scale", () => {
       "components/today/facet-chips.tsx",
       "components/today/queue.tsx",
       "components/today/welcome.tsx",
+      "components/tsi/citation-node.ts",
       "components/tsi/facet-menu.tsx",
       "components/tsi/identity-tag.tsx",
-      "components/tsi/rich-text-editor.tsx",
       "components/tsi/state-pill.tsx",
       // Cohesion batch 11 (X-6): QueueRow, the one title of every workbench list row, is 500.
       "components/tsi/workbench.tsx",
@@ -119,6 +119,8 @@ describe("type scale", () => {
       "components/review-link/checked-statements.tsx",
       // D-451: Yes partly, Yes fully, No and the cost Yes and No are control labels on the same segmented radios.
       "components/write/sheet-marks.tsx",
+      // D-516: the Lite bar's tabs are control labels, 500 like the stage bar's.
+      "components/rfp/lite-bar.tsx",
       // PR 6: the control role is 500 by rule 8, so the roles file names it.
       "lib/design/roles.ts",
     ]);

@@ -6,6 +6,7 @@ import { searchContent } from "@/lib/retrieve/search";
 import { txDb } from "@/lib/domain/tx";
 import { recordEvent } from "@/lib/domain/events";
 import { APPROVED_SQL_LIST } from "@/lib/review/approved";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-132. A practice RFP: made from the app for one person when they ask for it, so the tour can
@@ -64,7 +65,7 @@ function matches(db: Db, question: string) {
  */
 export function startPractice(db: Db, actorId: string, now: Date = new Date()): string {
   const at = now.toISOString();
-  const day = (n: number) => new Date(now.getTime() + n * 86_400_000).toISOString();
+  const day = (n: number) => new Date(now.getTime() + n * DAY_MS).toISOString();
   const found = SEEDS.map((seed) => (seed.drafted ? matches(db, seed.text) : null));
   return db.transaction((tx) => {
     tx.update(practice_rfps).set({ retired_at: at }).where(and(eq(practice_rfps.actor_id, actorId), isNull(practice_rfps.retired_at))).run();

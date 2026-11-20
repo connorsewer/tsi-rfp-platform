@@ -71,7 +71,7 @@ export function TrustDecisionSheet({ contentItemId, title, trustStatus, actorNam
   }
   const sheetOpen = open || !!decide;
 
-  useKeys([{ keys: "t", label: "Record a trust decision", run: () => (setByKey(true), setOpen(true)) }], { group: "Library entry" });
+  useKeys([{ keys: "t", moves: true, label: "Record a trust decision", run: () => (setByKey(true), setOpen(true)) }], { group: "Library entry" });
 
   const reset = () => {
     setChoice(null);

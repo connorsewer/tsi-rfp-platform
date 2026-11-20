@@ -1,12 +1,21 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { finalQaStatus, signOffRefusal } from "@/lib/export/final-qa";
 import { submissionChecklist } from "@/lib/export/submission";
 import { rfpOverview } from "@/lib/rfp/overview";
 import { rfpActs } from "@/lib/today/acts";
+import { OPEN_WORK_PLACES } from "./open-work-places";
+
+// D-481 recorded these as main had them, before D-528: the old way (FINAL_QA_START=press).
+// The old way pinned: final QA by the press, and Send listing every check (D-528, D-529 off).
+beforeEach(() => {
+  vi.stubEnv("FINAL_QA_START", "press");
+  vi.stubEnv("SEND_CHECKS", "all");
+});
+afterEach(() => vi.unstubAllEnvs());
 
 /**
  * D-481 step 1, the proof. Ready to send is worked out in 7 places and the next step comes from 6
@@ -50,6 +59,9 @@ const CHECK_KIND = {
   signed_forms: "buyer_forms",
   compliance_matrix: "mandatory_open",
   printed_matrix: "mandatory_open",
+  draft_checks: "portal_checks",
+  review_checks: "portal_checks",
+  addenda_read: "portal_checks",
   submit_checks: "portal_checks",
   final_qa: "final_qa_not_signed_off",
   no_blanks: "advisory",
@@ -82,18 +94,18 @@ function seed() {
 }
 
 describe("D-481 step 1: where ready to send and the next step disagree today", () => {
-  it("D-030: Today and the Overview offer the sign-off that the server refuses", () => {
+  it("D-030, D-545: Today and the Overview offer the sign-off, and the server takes it over the open row", () => {
     const { db, rfp_id } = seed();
 
-    // The server: sign-off is refused for the open mandatory row.
+    // The server: the open mandatory row never refuses the sign-off (D-545); the sign-off records it.
     expect(finalQaStatus(db, rfp_id).state).toBe("in_qa");
-    expect(signOffRefusal(db, rfp_id)).toBe("The list of mandatory requirements has 1 open row (2.01). Close it, then sign off.");
+    expect(signOffRefusal(db, rfp_id)).toBeNull();
 
     // Today: the one act is "Sign off final QA", with nothing about the row that stops it.
     const today = rfpActs(db, NIKKI, rfp_id, NOW).map((a) => a.kind);
     expect(today).toEqual(["sign_off_final_qa"]);
 
-    // The Overview's "Next up" reads the same acts, so it offers the same refused step.
+    // The Overview's "Next up" reads the same acts, so it offers the same step.
     const next = rfpOverview(db, rfp_id, { now: NOW })!.next.items.map((i) => i.title);
     expect(next).toEqual(["Sign off final QA"]);
 
@@ -139,5 +151,10 @@ describe("D-481 step 1: where ready to send and the next step disagree today", (
       .map((i) => i.key);
     const advisory = [...new Set([...canBlock, ...seen])].filter((k) => CHECK_KIND[k as keyof typeof CHECK_KIND] === "advisory");
     expect(advisory).toEqual([]);
+
+    // S5: every row that can stop the send has one place on the Send page, and no place outlives its row.
+    const stopKeys = Object.entries(CHECK_KIND).filter(([, kind]) => kind !== "advisory").map(([k]) => k);
+    expect(stopKeys.filter((k) => !(k in OPEN_WORK_PLACES))).toEqual([]);
+    expect(Object.keys(OPEN_WORK_PLACES).filter((k) => !stopKeys.includes(k))).toEqual([]);
   });
 });

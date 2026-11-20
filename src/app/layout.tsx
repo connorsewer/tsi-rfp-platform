@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
 import { whatsNewFor } from "@/lib/tour/whats-new";
 import { Geist_Mono, Literata } from "next/font/google";
 import localFont from "next/font/local";
@@ -6,7 +7,7 @@ import { cookies, headers } from "next/headers";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { Suspense } from "react";
 import { AppShell } from "@/components/shell/app-shell";
-import { clampEvidenceWidth, PREF_COOKIES, type Density } from "@/components/shell/prefs";
+import { clampEvidenceWidth, PREF_COOKIES, screenOf, type Density } from "@/components/shell/prefs";
 import { THEME_SCRIPT } from "@/components/shell/theme";
 import { TopBar } from "@/components/shell/top-bar";
 import { ViewAsBanner } from "@/components/shell/view-as";
@@ -67,6 +68,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const density: Density = jar.get(PREF_COOKIES.density)?.value === "compact" ? "compact" : "comfortable";
   const collapsed = jar.get(PREF_COOKIES.rail)?.value === "collapsed";
   const evidenceWidth = clampEvidenceWidth(jar.get(PREF_COOKIES.evidenceWidth)?.value ?? 400);
+  const screenCookie = jar.get(PREF_COOKIES.screen)?.value;
+  const screen = screenCookie === undefined ? undefined : screenOf(screenCookie);
   // A review link is for an outside reviewer: no workspace counts, names, jobs or shell reach its page (D-046).
   const head = await headers();
   // A missing record renders under /_missing (proxy.ts); the shell reads the address that was asked for, as the browser does.
@@ -97,7 +100,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // A super admin looking as a writer (view-as.ts): the shell says so, and the way back is one press.
   const viewAs = real.role === "super_admin" && who.role === "writer";
   // The rail's Today count comes from its once-a-minute memo, so a page that shows no acts doesn't work them all out.
-  const shell = shellState(getDb(), path, await myViewer(), undefined, who);
+  const shell = shellState(getDb(), path, await myViewer(), undefined, who, null, await myRfpViewChoice());
   const name = who.name;
   // The person menu (help, the tour, the welcome) shows with sign-in off too, without a role or Sign out.
   const account = { role: signInOn() ? ROLE_LABEL[who.role] : null, signOut: signInOn() ? signOutAction : null, superAdmin: who.role === "super_admin", latestNew: whatsNewFor(who.role)[0]?.date ?? "", canViewAsWriter: signInOn() && real.role === "super_admin", viewAs };
@@ -124,6 +127,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                           initialCollapsed={collapsed}
                           initialDensity={density}
                           initialEvidenceWidth={evidenceWidth}
+                          initialScreen={screen}
                           ask={askOn()}
                           banner={
                             <>

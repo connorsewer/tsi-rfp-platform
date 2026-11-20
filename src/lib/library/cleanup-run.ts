@@ -8,6 +8,7 @@ import { content_items, jobs } from "@/lib/domain/schema";
 import { generate } from "@/lib/ai-gateway/gateway";
 import { judge } from "@/lib/ai-gateway/judge";
 import { getPrices, getTiers, priceFor } from "@/lib/ai-gateway/settings";
+import { CHARS_PER_TOKEN, estimateCostUsd } from "@/lib/ai-gateway/spend";
 import { libraryItemSummarizerTask } from "@/lib/ai-gateway/tasks";
 import { isJobLive, withExpiry, type JobRow } from "@/lib/extract/jobs";
 import { defineJobKind, enqueue } from "@/lib/chain/queue";
@@ -16,6 +17,11 @@ import { refineLibrary, type RefineDeps } from "@/lib/retrieve/refine";
 import { readStaleness } from "./stale-read";
 import { stalenessOf, staleText, type StaleMark } from "./staleness";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
+
+/** The tagging script's estimate per entry: the first characters of its text it reads, its fixed prompt in, and its answer out. */
+const TAG_TEXT_CHARS = 4000;
+const TAG_PROMPT_TOKENS = 600;
+const TAG_OUTPUT_TOKENS = 200;
 
 /**
  * D-070. The library's AI passes from the Library page instead of the command
@@ -77,8 +83,9 @@ export async function cleanupStatus(db: Db): Promise<CleanupStatus> {
   // The tagging script's estimate: about 4 characters a token plus the task's fixed prompt in, about 200 tokens out.
   const tiers = await getTiers(db);
   const price = priceFor(await getPrices(db), tiers.fast.model_id);
-  const inTok = share.reduce((n, r) => n + (Math.min(r.content_text_or_reference.length, 4000) + r.title.length) / 4 + 600, 0);
-  const usd = price ? (inTok * price.input_per_million_usd + share.length * 200 * price.output_per_million_usd) / 1_000_000 : null;
+  const inTok = share.reduce((n, r) => n + (Math.min(r.content_text_or_reference.length, TAG_TEXT_CHARS) + r.title.length) / CHARS_PER_TOKEN + TAG_PROMPT_TOKENS, 0);
+  // Each entry is its own short call, far under any long-prompt line, so the sum is priced at the usual price.
+  const usd = price ? estimateCostUsd(inTok, share.length * TAG_OUTPUT_TOKENS, { ...price, long_prompt: undefined }) : null;
   const j = latestCleanupJob(db);
   return {
     in_use: rows.length,

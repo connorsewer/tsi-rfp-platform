@@ -1346,7 +1346,7 @@ export const LIBRARY_ACTIONS = {
     run: (i, { db, principal }) => {
       const input = pageDecision(i);
       if (!input) return { ok: false, message: "A change is accepted or rejected." };
-      const r = decideProposed(db, { ...input, rfp_id: null, actor_id: principal.actor_id, who: { ids: [principal.person_id, principal.actor_id], role: principal.role } });
+      const r = decideProposed(db, { ...input, rfp_id: null, actor_id: principal.actor_id });
       return { ok: r.ok, message: r.message };
     },
   }),

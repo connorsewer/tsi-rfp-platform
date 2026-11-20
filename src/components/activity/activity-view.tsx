@@ -3,7 +3,7 @@
 import { monthDayTime, timeOfDay, zoneWords } from "@/lib/format/date";
 import { usd } from "@/lib/format/money";
 import { ArrowDown, ArrowUp, ChevronRight, Cpu, History, X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { parseAsString, useQueryStates } from "nuqs";
 import { Fragment, useRef, useState } from "react";
 import { typingIn } from "@/components/library/keys";
@@ -25,6 +25,7 @@ import { useZone } from "@/components/shell/zone";
 import { FormError } from "@/components/tsi/form-error";
 import { Tip } from "@/components/tsi/tip";
 import { InfoTip } from "@/components/tsi/info-tip";
+import { DAY_MS } from "@/lib/time/day";
 
 
 const RECORD_RULE = "Nothing here is edited or removed";
@@ -35,7 +36,7 @@ function dayLabel(iso: string, zone: string): string {
   const key = dayKey(iso, zone);
   const now = new Date();
   if (key === dayInZone(now, zone)) return "Today";
-  if (key === dayInZone(new Date(now.getTime() - 86_400_000), zone)) return "Yesterday";
+  if (key === dayInZone(new Date(now.getTime() - DAY_MS), zone)) return "Yesterday";
   const sameYear = key.slice(0, 4) === dayInZone(now, zone).slice(0, 4);
   return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: sameYear ? undefined : "numeric", timeZone: zone });
 }
@@ -98,10 +99,11 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
 
   useKeys(
     [
-      { keys: "j", label: "Next event", run: () => move(1) },
-      { keys: "k", label: "Previous event", run: () => move(-1) },
+      { keys: "j", moves: true, label: "Next event", run: () => move(1) },
+      { keys: "k", moves: true, label: "Previous event", run: () => move(-1) },
       {
         keys: "enter",
+        moves: true,
         label: "Open the selected event",
         run: (e) => {
           if (cursor === null || (e.target as HTMLElement | null)?.closest?.("button,a,input")) return false;
@@ -118,14 +120,14 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
         },
       },
       {
-        keys: "escape",
+        keys: "escape", moves: true,
         label: "Show every run",
         enabled: !!p.correlation_id && !p.ev,
         // Esc in the find box belongs to the box.
         run: (e) => (typingIn(e.target) ? false : void setP({ correlation_id: null })),
       },
-      { keys: "a", label: "Show or hide AI work", run: () => void setP({ ai: ai ? null : "1" }) },
-      { keys: "/", label: "Find", run: () => void findRef.current?.focus() },
+      { keys: "a", moves: true, label: "Show or hide AI work", run: () => void setP({ ai: ai ? null : "1" }) },
+      { keys: "/", moves: true, label: "Find", run: () => void findRef.current?.focus() },
     ],
     { group: "Timeline" },
   );
@@ -281,6 +283,7 @@ export function ActivityView({ rfpId, rows, runs, spend, work = [] }: { rfpId: s
                     <button type="button" onClick={() => open(r.sequence)} title={r.label} className="block max-w-full truncate rounded-xs text-left outline-none hover:underline focus-visible:focus-ring">
                       {r.label}
                     </button>
+                    {r.sub && <span className="block truncate text-meta text-muted-foreground">{r.sub}</span>}
                     {(r.previous_state || r.new_state) && (
                       <span className="block truncate text-meta text-muted-foreground">
                         {r.previous_state && r.new_state ? (

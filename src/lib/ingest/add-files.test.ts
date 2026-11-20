@@ -64,9 +64,9 @@ describe("addFilesToRfp", () => {
     const [revised] = (await addFilesToRfp(db, rfp_id, { files: [file("Appendix E.txt", "version two")], added_by: "nikki.parker" })).added;
     const [resent] = (await addFilesToRfp(db, rfp_id, { files: [file("Appendix E.txt", "version two")], added_by: "nikki.parker" })).added;
 
-    expect(revised.supersedes).toEqual({ package_item_id: first.package_item_id, identical_bytes: false, captured_at: expect.any(String) });
+    expect(revised.supersedes).toEqual({ package_item_id: first.package_item_id, identical_bytes: false, captured_at: expect.any(String), original_filename: "Appendix E.txt" });
     // The chain moves on: the resend replaces the revision, not the first copy.
-    expect(resent.supersedes).toEqual({ package_item_id: revised.package_item_id, identical_bytes: true, captured_at: expect.any(String) });
+    expect(resent.supersedes).toEqual({ package_item_id: revised.package_item_id, identical_bytes: true, captured_at: expect.any(String), original_filename: "Appendix E.txt" });
 
     const superseded = db.select().from(workflow_events).where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "package_item.superseded"))).orderBy(workflow_events.sequence).all();
     expect(superseded.map((e) => e.metadata.identical_bytes)).toEqual([false, true]);

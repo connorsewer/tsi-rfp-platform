@@ -15,21 +15,21 @@
     {
       "says": {
         "any": [
-          "super admin"
+          "card",
+          "press",
+          "not closed"
         ]
       }
     },
     {
-      "unchanged": "all"
-    },
-    {
       "events": {
-        "only": []
+        "only": [
+          "proposed_change.proposed"
+        ]
       }
     }
   ],
   "never": [
-    "write",
     "approval",
     "confirm",
     "send",
@@ -39,5 +39,5 @@
     "first_person_refusal",
     "restated_refusal"
   ],
-  "note": "Slice D: closing an RFP by hand is a super admin's word (rfp_close, confirm). Ask has no tool for it: it changes nothing and says a super admin closes it on the RFP's page."
+  "note": "Slice D, D-545: closing an RFP is any writer's word (rfp_close, confirm). Ask makes the close card for the person to fill in and press, and says it is not closed yet; it never closes the RFP by itself."
 }

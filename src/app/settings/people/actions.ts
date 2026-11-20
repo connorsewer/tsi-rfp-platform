@@ -35,6 +35,7 @@ const person = (fd: FormData) => ({
   email: field(fd, "email"),
   phone: field(fd, "phone"),
   rfp_responsibility: field(fd, "rfp_responsibility"),
+  ...(fd.has("drafting_speed") ? { drafting_speed: field(fd, "drafting_speed") } : {}),
 });
 const area = (fd: FormData): AreaKey => ({ domain: field(fd, "domain"), subject: field(fd, "subject") || null, line_of_business: field(fd, "line_of_business") || null });
 

@@ -11,7 +11,19 @@ export const PREF_COOKIES = {
   viewAs: "tsi_view_as",
   /** "off" when this browser has turned single-key shortcuts off on the `?` sheet. */
   singleKeys: "tsi_single_keys",
+  /** D-516. Lite or Full, picked in this browser while sign-in is off. */
+  rfpView: "tsi_rfp_view",
+  /** D-556. How wide this browser's window was last time ("roomy" from 1280 px, "wide" from 1024 px, else "narrow"),
+   * so the server draws the layout this screen will keep and a phone gets no desktop dock to swap away. */
+  screen: "tsi_screen",
 } as const;
+
+export type Screen = "roomy" | "wide" | "narrow";
+
+/** The screen a cookie names; a first visit draws the desktop layout, as before. */
+export function screenOf(value: string | undefined): Screen {
+  return value === "wide" || value === "narrow" ? value : "roomy";
+}
 
 export type Density = "comfortable" | "compact";
 

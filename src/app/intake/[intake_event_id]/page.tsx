@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { actorLabel, whoActedOn } from "@/lib/activity/actor-kind";
 import { ClassificationChip, DuplicateFlag } from "@/components/intake/chips";
 import { IntakeList } from "@/components/intake/intake-list";
 import { ClassifyButton, IntakeDecisionForm } from "@/components/intake/review-form";
@@ -71,6 +72,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
   if (!page) notFound();
   const { row, detail, failure, duplicates, convertedName, roster, events, citations, classified, reading, item, routedTo, route, nextId, step, decided, documents, fileCount, portalName, noticeUrl, filesCleared } = page;
   const who = (id: string | null) => actorName(id, roster);
+  const actedBy = whoActedOn(db, events, roster);
   const list = intakeList(db);
   const rfps = openRfps(db);
   const routeTo = routeChoices(db);
@@ -103,7 +105,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                 </>
               }
             />
-            {/* No loose "Not read" under the title: the System read block below says it once, with its act. */}
+            {/* No loose "Not read" under the title: the Signet's read block below says it once, with its act. */}
             {(classified || row.duplicate_of_intake_event_id || detail.demo || convertedName) && (
             <div className="flex flex-wrap items-center gap-2">
               {classified && <ClassificationChip classification={row.classification} />}
@@ -379,7 +381,7 @@ export default async function IntakeDetailPage({ params, searchParams }: PagePro
                       {eventLabel(e.event_type)}
                     </span>
                     <span className="block text-meta text-muted-foreground tabular-nums">
-                      {formatDateTime(e.event_at)} · {e.actor_type === "user" ? who(e.actor_id) : e.actor_id.startsWith("agent.") ? "An agent" : "The app"}
+                      {formatDateTime(e.event_at)} · {actorLabel(actedBy(e))}
                     </span>
                     {e.reason && <span className="block text-pretty text-muted-foreground">{e.reason}</span>}
                   </li>

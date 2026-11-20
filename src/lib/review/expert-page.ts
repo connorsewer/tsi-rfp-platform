@@ -6,6 +6,7 @@ import { recordEvent } from "@/lib/domain/events";
 import { expert_desks, expert_documents, expert_pages, review_requests, rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isSealed, openSecret, sealSecret, SecretUnavailable, secretsKeyState } from "@/lib/shell/secrets";
 import { DESK_TARGETS, deskByToken, hashToken, pageByToken, reviewPath } from "./review-links";
+import { DAY_MS } from "@/lib/time/day";
 
 /**
  * D-273. An expert's one link across every RFP. Whatever is routed to a person, on any RFP, lists on
@@ -20,7 +21,6 @@ import { DESK_TARGETS, deskByToken, hashToken, pageByToken, reviewPath } from ".
 
 export type PageRow = typeof expert_pages.$inferSelect;
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** Done items stay on the person's link this long after they're done, then drop off it. */
 export const DONE_SHOWN_DAYS = 30;

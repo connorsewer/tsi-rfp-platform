@@ -15,7 +15,7 @@ import { readFilePlan, readOneFile } from "@/lib/extract/read-file";
 import { extractMetadata } from "@/lib/extract/metadata";
 import { sortRequiredForms, unsortedForms } from "@/lib/extract/required-forms";
 import { runInventory } from "@/lib/ingest/inventory";
-import { scanRequirementsReading } from "@/lib/ingest/passages/ocr-job";
+import { readScansThatWaited, SCANS_AFTER, scanReadWaiting, scanRequirementsReading } from "@/lib/ingest/passages/ocr-job";
 import { generateDecisionPackage } from "@/lib/decide/package";
 import { latestPackage } from "@/lib/decide/context";
 import { latestTierRecommendation, recommendTier } from "@/lib/decide/tier";
@@ -151,11 +151,13 @@ export function startStep(
   gateway: AiGateway,
   rfp_id: string,
   kind: StepKind,
-  opts: { after?: string; actor_id?: string; charge?: ChargeFields | null; file?: string } = {},
+  opts: { after?: string; actor_id?: string; charge?: ChargeFields | null; file?: string; anyway?: boolean } = {},
 ): StartResult {
   // `file` (reread only): Read this file, the read that one file's type calls for (extract/read-file.ts).
-  const plan = kind === "reread" && opts.file ? readFilePlan(db, rfp_id, opts.file) : null;
-  const refusal = plan?.refusal ?? (kind === "extraction" ? extractionRefusal(db, rfp_id) : kind === "reread" ? rereadRefusal(db, rfp_id) : null);
+  // `anyway` (extraction and reread, D-545): a person reads now, without waiting for scanned pages still being read.
+  const anyway = !!opts.anyway && (kind === "extraction" || kind === "reread");
+  const plan = kind === "reread" && opts.file ? readFilePlan(db, rfp_id, opts.file, { anyway }) : null;
+  const refusal = plan?.refusal ?? (kind === "extraction" ? extractionRefusal(db, rfp_id, { anyway }) : kind === "reread" ? rereadRefusal(db, rfp_id, undefined, { anyway }) : null);
   if (refusal) return { ok: false, message: refusal };
   // A re-read replaces requirements, so it waits for a first read still writing them.
   if (kind === "reread" && (isJobLive(latestStepJob(db, rfp_id, "extraction")) || isJobLive(latestStepJob(db, rfp_id, "inventory"))))
@@ -173,23 +175,26 @@ export function startStep(
     ...(opts.after ? { after: opts.after } : {}),
     ...(opts.actor_id ? { actor_id: opts.actor_id } : {}),
     ...(opts.file ? { package_item_id: opts.file, read_kind: plan?.kind } : {}),
+    ...(anyway ? { anyway: true } : {}),
     ...(charge ?? {}),
   };
   const working = opts.file ? "Reading one file again" : STEP_WORKING[kind];
+  const scanning = anyway ? scanReadWaiting(db, rfp_id, opts.file) : null;
   const job = enqueue(db, { kind, rfp_id, correlation_id, progress_message: working, payload }, { gateway });
-  return { ok: true, job_id: job.job_id, message: `${working}. You can leave this page; the result stays.` };
+  return { ok: true, job_id: job.job_id, message: `${working}. You can leave this page; the result stays.${scanning ? ` ${SCANS_AFTER}` : ""}` };
 }
 
 /** One step, run by the queue's worker from its row. */
 async function runStep({ db, gateway, job }: JobContext): Promise<void> {
   const kind = job.kind as StepKind;
   const rfp_id = job.rfp_id!;
+  const anyway = job.payload.anyway === true;
   if (kind === "extraction") {
-    await runExtraction(db, gateway, rfp_id, job.correlation_id, { job_id: job.job_id });
+    await runExtraction(db, gateway, rfp_id, job.correlation_id, { job_id: job.job_id, anyway });
   } else {
     try {
       const file = typeof job.payload.package_item_id === "string" ? job.payload.package_item_id : null;
-      const message = kind === "reread" ? (file ? await readOneFile(db, gateway, rfp_id, file, job.correlation_id, String(job.payload.actor_id ?? "chain.reread")) : await readAgain(db, gateway, rfp_id, job)) : await WORK[kind](db, gateway, rfp_id, job.correlation_id, job);
+      const message = kind === "reread" ? (file ? await readOneFile(db, gateway, rfp_id, file, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"), { anyway }) : await readAgain(db, gateway, rfp_id, job)) : await WORK[kind](db, gateway, rfp_id, job.correlation_id, job);
       db.update(jobs)
         .set({ status: "succeeded", progress: 1, progress_message: message, result: { message }, finished_at: new Date().toISOString() })
         .where(eq(jobs.job_id, job.job_id))
@@ -206,6 +211,8 @@ async function runStep({ db, gateway, job }: JobContext): Promise<void> {
   if (kind === "coverage" && done?.status === "succeeded") await startFirstDraftsAfter(db, gateway, rfp_id, "reading");
   // D-069: the library read only informs the package, so the package starts either way.
   if (done?.status === "succeeded" || kind === "coverage") continueChain(db, gateway, rfp_id, kind);
+  // D-545: scanned pages that finished while this read ran waited for it; their rows are read now.
+  if (kind === "extraction" || kind === "reread" || kind === "inventory") await readScansThatWaited(db, gateway, rfp_id);
 }
 
 /** D-506 step 2: first drafts, started by a step or an act that made drafting possible. Never fails the step that called it. */
@@ -235,6 +242,7 @@ async function readAgain(db: Db, gateway: AiGateway, rfp_id: string, job: JobCon
   say(0.5, "Reading the requirements again");
   const r = await rereadRequirements(db, gateway, rfp_id, job.correlation_id, String(job.payload.actor_id ?? "chain.reread"), {
     via: viaOf(job.payload.via),
+    anyway: job.payload.anyway === true,
     onProgress: (done, total) => say(0.5 + 0.4 * (done / total), requirementsLine(done, total, true)),
   });
   if (unsortedForms(db, rfp_id).length) {

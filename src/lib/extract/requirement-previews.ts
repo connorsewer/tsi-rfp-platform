@@ -19,21 +19,25 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
-import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, type RequirementKind, type SplitInput } from "./edit";
+import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, tooLong, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
 import { oneGateSentence, planOneGate } from "./gate-group";
 import { choiceWords } from "./choice-words";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
-import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, waitingCount } from "./destinations";
+import { DESTINATION_WORDS, destinations, isDestination, placeInSentence, planRows, waitingCount } from "./destinations";
 import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { rowsFromFile } from "./sources";
+import { atStake, whoIsTold } from "./dropped-words";
+import { takeOffPreview } from "./not-in-new-version";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
+import { isTitlePair } from "./title-split";
 import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
 import { holdsCopy } from "@/lib/library/artifacts";
@@ -134,7 +138,7 @@ function detailChanges(set: DetailColumns, moved: Array<keyof DetailColumns>): s
 export function editPreview(db: Db, i: Fields & RequirementDetails & { rfp_id: string; requirement_id: string }): Preview {
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   if (!r) return nope(NO_ROW);
-  const bad = checkInput(i);
+  const bad = checkInput(i, r.requirement_text);
   if (bad) return nope(bad);
   const details = detailColumns(i, r);
   if (!details.ok) return nope(details.message);
@@ -207,9 +211,9 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   const d = requirementDependents(db, r.requirement_id);
   const why = hangsOff(d);
   if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.`);
-  if (d.gate) return nope("It has a gate. Record the gate as not a gate first, then remove it.");
   return {
-    says: `Remove ${named(r)}: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
+    // D-545: a gate never holds a row; Remove records it as Not a gate.
+    says: `Remove ${named(r)}: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}${d.gate ? ". Its gate is recorded as Not a gate" : ""}`,
     shows: { requirement: named(r), text: r.requirement_text },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -235,16 +239,17 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   const next = i.next_id !== i.requirement_id ? rowOf(db, i.rfp_id, i.next_id) : undefined;
   if (!r || !next) return nope(NO_ROW);
+  // D-427: a heading cut from this question joins back into the question, as the page does.
+  if (isTitlePair(r, next)) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
   if (r.kind === "heading" || next.kind === "heading") return nope("Headings are not joined. Correct the heading's words instead.");
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
-  if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
   // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
   const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
-  if (text.length > 8000) return nope("Together they are too long for one question.");
+  if (tooLong(text)) return nope("Together they are too long for one question.");
   return {
-    says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
+    says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}${d.gate ? `. The gate on ${named(next)} is recorded as Not a gate` : ""}`,
     shows: { into: named(r), joined: named(next), text },
     versions: { ...rowVersion(r), ...rowVersion(next) },
     from: "buyer_file",
@@ -421,8 +426,12 @@ export function attachPeoplePreview(db: Db, i: { rfp_id: string; required_artifa
   };
 }
 
-export function rereadPreview(db: Db, i: { rfp_id: string }): Preview {
-  const refusal = rereadRefusal(db, i.rfp_id);
+/** D-545: what a read past scanned pages still being read adds to its card. */
+const scansAfter = (db: Db, rfp_id: string, anyway: boolean | null | undefined, file?: string) =>
+  anyway && scanReadWaiting(db, rfp_id, file) ? ". Some scanned pages are still being read, and Signet reads their requirements when they finish" : "";
+
+export function rereadPreview(db: Db, i: { rfp_id: string; anyway?: boolean | null }): Preview {
+  const refusal = rereadRefusal(db, i.rfp_id, undefined, { anyway: !!i.anyway });
   if (refusal) return nope(refusal);
   const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
   if (jobs.some(isJobLive)) return nope("The files are being read now. Read again once that finishes.");
@@ -431,15 +440,15 @@ export function rereadPreview(db: Db, i: { rfp_id: string }): Preview {
   const kept = rows.filter((r) => touched.has(r.id)).length;
   const replaced = rows.length - kept;
   return {
-    says: `Read the RFP's files again: ${count(replaced, "requirement")} nobody worked on would be read again, and ${count(kept, "requirement")} people worked on stay`,
+    says: `Read the RFP's files again: ${count(replaced, "requirement")} nobody worked on would be read again, and ${count(kept, "requirement")} people worked on stay${scansAfter(db, i.rfp_id, i.anyway)}`,
     shows: { replaced, kept },
     versions: { [`requirements:${i.rfp_id}`]: digest(rows.map((r) => r.id).sort(), [...touched].sort(), jobs.map((j) => j?.job_id ?? null)) },
   };
 }
 
 /** Read this file: what the file's type calls for, and what stays. The refusals are the plan's, in its words. */
-export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: string }): Preview {
-  const plan = readFilePlan(db, i.rfp_id, i.package_item_id);
+export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: string; anyway?: boolean | null }): Preview {
+  const plan = readFilePlan(db, i.rfp_id, i.package_item_id, { anyway: !!i.anyway });
   if (plan.refusal) return nope(plan.refusal);
   const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
   if (jobs.some(isJobLive)) return nope("The files are being read now. Read this file once that finishes.");
@@ -456,7 +465,7 @@ export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: st
   const touched = touchedRequirementIds(db, i.rfp_id);
   const replaced = rows.filter((id) => !touched.has(id)).length;
   return {
-    says: `Read ${quoted(name)} again for requirements: ${count(replaced, "requirement")} that came only from it and nobody worked on would be read again. Every other requirement stays`,
+    says: `Read ${quoted(name)} again for requirements: ${count(replaced, "requirement")} that came only from it and nobody worked on would be read again. Every other requirement stays${scansAfter(db, i.rfp_id, i.anyway, i.package_item_id)}`,
     shows: { file: name, read: "requirements", replaced, kept: rows.length - replaced },
     versions: { [`package_items:${i.package_item_id}`]: digest(name, [...rows].sort(), [...touched].filter((id) => rows.includes(id)).sort(), jobs.map((j) => j?.job_id ?? null)) },
     from: "buyer_file",
@@ -553,6 +562,22 @@ export function destinationPreview(db: Db, i: { rfp_id: string; requirement_id: 
     says: after ? `Send ${named(r)}${r.kind === "heading" ? " and the questions under it" : ""} to ${placeInSentence(after)}` : `Give ${named(r)} back its heading's place`,
     shows: { requirement: named(r), before: r.destination ? DESTINATION_WORDS[r.destination] : null, after: after ? DESTINATION_WORDS[after] : null },
     versions: { [`requirements:${r.requirement_id}`]: digest(r.destination, r.kind, r.response_type, r.status) },
+    from: "buyer_file",
+  };
+}
+
+/** D-532: where the picked headings' and questions' answers go, in one press. */
+export function destinationRowsPreview(db: Db, i: { rfp_id: string; requirement_ids: string[]; destination: string | null }): Preview {
+  const after = i.destination || null;
+  if (after !== null && !isDestination(after)) return nope(`Choose where they go: ${ANSWER_DESTINATION.map((d) => DESTINATION_WORDS[d]).join(", ")}.`);
+  const plan = planRows(db, i.rfp_id, i.requirement_ids, after);
+  // As the act does: a row removed since is skipped, and only a press that changes nothing is refused.
+  if (!plan.change.length) return nope(plan.gone && !plan.already && !plan.file && !plan.noPlace ? NO_ROW : `Nothing changed: each of those rows ${after ? "already goes there" : "had no place of its own"}, takes a file, or is not a heading or a question.`);
+  const what = plan.change.length === 1 ? named(plan.change[0]) : count(plan.change.length, "row");
+  return {
+    says: after ? `Send ${what} to ${placeInSentence(after)}` : `Give ${what} back ${plan.change.length === 1 ? "its" : "their"} heading's place or the suggestion`,
+    shows: { requirements: plan.change.length, unchanged: new Set(i.requirement_ids).size - plan.change.length, after: after ? DESTINATION_WORDS[after] : null },
+    versions: { [`requirements:${i.rfp_id}:destinations`]: digest(plan.change.map((r) => [r.requirement_id, r.destination, r.kind, r.response_type, r.status])) },
     from: "buyer_file",
   };
 }
@@ -661,4 +686,26 @@ export function expertCopyPreview(db: Db, i: { rfp_id: string; expert_file_read_
     versions: { ...formVersion(form), [`expert_file_reads:${file.expert_file_read_id}`]: digest(file.status, file.sent_at, file.checksum) },
     from: "expert_reply",
   };
+}
+
+/** D-524 PR 2: the rows the buyer's new version dropped that Remove from the list would remove, each with what is on it. */
+export function takeOffDroppedPreview(db: Db, i: { rfp_id: string; requirement_ids: string[] }): Preview {
+  const p = takeOffPreview(db, i);
+  if (!p.ok) return nope(p.message);
+  const stake = atStake(p.rows);
+  const told = whoIsTold(p.rows);
+  return {
+    says: `Remove ${count(p.rows.length, "question")} the buyer's new version does not ask from the list.${stake ? ` ${stake}` : ""}${told ? ` ${told}` : ""} The drafts stay, and Put back brings each back.`,
+    shows: { rows: p.rows.map((r) => ({ label: r.label, text: clipAtWord(rowsAsWords(r.text), 120), answer: r.answer, questions: r.questions })) },
+    versions: { [`requirements:${i.rfp_id}:dropped`]: digest(p.rows.map((r) => [r.id, r.answer, r.questions])) },
+    from: "buyer_file",
+  };
+}
+
+/** Upload-to-draft P2: one press marking each group of rows as its own kind (Start's "not questions" card). */
+export function kindsEachPreview(db: Db, i: { rfp_id: string; marks: ReadonlyArray<{ kind: string; requirement_ids: string[] }> }): Preview {
+  const each = i.marks.filter((m) => m.requirement_ids.length).map((m) => kindsPreview(db, { rfp_id: i.rfp_id, requirement_ids: m.requirement_ids, kind: m.kind, heading_level: m.kind === "heading" ? 1 : null }));
+  const ok = each.filter((p): p is ActionPreview => !("code" in p));
+  if (!ok.length) return each[0] ?? nope(NO_ROW);
+  return { says: ok.map((p) => p.says).join("; "), shows: { marks: ok.map((p) => p.shows) }, versions: Object.assign({}, ...ok.map((p) => p.versions)), from: "buyer_file" };
 }

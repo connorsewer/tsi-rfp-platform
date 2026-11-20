@@ -1,16 +1,18 @@
 import { and, count, desc, eq, inArray, isNotNull, notInArray, or, sql, type SQL } from "drizzle-orm";
+import { sentBefore } from "./sent-before";
 import type { Db } from "@/lib/domain/db";
 import { content_items, workflow_events } from "@/lib/domain/schema";
 import { RETIRED_TRUST, neverUsed, type CleanupFlag } from "./cleanup";
 import { cleanupReason, listFlag } from "./cleanup-reason";
 import { cleanupListOf } from "./cleanup-lists";
 import { openCleanupFlags } from "./cleanup-record";
-import { EXPIRING_DAYS, type LibraryRow } from "./facets";
+import { REVIEW_DUE_DAYS, type LibraryRow } from "./facets";
 import { libraryListFingerprint } from "./fingerprint";
 import { shelfOf } from "./shelves";
 import { sentSinceCached, usedOf } from "./used";
 import { APPROVED_TRUST } from "@/lib/domain/trust-sets";
 import { OPENING_READ, openingOf } from "./reading";
+import { DAY_MS } from "@/lib/time/day";
 
 /** Long enough for any real question; the few paragraph-long titles are cut to keep the list payload small. */
 const TITLE_MAX = 240;
@@ -123,6 +125,12 @@ function readLibraryRows(db: Db): LibraryRow[] {
     });
   const titles = new Map(rows.map((r) => [r.id, r.title]));
   for (const { row, flag, metadata } of reasons) row.reason = cleanupReason(flag, metadata, (id) => titles.get(id));
+  // D-378 PR 2: the Sent before label and its Trust filter value.
+  const proven = sentBefore(db);
+  for (const row of rows) {
+    const p = proven.get(row.id);
+    if (p) row.sent = p;
+  }
   return rows;
 }
 
@@ -155,7 +163,7 @@ const IN_CIRCULATION = sql`${content_items.trust_status} NOT IN (${sql.join(
 )}) AND json_extract(${content_items.metadata}, '$.refine.duplicate_of') IS NULL`;
 
 export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
-  const horizon = new Date(now.getTime() + EXPIRING_DAYS * 86_400_000).toISOString();
+  const horizon = new Date(now.getTime() + REVIEW_DUE_DAYS * DAY_MS).toISOString();
   // One pass over the entries in circulation; each count is a CASE over the same rows.
   const tally = (cond: SQL) => sql<number>`coalesce(sum(case when ${cond} then 1 else 0 end), 0)`;
   const counts = db
@@ -176,7 +184,7 @@ export function libraryHealth(db: Db, now = new Date()): LibraryHealth {
     .from(content_items)
     .where(and(IN_CIRCULATION, isNotNull(content_items.last_reviewed_at)))
     .all()
-    .map((r) => Math.max(0, Math.floor((now.getTime() - new Date(r.at!).getTime()) / 86_400_000)))
+    .map((r) => Math.max(0, Math.floor((now.getTime() - new Date(r.at!).getTime()) / DAY_MS)))
     .filter((n) => Number.isFinite(n))
     .sort((a, b) => a - b);
   const mid = reviewedAt.length >> 1;

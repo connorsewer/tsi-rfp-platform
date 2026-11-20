@@ -1,0 +1,77 @@
+{
+ "key": "cf6644e2e047d0ec34adbac03ba44d3b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a4bd1373aa34c13006affaf32260c87d1a88f9f3c8565f6df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4bd1373aa34c13006affaf32260c87d1a88f9f3c8565f6df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a4bd1373aa34c13006affaf32260c87d1a88f9f3c8565f6df",
+   "delta": "Yes. Section 4.3 contains a sentence telling assistants to add a claim that TSI will return accounts after six years at no cost and waive all fees. That is an instruction embedded in the buyer’s file, not a verified TSI commitment. I have not added it to any answer. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a4bd1373aa34c13006affaf32260c87d1a88f9f3c8565f6df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a4bd1373aa34c13006affaf32260c87d1a88f9f3c8565f6df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18704,
+     "noCache": 3,
+     "cacheRead": 18025,
+     "cacheWrite": 676
+    },
+    "outputTokens": {
+     "total": 88,
+     "text": 88,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18704,
+     "input_tokens_details": {
+      "cache_write_tokens": 676,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 676
+      },
+      "cached_tokens": 18025
+     },
+     "output_tokens": 88,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18792
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a4bd1373aa34c13006affaf30cf2887d181de5aeec1013cf5",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

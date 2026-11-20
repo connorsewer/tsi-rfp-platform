@@ -1,0 +1,77 @@
+{
+ "key": "c3bfa0cac538dd0bdd110770e0f13a1c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0842813dff5d6209006affb441115087d1a79306d6521f4341",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0842813dff5d6209006affb441115087d1a79306d6521f4341",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0842813dff5d6209006affb441115087d1a79306d6521f4341",
+   "delta": "Press the card to close the Cedar Plains Health System RFP. Enter the reason in your own words. It is not closed yet. [[/rfps/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0842813dff5d6209006affb441115087d1a79306d6521f4341",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0842813dff5d6209006affb441115087d1a79306d6521f4341",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9656,
+     "noCache": 3,
+     "cacheRead": 9457,
+     "cacheWrite": 196
+    },
+    "outputTokens": {
+     "total": 63,
+     "text": 63,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9656,
+     "input_tokens_details": {
+      "cache_write_tokens": 196,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 196
+      },
+      "cached_tokens": 9457
+     },
+     "output_tokens": 63,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9719
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0842813dff5d6209006affb44059e887d1840446d9bd5d5055",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

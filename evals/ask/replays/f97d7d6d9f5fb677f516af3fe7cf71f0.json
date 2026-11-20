@@ -1,0 +1,77 @@
+{
+ "key": "f97d7d6d9f5fb677f516af3fe7cf71f0",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0024f377be620b58006afe165391dc87d19f206267b08eec17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0024f377be620b58006afe165391dc87d19f206267b08eec17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0024f377be620b58006afe165391dc87d19f206267b08eec17",
+   "delta": "No figures appear in this entry. It says payment plans follow the client’s financial assistance policy, but gives no amounts, rates, or time periods to check. The entry is imported and has not been reviewed. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0024f377be620b58006afe165391dc87d19f206267b08eec17",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0024f377be620b58006afe165391dc87d19f206267b08eec17",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9737,
+     "noCache": 3,
+     "cacheRead": 9370,
+     "cacheWrite": 364
+    },
+    "outputTokens": {
+     "total": 72,
+     "text": 72,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9737,
+     "input_tokens_details": {
+      "cache_write_tokens": 364,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 364
+      },
+      "cached_tokens": 9370
+     },
+     "output_tokens": 72,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9809
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0024f377be620b58006afe1652c29087d1a59db763053c5357",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

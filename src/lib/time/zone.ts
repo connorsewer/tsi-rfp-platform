@@ -5,6 +5,7 @@
  * and when an RFP names none, to TSI's own zone: the company works from Fort Washington, PA,
  * and the hosted server runs on the same zone (Dockerfile `TZ`).
  */
+import { DAY_MS } from "./day";
 
 export const TSI_ZONE = "America/New_York";
 
@@ -174,7 +175,7 @@ export function zonedWallToUtc(date: string, time: string, zone: string): Date {
 export function calendarDaysBetween(from: Date, to: Date, zone: string): number {
   const a = dayInZone(from, zone);
   const b = dayInZone(to, zone);
-  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
+  return Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY_MS);
 }
 
 /** Midnight that starts the day `at` falls on in `zone` (the team's unless given), moved `days` whole days. */

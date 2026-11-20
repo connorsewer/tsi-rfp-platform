@@ -147,7 +147,7 @@ export const PLAN_ACTIONS = {
     person: [
       { name: "tier", label: "Support tier", kind: "choice", required: true, options: SUPPORT_TIER.map((t) => ({ value: t, label: label(t), hint: TIER_SUMMARY[t] })) },
       // A tier other than the suggestion is an override, recorded with its reason (rule 12).
-      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, when: { field: "tier", differs: true } },
+      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", when: { field: "tier", differs: true } },
       { name: "kickoff_waiver_reason", label: "Why there was no kick-off", kind: "line" },
     ],
     preview: (i, { db }) => P.confirmPreview(db, i),
@@ -193,7 +193,7 @@ export const PLAN_ACTIONS = {
     input: z.object({ rfp_id, tier: z.enum(SUPPORT_TIER, { error: "Choose a tier." }), override_reason: z.string() }),
     person: [
       { name: "tier", label: "Support tier", kind: "choice", required: true, options: SUPPORT_TIER.map((t) => ({ value: t, label: label(t), hint: TIER_SUMMARY[t] })) },
-      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", required: true, when: { field: "tier", differs: true } },
+      { name: "override_reason", label: "Why this differs from the suggestion", kind: "words", when: { field: "tier", differs: true } },
     ],
     preview: (i, { db }) => P.setTierPreview(db, i),
     run: (i, { db, principal }): Said => {
@@ -234,7 +234,7 @@ export const PLAN_ACTIONS = {
     title: "Change the kick-off questions",
     describe: "Replaces the kick-off questions every plan asks, keeping a question's id when it stays.",
     class: "do",
-    who: "super_admin",
+    who: "writer",
     undo: "none",
     input: z.object({ questions: z.array(z.object({ id: z.string().nullable(), text: z.string() })) }),
     preview: (i, { db }) => P.kickoffQuestionsPreview(db, i),

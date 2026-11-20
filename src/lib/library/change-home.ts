@@ -6,10 +6,9 @@ import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
 import type { Db } from "@/lib/domain/db";
 import { content_items, proposed_changes, rfp_opportunities } from "@/lib/domain/schema";
 import { RETIRED_TRUST } from "@/lib/domain/trust-sets";
-import type { Role } from "@/lib/auth/accounts";
 import { citedOrder, stripMarkers } from "@/lib/export/word-tags";
 import { actorName } from "@/lib/shell/people";
-import { mayDecide as decideRule, propose, type Decider, type TextChange } from "@/lib/changes/proposed";
+import { type TextChange } from "@/lib/changes/proposed";
 import { createContentItem, editContentItem } from "./edit";
 import { applyChange, editChanges } from "./edit-proposals";
 import { peopleNames } from "@/lib/people/roster";
@@ -18,8 +17,8 @@ import { peopleNames } from "@/lib/people/roster";
  * Writer view W2: "Where should the change live?" Accepting a change to an answer can change
  * words the answer took from a library entry. The answer keeps the words either way; the entry
  * stays as it is unless the person chooses otherwise. A new variant joins the entry's answer
- * family (D-051) as needs review. Updating the entry writes its next version when the person
- * owns it or is a super admin; anyone else sends it to the owner as a proposed change.
+ * family (D-051) as needs review. Updating the entry writes its next version, for anyone who edits
+ * (D-536); approved words go back to To review until someone approves them.
  *
  * The entry's new words are the answer's change made in the entry ('s word diff), so
  * an entry is touched only when the changed words appear in it. Nothing here asks a model.
@@ -29,8 +28,6 @@ export interface TouchedEntry {
   content_item_id: string;
   title: string;
   owner_name: string | null;
-  /** The person may write the entry's next version (its owner or a super admin). */
-  can_update: boolean;
 }
 
 export type ChangeHome = "variant" | "update";
@@ -70,10 +67,9 @@ function acceptedChange(db: Db, change_id: string) {
   return { change: c, words, rows: changedEntries(c.base_text, words, entriesCited(db, cited)) };
 }
 
-const isOwner = (owner: string | null, ids: readonly string[]) => !!owner && ids.includes(owner);
 
 /** The entries an accepted change touched, for the choice under its card. Empty when it touched none. */
-export function touchedEntries(db: Db, change_id: string, who: { ids: readonly string[]; role: Role }): TouchedEntry[] {
+export function touchedEntries(db: Db, change_id: string): TouchedEntry[] {
   const found = acceptedChange(db, change_id);
   if (!found?.rows.length) return [];
   const roster = peopleNames(db);
@@ -81,14 +77,13 @@ export function touchedEntries(db: Db, change_id: string, who: { ids: readonly s
     content_item_id: e.content_item_id,
     title: e.title,
     owner_name: e.owner_id ? actorName(e.owner_id, roster) : null,
-    can_update: who.role === "super_admin" || isOwner(e.owner_id, who.ids),
   }));
 }
 
 export type HomeResult = { ok: true; message: string; content_item_id?: string } | { ok: false; message: string };
 
 /** The person's choice for one touched entry. "This RFP only" is the default and records nothing. */
-export function placeChange(db: Db, input: { change_id: string; content_item_id: string; home: ChangeHome; actor_id: string; ids: readonly string[]; role: Role }): HomeResult {
+export function placeChange(db: Db, input: { change_id: string; content_item_id: string; home: ChangeHome; actor_id: string }): HomeResult {
   const found = acceptedChange(db, input.change_id);
   if (!found) return { ok: false, message: "That change is not accepted on an answer, so it has no entry to place." };
   const entry = found.rows.find((e) => e.content_item_id === input.content_item_id);
@@ -129,20 +124,9 @@ export function placeChange(db: Db, input: { change_id: string; content_item_id:
     return { ok: true, message: `Added a variant of "${item.title}". It starts unreviewed.`, content_item_id: r.item.content_item_id };
   }
 
-  if (input.role === "super_admin" || isOwner(entry.owner_id, input.ids)) {
-    const r = editContentItem(db, { content_item_id: entry.content_item_id, body: entry.next, actor_id: input.actor_id, via: "app", base_version: entry.version, note: why, related_object_id: change.proposed_change_id });
-    if (!r.ok) return r;
-    return { ok: true, message: `Saved "${entry.title}" as version ${r.version}.${r.demoted ? " It is back in To review until someone approves these words." : ""}`, content_item_id: entry.content_item_id };
-  }
-
-  propose(db, {
-    rfp_id: null,
-    source: "writer",
-    actor_id: input.actor_id,
-    proposals: [{ target_type: "content_item", target_id: entry.content_item_id, base_version: entry.version, base_text: entry.body, current_version: entry.version, proposed_text: entry.next, reason: why, authors: [input.actor_id] }],
-  });
-  const roster = peopleNames(db);
-  return { ok: true, message: `Sent to ${entry.owner_id ? actorName(entry.owner_id, roster) : "the Library"} to accept. The entry stays as it is until then.`, content_item_id: entry.content_item_id };
+  const r = editContentItem(db, { content_item_id: entry.content_item_id, body: entry.next, actor_id: input.actor_id, via: "app", base_version: entry.version, note: why, related_object_id: change.proposed_change_id });
+  if (!r.ok) return r;
+  return { ok: true, message: `Saved "${entry.title}" as version ${r.version}.${r.demoted ? " It is back in To review until someone approves these words." : ""}`, content_item_id: entry.content_item_id };
 }
 
 /** Changes waiting on one entry, oldest first, for its page: what a writer sent from an answer, or an edited copy from Word. */
@@ -155,30 +139,21 @@ export function waitingOnEntry(db: Db, content_item_id: string): TextChange[] {
     .all() as TextChange[];
 }
 
-/** A change a writer sent from an answer is the owner's to accept, or a super admin's: `decideProposed` holds the rule; this reads it for a page. */
-export function mayDecide(db: Db, change_id: string, who: Decider): boolean {
-  const c = db.select({ source: proposed_changes.source, target_type: proposed_changes.target_type, target_id: proposed_changes.target_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, change_id)).get();
-  return !c || decideRule(db, c, who);
-}
-
 /**
  * What placing an answer's change in the library would do, for its card. Reads what
  * `placeChange` reads and writes nothing. An unreviewed import's title is a document's words, so
  * the card's sentence comes back to Ask labelled.
  */
-export function placeChangePreview(db: Db, input: { rfp_id: string; change_id: string; content_item_id: string; home: ChangeHome }, who: { ids: readonly string[]; role: Role }): ActionPreview | ActionRefusal {
+export function placeChangePreview(db: Db, input: { rfp_id: string; change_id: string; content_item_id: string; home: ChangeHome }): ActionPreview | ActionRefusal {
   const found = acceptedChange(db, input.change_id);
   if (!found || found.change.rfp_id !== input.rfp_id) return refuse("invalid_input", "That change is not accepted on an answer on this RFP, so it has no entry to place.");
   const entry = found.rows.find((e) => e.content_item_id === input.content_item_id);
   if (!entry) return refuse("invalid_input", "The entry does not read the words this change replaced.");
   const trust = db.select({ trust: content_items.trust_status }).from(content_items).where(eq(content_items.content_item_id, entry.content_item_id)).get()?.trust ?? null;
-  const owner = entry.owner_id ? actorName(entry.owner_id, peopleNames(db)) : null;
   const says =
     input.home === "variant"
       ? `Add a variant of ${quoted(entry.title)} with the answer's words, starting unreviewed`
-      : who.role === "super_admin" || isOwner(entry.owner_id, who.ids)
-        ? `Save ${quoted(entry.title)} as version ${entry.version + 1}, with the answer's words`
-        : `Send ${owner ?? "the Library"} the answer's words for ${quoted(entry.title)}, to accept`;
+      : `Save ${quoted(entry.title)} as version ${entry.version + 1}, with the answer's words`;
   return {
     says,
     shows: { entry: entry.title, before: entry.body, after: entry.next, home: input.home },
@@ -187,7 +162,6 @@ export function placeChangePreview(db: Db, input: { rfp_id: string; change_id: s
   };
 }
 
-const ids = (p: { person_id: string; actor_id: string }) => [p.person_id, p.actor_id];
 
 /** Defined once: the choice under an accepted change, from its card or from Ask. */
 export const CHANGE_HOME_ACTIONS = {
@@ -200,12 +174,12 @@ export const CHANGE_HOME_ACTIONS = {
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), content_item_id: z.string().min(1).describe("The library entry's id."), home: z.enum(["variant", "update"]).describe("variant for a new variant of the entry, update to change the entry itself.") }),
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content"],
-    preview: (i, { db, principal }) => placeChangePreview(db, i, { ids: ids(principal), role: principal.role }),
-    lasting: "The library keeps the new words: a variant joins the entry's family, an update is its next version, and a request waits on its owner.",
+    preview: (i, { db }) => placeChangePreview(db, i),
+    lasting: "The library keeps the new words: a variant joins the entry's family, and an update is its next version.",
     run: (i, { db, principal }): HomeResult => {
       const c = db.select({ rfp_id: proposed_changes.rfp_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
       if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change is not on this RFP." };
-      return placeChange(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role });
+      return placeChange(db, { ...i, actor_id: principal.actor_id });
     },
   }),
 };
