@@ -83,6 +83,8 @@ export interface ActSubmitOptions<D> {
   restore?: (data: D) => void;
   /** False for an act whose result the person must see at once (a review link): it's written straight away. */
   hold?: boolean;
+  /** D-558: the act's way back, offered as Undo on the toast once it is written (a stage page, or Today after its hold). */
+  undo?: (rfp_id: string) => Promise<ActResult>;
 }
 
 /**
@@ -124,7 +126,23 @@ export function useActSubmit<D = undefined>(
         setError(r.message);
         return;
       }
-      toast(r.message);
+      const undo = options.undo;
+      toast(
+        r.message,
+        undo
+          ? {
+              action: {
+                label: "Undo",
+                onClick: async () => {
+                  const back = await undo(rfpId);
+                  if (back.ok) toast(back.message);
+                  else toast.error(back.message);
+                  router.refresh();
+                },
+              },
+            }
+          : undefined,
+      );
       onDone?.(r);
       if (after) {
         markRecorded();

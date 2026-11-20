@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "@/components/ui/link";
 import { useId, useState } from "react";
 import { Optional } from "@/components/tsi/form-field";
 import { label } from "@/components/rfp/labels";
@@ -26,6 +27,7 @@ export function ConfirmTierPlanForm({
   assignedTier = null,
   held = false,
   submit,
+  undo,
   firstDrafts,
 }: {
   rfpId: string;
@@ -39,6 +41,8 @@ export function ConfirmTierPlanForm({
   /** Kick-off answers are recorded, so there is no kick-off to waive. */
   held?: boolean;
   submit: (rfp_id: string, formData: FormData) => Promise<DecideActionResult>;
+  /** D-558: Undo on the toast, the way back act (plan_unconfirm). */
+  undo?: (rfp_id: string) => Promise<DecideActionResult>;
   /** What confirming starts: the first drafts, how many and what they cost (FirstDraftsNote). */
   firstDrafts?: React.ReactNode;
 }) {
@@ -49,6 +53,7 @@ export function ConfirmTierPlanForm({
   const ids = useId();
   // D-100: on Today the act is held for Undo, and Undo puts back what was chosen and written.
   const { pending, run } = useActSubmit(rfpId, submit, () => setOverride(""), {
+    undo,
     snapshot: () => ({ tier, override, waiver }),
     restore: (d) => {
       setTier(d.tier);
@@ -119,7 +124,13 @@ export function ConfirmTierPlanForm({
             placeholder="Held offline with the team"
             className="h-8 w-full rounded-sm border border-input bg-surface px-2 text-table outline-offset-2 placeholder:text-tertiary focus-visible:focus-ring"
           />
-          <p className={HELP}>No kick-off answers are recorded, so confirming notes the kick-off as skipped. It moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}</p>
+          <p className={HELP}>
+            No kick-off answers are recorded, so the kick-off is noted as skipped (
+            <Link href={`/rfps/${rfpId}/plan#kickoff-h`} className="underline underline-offset-2 hover:text-foreground">
+              Kick-off questions
+            </Link>
+            ). It moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}
+          </p>
         </div>
       )}
 

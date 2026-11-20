@@ -15,6 +15,7 @@ import { TIER_SUMMARY } from "./form-words";
 import { assignTaskOwner, recordKickoffAnswers, setTaskStatus } from "./kickoff";
 import { kickoffQuestions, setKickoffQuestions } from "./kickoff-questions";
 import { confirmTierAndPlan, setTier } from "./plan";
+import { tagConfirmJob, unconfirmTierAndPlan } from "./unconfirm";
 import { addTask, editMilestone, editTask, removeTask, setMilestoneStatus } from "./plan-edits";
 import * as P from "./plan-previews";
 
@@ -150,6 +151,8 @@ export const PLAN_ACTIONS = {
     class: "confirm",
     who: "writer",
     undo: "none",
+    // D-558: Undo puts back the state, the next action and the tier; drafts stay.
+    back: { act: "plan_unconfirm" },
     input: z.object({ rfp_id, tier: z.enum(SUPPORT_TIER, { error: "Choose a tier." }), override_reason: z.string(), kickoff_waiver_reason: z.string() }),
     person: [
       { name: "tier", label: "Support tier", kind: "choice", required: true, options: SUPPORT_TIER.map((t) => ({ value: t, label: label(t), hint: TIER_SUMMARY[t] })) },
@@ -174,13 +177,40 @@ export const PLAN_ACTIONS = {
         const recorded = `${label(i.tier)} tier recorded${over}`;
         if (result.status === "replan") {
           const redraw = startStep(db, gateway, i.rfp_id, "plan", { after: "tier_assigned", actor_id: principal.actor_id });
+          if (redraw.ok) tagConfirmJob(db, redraw.job_id, result.confirmed_event_id);
           return { ok: true, message: `${recorded}. ${redraw.ok ? "The plan is being redrawn for it; confirm it here when it is back." : redraw.message}` };
         }
         // D-506: first drafts start now if they are not already going, each checked as it lands.
         const auto = await startFirstDrafts(db, gateway, i.rfp_id, "plan").catch(() => null);
+        if (auto?.started) tagConfirmJob(db, auto.job_id, result.confirmed_event_id);
         const drafts = auto?.started ? ` ${firstDraftsLine(auto)}` : drafterLive(latestDraftingJob(db, i.rfp_id)) ? " Drafting is already underway." : "";
         const kickoff = result.plan.kickoff_waived ? " The missing kick-off is on the record." : "";
         return { ok: true, message: `${result.tier ? `${recorded} and the plan approved` : "Plan approved"}. The RFP moves to drafting.${kickoff}${drafts}` };
+      } catch (err) {
+        return { ok: false, message: plainError(err) };
+      }
+    },
+  }),
+
+  /**
+   * D-558. Undo of Confirm tier and plan, the way back for plan_confirm (like Reopen for Close). It puts back the
+   * state, the next action and the tier the confirm found; drafts, the kick-off record and plan edits stay.
+   */
+  plan_unconfirm: defineAction({
+    name: "plan_unconfirm",
+    title: "Undo Confirm tier and plan",
+    describe: "Takes back the last Confirm tier and plan on an RFP, which goes back to Plan & assign with the tier it had, while drafts written since stay.",
+    class: "do",
+    who: "writer",
+    undo: "none",
+    lasting: "Answers drafted since the confirm stay as they are, and the kick-off record stays.",
+    back: { act: "plan_confirm" },
+    input: z.object({ rfp_id }),
+    preview: (i, { db }) => P.unconfirmPreview(db, i),
+    rfp: onRfp,
+    run: (i, { db, principal }): Said => {
+      try {
+        return unconfirmTierAndPlan(db, { rfp_id: i.rfp_id, actor_id: principal.actor_id });
       } catch (err) {
         return { ok: false, message: plainError(err) };
       }

@@ -1,4 +1,5 @@
 import { expertQuestionText } from "@/lib/governance/expert-text";
+import { currentTierAssignment } from "@/lib/decide/tier";
 import { count } from "@/lib/format/count";
 import { monthDay, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { dayInZone, daysLeft, startOfDayIn, teamZone } from "@/lib/time/zone";
@@ -27,7 +28,6 @@ import {
   sme_questions,
   submission_authorizations,
   submission_receipts,
-  support_tier_assignments,
   triage_decision_packages,
   workflow_events,
 } from "@/lib/domain/schema";
@@ -621,7 +621,7 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
     }
     // assign_tier and approve_plan are one act, "Confirm tier and plan", on Plan & assign.
     // assign_tier is the pursued RFP with no tier recorded; approve_plan the one with a tier and a plan to approve.
-    const tier = db.select({ id: support_tier_assignments.support_tier_assignment_id }).from(support_tier_assignments).where(eq(support_tier_assignments.rfp_id, rfp.rfp_id)).get();
+    const tier = currentTierAssignment(db, rfp.rfp_id);
     const rfpMilestones = milestones.filter((m) => m.rfp_id === rfp.rfp_id);
     const drafting = jobFor(rfp.rfp_id, "plan");
     const planLine = (first: (typeof rfpMilestones)[number] | undefined) =>
@@ -2102,6 +2102,7 @@ const DONE_TITLES: Partial<Record<string, string>> = {
   "support_tier.assigned": "Assigned a support tier",
   "support_tier.overridden": "Assigned a support tier different from the suggestion",
   "kickoff.waived": "Waived the kickoff",
+  "plan.unconfirmed": "Undid Confirm tier and plan",
   "kickoff.answers_recorded": "Recorded kick-off answers",
   "task.owner_assigned": "Assigned a plan task",
   "task.status_changed": "Moved a plan task",
