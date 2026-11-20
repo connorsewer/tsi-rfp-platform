@@ -2,6 +2,7 @@ import { mayAdminister, mayEdit } from "@/lib/auth/may";
 import { notFound } from "next/navigation";
 import { duplicateCandidates, handClose } from "@/lib/rfp/close";
 import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
+import { startCount } from "@/lib/rfp/tab-counts";
 import { RfpHeader } from "@/components/rfp/rfp-header";
 import { takesWord } from "@/lib/export/takes-word";
 import { ChainLine } from "@/components/rfp/chain-line";
@@ -83,7 +84,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
     <div data-bleed className="flex h-full min-h-0 flex-col @max-xl:scroll-pt-12 @max-xl:not-has-[[data-page-panes]]:overflow-y-auto">
       <CondenseOnScroll className="shrink-0 bg-surface">
         <TitleHandoff />
-        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canAdminister={canAdminister} canWrite={mayEdit(signed.role) && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} superAdmin={signed.role === "super_admin"} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
+        <RfpHeader frame={frame} actorId={signed.actorId} personId={signed.personId} remove={remove} canAdminister={canAdminister} canWrite={mayEdit(signed.role) && !CLOSED_STATES.has(frame.rfp.lifecycle_state)} canTakeWord={takesWord(signed.role)} closeState={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? (handClose(db, rfp_id) ? "by_hand" : "outcome") : "open"} duplicates={CLOSED_STATES.has(frame.rfp.lifecycle_state) ? [] : duplicateCandidates(db, rfp_id)} move={move} ownAct={acts.some(isMyMove)} otherView={view === "lite" ? "full" : "lite"} theRfp={<RfpDrawer rfpId={rfp_id} brief={rfpBrief(db, rfp_id, acts)} read={packageRead(status)} record={record} move={move} />} />
         {match && (
           <CrmMatchLine
             rfpId={rfp_id}
@@ -99,7 +100,7 @@ export default async function RfpWorkspaceLayout({ children, params }: LayoutPro
       <div className="sticky top-0 z-20 shrink-0 bg-surface @max-xl:contents">
         {/* D-516: the one place Lite or Full is applied. Both bars read one table of views (stages.ts); the pages under them are the same. */}
         {view === "lite" ? (
-          <LiteBar rfpId={rfp_id} has={{ matrix: frame.rfp.matrix_on }} status={working} />
+          <LiteBar rfpId={rfp_id} has={{ matrix: frame.rfp.matrix_on }} status={working} startCount={startCount(db, rfp_id).total} />
         ) : (
           <StageBar rfpId={rfp_id} facts={frame.facts} counts={frame.counts} has={{ matrix: frame.rfp.matrix_on }} background={lensFor(signed.role, frame.facts).background} status={working} />
         )}

@@ -18,17 +18,14 @@ export type PursuitDecision = (typeof E.PURSUIT_DECISION)[number];
 export type DecisionSource = (typeof E.DECISION_SOURCE)[number];
 export type BidDecisionRow = typeof bid_decisions.$inferSelect;
 
-/** A decision can be recorded while pre-decision work is running; that is the point of that state. */
-const DECIDABLE_STATES = span("decision_pending", "work_started_decision_pending");
-/** Whether the RFP waits on its pursue decision, so Decision offers the form (with a package; A5-07 below without one). */
-export const canDecide = (state: string) => (DECIDABLE_STATES as readonly string[]).includes(state);
-
 /**
- * Passing on a bid needs no decision package: a no-pursue can be recorded from any state
- * before the decision, package or not. Pursuing still rests on the package, and on the Triage checks only while D-520's switch is turned back.
+ * D-545. A decision can be recorded from any state before the decision, with a decision package or
+ * without one: the package is advice, never a gate. Pre-decision work may be running; that is the
+ * point of that state. Pursuing rests on the Triage checks only while D-520's switch is turned back.
  */
-const PASSABLE_STATES = BEFORE_DECISION;
-export const canPassWithoutPackage = (state: string) => (PASSABLE_STATES as readonly string[]).includes(state);
+const DECIDABLE_STATES = BEFORE_DECISION;
+/** Whether the RFP waits on its pursue decision, so Decision offers the form. */
+export const canDecide = (state: string) => (DECIDABLE_STATES as readonly string[]).includes(state);
 
 /**
  * D-091. A super admin may revise a recorded decision until the plan starts. Later, closing and
@@ -112,8 +109,6 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   if (input.revises) {
     if (!revised) throw new Error("There is no decision to revise yet. Record one first.");
     if (!canRevise(rfp.lifecycle_state)) throw new Error("The plan has started, so the decision cannot be revised here. Close the RFP, or reopen it, from its details.");
-  } else if (input.decision === "no_pursue" && !latestPackage(db, input.rfp_id)) {
-    requireState(rfp, PASSABLE_STATES, "A no-pursue decision");
   } else {
     requireState(rfp, DECIDABLE_STATES, "A bid decision");
   }
@@ -124,7 +119,6 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   }
 
   const pkg = input.decision_package_id ? packageById(db, input.decision_package_id) : latestPackage(db, input.rfp_id);
-  if (!pkg && input.decision !== "no_pursue") throw new Error("Generate the decision package before recording a decision.");
 
   // With no package there is no suggestion to override: the row carries the decision itself as
   // the recommendation (the column is required) and the event says no package was read.

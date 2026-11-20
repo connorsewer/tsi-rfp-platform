@@ -1,0 +1,77 @@
+{
+ "key": "d79651fee8d4909bb0b07e42faa40308",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08ffb9c587b5de53006afded42d3a487d1b13b8a00d7215479",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ffb9c587b5de53006afded42d3a487d1b13b8a00d7215479",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08ffb9c587b5de53006afded42d3a487d1b13b8a00d7215479",
+   "delta": "Xena’s question is still awaiting a reply and is due October 8. The app records your approval to send it today, but records no message sent from the app. I cannot verify the copy you made yesterday. [[⟨id:12⟩]][[/today]]\n\nToday offers a reminder copy only when an expert’s reply is late or due within a day, so it is not available for this question now. You can follow up with Xena outside the app. [[⟨id:12⟩]]\n\nUse the **Expert questions** button below to see the question."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08ffb9c587b5de53006afded42d3a487d1b13b8a00d7215479",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ffb9c587b5de53006afded42d3a487d1b13b8a00d7215479",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17132,
+     "noCache": 3,
+     "cacheRead": 16634,
+     "cacheWrite": 495
+    },
+    "outputTokens": {
+     "total": 156,
+     "text": 156,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17132,
+     "input_tokens_details": {
+      "cache_write_tokens": 495,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 495
+      },
+      "cached_tokens": 16634
+     },
+     "output_tokens": 156,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17288
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08ffb9c587b5de53006afded41d7ec87d19ff777ab72fd34e3",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

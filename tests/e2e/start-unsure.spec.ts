@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 /**
  * Upload-to-draft P2 (seed-unsure.ts): Start lists the rows Signet is unsure of, one card per guess. One press marks a
@@ -15,6 +15,17 @@ async function start(page: Page) {
   }
   await page.goto(url);
   await expect(page.getByRole("heading", { name: /^Signet is unsure of/ })).toBeVisible();
+}
+
+/** The tab sits whole on a 400 px screen, at least `left` px from its edge, once the strip has scrolled it into view. */
+async function whole(tab: Locator, left: number) {
+  await expect(tab).toBeVisible();
+  await expect
+    .poll(async () => {
+      const box = await tab.boundingBox();
+      return !!box && box.x >= left && box.x + box.width <= 400;
+    })
+    .toBe(true);
 }
 
 const shot = async (page: Page, name: string) => {
@@ -58,14 +69,33 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
   try {
     await expect(lite).toBeVisible();
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
+    // P2b: one number, on the Start tab and in Start's title.
+    const startTab = page.locator('[data-lite-tab="start"]');
+    await expect(startTab).toHaveText("Start11");
+    await expect(page.getByRole("heading", { name: "11 things need you." })).toBeVisible();
+    // The buyer card links to Buyer Q&A and never sends from Start.
+    const buyer = page.getByRole("region", { name: "1 question for the buyer is ready to send" });
+    await expect(buyer).toBeVisible();
+    await expect(buyer.getByRole("link", { name: "Open Buyer Q&A" })).toHaveAttribute("href", /\/qa$/);
+    await expect(buyer.getByRole("button")).toHaveCount(0);
+    await expect(buyer).toContainText("The buyer has answered 1 question already.");
     await shot(page, "lite-start-unsure-1280");
+    if (process.env.SHOTS) await buyer.screenshot({ path: `${process.env.SHOTS}/lite-start-buyer-card-1280.png` });
     await page.setViewportSize({ width: 400, height: 860 });
     const press = page.getByRole("button", { name: "Mark 6 as not questions (the 2 below included)" });
     const box = (await press.boundingBox())!;
     expect(box.height).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeLessThanOrEqual(64);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    // The tab on screen sits whole inside the strip, at least one gutter from the edge (Design MUST on #1120).
+    await page.reload();
+    await whole(startTab, 16);
     await shot(page, "lite-start-unsure-400");
+    if (process.env.SHOTS) await buyer.screenshot({ path: `${process.env.SHOTS}/lite-start-buyer-card-400.png` });
+    // The last tab of the path scrolls whole into view too.
+    await page.goto(url.replace(/\/start$/, "/export"));
+    await whole(page.locator('[data-lite-tab="send"]'), 0);
+    await start(page);
     await page.emulateMedia({ colorScheme: "dark" });
     await page.setViewportSize({ width: 1280, height: 900 });
     // The theme fades in; the shot waits until no transition is running.
@@ -75,12 +105,15 @@ test("in Lite, on a phone, each group's press stays a 44 px button within two li
     await page.getByRole("button", { name: "Mark 6 as not questions (the 2 below included)" }).click();
     await expect(page.getByText(/^6 marked Instruction\. By /)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Signet is unsure of 4 rows." })).toBeVisible();
+    await expect(startTab).toHaveText("Start5");
+    await expect(page.getByRole("heading", { name: "5 things need you." })).toBeVisible();
     await expect(page.locator("#main").getByRole("link", { name: "Show the 6" })).toBeVisible();
     await expect(lite.getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).not.toContainText("Start Start");
     await shot(page, "lite-start-after-press-1280");
     await page.locator("#main").getByRole("listitem").filter({ hasText: /^6 marked Instruction/ }).getByRole("button", { name: "Undo" }).click();
     await expect(page.getByRole("heading", { name: "Signet is unsure of 10 rows." })).toBeVisible();
+    await expect(startTab).toHaveText("Start11");
   } finally {
     await page.setViewportSize({ width: 1280, height: 900 });
     if (await lite.isVisible()) {

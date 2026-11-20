@@ -4,8 +4,9 @@ import { PageFrame } from "@/components/tsi/page-header";
 import { TextLink } from "@/components/tsi/text-link";
 import { buttonVariants } from "@/components/ui/button";
 import { formatDeadlineTime } from "@/lib/rfp/dates";
-import { count } from "@/lib/format/count";
+import { count, plural } from "@/lib/format/count";
 import type { StartPage } from "@/lib/rfp/start";
+import type { StartCount } from "@/lib/rfp/tab-counts";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,7 +14,24 @@ import { cn } from "@/lib/utils";
  * do I start?", then the answer line, three tiles that each open their page, and the files with what goes back. The
  * Overview stays Full's; Activity is a quiet link at the foot.
  */
-export function StartView({ page, primary, addFiles, unsure }: { page: StartPage; primary: React.ReactNode; addFiles: React.ReactNode; /** Upload-to-draft P2: the unsure rows, one card per Signet guess. */ unsure?: React.ReactNode }) {
+export function StartView({
+  page,
+  primary,
+  addFiles,
+  unsure,
+  needs,
+  buyerAnswered = 0,
+}: {
+  page: StartPage;
+  primary: React.ReactNode;
+  addFiles: React.ReactNode;
+  /** Upload-to-draft P2: the unsure rows, one card per Signet guess. */
+  unsure?: React.ReactNode;
+  /** P2b: what Start lists for a person (`startCount`): the same number as the Start tab and Today. */
+  needs?: StartCount;
+  /** Questions the buyer has answered, said on the buyer card. */
+  buyerAnswered?: number;
+}) {
   const id = page.rfp_id;
   const { lead, tiles } = page;
   const facts = [page.due_at ? `Due ${formatDeadlineTime(page.due_at, page.due_zone)}` : null, page.owner ? `Deal owner ${page.owner}` : null].filter(Boolean).join(" · ");
@@ -44,7 +62,18 @@ export function StartView({ page, primary, addFiles, unsure }: { page: StartPage
           </div>
         )}
       </header>
-      {page.unsure > 0 && unsure}
+      {needs && needs.total > 0 && (
+        <section aria-labelledby="needs-title" className="flex flex-col gap-3">
+          <div className="flex flex-col gap-1">
+            <h2 id="needs-title" className="text-title-sm font-semibold text-balance">
+              {plural(needs.total, "1 thing needs you.", `${needs.total.toLocaleString()} things need you.`)}
+            </h2>
+            <p className="text-body text-pretty text-muted-foreground">The draft does not wait for any of this. Each press is one Undo.</p>
+          </div>
+          {needs.unsure > 0 && unsure}
+          {needs.buyer > 0 && <BuyerCard rfpId={id} drafts={needs.buyer} answered={buyerAnswered} />}
+        </section>
+      )}
       <Card bodyClassName="p-0">
         <ul className="grid grid-cols-1 divide-y divide-border @lg:grid-cols-3 @lg:divide-x @lg:divide-y-0">
         {tile("Answers approved", `${tiles.approved.done} of ${tiles.approved.total}`, tiles.approved.clean > 0 ? `${count(tiles.approved.clean, "clean answer")} ready to approve` : "Open the draft", `/rfps/${id}/drafting/document`)}
@@ -74,5 +103,17 @@ export function StartView({ page, primary, addFiles, unsure }: { page: StartPage
         <TextLink href={`/rfps/${id}/timeline`}>Activity</TextLink>
       </div>
     </PageFrame>
+  );
+}
+
+/**
+ * P2b (Design MUST 4): the buyer's questions TSI has drafted, as one line and one link. Sending goes outside TSI and cannot
+ * be taken back, so it stays on Buyer Q&A; Start never sends.
+ */
+function BuyerCard({ rfpId, drafts, answered }: { rfpId: string; drafts: number; answered: number }) {
+  return (
+    <Card id="needs-buyer" title={plural(drafts, "1 question for the buyer is ready to send", `${drafts.toLocaleString()} questions for the buyer are ready to send`)} heading="h3" actions={<TextLink href={`/rfps/${rfpId}/qa`}>Open Buyer Q&amp;A</TextLink>} bodyClassName="p-0">
+      {answered > 0 ? <p className="px-4 py-3 text-body text-pretty text-muted-foreground">{plural(answered, "The buyer has answered 1 question already.", `The buyer has answered ${answered.toLocaleString()} questions already.`)}</p> : undefined}
+    </Card>
   );
 }
