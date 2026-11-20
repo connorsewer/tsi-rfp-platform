@@ -138,7 +138,7 @@ export function closeRfp(
   } catch (e) {
     return { ok: false, message: (e as Error).message };
   }
-  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.${keepDead ? " The old CRM record was deleted in the CRM, so it was replaced." : ""}` : ""}` };
+  if (kind === "duplicate") return { ok: true, message: `Closed as a duplicate. It will not count as a bid.${moveCrm ? ` Its CRM record now follows ${keep!.rfp_name}.${keepDead ? " The old CRM record was deleted in the CRM, so it was replaced." : ""} Undo reopens this RFP; the CRM record stays with ${keep!.rfp_name}.` : ""}` };
   return { ok: true, message: "Closed. Reopen it from the same place if that was a mistake." };
 }
 
