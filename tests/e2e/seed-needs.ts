@@ -5,8 +5,9 @@
  */
 import { openDb } from "@/lib/domain/db";
 import { eq } from "drizzle-orm";
-import { requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
+import { ai_runs, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
+import { bindingPromptHash } from "@/lib/review/binding";
 
 const db = openDb(process.env.DATABASE_PATH!);
 const rfp = db
@@ -30,3 +31,38 @@ recordEvent(db, { rfp_id: rfp.rfp_id, event_type: "requirement.edited", actor_ty
 const read = question(2, "N-3", "Describe your meter reading schedule.");
 answer(read.requirement_id, "We read every meter once a month on a fixed route.");
 question(3, "N-4", "List the meter brands your readers are trained on.");
+
+/**
+ * P3 shots (Design MUST 5): a longer RFP with 6 clean answers, so the clean line shows, and 18 Library answers to read,
+ * so Needs you lists 15 and then "Show N more". Clean is the D-530 recipe from clean-approve.test.ts: checked, a
+ * commitment read below the line, a cited claim, full confidence, no blanks.
+ */
+const long = db
+  .insert(rfp_opportunities)
+  .values({ rfp_name: "Long List Gas - Field Services", issuer_name: "Long List Gas", lifecycle_state: "drafting", submission_deadline: new Date(Date.now() + 20 * 86_400_000).toISOString(), submission_timezone: "America/New_York" })
+  .returning()
+  .get();
+const FULL = { source_support: 1, requirement_coverage: 1, freshness: 1, promise_risk: 1, overall: 1 };
+const TOPICS = ["field crews", "safety training", "vehicle checks", "customer notices", "meter access", "leak reports", "work orders", "shift cover", "data security", "quality checks", "storm plans", "call scripts", "route planning", "staff badges", "site photos", "billing holds", "language help", "service hours", "spare parts", "travel time", "supervisor visits", "monthly reports", "complaint handling", "contract start"];
+TOPICS.forEach((topic, i) => {
+  const text = `Describe your approach to ${topic}.`;
+  const req = db.insert(requirements).values({ rfp_id: long.rfp_id, ordinal: i, source_label: `L-${i + 1}`, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: "question", mandatory_level: "mandatory", source_reference_ids: [], status: "drafted" }).returning().get();
+  const words = `TSI has a written plan for ${topic}, kept up to date by the operations team.`;
+  const clean = i < 6;
+  const item = db
+    .insert(response_items)
+    .values({
+      rfp_id: long.rfp_id,
+      requirement_id: req.requirement_id,
+      response_text: words,
+      version: 1,
+      status: "drafted",
+      created_at: new Date(Date.now() - 3_600_000).toISOString(),
+      ...(clean ? { claims: [{ claim_text: words, source_ids: ["lib-1"], support_class: "direct_source" as const }], governance_flags: [], confidence_profile: FULL } : {}),
+    })
+    .returning()
+    .get();
+  if (!clean) return;
+  recordEvent(db, { correlation_id: "long-clean", rfp_id: long.rfp_id, event_type: "response_item.governance_checked", actor_type: "system", actor_id: "governance.runGovernance", related_object_type: "response_item", related_object_id: item.response_item_id });
+  db.insert(ai_runs).values({ correlation_id: "long-clean", task_id: "JUDGE", task_version: "1.0.0", kind: "judge", provider: "openai", model_id: "jev", judge_adapter: "typesafe", prompt_hash: bindingPromptHash(text, words), schema_version: "1", status: "ok", output: { answers: [{ kind: "noul", id: "binding", probability: 0.05 }] } }).run();
+});

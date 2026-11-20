@@ -143,3 +143,27 @@ test("a waiting change shows one Edit, and Send back only in More", async ({ pag
   await card(page).getByRole("button", { name: "More" }).filter({ visible: true }).click();
   await expect(page.getByRole("menuitem", { name: "Send back" })).toBeVisible();
 });
+
+// Design MUST 5: the clean line and a long Needs you list, at 1280 and 400, light and dark.
+test("a long list shows 15 rows, Show N more, and the clean line", async ({ page }) => {
+  await open(page, "/rfps");
+  await page.getByRole("link", { name: /Long List Gas/ }).first().click();
+  await page.waitForURL(/\/rfps\/[^/]+/);
+  const rfp = new URL(page.url()).pathname.split("/")[2];
+  await open(page, `/rfps/${rfp}/drafting/document`);
+  await expect(page.getByText("6 clean answers are ready.")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Other answers that need you" }).getByRole("link")).toHaveCount(15);
+  await expect(page.getByRole("button", { name: /^Show \d+ more/ })).toBeVisible();
+  if (!process.env.SHOTS) return;
+  for (const width of [1280, 400]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await settle(page, scheme);
+      await page.screenshot({ path: `${process.env.SHOTS}/draft-long-${width}${scheme === "dark" ? "-dark" : ""}.png`, fullPage: true });
+    }
+    await page.getByRole("button", { name: /^Show \d+ more/ }).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${process.env.SHOTS}/draft-long-${width}-dark-end.png` });
+  }
+  await page.emulateMedia({ colorScheme: "light" });
+});
