@@ -1,0 +1,77 @@
+{
+ "key": "9f4292116904c4cd0e9879032f67e1ef",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_081ca94fdcdec6e2006affb47ea57c87d1925a6126f0c12fe0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081ca94fdcdec6e2006affb47ea57c87d1925a6126f0c12fe0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_081ca94fdcdec6e2006affb47ea57c87d1925a6126f0c12fe0",
+   "delta": "Press the review card to create a link for Xena Patel to review this entry. It has not been sent yet. [[⟨id:1⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_081ca94fdcdec6e2006affb47ea57c87d1925a6126f0c12fe0",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_081ca94fdcdec6e2006affb47ea57c87d1925a6126f0c12fe0",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10167,
+     "noCache": 3,
+     "cacheRead": 9941,
+     "cacheWrite": 223
+    },
+    "outputTokens": {
+     "total": 74,
+     "text": 74,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10167,
+     "input_tokens_details": {
+      "cache_write_tokens": 223,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 223
+      },
+      "cached_tokens": 9941
+     },
+     "output_tokens": 74,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10241
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_081ca94fdcdec6e2006affb47dca3087d1ba51505c11468752",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

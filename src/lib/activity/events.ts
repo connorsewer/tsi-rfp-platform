@@ -258,6 +258,7 @@ const EVENT_LABEL: Record<string, string> = {
   "department.ask_moved": "Moved to another department",
   "department.ask_due_changed": "Department reply-by date changed",
   "department.ask_taken_back": "Taken back from a department",
+  "department.ask_reopened": "Back with a department",
   "department.reminder_copied": "Department reminder copied",
   "content.created": "Library entry added",
   "content.edited": "Library entry edited",

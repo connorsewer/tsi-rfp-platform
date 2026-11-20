@@ -1,0 +1,77 @@
+{
+ "key": "55408f74d15006bc7d1ce9ab4c83d022",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0287903316583b0a006affb2b4aec887d1843b60d2a83a6768",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0287903316583b0a006affb2b4aec887d1843b60d2a83a6768",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0287903316583b0a006affb2b4aec887d1843b60d2a83a6768",
+   "delta": "The CRM connection is not set up, so the RFP cannot be added from it now. [[/settings/crm]] I also found no deleted CRM-linked RFP matching “Harborview Water District.” Once the connection is set up, use **Sync now**, then **Add it again** beside the record on CRM. The next sync will add a new RFP; the old work will not return. [[/settings/crm]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0287903316583b0a006affb2b4aec887d1843b60d2a83a6768",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0287903316583b0a006affb2b4aec887d1843b60d2a83a6768",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 8601,
+     "noCache": 3,
+     "cacheRead": 8410,
+     "cacheWrite": 188
+    },
+    "outputTokens": {
+     "total": 93,
+     "text": 93,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 8601,
+     "input_tokens_details": {
+      "cache_write_tokens": 188,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 188
+      },
+      "cached_tokens": 8410
+     },
+     "output_tokens": 93,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 8694
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0287903316583b0a006affb2b3d76c87d1b1ee1fb295ea5561",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

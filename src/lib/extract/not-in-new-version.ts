@@ -14,6 +14,7 @@ import { requirementDependents } from "./edit";
 import { REMOVED_STATUS } from "./outline";
 import { REQUIREMENT_REVERSERS } from "./requirement-undo";
 import { rowsOnlyFromUnreadFiles } from "./sources";
+import { settleGateWithRow } from "./row-gate";
 import { NOT_IN_NEW_VERSION, NOT_IN_NEW_VERSION_REVERSERS, OPEN_QUESTION, ours, TAKEN_OFF, withdrawOpenQuestions } from "./withdrawn-questions";
 
 /**
@@ -43,7 +44,7 @@ export interface DroppedRow {
   answer: string | null;
   approved: boolean;
   questions: number;
-  /** It has a gate not recorded as not a gate, so it stays until a person records the gate (as Remove asks). */
+  /** It has a gate not recorded as not a gate; removing it records the gate as Not a gate (D-545), as Remove does. */
   gate: boolean;
 }
 
@@ -104,7 +105,6 @@ export function takeOffPreview(db: Db, input: { rfp_id: string; requirement_ids:
       if (row.status === REMOVED_STATUS) return { ok: false, message: `${row.label ?? "A question"} is removed already. Reload the page.` };
       return { ok: false, message: `${row.label ?? "A question"} still comes from a file Signet reads, so it stays on the list.` };
     }
-    if (r.gate) return { ok: false, message: `${r.label} has a gate. Record the gate as not a gate on Requirements first, then remove the question.` };
     rows.push(r);
   }
   return { ok: true, rows };
@@ -119,13 +119,17 @@ const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? on
 export function takeOffList(db: Db, principal: Principal, input: { rfp_id: string; requirement_ids: readonly string[] }): { ok: boolean; message: string; batch?: string } {
   const p = takeOffPreview(db, input);
   if (!p.ok) return p;
-  const questions = db.transaction((t) => {
+  const { questions, gates } = db.transaction((t) => {
     const tx = txDb(t);
     let questions = 0;
+    let gates = 0;
     for (const v of p.rows) {
       const row = tx.select().from(requirements).where(eq(requirements.requirement_id, v.id)).get()!;
       questions += withdrawOpenQuestions(tx, principal, input.rfp_id, row.requirement_id);
       if (requirementDependents(tx, row.requirement_id).signet) setAsideSignetWork(tx, row.requirement_id, { principal, correlation_id: principal.correlation_id });
+      // D-545: its gate never holds it; recorded as Not a gate in the same act, and the toast's Undo puts it back.
+      const gate = settleGateWithRow(tx, { requirement_id: row.requirement_id, actor_id: principal.actor_id, correlation_id: principal.correlation_id, notes: "The question comes only from a file Signet no longer reads." });
+      if (gate) gates++;
       tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, row.requirement_id)).run();
       appendEvent(tx, principal, {
         rfp_id: input.rfp_id,
@@ -135,13 +139,13 @@ export function takeOffList(db: Db, principal: Principal, input: { rfp_id: strin
         reason: TAKEN_OFF,
         related_object_type: "requirement",
         related_object_id: row.requirement_id,
-        metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, reason: NOT_IN_NEW_VERSION, answer: v.answer, approved: v.approved },
+        metadata: { text: row.requirement_text, label: row.source_label, kind: row.kind, heading_level: row.heading_level, status: row.status, reason: NOT_IN_NEW_VERSION, answer: v.answer, approved: v.approved, ...(gate ? { gate_with_row: gate } : {}) },
       });
     }
-    return questions;
+    return { questions, gates };
   });
   const approved = p.rows.filter((r) => r.approved).length;
-  return { ok: true, message: `${count(p.rows.length, "question")} removed from the list${approved ? `, ${approved} with an approved answer` : ""}.${questions ? ` ${count(questions, "expert question")} withdrawn.` : ""}`, batch: principal.correlation_id };
+  return { ok: true, message: `${count(p.rows.length, "question")} removed from the list${approved ? `, ${approved} with an approved answer` : ""}.${questions ? ` ${count(questions, "expert question")} withdrawn.` : ""}${gates ? ` ${count(gates, "gate")} recorded as Not a gate.` : ""}`, batch: principal.correlation_id };
 }
 
 function chunked<T>(ids: readonly string[], read: (part: string[]) => T[]): T[] {

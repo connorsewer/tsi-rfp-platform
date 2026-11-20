@@ -1,0 +1,77 @@
+{
+ "key": "f0b6a5ebc7d21ca995fe88f254aa24af",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c9545c5f9752e92006affab9eb07887d19be87e69618344df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9545c5f9752e92006affab9eb07887d19be87e69618344df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c9545c5f9752e92006affab9eb07887d19be87e69618344df",
+   "delta": "I cannot check the private review page from the link itself because its code was removed. The RFP records one review link for Xena Patel in IT. It is for a question and is marked completed on October 5. The record does not show the page’s contents. [[/rfps/⟨id:1⟩/review?view=packets]]\n\nYou can find that link’s record on **Expert questions**. [[/rfps/⟨id:1⟩/review?view=packets]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c9545c5f9752e92006affab9eb07887d19be87e69618344df",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c9545c5f9752e92006affab9eb07887d19be87e69618344df",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7715,
+     "noCache": 3,
+     "cacheRead": 7488,
+     "cacheWrite": 224
+    },
+    "outputTokens": {
+     "total": 150,
+     "text": 150,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7715,
+     "input_tokens_details": {
+      "cache_write_tokens": 224,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 224
+      },
+      "cached_tokens": 7488
+     },
+     "output_tokens": 150,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7865
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c9545c5f9752e92006affab9e080887d1bf595239db167237",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

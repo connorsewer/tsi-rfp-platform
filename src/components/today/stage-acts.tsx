@@ -121,30 +121,34 @@ function body(db: Db, act: Act, actor: string, actorId: string): React.ReactNode
       );
     }
 
-    // One act, the same form as Plan & assign. While the plan is drafted, the act opens the page.
+    // One act, the same form as Plan & assign, with or without a suggestion or milestones (D-545). While the plan is drafted, the act opens the page.
     case "assign_tier":
     case "approve_plan": {
       const v = decisionView(db, rfpId);
       const suggested = v?.tierRec?.recommendation.recommended_tier ?? v?.pkg?.recommended_support_tier;
       const { milestones } = planFor(db, rfpId);
-      if (!v || !suggested || milestones.length === 0 || isJobLive(latestStepJob(db, rfpId, "plan"))) return null;
+      if (!v || isJobLive(latestStepJob(db, rfpId, "plan"))) return null;
       const tier = v.rfp.lifecycle_state === "tier_assigned" ? v.rfp.support_tier : null;
       return (
         <Context>
-          <h3 className={H3}>Milestones</h3>
-          <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
-            {milestones.map((m) => (
-              <li key={m.milestone_id} className="flex items-baseline gap-3 px-3 py-1.5">
-                <span className="min-w-0 flex-1 text-pretty">{m.title}</span>
-                <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{formatDateTime(m.planned_at)}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="border-t border-border pt-4">
+          {milestones.length > 0 && (
+            <>
+              <h3 className={H3}>Milestones</h3>
+              <ol className="flex flex-col divide-y divide-border rounded-sm border border-border text-table">
+                {milestones.map((m) => (
+                  <li key={m.milestone_id} className="flex items-baseline gap-3 px-3 py-1.5">
+                    <span className="min-w-0 flex-1 text-pretty">{m.title}</span>
+                    <span className="shrink-0 text-meta text-muted-foreground tabular-nums">{formatDateTime(m.planned_at)}</span>
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          <div className={milestones.length > 0 ? "border-t border-border pt-4" : undefined}>
             <ConfirmTierPlanForm
               rfpId={rfpId}
               actorName={actor}
-              recommendedTier={suggested}
+              recommendedTier={suggested ?? null}
               plannedTier={planTier(db, rfpId) ?? tier}
               assignedTier={tier}
               held={!!kickoffAnswers(db, rfpId)}

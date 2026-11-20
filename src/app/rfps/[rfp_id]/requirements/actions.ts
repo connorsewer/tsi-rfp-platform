@@ -99,7 +99,8 @@ export const changeKindsAction = serverAction("requirement_set_kinds", (rfp_id: 
 
 export const setLevelsAction = serverAction("requirement_set_levels", (rfp_id: string, formData: FormData) => ({ rfp_id, requirement_ids: field(formData, "requirement_ids").split(",").filter(Boolean), mandatory_level: field(formData, "mandatory_level") }));
 
-export const rereadAction = serverAction("rfp_read_again", (rfp_id: string) => ({ rfp_id }));
+/** D-545: `anyway` reads now, past scanned pages still being read. */
+export const rereadAction = serverAction("rfp_read_again", (rfp_id: string, anyway?: boolean) => ({ rfp_id, ...(anyway ? { anyway: true } : {}) }));
 
 /** D-205: one owner for the rows picked, or the open row; an empty `owner_id` clears it. The ids come comma-separated in `requirement_ids`. */
 export const assignRowOwnersAction = serverAction("owner_assign_rows", (rfp_id: string, formData: FormData) => ({

@@ -121,7 +121,7 @@ export interface EditActs {
   /** D-194 3e: a fact proposed on a gate unmet for lack of TSI evidence. */
   propose?: Act;
   /** Read the requirements again, replacing the rows nobody has worked on. */
-  reread: (rfp_id: string) => Promise<GateActionResult>;
+  reread: (rfp_id: string, anyway?: boolean) => Promise<GateActionResult & { anyway?: boolean }>;
   /** D-205: one writer for a question or the questions picked; an empty `owner_id` clears it. */
   owner: Act;
   /** D-509: the expert for a row or the rows picked: `expert` is "person:<id>", "department:<id>" or "none". */

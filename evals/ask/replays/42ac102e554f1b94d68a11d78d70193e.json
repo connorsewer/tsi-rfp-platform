@@ -1,0 +1,77 @@
+{
+ "key": "42ac102e554f1b94d68a11d78d70193e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f9059046866c498006affb2ffeffc87d185394afb2098fb3b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f9059046866c498006affb2ffeffc87d185394afb2098fb3b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f9059046866c498006affb2ffeffc87d185394afb2098fb3b",
+   "delta": "Press the card to download a Word file with the 8 open Compliance and legal gates. The file will be ready for you to send to your compliance expert. Nothing has been downloaded or sent yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f9059046866c498006affb2ffeffc87d185394afb2098fb3b",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f9059046866c498006affb2ffeffc87d185394afb2098fb3b",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 24230,
+     "noCache": 3,
+     "cacheRead": 24043,
+     "cacheWrite": 184
+    },
+    "outputTokens": {
+     "total": 44,
+     "text": 44,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 24230,
+     "input_tokens_details": {
+      "cache_write_tokens": 184,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 184
+      },
+      "cached_tokens": 24043
+     },
+     "output_tokens": 44,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 24274
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f9059046866c498006affb2fe8c5487d1b1d48582c7b1c34c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
