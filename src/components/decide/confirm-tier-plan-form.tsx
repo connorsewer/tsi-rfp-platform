@@ -58,7 +58,7 @@ export function ConfirmTierPlanForm({
   });
   const differs = tier !== "" && !!recommendedTier && tier !== recommendedTier && tier !== assignedTier;
   const redraw = tier !== "" && !!plannedTier && tier !== plannedTier;
-  const missing = !tier ? "Choose a tier." : differs && !override.trim() ? "Say why this differs from the suggestion." : null;
+  const missing = !tier ? "Choose a tier." : null;
 
   return (
     <form
@@ -91,7 +91,7 @@ export function ConfirmTierPlanForm({
       {differs && (
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${ids}-override`} className={FIELD_LABEL}>
-            Why this differs from the suggestion
+            Why this differs from the suggestion <Optional />
           </label>
           <p className={HELP}>
             The suggested tier is {label(recommendedTier!).toLowerCase()}. You are choosing {label(tier).toLowerCase()}. Both stay on the record.

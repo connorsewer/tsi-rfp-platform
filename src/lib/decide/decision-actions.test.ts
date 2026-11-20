@@ -236,9 +236,9 @@ describe("the pursue decision's card is made empty and filled only by the person
       ["decision", "choice", true, null],
       ["decision_source", "choice", true, null],
       ["decision_owner_id", "choice", true, { field: "decision_source", is: ["executive_override"] }],
-      ["rationale", "words", true, null],
-      ["override_reason", "words", true, { field: "decision", differs: true }],
-      ["next_action", "line", true, null],
+      ["rationale", "words", false, null],
+      ["override_reason", "words", false, { field: "decision", differs: true }],
+      ["next_action", "line", false, null],
       ["conditions", "lines", false, null],
       ["evidence_reference_ids", "picks", false, null],
     ]);
@@ -257,15 +257,15 @@ describe("the pursue decision's card is made empty and filled only by the person
     expect(eventOf(db, "proposed_change.accepted")?.metadata).toMatchObject({ rationale_from: "typed" });
   });
 
-  it("asks why only when the pick differs from the suggestion, and refuses it without the reason", async () => {
+  it("asks why only when the pick differs from the suggestion, and records no reason given without one (D-545)", async () => {
+    const bare = setup();
+    const unexplained = await minted(bare.db, RECORD, { rfp_id: bare.rfp_id, decision_package_id: bare.pkg_id });
+    const pass = { ...theirs, decision: "no_pursue", rationale: "Services Not Offered.", next_action: "Closed." };
+    expect(await press(bare.db, pressedBy(joana), { card_id: unexplained, decision: "accepted", edits: pass })).toMatchObject({ ok: true });
+    expect(decisions(bare.db, bare.rfp_id)).toMatchObject([{ decision: "no_pursue", override_flag: true, override_reason: "No reason given." }]);
+
     const { db, rfp_id, pkg_id } = setup();
     const id = await minted(db, RECORD, { rfp_id, decision_package_id: pkg_id });
-    const pass = { ...theirs, decision: "no_pursue", rationale: "Services Not Offered.", next_action: "Closed." };
-    expect(await press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits: pass })).toMatchObject({
-      ok: false,
-      message: 'Nothing was recorded: the card\'s field "Why, and why it differs from the suggestion" is empty. Fill it in and press again.',
-    });
-    expect(decisions(db, rfp_id)).toEqual([]);
     expect(await press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits: { ...pass, override_reason: "Services Not Offered." } })).toMatchObject({ ok: true, message: "Decision recorded as an override. The RFP is now closed (not pursued)." });
     expect(decisions(db, rfp_id)).toMatchObject([{ decision: "no_pursue", override_flag: true, override_reason: "Services Not Offered." }]);
   });
@@ -287,7 +287,6 @@ describe("the pursue decision's card is made empty and filled only by the person
     const at = (edits: Record<string, unknown>) => press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits });
     const { decision: _d, ...unpicked } = theirs;
     expect(await at(unpicked)).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Decision". Choose one and press again.' });
-    expect(await at({ ...theirs, rationale: "  " })).toMatchObject({ ok: false, message: 'Nothing was recorded: the card\'s field "Rationale" is empty. Fill it in and press again.' });
     // `committee_decision` is in the enum for older rows, never offered.
     for (const edits of [{ ...theirs, decision_source: "committee_decision" }, { ...theirs, evidence_reference_ids: ["package:other:gates"] }, { ...theirs, decision_package_id: null }])
       expect(await at(edits)).toMatchObject({ ok: false, code: "invalid_input", message: expect.stringMatching(/^That press did not count/) });
@@ -348,7 +347,7 @@ describe("work before the decision on Ask's always-human card", () => {
     const view = (await cardViews(db, joana, [joana.correlation_id]))[id];
     expect(view.person?.map((f) => [f.name, f.kind, f.required])).toEqual([
       ["effort_cap_hours", "number", true],
-      ["rationale", "words", true],
+      ["rationale", "words", false],
     ]);
     expect(view.person?.[0].suggested).toBe(String(policy.decision.pre_decision_effort_cap_hours.value));
     expect(await press(db, pressedBy(joana), { card_id: id, decision: "accepted", edits: { rationale: "The pricing model takes a week." } })).toMatchObject({
