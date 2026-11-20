@@ -4,7 +4,7 @@ import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
 import { label } from "@/components/rfp/labels";
 import { ChoiceSelect } from "@/components/tsi/choice-select";
-import { ActFooter, FIELD_LABEL, HELP, LEGEND, RADIO, ReasonField, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, LEGEND, ReasonField, TOUCH_BOX, TOUCH_ROW, choiceClass, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { LossTheme } from "@/lib/outcomes/lessons";
@@ -27,8 +27,8 @@ function Choices({ legend, name, options, value, onChange, suggested, cols = 3 }
       <legend className={LEGEND}>{legend}</legend>
       <div className={cols === 3 ? "grid gap-1.5 @lg:grid-cols-3" : "grid gap-1.5 @md:grid-cols-2"}>
         {options.map((o) => (
-          <label key={o} className={choiceClass(value === o)}>
-            <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={RADIO} />
+          <label key={o} className={cn(choiceClass(value === o), TOUCH_ROW)}>
+            <input type="radio" name={`${name}_choice`} value={o} checked={value === o} onChange={() => onChange(o)} className={TOUCH_BOX} />
             <span className="truncate">{label(o)}</span>
             {o === suggested && <SuggestedTag />}
           </label>
@@ -375,8 +375,8 @@ export function OutcomeForm({ rfpId, actorName = "Nikki Parker", outcomes, submi
             {LOSS_THEME_ORDER.map((t) => {
               const on = themes.includes(t);
               return (
-                <label key={t} className={choiceClass(on)}>
-                  <input type="checkbox" checked={on} onChange={() => setThemes((all) => (on ? all.filter((x) => x !== t) : [...all, t]))} className={RADIO} />
+                <label key={t} className={cn(choiceClass(on), TOUCH_ROW)}>
+                  <input type="checkbox" checked={on} onChange={() => setThemes((all) => (on ? all.filter((x) => x !== t) : [...all, t]))} className={TOUCH_BOX} />
                   <span className="truncate">{LOSS_THEME_LABEL[t]}</span>
                 </label>
               );
