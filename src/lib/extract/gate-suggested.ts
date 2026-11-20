@@ -202,8 +202,15 @@ function alreadyReversed(db: Db, e: WorkflowEventRow): boolean {
   return !!db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
-    .where(sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${e.event_id}`)
+    .where(and(e.rfp_id ? eq(workflow_events.rfp_id, e.rfp_id) : undefined, sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${e.event_id}`))
     .get();
+}
+
+/** What one press's Undo would take back now: the gates that still hold what it wrote, and the rest it leaves. */
+export function pressNow(db: Db, rfp_id: string, batch: string): { held: WorkflowEventRow[]; others: number } {
+  const events = batchEvents(db, rfp_id, batch);
+  const held = events.filter((e) => stillHeld(db, e) === "held");
+  return { held, others: events.length - held.length };
 }
 
 /** The reason gates taken back on a page carry, which Activity shows beside them. */

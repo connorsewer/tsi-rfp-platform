@@ -366,14 +366,6 @@ const CASES: Record<
     input: (s) => ({ rfp_id: s.rfp_id, gate_id: "g-soc2", gate_category: "security" }),
     pages: (s) => [`/rfps/${s.rfp_id}/requirements`],
   },
-  // P2b-2: the gates Signet suggested as met, marked together; Undo puts back each gate, its decider, time and notes.
-  gate_record_suggested: {
-    before: async (s) => {
-      s.db.insert(S.requirement_gates).values({ gate_id: "g-lic", rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, gate_category: "license", system_classification: "pass_candidate", system_rationale: "The registry has the licence.", confidence: 0.9 }).run();
-    },
-    input: (s) => ({ rfp_id: s.rfp_id, gate_ids: null, notes: null }),
-    pages: (s) => [`/rfps/${s.rfp_id}/requirements`, `/rfps/${s.rfp_id}/start`],
-  },
   // D-243: a place Ask set goes back to none; a confirm takes back each place it stored.
   destination_set: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.references.requirement_id, destination: "portal" }), pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },
   destination_set_rows: { input: (s) => ({ rfp_id: s.rfp_id, requirement_ids: [s.references.requirement_id, s.phones.requirement_id], destination: "spreadsheet_via_word" }), changes: 2, pages: (s) => [`/rfps/${s.rfp_id}/requirements`] },

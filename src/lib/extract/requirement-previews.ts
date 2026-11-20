@@ -19,7 +19,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
-import { SUGGESTED_NOTE, suggestedGatesToMark } from "./gate-suggested";
+import { pressNow, SUGGESTED_NOTE, suggestedGatesToMark } from "./gate-suggested";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, tooLong, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
@@ -375,6 +375,18 @@ export function suggestedGatesPreview(db: Db, i: { rfp_id: string; gate_ids?: st
       ...picked.rows.map((g) => [`requirement_gates:${g.gate_id}`, digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes)] as const),
       ...rows.flatMap((r) => Object.entries(rowVersion(r))),
     ]),
+    from: "buyer_file",
+  };
+}
+
+/** The press's Undo: the gates that still hold what it wrote go back as they were; a gate changed since stays. */
+export function suggestedGatesUndoPreview(db: Db, i: { rfp_id: string; batch: string }): Preview {
+  const { held, others } = pressNow(db, i.rfp_id, i.batch);
+  if (!held.length) return nope(others ? "Every gate of that press was changed since, so there is nothing to put back." : "That press is already undone.");
+  return {
+    says: `Put back ${count(held.length, "gate")} marked met together, as they were before${others ? `. ${count(others, "gate")} changed since ${others === 1 ? "stays" : "stay"} as ${others === 1 ? "it is" : "they are"}` : ""}`,
+    shows: { gates: held.length, stays: others },
+    versions: Object.fromEntries(held.map((e) => [`workflow_events:${e.event_id}`, digest(e.event_id, e.new_state)] as const)),
     from: "buyer_file",
   };
 }
