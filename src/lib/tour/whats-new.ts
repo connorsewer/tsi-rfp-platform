@@ -30,7 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
-  { date: "2026-11-19", place: "Requirements", text: "A gate no longer holds a row. Remove or join a row with a gate, and its gate is recorded as Not a gate; Undo puts it back. When scanned pages are still being read, Read again offers Read now anyway.", topic: "gates", ...writers },
+  { date: "2026-11-19", place: "Requirements", text: "A gate no longer holds a row. Remove or join a row with a gate, and its gate is recorded as Not a gate; Undo puts it back. When scanned pages are still being read, Read again offers Read now.", topic: "gates", ...writers },
   { date: "2026-11-19", place: "RFP header", text: "Any writer can close or reopen an RFP from More for this RFP, with no line needed, and say whether a late RFP went out. A won or lost RFP reopens too; its outcome stays on the record.", topic: "close-rfp", ...writers },
   { date: "2026-11-19", place: "Debrief", text: "Record the outcome and the debrief for any RFP, even one sent outside Signet with no receipt, and before the outcome is known.", topic: "outcome", ...writers },
   { date: "2026-11-19", place: "Decision", text: "A written reason is never needed to move on. Leave it empty and Signet records \"No reason given.\" with your name.", topic: "pursue", ...writers },

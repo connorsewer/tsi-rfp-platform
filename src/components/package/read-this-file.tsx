@@ -80,7 +80,7 @@ export function ReadThisFile({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <Button pending={pending} onClick={() => go(canAnyway)}>
-              {canAnyway ? "Read now anyway" : title}
+              {canAnyway ? "Read now" : title}
             </Button>
           </AlertDialogFooter>
         </AlertDialogContent>

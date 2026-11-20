@@ -77,7 +77,7 @@ function Rest({ fold, line, children }: { fold: boolean; line: string; children:
       <summary className="flex w-fit cursor-pointer list-none flex-col gap-0.5 text-table select-none [&::-webkit-details-marker]:hidden">
         <span className="text-pretty text-muted-foreground">{line}</span>
         <span className={LINK_ALONE}>
-          <span className="group-open/rest:hidden">Show Readiness, Authorize and Receipt</span>
+          <span className="group-open/rest:hidden">Show the readiness list, authorization and receipt</span>
           <span className="hidden group-open/rest:inline">Hide Readiness, Authorize and Receipt</span>
         </span>
       </summary>

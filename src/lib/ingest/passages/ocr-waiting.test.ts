@@ -49,7 +49,7 @@ describe("files waiting on scanned pages when another read is under way", () => 
     const f = db.insert(package_items).values({ rfp_id, source_type: "manual_upload", original_filename: "A.pdf", normalized_display_name: "A.pdf", captured_by: "t.one", storage_reference: "unused/A.pdf" }).returning().get().package_item_id;
     db.insert(requirements).values({ rfp_id, ordinal: 0, requirement_text: "x", normalized_requirement: "x", category: "experience", kind: "question", source_reference_ids: [] }).run();
     db.insert(jobs).values({ kind: OCR_KIND, rfp_id, correlation_id: "c", payload: { package_item_id: f }, status: "running", started_at: new Date().toISOString(), heartbeat_at: new Date().toISOString() }).run();
-    expect(startStep(db, createExtractStubGateway(), rfp_id, "reread", { actor_id: "connor.l" })).toEqual({ ok: false, message: "The scanned pages of A.pdf are still being read. Read the requirements once that finishes." });
+    expect(startStep(db, createExtractStubGateway(), rfp_id, "reread", { actor_id: "connor.l" })).toEqual({ ok: false, message: "The scanned pages of A.pdf are still being read. Signet reads their requirements when they finish." });
     const out = startStep(db, createExtractStubGateway(), rfp_id, "reread", { actor_id: "connor.l", anyway: true });
     expect(out).toMatchObject({ ok: true, message: expect.stringContaining(SCANS_AFTER) });
     expect(db.select().from(jobs).where(eq(jobs.kind, "reread")).get()?.payload).toMatchObject({ anyway: true });

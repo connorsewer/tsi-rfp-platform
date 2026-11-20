@@ -84,7 +84,7 @@ export function ReadTheRfpAgain({
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             {canAnyway ? (
               <Button pending={pending} onClick={() => read(true)}>
-                Read now anyway
+                Read now
               </Button>
             ) : (
               <Button pending={pending} onClick={() => read()}>

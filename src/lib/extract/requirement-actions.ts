@@ -619,7 +619,7 @@ export const REQUIREMENT_ACTIONS = {
     rfp: onRfp,
     run: async (i, { db, principal, gateway }): Promise<Said & { anyway?: true }> => {
       if (await allowanceUsedUp(db, principal.actor_id)) return refusal("run_over_allowance", { period: allowancePeriod(db, principal.actor_id) });
-      // D-545: a wait on scanned pages is offered as a choice, never a stop: the page shows Read now anyway.
+      // D-545: a wait on scanned pages is offered as a choice, never a stop: the page shows Read now.
       const scanning = i.anyway ? null : scanReadWaiting(db, i.rfp_id);
       if (scanning) return { ok: false, message: scanning, anyway: true };
       const r = startStep(db, await gatewayOf(gateway), i.rfp_id, "reread", { after: "person", actor_id: principal.actor_id, anyway: !!i.anyway });

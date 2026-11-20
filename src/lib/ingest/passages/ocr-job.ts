@@ -39,7 +39,7 @@ export function scanReadWaiting(db: Db, rfp_id: string, file?: string): string |
     .map((j) => (j.payload as { package_item_id?: string }).package_item_id)
     .filter((id): id is string => !!id && (!file || id === file));
   if (!open.length) return null;
-  return `The scanned pages of ${[...new Set(open.map((id) => fileName(db, id)))].join(", ")} are still being read. Read the requirements once that finishes.`;
+  return `The scanned pages of ${[...new Set(open.map((id) => fileName(db, id)))].join(", ")} are still being read. Signet reads their requirements when they finish.`;
 }
 
 /** How long a scanned-page job's own read of the requirements counts as running at most. */
