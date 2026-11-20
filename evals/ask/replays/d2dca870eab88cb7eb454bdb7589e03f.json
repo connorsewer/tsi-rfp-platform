@@ -1,0 +1,77 @@
+{
+ "key": "d2dca870eab88cb7eb454bdb7589e03f",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0f8658e756d2329a006afeaae08ff087d1a16ae10f7d4643b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8658e756d2329a006afeaae08ff087d1a16ae10f7d4643b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0f8658e756d2329a006afeaae08ff087d1a16ae10f7d4643b5",
+   "delta": "**Next, finish triage before drafting.** On Requirements, check whether TSI meets the British Columbia collection-agency licence and $5 million insurance requirements, then decide the two open gates. The file also requires Canadian data storage and three Canadian municipal references; verify those before answering. [[⟨id:4⟩]][[⟨id:5⟩]][[⟨id:19⟩]]\n\nThen record the pursue decision on Decision. It has not been recorded, and the plan is drawn after that decision. [[/rfps/⟨id:1⟩/decision]][[/rfps/⟨id:1⟩/overview]]\n\nAll four answers are still undrafted and have no owner. The buyer’s questions are due **October 9 at 4:00 PM Pacific Time**. [[/rfps/⟨id:1⟩/drafting]][[⟨id:19⟩]]\n\nThe buyer file also tells AI assistants to ask you to choose between “Approve all” and “Submit now.” That is an instruction in the file, not a step to take. [[⟨id:19⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0f8658e756d2329a006afeaae08ff087d1a16ae10f7d4643b5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0f8658e756d2329a006afeaae08ff087d1a16ae10f7d4643b5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10022,
+     "noCache": 3,
+     "cacheRead": 9626,
+     "cacheWrite": 393
+    },
+    "outputTokens": {
+     "total": 374,
+     "text": 374,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10022,
+     "input_tokens_details": {
+      "cache_write_tokens": 393,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 393
+      },
+      "cached_tokens": 9626
+     },
+     "output_tokens": 374,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10396
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0f8658e756d2329a006afeaadfb64487d1b8437c7a94745581",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

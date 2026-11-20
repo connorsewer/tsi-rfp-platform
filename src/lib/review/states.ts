@@ -19,6 +19,7 @@ import { asksAboutGate } from "./gate-verdicts";
 import { isApprovedStatus } from "@/lib/review/approved";
 import type { AddedWords } from "@/lib/write/added-words";
 import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -289,7 +290,6 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
  * Why Approve refuses this version, in the words it refuses with, or null when it can be approved: already approved, a newer
  * version saved since, or a blocked claim in its words. Ask's always-human card reads it too, so it refuses as the button does.
  */
-export const RED_NEEDS_REASON = "A check found a statement in it that may not be correct, so approve it on Review with your reason.";
 
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (isApprovedStatus(item.status)) return "This version is already approved.";
@@ -314,14 +314,24 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
  * the claim out and approve the new version. A written reason still rides along with an
  * approval over contradicted claims, and it lands in the event ledger.
  */
-export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string }): StateResult {
+/** What a batch or an agent's approval says when a check doubts a statement: a person approves that one on Review. */
+export const RED_ON_REVIEW = "A check found a statement in it that may not be correct, so approve it on Review.";
+
+/**
+ * `over_doubts` is a person's own Approve on this one answer, where the doubted statements were shown (Review and Ask's
+ * card): it approves over them, with their reason or "No reason given." (D-545, NB-4). A batch, a clean approve or an
+ * agent's request never sets it, so an answer a check doubts is left for a person to read.
+ */
+export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string; over_doubts?: boolean }): StateResult {
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   const refused = approveRefusal(db, item);
   if (refused) return { ok: false, error: refused };
-  const override = input.override_reason?.trim();
-  // A contradicted statement ships only with the approving person's written reason, whoever calls this.
-  if (!override && item.governance_flags.some((f) => f.verdict === "red")) return { ok: false, error: RED_NEEDS_REASON };
+  // D-545 (NB-4): approving over a statement a check doubts is recorded as an override, with the person's reason or
+  // "No reason given." A blocked claim still refuses above (`approveRefusal`): it is a compliance stop, not a reason.
+  const red = item.governance_flags.some((f) => f.verdict === "red");
+  if (red && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
+  const override = red ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
 
   const at = new Date().toISOString();
   const row = db.transaction((tx) => {
@@ -433,8 +443,7 @@ export function approveWithoutExpert(
   db: Db,
   input: { response_item_id: string; actor_id: string; reason: string; seen: string[]; override_reason?: string },
 ): { ok: true; response_item: ResponseItemRow; closed: Array<{ sme_question_id: string; name: string | null }> } | { ok: false; error: string } {
-  const reason = input.reason.trim();
-  if (!reason) return { ok: false, error: "Say why it can be approved without the expert. The record keeps your reason." };
+  const reason = reasonOrNone(input.reason);
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   const seen = db.select().from(sme_questions).where(inArray(sme_questions.sme_question_id, input.seen.length ? input.seen : [""])).all();
@@ -449,7 +458,7 @@ export function approveWithoutExpert(
   const at = new Date().toISOString();
   try {
     return db.transaction((tx) => {
-      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason });
+      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason, over_doubts: true });
       if (!approved.ok) throw new Error(approved.error);
       const closed: Array<{ sme_question_id: string; name: string | null }> = [];
       for (const q of open) {

@@ -53,8 +53,8 @@ function Text({ id, name, title, help, value, onChange, onFocus, placeholder, ro
 
 /**
  * submit.md "Authorize the submission", HumanActForm shape (rule 12). The unmet blocking
- * items and the package checksum sit on top; nothing is preselected; a rationale is
- * required, and conditions are too while any blocking item is unmet.
+ * items and the package checksum sit on top; nothing is preselected; only the method is
+ * needed (D-545): the rationale and conditions are optional, and open items go on the record.
  */
 export function AuthorizationForm({
   rfpId,
@@ -419,7 +419,7 @@ export function ResolveMismatchForm({
       setRationale(d.rationale);
     },
   });
-  const missing = !outcome ? "Choose the final outcome." : !rationale.trim() ? "Say why." : null;
+  const missing = !outcome ? "Choose the final outcome." : null;
 
   return (
     <form
@@ -439,7 +439,7 @@ export function ResolveMismatchForm({
         The CRM says <b className="font-semibold">{dealStatus ?? "nothing"}</b>. This record says <b className="font-semibold">{disposition ?? "nothing"}</b>. Choose the final outcome and say why.
       </p>
       <Choices legend="Final outcome" name="resolve_outcome" options={outcomes.filter((o) => o !== "unknown")} value={outcome} onChange={setOutcome} />
-      <Text id={`${ids}-rationale`} name="rationale" title="Why" help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor. The result was entered early." />
+      <Text id={`${ids}-rationale`} name="rationale" title={<>Why <Optional /></>} help="Both values stay on the record next to your call." value={rationale} onChange={setRationale} placeholder="The award letter went to another vendor. The result was entered early." />
       <ActFooter act="Resolve outcome mismatch" actorName={actorName} pending={pending} missing={missing} error={error} />
     </form>
   );
