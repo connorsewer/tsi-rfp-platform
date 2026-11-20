@@ -1,0 +1,77 @@
+{
+ "key": "d0ac43bf33be81bbbc821cbca8471dc4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_069466dd8f56e85a006b001644636087d1a2b5470d29d53f49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069466dd8f56e85a006b001644636087d1a2b5470d29d53f49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_069466dd8f56e85a006b001644636087d1a2b5470d29d53f49",
+   "delta": "The card lets you choose and record a trust decision for “SOC 2 Type II report” under your name when you press it. The entry is currently approved. [[/content/⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_069466dd8f56e85a006b001644636087d1a2b5470d29d53f49",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_069466dd8f56e85a006b001644636087d1a2b5470d29d53f49",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9899,
+     "noCache": 3,
+     "cacheRead": 9706,
+     "cacheWrite": 190
+    },
+    "outputTokens": {
+     "total": 60,
+     "text": 60,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9899,
+     "input_tokens_details": {
+      "cache_write_tokens": 190,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 190
+      },
+      "cached_tokens": 9706
+     },
+     "output_tokens": 60,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9959
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_069466dd8f56e85a006b00164366a887d1bd7dd0e9f0f8ffcc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

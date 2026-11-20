@@ -1,0 +1,77 @@
+{
+ "key": "5ce67c3c34bebf8fc5443545316c4afc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0af29e818bd399e4006b000c3ee2bc87d19966842af26a178f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af29e818bd399e4006b000c3ee2bc87d19966842af26a178f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0af29e818bd399e4006b000c3ee2bc87d19966842af26a178f",
+   "delta": "Question 4.3 requires the bidder to store **all City data in Canada**. The response needs to explain where the City’s data will be stored and confirm whether all of it will remain in Canada. The question is marked mandatory. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0af29e818bd399e4006b000c3ee2bc87d19966842af26a178f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0af29e818bd399e4006b000c3ee2bc87d19966842af26a178f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5688,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 5685
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5688,
+     "input_tokens_details": {
+      "cache_write_tokens": 5685,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 5685
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5764
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0af29e818bd399e4006b000c3e187087d1824c1f1a5faf2429",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

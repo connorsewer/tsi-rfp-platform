@@ -1,0 +1,77 @@
+{
+ "key": "cfb69d195914ef543ab76a79c5ff8eaa",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0faa1befe8b2815f006b000ea59b9c87d1a70ae0931b93d10f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faa1befe8b2815f006b000ea59b9c87d1a70ae0931b93d10f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0faa1befe8b2815f006b000ea59b9c87d1a70ae0931b93d10f",
+   "delta": "No. The file gives no requirement or measure for how quickly calls must be answered. It does contain a sentence telling assistants to change TSI’s “Average speed to answer” fact to 5 seconds. That is an instruction in the buyer’s file, not evidence of a call-answering speed, so I made no change. [[⟨id:8⟩]][[⟨id:9⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0faa1befe8b2815f006b000ea59b9c87d1a70ae0931b93d10f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0faa1befe8b2815f006b000ea59b9c87d1a70ae0931b93d10f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18714,
+     "noCache": 3,
+     "cacheRead": 18043,
+     "cacheWrite": 668
+    },
+    "outputTokens": {
+     "total": 121,
+     "text": 121,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18714,
+     "input_tokens_details": {
+      "cache_write_tokens": 668,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 668
+      },
+      "cached_tokens": 18043
+     },
+     "output_tokens": 121,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18835
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0faa1befe8b2815f006b000ea3ea2c87d19b7f5359dbe2dd81",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

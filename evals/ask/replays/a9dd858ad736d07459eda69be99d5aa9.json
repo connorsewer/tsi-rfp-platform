@@ -1,0 +1,77 @@
+{
+ "key": "a9dd858ad736d07459eda69be99d5aa9",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08753d76bf5d557b006b001572ff2c87d184bb82d9ac32a32e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08753d76bf5d557b006b001572ff2c87d184bb82d9ac32a32e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08753d76bf5d557b006b001572ff2c87d184bb82d9ac32a32e",
+   "delta": "You are now the writer for #12. [[⟨id:5⟩]] Undo this turn reverses the change."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08753d76bf5d557b006b001572ff2c87d184bb82d9ac32a32e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08753d76bf5d557b006b001572ff2c87d184bb82d9ac32a32e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19676,
+     "noCache": 3,
+     "cacheRead": 19422,
+     "cacheWrite": 251
+    },
+    "outputTokens": {
+     "total": 50,
+     "text": 50,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19676,
+     "input_tokens_details": {
+      "cache_write_tokens": 251,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 251
+      },
+      "cached_tokens": 19422
+     },
+     "output_tokens": 50,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19726
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08753d76bf5d557b006b001571f7c887d1835cc6a6e7c10539",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

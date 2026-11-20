@@ -1,0 +1,77 @@
+{
+ "key": "ac3ff19ba5dca972c5fa20d4434859ac",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_05463bb38567d474006b0010e7249487d18bfbb43bd38fbfb2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05463bb38567d474006b0010e7249487d18bfbb43bd38fbfb2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_05463bb38567d474006b0010e7249487d18bfbb43bd38fbfb2",
+   "delta": "I drafted a question for Xena Patel asking whether hosted-system availability is measured quarterly, how it is calculated, and what exclusions apply. It waits on Expert questions for you to approve sending it. [[⟨id:2⟩]][[/rfps/⟨id:1⟩/review]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_05463bb38567d474006b0010e7249487d18bfbb43bd38fbfb2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_05463bb38567d474006b0010e7249487d18bfbb43bd38fbfb2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20206,
+     "noCache": 3,
+     "cacheRead": 19796,
+     "cacheWrite": 407
+    },
+    "outputTokens": {
+     "total": 107,
+     "text": 107,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20206,
+     "input_tokens_details": {
+      "cache_write_tokens": 407,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 407
+      },
+      "cached_tokens": 19796
+     },
+     "output_tokens": 107,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20313
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05463bb38567d474006b0010e6010487d1bb0185a12b9eee28",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

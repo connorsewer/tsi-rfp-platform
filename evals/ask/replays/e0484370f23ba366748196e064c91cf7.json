@@ -1,0 +1,77 @@
+{
+ "key": "e0484370f23ba366748196e064c91cf7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_b064a92a80ec452ebbbd2077880d214b",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_b064a92a80ec452ebbbd2077880d214b",
+   "delta": "{\"words\":\"how to assign an RFP writer and writers to questions on Plan\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_b064a92a80ec452ebbbd2077880d214b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_b064a92a80ec452ebbbd2077880d214b",
+   "toolName": "app_help",
+   "input": "{\"words\":\"how to assign an RFP writer and writers to questions on Plan\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_098b12834e7964d5006b00138290a887d1843c8bca5235bb6c"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 15436,
+     "noCache": 3,
+     "cacheRead": 11869,
+     "cacheWrite": 3564
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 15436,
+     "input_tokens_details": {
+      "cached_tokens": 11869,
+      "cache_write_tokens": 3564,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 3564,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 15466
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_098b12834e7964d5006b001381f36487d182bbdb7cec0ca623",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

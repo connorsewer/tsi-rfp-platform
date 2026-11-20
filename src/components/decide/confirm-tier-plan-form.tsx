@@ -126,7 +126,7 @@ export function ConfirmTierPlanForm({
           />
           <p className={HELP}>
             No kick-off answers are recorded, so the kick-off is noted as skipped (
-            <Link href={`/rfps/${rfpId}/plan#kickoff-h`} className="underline underline-offset-2 hover:text-foreground">
+            <Link href={`/rfps/${rfpId}/plan#kickoff-h`} className="underline underline-offset-2 hover:text-foreground focus-visible:focus-ring">
               Kick-off questions
             </Link>
             ). It moves the RFP into drafting. {firstDrafts ?? "First drafts start on what the library covers."}

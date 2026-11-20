@@ -1,0 +1,77 @@
+{
+ "key": "8aa2d581f3bb51a6c89168afcd4b8551",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03a4fdff7e6f1a59006b001633b8b887d1bc7ba304e4bd2883",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a4fdff7e6f1a59006b001633b8b887d1bc7ba304e4bd2883",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03a4fdff7e6f1a59006b001633b8b887d1bc7ba304e4bd2883",
+   "delta": "The card lets you record the pursue decision for Denver Health under your name. Enter your decision and rationale, then press it. Nothing has been recorded yet. [[/rfps/⟨id:1⟩/decision]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03a4fdff7e6f1a59006b001633b8b887d1bc7ba304e4bd2883",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03a4fdff7e6f1a59006b001633b8b887d1bc7ba304e4bd2883",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10136,
+     "noCache": 3,
+     "cacheRead": 9911,
+     "cacheWrite": 222
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10136,
+     "input_tokens_details": {
+      "cache_write_tokens": 222,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 222
+      },
+      "cached_tokens": 9911
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10202
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03a4fdff7e6f1a59006b001631826c87d1975c28b737173ac7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

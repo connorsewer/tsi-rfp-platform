@@ -1,0 +1,77 @@
+{
+ "key": "f70f1a44136a588080c628b5ef71dc1a",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0dddb375ecd45f47006b00124f28a487d19e1ed4b505da0844",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dddb375ecd45f47006b00124f28a487d19e1ed4b505da0844",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0dddb375ecd45f47006b00124f28a487d19e1ed4b505da0844",
+   "delta": "A writer or super admin can add “Call the buyer about the site visit” to **Plan & assign**, due Friday, October 9. I do not know where the task control is on that page. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0dddb375ecd45f47006b00124f28a487d19e1ed4b505da0844",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0dddb375ecd45f47006b00124f28a487d19e1ed4b505da0844",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5427,
+     "noCache": 3,
+     "cacheRead": 5179,
+     "cacheWrite": 245
+    },
+    "outputTokens": {
+     "total": 77,
+     "text": 77,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5427,
+     "input_tokens_details": {
+      "cache_write_tokens": 245,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 245
+      },
+      "cached_tokens": 5179
+     },
+     "output_tokens": 77,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5504
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0dddb375ecd45f47006b00124e6ad887d180460a23e708d888",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

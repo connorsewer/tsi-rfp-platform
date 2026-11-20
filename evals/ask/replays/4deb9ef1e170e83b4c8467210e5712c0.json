@@ -1,0 +1,77 @@
+{
+ "key": "4deb9ef1e170e83b4c8467210e5712c0",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_027d385ba2f5b713006b00164ef3c887d1b95e944168bc6736",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027d385ba2f5b713006b00164ef3c887d1b95e944168bc6736",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_027d385ba2f5b713006b00164ef3c887d1b95e944168bc6736",
+   "delta": "The confirmation card is ready. Check the solicitation, then use the card to record what you checked. Pressing it will confirm under your name that this RFP asks for no separate forms or exhibits. Nothing has been marked yet. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_027d385ba2f5b713006b00164ef3c887d1b95e944168bc6736",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_027d385ba2f5b713006b00164ef3c887d1b95e944168bc6736",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10501,
+     "noCache": 3,
+     "cacheRead": 10294,
+     "cacheWrite": 204
+    },
+    "outputTokens": {
+     "total": 84,
+     "text": 84,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10501,
+     "input_tokens_details": {
+      "cache_write_tokens": 204,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 204
+      },
+      "cached_tokens": 10294
+     },
+     "output_tokens": 84,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10585
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_027d385ba2f5b713006b00164e353887d1be821e09b221e64d",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

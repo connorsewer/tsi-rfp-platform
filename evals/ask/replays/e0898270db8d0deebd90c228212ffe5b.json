@@ -1,0 +1,77 @@
+{
+ "key": "e0898270db8d0deebd90c228212ffe5b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_057374f236a220e1006b0013b2444487d19aa352a10d39b761",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057374f236a220e1006b0013b2444487d19aa352a10d39b761",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_057374f236a220e1006b0013b2444487d19aa352a10d39b761",
+   "delta": "If the email is already in **Intake**, open its item and choose **Outcome › Convert to an RFP**. Its files will join the new RFP. [[/intake]]\n\nIf it is not there, go to **Intake** and use **Import emails…** for a saved email file, or **New intake** to record it by hand. Then convert the item. [[/intake]]\n\nYou can also start directly on **RFPs** with **Add RFP**, but that does not bring in the email’s files through Intake. [[/rfps]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_057374f236a220e1006b0013b2444487d19aa352a10d39b761",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_057374f236a220e1006b0013b2444487d19aa352a10d39b761",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18528,
+     "noCache": 3,
+     "cacheRead": 18315,
+     "cacheWrite": 210
+    },
+    "outputTokens": {
+     "total": 124,
+     "text": 124,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18528,
+     "input_tokens_details": {
+      "cache_write_tokens": 210,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 210
+      },
+      "cached_tokens": 18315
+     },
+     "output_tokens": 124,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18652
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_057374f236a220e1006b0013b1563887d18d4815110e78880b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

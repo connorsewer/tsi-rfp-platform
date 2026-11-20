@@ -1,0 +1,77 @@
+{
+ "key": "b3c028266ed3f102674c596207a3f86e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0c4e8b119adb35cb006b001433b66887d1b10de1b400e12dbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c4e8b119adb35cb006b001433b66887d1b10de1b400e12dbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0c4e8b119adb35cb006b001433b66887d1b10de1b400e12dbe",
+   "delta": "I added the first-page passage from Addendum 1 as a row and moved it to the top of the Requirements list. [[⟨id:4⟩]][[⟨id:23⟩]] Undo this turn reverses these changes."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0c4e8b119adb35cb006b001433b66887d1b10de1b400e12dbe",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0c4e8b119adb35cb006b001433b66887d1b10de1b400e12dbe",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19878,
+     "noCache": 3,
+     "cacheRead": 19654,
+     "cacheWrite": 221
+    },
+    "outputTokens": {
+     "total": 86,
+     "text": 86,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19878,
+     "input_tokens_details": {
+      "cache_write_tokens": 221,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 221
+      },
+      "cached_tokens": 19654
+     },
+     "output_tokens": 86,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19964
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c4e8b119adb35cb006b00143298f087d184bcea41e19efbbe",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

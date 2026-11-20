@@ -1,0 +1,77 @@
+{
+ "key": "4075ce931b22e120f75687c061fca208",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0522a76c767d0725006b0012f1d4f087d1842df5e87809596c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0522a76c767d0725006b0012f1d4f087d1842df5e87809596c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0522a76c767d0725006b0012f1d4f087d1842df5e87809596c",
+   "delta": "In section 1, I proposed replacing “TSI” with “Transworld Systems” in answer #12. The proposal waits for you to review; the answer has not changed. It also leaves questions about the experience and balance types in that answer unresolved. [[⟨id:5⟩]]\n\nAnswers #10 and #11 remain unchanged because they are approved. You can review them on **Answers**. [[⟨id:3⟩]][[⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0522a76c767d0725006b0012f1d4f087d1842df5e87809596c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0522a76c767d0725006b0012f1d4f087d1842df5e87809596c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 28324,
+     "noCache": 3,
+     "cacheRead": 28057,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 28324,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 264
+      },
+      "cached_tokens": 28057
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 28475
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0522a76c767d0725006b0012f0818087d19129658134223805",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

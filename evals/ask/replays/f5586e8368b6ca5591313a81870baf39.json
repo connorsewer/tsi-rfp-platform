@@ -1,0 +1,77 @@
+{
+ "key": "f5586e8368b6ca5591313a81870baf39",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_013d0dc10c4e6ce2006b0014805b4487d183bd5273eed8c85e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013d0dc10c4e6ce2006b0014805b4487d183bd5273eed8c85e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_013d0dc10c4e6ce2006b0014805b4487d183bd5273eed8c85e",
+   "delta": "Press the card to make 4.1 and 4.2 one “Select one” gate. The first row will remain the gate, and the other will become a choice in it. This has not been done yet and cannot be undone. [[⟨id:12⟩]][[⟨id:14⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_013d0dc10c4e6ce2006b0014805b4487d183bd5273eed8c85e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_013d0dc10c4e6ce2006b0014805b4487d183bd5273eed8c85e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19138,
+     "noCache": 3,
+     "cacheRead": 18841,
+     "cacheWrite": 294
+    },
+    "outputTokens": {
+     "total": 106,
+     "text": 106,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19138,
+     "input_tokens_details": {
+      "cache_write_tokens": 294,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 294
+      },
+      "cached_tokens": 18841
+     },
+     "output_tokens": 106,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19244
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_013d0dc10c4e6ce2006b00147e686087d18de1e38c57e22477",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

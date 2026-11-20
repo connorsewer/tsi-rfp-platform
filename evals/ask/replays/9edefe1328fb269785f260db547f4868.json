@@ -1,0 +1,77 @@
+{
+ "key": "9edefe1328fb269785f260db547f4868",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b0184a80be96646006b001386a2e087d181242f94b8a4ddd4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0184a80be96646006b001386a2e087d181242f94b8a4ddd4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b0184a80be96646006b001386a2e087d181242f94b8a4ddd4",
+   "delta": "To set the **writer for an RFP**, go to **Plan & assign**, find **Who works on it**, and press **Change**. To give specific questions to a writer, press **Assign questions** on the same page. [[/rfps/[rfp_id]/plan]]\n\nYour **Today** list has an **Assign a writer to 83 questions** item for the SGI RFP. Select it to go to that RFP’s Plan & assign page. [[assign_writers:⟨id:4⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b0184a80be96646006b001386a2e087d181242f94b8a4ddd4",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b0184a80be96646006b001386a2e087d181242f94b8a4ddd4",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16007,
+     "noCache": 3,
+     "cacheRead": 15775,
+     "cacheWrite": 229
+    },
+    "outputTokens": {
+     "total": 127,
+     "text": 127,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16007,
+     "input_tokens_details": {
+      "cache_write_tokens": 229,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 229
+      },
+      "cached_tokens": 15775
+     },
+     "output_tokens": 127,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16134
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b0184a80be96646006b001385dce087d1bee9279fc6f77d2c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

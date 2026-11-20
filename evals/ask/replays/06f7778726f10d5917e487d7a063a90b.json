@@ -1,0 +1,77 @@
+{
+ "key": "06f7778726f10d5917e487d7a063a90b",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_990a6a0b0edc42da8da5c1f3808af15b",
+   "toolName": "app_help"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_990a6a0b0edc42da8da5c1f3808af15b",
+   "delta": "{\"words\":\"Files and checks Confirm checks three items individually versus all at once\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_990a6a0b0edc42da8da5c1f3808af15b"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_990a6a0b0edc42da8da5c1f3808af15b",
+   "toolName": "app_help",
+   "input": "{\"words\":\"Files and checks Confirm checks three items individually versus all at once\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_053b15153f7a6997006b001079df4887d19dedbd945bdde260"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10887,
+     "noCache": 3,
+     "cacheRead": 0,
+     "cacheWrite": 10884
+    },
+    "outputTokens": {
+     "total": 29,
+     "text": 29,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10887,
+     "input_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 10884,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 10884,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 29,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10916
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_053b15153f7a6997006b00107926c887d1b651ad2de636d587",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

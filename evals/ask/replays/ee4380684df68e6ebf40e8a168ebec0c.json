@@ -1,0 +1,77 @@
+{
+ "key": "ee4380684df68e6ebf40e8a168ebec0c",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_022f4d01b4dcad6f006b000c464f0087d1bcc3708c0460127c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022f4d01b4dcad6f006b000c464f0087d1bcc3708c0460127c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_022f4d01b4dcad6f006b000c464f0087d1bcc3708c0460127c",
+   "delta": "This entry says patients who cannot pay in full can arrange a payment plan with an agent. The terms follow the client’s financial assistance policy. [[⟨id:1⟩]]\n\nIt is **imported and unreviewed**, with no recorded evidence or use in a proposal. Treat it as a description of the entry, not an approved answer. [[⟨id:1⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_022f4d01b4dcad6f006b000c464f0087d1bcc3708c0460127c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_022f4d01b4dcad6f006b000c464f0087d1bcc3708c0460127c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5074,
+     "noCache": 3,
+     "cacheRead": 4708,
+     "cacheWrite": 363
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5074,
+     "input_tokens_details": {
+      "cache_write_tokens": 363,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 363
+      },
+      "cached_tokens": 4708
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 5186
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_022f4d01b4dcad6f006b000c45400087d1b79dfa395d79cba1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
