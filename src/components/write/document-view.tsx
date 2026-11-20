@@ -482,7 +482,7 @@ function NeedsList({
             return (
               <li key={id}>
                 <Link href={`?a=${encodeURIComponent(id)}`} scroll={false} className="flex min-h-11 items-center gap-3 rounded-md border border-border px-4 py-2 text-table hover:bg-surface-hover focus-visible:focus-ring">
-                  <span className="w-[2ch] shrink-0 text-right text-meta text-tertiary tabular-nums">{place(id)}</span>
+                  <span className="min-w-[2ch] shrink-0 text-right text-meta text-tertiary tabular-nums">{place(id)}</span>
                   <span className="line-clamp-2 min-w-0 flex-1 text-pretty">
                     <span className="font-mono text-meta text-tertiary">{a.label}</span> {a.question}
                   </span>
@@ -500,7 +500,7 @@ function NeedsList({
       )}
       {/* Design MUST 3: the keys line takes no room on a screen with no keyboard. */}
       <p className="text-meta text-tertiary pointer-coarse:hidden">
-        Keys: <kbd>J</kbd> next · <kbd>K</kbd> back · <kbd>A</kbd> approve · <kbd>E</kbd> edit.
+        Keys: J next · K back · A approve · E edit.
       </p>
     </div>
   );

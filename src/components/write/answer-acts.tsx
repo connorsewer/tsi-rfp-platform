@@ -781,7 +781,8 @@ export function ActionBar(props: ActionBarProps) {
                 pending={act.pending || (needsChecks && waitingOn === versionKey && checking)}
               >
                 <Morph>{needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
-                <KbdHint className={HINT} onDark={!quiet}>{props.lead ? "A" : "⌘↵"}</KbdHint>
+                {/* DESIGN rule 11: a key is drawn only on the page's one primary submit. Draft's focus card names A in its keys line. */}
+                {!props.lead && <KbdHint className={HINT} onDark>⌘↵</KbdHint>}
               </Button></Tip>
             )}
             {canApprove && !mustEdit && !needsChecks && !!withoutExpert?.asks.length && (
