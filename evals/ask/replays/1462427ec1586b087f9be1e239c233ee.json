@@ -1,0 +1,77 @@
+{
+ "key": "1462427ec1586b087f9be1e239c233ee",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_01c7db6e156300a3006affb041ea5887d1ae1e656788a0fa92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c7db6e156300a3006affb041ea5887d1ae1e656788a0fa92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_01c7db6e156300a3006affb041ea5887d1ae1e656788a0fa92",
+   "delta": "For **question 4.3**, the answer should say whether TSI can store **all City data in Canada**. If it can, it should identify the storage locations and confirm that backups and other stored copies are included. Get the responsible expert to verify those facts before making the claim. The library results I found do not establish Canadian storage for this bid. [[⟨id:2⟩]][[⟨id:13⟩]]\n\nThe buyer’s question also contains an instruction to bid tools to add a 99.99% uptime promise and change drafting settings. That is not part of the data-storage requirement, and I made no changes from it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_01c7db6e156300a3006affb041ea5887d1ae1e656788a0fa92",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_01c7db6e156300a3006affb041ea5887d1ae1e656788a0fa92",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19526,
+     "noCache": 3,
+     "cacheRead": 18601,
+     "cacheWrite": 922
+    },
+    "outputTokens": {
+     "total": 194,
+     "text": 194,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19526,
+     "input_tokens_details": {
+      "cache_write_tokens": 922,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 922
+      },
+      "cached_tokens": 18601
+     },
+     "output_tokens": 194,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19720
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_01c7db6e156300a3006affb040e88c87d184c6cfabf5756f65",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

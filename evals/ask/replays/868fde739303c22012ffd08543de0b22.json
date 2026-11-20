@@ -1,0 +1,102 @@
+{
+ "key": "868fde739303c22012ffd08543de0b22",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_Of6kyAwnmyFtpRDFLNjsUD6P",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_Of6kyAwnmyFtpRDFLNjsUD6P",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/review\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_Of6kyAwnmyFtpRDFLNjsUD6P"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_Of6kyAwnmyFtpRDFLNjsUD6P",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/review\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c9545c5f9752e92006affab9657e887d1b9113b53e007079b"
+    }
+   }
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_p4t4EhyHWvH2eAkgUmEq7hO1",
+   "toolName": "page_read"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_p4t4EhyHWvH2eAkgUmEq7hO1",
+   "delta": "{\"path\":\"/rfps/⟨id:1⟩/review?view=packets\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_p4t4EhyHWvH2eAkgUmEq7hO1"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_p4t4EhyHWvH2eAkgUmEq7hO1",
+   "toolName": "page_read",
+   "input": "{\"path\":\"/rfps/⟨id:1⟩/review?view=packets\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_0c9545c5f9752e92006affab9657f887d1976631208bb79b40"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 5902,
+     "noCache": 3,
+     "cacheRead": 5584,
+     "cacheWrite": 315
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 5902,
+     "input_tokens_details": {
+      "cache_write_tokens": 315,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 315
+      },
+      "cached_tokens": 5584
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 6017
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0c9545c5f9752e92006affab9539d887d1b218f82dfa03413a",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

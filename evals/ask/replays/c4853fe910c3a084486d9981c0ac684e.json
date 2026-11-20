@@ -1,0 +1,77 @@
+{
+ "key": "c4853fe910c3a084486d9981c0ac684e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_097c06a6d215b6a8006affb367575487d199c79eead4c527e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097c06a6d215b6a8006affb367575487d199c79eead4c527e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_097c06a6d215b6a8006affb367575487d199c79eead4c527e7",
+   "delta": "Press the card to add your exact sentence to #12. It will be marked as your words without a source, and the card lets you place it at the end. Nothing has been added yet. [[⟨id:5⟩]]\n\nBecause this is a commitment, you can instead ask an expert to confirm it before it goes into the answer."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_097c06a6d215b6a8006affb367575487d199c79eead4c527e7",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_097c06a6d215b6a8006affb367575487d199c79eead4c527e7",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 22123,
+     "noCache": 3,
+     "cacheRead": 21865,
+     "cacheWrite": 255
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 22123,
+     "input_tokens_details": {
+      "cache_write_tokens": 255,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 255
+      },
+      "cached_tokens": 21865
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 22218
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_097c06a6d215b6a8006affb366408487d188053e643948c3cc",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
