@@ -23,21 +23,23 @@ test("Start marks Signet's suggested gates in one press, says who did, and Undo 
   // The card, not the section around it that holds it too.
   const card = page.getByRole("region").filter({ has: page.locator("#needs-gates") }).last();
   await expect(card.getByRole("heading", { name: "Signet suggested: 20 met, 2 for a person" })).toBeVisible();
-  await expect(card.getByRole("link")).toHaveCount(2);
-  await expect(card.getByRole("link").first()).toHaveAttribute("href", /\/requirements\?req=/);
+  await expect(card.getByRole("link", { name: "Show the 20" })).toHaveAttribute("href", /\/requirements\?filter=gates$/);
+  await expect(card.getByRole("link", { name: /^The Contractor shall/ })).toHaveCount(2);
+  await expect(card.getByRole("link", { name: /^The Contractor shall/ }).first()).toHaveAttribute("href", /\/requirements\?req=/);
   await shot(page, "start-gates-before-1280");
   if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/start-gates-card-before-1280.png` });
 
   await card.getByRole("button", { name: "Mark the 20 as met" }).click();
-  await expect(card.getByRole("listitem").filter({ hasText: /^20 marked met by .+, \w{3}, \w{3} \d+\.Undo$/ })).toBeVisible();
+  await expect(card.getByRole("listitem").filter({ hasText: /^20 marked met by .+, \w{3}, \w{3} \d+\.Show the 20Undo$/ })).toBeVisible();
   await expect(card.getByRole("heading", { name: "2 gates are for a person" })).toBeVisible();
+  await expect(card.getByRole("link", { name: "Show the 20" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "2 things need you." })).toBeVisible();
   await shot(page, "start-gates-after-1280");
   if (process.env.SHOTS) await card.screenshot({ path: `${process.env.SHOTS}/start-gates-card-after-1280.png` });
 
   // The after state is read from the record, so it is there on a reload too.
   await page.reload();
-  await expect(card.getByRole("listitem").filter({ hasText: /^20 marked met by .+, \w{3}, \w{3} \d+\.Undo$/ })).toBeVisible();
+  await expect(card.getByRole("listitem").filter({ hasText: /^20 marked met by .+, \w{3}, \w{3} \d+\.Show the 20Undo$/ })).toBeVisible();
   await page.setViewportSize({ width: 400, height: 860 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   const undo = card.getByRole("button", { name: "Undo" });

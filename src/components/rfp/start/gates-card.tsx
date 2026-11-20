@@ -35,6 +35,7 @@ export function GatesCard({ rfpId, gates, lastWhen, record, unrecord }: { rfpId:
   const { offer } = useUndo();
   const [pending, start] = useTransition();
   const rows = `/rfps/${rfpId}/requirements`;
+  const gatesHref = `${rows}?filter=gates`;
   const s = gates.suggested.length;
   const open = s + gates.forPersonTotal;
 
@@ -77,6 +78,7 @@ export function GatesCard({ rfpId, gates, lastWhen, record, unrecord }: { rfpId:
               {n(gates.last.marked)} marked met by {gates.last.by}
               {lastWhen ? `, ${lastWhen}` : ""}.
             </span>
+            <TextLink href={gatesHref}>{gates.last.marked === 1 ? "Show it" : `Show the ${n(gates.last.marked)}`}</TextLink>
             {unrecord && (
               <Button variant="ghost" className="min-h-11" onClick={() => undoLast(gates.last!.batch)}>
                 Undo
@@ -84,14 +86,16 @@ export function GatesCard({ rfpId, gates, lastWhen, record, unrecord }: { rfpId:
             )}
           </li>
         )}
-        {s > 0 && record && (
+        {s > 0 && (
           <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
-            <span className="min-w-0 flex-1 text-body text-pretty text-muted-foreground">
-              {s === 1 ? "It is" : "Each is"} recorded as met under your name.
-            </span>
-            <Button variant="outline" className="min-h-11" aria-busy={pending || undefined} onClick={press}>
-              {s === 1 ? "Mark it as met" : `Mark the ${n(s)} as met`}
-            </Button>
+            <span className="min-w-0 flex-1 text-body text-pretty text-muted-foreground">{record ? `${s === 1 ? "It is" : "Each is"} recorded as met under your name.` : null}</span>
+            {/* Design: a group press always shows a way to see the gates it marks, each with its source line. */}
+            <TextLink href={gatesHref}>{s === 1 ? "Show it" : `Show the ${n(s)}`}</TextLink>
+            {record && (
+              <Button variant="outline" className="min-h-11" aria-busy={pending || undefined} onClick={press}>
+                {s === 1 ? "Mark it as met" : `Mark the ${n(s)} as met`}
+              </Button>
+            )}
           </li>
         )}
         {gates.forPerson.map((g) => (
@@ -104,7 +108,7 @@ export function GatesCard({ rfpId, gates, lastWhen, record, unrecord }: { rfpId:
         ))}
         {gates.forPersonTotal > gates.forPerson.length && (
           <li className="px-4 py-2">
-            <TextLink href={`${rows}?filter=gates`}>Show {n(gates.forPersonTotal - gates.forPerson.length)} more</TextLink>
+            <TextLink href={gatesHref}>Show {n(gates.forPersonTotal - gates.forPerson.length)} more</TextLink>
           </li>
         )}
       </ul>
