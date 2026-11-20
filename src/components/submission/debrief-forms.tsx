@@ -2,7 +2,7 @@
 
 import { Optional } from "@/components/tsi/form-field";
 import { useId, useState } from "react";
-import { ActFooter, FIELD_LABEL, HELP, choiceClass, RADIO, LEGEND, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
+import { ActFooter, FIELD_LABEL, HELP, choiceClass, LEGEND, TOUCH_BOX, TOUCH_ROW, submitOnModEnter, useActSubmit, type ActResult } from "@/components/tsi/human-act";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
@@ -234,8 +234,8 @@ export function MarkAnswerForm({
         <legend className={LEGEND}>For the next bid</legend>
         <div className="grid gap-1.5 @xl:grid-cols-2">
           {(["reuse", "rework"] as const).map((m) => (
-            <label key={m} className={choiceClass(mark === m)}>
-              <input type="radio" name={`${ids}-mark`} value={m} checked={mark === m} onChange={() => setMark(m)} className={RADIO} />
+            <label key={m} className={cn(choiceClass(mark === m), TOUCH_ROW)}>
+              <input type="radio" name={`${ids}-mark`} value={m} checked={mark === m} onChange={() => setMark(m)} className={TOUCH_BOX} />
               <span>{m === "reuse" ? "Reuse as is" : "Rework first"}</span>
             </label>
           ))}
