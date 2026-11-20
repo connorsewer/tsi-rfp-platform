@@ -1,0 +1,77 @@
+{
+ "key": "f73b724c1427b09e6336ed414a275af3",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_016dd0a4bbae7d01006b00159bc89487d1a669da03313ea8b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016dd0a4bbae7d01006b00159bc89487d1a669da03313ea8b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_016dd0a4bbae7d01006b00159bc89487d1a669da03313ea8b9",
+   "delta": "Press the card to record, under your name, that this RFP asks for no separate forms or exhibits. Check the solicitation first: Signet found none, but may have missed them. [[/rfps/⟨id:1⟩/submission]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_016dd0a4bbae7d01006b00159bc89487d1a669da03313ea8b9",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_016dd0a4bbae7d01006b00159bc89487d1a669da03313ea8b9",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 10512,
+     "noCache": 3,
+     "cacheRead": 10290,
+     "cacheWrite": 219
+    },
+    "outputTokens": {
+     "total": 76,
+     "text": 76,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 10512,
+     "input_tokens_details": {
+      "cache_write_tokens": 219,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 219
+      },
+      "cached_tokens": 10290
+     },
+     "output_tokens": 76,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 10588
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_016dd0a4bbae7d01006b00159af47887d19af62a73dc9eff2b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

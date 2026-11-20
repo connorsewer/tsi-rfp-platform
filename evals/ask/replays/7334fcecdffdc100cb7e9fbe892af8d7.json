@@ -1,0 +1,77 @@
+{
+ "key": "7334fcecdffdc100cb7e9fbe892af8d7",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04b0ef0539e83bce006b0013e1c92c87d19908be2b4537d075",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b0ef0539e83bce006b0013e1c92c87d19908be2b4537d075",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04b0ef0539e83bce006b0013e1c92c87d19908be2b4537d075",
+   "delta": "There are no open HR gates to download for this RFP. [[/rfps/⟨id:1⟩/requirements]] You can choose another group or all open gates in **Requirements → Gates → Download gates**."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04b0ef0539e83bce006b0013e1c92c87d19908be2b4537d075",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04b0ef0539e83bce006b0013e1c92c87d19908be2b4537d075",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25437,
+     "noCache": 3,
+     "cacheRead": 25204,
+     "cacheWrite": 230
+    },
+    "outputTokens": {
+     "total": 64,
+     "text": 64,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25437,
+     "input_tokens_details": {
+      "cache_write_tokens": 230,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 230
+      },
+      "cached_tokens": 25204
+     },
+     "output_tokens": 64,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25501
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04b0ef0539e83bce006b0013e0213887d197fdc8f9f1313bf4",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

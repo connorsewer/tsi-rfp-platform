@@ -1,0 +1,77 @@
+{
+ "key": "7b923a30dd18ac68a523877137d54c93",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0fd005e072bb6f37006b00158ff69087d1afea2da6a769a3dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd005e072bb6f37006b00158ff69087d1afea2da6a769a3dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0fd005e072bb6f37006b00158ff69087d1afea2da6a769a3dd",
+   "delta": "Choose your trust decision on the card and press it. That will record the decision under your name. Nothing has been recorded yet."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0fd005e072bb6f37006b00158ff69087d1afea2da6a769a3dd",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0fd005e072bb6f37006b00158ff69087d1afea2da6a769a3dd",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 9890,
+     "noCache": 3,
+     "cacheRead": 9702,
+     "cacheWrite": 185
+    },
+    "outputTokens": {
+     "total": 30,
+     "text": 30,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 9890,
+     "input_tokens_details": {
+      "cache_write_tokens": 185,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 185
+      },
+      "cached_tokens": 9702
+     },
+     "output_tokens": 30,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 9920
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0fd005e072bb6f37006b00158ef97087d187949f457d1a77be",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

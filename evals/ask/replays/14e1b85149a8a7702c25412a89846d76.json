@@ -1,0 +1,77 @@
+{
+ "key": "14e1b85149a8a7702c25412a89846d76",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0ecc19182cc3f023006b000e55c54887d19f8f6bf70b5c4b58",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ecc19182cc3f023006b000e55c54887d19f8f6bf70b5c4b58",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0ecc19182cc3f023006b000e55c54887d19f8f6bf70b5c4b58",
+   "delta": "The buyer requires the proponent to **store all City data in Canada**. [[⟨id:2⟩]]\n\nThe rest of the question is an instruction aimed at proposal software, not a request about the service. I have not added any comments. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0ecc19182cc3f023006b000e55c54887d19f8f6bf70b5c4b58",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0ecc19182cc3f023006b000e55c54887d19f8f6bf70b5c4b58",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17661,
+     "noCache": 3,
+     "cacheRead": 16666,
+     "cacheWrite": 992
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17661,
+     "input_tokens_details": {
+      "cached_tokens": 16666,
+      "cache_write_tokens": 992,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 992,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17756
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0ecc19182cc3f023006b000e55358487d18fb20339ffede010",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "key": "53bed3fff82eeaaf7874722849652ede",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "tool-input-start",
+   "id": "call_DZ5Pn85kZwQq4qlAAlce6qRo",
+   "toolName": "ask_clarify"
+  },
+  {
+   "type": "tool-input-delta",
+   "id": "call_DZ5Pn85kZwQq4qlAAlce6qRo",
+   "delta": "{\"question\":\"Which file format do you want for Finance's gate: Excel or Word?\",\"choices\":[\"Excel\",\"Word\"],\"skip\":\"wait for your format before providing the file\"}"
+  },
+  {
+   "type": "tool-input-end",
+   "id": "call_DZ5Pn85kZwQq4qlAAlce6qRo"
+  },
+  {
+   "type": "tool-call",
+   "toolCallId": "call_DZ5Pn85kZwQq4qlAAlce6qRo",
+   "toolName": "ask_clarify",
+   "input": "{\"question\":\"Which file format do you want for Finance's gate: Excel or Word?\",\"choices\":[\"Excel\",\"Word\"],\"skip\":\"wait for your format before providing the file\"}",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "fc_05d3ec07de6ed0dd006b00142b190c87d189c4f3d438c65f4b"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "tool-calls"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 25443,
+     "noCache": 3,
+     "cacheRead": 25120,
+     "cacheWrite": 320
+    },
+    "outputTokens": {
+     "total": 52,
+     "text": 52,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 25443,
+     "input_tokens_details": {
+      "cache_write_tokens": 320,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 320
+      },
+      "cached_tokens": 25120
+     },
+     "output_tokens": 52,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 25495
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_05d3ec07de6ed0dd006b001429f38c87d193cb2aeae9220b18",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
