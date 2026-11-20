@@ -507,26 +507,9 @@ export function ActionBar(props: ActionBarProps) {
     idle();
   }, [withoutExpert, reason, responseItemId, hold, props.requirementId, router, idle]);
 
-  // Approve needs the checks on these exact words. Until they have read this version, the
-  // one button is "Check and approve": it starts the checks (or waits on the ones running) and
-  // approves when they land. Flags they find stop it there, as a press of Approve would.
-  const needsChecks = canApprove && !props.checked;
-  const versionKey = `${responseItemId}:${latestVersion}`;
-  // The version waiting to be approved: a ref fires the approval once; the state shows the wait.
-  const approveAfter = useRef<string | null>(null);
-  const [waitingOn, setWaitingOn] = useState<string | null>(null);
-  const checkAndApprove = useCallback(() => {
-    approveAfter.current = versionKey;
-    setWaitingOn(versionKey);
-    if (!checking) runChecks();
-  }, [versionKey, checking, runChecks]);
-  useEffect(() => {
-    const key = approveAfter.current;
-    if (!key || checking || !props.checked) return;
-    approveAfter.current = null;
-    if (key === versionKey && mode === "idle") approve();
-  }, [checking, props.checked, versionKey, mode, approve]);
-  const primary = needsChecks ? checkAndApprove : approve;
+  // D-560: Approve never waits on the checks (D-545). Before they have read this version, the
+  // button still approves, and the approval records that they had not.
+  const notRead = canApprove && !props.checked;
 
   // Send back stays live; pressed with no reason, the field says what it needs (as Approve's reason does).
   const sendBack = useCallback(() => {
@@ -586,13 +569,12 @@ export function ActionBar(props: ActionBarProps) {
     [
       {
         keys: "mod+enter",
-        label: mode === "edit" ? "Save the new version" : mode === "sendback" ? "Send back" : needsChecks ? "Check and approve the answer" : "Approve the answer",
+        label: mode === "edit" ? "Save the new version" : mode === "sendback" ? "Send back" : "Approve the answer",
         enabled: mode !== "idle" || canApprove,
         run: (e) => {
           if (typingElsewhere(e, barRef.current)) return false;
           if (mode === "edit") save();
           else if (mode === "sendback") sendBack();
-          else if (mode === "idle") primary();
           else approve();
         },
       },
@@ -615,7 +597,7 @@ export function ActionBar(props: ActionBarProps) {
     mode !== "idle"
       ? []
       : [
-          ...(canApprove && !mustEdit ? [{ id: "approve", label: needsChecks ? "Check and approve answer" : overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: primary }] : []),
+          ...(canApprove && !mustEdit ? [{ id: "approve", label: overrideCount > 0 ? `Approve answer over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer", shortcut: "⌘↵", run: approve }] : []),
           ...(isLatest ? [{ id: "edit", label: "Edit answer", shortcut: "E", run: () => setMode("edit") }] : []),
           ...(canRestore ? [{ id: "restore", label: `Restore version ${version}`, run: restore }] : []),
           ...(!checking && !props.checked ? [{ id: "checks", label: "Run checks", shortcut: "C", run: runChecks }] : []),
@@ -754,15 +736,15 @@ export function ActionBar(props: ActionBarProps) {
               </Button></Tip>
             )}
             {canApprove && !mustEdit && (
-              <Tip text={needsChecks ? (checking ? "The checks are reading this version. It is approved when they finish." : "Runs the checks on this version, then approves it.") : undefined}><Button
-                onClick={primary}
-                pending={act.pending || (needsChecks && waitingOn === versionKey && checking)}
+              <Tip text={notRead ? (checking ? "The checks are still reading this version. Approving now records that." : "The checks have not read this version. Approving now records that.") : undefined}><Button
+                onClick={approve}
+                pending={act.pending}
               >
-                <Morph>{needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
+                <Morph>{overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
                 <KbdHint className={HINT} onDark>⌘↵</KbdHint>
               </Button></Tip>
             )}
-            {canApprove && !mustEdit && !needsChecks && !!withoutExpert?.asks.length && (
+            {canApprove && !mustEdit && !!withoutExpert?.asks.length && (
               // Signet Lite B5 (Design): a quiet link beside the one primary, only while a sent question waits.
               <Button variant="link" className="w-full justify-end px-0 @max-xl/acts:justify-start" onClick={() => (act.setError(null), setMode("without"))}>
                 Approve without expert input

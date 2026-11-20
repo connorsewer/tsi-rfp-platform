@@ -23,7 +23,7 @@ import { plainDetail } from "@/components/tsi/governance-map";
 /**
  * review_answers inline. One answer at a time, riskiest first: blocked and
  * contradicted claims, then the ones that commit TSI (D-044), then new text. A clean answer approves here through Write's own
- * `approveAnswer`; one whose checks haven't run gets them run here first; a flagged one opens in Write, where
+ * `approveAnswer`; one the checks have not read approves too and the approval records that (D-560); a flagged one opens in Write, where
  * the evidence sits beside the claim and an override has room for its reason. Either can
  * go back to drafting here with a reason, through `sendAnswerBack`.
  */
@@ -123,9 +123,8 @@ export function AnswersInlineForm({
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
-        if (returning) act("send_back"); else if (unchecked) {
-          if (!item.checking) check();
-        }
+        // D-560: an answer the checks have not read is approved too; the approval records that.
+        if (returning) act("send_back");
         else if (!flagged) act("approve");
       }}
     >
@@ -163,7 +162,7 @@ export function AnswersInlineForm({
             </p>
           ) : unchecked ? (
             <p className={HELP}>
-              Checks have not run on this version yet. Run them first: they read every number, certification, promise and citation against the library.
+              Checks have not run on this version yet. They read every number, certification, promise and citation against the library. You can approve it now, and the approval records that.
             </p>
           ) : (
             <p className={HELP}>
@@ -198,12 +197,7 @@ export function AnswersInlineForm({
           </>
         ) : (
           <>
-            {unchecked ? (
-              <Button type="submit" data-primary-act pending={pending || item.checking}>
-                Run checks
-                <KbdHint onDark>⌘↵</KbdHint>
-              </Button>
-            ) : flagged ? (
+            {flagged ? (
               <Button data-primary-act render={<Link href={openHref} />} nativeButton={false}>
                 <ArrowUpRight aria-hidden />
                 Review in Write
@@ -217,6 +211,11 @@ export function AnswersInlineForm({
             <Button type="button" variant="ghost" onClick={() => setReturning(true)}>
               Send back
             </Button>
+            {unchecked && (
+              <Button type="button" variant="ghost" onClick={check} pending={pending || item.checking}>
+                Run checks
+              </Button>
+            )}
           </>
         )}
         {answers.length > 1 && (

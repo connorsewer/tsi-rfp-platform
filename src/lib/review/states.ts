@@ -332,6 +332,8 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
   const red = item.governance_flags.some((f) => f.verdict === "red");
   if (red && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
   const override = red ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
+  // D-560: approval never waits on the checks (D-545). The event records whether they had read these words.
+  const checks_read = checkedVersions(db, [item.response_item_id]).has(item.response_item_id);
 
   const at = new Date().toISOString();
   const row = db.transaction((tx) => {
@@ -354,6 +356,7 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
       // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
       overridden_flags: [] as string[],
       note: input.note ?? null,
+      checks_read,
     });
     tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
     withdrawUnsentSignetQuestions(tx, row, input.actor_id);
