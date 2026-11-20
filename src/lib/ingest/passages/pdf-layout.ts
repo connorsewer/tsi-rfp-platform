@@ -398,7 +398,6 @@ function toPassage(b: Block): Passage {
   };
 }
 
-/** The most words a title on its own line has. */
 /** Small words a sentence can stop on at a line's end, and a title never ends on. */
 const OPEN_END = /\b(a|an|and|as|at|by|for|from|in|of|on|or|the|to|with)$/i;
 /** The most words a title on its own line has. */
