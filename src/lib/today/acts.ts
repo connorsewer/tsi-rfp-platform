@@ -644,8 +644,8 @@ function rfpDrafts(db: Db, viewer: Viewer, rfps: OpenRfps["rfps"], now: Date): D
       });
     }
 
-    // approve_plan
-    if (rfp.lifecycle_state === "tier_assigned" && (rfpMilestones.length > 0 || drafting)) {
+    // approve_plan: a tier is recorded and the plan waits for a person, drafted or not (D-545).
+    if (rfp.lifecycle_state === "tier_assigned") {
       const first = rfpMilestones[0];
       drafts.push({
         ...base,

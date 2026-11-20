@@ -42,6 +42,7 @@ export function RfpHeader({
   ownAct = false,
   otherView,
   canAdminister = false,
+  canClose = false,
   canWrite = true,
   canTakeWord = false,
 }: {
@@ -50,13 +51,15 @@ export function RfpHeader({
   /** D-355: the person's People row; the team fields can hold it instead of the actor id (as the rail reads them). */
   personId?: string;
   theRfp?: React.ReactNode;
-  /** Close and Reopen, and adding a person, show only to someone whose save works (a super admin, D-111, D-536). */
+  /** Adding a person shows only to someone whose save works (a super admin, D-111, D-536). */
   canAdminister?: boolean;
+  /** D-545: Close and Reopen are any writer's. */
+  canClose?: boolean;
   /** A viewer reads the owner and the details; who's on it and the details are a writer's to change (D-536). */
   canWrite?: boolean;
   /** Export's Word copies show only to someone the Word routes serve (`takesWord`). */
   canTakeWord?: boolean;
-  /** Whether the header offers Close, Reopen (closed by hand) or neither (closed by an outcome). */
+  /** Whether the header offers Close (open) or Reopen (closed by hand or by an outcome, D-545). */
   closeState?: "open" | "by_hand" | "outcome";
   /** D-144. What Close as a duplicate offers to keep. */
   duplicates?: Array<{ rfp_id: string; name: string; crm: boolean }>;
@@ -173,7 +176,7 @@ export function RfpHeader({
             <RfpMoreMenu
               rfpId={rfp.rfp_id}
               rfpName={rfp.rfp_name}
-              close={canAdminister ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
+              close={canClose ? { close: closeRfpAction, reopen: reopenRfpAction } : null}
               closeState={closeState}
               duplicates={duplicates}
               remove={remove}

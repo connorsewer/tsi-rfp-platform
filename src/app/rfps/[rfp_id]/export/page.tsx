@@ -195,8 +195,6 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                       ))}
                     </ul>
                   )}
-                  {/* D-545: nothing here stops the send; the authorization and the receipt record what was open. */}
-                  {send.stops.length > 0 && <Quiet>None of these stops the send. Signet records what was open when it goes.</Quiet>}
                   {sendNotes}
                 </>
               )}
@@ -367,8 +365,8 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                   {/* Rule 8: Signet never sends, so the press names the record it makes. */}
                   {send.stops.length === 0 && <p className="w-full text-table text-pretty">Ready to send.</p>}
-                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
-                    {send.stops.length ? "Authorize anyway" : "Authorize the submission"}
+                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>
+                    Authorize the submission
                   </Link>
                   <TextLink href={`${checklistHref}#s-receipt`}>It already went out</TextLink>
                 </div>

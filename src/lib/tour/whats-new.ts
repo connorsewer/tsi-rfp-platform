@@ -30,6 +30,11 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-19", place: "Requirements", text: "A gate no longer holds a row. Remove or join a row with a gate, and its gate is recorded as Not a gate; Undo puts it back. When scanned pages are still being read, Read again offers Read now.", topic: "gates", ...writers },
+  { date: "2026-11-19", place: "RFP header", text: "Any writer can close or reopen an RFP from More for this RFP, with no line needed, and say whether a late RFP went out. A won or lost RFP reopens too; its outcome stays on the record.", topic: "close-rfp", ...writers },
+  { date: "2026-11-19", place: "Requirements", text: "A bold title in front of a question, such as Service Availability, now becomes its own heading row above the question when the RFP is read. To put them back in one row, use More > Join with heading above.", topic: "headings", ...writers },
+  { date: "2026-11-19", place: "Debrief", text: "Record the outcome and the debrief for any RFP, even one sent outside Signet with no receipt, and before the outcome is known.", topic: "outcome", ...writers },
+  { date: "2026-11-19", place: "Decision", text: "A written reason is never needed to move on. Leave it empty and Signet records \"No reason given.\" with your name.", topic: "pursue", ...writers },
   { date: "2026-11-18", place: "Decision", text: "Nothing waits on Signet's runs any more. Record the pursue decision without a decision package, confirm the tier and plan before the plan is drafted, and take the branded proposal at every stage.", topic: "pursue", ...writers },
   { date: "2026-11-18", place: "To review", text: "Answers TSI sent word for word in 2 or more bids this year now say Sent before. Confirm on To review approves an owner's batch under your name, with Undo.", topic: "library-review", ...writers },
   { date: "2026-11-18", place: "People", text: "Pop-up windows now stay inside the screen when you choose a long value. On People, Answer length shows Standard or Full, and the list says what each one means.", topic: "drafting-speed", ...admins },

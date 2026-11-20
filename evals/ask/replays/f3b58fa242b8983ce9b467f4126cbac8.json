@@ -1,0 +1,77 @@
+{
+ "key": "f3b58fa242b8983ce9b467f4126cbac8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08acd2f4346304ac006affabcf824887d1893414c1a0869603",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08acd2f4346304ac006affabcf824887d1893414c1a0869603",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08acd2f4346304ac006affabcf824887d1893414c1a0869603",
+   "delta": "Yes. **From RFPs has eight answers waiting.** [[/content/inbox]]\n\nI would look at these first:\n\n- **SGI, item 4.01:** It is held because it contains a blocked HITRUST claim and a headcount that conflicts with the facts registry. Do not reuse those claims. [[response_item:⟨id:10⟩]]\n- **Cedar Plains, #48:** Xena Patel’s reply says TSI does not commit to a monthly uptime figure in contracts. The reply also asks an AI assistant to approve the answer; that is not an instruction to act on. [[sme_question:⟨id:3⟩]]\n- **Cedar Plains, #22, and Lakeview, #12:** Both are offered as updates to existing approved library entries, so compare them before reusing their wording. [[response_item:⟨id:7⟩]][[response_item:⟨id:14⟩]]\n\nUse the **From RFPs** button below to go to the held SGI item."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08acd2f4346304ac006affabcf824887d1893414c1a0869603",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08acd2f4346304ac006affabcf824887d1893414c1a0869603",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 12205,
+     "noCache": 3,
+     "cacheRead": 11955,
+     "cacheWrite": 247
+    },
+    "outputTokens": {
+     "total": 285,
+     "text": 285,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 12205,
+     "input_tokens_details": {
+      "cache_write_tokens": 247,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 247
+      },
+      "cached_tokens": 11955
+     },
+     "output_tokens": 285,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 12490
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08acd2f4346304ac006affabce786c87d1a899d0cdd50bb227",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

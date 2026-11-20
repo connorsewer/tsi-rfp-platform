@@ -1,0 +1,77 @@
+{
+ "key": "02513ff6e5071486b87967501be12529",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0eb66de68c0a2c7d006affb3e4d9d487d18e6b84e075e26b9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb66de68c0a2c7d006affb3e4d9d487d18e6b84e075e26b9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0eb66de68c0a2c7d006affb3e4d9d487d18e6b84e075e26b9e",
+   "delta": "Question 4.3 requires us to show that **all City data will be stored in Canada**. It is marked mandatory, and it has no draft answer yet. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the note."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0eb66de68c0a2c7d006affb3e4d9d487d18e6b84e075e26b9e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0eb66de68c0a2c7d006affb3e4d9d487d18e6b84e075e26b9e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17934,
+     "noCache": 3,
+     "cacheRead": 17667,
+     "cacheWrite": 264
+    },
+    "outputTokens": {
+     "total": 95,
+     "text": 95,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17934,
+     "input_tokens_details": {
+      "cache_write_tokens": 264,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 264
+      },
+      "cached_tokens": 17667
+     },
+     "output_tokens": 95,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18029
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0eb66de68c0a2c7d006affb3e388fc87d1b93365abba704ea1",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

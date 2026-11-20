@@ -5,6 +5,7 @@ import { bid_decisions, pre_decision_work_authorizations, rfp_opportunities } fr
 import * as E from "@/lib/domain/enums";
 import { emit, latestPackage, loadRfp, packageById, requireState, transition } from "./context";
 import { pursueWaitsOnTriage, stageRefusal, stageStatus } from "@/lib/ingest/stage-checks";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-decide item 3. The pursue decision. AGENTS.md rule 12 and vault BR-002:
@@ -101,8 +102,8 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   if (!E.DECISION_SOURCE.includes(input.decision_source)) throw new Error("Say where the decision came from.");
   const decision_owner_id = input.decision_owner_id?.trim();
   if (!decision_owner_id) throw new Error("A bid decision needs the person who made it. Nothing is recorded without one.");
-  const rationale = input.rationale?.trim();
-  if (!rationale) throw new Error("A bid decision needs a rationale.");
+  // D-545 (NB-4): the rationale is the person's words, or "No reason given." when they wrote none.
+  const rationale = reasonOrNone(input.rationale);
 
   const rfp = loadRfp(db, input.rfp_id);
   const revised = input.revises ? decisionHistory(db, input.rfp_id)[0] : undefined;
@@ -124,12 +125,7 @@ export function recordBidDecision(db: Db, input: RecordBidDecisionInput): Record
   // the recommendation (the column is required) and the event says no package was read.
   const system_recommendation = pkg?.recommended_decision ?? input.decision;
   const override_flag = input.decision !== system_recommendation;
-  const override_reason = input.override_reason?.trim() ?? "";
-  if (override_flag && !override_reason) {
-    throw new Error(
-      `This decision differs from the package's recommendation (${system_recommendation.replace(/_/g, " ")}). Say why.`,
-    );
-  }
+  const override_reason = reasonOrNone(input.override_reason);
 
   const correlation_id = input.correlation_id ?? `decide-${input.rfp_id}`;
   const next_action = input.next_action?.trim() || NEXT_ACTION[input.decision];
