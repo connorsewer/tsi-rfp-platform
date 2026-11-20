@@ -781,7 +781,7 @@ export function ActionBar(props: ActionBarProps) {
                 pending={act.pending || (needsChecks && waitingOn === versionKey && checking)}
               >
                 <Morph>{needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
-                <KbdHint className={HINT} onDark={!quiet}>{quiet ? "A" : "⌘↵"}</KbdHint>
+                <KbdHint className={HINT} onDark={!quiet}>{props.lead ? "A" : "⌘↵"}</KbdHint>
               </Button></Tip>
             )}
             {canApprove && !mustEdit && !needsChecks && !!withoutExpert?.asks.length && (
