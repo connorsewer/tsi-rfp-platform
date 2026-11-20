@@ -3,7 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { ASK_FIXTURE_NOW, seedAskFixture } from "@/lib/ask/eval/fixture";
 import { openDb } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
-import { answerMark, answerMarks, markCounts, type MarkFacts } from "./answer-marks";
+import { answerMark, answerMarks, type MarkFacts } from "./answer-marks";
+import { filterCounts, needsYou, shows } from "./answer-mark";
+import { editRequirement } from "@/lib/extract/edit";
 import { cleanAnswerIds } from "./clean-approve";
 
 /** Lite Draft page: one mark per answer, from the same read as Approve N clean. */
@@ -78,9 +80,48 @@ describe("answerMarks", () => {
     db.update(S.response_items).set({ response_text: "TSI was founded in [To confirm: founding year]." }).where(eq(S.response_items.response_item_id, q.answer_id!)).run();
     const marks = answerMarks(db, fx.rfps.DRAFT).marks;
     expect(marks.get(q.requirement_id)).toBe("to_confirm");
-    const counts = markCounts(marks);
+    const counts = filterCounts(marks);
     expect(counts.all).toBe(20);
-    expect(counts.to_confirm).toBe([...marks.values()].filter((m) => m === "to_confirm").length);
-    expect(counts.not_approved).toBe(20 - Object.values(fx.questions).filter((x) => x.state === "approved").length);
+    expect(counts.needs).toBe([...marks.values()].filter((m) => m !== "clean" && m !== "approved").length);
+    expect(counts.approved).toBe(Object.values(fx.questions).filter((x) => x.state === "approved").length);
+  });
+
+  it("P3: Needs you, clean and approved add up to All, and the clean count is Approve N clean's, with a blank, a best guess and a moved question", () => {
+    const { db, fx } = seeded();
+    const [a, b, c] = Object.values(fx.questions).filter((x) => x.state === "clean" && x !== fx.questions["#32"]);
+    db.update(S.response_items).set({ response_text: "TSI was founded in [To confirm: founding year]." }).where(eq(S.response_items.response_item_id, a.answer_id!)).run();
+    db.insert(S.proposed_changes).values({ rfp_id: fx.rfps.DRAFT, source: "best_guess", batch_id: "t", target_type: "response_item", target_id: b.requirement_id, base_version: 1, base_text: "x", current_version: 1, proposed_text: "y", decision: "pending", created_by: "joana" }).run();
+    const row = db.select().from(S.requirements).where(eq(S.requirements.requirement_id, c.requirement_id)).get()!;
+    const moved = editRequirement(db, { rfp_id: fx.rfps.DRAFT, requirement_id: c.requirement_id, actor_id: "joana", text: `${row.requirement_text} Include the year.`, label: row.source_label, mandatory_level: row.mandatory_level, kind: row.kind });
+    expect(moved.ok, moved.message).toBe(true);
+    const { marks, clean } = answerMarks(db, fx.rfps.DRAFT);
+    expect([marks.get(a.requirement_id), marks.get(b.requirement_id), marks.get(c.requirement_id)]).toEqual(["to_confirm", "best_guess", "question_changed"]);
+    const counts = filterCounts(marks);
+    expect(counts.clean).toBe(clean);
+    expect(counts.needs + counts.clean + counts.approved).toBe(counts.all);
+    for (const [id, m] of marks) expect([shows("needs", m), shows("clean", m), shows("approved", m)].filter(Boolean), id).toHaveLength(1);
+  });
+
+  it("P3: an approval held for Undo counts as approved at once, and a question with no mark needs a person", () => {
+    const { db, fx } = seeded();
+    const { marks } = answerMarks(db, fx.rfps.DRAFT);
+    const [id] = [...marks].find(([, m]) => m === "to_read" || m === "to_confirm" || m === "not_drafted")!;
+    const before = filterCounts(marks);
+    const after = filterCounts(marks, new Set([id]));
+    expect([after.needs, after.approved]).toEqual([before.needs - 1, before.approved + 1]);
+    expect(needsYou(undefined)).toBe(true);
+  });
+});
+
+describe("P3 needsOrder", () => {
+  const marks = new Map<string, import("./answer-mark").AnswerMark>([["a", "clean"], ["b", "not_drafted"], ["c", "to_read"], ["d", "best_guess"], ["e", "approved"]]);
+  const answers = ["a", "b", "c", "d", "e"].map((id) => ({ requirement_id: id, mine: id === "d" }));
+  it("walks Needs you in reading order, mine first when asked, rows a run is writing last, held approvals gone", async () => {
+    const { needsOrder, stepFrom } = await import("./answer-mark");
+    expect(needsOrder(answers, marks)).toEqual(["b", "c", "d"]);
+    expect(needsOrder(answers, marks, { mineFirst: true })).toEqual(["d", "b", "c"]);
+    expect(needsOrder(answers, marks, { running: true })).toEqual(["c", "d", "b"]);
+    expect(needsOrder(answers, marks, { held: new Set(["c"]) })).toEqual(["b", "d"]);
+    expect([stepFrom(["b", "c", "d"], "c", 1), stepFrom(["b", "c", "d"], "c", -1), stepFrom(["b", "c", "d"], "d", 1), stepFrom(["b", "d"], "c", 1)]).toEqual(["d", "b", null, "b"]);
   });
 });

@@ -371,6 +371,11 @@ export interface ActionBarProps {
   /** D-018: reviewers who can get a review link, and the bound action that makes one. */
   people?: Array<{ id: string; name: string; department: string | null }>;
   createLink?: (input: { reviewer_person_id: string; requested_action?: string; due_at?: string }) => Promise<{ ok: boolean; message: string; path?: string; expires_at?: string }>;
+  /**
+   * Upload-to-draft P3: "quiet" draws Approve and Edit at normal weight, so the one dark button on Draft's focus card
+   * is the answer's own next step. Default "approve": Answers' look.
+   */
+  lead?: "approve" | "quiet";
   /** The answer's other acts, in More above the bar's own: each opens its own dialog, or downloads. */
   extras?: {
     redraft?: { cost: string | null; run: (rfp_id: string, requirement_id?: string) => Promise<{ ok: boolean; message: string }> };
@@ -424,6 +429,7 @@ export function ActionBar(props: ActionBarProps) {
 
   // An approval held for Undo reads as approved here too (D-100).
   const heldApproval = useHeld(`approve:${props.requirementId}`);
+  const quiet = props.lead === "quiet";
   const approved = isApprovedStatus(status) || heldApproval;
   const isLatest = version === latestVersion;
   const canApprove = !approved && isLatest;
@@ -598,6 +604,13 @@ export function ActionBar(props: ActionBarProps) {
       },
       { keys: "escape", moves: true, label: mode === "edit" ? "Stop editing" : "Cancel", enabled: mode !== "idle", run: () => void leave() },
       { keys: "e", moves: true, label: "Edit the answer", enabled: mode === "idle" && isLatest, run: () => setMode("edit") },
+      // P3 (Code): A is the approve path only, the same function, state and sentence as the button; a blocked claim says why.
+      {
+        keys: "a",
+        label: needsChecks ? "Check and approve the answer" : "Approve the answer",
+        enabled: mode === "idle" && canApprove,
+        run: () => (mustEdit ? void toast.error(blockedLine) : primary()),
+      },
       {
         keys: "c",
         label: "Run the checks (press twice)",
@@ -736,7 +749,7 @@ export function ActionBar(props: ActionBarProps) {
             {isLatest && (
               <Tip text={approved ? `Edit · E. Change the words yourself. Saving writes version ${nextVersion} and clears this approval.` : `Edit · E. Change the words yourself. Saving writes version ${nextVersion}.`}><Button
                 ref={editRef}
-                variant={canApprove && !mustEdit ? "outline" : "default"}
+                variant={canApprove && !mustEdit || quiet ? "outline" : "default"}
                 onClick={() => setMode("edit")}
                 aria-describedby={mustEdit ? "blocked-line" : undefined}
               >
@@ -755,11 +768,12 @@ export function ActionBar(props: ActionBarProps) {
             )}
             {canApprove && !mustEdit && (
               <Tip text={needsChecks ? (checking ? "The checks are reading this version. It is approved when they finish." : "Runs the checks on this version, then approves it.") : undefined}><Button
+                variant={quiet ? "outline" : "default"}
                 onClick={primary}
                 pending={act.pending || (needsChecks && waitingOn === versionKey && checking)}
               >
                 <Morph>{needsChecks ? "Check and approve" : overrideCount > 0 ? `Approve over ${overrideCount} ${overrideCount === 1 ? "flag" : "flags"}` : "Approve answer"}</Morph>
-                <KbdHint className={HINT} onDark>⌘↵</KbdHint>
+                <KbdHint className={HINT} onDark={!quiet}>{quiet ? "A" : "⌘↵"}</KbdHint>
               </Button></Tip>
             )}
             {canApprove && !mustEdit && !needsChecks && !!withoutExpert?.asks.length && (

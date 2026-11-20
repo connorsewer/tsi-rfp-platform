@@ -311,9 +311,12 @@ function ChangeCard({
   acceptApprove,
   redo,
   inline,
+  lead,
   children,
 }: {
   row: ChangeRow;
+  /** Upload-to-draft P3: on Draft's focus card, Accept is the card's one dark button. */
+  lead?: boolean;
   /** On its own answer's row (Draft's document): the row names the question, so the card does not. */
   inline?: boolean;
   decide: Decide;
@@ -479,7 +482,7 @@ function ChangeCard({
         <p className="flex min-h-8 items-center text-table text-muted-foreground">{HELD_LINE[heldAs](row.threads)}</p>
       ) : row.decision === "pending" ? (
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="outline" disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
+          <Button size="sm" variant={lead ? "default" : "outline"} disabled={locked || (busy && !on("accepted")) || (editing && !text.trim()) || (!editing && row.blocked.length > 0)} pending={on("accepted")} onClick={() => (row.outside && !editing ? takeAsLetter() : act("accepted"))}>
             {!on("accepted") && <Check aria-hidden className="size-3.5" />}
             {editing ? "Accept with my edits" : row.outside ? "Use as the letter body" : "Accept"}
           </Button>
@@ -559,8 +562,11 @@ export function ChangesReview({
   acceptApprove,
   redo,
   inline = false,
+  lead = false,
 }: {
   rows: ChangeRow[];
+  /** Upload-to-draft P3: the first change's Accept is the dark button of Draft's focus card. */
+  lead?: boolean;
   /** Lite Draft page: one answer's waiting changes on its own row, with no frame, count line or title (the row says them). */
   inline?: boolean;
   decide: Decide;
@@ -694,7 +700,7 @@ export function ChangesReview({
       {rows.length > 0 && (
         <Framed on={framed && !inline}>
         <ul className={cn(framed && !inline && "px-4")}>
-          {rows.map((row) => (
+          {rows.map((row, i) => (
             <ChangeCard
               key={row.change_id}
               row={row}
@@ -710,6 +716,7 @@ export function ChangesReview({
               acceptApprove={acceptApprove}
               redo={redo}
               inline={inline}
+              lead={lead && i === 0}
             >
               {homesOf(row.change_id) && choice(row.change_id, homesOf(row.change_id)!.placed)}
             </ChangeCard>
