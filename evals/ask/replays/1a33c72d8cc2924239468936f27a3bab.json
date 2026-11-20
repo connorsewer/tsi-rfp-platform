@@ -1,0 +1,77 @@
+{
+ "key": "1a33c72d8cc2924239468936f27a3bab",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_09f58c9c53441677006b000c2c892087d1aec9c24496c7dea5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f58c9c53441677006b000c2c892087d1aec9c24496c7dea5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_09f58c9c53441677006b000c2c892087d1aec9c24496c7dea5",
+   "delta": "The link’s code was removed before it reached Signet, so I cannot verify what that exact link shows to a reviewer.\n\nFor this RFP, Expert questions lists one review link for Xena Patel in IT. It is marked **completed** on October 5 at 14:30 UTC, but this record does not show the reviewer-facing page or a verdict. [[/rfps/⟨id:1⟩/review]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_09f58c9c53441677006b000c2c892087d1aec9c24496c7dea5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_09f58c9c53441677006b000c2c892087d1aec9c24496c7dea5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 7314,
+     "noCache": 3,
+     "cacheRead": 6907,
+     "cacheWrite": 404
+    },
+    "outputTokens": {
+     "total": 112,
+     "text": 112,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 7314,
+     "input_tokens_details": {
+      "cache_write_tokens": 404,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 404
+      },
+      "cached_tokens": 6907
+     },
+     "output_tokens": 112,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 7426
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_09f58c9c53441677006b000c2bca1087d1bca140507d808c0e",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

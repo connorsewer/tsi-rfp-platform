@@ -16,6 +16,7 @@ import { startPage } from "@/lib/rfp/start";
 import { buyerQaCounts } from "@/lib/rfp/buyer-questions";
 import { startUnsure } from "@/lib/rfp/start-unsure";
 import { startCount } from "@/lib/rfp/tab-counts";
+import { CLOSED_STATES } from "@/lib/rfp/lifecycle";
 import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { seesRfpEdits } from "@/lib/shell/who-can";
@@ -61,7 +62,7 @@ export default async function StartRoute({ params }: PageProps<"/rfps/[rfp_id]/s
   // P2b-2: the gates card, while a gate is open or the last press of Signet's suggestions can still be undone (two small reads).
   const g = startGates(db, rfp_id);
   const gates =
-    needs.gates > 0 || g.last ? (
+    needs.gates > 0 || (g.last && !CLOSED_STATES.has(frame.rfp.lifecycle_state)) ? (
       <GatesCard rfpId={rfp_id} gates={g} lastWhen={g.last ? weekdayMonthDay(g.last.at) : null} record={canEdit ? recordSuggestedGatesAction : undefined} unrecord={canEdit ? unrecordSuggestedGatesAction : undefined} />
     ) : null;
   return <StartView page={page} primary={primary} addFiles={addFilesButton} unsure={unsure} needs={needs} gates={gates} buyerAnswered={needs.buyer > 0 ? buyerQaCounts(db, rfp_id).answered : 0} />;

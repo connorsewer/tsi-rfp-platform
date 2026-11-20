@@ -17,8 +17,8 @@ const H3 = "text-table font-semibold";
  * decide_gates inline. One gate at a time through the Requirements page's own GateForm
  * (same action, same rules: a disposition and a reason, by name), the gates that need
  * judgment first. Below it, the suggested passes can be settled together: nothing is
- * checked until the person checks it, and the one rationale they write is recorded on
- * every gate, each as its own decision under their name.
+ * checked until the person checks it, and each gate is recorded as its own decision under
+ * their name, with their notes if they write any.
  */
 export function GatesInlineForm({
   rfpId,

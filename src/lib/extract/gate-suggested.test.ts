@@ -87,4 +87,38 @@ describe("Start's gates card (upload-to-draft P2b-2)", () => {
     const taken = all.filter((e) => reverserOf(e));
     expect(taken.map((e) => e.correlation_id)).toEqual([r.batch]);
   });
+
+  it("never marks a gate a person left Unresolved under their name; it is listed for a person", () => {
+    const { db, rfp_id, passes } = setup(2, 0);
+    decideGate(db, { gate_id: passes[0], final_disposition: "unresolved", decided_by: "neil.brooks", notes: "Waiting on the bond letter." });
+    const g = startGates(db, rfp_id);
+    expect(g.suggested.map((r) => r.gate_id)).toEqual([passes[1]]);
+    expect(g.forPerson.map((r) => r.gate_id)).toEqual([passes[0]]);
+    expect(recordSuggestedGates(db, { rfp_id, gate_ids: [passes[0]], actor_id: "joana.neal" }).ok).toBe(false);
+    expect(recordSuggestedGates(db, { rfp_id, actor_id: "joana.neal" })).toMatchObject({ ok: true, message: "Marked 1 gate as met." });
+    expect(gateRow(db, passes[0])).toMatchObject({ final_disposition: "unresolved", decided_by: "neil.brooks" });
+  });
+
+  it("an older press keeps its Undo on Start once a newer one is taken back, and two presses never share a batch", () => {
+    const { db, rfp_id, passes } = setup(3, 0);
+    const first = recordSuggestedGates(db, { rfp_id, gate_ids: [passes[0], passes[1]], actor_id: "joana.neal" });
+    const second = recordSuggestedGates(db, { rfp_id, gate_ids: [passes[2]], actor_id: "joana.neal" });
+    expect(second.batch).not.toBe(first.batch);
+    expect(startGates(db, rfp_id).last).toMatchObject({ batch: second.batch, marked: 1 });
+    unrecordSuggestedGates(db, JOANA, { rfp_id, batch: second.batch! });
+    expect(startGates(db, rfp_id).last).toMatchObject({ batch: first.batch, marked: 2 });
+  });
+
+  it("a gate the other Undo already put back is left as it is, and nobody is named when nobody decided it", () => {
+    const { db, rfp_id, passes } = setup(2, 0);
+    const r = recordSuggestedGates(db, { rfp_id, actor_id: "joana.neal" });
+    const events = db.select().from(workflow_events).where(eq(workflow_events.correlation_id, r.batch!)).all() as WorkflowEventRow[];
+    unrecordSuggestedGates(db, JOANA, { rfp_id, batch: r.batch! });
+    const again = reverserOf(events[0])!(db, events[0], { principal: JOANA, undoes_turn: "turn-1" });
+    expect(again).toMatchObject({ ok: false, alone: true, why: "Undo already put that gate back." });
+    // Put back to open by hand with no decider: it stays, and no name is made up for it.
+    const r2 = recordSuggestedGates(db, { rfp_id, actor_id: "joana.neal" });
+    db.update(requirement_gates).set({ final_disposition: "unresolved", decided_by: null, decided_at: null }).where(eq(requirement_gates.gate_id, passes[0])).run();
+    expect(unrecordSuggestedGates(db, JOANA, { rfp_id, batch: r2.batch! })).toEqual({ ok: true, message: "Took back 1 gate. 1 was changed since and stays as it is." });
+  });
 });

@@ -24,7 +24,7 @@ export function gatesTitle(g: Pick<StartGates, "suggested" | "forPersonTotal">):
 }
 
 /**
- * Upload-to-draft P2b-2 (Design MUST 2): Start's gates. Gates Signet suggested as met are marked in one press, a person's
+ * Start's gates. Gates Signet suggested as met are marked in one press, a person's
  * act under their name (gate_record_suggested). After it the card says who marked how many and when, with Undo on the
  * same row and on the toast; Undo takes back each gate nobody changed since. Gates for a person link to their rows, 15 at
  * most, then "Show N more" on Requirements' gates. D-545: a gate is a record; nothing here waits on one. Without `record`
@@ -84,16 +84,14 @@ export function GatesCard({ rfpId, gates, lastWhen, record, unrecord }: { rfpId:
             )}
           </li>
         )}
-        {s > 0 && (
+        {s > 0 && record && (
           <li className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
             <span className="min-w-0 flex-1 text-body text-pretty text-muted-foreground">
               {s === 1 ? "It is" : "Each is"} recorded as met under your name.
             </span>
-            {record && (
-              <Button variant="outline" className="min-h-11" aria-busy={pending || undefined} onClick={press}>
-                {s === 1 ? "Mark it as met" : `Mark the ${n(s)} as met`}
-              </Button>
-            )}
+            <Button variant="outline" className="min-h-11" aria-busy={pending || undefined} onClick={press}>
+              {s === 1 ? "Mark it as met" : `Mark the ${n(s)} as met`}
+            </Button>
           </li>
         )}
         {gates.forPerson.map((g) => (

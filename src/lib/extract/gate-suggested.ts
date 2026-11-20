@@ -1,4 +1,5 @@
-import { and, asc, desc, eq, inArray, like, sql } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
+import { and, asc, desc, eq, inArray, isNull, like, sql } from "drizzle-orm";
 import { appendEvent } from "@/lib/actions/events";
 import type { Principal } from "@/lib/actions/principal";
 import { reverses, UNDID, type Reverser } from "@/lib/actions/reverse";
@@ -19,7 +20,10 @@ import { GATE_BATCH_PREFIX, decideGate, type GateFinalDisposition } from "./gate
  * Each gate goes through `decideGate`, one event per gate under one `gates-` correlation, so Today's "Recorded N gates"
  * line keeps working. The events say `source: "start_suggested"` and keep what each gate had before (`was`), so Undo puts
  * back the decider, time and notes. Undo goes gate by gate: a gate someone changed since stays as they set it, and the
- * rest come back. The reverser takes only this press's events, never another disposition (Code M4).
+ * rest come back. The reverser takes only this press's events, never another disposition.
+ *
+ * A suggested gate is one nobody has decided: a person who recorded a gate as Unresolved, with their name, made a
+ * choice, so that gate is listed for a person and never marked by the press.
  */
 
 export const SUGGESTED_SOURCE = "start_suggested";
@@ -64,30 +68,36 @@ export function openGateCount(db: Db, rfp_id: string): number {
 
 export function startGates(db: Db, rfp_id: string): StartGates {
   const open = db
-    .select({ gate_id: requirement_gates.gate_id, requirement_id: requirement_gates.requirement_id, classification: requirement_gates.system_classification, label: requirements.source_label, text: requirements.requirement_text })
+    .select({ gate_id: requirement_gates.gate_id, requirement_id: requirement_gates.requirement_id, classification: requirement_gates.system_classification, decided_by: requirement_gates.decided_by, label: requirements.source_label, text: requirements.requirement_text })
     .from(requirement_gates)
     .innerJoin(requirements, eq(requirements.requirement_id, requirement_gates.requirement_id))
     .where(and(eq(requirement_gates.rfp_id, rfp_id), eq(requirement_gates.final_disposition, "unresolved")))
     .orderBy(asc(requirements.ordinal))
     .all();
   const row = ({ gate_id, requirement_id, label, text }: (typeof open)[number]): StartGateRow => ({ gate_id, requirement_id, label, text });
-  const suggested = open.filter((g) => g.classification === "pass_candidate").map(row);
-  const others = open.filter((g) => g.classification !== "pass_candidate");
+  const isSuggested = (g: (typeof open)[number]) => g.classification === "pass_candidate" && !g.decided_by;
+  const suggested = open.filter(isSuggested).map(row);
+  const others = open.filter((g) => !isSuggested(g));
   return { suggested, forPerson: others.slice(0, FOR_PERSON_SHOWN).map(row), forPersonTotal: others.length, last: lastPress(db, rfp_id) };
 }
 
+/** How many presses back Start looks for one whose Undo still has something to put back. */
+const PRESSES_READ = 20;
+
 function lastPress(db: Db, rfp_id: string): SuggestedPress | null {
-  const latest = db
-    .select()
+  const presses = db
+    .select({ batch: workflow_events.correlation_id, last: sql<number>`max(${workflow_events.sequence})` })
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, rfp_id), eq(workflow_events.event_type, "requirement_gate.disposition_recorded"), like(workflow_events.correlation_id, `${GATE_BATCH_PREFIX}%`), sql`json_extract(${workflow_events.metadata}, '$.source') = ${SUGGESTED_SOURCE}`))
-    .orderBy(desc(workflow_events.sequence))
-    .limit(1)
-    .get();
-  if (!latest || !isSuggestedEvent(latest)) return null;
-  const held = batchEvents(db, rfp_id, latest.correlation_id).filter((e) => stillHeld(db, e) === "held");
-  if (!held.length) return null;
-  return { batch: latest.correlation_id, marked: held.length, by: actorName(latest.actor_id, peopleNames(db)), at: latest.event_at };
+    .groupBy(workflow_events.correlation_id)
+    .orderBy(desc(sql`max(${workflow_events.sequence})`))
+    .limit(PRESSES_READ)
+    .all();
+  for (const { batch } of presses) {
+    const held = batchEvents(db, rfp_id, batch).filter((e) => stillHeld(db, e) === "held");
+    if (held.length) return { batch, marked: held.length, by: actorName(held[0].actor_id, peopleNames(db)), at: held[0].event_at };
+  }
+  return null;
 }
 
 /** One press's gate events, newest first, that nothing has reversed yet. */
@@ -111,7 +121,7 @@ function batchEvents(db: Db, rfp_id: string, batch: string): WorkflowEventRow[] 
   return events.filter((e) => !reversed.has(e.event_id));
 }
 
-/** Whether the gate still holds what the press wrote: its decision and the press's time ("changed since" otherwise, M2). */
+/** Whether the gate still holds what the press wrote: its decision and the press's time ("changed since" otherwise). */
 function stillHeld(db: Db, e: WorkflowEventRow): "held" | "gone" | { changedBy: string | null } {
   const g = e.related_object_id ? db.select().from(requirement_gates).where(eq(requirement_gates.gate_id, e.related_object_id)).get() : undefined;
   if (!g) return "gone";
@@ -130,11 +140,11 @@ export function suggestedGatesToMark(db: Db, input: { rfp_id: string; gate_ids?:
   if (asked && asked.length === 0) return { ok: false, message: "Choose at least one gate." };
   const rows = asked
     ? db.select().from(requirement_gates).where(inArray(requirement_gates.gate_id, asked)).all()
-    : db.select().from(requirement_gates).where(and(eq(requirement_gates.rfp_id, input.rfp_id), eq(requirement_gates.final_disposition, "unresolved"), eq(requirement_gates.system_classification, "pass_candidate"))).all();
+    : db.select().from(requirement_gates).where(and(eq(requirement_gates.rfp_id, input.rfp_id), eq(requirement_gates.final_disposition, "unresolved"), eq(requirement_gates.system_classification, "pass_candidate"), isNull(requirement_gates.decided_by))).all();
   if (!asked && rows.length === 0) return { ok: false, message: "Signet suggested no open gates as met." };
   if (asked && (rows.length !== asked.length || rows.some((g) => g.rfp_id !== input.rfp_id))) return { ok: false, message: "One of those gates is gone. Reload and try again." };
   if (rows.some((g) => g.system_classification !== "pass_candidate")) return { ok: false, message: "Only gates Signet suggested as met are marked together. Decide the others on their rows." };
-  if (rows.some((g) => g.final_disposition !== "unresolved")) return { ok: false, message: "Someone decided one of those gates meanwhile. Reload and try again." };
+  if (rows.some((g) => g.final_disposition !== "unresolved" || g.decided_by)) return { ok: false, message: "Someone decided one of those gates meanwhile. Reload and try again." };
   return { ok: true, rows };
 }
 
@@ -147,7 +157,7 @@ export function recordSuggestedGates(
   const picked = suggestedGatesToMark(db, input);
   if (!picked.ok) return picked;
   const rows = picked.rows;
-  const batch = `${GATE_BATCH_PREFIX}${input.rfp_id}-${Date.now()}`;
+  const batch = `${GATE_BATCH_PREFIX}${input.rfp_id}-${Date.now()}-${randomUUID().slice(0, 8)}`;
   const notes = input.notes?.trim() || SUGGESTED_NOTE;
   db.transaction((tx) => {
     for (const g of rows) {
@@ -159,14 +169,16 @@ export function recordSuggestedGates(
 }
 
 /**
- * One gate of a press taken back: it gets the decision, decider, time and notes it had before (M2), while it still holds
- * what the press wrote. A gate someone changed since stays, `alone`, so Undo takes back the others (M3).
+ * One gate of a press taken back: it gets the decision, decider, time and notes it had before, while it still holds
+ * what the press wrote. A gate someone changed since stays, `alone`, so Undo takes back the others. A gate the other Undo
+ * already put back (Start's card, or Ask's) is left as it is, so the two never undo each other.
  */
 export const reverseSuggestedGate: Reverser = Object.assign(
   (db: Db, e: WorkflowEventRow, by: Parameters<Reverser>[2]) => {
+    if (alreadyReversed(db, e)) return { ok: false as const, why: "Undo already put that gate back.", alone: true as const };
     const held = stillHeld(db, e);
     if (held === "gone") return { ok: false as const, why: "That gate is gone, so there is nothing to put back.", alone: true as const };
-    if (held !== "held") return { ok: false as const, why: `${actorName(held.changedBy, peopleNames(db))} changed it since, and it stays as they set it.`, alone: true as const };
+    if (held !== "held") return { ok: false as const, why: held.changedBy ? `${actorName(held.changedBy, peopleNames(db))} changed it since, and it stays as they set it.` : "It was changed since, and it stays as it is now.", alone: true as const };
     const was = meta(e).was ?? { decided_by: null, decided_at: null, decision_notes: null };
     const previous = (e.previous_state ?? "unresolved") as GateFinalDisposition;
     db.update(requirement_gates).set({ final_disposition: previous, ...was }).where(eq(requirement_gates.gate_id, e.related_object_id!)).run();
@@ -185,6 +197,15 @@ export const reverseSuggestedGate: Reverser = Object.assign(
   { takes: isSuggestedEvent },
 );
 
+/** Whether a reversing event already names this one, from either Undo. */
+function alreadyReversed(db: Db, e: WorkflowEventRow): boolean {
+  return !!db
+    .select({ id: workflow_events.event_id })
+    .from(workflow_events)
+    .where(sql`json_extract(${workflow_events.metadata}, '$.reverses') = ${e.event_id}`)
+    .get();
+}
+
 /** The reason gates taken back on a page carry, which Activity shows beside them. */
 export const UNMARKED_GATES = "Undo put these gates back as they were.";
 
@@ -201,13 +222,15 @@ export function unrecordSuggestedGates(db: Db, principal: Principal, input: { rf
     for (const e of events) {
       const held = stillHeld(txDb(tx), e);
       if (held === "gone") gone += 1;
-      else if (held !== "held") changers.push(actorName(held.changedBy, roster));
+      else if (held !== "held") changers.push(held.changedBy ? actorName(held.changedBy, roster) : "");
       else if (reverseSuggestedGate(txDb(tx), e, by).ok) back += 1;
     }
   });
   const stayed = changers.length;
-  const who = [...new Set(changers)].join(" and ");
-  const stays = stayed ? `${stayed} ${stayed === 1 ? "was" : "were"} changed since by ${who} and ${stayed === 1 ? "stays as they set it" : "stay as they were set"}.` : "";
-  if (!back) return { ok: false, message: stays || "Those gates are gone, so there is nothing to put back." };
-  return { ok: true, message: [`Took back ${count(back, "gate")}.`, stays, gone ? `${count(gone, "gate")} ${gone === 1 ? "is" : "are"} gone.` : ""].filter(Boolean).join(" ") };
+  const named = [...new Set(changers.filter(Boolean))];
+  const whom = named.length && named.length === new Set(changers).size ? ` by ${named.join(" and ")}` : "";
+  const stays = stayed ? `${stayed} ${stayed === 1 ? "was" : "were"} changed since${whom} and ${stayed === 1 ? (whom ? "stays as they set it" : "stays as it is") : "stay as they were set"}.` : "";
+  const goneLine = gone ? `${count(gone, "gate")} ${gone === 1 ? "is" : "are"} gone.` : "";
+  if (!back) return { ok: false, message: [stays, goneLine].filter(Boolean).join(" ") || "Nothing is left to put back." };
+  return { ok: true, message: [`Took back ${count(back, "gate")}.`, stays, goneLine].filter(Boolean).join(" ") };
 }

@@ -95,7 +95,7 @@ function SuggestedPasses({
             return;
           }
           const batch = r.batch;
-          const said = `${r.message.replace(/\.$/, "")} as ${actorName}.`;
+          const said = `${r.message} By ${actorName}.`;
           if (batch) offer({ message: said, undo: async () => { const u = await acts.unrecord(rfpId, batch); router.refresh(); return u; } });
           else toast(said);
           const done = gate_ids;
