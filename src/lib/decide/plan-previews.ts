@@ -303,7 +303,7 @@ export function milestoneStatusPreview(db: Db, i: { rfp_id: string; milestone_id
 
 /**
  * "Confirm tier and plan" on Ask's always-human card, offered only where the page offers it: the RFP is
- * pursued, its plan is drafted and not being redrawn, and there is a tier suggestion. The suggestion is the card's dashed mark,
+ * pursued and its plan is not being redrawn. A plan not drafted yet, or no tier suggestion, stops nothing (D-545). The suggestion is the card's dashed mark,
  * never picked; the kick-off waiver is asked only while no kick-off answers are recorded, as the page asks it. The card stands
  * on the plan, the tier on record and the one suggested, and the kick-off answers.
  */
@@ -314,10 +314,7 @@ export function confirmPreview(db: Db, i: { rfp_id: string }): Preview {
   const last = t.history[0];
   if (t.approved) return nope(last ? `Confirmed: ${label(last.assigned_tier).toLowerCase()} tier, recorded by ${actorName(last.assigned_by)}. The plan is the plan of record.` : "Confirmed. The plan is the plan of record.");
   if (!t.pursued) return nope("The tier and plan are confirmed once the RFP is pursued.");
-  if (!t.milestones.length)
-    return nope(t.planRunning ? "The plan is being drafted. You confirm the tier and the plan together when it is back." : "The plan is not drafted yet. Draft it on Plan & assign, then confirm.");
-  if (!t.suggested) return nope("Run the tier recommendation before assigning a tier.");
-  if (t.planRunning) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it is back.`);
+  if (t.planRunning && t.milestones.length) return nope(`The plan is being redrawn for the ${label(t.tier ?? t.suggested).toLowerCase()} tier. Confirm it on Plan & assign when it is back.`);
   return {
     says: `Confirm the tier and plan for ${rfp.rfp_name}, under your name`,
     shows: { rfp: rfp.rfp_name, suggested: t.suggested, planned_for: t.planned, milestones: t.milestones.length, tasks: t.tasks.length, kickoff_recorded: !!t.kickoff },

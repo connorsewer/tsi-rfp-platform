@@ -23,11 +23,10 @@ import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { bringBackFromExcel, uploadEditedCopy } from "./actions";
 import { ExcelWork } from "@/components/export/excel-work";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
+import { me } from "@/lib/shell/me";
+import { buildProposal, placeholderField } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
-import { stageOfState } from "@/lib/rfp/stages";
 import { InfoTip } from "@/components/tsi/info-tip";
 import { sendPage } from "@/lib/export/send-page";
 
@@ -108,12 +107,10 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   const toChoose = separate.length - withFile.length;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
-  // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. A super admin can take it early, marked as a draft (D-225).
-  const proposalNow = !!frame && proposalOpen(frame.rfp.lifecycle_state);
-  const proposalEarly = !proposalNow && (await seesSuperAdminEdits());
+  // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. D-545: it is open at every stage.
   // D-263: the download stays open, and says how many fields the file would still show as a [bracket]; Draft › Proposal names them.
   // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
-  const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
+  const proposalLeft = frame && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
   // S5a, D-545: what is still open before the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
   const send = closed ? null : sendPage(db, rfp_id);
   const checklistHref = `/rfps/${rfp_id}/submission`;
@@ -227,40 +224,22 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               {frame && (
                 <FileRow
                   name="Branded proposal"
-                  what={proposalNow ? undefined : proposalClosed(frame.rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
-                  tip={proposalNow ? "Set the template, cover and fields on Draft › Proposal; the file here is built from them." : undefined}
+                  tip="Set the template, cover and fields on Draft › Proposal; the file here is built from them."
                   line={
-                    proposalNow ? (
-                      proposalLeft.length > 0 ? (
-                        <p className="text-meta text-pretty">
-                          {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
-                          <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
-                        </p>
-                      ) : (
-                        <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
-                      )
+                    proposalLeft.length > 0 ? (
+                      <p className="text-meta text-pretty">
+                        {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
+                        <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
+                      </p>
                     ) : (
-                      // The step that opens the proposal (proposalClosed): before pursue it is Decision's; after it, Plan's tier or confirm card.
-                      !closed &&
-                      (stageOfState(frame.rfp.lifecycle_state) === "triage" ? (
-                        <TextLink href={`/rfps/${rfp_id}/decision`} className="w-fit text-meta">Record the pursue decision</TextLink>
-                      ) : frame.rfp.lifecycle_state === "planning" ? (
-                        <TextLink href={`/rfps/${rfp_id}/plan#tier-h`} className="w-fit text-meta">Set the support tier</TextLink>
-                      ) : (
-                        <TextLink href={`/rfps/${rfp_id}/plan#confirm-h`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
-                      ))
+                      <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
                     )
                   }
                 >
-                  {word && (proposalNow || proposalEarly) && (
+                  {word && (
                     <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      {proposalNow ? "Download branded .docx" : "Download as a draft"}
-                    </a>
-                  )}
-                  {word && !closed && !proposalNow && !proposalEarly && (
-                    <button type="button" disabled id="export-proposal" className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download branded .docx
-                    </button>
+                    </a>
                   )}
                 </FileRow>
               )}

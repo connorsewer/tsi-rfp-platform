@@ -3,7 +3,7 @@ import type { Db } from "@/lib/domain/db";
 import { rfp_opportunities, workflow_events } from "@/lib/domain/schema";
 import { isDone } from "@/lib/rfp/lifecycle";
 import { COVERS, type Cover } from "./proposal/templates";
-import { proposalOpen, proposalSettings } from "./proposal/build";
+import { proposalSettings } from "./proposal/build";
 import { lastEvent, recordEvent } from "./paths";
 
 /**
@@ -64,7 +64,7 @@ export function reminderRows(db: Db, rfp_id: string): ReminderRow[] {
   const cover: Cover | null = downloaded ? ((COVERS as readonly string[]).includes(String(downloaded.metadata.cover)) ? (downloaded.metadata.cover as Cover) : settings!.cover) : null;
   const offered = (r: Reminder) => {
     if (isDone(rfp.state)) return done(r);
-    if (!downloaded || !proposalOpen(rfp.state)) return done(r);
+    if (!downloaded) return done(r);
     return r === "client_logo" ? cover === "editorial" || done(r) : true;
   };
   const signer = settings?.fields.signer_name?.trim();
