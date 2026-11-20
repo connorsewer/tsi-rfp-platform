@@ -75,7 +75,7 @@ const decisionInput = z.object({
   rationale: z.string().trim().min(1, { error: "Say why. The rationale stays on the record with the decision." }),
   next_action: z.string().trim().min(1, { error: "Say what happens next." }),
   conditions: z.array(z.string()),
-  decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a no-pursue is recorded without one)."),
+  decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a decision is recorded without one)."),
   override_reason: z.string(),
   evidence_reference_ids: z.array(z.string()),
   /**

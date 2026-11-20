@@ -17,25 +17,65 @@ async function backToFull(page: Page) {
   }
 }
 
-test("Lite shows five tabs over the same pages, and Full comes back on the same page", async ({ page }) => {
+test("Lite shows four tabs over the same pages, and Full comes back on the same page", async ({ page }) => {
   await open(page, `${RFP}/drafting/registry`);
   try {
     await page.getByRole("button", { name: "More for this RFP" }).click();
     await page.getByRole("menuitem", { name: "Use Lite" }).click();
     await expect(bar(page)).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${RFP}/drafting/registry$`));
-    await expect(bar(page).getByRole("link")).toHaveText(["Start", "Plan", "Draft", "Sign-off", "Send", "Go or no-go"]);
-    // The facts registry sits under Draft, and Draft's views stay one press away.
+    await expect(bar(page).getByRole("link")).toHaveText(["Start", "Draft", "Sign-off", "Send", "Go or no-go"]);
+    // The facts registry sits under Draft; no second row of views, the breadcrumb names it.
     await expect(bar(page).getByRole("link", { name: "Draft" })).toHaveAttribute("aria-current", "page");
-    await expect(page.getByRole("navigation", { name: "Draft views" }).getByRole("link", { name: "Facts registry" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Draft views" })).toHaveCount(0);
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Draft");
     // An RFP opens on Start in Lite.
     await open(page, RFP);
     await expect(page).toHaveURL(new RegExp(`${RFP}/start$`));
     await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
+    // Plan folded into Start (upload-to-draft P2): an old link to Requirements opens it under Start, and the breadcrumb says so.
+    await open(page, `${RFP}/requirements`);
+    await expect(bar(page).getByRole("link", { name: "Start" })).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Requirements");
     // Send holds Final QA and Debrief, so nothing in Full is out of reach.
     await bar(page).getByRole("link", { name: "Send" }).click();
-    await expect(page.getByRole("navigation", { name: "Send views" }).getByRole("link")).toHaveText(["Final QA", "Export", "Exhibits", "Checklist", "Debrief"]);
+    // Every other view is in More views, grouped by tab, two presses from any page.
+    await page.getByRole("button", { name: "More views" }).click();
+    await expect(page.getByRole("menuitem", { name: "Facts registry" })).toBeVisible();
+    await page.getByRole("menuitem", { name: "Checklist" }).click();
+    await expect(page).toHaveURL(/\/submission$/);
+    await expect(bar(page).getByRole("link", { name: "Send" })).toHaveAttribute("aria-current", "page");
+    // Every view in More views opens in Lite, two presses from here, and is then marked as the place you are.
+    await page.getByRole("button", { name: "More views" }).click();
+    await expect(page.getByRole("menuitem", { name: /^Debrief/ })).toBeAttached();
+    const names = await page.getByRole("menuitem").allTextContents();
+    await page.keyboard.press("Escape");
+    expect(names.length).toBeGreaterThanOrEqual(15);
+    for (const raw of names) {
+      const name = raw.replace("You are here", "").trim();
+      await page.getByRole("button", { name: "More views" }).click();
+      await page.getByRole("menuitem", { name: new RegExp(`^${name}`) }).click();
+      await expect(bar(page)).toBeVisible();
+      await page.getByRole("button", { name: "More views" }).click();
+      await expect(page.getByRole("menuitem", { name: new RegExp(`^${name}`) })).toHaveAttribute("aria-current", "page");
+      await page.keyboard.press("Escape");
+    }
+    await page.getByRole("button", { name: "More views" }).click();
+    await page.getByRole("menuitem", { name: /^Checklist/ }).click();
+    // At a computer width a long status ("Drafting 209 answers, 21 done") beside the bar never scrolls a tab out of sight: the status moves to
+    // its own line first. The fixture runs no job, so this builds the status row by hand: it proves the bar's layout, not the live status.
+    const status = "Drafting 209 answers, 21 done · reading the last file now";
+    if (await page.locator("[data-chain]").count()) await page.locator("[data-chain]").first().evaluate((el, text) => void (el.textContent = text), status);
+    else
+      await page.evaluate((text) => {
+        const row = document.querySelector('nav[aria-label="RFP"]')?.parentElement?.parentElement;
+        const s = document.createElement("div");
+        s.setAttribute("data-chain", "");
+        s.className = "flex min-w-64 flex-1 basis-64 justify-end py-1.5 empty:hidden";
+        s.textContent = text;
+        row?.appendChild(s);
+      }, status);
+    expect(await bar(page).evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(page.getByRole("button", { name: /^Use Full/ })).toBeInViewport();
     // More holds the same way back, which is always in view on a phone.
@@ -46,7 +86,7 @@ test("Lite shows five tabs over the same pages, and Full comes back on the same 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.getByRole("button", { name: /^Use Full/ }).click();
     await expect(page.getByRole("navigation", { name: "Stages" })).toBeVisible();
-    await expect(page).toHaveURL(new RegExp(`${RFP}/export$`));
+    await expect(page).toHaveURL(new RegExp(`${RFP}/submission$`));
   } finally {
     await backToFull(page);
   }

@@ -172,8 +172,8 @@ describe("a graphic in an answer, as Ask reads it", () => {
     const db = openDb(":memory:");
     const rfp_id = db.insert(S.rfp_opportunities).values({ rfp_name: "SGI RFP", issuer_name: "SGI", lifecycle_state: "drafting" }).returning().get().rfp_id;
     const pic = "b".repeat(64);
-    db.insert(S.exhibit_versions).values({ version_id: "v1", exhibit_id: "e1", n: 1, name: "Org chart.png", ext: ".png", mime: "image/png", size_bytes: 1, sha256: pic, stored_path: "x", how: "upload", added_by: "joanna.neal" }).run();
-    db.insert(S.rfp_exhibits).values({ exhibit_id: "e1", rfp_id, version_id: "v1", added_by: "joanna.neal" } as typeof S.rfp_exhibits.$inferInsert).run();
+    db.insert(S.exhibit_versions).values({ version_id: "v1", exhibit_id: "e1", n: 1, name: "Org chart.png", ext: ".png", mime: "image/png", size_bytes: 1, sha256: pic, stored_path: "x", how: "upload", added_by: "joana.neal" }).run();
+    db.insert(S.rfp_exhibits).values({ exhibit_id: "e1", rfp_id, version_id: "v1", added_by: "joana.neal" } as typeof S.rfp_exhibits.$inferInsert).run();
     expect(figureNamer(db, rfp_id)("e1")).toBe("Org chart.png");
     // A failed read reads as the name alone, never an empty description.
     db.insert(S.picture_reads).values({ sha256: pic, status: "failed", message: "The AI service did not answer." }).run();

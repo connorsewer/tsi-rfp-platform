@@ -9,17 +9,17 @@ import { isChecking } from "@/lib/draft/check-answer";
 import { answerVersion, named, versionOf } from "@/lib/draft/drafting-previews";
 import { clip } from "@/lib/text/clip";
 import { headingOf } from "@/lib/text/rich";
-import { reviewFor, splitHeading, type Words } from "./added-words";
+import { splitHeading, type AddedWords, type Words } from "./added-words";
 
-export { addedWordsOf, headingSaid, HEADING_CHARS, reviewFor, splitHeading, type Words } from "./added-words";
+export { addedWordsIn, addedWordsOf, addedWordsOn, addedWordsShown, headingSaid, HEADING_CHARS, reviewFor, splitHeading, type AddedWords, type Words } from "./added-words";
 
 /**
  * D-421. A writer's own words added to an answer from Ask's card. The drafter never writes a
  * commitment no source holds (D-420), so when the writer gives the words themselves, Ask words them
  * from the writer's message alone, and the writer presses. The words land as their own paragraph,
  * at the end of the answer or of one section the writer picks, with nothing else changed. They have no
- * source, so the checks mark them, and the version waits for an expert's review: a person stated
- * them, nobody confirmed them.
+ * source, so the checks mark them, and the answer marks them with who added them (D-540). No expert is asked on
+ * their account: the writer asks one if they want to, and nothing approves them in bulk or takes them into the library.
  */
 
 export interface AddWordsInput {
@@ -131,12 +131,12 @@ export function addWordsPreview(db: Db, i: AddWordsInput): ActionPreview | Actio
   };
 }
 
-/** The new version's words and its review, checked again at the press. */
-export function addWordsPlan(db: Db, i: AddWordsInput, name: string): { response_item_id: string; response_text: string; review: string; label: string; heading: string | null } | ActionRefusal {
+/** The new version's words and what its event records of the addition, checked again at the press. */
+export function addWordsPlan(db: Db, i: AddWordsInput, name: string): { response_item_id: string; response_text: string; added: AddedWords; label: string; heading: string | null } | ActionRefusal {
   const preview = addWordsPreview(db, i);
   if ("code" in preview) return preview;
   const found = addable(db, i);
   if ("ok" in found) return found;
   const next = withWords(found.a.response_text, found.words, i.place ?? AT_END)!;
-  return { response_item_id: found.a.response_item_id, response_text: next, review: reviewFor(name, found.words.body), label: named(found.q), heading: found.words.heading };
+  return { response_item_id: found.a.response_item_id, response_text: next, added: { by: name, words: found.words.body, heading: found.words.heading }, label: named(found.q), heading: found.words.heading };
 }

@@ -1,4 +1,6 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { reviewFor } from "./added-words";
 import { openDb, type Db } from "@/lib/domain/db";
 import { ai_runs, requirements, response_items, rfp_opportunities, type GovernanceFlag } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/domain/events";
@@ -68,6 +70,36 @@ function logRead(db: Db, requirement: string, answer: string, probability: numbe
 }
 
 const amber = (kind: Flag["kind"]): Flag => ({ kind, verdict: "amber", claim_text: "TSI has served utilities since 1998.", detail: "" });
+
+describe("words a person added through Ask (D-540)", () => {
+  const ADDED = "TSI will return aged accounts at no cost.";
+  const added = (db: Db, rfp_id: string, id: string, words: string) => {
+    const item = db.select().from(response_items).all().find((r) => r.response_item_id === id)!;
+    recordEvent(db, { correlation_id: "t", rfp_id, event_type: "response_item.edited", actor_type: "user", actor_id: "nikki.parker", related_object_type: "response_item", related_object_id: id, metadata: { requirement_id: item.requirement_id, version: item.version, added_words: { by: "Nikki Parker", words, heading: null } } });
+  };
+
+  it("keeps out an answer that still holds them, even when the checks only flag their source", () => {
+    const { db, rfp_id, answer } = setup();
+    const id = answer("Describe returns.", `TSI has served utilities since 1998. ${ADDED}`, { flags: [{ ...amber("citation_check"), claim_text: ADDED }] });
+    expect(cleanAnswerIds(db, rfp_id)).toEqual([id]);
+    added(db, rfp_id, id, ADDED);
+    expect(cleanAnswerIds(db, rfp_id)).toEqual([]);
+  });
+
+  it("never holds back a version written under D-421: its review line only marks the words on the page", () => {
+    const { db, rfp_id, answer } = setup();
+    const id = answer("Describe returns.", `TSI has served utilities since 1998. ${ADDED}`);
+    db.update(response_items).set({ required_domain_reviews: [reviewFor("Nikki Parker", ADDED)] }).where(eq(response_items.response_item_id, id)).run();
+    expect(cleanAnswerIds(db, rfp_id)).toEqual([id]);
+  });
+
+  it("lets it in again once a person has rewritten the words as their own", () => {
+    const { db, rfp_id, answer } = setup();
+    const id = answer("Describe returns.", "TSI has served utilities since 1998. TSI returns aged accounts free of charge.");
+    added(db, rfp_id, id, ADDED);
+    expect(cleanAnswerIds(db, rfp_id)).toEqual([id]);
+  });
+});
 
 describe("clean answers (D-530)", () => {
   const cases: Array<{ name: string; flags?: Flag[]; profile?: Partial<typeof FULL>; binding?: number; text?: string; clean: boolean; strict: boolean }> = [

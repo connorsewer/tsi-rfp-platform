@@ -1,0 +1,77 @@
+{
+ "key": "663de5886588bc438fea3600cf62ac84",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_08ac9629a3970987006afdf046a05487d1bbedc9c61b08baae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ac9629a3970987006afdf046a05487d1bbedc9c61b08baae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_08ac9629a3970987006afdf046a05487d1bbedc9c61b08baae",
+   "delta": "I drafted a question for Xena Patel asking whether availability is measured and reported quarterly, and how it is calculated, including exclusions. It waits on Review for you to approve sending it. [[⟨id:28⟩]]\n\nXena’s earlier reply says uptime is reported quarterly, while the current draft says it is measured monthly. The new question does not resolve that difference yet. [[⟨id:27⟩]][[⟨id:23⟩]]\n\nUndo this turn reverses the draft."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_08ac9629a3970987006afdf046a05487d1bbedc9c61b08baae",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_08ac9629a3970987006afdf046a05487d1bbedc9c61b08baae",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19946,
+     "noCache": 3,
+     "cacheRead": 19587,
+     "cacheWrite": 356
+    },
+    "outputTokens": {
+     "total": 151,
+     "text": 151,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19946,
+     "input_tokens_details": {
+      "cache_write_tokens": 356,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 356
+      },
+      "cached_tokens": 19587
+     },
+     "output_tokens": 151,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20097
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_08ac9629a3970987006afdf045b4d887d1af43e233b0dee9ce",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

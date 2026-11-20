@@ -1,0 +1,77 @@
+{
+ "key": "1203123e879a3eedad838f8e2667d912",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_029c4278e113e4b6006afe1a4549f487d1835a156978c1409e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029c4278e113e4b6006afe1a4549f487d1835a156978c1409e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_029c4278e113e4b6006afe1a4549f487d1835a156978c1409e",
+   "delta": "For any RFP, open **Plan & assign**. In **Who works on it**, select **Change** to set the RFP’s writer. To give specific questions to a writer, select **Assign questions** instead. [[/rfps/⟨id:4⟩/plan]]\n\nThe button below takes you to **Plan & assign** for the SGI RFP shown on Today. For a different RFP, open that RFP’s Plan & assign page."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_029c4278e113e4b6006afe1a4549f487d1835a156978c1409e",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_029c4278e113e4b6006afe1a4549f487d1835a156978c1409e",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 17175,
+     "noCache": 3,
+     "cacheRead": 17048,
+     "cacheWrite": 124
+    },
+    "outputTokens": {
+     "total": 115,
+     "text": 115,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 17175,
+     "input_tokens_details": {
+      "cache_write_tokens": 124,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 124
+      },
+      "cached_tokens": 17048
+     },
+     "output_tokens": 115,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 17290
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_029c4278e113e4b6006afe1a44673887d1ad5e143a7ab4f053",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

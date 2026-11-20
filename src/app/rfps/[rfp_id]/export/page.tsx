@@ -1,5 +1,5 @@
 import { countLocale } from "@/lib/format/count";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
 import { UploadCopy } from "@/components/export/upload-copy";
@@ -23,11 +23,10 @@ import { takesWord } from "@/lib/export/takes-word";
 import type { ExportEventRow } from "@/lib/export/paths";
 import { bringBackFromExcel, uploadEditedCopy } from "./actions";
 import { ExcelWork } from "@/components/export/excel-work";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
-import { buildProposal, placeholderField, proposalClosed, proposalOpen } from "@/lib/export/proposal/build";
+import { me } from "@/lib/shell/me";
+import { buildProposal, placeholderField } from "@/lib/export/proposal/build";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { isClosed } from "@/lib/rfp/lifecycle";
-import { stageOfState } from "@/lib/rfp/stages";
 import { InfoTip } from "@/components/tsi/info-tip";
 import { sendPage } from "@/lib/export/send-page";
 
@@ -108,19 +107,17 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
   const toChoose = separate.length - withFile.length;
   // A closed RFP's export is a record to download from; nothing waits to be approved or uploaded.
   const closed = !!frame && isClosed(frame.rfp.lifecycle_state);
-  // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. A super admin can take it early, marked as a draft (D-225).
-  const proposalNow = !!frame && proposalOpen(frame.rfp.lifecycle_state);
-  const proposalEarly = !proposalNow && (await seesSuperAdminEdits());
+  // D-251: the branded proposal's file is here with the others; its look and fields stay on Draft › Proposal. D-545: it is open at every stage.
   // D-263: the download stays open, and says how many fields the file would still show as a [bracket]; Draft › Proposal names them.
   // A proposal that can't be filled (a template error) leaves the line as it was rather than break Export; its download says why.
-  const proposalLeft = proposalNow && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
-  // S5a: what stops the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
+  const proposalLeft = frame && !closed ? await buildProposal(db, rfp_id).then((b) => [...new Set(b.unfilled.map((p) => placeholderField(p).label))], () => []) : [];
+  // S5a, D-545: what is still open before the send, each with its place; the acts that follow it stay on Checklist (Signet never sends).
   const send = closed ? null : sendPage(db, rfp_id);
   const checklistHref = `/rfps/${rfp_id}/submission`;
 
-  // S5a: an open RFP's Export leads with what stops the send, so it has no rail; the lines the stop list does not say sit under it.
+  // S5a: an open RFP's Export leads with what is still open, so it has no rail; the lines the open list does not say sit under it.
   const readyToSend = !!send && send.stops.length === 0 && !send.authorized;
-  const hasNotes = places.toConfirm > 0 || marks.unmarked > 0 || marks.no_cost > 0;
+  const hasNotes = places.toConfirm > 0 || places.placedBySignet > 0 || marks.unmarked > 0 || marks.no_cost > 0;
   const sendNotes = (
     <>
       {/* D-250: a place nobody has confirmed still goes out where it was suggested; the Word documents only leave out a place a person set. */}
@@ -128,6 +125,13 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
         <Quiet>
           {countLocale(places.toConfirm, "answer")} {places.toConfirm === 1 ? "goes" : "go"} somewhere other than Word on a suggestion nobody has confirmed.{" "}
           <TextLink inline href={`/rfps/${rfp_id}/requirements`}>Confirm on Requirements</TextLink>
+        </Quiet>
+      )}
+      {/* Item 4 S2: a record of what Signet placed outside Word, so the team can look before export. Never a stop. */}
+      {places.placedBySignet > 0 && (
+        <Quiet>
+          {countLocale(places.placedBySignet, "answer")} {places.placedBySignet === 1 ? "goes" : "go"} outside Word, placed by Signet.{" "}
+          <TextLink inline href={`/rfps/${rfp_id}/requirements`}>See them on Requirements</TextLink>
         </Quiet>
       )}
       {/* D-451: the buyer's X columns. Neither line blocks the download. */}
@@ -177,7 +181,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
       <StageColumns rail={rail} railLabel="Checks before export, and the export">
         <div className="flex flex-col gap-card-gap">
           {send && (
-            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing stops the send." : `${countLocale(send.stops.length, "thing")} ${send.stops.length === 1 ? "stops" : "stop"} the send.`}>
+            <Section id="s-stops" title={send.stops.length === 0 ? "Nothing is open before the send." : `${countLocale(send.stops.length, "thing")} still open before the send.`}>
               {/* Clear and with no notes, the title is the whole card (Design). */}
               {(send.stops.length > 0 || hasNotes) && (
                 <>
@@ -191,7 +195,8 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                       ))}
                     </ul>
                   )}
-                  {send.stops.length > 0 && <Quiet>You can make a draft copy of every file at any time.</Quiet>}
+                  {/* D-545: nothing here stops the send; the authorization and the receipt record what was open. */}
+                  {send.stops.length > 0 && <Quiet>None of these stops the send. Signet records what was open when it goes.</Quiet>}
                   {sendNotes}
                 </>
               )}
@@ -204,7 +209,7 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
                 what={
                   <>
                     {open > 0 ? `${countLocale(open, "answer")} not yet approved are listed at the end.` : "Approved answers in requirement order, with sources and checks."}
-                    {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} a person sent somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
+                    {places.leftOut > 0 && <> {countLocale(places.leftOut, "answer")} that {places.leftOut === 1 ? "goes" : "go"} somewhere else {places.leftOut === 1 ? "is" : "are"} left out.</>}
                   </>
                 }
                 tip="Approved answers in requirement order, with sources and checks. Anything still open is listed at the end under “Not yet approved”."
@@ -219,40 +224,22 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               {frame && (
                 <FileRow
                   name="Branded proposal"
-                  what={proposalNow ? undefined : proposalClosed(frame.rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
-                  tip={proposalNow ? "Set the template, cover and fields on Draft › Proposal; the file here is built from them." : undefined}
+                  tip="Set the template, cover and fields on Draft › Proposal; the file here is built from them."
                   line={
-                    proposalNow ? (
-                      proposalLeft.length > 0 ? (
-                        <p className="text-meta text-pretty">
-                          {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
-                          <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
-                        </p>
-                      ) : (
-                        <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
-                      )
+                    proposalLeft.length > 0 ? (
+                      <p className="text-meta text-pretty">
+                        {countLocale(proposalLeft.length, "field")} {proposalLeft.length === 1 ? "is still a [bracket]" : "are still [brackets]"} in the file.{" "}
+                        <TextLink inline href={`/rfps/${rfp_id}/drafting/proposal`}>Fill them in on Draft › Proposal</TextLink>
+                      </p>
                     ) : (
-                      // The step that opens the proposal (proposalClosed): before pursue it is Decision's; after it, Plan's tier or confirm card.
-                      !closed &&
-                      (stageOfState(frame.rfp.lifecycle_state) === "triage" ? (
-                        <TextLink href={`/rfps/${rfp_id}/decision`} className="w-fit text-meta">Record the pursue decision</TextLink>
-                      ) : frame.rfp.lifecycle_state === "planning" ? (
-                        <TextLink href={`/rfps/${rfp_id}/plan#tier-h`} className="w-fit text-meta">Set the support tier</TextLink>
-                      ) : (
-                        <TextLink href={`/rfps/${rfp_id}/plan#confirm-h`} className="w-fit text-meta">Confirm the tier and plan</TextLink>
-                      ))
+                      <TextLink href={`/rfps/${rfp_id}/drafting/proposal`} className="w-fit text-meta">Set up the proposal</TextLink>
                     )
                   }
                 >
-                  {word && (proposalNow || proposalEarly) && (
+                  {word && (
                     <a id="export-proposal" href={`/rfps/${rfp_id}/drafting/proposal/file`} download className={buttonVariants({ variant: "outline", size: "sm" })}>
-                      {proposalNow ? "Download branded .docx" : "Download as a draft"}
-                    </a>
-                  )}
-                  {word && !closed && !proposalNow && !proposalEarly && (
-                    <button type="button" disabled id="export-proposal" className={buttonVariants({ variant: "outline", size: "sm" })}>
                       Download branded .docx
-                    </button>
+                    </a>
                   )}
                 </FileRow>
               )}
@@ -376,10 +363,15 @@ export default async function ExportPage({ params, searchParams }: PageProps<"/r
               ) : send.authorized ? (
                 <Link href={`${checklistHref}#s-receipt`} className={cn(buttonVariants({ variant: "default", size: "sm" }), "w-fit")}>It went out</Link>
               ) : (
-                // D-529 is pending Connor: while anything stops the send, an authorization still takes written conditions.
-                <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
-                  {send.stops.length ? "Authorize anyway, with a reason" : "Ready to send"}
-                </Link>
+                // D-545: authorizing in Signet is a record, never a step the send waits on; a receipt can be recorded without one.
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  {/* Rule 8: Signet never sends, so the press names the record it makes. */}
+                  {send.stops.length === 0 && <p className="w-full text-table text-pretty">Ready to send.</p>}
+                  <Link href={`${checklistHref}#s-authorize`} className={cn(buttonVariants({ variant: send.stops.length ? "outline" : "default", size: "sm" }), "w-fit")}>
+                    {send.stops.length ? "Authorize anyway" : "Authorize the submission"}
+                  </Link>
+                  <TextLink href={`${checklistHref}#s-receipt`}>It already went out</TextLink>
+                </div>
               )}
             </Section>
           )}

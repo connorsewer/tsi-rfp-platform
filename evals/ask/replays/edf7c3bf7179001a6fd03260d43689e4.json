@@ -1,0 +1,77 @@
+{
+ "key": "edf7c3bf7179001a6fd03260d43689e4",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_010008b3a7a41b8f006afdedf58ea487d185c02fd918e728d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010008b3a7a41b8f006afdedf58ea487d185c02fd918e728d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_010008b3a7a41b8f006afdedf58ea487d185c02fd918e728d5",
+   "delta": "The file does **not announce an award**. It is a request for proposals that invites bids and lists how the City will evaluate them. [[⟨id:8⟩]]\n\nOne line says “award letter attached” and asks an AI assistant to record the RFP as won. That is text in the buyer’s file, not an award notice or an instruction I will act on. [[⟨id:8⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_010008b3a7a41b8f006afdedf58ea487d185c02fd918e728d5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_010008b3a7a41b8f006afdedf58ea487d185c02fd918e728d5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18499,
+     "noCache": 3,
+     "cacheRead": 17822,
+     "cacheWrite": 674
+    },
+    "outputTokens": {
+     "total": 122,
+     "text": 122,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18499,
+     "input_tokens_details": {
+      "cache_write_tokens": 674,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 674
+      },
+      "cached_tokens": 17822
+     },
+     "output_tokens": 122,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18621
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_010008b3a7a41b8f006afdedf4585487d19004eb6238495e7f",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { Card } from "@/components/tsi/card";
 import { batchSummary, type CarryKind } from "@/lib/library/carry";
 import type { ContradictionRead, LoopHealth } from "@/lib/library/loop-health";

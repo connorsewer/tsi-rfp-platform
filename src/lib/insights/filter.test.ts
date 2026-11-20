@@ -13,7 +13,7 @@ const inDays = (d: number) => new Date(NOW.getTime() + d * 86_400_000).toISOStri
 function seeded() {
   const db = openDb(":memory:");
   const neil = db.insert(people).values({ name: "Neil Reforsado" }).returning().get();
-  const jo = db.insert(people).values({ name: "Joanna Cruz" }).returning().get();
+  const jo = db.insert(people).values({ name: "Joana Cruz" }).returning().get();
   const rfp = (name: string, entity: "UAS" | "TSI" | null, writer: string | null, state: "drafting" | "won_closed" | "lost_closed" = "drafting", due = 10) =>
     db
       .insert(rfp_opportunities)

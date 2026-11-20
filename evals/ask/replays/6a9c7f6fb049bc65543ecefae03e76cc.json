@@ -1,0 +1,77 @@
+{
+ "key": "6a9c7f6fb049bc65543ecefae03e76cc",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0a367219bbe3c7a4006afded35db6887d1a88e437146fa50b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a367219bbe3c7a4006afded35db6887d1a88e437146fa50b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0a367219bbe3c7a4006afded35db6887d1a88e437146fa50b2",
+   "delta": "Xena Patel’s question is awaiting a reply and is due October 8. [[⟨id:12⟩]] You can check it on Today and copy another reminder when it is due within a day or late."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0a367219bbe3c7a4006afded35db6887d1a88e437146fa50b2",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0a367219bbe3c7a4006afded35db6887d1a88e437146fa50b2",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19436,
+     "noCache": 3,
+     "cacheRead": 19251,
+     "cacheWrite": 182
+    },
+    "outputTokens": {
+     "total": 66,
+     "text": 66,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19436,
+     "input_tokens_details": {
+      "cache_write_tokens": 182,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 182
+      },
+      "cached_tokens": 19251
+     },
+     "output_tokens": 66,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19502
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0a367219bbe3c7a4006afded347d0487d1bf23d4e088b3f4e0",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
