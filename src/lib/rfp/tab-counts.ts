@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { listStates } from "@/lib/extract/list-confirm";
+import { openGateCount } from "@/lib/extract/gate-suggested";
 import { unsureOf } from "@/lib/extract/read-scope";
 import { buyerQaCounts } from "./buyer-questions";
 import { CLOSED_STATES } from "./lifecycle";
@@ -8,8 +9,8 @@ import { CLOSED_STATES } from "./lifecycle";
 /**
  * Upload-to-draft P2b: the one number for Lite Start. The Start tab, the Start title and Today read it here, so the
  * three cannot disagree (Design MUST), and the number is what Start lists for a person: rows Signet is unsure of
- * (read-scope.ts, as Start's cards count them) and questions for the buyer drafted but not sent. Open gates join it with
- * Start's gates card (P2b-2), never before, so the number never counts what the page does not show.
+ * (read-scope.ts, as Start's cards count them), open gates (P2b-2's card: Signet's suggestions too, since each still waits
+ * on a person's press, and the tab drops by them after it), and questions for the buyer drafted but not sent.
  *
  * Speed (Code M1): the bar sits in the RFP layout, which renders on every RFP page, and `listStates` reads every read and
  * row of the RFP. So the count is kept until the RFP changes: its key is a few indexed aggregates (the RFP's newest event,
@@ -20,6 +21,8 @@ import { CLOSED_STATES } from "./lifecycle";
  */
 export interface StartCount {
   unsure: number;
+  /** Gates not decided yet, the ones Signet suggested as met included (Start's gates card). A gate marked Not a gate is decided. */
+  gates: number;
   /** Questions for the buyer drafted but not sent. */
   buyer: number;
   total: number;
@@ -37,15 +40,16 @@ export function startCount(db: Db, rfp_id: string, known?: { unsure: number }): 
   return count;
 }
 
-const NONE: StartCount = { unsure: 0, buyer: 0, total: 0 };
+const NONE: StartCount = { unsure: 0, gates: 0, buyer: 0, total: 0 };
 const memos = new WeakMap<Db, Map<string, { key: string; count: StartCount }>>();
 
 /** The count read fresh, with no memo: what `startCount` keeps. `known.unsure` spares a caller that already summed the
  * read-scope states (the Start page) a second `listStates`. */
 export function countNow(db: Db, rfp_id: string, known?: { unsure: number }): StartCount {
   const unsure = known?.unsure ?? listStates(db, rfp_id).reduce((n, s) => n + unsureOf(s), 0);
+  const gates = openGateCount(db, rfp_id);
   const buyer = buyerQaCounts(db, rfp_id).drafts;
-  return { unsure, buyer, total: unsure + buyer };
+  return { unsure, gates, buyer, total: unsure + gates + buyer };
 }
 
 /** What changes when anything Start counts changes; each part is an indexed read on the RFP. */

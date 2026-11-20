@@ -58,7 +58,7 @@ import { openRfps } from "@/lib/intake/addenda";
 import { routeChoices } from "@/lib/intake/intake-view";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
-import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { recordGateDisposition, recordSuggestedGatesAction, unrecordSuggestedGatesAction } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner, decideCrmMatchAction, settlePastDeadlineAction } from "@/app/work/actions";
 import { CrmMatchForm } from "@/components/today/crm-match-form";
 import { openMatchSuggestions } from "@/lib/crm/match";
@@ -281,7 +281,7 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
         nextHref={nextHref}
         head={head}
         record={recordGateDisposition}
-        recordPasses={recordSuggestedPasses}
+        suggested={{ record: recordSuggestedGatesAction, unrecord: unrecordSuggestedGatesAction }}
       />
     );
   }

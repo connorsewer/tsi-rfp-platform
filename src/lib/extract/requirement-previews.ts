@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { ActionPreview } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -19,6 +19,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
+import { SUGGESTED_NOTE, suggestedGatesToMark } from "./gate-suggested";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, tooLong, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
@@ -353,6 +354,27 @@ export function gatePreview(db: Db, i: { rfp_id: string; gate_id: string }): Pre
     versions: { [`requirement_gates:${g.gate_id}`]: digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes), ...rowVersion(r) },
     offers: { final_disposition: { suggested: suggestedDisposition(g.system_classification) } },
     form: gateFormProps(i.rfp_id, { gate_id: g.gate_id, disposition: g.final_disposition, classification: g.system_classification }),
+    from: "buyer_file",
+  };
+}
+
+/**
+ * Upload-to-draft P2b-2: the gates Signet suggested as met, marked together under the person's name (Start's gates card).
+ * Refuses what the press refuses, in its words (`suggestedGatesToMark`), and names the rows it marks.
+ */
+export function suggestedGatesPreview(db: Db, i: { rfp_id: string; gate_ids?: string[]; notes?: string }): Preview {
+  const picked = suggestedGatesToMark(db, i);
+  if (!picked.ok) return nope(picked.message);
+  const rows = db.select().from(requirements).where(inArray(requirements.requirement_id, picked.rows.map((g) => g.requirement_id))).all();
+  const names = rows.sort((a, b) => a.ordinal - b.ordinal).map(named);
+  const shown = names.slice(0, 10).join(", ") + (names.length > 10 ? `, and ${count(names.length - 10, "more")}` : "");
+  return {
+    says: `Mark ${count(picked.rows.length, "gate")} Signet suggested as met under your name: ${shown}`,
+    shows: { gates: picked.rows.length, rows: names, notes: i.notes?.trim() || SUGGESTED_NOTE },
+    versions: Object.fromEntries([
+      ...picked.rows.map((g) => [`requirement_gates:${g.gate_id}`, digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes)] as const),
+      ...rows.flatMap((r) => Object.entries(rowVersion(r))),
+    ]),
     from: "buyer_file",
   };
 }

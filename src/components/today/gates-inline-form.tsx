@@ -5,7 +5,7 @@ import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 import { GateForm } from "@/components/extract/gate-form";
-import { SuggestedPassesDisclosure, type GateRow } from "@/components/extract/suggested-passes";
+import { SuggestedPassesDisclosure, type GateRow, type SuggestedActs } from "@/components/extract/suggested-passes";
 import { encode } from "@/components/tsi/governance-map";
 import { Button } from "@/components/ui/button";
 import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
@@ -28,7 +28,7 @@ export function GatesInlineForm({
   nextHref,
   head,
   record,
-  recordPasses,
+  suggested,
 }: {
   rfpId: string;
   actorId: string;
@@ -37,7 +37,7 @@ export function GatesInlineForm({
   nextHref: string;
   head: React.ReactNode;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
-  recordPasses: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  suggested: SuggestedActs;
 }) {
   const ids = useId();
   const router = useRouter();
@@ -120,7 +120,7 @@ export function GatesInlineForm({
             actorId={actorId}
             actorName={actorName}
             passes={passes}
-            recordPasses={recordPasses}
+            acts={suggested}
             onRecorded={(done) => {
               const left = gates.filter((g) => !done.includes(g.gate.gate_id));
               if (left.length === 0) {

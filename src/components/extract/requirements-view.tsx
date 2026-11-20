@@ -13,7 +13,7 @@ import { FacetMenu } from "@/components/tsi/facet-menu";
 import { usePhone } from "@/components/tsi/use-phone";
 import { activatable, typingIn } from "@/components/library/keys";
 import { useKeys } from "@/components/shell/keymap";
-import { SuggestedPassesDisclosure, type GateRow } from "./suggested-passes";
+import { SuggestedPassesDisclosure, type GateRow, type SuggestedActs } from "./suggested-passes";
 import { CitationList, Dock, RowLink, type DockStep } from "@/components/package/dock";
 import { formatDateTime } from "@/components/rfp/dates";
 import { monthDay } from "@/lib/format/date";
@@ -395,7 +395,7 @@ export function RequirementsView({
   actorId,
   actorName,
   record,
-  recordPasses,
+  suggestedActs,
   readCoverage,
   edit: sentEdit,
   confirm,
@@ -415,7 +415,7 @@ export function RequirementsView({
   actorId: string;
   actorName: string;
   record: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
-  recordPasses?: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  suggestedActs?: SuggestedActs;
   readCoverage?: (rfp_id: string) => Promise<GateActionResult>;
   /** Add, correct and remove questions and required artifacts. Left out for a viewer. */
   edit?: EditActs;
@@ -864,8 +864,8 @@ export function RequirementsView({
         </p>
       )}
 
-      {p.filter === "gates" && passes.length > 1 && recordPasses && (
-        <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-7" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} recordPasses={recordPasses} />
+      {p.filter === "gates" && passes.length > 1 && suggestedActs && (
+        <SuggestedPassesDisclosure className="shrink-0 border-t border-border px-4 py-2.5 @xl:px-7" rfpId={rfpId} actorId={actorId} actorName={actorName} passes={passes} acts={suggestedActs} />
       )}
 
       <div className="flex min-h-0 flex-1">

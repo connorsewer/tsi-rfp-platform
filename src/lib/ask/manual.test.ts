@@ -66,7 +66,7 @@ describe("Ask's manual", () => {
     // An always-human act Ask puts on its card leaves the list, as marking a form provided outside the library and
     // recording a gate's disposition have.
     // D-196: confirming a requirements list has no card, so it shares Requirements' line.
-    expect(writer).toContain("- Undo a Confirm all, undo a read of the instructions, record the suggested passes, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
+    expect(writer).toContain("- Undo a Confirm all, undo a read of the instructions, confirm the requirements list or confirm a scanned row's words: a writer or a super admin, on Requirements.");
     expect(writer).not.toContain("Record a gate's decision");
     // D-536: a writer changes the kick-off questions, so Ask takes it and it leaves the list.
     expect(writer).not.toContain("Change the kick-off questions");

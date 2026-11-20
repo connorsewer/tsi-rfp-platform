@@ -8,13 +8,20 @@ import { toast } from "sonner";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
-import type { GateActionResult } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { useUndo } from "@/components/shell/undo";
 import type { RequirementView } from "@/lib/extract/requirements-view";
 import { cn } from "@/lib/utils";
 import { FormError } from "@/components/tsi/form-error";
 import { LINK_ALONE } from "@/components/tsi/text-link";
 
 export type GateRow = RequirementView & { gate: NonNullable<RequirementView["gate"]> };
+
+type Said = { ok: boolean; message: string; batch?: string };
+/** Upload-to-draft P2b-2: marking the gates Signet suggested as met (gate_record_suggested), and that press's Undo. */
+export interface SuggestedActs {
+  record: (rfp_id: string, gate_ids?: string[], notes?: string) => Promise<Said>;
+  unrecord: (rfp_id: string, batch: string) => Promise<Said>;
+}
 
 /** "Record the N likely passes together", opening the form below it. One disclosure for Gates and Today. */
 export function SuggestedPassesDisclosure({ className, ...props }: Parameters<typeof SuggestedPasses>[0] & { className?: string }) {
@@ -42,34 +49,34 @@ export function SuggestedPassesDisclosure({ className, ...props }: Parameters<ty
 }
 
 /**
- * The suggested passes, settled together (Today's gates act and the Gates filter).
- * Nothing is checked until the person checks it, and the one rationale they write is recorded
- * on every gate, each as its own decision under their name.
+ * The suggested passes, settled together (Today's gates act and the Gates filter). Nothing is checked until the person
+ * checks it. Each is recorded as its own pass under their name, with their words if they write any (D-545: optional), and
+ * the press has one Undo, gate by gate (gate_record_suggested, as Start's gates card).
  */
 function SuggestedPasses({
   rfpId,
-  actorId,
   actorName,
   passes,
-  recordPasses,
+  acts,
   onRecorded,
 }: {
   rfpId: string;
   actorId: string;
   actorName: string;
   passes: GateRow[];
-  recordPasses: (rfp_id: string, formData: FormData) => Promise<GateActionResult>;
+  acts: SuggestedActs;
   /** Called with the gate ids just recorded; the default refreshes the page. */
   onRecorded?: (gate_ids: string[]) => void;
 }) {
   const ids = useId();
   const router = useRouter();
+  const { offer } = useUndo();
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [notes, setNotes] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const picked = passes.filter((g) => checked.has(g.gate.gate_id));
-  const missing = picked.length === 0 ? "Check the gates to record." : !notes.trim() ? "Say how they were decided." : null;
+  const missing = picked.length === 0 ? "Check the gates to record." : null;
 
   return (
     <form
@@ -78,20 +85,20 @@ function SuggestedPasses({
       onSubmit={(e) => {
         e.preventDefault();
         if (missing || pending) return;
-        const fd = new FormData();
-        for (const g of picked) fd.append("gate_id", g.gate.gate_id);
-        fd.set("decided_by", actorId);
-        fd.set("notes", notes.trim());
+        const gate_ids = picked.map((g) => g.gate.gate_id);
         setError(null);
         start(async () => {
-          const r = await recordPasses(rfpId, fd);
+          const r = await acts.record(rfpId, gate_ids, notes.trim() || undefined);
           if (!r.ok) {
             setError(r.message);
             router.refresh();
             return;
           }
-          toast(`${r.message.replace(/\.$/, "")} as ${actorName}`);
-          const done = picked.map((g) => g.gate.gate_id);
+          const batch = r.batch;
+          const said = `${r.message.replace(/\.$/, "")} as ${actorName}.`;
+          if (batch) offer({ message: said, undo: async () => { const u = await acts.unrecord(rfpId, batch); router.refresh(); return u; } });
+          else toast(said);
+          const done = gate_ids;
           setChecked(new Set());
           setNotes("");
           if (onRecorded) onRecorded(done);
@@ -99,7 +106,7 @@ function SuggestedPasses({
         });
       }}
     >
-      <p className="text-meta text-pretty text-muted-foreground">Check the ones you have read. Each is recorded as its own pass under your name, with the rationale below.</p>
+      <p className="text-meta text-pretty text-muted-foreground">Check the ones you have read. Each is recorded as its own pass under your name.</p>
       <div className="flex items-center gap-3 text-table">
         <button type="button" className={LINK_ALONE} onClick={() => setChecked(new Set(passes.map((g) => g.gate.gate_id)))}>
           Check all {passes.length}
@@ -140,9 +147,9 @@ function SuggestedPasses({
       </ul>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${ids}-notes`} className="text-table">
-          Rationale for the checked gates
+          Notes (optional)
         </label>
-        <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="What you checked them against" />
+        <Textarea id={`${ids}-notes`} value={notes} onChange={(e) => setNotes(e.target.value)} className="min-h-14" rows={2} placeholder="Signet suggested it is met." />
       </div>
       {error && (
         <FormError>
