@@ -122,15 +122,15 @@ test("the open answer has exactly one dark button in every Needs you state", asy
   for (const word of ["Change waiting", "Best guess", "To confirm", "Question changed", "Library", "Not drafted"]) expect(seen.join(" | ")).toContain(word);
 });
 
-// Code MUST 4: A is the approve path of the card's own button, in the same state. The checks have not read N-1's words,
-// so the button is Check and approve, and the key help names A the same. (Pressing it would queue the checks.)
+// Code MUST 4: A is the approve path of the card's own button, in the same state. D-560: Approve never waits on the
+// checks, so the button is Approve answer even on words they have not read, and the key help names A the same.
 test("A on the open answer names the same approval as its button", async ({ page }) => {
   await needsElectric(page);
-  await expect(card(page).getByRole("button", { name: /^Check and approve/ })).toBeVisible();
+  await expect(card(page).getByRole("button", { name: /^Approve answer/ })).toBeVisible();
   await page.locator("body").press("?");
   const help = page.getByRole("dialog", { name: "Keyboard shortcuts" });
   // Two keys name it, one action: ⌘↵ and A.
-  await expect(help.getByText("Check and approve the answer")).toHaveCount(2);
+  await expect(help.getByText("Approve the answer")).toHaveCount(2);
   await expect(help.getByText("Next answer that needs you")).toBeVisible();
 });
 

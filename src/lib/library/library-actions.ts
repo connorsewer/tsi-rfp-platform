@@ -35,6 +35,9 @@ import { RESTRICTED_REASONS, restrictedOf, restrictedWords, setRestricted } from
 import { oneClientMark, oneClientRead, setOneClient } from "./one-client";
 import { DOCUMENT_ENTITIES, planDocumentDetails, setDocumentDetails, type DocumentEntity } from "./document-details";
 import { ENTRY_CADENCES, isEntryCadence } from "./review-cadence";
+
+/** D-554: Ask offers "biennial" from PR 2, when its Library view changes and one re-record covers both. */
+const ASK_CADENCES = ENTRY_CADENCES.filter((c) => c !== "biennial");
 import { isJobLive } from "@/lib/extract/jobs";
 import { reviewDateIso } from "./bulk";
 import { verdictsFor } from "./expert-verdicts";
@@ -696,7 +699,7 @@ export const LIBRARY_ACTIONS = {
     input: z.object({
       content_item_id,
       date: z.string().nullish().describe(`The next recheck date as YYYY-MM-DD, "${NONE}" to clear it, or null to keep it.`),
-      cadence: z.enum([NONE, ...ENTRY_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it is rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
+      cadence: z.enum([NONE, ...ASK_CADENCES] as unknown as [string, ...string[]]).nullish().describe(`How often it is rechecked, "${NONE}" for its topics' schedule, or null to keep it.`),
     }),
     refresh: (i) => entryPages(i.content_item_id),
     preview: (i, { db }) => recheckPreview(db, i),

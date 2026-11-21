@@ -1,0 +1,83 @@
+{
+ "key": "02fdcc68fc69184c2f46de8718332a88",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0e0f2cd3357af577006b00d887dcec87d1853f6076f7726c1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0f2cd3357af577006b00d887dcec87d1853f6076f7726c1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0e0f2cd3357af577006b00d887dcec87d1853f6076f7726c1f",
+   "delta": "Question 34 asks how TSI would notify Cedar Plains of a data breach and how quickly. [[⟨id:21⟩]]\n\nI added a plan task to prepare the notification process and timing, due October 12. Undo this turn reverses it. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0e0f2cd3357af577006b00d887dcec87d1853f6076f7726c1f",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0e0f2cd3357af577006b00d887dcec87d1853f6076f7726c1f",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 14151,
+     "noCache": 3,
+     "cacheRead": 13922,
+     "cacheWrite": 226
+    },
+    "outputTokens": {
+     "total": 109,
+     "text": 109,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 14151,
+     "input_tokens_details": {
+      "cache_write_tokens": 226,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 226
+      },
+      "cached_tokens": 13922
+     },
+     "output_tokens": 109,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 14260
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0e0f2cd3357af577006b00d886899087d197e66022d766fff8",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}
