@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "ed99e154-00e3-487a-b959-526a5fb4762a",
+  "id": "6d0e5b96-dd30-4347-ab11-6ae80439cb41",
   "prevId": "50cdf75a-4152-4d28-9e31-a215feb33b4f",
   "tables": {
     "accounts": {
@@ -2613,6 +2613,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "writer_id": {
+          "name": "writer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {
@@ -2631,7 +2638,21 @@
           "isUnique": false
         }
       },
-      "foreignKeys": {},
+      "foreignKeys": {
+        "content_items_writer_id_people_person_id_fk": {
+          "name": "content_items_writer_id_people_person_id_fk",
+          "tableFrom": "content_items",
+          "tableTo": "people",
+          "columnsFrom": [
+            "writer_id"
+          ],
+          "columnsTo": [
+            "person_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
@@ -5032,27 +5053,6 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
-        },
-        "origin": {
-          "name": "origin",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "label": {
-          "name": "label",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "department_id": {
-          "name": "department_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
         }
       },
       "indexes": {
@@ -5063,31 +5063,9 @@
             "fact_id"
           ],
           "isUnique": false
-        },
-        "fact_requests_origin_idx": {
-          "name": "fact_requests_origin_idx",
-          "columns": [
-            "origin",
-            "status"
-          ],
-          "isUnique": false
         }
       },
-      "foreignKeys": {
-        "fact_requests_department_id_departments_department_id_fk": {
-          "name": "fact_requests_department_id_departments_department_id_fk",
-          "tableFrom": "fact_requests",
-          "tableTo": "departments",
-          "columnsFrom": [
-            "department_id"
-          ],
-          "columnsTo": [
-            "department_id"
-          ],
-          "onDelete": "no action",
-          "onUpdate": "no action"
-        }
-      },
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "checkConstraints": {}
@@ -5144,6 +5122,13 @@
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false
+        },
+        "writer_id": {
+          "name": "writer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {},
@@ -5167,6 +5152,19 @@
           "tableTo": "people",
           "columnsFrom": [
             "backup_id"
+          ],
+          "columnsTo": [
+            "person_id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fact_stewardship_writer_id_people_person_id_fk": {
+          "name": "fact_stewardship_writer_id_people_person_id_fk",
+          "tableFrom": "fact_stewardship",
+          "tableTo": "people",
+          "columnsFrom": [
+            "writer_id"
           ],
           "columnsTo": [
             "person_id"
