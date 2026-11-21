@@ -18,7 +18,6 @@ export const ACT_PAGE: Record<string, string> = {
   go_no_go_note: "/rfps/[rfp_id]/decision/summary",
   sme_question_draft: "/rfps/[rfp_id]/review",
   gate_record: "/rfps/[rfp_id]/requirements",
-  gate_record_passes: "/rfps/[rfp_id]/requirements",
   gate_ask_experts: "/rfps/[rfp_id]/requirements",
   // D-523: a tick is a person's word that they read the row; an agent may only ask them to tick it there.
   requirement_check: "/rfps/[rfp_id]/requirements",
@@ -41,8 +40,14 @@ export const ACT_PAGE: Record<string, string> = {
   destinations_read_undo: "/rfps/[rfp_id]/requirements",
   requirement_split_undo: "/rfps/[rfp_id]/requirements",
   requirement_join_undo: "/rfps/[rfp_id]/requirements",
+  // Upload-to-draft P2: Undo on the toast after a group press on Start, or Mark as on Requirements.
+  requirement_set_kinds_undo: "/rfps/[rfp_id]/requirements",
+  // Upload-to-draft P2b-2: Undo of marking the suggested gates, on Start, Today or the Gates filter.
+  gate_record_suggested: "/rfps/[rfp_id]/requirements",
+  gate_record_suggested_undo: "/rfps/[rfp_id]/requirements",
   requirement_move_undo: "/rfps/[rfp_id]/requirements",
   destinations_confirm_undo: "/rfps/[rfp_id]/requirements",
+  destination_set_rows_undo: "/rfps/[rfp_id]/requirements",
   // D-524: Undo on the toast after Take off the list, on Files and checks.
   requirement_take_off_dropped_undo: "/rfps/[rfp_id]/package",
   change_accept_approve: "/rfps/[rfp_id]/drafting/changes",
@@ -66,6 +71,7 @@ export const ACT_PAGE: Record<string, string> = {
   library_document_set_valid_through: "/content/[id]",
   // An answer's approval and its words, an expert question's link and answer, and Q&A's records of what the buyer was sent and said.
   answer_approve: "/rfps/[rfp_id]/drafting",
+  answer_approve_without_expert: "/rfps/[rfp_id]/drafting",
   answer_edit: "/rfps/[rfp_id]/drafting",
   answer_add_words: "/rfps/[rfp_id]/drafting",
   // D-422: a rewrite proposed on an older version is redone on the latest words, from its card.
@@ -84,6 +90,7 @@ export const ACT_PAGE: Record<string, string> = {
   comment_reopen: "/rfps/[rfp_id]/drafting/document",
   comment_withdraw: "/rfps/[rfp_id]/drafting/document",
   sme_question_send: "/rfps/[rfp_id]/review",
+  sme_questions_send_to_expert: "/rfps/[rfp_id]/review",
   sme_question_expert_set: "/rfps/[rfp_id]/review",
   sme_answer_record: "/rfps/[rfp_id]/review",
   // D-337b2: a file an expert emailed, from a file attached in Ask.

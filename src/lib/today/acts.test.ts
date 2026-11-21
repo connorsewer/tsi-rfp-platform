@@ -322,7 +322,7 @@ describe("openActs", () => {
     expect(act.objectLabel).toBe("Library · 1 of 2 reviewed · 1 to review");
   });
 
-  it("offers an owner the unreviewed entries TSI already sent in bids (D-155)", () => {
+  it("offers an owner the Sent before entries TSI already sent in bids (D-155, D-378)", () => {
     const { db } = seed();
     const [item] = db
       .insert(S.content_items)
@@ -330,6 +330,9 @@ describe("openActs", () => {
       .returning()
       .all();
     db.insert(S.shipped_answers).values({ bid_key: "Healthcare 1/Denver", buyer: "Denver", shipped_on: "2026-05-01", kind: "question", question: "q", answer_text: "a", piece_hash: "h", source_file: "f.docx", ordinal: 1, content_item_id: item.content_item_id, match: "same" }).run();
+    // One bid is not Sent before; a second one makes it so.
+    expect(openActs(db, { ids: ["p-owner"], keeper: false }, NOW).find((a) => a.kind === "library_review")?.href ?? "").not.toMatch(/v=sent/);
+    db.insert(S.shipped_answers).values({ bid_key: "Healthcare 1/Oakland", buyer: "Oakland", shipped_on: "2026-06-01", kind: "question", question: "q", answer_text: "a", piece_hash: "h2", source_file: "g.docx", ordinal: 2, content_item_id: item.content_item_id, match: "same" }).run();
     const act = openActs(db, { ids: ["p-owner"], keeper: false }, NOW).find((a) => a.kind === "library_review")!;
     expect(act.title).toBe("Confirm 1 library item TSI already sent");
     expect(act.href).toBe("/content/review?v=sent&owner=p-owner");
@@ -337,13 +340,13 @@ describe("openActs", () => {
 
   it("shows a Library view someone else gave a person for two weeks, opening Entries with its filters (X-2)", () => {
     const { db } = seed();
-    const [joanna] = db.insert(S.people).values({ name: "Joanna Neal" }).returning().all();
+    const [joana] = db.insert(S.people).values({ name: "Joana Neal" }).returning().all();
     const view = (name: string, created_by: string, updated_at: string) =>
-      db.insert(S.library_views).values({ name, filters: JSON.stringify({ cleanup: "facts", lob: "ARM" }), assignee_id: joanna.person_id, created_by, created_at: updated_at, updated_at }).run();
+      db.insert(S.library_views).values({ name, filters: JSON.stringify({ cleanup: "facts", lob: "ARM" }), assignee_id: joana.person_id, created_by, created_at: updated_at, updated_at }).run();
     view("Stale pricing", NIKKI, at(-3));
     view("Old list", NIKKI, at(-20));
-    view("My own", joanna.person_id, at(-1));
-    const acts = openActs(db, { ids: [joanna.person_id], keeper: false }, NOW).filter((a) => a.id.startsWith("library_review:view:"));
+    view("My own", joana.person_id, at(-1));
+    const acts = openActs(db, { ids: [joana.person_id], keeper: false }, NOW).filter((a) => a.id.startsWith("library_review:view:"));
     expect(acts.map((a) => a.title)).toEqual(["Work your list “Stale pricing”"]);
     expect(acts[0].href).toBe("/content?cleanup=facts&lob=ARM");
     expect(acts[0].objectLabel).toBe("Library · Nikki Parker assigned it to you");
@@ -534,6 +537,15 @@ describe("owners and final QA", () => {
     expect(authorizeIn()).toBe(true);
     expect(openActs(db, NIKKI, NOW).some((a) => a.kind === "sign_off_final_qa")).toBe(false);
   });
+
+  it("shows Authorize beside open Submit checks, naming them, never in their place (D-545)", () => {
+    const { db } = seed();
+    const ready = db.insert(S.rfp_opportunities).values({ rfp_name: "Ready", issuer_name: "Issuer", lifecycle_state: "submission_ready", opportunity_owner_id: NIKKI, submission_method: ["portal"] }).returning().get();
+    const acts = openActs(db, NIKKI, NOW).filter((a) => a.rfpId === ready.rfp_id);
+    expect(acts.some((a) => a.kind === "stage_checks")).toBe(true);
+    const authorize = acts.find((a) => a.kind === "authorize_submission")!;
+    expect(authorize.evidenceSummary).toMatch(/Still open: .+\. The record keeps (it|them)\./);
+  });
 });
 
 describe("recheck_override", () => {
@@ -595,10 +607,10 @@ describe("doneToday", () => {
 
   it("counts an RFP's writers as theirs on Today, like its lead and owner", () => {
     const { db, sgi } = seed();
-    const joanna = db.insert(S.people).values({ name: "Joanna Neal" }).returning().get();
-    const viewer = { ids: [joanna.person_id, "joanna.neal"], keeper: false };
+    const joana = db.insert(S.people).values({ name: "Joana Neal" }).returning().get();
+    const viewer = { ids: [joana.person_id, "joana.neal"], keeper: false };
     expect(openActs(db, viewer, NOW).some((a) => a.mine)).toBe(false);
-    db.update(S.rfp_opportunities).set({ proposal_writer_ids: [joanna.person_id] }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
+    db.update(S.rfp_opportunities).set({ proposal_writer_ids: [joana.person_id] }).where(eq(S.rfp_opportunities.rfp_id, sgi.rfp_id)).run();
     const mine = openActs(db, viewer, NOW).filter((a) => a.mine);
     expect(mine.length).toBeGreaterThan(0);
     expect(mine.every((a) => a.rfpId === sgi.rfp_id)).toBe(true);

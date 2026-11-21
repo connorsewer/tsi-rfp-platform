@@ -17,7 +17,7 @@ type Field = "label" | "value" | "where";
 const NEEDED: Record<Field, string> = { label: "Name the fact.", value: "Give the value you can vouch for.", where: "Say where the value comes from." };
 
 /**
- * D-303. A super admin adds a fact the library doesn't propose: a founding year, a report's date.
+ * D-303, D-536. Anyone who edits adds a fact the library doesn't propose: a founding year, a report's date.
  * The button never greys out: Add says what is missing beside the field (rule 7).
  */
 export function AddFact({ people }: { people: Array<{ person_id: string; name: string }> }) {
@@ -95,7 +95,7 @@ export function AddFact({ people }: { people: Array<{ person_id: string; name: s
             <FormField label="Where it comes from" hint={error("where") ? undefined : "A document or a person."} error={error("where")}>
               <Input value={where} onChange={edit("where", setWhere)} />
             </FormField>
-            <FormField label="Owner" optional hint="Confirms it when it falls due.">
+            <FormField label="Expert" optional hint="Confirms it when it falls due.">
               <ChoiceSelect value={owner} onValueChange={setOwner} options={people.map((p) => ({ value: p.person_id, label: p.name }))} placeholder="Choose a person" />
             </FormField>
           </form>

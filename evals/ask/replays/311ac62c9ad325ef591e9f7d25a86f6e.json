@@ -1,0 +1,77 @@
+{
+ "key": "311ac62c9ad325ef591e9f7d25a86f6e",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0aae0cea93d5161a006b011aadc87c87d2a9e8a67c4ec5ac85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aae0cea93d5161a006b011aadc87c87d2a9e8a67c4ec5ac85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0aae0cea93d5161a006b011aadc87c87d2a9e8a67c4ec5ac85",
+   "delta": "Question 4.3 requires TSI to store **all City data in Canada**. We need to establish whether TSI can meet that requirement before saying so in an answer. No answer has been drafted for it yet. [[⟨id:2⟩]]\n\nI saved the drafting note: “Call the client the City of Maple Ridge in every answer.” New drafts will follow it. Undo this turn reverses the change. [[/rfps/⟨id:1⟩/drafting]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0aae0cea93d5161a006b011aadc87c87d2a9e8a67c4ec5ac85",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0aae0cea93d5161a006b011aadc87c87d2a9e8a67c4ec5ac85",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 18062,
+     "noCache": 3,
+     "cacheRead": 17783,
+     "cacheWrite": 276
+    },
+    "outputTokens": {
+     "total": 139,
+     "text": 139,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 18062,
+     "input_tokens_details": {
+      "cache_write_tokens": 276,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 276
+      },
+      "cached_tokens": 17783
+     },
+     "output_tokens": 139,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18201
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0aae0cea93d5161a006b011aacc0b487d2ac0c7271c8b7685c",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -1,9 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { parseAsString, useQueryState } from "nuqs";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { changeFactValueAct, confirmFactAct, setFactDetailsAct, setFactOwnerAct, setFactWriterAct } from "@/app/rfps/[rfp_id]/drafting/registry/actions";
+import { deleteFactAction, undoFactDeleteAction } from "@/app/content/facts/actions";
+import { useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { clearEvidenceCache } from "@/components/evidence/evidence-panel";
 import { withAdmin } from "@/components/shell/admin-prompt";
@@ -18,12 +21,14 @@ import { actorName } from "@/lib/shell/people";
 import { cn } from "@/lib/utils";
 import { useZone } from "@/components/shell/zone";
 import { Tip } from "@/components/tsi/tip";
-import { LINK_ALONE } from "@/components/tsi/text-link";
+import { LINK_ALONE, TextLink } from "@/components/tsi/text-link";
 
 type Result = { ok: boolean; message: string; admin?: true };
 
 const LINK = cn(LINK_ALONE, "disabled:opacity-60");
 const NOBODY = "__none";
+/** D-539: the answers a fact that cannot be deleted lists before "Show N more", so a figure many answers state stays short on a phone. */
+const FIRST_STATING = 3;
 
 /**
  * D-101. The fact drawer's stewardship: who keeps the fact true, when they last said it still
@@ -33,8 +38,33 @@ export function FactSteward({ data }: { data: FactEvidence }) {
   const zone = useZone();
   const { steward, fact } = data;
   const [editing, setEditing] = useState<"owner" | "value" | "details" | null>(null);
+  const [allStating, setAllStating] = useState(false);
   const [pending, start] = useTransition();
   const router = useRouter();
+  const { offer } = useUndo();
+  const [, setEv] = useQueryState("ev", parseAsString);
+  const done = () => {
+    clearEvidenceCache();
+    router.refresh();
+  };
+  // D-539: no confirm step. The fact goes at once and the toast offers Undo, which puts back all that went with it.
+  const remove = () =>
+    start(async () => {
+      const r = await withAdmin(() => deleteFactAction(fact.fact_id))();
+      if (!r.ok || !r.batch) return void toast.error(r.message);
+      const batch = r.batch;
+      offer({
+        message: r.message,
+        undo: async () => {
+          const u = await withAdmin(() => undoFactDeleteAction(batch))();
+          done();
+          return u;
+        },
+      });
+      // The panel showed the fact that is gone, so it closes.
+      void setEv(null);
+      done();
+    });
   const run = (act: () => Promise<Result>, then?: () => void) =>
     start(async () => {
       const r = await withAdmin(act)();
@@ -55,10 +85,14 @@ export function FactSteward({ data }: { data: FactEvidence }) {
         <OwnerForm data={data} pending={pending} onCancel={() => setEditing(null)} onSave={(v) => run(() => setFactOwnerAct({ fact_id: fact.fact_id, ...v }), () => setEditing(null))} />
       ) : (
         <dl className="grid grid-cols-[96px_1fr] gap-x-3 gap-y-1.5 text-table">
-          <dt className="text-muted-foreground">Owner</dt>
+          <dt className="text-muted-foreground">Writer</dt>
+          <dd className="min-w-0">
+            <WriterPick data={data} pending={pending} onPick={(writer_id) => run(() => setFactWriterAct(fact.fact_id, writer_id))} />
+          </dd>
+          <dt className="text-muted-foreground">Expert</dt>
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
-            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change owner, backup and how often it is checked">
+            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "Not set"}</span>
+            <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change expert, backup and how often it is checked">
               Change
             </button>
           </dd>
@@ -102,6 +136,33 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </div>
         )
       )}
+      {/* D-539: a fact that cannot go shows why, never a dead button. */}
+      {editing === null &&
+        (data.delete_refused ? (
+          <div className="flex flex-col gap-1.5">
+            <p className="text-meta text-muted-foreground">{data.delete_refused.why}</p>
+            {data.delete_refused.answers.length > 0 && (
+              <ul aria-label="Library answers that state this fact" className="flex flex-col gap-1">
+                {(allStating ? data.delete_refused.answers : data.delete_refused.answers.slice(0, FIRST_STATING)).map((a) => (
+                  <li key={a.id} className="min-w-0">
+                    <TextLink href={`/content/${a.id}`} className="line-clamp-2 text-table">
+                      {a.title}
+                    </TextLink>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!allStating && data.delete_refused.answers.length > FIRST_STATING && (
+              <button type="button" onClick={() => setAllStating(true)} className={cn(LINK, "self-start text-table")}>
+                Show {data.delete_refused.answers.length - FIRST_STATING} more
+              </button>
+            )}
+          </div>
+        ) : (
+          <button type="button" onClick={remove} disabled={pending} className={cn(LINK, "self-start text-table")}>
+            Delete fact
+          </button>
+        ))}
       {!data.value_editable && <p className="text-meta text-muted-foreground">The value comes from the registry file. Change it there; the next import reads every answer that states it again.</p>}
     </section>
   );
@@ -121,7 +182,7 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
         onSave({ owner_id: owner || null, backup_id: backup === NOBODY ? null : backup, review_every_days: Number(every) });
       }}
     >
-      <FormField label="Owner" hint="Keeps the value true and confirms it when it falls due.">
+      <FormField label="Expert" hint="Gives the value and signs it off. The writer keeps it up to date.">
         <ChoiceSelect value={owner} onValueChange={setOwner} options={people} placeholder="Choose a person" />
       </FormField>
       <FormField label="Backup">
@@ -132,7 +193,7 @@ function OwnerForm({ data, pending, onSave, onCancel }: { data: FactEvidence; pe
       </FormField>
       <div className="flex gap-2">
         <Button type="submit" size="sm" disabled={pending || !owner}>
-          Save owner
+          Save expert
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={onCancel}>
           Cancel
@@ -204,5 +265,26 @@ function DetailsForm({ label, unit, pending, onSave, onCancel }: { label: string
         </Button>
       </div>
     </form>
+  );
+}
+
+/** D-554. The fact's writer, picked in place: anyone signed in may change it, with Undo on the record. */
+function WriterPick({ data, pending, onPick }: { data: FactEvidence; pending: boolean; onPick: (writer_id: string | null) => void }) {
+  const { steward, people } = data;
+  const known = !steward.writer || people.some((p) => p.person_id === steward.writer!.person_id);
+  const options = [
+    ...(steward.writer ? [{ value: NOBODY, label: "No writer" }] : []),
+    ...(!known ? [{ value: steward.writer!.person_id, label: steward.writer!.name }] : []),
+    ...people.map((p) => ({ value: p.person_id, label: p.name })),
+  ];
+  return (
+    <ChoiceSelect
+      aria-label={`Writer of ${data.fact.label}`}
+      value={steward.writer?.person_id ?? ""}
+      placeholder="Not set"
+      options={options}
+      onValueChange={(v) => !pending && onPick(v === NOBODY ? null : v)}
+      className={cn("h-7 w-fit max-w-full", !steward.writer && "text-muted-foreground", pending && "opacity-60")}
+    />
   );
 }

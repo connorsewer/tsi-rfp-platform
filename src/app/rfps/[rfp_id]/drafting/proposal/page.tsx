@@ -1,10 +1,10 @@
-import { FileText } from "lucide-react";
+import { mayEdit } from "@/lib/auth/may";
 import { asc, eq } from "drizzle-orm";
 import { PageFrame } from "@/components/tsi/page-header";
 import { ProposalForm } from "@/components/write/proposal-form";
 import { getDb } from "@/lib/domain/db";
 import { people, rfp_opportunities } from "@/lib/domain/schema";
-import { buildProposal, letterHeld, letterQuestion, letterWriter, placeholderField, proposalClosed, proposalOpen, proposalSettings, summaryQuestion, summaryRead, summarySaidBy, summaryWriter } from "@/lib/export/proposal/build";
+import { buildProposal, letterHeld, letterQuestion, letterWriter, placeholderField, proposalSettings, summaryQuestion, summaryRead, summarySaidBy, summaryWriter } from "@/lib/export/proposal/build";
 import { lastLetterDraft, letterDraftPlan } from "@/lib/draft/proposal-letter";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { lastSummaryDraft, personHolds, summaryDraftPlan } from "@/lib/draft/proposal-summary";
@@ -13,13 +13,12 @@ import { peopleNames } from "@/lib/people/roster";
 import { solicitationWord } from "@/lib/export/proposal/fill";
 import { LOCKUP_LABEL, LOCKUPS, TEMPLATE_IDS, TEMPLATES, signersFor } from "@/lib/export/proposal/templates";
 import { takesWord } from "@/lib/export/takes-word";
-import { me, seesSuperAdminEdits } from "@/lib/shell/me";
+import { me } from "@/lib/shell/me";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 import { signInOn } from "@/lib/shell/actor";
 import { checkAsksAction, confirmLetterWordsAction, confirmSummaryWordsAction, editAsksAction, markAskAction, redraftLetterAct, redraftSummaryAct, saveProposalAct, undoAsksEditAction } from "./actions";
 import { asksView } from "@/lib/export/proposal/asks";
 import { matrixSettings, printedMatrix } from "@/lib/export/matrix";
-import { EmptyState } from "@/components/tsi/empty-state";
 import { TextLink } from "@/components/tsi/text-link";
 import { pendingFor } from "@/lib/changes/proposed";
 import { fieldOfTarget, WORD_FIELD_LABEL } from "@/lib/export/proposal/word-fields";
@@ -28,8 +27,8 @@ export const metadata = { title: "Proposal · Signet" };
 export const dynamic = "force-dynamic";
 
 /**
- * D-177. Draft › Proposal: the full package in Nikki's branded template, open from the moment Plan
- * & assign is done so the team works on the real document while they write. The
+ * D-177. Draft › Proposal: the full package in Nikki's branded template, open at every stage (D-545)
+ * so the team works on the real document while they write. The
  * still-to-fill list is read from a real fill of the template, so it lists exactly what the file
  * would still show as a [bracket].
  */
@@ -40,31 +39,6 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
   const db = getDb();
   const rfp = db.select().from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, rfp_id)).get();
   if (!rfp) return null;
-  if (!proposalOpen(rfp.lifecycle_state)) {
-    const plan = <TextLink href={`/rfps/${rfp_id}/plan${rfp.lifecycle_state === "planning" ? "#tier-h" : "#confirm-h"}`}>Open Plan & assign</TextLink>;
-    // D-225: a super admin can still take the file, marked as a draft on every page.
-    const early = await seesSuperAdminEdits();
-    return (
-      <PageFrame width="full">
-        {/* DESIGN.md Empty states: one sentence and the act that unblocks it. */}
-        <EmptyState icon={FileText}
-          variant="panel"
-          title={proposalClosed(rfp.lifecycle_state).replace("The proposal", "The branded proposal")}
-          body={early ? "As a super admin you can take it now from Export as a draft: it reads DRAFT on every page, and a question with no answer yet is left empty." : undefined}
-          action={
-            early ? (
-              <span className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <TextLink href={`/rfps/${rfp_id}/export`}>Continue to Export</TextLink>
-                {plan}
-              </span>
-            ) : (
-              plan
-            )
-          }
-        />
-      </PageFrame>
-    );
-  }
   const { settings } = proposalSettings(db, rfp_id);
   const built = await buildProposal(db, rfp_id);
   const said = summarySaidBy(db, rfp_id);
@@ -108,7 +82,7 @@ export default async function ProposalPage({ params }: PageProps<"/rfps/[rfp_id]
         save={saveProposalAct.bind(null, rfp_id) as never}
         canDownload={canDraft}
         clientShort={rfp.client_short_name}
-        canEditDetails={!signInOn() || viewer.role === "super_admin"}
+        canEditDetails={!signInOn() || mayEdit(viewer.role)}
         summaryFrom={summaryQuestion(db, rfp_id)}
         summaryRead={summaryRead(db, rfp_id)}
         summarySaidBy={said ? actorName(said.actor_id, peopleNames(db)) : null}

@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { titleParts } from "@/lib/library/reading";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useSearchParams } from "next/navigation";
 import { liteTabViews, locate, locateLiteTab } from "@/components/rfp/stages";
 import { CONTENT_SEGMENT_LABELS, PLACE_ICONS, SEGMENT_LABELS } from "./nav";
@@ -47,7 +47,8 @@ function liteRfpPlace(rfpHref: string, rest: string[], search: string): Crumb[] 
   const here = `${rfpHref}/${rest.join("/")}${search ? `?${search}` : ""}`;
   if (!tab) return [];
   const head = { label: tab.label, href: `${rfpHref}/${tab.path}` };
-  return sub && liteTabViews(tab.key).length > 1 ? [{ ...head, last: false }, { label: sub.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
+  // The tab's own page is named once ("Start", never "Start > Start"), now that Start holds Plan's views too.
+  return sub && sub.path !== tab.path && (liteTabViews(tab.key).length > 1 || sub.offRow) ? [{ ...head, last: false }, { label: sub.label, href: here, last: true }] : [{ ...head, href: here, last: true }];
 }
 
 /**

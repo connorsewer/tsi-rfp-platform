@@ -94,7 +94,7 @@ export const takeOffDroppedAction = serverAction("requirement_take_off_dropped",
 export const undoTakeOffAction = serverAction("requirement_take_off_dropped_undo", (rfp_id: string, batch: string) => ({ rfp_id, batch }));
 
 /** Read this file: the read one file's type calls for, from its row on Files, as a background job charged to whoever starts it. */
-export const readFileAction = serverAction("rfp_read_file", (rfp_id: string, package_item_id: string) => ({ rfp_id, package_item_id }));
+export const readFileAction = serverAction("rfp_read_file", (rfp_id: string, package_item_id: string, anyway?: boolean) => ({ rfp_id, package_item_id, ...(anyway ? { anyway: true } : {}) }));
 
 /** AI-TASK-002 over the files already stored, as a background job (D-067), charged to whoever starts it. */
 export const inventory = serverAction("package_inventory", (rfp_id: string) => ({ rfp_id }));

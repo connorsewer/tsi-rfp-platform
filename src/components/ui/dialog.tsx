@@ -44,7 +44,8 @@ function DialogOverlay({
 
 /**
  * The rounded shell clips and never scrolls; the body inside it scrolls, so a long form fits the
- * window with its footer pinned at the bottom edge. `bodyClassName` lays out that body.
+ * window with its footer pinned at the bottom edge. `bodyClassName` lays out that body. The body never grows
+ * wider than the window (globals.css, base layer).
  */
 function DialogContent({
   className,
@@ -68,7 +69,7 @@ function DialogContent({
         )}
         {...props}
       >
-        <div data-slot="dialog-body" className={cn("grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin] [&>*]:min-w-0", bodyClassName)}>
+        <div data-slot="dialog-body" className={cn("grid min-h-0 gap-4 overflow-y-auto overscroll-contain p-4 [scrollbar-width:thin]", bodyClassName)}>
           {children}
         </div>
         {showCloseButton && (

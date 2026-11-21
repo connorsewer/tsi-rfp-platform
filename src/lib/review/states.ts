@@ -1,9 +1,10 @@
-import type { ACTOR_TYPE, WorkflowEventType } from "@/lib/domain/enums";
-import { and, eq } from "drizzle-orm";
+import type { ACTOR_TYPE, SME_QUESTION_STATUS, WorkflowEventType } from "@/lib/domain/enums";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
-import type { Tx } from "@/lib/domain/tx";
+import { txDb, type Tx } from "@/lib/domain/tx";
 import { currentResponse, savedMeanwhile, writeVersion, type SavedFirst } from "@/lib/domain/latest-version";
-import { requirements, response_items, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { expert_desks, people, requirements, response_items, review_requests, rfp_opportunities, sme_questions, workflow_events } from "@/lib/domain/schema";
+import { openPageFor, pageLapsed } from "./expert-page";
 import { rfpIs } from "@/lib/rfp/state-words";
 import { isClosed } from "@/lib/rfp/lifecycle";
 import { certificationCheck } from "@/lib/governance/certifications";
@@ -15,7 +16,10 @@ import { carryQuietly, carryWhen } from "@/lib/library/carry";
 import { figuresRefusal } from "@/lib/exhibits/figure-rules";
 import { log } from "@/lib/log/logger";
 import { asksAboutGate } from "./gate-verdicts";
-import { isApprovedStatus } from "@/lib/review/approved";
+import { CHECKS_NOT_READ, isApprovedStatus } from "@/lib/review/approved";
+import type { AddedWords } from "@/lib/write/added-words";
+import { reopenWhenUndone, startWhenDone } from "@/lib/export/final-qa-start";
+import { reasonOrNone } from "@/lib/domain/reasons";
 
 /**
  * WO-review item 1. The only writers of `response_items.status` after drafting.
@@ -25,7 +29,7 @@ import { isApprovedStatus } from "@/lib/review/approved";
 
 export type ResponseItemRow = typeof response_items.$inferSelect;
 /** A refusal because someone saved first carries who and which version (D-430), so a page can keep the words and say so. */
-export type StateResult = { ok: true; response_item: ResponseItemRow } | { ok: false; error: string; saved_first?: SavedFirst };
+export type StateResult = { ok: true; response_item: ResponseItemRow; needs_sending?: string[] } | { ok: false; error: string; saved_first?: SavedFirst };
 
 /** Ties every write on one answer to one event stream. */
 const correlationFor = (response_item_id: string) => `review-${response_item_id}`;
@@ -88,7 +92,7 @@ function staleVersion(db: Db, item: ResponseItemRow): { ok: false; error: string
  * An edit never overwrites a draft: it writes the next version. An approved
  * answer goes back to review, because a reviewer who rewrites it has not approved the new text.
  */
-export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string; review?: string } & EventActor): StateResult {
+export function editResponse(db: Db, input: { response_item_id: string; response_text: string; actor_id: string; added?: AddedWords } & EventActor): StateResult {
   const previous = load(db, input.response_item_id);
   if (!previous) return { ok: false, error: "No such answer." };
   if (!input.response_text.trim()) return { ok: false, error: "An edit needs text. Use Send back to return it to drafting." };
@@ -98,7 +102,7 @@ export function editResponse(db: Db, input: { response_item_id: string; response
   // D-459: a picture new to the answer holds the rules Put a picture in holds, whoever saves it.
   const pictures = figuresRefusal(db, { requirement_id: previous.requirement_id, before: previous.response_text, after: input.response_text });
   if (pictures) return { ok: false, error: pictures };
-  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.review ? { review: input.review } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
+  return nextVersion(db, { latest: previous, from: previous, response_text: input.response_text, actor_id: input.actor_id, ...(input.added ? { added: input.added } : {}), by: { actor_type: input.actor_type, correlation_id: input.correlation_id } });
 }
 
 /**
@@ -178,8 +182,8 @@ function figureUndo(db: Db, row: ResponseItemRow) {
  */
 function nextVersion(
   db: Db,
-  /** `review`: D-421, words a person added with no source wait for an expert, so the version names the review and waits for it. */
-  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; review?: string; by?: EventActor },
+  /** `added`: D-540, words a person added with no source. The edit's event records who added which words; no expert is asked. */
+  input: { latest: ResponseItemRow; from: ResponseItemRow; response_text: string; actor_id: string; restored?: boolean; figure?: FigureChange; added?: AddedWords; by?: EventActor },
 ): StateResult {
   const { latest, from } = input;
   const at = new Date().toISOString();
@@ -190,8 +194,7 @@ function nextVersion(
       .values({
         // Sources and routing ride along; approval and every check belong to the old text.
         ...from,
-        status: input.review || isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
-        ...(input.review ? { required_domain_reviews: [...new Set([...from.required_domain_reviews, input.review])] } : {}),
+        status: isApprovedStatus(latest.status) ? "needs_domain_review" : latest.status,
         owner_approved_by: null,
         owner_approved_at: null,
         final_approved_at: null,
@@ -224,7 +227,7 @@ function nextVersion(
       characters: row.response_text.length,
       ...(input.restored ? { restored_from: from.version, ...restoredInTurn(db, row) } : {}),
       ...(input.figure ? { ...input.figure, ...figureUndo(db, row) } : {}),
-      ...(input.review ? { added_words: true } : {}),
+      ...(input.added ? { added_words: input.added } : {}),
     }, input.by);
     if (input.figure && checkedVersions(db, [latest.response_item_id]).has(latest.response_item_id)) carryChecks(db, latest, row);
     return row;
@@ -287,7 +290,6 @@ export function writeResponse(db: Db, input: { rfp_id: string; requirement_id: s
  * Why Approve refuses this version, in the words it refuses with, or null when it can be approved: already approved, a newer
  * version saved since, or a blocked claim in its words. Ask's always-human card reads it too, so it refuses as the button does.
  */
-export const RED_NEEDS_REASON = "A check found a statement in it that may not be correct, so approve it on Review with your reason.";
 
 export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
   if (isApprovedStatus(item.status)) return "This version is already approved.";
@@ -312,14 +314,26 @@ export function approveRefusal(db: Db, item: ResponseItemRow): string | null {
  * the claim out and approve the new version. A written reason still rides along with an
  * approval over contradicted claims, and it lands in the event ledger.
  */
-export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string }): StateResult {
+/** What a batch or an agent's approval says when a check doubts a statement: a person approves that one on Review. */
+export const RED_ON_REVIEW = "A check found a statement in it that may not be correct, so approve it on Review.";
+
+/**
+ * `over_doubts` is a person's own Approve on this one answer, where the doubted statements were shown (Review and Ask's
+ * card): it approves over them, with their reason or "No reason given." (D-545, NB-4). A batch, a clean approve or an
+ * agent's request never sets it, so an answer a check doubts is left for a person to read.
+ */
+export function approveResponse(db: Db, input: { response_item_id: string; actor_id: string; note?: string; override_reason?: string; over_doubts?: boolean }): StateResult {
   const item = load(db, input.response_item_id);
   if (!item) return { ok: false, error: "No such answer." };
   const refused = approveRefusal(db, item);
   if (refused) return { ok: false, error: refused };
-  const override = input.override_reason?.trim();
-  // A contradicted statement ships only with the approving person's written reason, whoever calls this.
-  if (!override && item.governance_flags.some((f) => f.verdict === "red")) return { ok: false, error: RED_NEEDS_REASON };
+  // D-545 (NB-4): approving over a statement a check doubts is recorded as an override, with the person's reason or
+  // "No reason given." A blocked claim still refuses above (`approveRefusal`): it is a compliance stop, not a reason.
+  const red = item.governance_flags.some((f) => f.verdict === "red");
+  if (red && !input.over_doubts) return { ok: false, error: RED_ON_REVIEW };
+  const override = red ? reasonOrNone(input.override_reason) : input.override_reason?.trim() || undefined;
+  // D-560: approval never waits on the checks (D-545). The event records whether they had read these words.
+  const checks_read = checkedVersions(db, [item.response_item_id]).has(item.response_item_id);
 
   const at = new Date().toISOString();
   const row = db.transaction((tx) => {
@@ -335,16 +349,21 @@ export function approveResponse(db: Db, input: { response_item_id: string; actor
       .returning()
       .get();
 
-    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", override ?? input.note ?? null, {
+    // D-560: the Activity entry says so when the checks had not read these words.
+    const said = [override ?? input.note, checks_read ? null : CHECKS_NOT_READ].filter(Boolean).join(" ") || null;
+    writeEvent(tx, row, "response_item.approved", input.actor_id, item.status, "approved", said, {
       requirement_id: row.requirement_id,
       version: row.version,
       override_reason: override ?? null,
       // A blocked claim refuses above, so none is ever approved over; the field stays as older approvals wrote it.
       overridden_flags: [] as string[],
       note: input.note ?? null,
+      checks_read,
     });
     tx.update(requirements).set({ status: "reviewed" }).where(eq(requirements.requirement_id, row.requirement_id)).run();
     withdrawUnsentSignetQuestions(tx, row, input.actor_id);
+    // D-528: the approval that makes the last question done starts final QA, in this transaction.
+    startWhenDone(tx, { rfp_id: row.rfp_id, actor_id: input.actor_id, correlation_id: correlationFor(row.response_item_id), by: { response_item_id: row.response_item_id } });
     return row;
   });
   // D-226: when the library takes approvals as they happen, this one reaches it now.
@@ -395,6 +414,89 @@ function withdrawUnsentSignetQuestions(tx: Tx, row: ResponseItemRow, actor_id: s
   }
 }
 
+/** The reason a close by "Approve without expert input" carries in its event (Signet Lite B5). */
+export const CLOSED_BY_APPROVAL = "approved_without_expert";
+
+/** An expert question already sent and not yet answered: what "Approve without expert input" closes. */
+const SENT_OPEN = ["approved_for_dispatch", "awaiting_response", "overdue"] as const;
+
+/** The sent, unanswered expert questions on an answer's question that "Approve without expert input" would close. Gate and document questions stay out. */
+export function openSentAsks(db: Db | Tx, requirement_id: string) {
+  return db
+    .select()
+    .from(sme_questions)
+    .where(and(eq(sme_questions.requirement_id, requirement_id), inArray(sme_questions.status, [...SENT_OPEN])))
+    .all()
+    .filter((q) => !q.expert_document_id && !asksAboutGate(db as Db, q));
+}
+
+/** The open sent asks with each expert's name, for the Answers page's "Approve without expert input". */
+export function openSentAskNames(db: Db, requirement_id: string): Array<{ id: string; name: string }> {
+  return openSentAsks(db, requirement_id).map((q) => ({
+    id: q.sme_question_id,
+    name: (q.sme_person_id && db.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name) || "the expert",
+  }));
+}
+
+/**
+ * Signet Lite B5 (D-489). Approves a version and closes the expert questions it no longer waits on, with the person's
+ * name and reason: a writer often gets the answer another way (a call, an email, the lead). `seen` is the open asks the
+ * dialog showed; one the expert answered since is never closed, and the act says so, so their answer is read first.
+ * Each closed question's link item stops, and Send back on this version opens them again (`restoreWithdrawnByApproval`).
+ */
+export function approveWithoutExpert(
+  db: Db,
+  input: { response_item_id: string; actor_id: string; reason: string; seen: string[]; override_reason?: string },
+): { ok: true; response_item: ResponseItemRow; closed: Array<{ sme_question_id: string; name: string | null }> } | { ok: false; error: string } {
+  const reason = reasonOrNone(input.reason);
+  const item = load(db, input.response_item_id);
+  if (!item) return { ok: false, error: "No such answer." };
+  const seen = db.select().from(sme_questions).where(inArray(sme_questions.sme_question_id, input.seen.length ? input.seen : [""])).all();
+  const answered = seen.find((q) => q.requirement_id === item.requirement_id && q.status === "answered");
+  if (answered) {
+    const who = answered.sme_person_id ? db.select({ name: people.name }).from(people).where(eq(people.person_id, answered.sme_person_id)).get()?.name : null;
+    return { ok: false, error: `${who ?? "The expert"} answered while you were approving. Read the answer first.` };
+  }
+  // Only the asks the person saw are closed: one sent after the dialog opened stays open for its expert.
+  const open = openSentAsks(db, item.requirement_id).filter((q) => input.seen.includes(q.sme_question_id));
+  if (!open.length) return { ok: false, error: "No expert question is open on this answer, so use Approve." };
+  const at = new Date().toISOString();
+  try {
+    return db.transaction((tx) => {
+      const approved = approveResponse(tx as unknown as Db, { response_item_id: input.response_item_id, actor_id: input.actor_id, note: reason, override_reason: input.override_reason, over_doubts: true });
+      if (!approved.ok) throw new Error(approved.error);
+      const closed: Array<{ sme_question_id: string; name: string | null }> = [];
+      for (const q of open) {
+        tx.update(sme_questions).set({ status: "withdrawn" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+        const links = tx
+          .update(review_requests)
+          .set({ status: "revoked", revoked_by: input.actor_id, revoked_at: at })
+          .where(and(eq(review_requests.target_type, "sme_question"), eq(review_requests.target_id, q.sme_question_id), eq(review_requests.status, "open")))
+          .returning({ review_id: review_requests.review_id })
+          .all();
+        recordEvent(tx, {
+          correlation_id: correlationFor(item.response_item_id),
+          rfp_id: q.rfp_id,
+          event_type: "sme_question.withdrawn",
+          actor_type: "user",
+          actor_id: input.actor_id,
+          previous_state: q.status,
+          new_state: "withdrawn",
+          reason,
+          related_object_type: "sme_question",
+          related_object_id: q.sme_question_id,
+          metadata: { reason: CLOSED_BY_APPROVAL, response_item_id: item.response_item_id, version: item.version, domain: q.domain, review_ids: links.map((l) => l.review_id) },
+        });
+        const name = q.sme_person_id ? (tx.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? null) : null;
+        closed.push({ sme_question_id: q.sme_question_id, name });
+      }
+      return { ok: true as const, response_item: approved.response_item, closed };
+    });
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Nothing was approved. Try again." };
+  }
+}
+
 /** Back to drafting with a reason. `needs_source` says what is missing: a source. */
 export function sendBack(db: Db, input: { response_item_id: string; actor_id: string; reason: string }): StateResult {
   const item = load(db, input.response_item_id);
@@ -417,10 +519,12 @@ export function sendBack(db: Db, input: { response_item_id: string; actor_id: st
       requirement_id: row.requirement_id,
       version: row.version,
     });
-    if (isApprovedStatus(item.status)) restoreWithdrawnByApproval(tx, row, input.actor_id);
-    return row;
+    const needs_sending = isApprovedStatus(item.status) ? restoreWithdrawnByApproval(tx, row, input.actor_id) : [];
+    // D-528: sending back the approval that started final QA moves the RFP back.
+    if (isApprovedStatus(item.status)) reopenWhenUndone(tx, { rfp_id: row.rfp_id, actor_id: input.actor_id, correlation_id: correlationFor(row.response_item_id), by: { response_item_id: row.response_item_id } });
+    return { row, needs_sending };
   });
-  return { ok: true, response_item: row };
+  return { ok: true, response_item: row.row, needs_sending: row.needs_sending };
 }
 
 /**
@@ -430,13 +534,31 @@ export function sendBack(db: Db, input: { response_item_id: string; actor_id: st
  * event its newest. The event is the swapped one, `sme_question.drafted`, naming the withdrawal it
  * reverses, so readers that drop reversed events (`withoutReversed`) no longer show the withdrawal.
  */
-function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: string): void {
+/**
+ * Whether the person still has a link that works on this RFP: their link across RFPs, open and not lapsed, or an open
+ * RFP link not yet expired. A lapsed or replaced link is never revived (expert-page.ts), so a question can only go back
+ * on a link that works.
+ */
+function linkWorks(tx: Tx, person_id: string, rfp_id: string, now: Date): boolean {
+  const page = openPageFor(txDb(tx), person_id);
+  if (page && !pageLapsed(page, now)) return true;
+  return tx
+    .select({ expires_at: expert_desks.expires_at })
+    .from(expert_desks)
+    .where(and(eq(expert_desks.person_id, person_id), eq(expert_desks.rfp_id, rfp_id), eq(expert_desks.status, "open")))
+    .all()
+    .some((d) => new Date(d.expires_at).getTime() > now.getTime());
+}
+
+/** Returns the names of the experts whose questions went back but need sending again, because their link no longer works. */
+function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: string, now: Date = new Date()): string[] {
+  const needs: string[] = [];
   const withdrawals = tx
     .select()
     .from(workflow_events)
     .where(and(eq(workflow_events.rfp_id, row.rfp_id), eq(workflow_events.event_type, "sme_question.withdrawn"), eq(workflow_events.related_object_type, "sme_question")))
     .all()
-    .filter((e) => e.metadata?.reason === WITHDRAWN_BY_APPROVAL && e.metadata?.response_item_id === row.response_item_id);
+    .filter((e) => (e.metadata?.reason === WITHDRAWN_BY_APPROVAL || e.metadata?.reason === CLOSED_BY_APPROVAL) && e.metadata?.response_item_id === row.response_item_id);
   for (const e of withdrawals) {
     if (!e.related_object_id) continue;
     const q = tx.select().from(sme_questions).where(eq(sme_questions.sme_question_id, e.related_object_id)).get();
@@ -448,7 +570,16 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
       .all()
       .sort((a, b) => b.sequence - a.sequence)[0];
     if (newest?.id !== e.event_id) continue;
-    tx.update(sme_questions).set({ status: "pending_dispatch_approval" }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    // B5: a question "Approve without expert input" closed goes back to where it was, and its link item opens again,
+    // but only while the expert's link still works. Otherwise it waits, approved, to be sent again on a new link.
+    const closedByApproval = e.metadata?.reason === CLOSED_BY_APPROVAL;
+    const reopened = ((e.metadata?.review_ids as string[] | undefined) ?? []).filter(Boolean);
+    const onLink = closedByApproval && !!q.sme_person_id && linkWorks(tx, q.sme_person_id, q.rfp_id, now);
+    const back = (closedByApproval ? (onLink ? (e.previous_state ?? "awaiting_response") : "approved_for_dispatch") : "pending_dispatch_approval") as (typeof SME_QUESTION_STATUS)[number];
+    tx.update(sme_questions).set({ status: back }).where(eq(sme_questions.sme_question_id, q.sme_question_id)).run();
+    if (onLink && reopened.length) tx.update(review_requests).set({ status: "open", revoked_by: null, revoked_at: null }).where(and(inArray(review_requests.review_id, reopened), eq(review_requests.status, "revoked"))).run();
+    const name = closedByApproval && !onLink && q.sme_person_id ? (tx.select({ name: people.name }).from(people).where(eq(people.person_id, q.sme_person_id)).get()?.name ?? "the expert") : null;
+    if (name && !needs.includes(name)) needs.push(name);
     recordEvent(tx, {
       correlation_id: correlationFor(row.response_item_id),
       rfp_id: q.rfp_id,
@@ -456,11 +587,17 @@ function restoreWithdrawnByApproval(tx: Tx, row: ResponseItemRow, actor_id: stri
       actor_type: "user",
       actor_id,
       previous_state: "withdrawn",
-      new_state: "pending_dispatch_approval",
-      reason: "The answer was sent back, so this question waits to be sent again.",
+      new_state: back,
+      reason:
+        back === "pending_dispatch_approval"
+          ? "The answer was sent back, so this question waits to be sent again."
+          : onLink
+            ? "The answer was sent back, so this question is open for the expert again."
+            : `The answer was sent back. ${name}\u2019s link no longer works, so this question needs sending again.`,
       related_object_type: "sme_question",
       related_object_id: q.sme_question_id,
       metadata: { reverses: e.event_id, reverses_type: e.event_type, reason: "answer_sent_back", response_item_id: row.response_item_id, domain: q.domain },
     });
   }
+  return needs;
 }

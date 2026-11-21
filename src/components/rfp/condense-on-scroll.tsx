@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { SCROLLED_BY_CODE } from "@/components/ui/scroll-by-code";
 
 /**
  * Once the work under the RFP header scrolls, the header folds to its name row, so
@@ -33,7 +34,7 @@ export function CondenseOnScroll({ className, children }: { className?: string; 
     };
     const onScroll = (e: Event) => {
       const el = e.target;
-      if (!(el instanceof HTMLElement) || el === frame) return;
+      if (!(el instanceof HTMLElement) || el === frame || el.closest(`[${SCROLLED_BY_CODE}]`)) return;
       if (el.scrollTop <= 4) fold(false);
       else if (el.scrollTop > 32 && el.scrollHeight - el.clientHeight > 200) fold(true);
     };

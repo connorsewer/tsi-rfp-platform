@@ -5,7 +5,7 @@ import { useHeldKeys, useRestore, useUndo } from "@/components/shell/undo";
 import { SubmitButton } from "@/components/tsi/submit-button";
 import { bandFor } from "@/lib/draft/confidence";
 import { momentWords } from "@/lib/format/date";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -216,7 +216,7 @@ export function IntakeInlineForm({
           )}
 
           <dl className="grid grid-cols-[7rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 text-table">
-            <dt className="text-meta text-muted-foreground">System read</dt>
+            <dt className="text-meta text-muted-foreground">{"Signet's read"}</dt>
             <dd className="min-w-0 text-pretty">
               {item.rationale ? (
                 <>

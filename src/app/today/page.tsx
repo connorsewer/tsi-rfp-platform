@@ -1,11 +1,14 @@
 import { AutoRefresh } from "@/components/extract/auto-refresh";
+import { myRfpViewChoice } from "@/lib/shell/viewer-rfp-view";
+import { liteToday } from "@/lib/today/lite-today";
+import { LiteTodayView } from "@/components/today/lite-today";
 import { isDone } from "@/lib/rfp/lifecycle";
 import { ActSettle } from "@/components/today/act-settle";
 import { AfterAct } from "@/components/tsi/human-act";
 import { monthDayTime, timeOfDay, weekdayMonthDay } from "@/lib/format/date";
 import { redirect } from "next/navigation";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { TextLink } from "@/components/tsi/text-link";
 import { Button } from "@/components/ui/button";
 import { formatDeadlineTime, tsiDeadlineTime } from "@/components/rfp/dates";
@@ -55,7 +58,7 @@ import { openRfps } from "@/lib/intake/addenda";
 import { routeChoices } from "@/lib/intake/intake-view";
 import { approveAnswer, sendAnswerBack } from "@/app/rfps/[rfp_id]/review/actions";
 import { runGovernanceChecks } from "@/app/rfps/[rfp_id]/drafting/governance-actions";
-import { recordGateDisposition, recordSuggestedPasses } from "@/app/rfps/[rfp_id]/requirements/actions";
+import { recordGateDisposition, recordSuggestedGatesAction, unrecordSuggestedGatesAction } from "@/app/rfps/[rfp_id]/requirements/actions";
 import { assignOwner, decideCrmMatchAction, settlePastDeadlineAction } from "@/app/work/actions";
 import { CrmMatchForm } from "@/components/today/crm-match-form";
 import { openMatchSuggestions } from "@/lib/crm/match";
@@ -278,7 +281,7 @@ function ActDetail({ act, now, actor, actorId, personId, nextHref, canAddPeople 
         nextHref={nextHref}
         head={head}
         record={recordGateDisposition}
-        recordPasses={recordSuggestedPasses}
+        suggested={{ record: recordSuggestedGatesAction, unrecord: unrecordSuggestedGatesAction }}
       />
     );
   }
@@ -620,6 +623,10 @@ export default async function TodayPage({ searchParams }: PageProps<"/today">) {
     }
   }
   const now = new Date();
+  // Signet Lite: the RFPs the person writes, one next step each. Any query (a view, an act, the tour) opens the full list.
+  if ((await myRfpViewChoice()) === "lite" && !Object.keys(query).length) {
+    return <LiteTodayView name={firstName(signed.name)} today={liteToday(db, signInOn() ? [signed.personId, signed.actorId] : null, await myActs(), now)} />;
+  }
   const actor = signed.name;
   // One RFP at a time, the library's upkeep on its own, or the person's own.
   const done = doneToday(db, signed.actorId, now);

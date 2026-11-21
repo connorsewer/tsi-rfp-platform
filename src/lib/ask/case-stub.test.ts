@@ -10,12 +10,12 @@ import { Scenario } from "./eval/scenario";
 import { endTurn, openConversation, saveStep, startTurn, type Part } from "./store";
 import { flagTurn } from "./turn-flags";
 
-const joanna: Principal = {
-  person_id: "p-joanna",
-  actor_id: "joanna.neal",
+const joana: Principal = {
+  person_id: "p-joana",
+  actor_id: "joana.neal",
   role: "writer",
   via: "button",
-  correlation_id: "ask-flag.joanna.neal",
+  correlation_id: "ask-flag.joana.neal",
 };
 const say = (text: string): Part[] => [{ type: "text", text }];
 
@@ -31,14 +31,14 @@ describe("a flagged turn as a scenario stub", () => {
       })
       .returning()
       .get().rfp_id;
-    const c = openConversation(db, joanna, {
+    const c = openConversation(db, joana, {
       scope: "rfp",
       rfp_id,
       title: "Harbor",
     });
     if (!c.ok) throw new Error(c.message);
     const turn = (q: string, a: string) => {
-      const t = startTurn(db, joanna, {
+      const t = startTurn(db, joana, {
         conversation_id: c.conversation.conversation_id,
         message: say(q),
         tier: "reasoning",
@@ -62,7 +62,7 @@ describe("a flagged turn as a scenario stub", () => {
     const wrong = turn("Who owns the staffing section?", "Neil does.");
 
     expect(caseStub(db, wrong)).toMatchObject({ ok: false });
-    flagTurn(db, joanna, wrong, "It's Walt.");
+    flagTurn(db, joana, wrong, "It's Walt.");
     // R- numbers are the coordinator's: a stub never takes one (it clashed with a scenario another PR added).
     expect(caseStub(db, wrong, { id: "R-99" })).toMatchObject({ ok: false, message: expect.stringContaining("FLAG-n") });
     const made = caseStub(db, wrong, { id: "FLAG-7" });

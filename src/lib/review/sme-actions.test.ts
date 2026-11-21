@@ -21,7 +21,7 @@ import { inFilter } from "./sme-rows";
 import { dueSentence, usualDueAt } from "./due-choice";
 // Read inside each test, so it uses the pinned clock below.
 const dueLine = () => dueSentence(usualDueAt(3));
-import { approveDispatch } from "./sme";
+import { approveDispatch, askRouting, draftSmeQuestion } from "./sme";
 
 // An expert question Ask drafts, to the subject area's expert or to someone
 // the person picked with @, waiting on Review for a person to approve sending it. Ask acts here.
@@ -38,8 +38,8 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const JOANNA = { person_id: "p-joanna", actor_id: "joanna.neal", role: "writer" } as const;
-const atButton: Principal = { ...JOANNA, via: "button", correlation_id: "undo-1" };
+const JOANA = { person_id: "p-joana", actor_id: "joana.neal", role: "writer" } as const;
+const atButton: Principal = { ...JOANA, via: "button", correlation_id: "undo-1" };
 const DRAFT = REGISTRY.sme_question_draft as unknown as ActionDef;
 
 /** The drafter's calls, with who each was charged to. */
@@ -72,7 +72,7 @@ function setup() {
   const db = openDb(":memory:");
   db.insert(S.people)
     .values([
-      { person_id: "p-joanna", name: "Joanna Neal" },
+      { person_id: "p-joana", name: "Joana Neal" },
       { person_id: "p-neil", name: "Neil Brooks", department: "Finance / Pricing Team" },
       { person_id: "p-maria", name: "Maria Lopez" },
       { person_id: "p-wyn", name: "Wyn Okafor" },
@@ -99,9 +99,9 @@ function setup() {
   return { db, rfp_id, requirement_id: question.requirement_id };
 }
 
-/** A turn of Joanna's, her message picking `picked` with @, and Joanna as Ask in it. */
+/** A turn of Joana's, her message picking `picked` with @, and Joana as Ask in it. */
 function turnOf(db: Db, rfp_id: string, picked: ReadonlyArray<{ person_id: string }> = []) {
-  const base: Principal = { ...JOANNA, via: "ask", correlation_id: "ask.joanna.neal" };
+  const base: Principal = { ...JOANA, via: "ask", correlation_id: "ask.joana.neal" };
   const opened = openConversation(db, base, { scope: "rfp", rfp_id, title: "Draft" });
   if (!opened.ok) throw new Error(opened.message);
   const mentioned = resolveMentions(db, picked);
@@ -144,10 +144,10 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(questions(db)).toMatchObject([{ requirement_id, domain: "pricing", sme_person_id: "p-neil", status: "pending_dispatch_approval", dispatch_approved_by: null }]);
     expect(db.select().from(S.review_requests).all()).toEqual([]);
     expect(eventsOf(db, "sme_question.drafted")).toMatchObject([
-      { actor_type: "user", actor_id: "joanna.neal", correlation_id: turn_id, metadata: { via: "ask", turn_id, routing: "primary", recipient_name: "Neil Brooks", requirement_id } },
+      { actor_type: "user", actor_id: "joana.neal", correlation_id: turn_id, metadata: { via: "ask", turn_id, routing: "primary", recipient_name: "Neil Brooks", requirement_id } },
     ]);
     expect(eventsOf(db, "sme_question.dispatch_approved")).toEqual([]);
-    expect(calls).toMatchObject([{ owner: "joanna.neal", turn_id }]);
+    expect(calls).toMatchObject([{ owner: "joana.neal", turn_id }]);
   });
 
   it("reads a null `to` or `domain` as left out, since the model fills every field", async () => {
@@ -182,7 +182,7 @@ describe("sme_question_draft (S2d-3)", () => {
     expect(await runAction(DRAFT, picking, { rfp_id, requirement_id, open_question: "Approve the pricing.", to: "p-joel", domain: "pricing" }, { db, gateway })).toMatchObject({
       ok: false,
       code: "invalid_input",
-      message: "to: only someone picked with @ in this message: Maria Lopez (p-maria). Otherwise make it null and the subject area picks who is asked.",
+      message: "to: only someone picked with @ in this message: Maria Lopez (p-maria). Otherwise make it null and the question's expert is asked.",
     });
     // A person Ask found by name is no pick either.
     const [found] = peopleNamed(db, "joel");
@@ -280,7 +280,7 @@ describe("Undo this turn on an expert question (S2d-3)", () => {
     expect(undoTurn(db, atButton, turn_id)).toMatchObject({ ok: true, reversed: ["Drafted a question to Neil Brooks about 4.2"], kept: [] });
     expect(questions(db)).toMatchObject([{ status: "withdrawn" }]);
     expect(eventsOf(db, "sme_question.withdrawn")).toMatchObject([
-      { actor_id: "joanna.neal", related_object_id: drafted.related_object_id, previous_state: "pending_dispatch_approval", new_state: "withdrawn", metadata: { reverses: drafted.event_id, undoes_turn: turn_id, via: "ask" } },
+      { actor_id: "joana.neal", related_object_id: drafted.related_object_id, previous_state: "pending_dispatch_approval", new_state: "withdrawn", metadata: { reverses: drafted.event_id, undoes_turn: turn_id, via: "ask" } },
     ]);
     const page = reviewPage(db, rfp_id, {});
     expect((page?.rows ?? []).filter((r) => inFilter(r, "all", new Date()))).toEqual([]);
@@ -371,7 +371,7 @@ describe("an expert question's due date, link and answer", () => {
     const s = await drafted();
     const pressed = await runAction(SEND, atButton, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
     expect(pressed).toMatchObject({ ok: true, path: expect.stringMatching(/^\/r\//), expires_at: expect.any(String), emailed_to: null });
-    expect(questions(s.db)).toMatchObject([{ status: "awaiting_response", dispatch_approved_by: "joanna.neal" }]);
+    expect(questions(s.db)).toMatchObject([{ status: "awaiting_response", dispatch_approved_by: "joana.neal" }]);
     const again = await runAction(SEND, { ...atButton, via: "mcp" }, { rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db });
     expect(JSON.stringify(again)).not.toContain("/r/");
     expect(again).not.toHaveProperty("path");
@@ -422,5 +422,98 @@ describe("an expert question's due date, link and answer", () => {
     expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({ says: "Make a new link for the expert question to Neil Brooks about 4.2, shown once to paste. Their earlier link stops working, for everything on it, on every RFP" });
     s.db.update(S.sme_questions).set({ status: "withdrawn" }).run();
     expect(await SEND.preview!({ rfp_id: s.rfp_id, sme_question_id: s.id, sme_person_id: null }, { db: s.db, principal: asAsk })).toMatchObject({ ok: false, message: "This question is withdrawn. It needs no link." });
+  });
+});
+
+/** D-537: the expert a person chose for the row on Triage (D-509), as `requirement_expert_set` stores it. */
+const choose = (db: Db, requirement_id: string, choice: { expert_person_id?: string; expert_department_id?: string }) =>
+  db.update(S.requirements).set({ expert_person_id: null, expert_department_id: null, ...choice, expert_set_by: "joana.neal", expert_set_at: "2026-11-04T14:00:00.000Z" }).where(eq(S.requirements.requirement_id, requirement_id)).run();
+
+describe("the expert a person chose for the question (D-537)", () => {
+  it("drafts to the chosen expert, never back to the subject area's", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    choose(db, requirement_id, { expert_person_id: "p-joel" });
+    const input = { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing" };
+    expect(await DRAFT.preview!(input, { db, principal: atButton })).toMatchObject({ says: expect.stringMatching(/^Draft a question to Joel Petersen about 4\.2/) });
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: true, message: "Drafted a question to Joel Petersen about 4.2. It waits on Review for a person to approve sending it." });
+    expect(questions(db)).toMatchObject([{ sme_person_id: "p-joel", domain: "pricing" }]);
+    expect(eventsOf(db, "sme_question.drafted")[0].metadata).toMatchObject({ routing: "chosen", recipient_name: "Joel Petersen" });
+    expect(calls[0].recipient).toContain("Addressed to Joel Petersen");
+  });
+
+  it("names no person for a chosen department or No expert, so a person picks on Review", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const legal = db.insert(S.departments).values({ name: "Legal" }).returning().get();
+    const input = { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing" };
+    choose(db, requirement_id, { expert_department_id: legal.department_id });
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: true, message: "Drafted a question about 4.2. It waits on Review for a person to pick who to ask and approve sending it." });
+    choose(db, requirement_id, {});
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("pick who to ask") });
+    expect(questions(db).map((q) => q.sme_person_id)).toEqual([null, null]);
+  });
+
+  it("still drafts to someone picked with @ on the turn, and to the subject area while nobody chose", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const input = { rfp_id, requirement_id, open_question: "Which rate card applies?", domain: "pricing" };
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Neil Brooks") });
+    choose(db, requirement_id, { expert_person_id: "p-joel" });
+    const { asAsk } = turnOf(db, rfp_id, [{ person_id: "p-maria" }]);
+    expect(await runAction(DRAFT, asAsk, { ...input, to: "p-maria" }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Maria Lopez") });
+  });
+
+  it("needs no subject area for a chosen expert, and a change of expert makes Ask's card stale", async () => {
+    const { db, rfp_id, requirement_id } = setup();
+    choose(db, requirement_id, { expert_person_id: "p-joel" });
+    const input = { rfp_id, requirement_id, open_question: "Which rate card applies?" };
+    const card = (await DRAFT.preview!(input, { db, principal: atButton })) as { versions: Record<string, string> };
+    choose(db, requirement_id, { expert_person_id: "p-maria" });
+    const again = (await DRAFT.preview!(input, { db, principal: atButton })) as { versions: Record<string, string> };
+    expect(again.versions).not.toEqual(card.versions);
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Maria Lopez") });
+    expect(questions(db)).toMatchObject([{ sme_person_id: "p-maria", domain: "pricing" }]);
+  });
+
+  it("drafts to the chosen person on a row with no subject area of its own, once an area is named", async () => {
+    const { db, rfp_id } = setup();
+    const row = db.insert(S.requirements).values({ rfp_id, ordinal: 2, requirement_text: "Describe your approach.", normalized_requirement: "describe your approach.", category: "other", kind: "question", source_label: "4.3" }).returning().get();
+    choose(db, row.requirement_id, { expert_person_id: "p-joel" });
+    // The sheet asks for an area here, since the row has none to file under.
+    expect(askRouting(db, rfp_id).chosenTo[row.requirement_id]).toEqual({ to: "Joel Petersen", area: null });
+    const input = { rfp_id, requirement_id: row.requirement_id, open_question: "Which approach do we describe?" };
+    expect(await runAction(DRAFT, atButton, input, { db, gateway })).toMatchObject({ ok: false, code: "invalid_input" });
+    expect(await runAction(DRAFT, atButton, { ...input, domain: "pricing" }, { db, gateway })).toMatchObject({ ok: true, message: expect.stringContaining("to Joel Petersen") });
+    expect(questions(db)).toMatchObject([{ sme_person_id: "p-joel", domain: "pricing" }]);
+  });
+
+  it("tells the Ask an expert sheet who each question goes to, the chosen expert first", () => {
+    const { db, rfp_id, requirement_id } = setup();
+    expect(askRouting(db, rfp_id)).toMatchObject({ askTo: { pricing: "Neil Brooks" }, chosenTo: {} });
+    choose(db, requirement_id, { expert_person_id: "p-joel" });
+    expect(askRouting(db, rfp_id).chosenTo).toEqual({ [requirement_id]: { to: "Joel Petersen", area: "pricing" } });
+    choose(db, requirement_id, {});
+    expect(askRouting(db, rfp_id).chosenTo).toEqual({ [requirement_id]: { to: null, area: "pricing" } });
+  });
+
+  it("drafts Signet's own questions after a first draft to the chosen expert too", async () => {
+    const { db, requirement_id } = setup();
+    choose(db, requirement_id, { expert_person_id: "p-joel" });
+    const drafted = await draftSmeQuestion(db, gateway, { requirement_id, domain: "pricing", open_question: "Which rate card applies?", correlation_id: "autopilot" });
+    expect(drafted).toMatchObject({ ok: true, recipient: { person_id: "p-joel", routing: "chosen" } });
+  });
+});
+
+describe("the Ask an expert sheet's question list", () => {
+  it("marks the questions and gates as the main rows, and keeps every row to choose from", () => {
+    const { db, rfp_id, requirement_id } = setup();
+    const row = (ordinal: number, kind: string, text: string, status?: string) =>
+      db.insert(S.requirements).values({ rfp_id, ordinal, requirement_text: text, normalized_requirement: text.toLowerCase(), category: "general", kind: kind as never, ...(status ? { status: status as never } : {}) }).returning().get().requirement_id;
+    const heading = row(2, "heading", "Scope of work");
+    const instruction = row(3, "instruction", "Respond in English.");
+    const gate = row(4, "instruction", "Bidder must hold a collection licence.");
+    const removed = row(5, "question", "Describe your training.", "not_applicable");
+    db.insert(S.requirement_gates).values({ rfp_id, requirement_id: gate, gate_category: "licensing", system_classification: "pass_candidate", system_rationale: "Licence.", confidence: 0.9 }).run();
+    const reqs = reviewPage(db, rfp_id, {})?.reqs ?? [];
+    expect(reqs.filter((r) => r.main).map((r) => r.id)).toEqual([requirement_id, gate]);
+    expect(reqs.map((r) => r.id)).toEqual([requirement_id, heading, instruction, gate, removed]);
   });
 });

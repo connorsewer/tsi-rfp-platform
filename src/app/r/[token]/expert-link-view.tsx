@@ -149,6 +149,7 @@ function DocumentView({ token, base, page, locked, preview = false }: { token: s
 }
 
 function stateOf(e: DeskEntry): string {
+  if (e.closed) return `No longer needed. Approved by ${e.closed.by} on ${monthDay(e.closed.at)}.`;
   if (e.link.state === "completed") return "Done";
   if (e.link.state === "expired") return "Expired";
   if (e.link.state !== "unknown" && e.link.superseded) return "Changed since";
@@ -161,9 +162,14 @@ function EntryRow({ e, rfp }: { e: DeskEntry; rfp?: string }) {
   return (
     <li className="flex flex-col gap-1 px-4 py-3 text-body sm:flex-row sm:items-center sm:gap-3">
       <span className="min-w-0 flex-1">
-        <a href={e.path} className={cn(LINK_ALONE, "line-clamp-2")}>
-          {e.title}
-        </a>
+        {e.closed ? (
+          // Closed by the writer: nothing to open, and anything the expert typed stays on TSI's record.
+          <span className="line-clamp-2 text-muted-foreground">{e.title}</span>
+        ) : (
+          <a href={e.path} className={cn(LINK_ALONE, "line-clamp-2")}>
+            {e.title}
+          </a>
+        )}
         <span className="block text-meta text-muted-foreground">
           {[e.kind === "answer" ? "Answer to check" : null, rfp].filter(Boolean).join(" · ")}
         </span>

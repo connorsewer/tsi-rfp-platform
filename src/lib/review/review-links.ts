@@ -4,7 +4,7 @@ import { policy } from "@/config/policy";
 import type { Db } from "@/lib/domain/db";
 import { REVIEWER_ACTION } from "@/lib/domain/enums";
 import { holdForVerdict } from "@/lib/library/expert-verdicts";
-import { content_items, expert_desks, expert_pages, intake_events, people, response_items, review_requests, sme_questions } from "@/lib/domain/schema";
+import { content_items, expert_desks, expert_pages, intake_events, people, response_items, review_requests, sme_questions, workflow_events } from "@/lib/domain/schema";
 import { editContentItem } from "@/lib/library/edit";
 import { afterRecheckReview } from "@/lib/library/recheck-packets";
 import { goNoGoVersion, newerGoNoGoSequence } from "@/lib/go-no-go/store";
@@ -12,7 +12,7 @@ import { recordAnswer } from "./sme";
 import { asksAboutGate, MEETS_WORDS, recordVerdict, type Verdict } from "./gate-verdicts";
 import { wordsMissing } from "./verdict-words";
 import { choiceLists, choiceProblem, keptChoices } from "./gate-choice-ask";
-import { editResponse } from "./states";
+import { CLOSED_BY_APPROVAL, editResponse } from "./states";
 import { answerStatements, choicesProblem, sentLine, statementLines, type StatementChoice } from "./statements";
 import { firstName } from "@/lib/text/first-name";
 import { recordEvent } from "@/lib/domain/events";
@@ -351,11 +351,24 @@ export function recordReview(
  * may run for a link, to read a file the expert sent (charged to who asked, ten a day); its reading
  * is shown as Signet's, and `expert_file_read_ids` name the files on the event (D-337b1: up to five).
  */
+/** Signet Lite B5: a question the writer closed by approving without it. An expert who answers from an open tab is told so, not that the link was withdrawn. */
+function closedByApprovalWords(db: Db, sme_question_id: string): string | null {
+  const q = db.select({ status: sme_questions.status }).from(sme_questions).where(eq(sme_questions.sme_question_id, sme_question_id)).get();
+  if (q?.status !== "withdrawn") return null;
+  const last = db
+    .select({ metadata: workflow_events.metadata })
+    .from(workflow_events)
+    .where(and(eq(workflow_events.related_object_type, "sme_question"), eq(workflow_events.related_object_id, sme_question_id), eq(workflow_events.event_type, "sme_question.withdrawn")))
+    .orderBy(desc(workflow_events.sequence))
+    .get();
+  return last?.metadata?.reason === CLOSED_BY_APPROVAL ? "No longer needed. The answer was approved without this question, so nothing was recorded. Thank you." : null;
+}
+
 export function recordExpertAnswer(db: Db, input: { token: string; answer_text: string; verdict?: Verdict | null; gate_choices?: Record<string, string> | null; expert_file_read_ids?: readonly string[]; statements?: readonly StatementChoice[]; now?: Date }): RecordResult {
   const now = input.now ?? new Date();
   const link = resolveReviewLink(db, input.token, now);
   if (link.state === "unknown" || link.request?.target_type !== "sme_question") return { ok: false, message: "This link does not match an open question. Ask the person who sent it." };
-  if (link.state === "revoked") return { ok: false, message: "This link was withdrawn. Ask the person who sent it for a new one." };
+  if (link.state === "revoked") return { ok: false, message: closedByApprovalWords(db, link.request.target_id) ?? "This link was withdrawn. Ask the person who sent it for a new one." };
   if (link.state === "expired") return { ok: false, message: "This link has expired. Ask the person who sent it for a new one." };
   if (link.state === "completed") return { ok: false, message: "Your answer is already recorded. A new answer needs a new link." };
   const request = link.request;

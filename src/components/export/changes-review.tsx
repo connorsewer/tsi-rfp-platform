@@ -3,7 +3,7 @@
 import { Card } from "@/components/tsi/card";
 import { Check, CheckCheck, ChevronRight, Pencil, X } from "lucide-react";
 import { FormError } from "@/components/tsi/form-error";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -180,7 +180,7 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
         choices: [
           { label: "This RFP only", done: "Kept for this RFP only." },
           { label: "New variant", run: () => place(changeId, e.content_item_id, "variant") },
-          { label: e.can_update ? "Update the entry" : `Send to ${e.owner_name ?? "the owner"} to update`, run: () => place(changeId, e.content_item_id, "update") },
+          { label: "Update the entry", run: () => place(changeId, e.content_item_id, "update") },
         ],
       }))
     : [];
@@ -199,7 +199,7 @@ function homesFor(changeId: string, placed: Placed, place: Place | undefined, pl
         choices: [
           { label: "Keep for this RFP", run: () => placeFact(changeId, f.fact_id, "keep") },
           ...(f.line_of_business ? [{ label: `Add a scoped fact for ${lobLabel(f.line_of_business)}`, run: () => placeFact(changeId, f.fact_id, "scoped") }] : []),
-          ...(f.update === "kb" ? [] : [{ label: f.update === "direct" ? "Update the fact" : `Send to ${f.steward_name ?? "a super admin"} to update`, run: () => placeFact(changeId, f.fact_id, "update") }]),
+          ...(f.update === "kb" ? [] : [{ label: "Update the fact", run: () => placeFact(changeId, f.fact_id, "update") }]),
         ],
       }))
     : [];

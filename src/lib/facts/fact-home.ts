@@ -4,7 +4,6 @@ import { z } from "zod";
 import { defineAction, type ActionPreview } from "@/lib/actions/define";
 import { digest } from "@/lib/actions/preview";
 import { isActionRefusal, refuse, type ActionRefusal } from "@/lib/actions/refusal";
-import type { Role } from "@/lib/auth/accounts";
 import type { Db } from "@/lib/domain/db";
 import { recordEvent } from "@/lib/domain/events";
 import { fact_requests, fact_stewardship, fact_values, facts_registry, proposed_changes, requirement_gates, requirements, response_items, rfp_opportunities } from "@/lib/domain/schema";
@@ -14,7 +13,7 @@ import { editChanges } from "@/lib/library/edit-proposals";
 import { lobLabel } from "@/lib/library/labels";
 import { actorName } from "@/lib/shell/people";
 import { addFact, APP_SOURCE, changeFactValue } from "./stewardship";
-import { HELD_BY, HOLDER_WORDS, HOLDERS, isNewFactId, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
+import { HELD_BY, HOLDER_WORDS, HOLDERS, newFactRow, proposalOf, proposeFact, proposeRefusal, SAID_BY_MAX, STATEMENT_MAX, type Holder } from "./propose";
 import { peopleNames } from "@/lib/people/roster";
 
 /**
@@ -23,8 +22,8 @@ import { peopleNames } from "@/lib/people/roster";
  *
  * - Keep for this RFP: the RFP's answers are read against it; the registry stays as it is.
  * - Add a scoped fact: every RFP in this line of business is read against it.
- * - Update the fact: the registry's next value, when the person keeps the fact (or is a super
- *   admin) and it was added in the app; otherwise a request to the person who keeps it.
+ * - Update the fact: the registry's next value, for anyone who edits (D-536), when it was added in
+ *   the app; a fact from the KB file changes there.
  *
  * Model-free. The figure is tied to its fact the way the number check ties it (same unit,
  * same value), preferring the fact the old version's check already named. A figure two facts
@@ -41,8 +40,8 @@ export interface TouchedFact {
   now: string;
   /** The RFP's line of business, for "Add a scoped fact". Null hides it. */
   line_of_business: string | null;
-  /** direct: the person writes it; request: it goes to the steward; kb: it changes in the KB file. */
-  update: "direct" | "request" | "kb";
+  /** direct: the person writes it; kb: it changes in the KB file. */
+  update: "direct" | "kb";
   steward_name: string | null;
 }
 
@@ -101,20 +100,10 @@ function stewardOf(db: Db, fact_id: string) {
   return db.select({ owner_id: fact_stewardship.owner_id, backup_id: fact_stewardship.backup_id }).from(fact_stewardship).where(eq(fact_stewardship.fact_id, fact_id)).get() ?? null;
 }
 
-/** Who keeps the fact: its owner, its backup, or any super admin. */
-function keeps(db: Db, fact_id: string, who: { ids: readonly string[]; role: Role }): boolean {
-  if (who.role === "super_admin") return true;
-  const s = stewardOf(db, fact_id);
-  return !!s && [s.owner_id, s.backup_id].some((id) => !!id && who.ids.includes(id));
-}
-
-function updateKind(db: Db, fact: FactRow, who: { ids: readonly string[]; role: Role }): TouchedFact["update"] {
-  if (!keeps(db, fact.fact_id, who)) return "request";
-  return fact.source === APP_SOURCE ? "direct" : "kb";
-}
+const updateKind = (fact: FactRow): TouchedFact["update"] => (fact.source === APP_SOURCE ? "direct" : "kb");
 
 /** The facts an accepted change gave a new figure, for the choice under its card. */
-export function touchedFacts(db: Db, change_id: string, who: { ids: readonly string[]; role: Role }): TouchedFact[] {
+export function touchedFacts(db: Db, change_id: string): TouchedFact[] {
   const found = acceptedChange(db, change_id);
   if (!found?.facts.length) return [];
   const names = roster(db);
@@ -126,7 +115,7 @@ export function touchedFacts(db: Db, change_id: string, who: { ids: readonly str
       was,
       now: valueWords(now, fact.unit),
       line_of_business: found.lob,
-      update: updateKind(db, fact, who),
+      update: updateKind(fact),
       steward_name: owner ? actorName(owner, names) : null,
     };
   });
@@ -156,7 +145,7 @@ function setValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_busi
   });
 }
 
-export function placeFact(db: Db, input: { change_id: string; fact_id: string; home: FactHome; actor_id: string; ids: readonly string[]; role: Role }): FactHomeResult {
+export function placeFact(db: Db, input: { change_id: string; fact_id: string; home: FactHome; actor_id: string }): FactHomeResult {
   const found = acceptedChange(db, input.change_id);
   if (!found) return { ok: false, message: "That change is not accepted on an answer, so it has no figure to place." };
   const hit = found.facts.find((f) => f.fact.fact_id === input.fact_id);
@@ -178,26 +167,9 @@ export function placeFact(db: Db, input: { change_id: string; fact_id: string; h
     return { ok: true, message: `Every ${lobLabel(found.lob)} RFP now reads ${fact.label} as ${value_text}. The registry still says ${fact.value_text} elsewhere.` };
   }
 
-  const kind = updateKind(db, fact, input);
-  if (kind === "direct") {
-    const r = changeFactValue(db, { fact_id: fact.fact_id, value_text, where: reason, actor_id: input.actor_id });
-    return r.ok ? { ok: true, message: `${fact.label}: ${r.message}` } : { ok: false, message: r.message };
-  }
-  if (kind === "kb") return { ok: false, message: `${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.` };
-  const open = db
-    .select({ id: fact_requests.request_id })
-    .from(fact_requests)
-    .where(and(eq(fact_requests.fact_id, fact.fact_id), eq(fact_requests.status, "open"), eq(fact_requests.value_text, value_text)))
-    .get();
-  if (!open) {
-    const request_id = randomUUID();
-    db.transaction((tx) => {
-      tx.insert(fact_requests).values({ request_id, fact_id: fact.fact_id, value_text, reason, rfp_id: found.rfp_id, proposed_change_id: input.change_id, requested_by: input.actor_id }).run();
-      recordEvent(tx, { correlation_id: randomUUID(), event_type: "fact.update_requested", actor_type: "user", actor_id: input.actor_id, rfp_id: found.rfp_id, related_object_type: "fact", related_object_id: fact.fact_id, metadata: { request_id, value_text }, reason });
-    });
-  }
-  const owner = stewardOf(db, fact.fact_id)?.owner_id;
-  return { ok: true, message: `Sent to ${owner ? actorName(owner, roster(db)) : "a super admin"} to update ${fact.label}. The registry says ${fact.value_text} until then.` };
+  if (updateKind(fact) === "kb") return { ok: false, message: `${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.` };
+  const r = changeFactValue(db, { fact_id: fact.fact_id, value_text, where: reason, actor_id: input.actor_id });
+  return r.ok ? { ok: true, message: `${fact.label}: ${r.message}` } : { ok: false, message: r.message };
 }
 
 export interface FactRequestRow {
@@ -238,10 +210,9 @@ export function openFactRequests(db: Db): FactRequestRow[] {
 }
 
 /** The steward's answer: apply the value (a fact added in the app), or close it (changed in the KB, or not wanted). */
-export function decideFactRequest(db: Db, input: { request_id: string; decision: "apply" | "dismiss"; actor_id: string; ids: readonly string[]; role: Role }): FactHomeResult {
+export function decideFactRequest(db: Db, input: { request_id: string; decision: "apply" | "dismiss"; actor_id: string }): FactHomeResult {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
   if (!r || r.status !== "open") return { ok: false, message: "That request was already answered. Reload to see the answer." };
-  if (!keeps(db, r.fact_id, input)) return { ok: false, message: isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it." };
   const proposed = proposalOf(db, r.fact_id);
   if (input.decision === "apply" && proposed && isActionRefusal(proposed)) return proposed;
   const known = proposed && !isActionRefusal(proposed) ? proposed : null;
@@ -299,12 +270,11 @@ export function factValues(db: Db, rfp_id: string | null = null): FactValueRow[]
   });
 }
 
-/** Back to the registry's value. A line of business's value is its steward's (or a super admin's) to take back; an RFP's, any writer's. */
-export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string; actor_id: string; ids: readonly string[]; role: Role }): FactHomeResult {
+/** Back to the registry's value, for anyone who edits (D-536). */
+export function removeFactValue(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string; actor_id: string }): FactHomeResult {
   const where = and(eq(fact_values.fact_id, input.fact_id), eq(fact_values.scope, input.scope), eq(fact_values.scope_id, input.scope_id));
   const row = db.select().from(fact_values).where(where).get();
   if (!row) return { ok: false, message: "That value was already taken back." };
-  if (input.scope === "line_of_business" && !keeps(db, input.fact_id, input)) return { ok: false, message: "The person who keeps this fact, or a super admin, takes back a line of business's value." };
   db.transaction((tx) => {
     tx.delete(fact_values).where(where).run();
     recordEvent(tx, {
@@ -332,7 +302,7 @@ const nope = (message: string) => refuse("invalid_input", message);
 const registryVersion = (fact: FactRow) => ({ [`facts_registry:${fact.fact_id}`]: digest(fact.value_text, fact.source) });
 
 /** A card for placing an answer's new figure: kept for this RFP, scoped to its line of business, or the fact's own value. */
-export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: string; fact_id: string; home: FactHome }, who: { ids: readonly string[]; role: Role }): Preview {
+export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: string; fact_id: string; home: FactHome }): Preview {
   const found = acceptedChange(db, input.change_id);
   if (found?.rfp_id !== input.rfp_id) return nope("That change is not accepted on an answer on this RFP, so it has no figure to place.");
   const hit = found.facts.find((f) => f.fact.fact_id === input.fact_id);
@@ -346,20 +316,14 @@ export function placeFactPreview(db: Db, input: { rfp_id: string; change_id: str
     if (!found.lob) return nope("This RFP has no line of business to scope the fact to.");
     return { says: `Read ${fact.label} as ${value} on every ${lobLabel(found.lob)} RFP`, shows, versions };
   }
-  const kind = updateKind(db, fact, who);
-  if (kind === "kb") return nope(`${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.`);
-  const steward = stewardOf(db, fact.fact_id);
-  const withSteward = { ...versions, [`fact_stewardship:${fact.fact_id}`]: digest(steward?.owner_id ?? null, steward?.backup_id ?? null) };
-  if (kind === "direct") return { says: `Change ${fact.label} from ${fact.value_text} to ${value} in the registry, for every RFP`, shows, versions: withSteward };
-  const to = steward?.owner_id ? actorName(steward.owner_id, roster(db)) : "a super admin";
-  return { says: `Ask ${to} to change ${fact.label} to ${value}`, shows, versions: withSteward };
+  if (updateKind(fact) === "kb") return nope(`${fact.label} comes from the registry file. Change it there, or the next import puts the old value back.`);
+  return { says: `Change ${fact.label} from ${fact.value_text} to ${value} in the registry, for every RFP`, shows, versions };
 }
 
 /** A card for taking back a value kept for one RFP or one line of business. */
-export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string }, who: { ids: readonly string[]; role: Role }): Preview {
+export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp" | "line_of_business"; scope_id: string }): Preview {
   const row = db.select().from(fact_values).where(and(eq(fact_values.fact_id, input.fact_id), eq(fact_values.scope, input.scope), eq(fact_values.scope_id, input.scope_id))).get();
   if (!row) return nope("That value was already taken back.");
-  if (input.scope === "line_of_business" && !keeps(db, input.fact_id, who)) return nope("The person who keeps this fact, or a super admin, takes back a line of business's value.");
   const fact = db.select().from(facts_registry).where(eq(facts_registry.fact_id, input.fact_id)).get();
   if (!fact) return nope("No registry fact with this id.");
   const where = input.scope === "rfp" ? (db.select({ name: rfp_opportunities.rfp_name }).from(rfp_opportunities).where(eq(rfp_opportunities.rfp_id, input.scope_id)).get()?.name ?? "this RFP") : `every ${lobLabel(input.scope_id)} RFP`;
@@ -371,10 +335,9 @@ export function removeValuePreview(db: Db, input: { fact_id: string; scope: "rfp
 }
 
 /** A card for the steward's answer to a request: apply its value, or close it. */
-export function requestPreview(db: Db, input: { request_id: string; decision: "apply" | "dismiss" }, who: { ids: readonly string[]; role: Role }): Preview {
+export function requestPreview(db: Db, input: { request_id: string; decision: "apply" | "dismiss" }): Preview {
   const r = db.select().from(fact_requests).where(eq(fact_requests.request_id, input.request_id)).get();
   if (!r || r.status !== "open") return nope("That request was already answered. Reload to see the answer.");
-  if (!keeps(db, r.fact_id, who)) return nope(isNewFactId(r.fact_id) ? "A super admin adds a proposed fact." : "The person who keeps this fact, or a super admin, answers it.");
   const proposed = proposalOf(db, r.fact_id);
   if (proposed && isActionRefusal(proposed) && input.decision === "apply") return proposed;
   if (proposed) {
@@ -398,7 +361,6 @@ export function requestPreview(db: Db, input: { request_id: string; decision: "a
   };
 }
 
-const ids = (p: { person_id: string; actor_id: string }) => [p.person_id, p.actor_id];
 
 /** Defined once: the choice under an accepted change, and the steward's answer to a request. */
 export const FACT_HOME_ACTIONS = {
@@ -410,14 +372,13 @@ export const FACT_HOME_ACTIONS = {
     who: "writer",
     undo: "none",
     input: z.object({ rfp_id: z.string().min(1).describe("The RFP's id."), change_id: z.string().min(1).describe("The accepted change's id, from the RFP's Changes page."), fact_id: z.string().min(1).describe("The fact's id, from Facts."), home: z.enum(["keep", "scoped", "update"]).describe("keep for this RFP only, scoped to add a scoped fact, update to make it the fact's value.") }),
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}`, "/content/facts"],
-    preview: (i, { db, principal }) => placeFactPreview(db, i, { ids: ids(principal), role: principal.role }),
+    preview: (i, { db }) => placeFactPreview(db, i),
     lasting: "Answers are read against the figure where it is placed, until someone changes it on Facts.",
     run: (i, { db, principal }): FactHomeResult => {
       const c = db.select({ rfp_id: proposed_changes.rfp_id }).from(proposed_changes).where(eq(proposed_changes.proposed_change_id, i.change_id)).get();
       if (c?.rfp_id !== i.rfp_id) return { ok: false, message: "That change is not on this RFP." };
-      return placeFact(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role });
+      return placeFact(db, { ...i, actor_id: principal.actor_id });
     },
   }),
   fact_value_remove: defineAction({
@@ -431,9 +392,9 @@ export const FACT_HOME_ACTIONS = {
     // A value kept for an RFP is that RFP's, so a closed one refuses the take-back like any other write on it.
     rfp: (i) => (i.scope === "rfp" ? i.scope_id : ""),
     refresh: (i) => ["/content/facts", ...(i.scope === "rfp" ? [`/rfps/${i.scope_id}`] : [])],
-    preview: (i, { db, principal }) => removeValuePreview(db, i, { ids: ids(principal), role: principal.role }),
+    preview: (i, { db }) => removeValuePreview(db, i),
     lasting: "The kept value is gone; keeping it again starts from an answer's edit.",
-    run: (i, { db, principal }) => removeFactValue(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
+    run: (i, { db, principal }) => removeFactValue(db, { ...i, actor_id: principal.actor_id }),
   }),
   /** D-194 3e: a fact someone heard, proposed on a gate that reads unmet for lack of TSI evidence. */
   fact_propose: defineAction({
@@ -452,7 +413,6 @@ export const FACT_HOME_ACTIONS = {
       said_by: z.string().trim().max(SAID_BY_MAX).nullish().describe("Who said so and when, or null when the person did not say."),
     }),
     editable: ["statement", "said_by"],
-    rfp: (i) => i.rfp_id,
     refresh: (i) => [`/rfps/${i.rfp_id}/requirements`, "/content/facts"],
     preview: (i, { db }) => {
       const why = proposeRefusal(db, i);
@@ -477,8 +437,8 @@ export const FACT_HOME_ACTIONS = {
     undo: "none",
     input: z.object({ request_id: z.string().min(1).describe("The request's id, from Facts."), decision: z.enum(["apply", "dismiss"]) }),
     refresh: () => ["/content/facts"],
-    preview: (i, { db, principal }) => requestPreview(db, i, { ids: ids(principal), role: principal.role }),
+    preview: (i, { db }) => requestPreview(db, i),
     lasting: "The request is answered for good, and an applied value reaches every RFP.",
-    run: (i, { db, principal }) => decideFactRequest(db, { ...i, actor_id: principal.actor_id, ids: ids(principal), role: principal.role }),
+    run: (i, { db, principal }) => decideFactRequest(db, { ...i, actor_id: principal.actor_id }),
   }),
 };

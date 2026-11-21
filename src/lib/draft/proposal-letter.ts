@@ -6,7 +6,7 @@ import { chargedToStarter, currentCharge } from "@/lib/domain/charge";
 import type { Db } from "@/lib/domain/db";
 import { jobs, rfp_opportunities } from "@/lib/domain/schema";
 import { letterCovers } from "@/lib/export/proposal/asks";
-import { letterHeld, letterQuestion, proposalOpen, proposalSettings, saveDraftedLetter } from "@/lib/export/proposal/build";
+import { letterHeld, letterQuestion, proposalSettings, saveDraftedLetter } from "@/lib/export/proposal/build";
 import { solicitationWord } from "@/lib/export/proposal/fill";
 import { introduceCompany, letterTitle, startLetter } from "@/lib/export/proposal/letter";
 import { TEMPLATES } from "@/lib/export/proposal/templates";
@@ -46,7 +46,6 @@ export function letterDraftPlan(db: Db, rfp_id: string): LetterDraftPlan {
   const blocked = (() => {
     if (!rfp) return "That RFP does not exist.";
     if (isClosed(rfp.state)) return "This RFP is closed.";
-    if (!proposalOpen(rfp.state)) return "The proposal opens once the support tier is set on Plan & assign.";
     if (letterQuestion(db, rfp_id)) return "The RFP asks for its own cover letter, so it is drafted as that question's answer.";
     if (letterHeld(db, rfp_id)) return "A person wrote the letter, so Signet leaves it as it is. Clear the Letter box to have Signet draft it again.";
     if (!bid) return `The letter is written from this RFP's answers. Draft at least ${SUMMARY_MIN_ANSWERS} of them first.`;

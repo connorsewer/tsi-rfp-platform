@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import {
   domain_owners,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/domain/schema";
 import type { AiGateway, AiRunResult, AiTask, GenerateOptions, JudgeResult } from "@/lib/ai-gateway/contracts";
 import { policy } from "@/config/policy";
-import { approveResponse, editResponse, sendBack } from "./states";
+import { approveResponse, editResponse, RED_ON_REVIEW, sendBack } from "./states";
 import { riskFromFlags, triageQueue } from "./triage";
 import { approveDispatch, draftSmeQuestion, markOverdue, recordAnswer, routeToOwner, setQuestionDue, setQuestionExpert, setQuestionWords } from "./sme";
 import { createReviewRequest } from "./review-links";
@@ -125,6 +125,9 @@ function stubGateway(): AiGateway {
 }
 
 describe("response states", () => {
+  // The old way (D-528 off): approving the last answer does not start final QA. final-qa-start.test.ts has the new way.
+  beforeEach(() => vi.stubEnv("FINAL_QA_START", "press"));
+  afterEach(() => vi.unstubAllEnvs());
   it("writes a new version on edit, keeps the status, and grows change_history", () => {
     const { db, items } = seed([{ text: "First draft." }]);
     const before = items[0].item;
@@ -181,11 +184,17 @@ describe("response states", () => {
     expect(eventTypes(db)).toEqual([]);
   });
 
-  it("approves a contradicted statement only with the person's written reason, whoever calls it", () => {
-    const { db, items } = seed([{ text: "Says TSI has 900 staff.", flags: [flag("red", "TSI has 900 staff.")] }]);
-    const id = items[0].item.response_item_id;
-    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker" })).toEqual({ ok: false, error: "A check found a statement in it that may not be correct, so approve it on Review with your reason." });
-    expect(approveResponse(db, { response_item_id: id, actor_id: "nikki.parker", override_reason: "HR confirmed the count this week." }).ok).toBe(true);
+  it("approves a contradicted statement with the person's reason, or records no reason given (D-545)", () => {
+    const { db, items } = seed([{ text: "Says TSI has 900 staff.", flags: [flag("red", "TSI has 900 staff.")] }, { text: "Says TSI has 900 staff.", flags: [flag("red", "TSI has 900 staff.")] }]);
+    const [bare, given] = items.map((i) => i.item.response_item_id);
+    // A batch or an agent's request leaves it for a person; a person's own Approve takes it with no reason.
+    expect(approveResponse(db, { response_item_id: bare, actor_id: "nikki.parker" })).toEqual({ ok: false, error: RED_ON_REVIEW });
+    const r = approveResponse(db, { response_item_id: bare, actor_id: "nikki.parker", over_doubts: true });
+    expect(r.ok && r.response_item.change_history.at(-1)?.action).toBe("approved_with_override");
+    const ev = db.select().from(workflow_events).all().filter((e) => e.event_type === "response_item.approved" && e.related_object_id === bare);
+    // The seed records no checks on these words, so the entry also says the checks had not read them (D-560).
+    expect(ev.at(-1)).toMatchObject({ reason: "No reason given. The checks had not read this version.", metadata: expect.objectContaining({ override_reason: "No reason given.", checks_read: false }) });
+    expect(approveResponse(db, { response_item_id: given, actor_id: "nikki.parker", override_reason: "HR confirmed the count this week.", over_doubts: true }).ok).toBe(true);
   });
 
   it("approves once the blocked claim is edited out", () => {
@@ -194,7 +203,7 @@ describe("response states", () => {
     if (!edited.ok) throw new Error(edited.error);
     const approved = approveResponse(db, { response_item_id: edited.response_item.response_item_id, actor_id: "nikki.parker" });
     expect(approved.ok).toBe(true);
-    expect(db.select().from(workflow_events).all().at(-1)?.metadata.overridden_flags).toEqual([]);
+    expect(db.select().from(workflow_events).all().findLast((e) => e.event_type === "response_item.approved")?.metadata.overridden_flags).toEqual([]);
   });
 
   it("sends back with a reason and refuses an empty one", () => {

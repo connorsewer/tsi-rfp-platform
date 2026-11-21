@@ -70,6 +70,29 @@ describe("server action gates", () => {
     ]);
   });
 
+  // D-554: keeper() lets any signed-in person, viewers included, change who writes or is the expert on
+  // a Library item and how often it is checked. Nothing else: doing the check stays with writer().
+  it("keeps keeper() to the writer, expert and check-cycle acts", () => {
+    expect(
+      Object.entries(scanned)
+        .filter(([, gates]) => gates.includes("keeper"))
+        .map(([key]) => key)
+        .sort(),
+    ).toEqual([
+      "app/content/[id]/actions.ts assignOwner",
+      "app/content/[id]/actions.ts setEntryRecheckAction",
+      "app/content/[id]/actions.ts setEntryWriterAction",
+      "app/content/actions.ts acceptEverySuggestedOwner",
+      "app/content/actions.ts acceptSuggestedOwners",
+      "app/content/bulk-actions.ts bulkOwner",
+      "app/content/bulk-actions.ts bulkReviewDate",
+      "app/content/bulk-actions.ts undoBulk",
+      "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactKeepingAct",
+      "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactOwnerAct",
+      "app/rfps/[rfp_id]/drafting/registry/actions.ts setFactWriterAct",
+    ]);
+  });
+
   it("records an open action only with a reason", () => {
     const silent = Object.entries(ACTION_GATES).filter(([key, gates]) => gates.length === 0 && !isOpen(key)).map(([key]) => key);
     expect(silent).toEqual([]);
@@ -93,7 +116,7 @@ describe("server action gates", () => {
   });
 
   it("reads the gate of `serverAction(\"name\", …)` from the definition it serves", () => {
-    const code = `"use server";\nexport const a = serverAction(\n  "plan_add_task",\n  (rfp_id: string) => ({ rfp_id }),\n);\nexport const b = serverAction("plan_set_kickoff_questions", () => ({ questions: [] }));\nexport const c = serverAction("no_such_action", () => ({}));\n`;
+    const code = `"use server";\nexport const a = serverAction(\n  "plan_add_task",\n  (rfp_id: string) => ({ rfp_id }),\n);\nexport const b = serverAction("bid_decision_revise", () => ({ rfp_id: "r" }));\nexport const c = serverAction("no_such_action", () => ({}));\n`;
     expect([...gatesIn(code, definitionGates)]).toEqual([
       ["a", ["writer"]],
       ["b", ["superAdmin"]],

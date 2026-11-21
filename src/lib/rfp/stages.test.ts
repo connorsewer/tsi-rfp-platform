@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
-import { currentStage, lensFor, LITE_LANDING, LITE_TABS, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
+import { APART_VIEWS, currentStage, lensFor, LITE_LANDING, LITE_TABS, liteMoreViews, liteTabViews, locate, locateLiteTab, RFP_VIEWS, nextStagePath, stageOfState, stageProgress, STAGES, type LiteTabKey, type StageFacts } from "./stages";
 
-const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview"];
+const ALL_TABS = ["package", "extraction", "requirements", "qa", "exhibits", "decision", "plan", "drafting", "drafting/document", "drafting/registry", "drafting/library", "drafting/proposal", "drafting/matrix", "review", "review/approve", "review/final-qa", "export", "submission", "submission/debrief", "timeline", "overview", "start"];
 
 const F: StageFacts = { state: "final_qa", triageWaits: false, extracted: true, hasDecision: true, hasTier: true, questions: 83, drafted: 83, done: 1, approved: 1, toApprove: 82, submitted: false, hasOutcome: false, hasOwner: true };
 
@@ -12,7 +12,7 @@ describe("stages", () => {
     const expected: Record<string, string | null> = {
       package: "triage", extraction: "triage", requirements: "triage", qa: "plan", exhibits: "submit", decision: "triage", plan: "plan",
       drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", review: "review", "review/approve": "review", "review/final-qa": "review",
-      export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null,
+      export: "submit", submission: "submit", "submission/debrief": "debrief", timeline: null, overview: null, start: null,
     };
     for (const tab of ALL_TABS) expect(locate(tab.split("/")).stage?.key ?? null).toBe(expected[tab]);
   });
@@ -112,8 +112,8 @@ function rfpPages(dir = join(process.cwd(), "src/app/rfps/[rfp_id]"), at: string
 describe("Lite tabs (D-516)", () => {
   it("lights exactly the expected Lite tab for every RFP page on disk", () => {
     const expected: Record<string, LiteTabKey> = {
-      "": "start", overview: "start", timeline: "start",
-      package: "plan", requirements: "plan", extraction: "plan", plan: "plan", qa: "plan",
+      "": "start", start: "start", overview: "start", timeline: "start",
+      package: "start", requirements: "start", extraction: "start", plan: "start", qa: "start",
       drafting: "draft", "drafting/document": "draft", "drafting/registry": "draft", "drafting/library": "draft", "drafting/proposal": "draft", "drafting/matrix": "draft", "drafting/changes": "draft", "review/approve": "draft",
       review: "signoff",
       export: "send", "export/changes/x": "send", exhibits: "send", submission: "send", "review/final-qa": "send", "submission/debrief": "send",
@@ -132,6 +132,21 @@ describe("Lite tabs (D-516)", () => {
       expect(lit?.key, tab.key).toBe(tab.key);
       expect(liteTabViews(tab.key)).toContain(sub);
     }
+  });
+
+  it("puts every view except a tab's own page in More views, under the tab it lights, so each is two presses away", () => {
+    const listed = liteMoreViews({ matrix: true }).flatMap((g) => g.views.map((v) => ({ tab: g.tab.key, v })));
+    const all = [...APART_VIEWS, ...STAGES.flatMap((s) => s.sub)];
+    for (const v of all) {
+      const own = LITE_TABS.some((t) => t.path === v.path);
+      const hits = listed.filter((l) => l.v === v);
+      expect(hits.length, v.path).toBe(own ? 0 : 1);
+      if (!own) expect(hits[0].tab, v.path).toBe(v.lite);
+    }
+    expect(liteMoreViews().flatMap((g) => g.views).some((v) => v.only === "matrix")).toBe(false);
+    // The tab on screen leads the menu; no item repeats its tab's name.
+    expect(liteMoreViews({}, "send")[0].tab.key).toBe("send");
+    for (const g of liteMoreViews({ matrix: true })) for (const v of g.views) expect(v.liteLabel ?? v.label, v.path).not.toBe(g.tab.label);
   });
 
   it("gives every Full view a Lite tab, so the two bars cannot drift", () => {

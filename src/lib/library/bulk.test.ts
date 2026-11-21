@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { openDb, type Db } from "@/lib/domain/db";
 import * as S from "@/lib/domain/schema";
 import { searchContent } from "@/lib/retrieve/search";
-import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, undoBulkChange, undoId } from "./bulk";
+import { bulkAssignOwner, bulkRetag, bulkSetReviewDate, bulkTrustDecision, keeperBatch, undoBulkChange, undoId } from "./bulk";
 import { assignContentOwner } from "./owner";
 
 const NIKKI = "nikki.parker";
@@ -32,7 +32,7 @@ describe("bulk owner", () => {
     assignContentOwner(db, { content_item_id: a, owner_id: dani, actor_id: NIKKI });
     const r = bulkAssignOwner(db, { ids: [a, b, c, c], owner_id: dani, actor_id: NIKKI, reason: "Owns security" });
     expect(r).toMatchObject({ ok: true, changed: 2, skipped: 1 });
-    expect(r.ok && r.message).toBe("Danielle Smathers owns 2 entries. 1 entry already had that owner.");
+    expect(r.ok && r.message).toBe("Danielle Smathers is the expert on 2 entries. 1 entry already had that expert.");
     const events = eventsOf(db, "content.owner_assigned").filter((e) => r.ok && e.correlation_id === r.batch_id);
     expect(events.map((e) => e.related_object_id).sort()).toEqual([b, c].sort());
     expect(events[0]).toMatchObject({ actor_id: NIKKI, reason: "Owns security", new_state: dani });
@@ -106,19 +106,33 @@ describe("undo a bulk change", () => {
     if (!tags.ok) throw new Error(tags.message);
     // Someone changes b again before the undo.
     bulkRetag(db, { ids: [b], field: "topic", add: ["legal"], actor_id: NIKKI });
-    const u = undoBulkChange(db, { batch_id: tags.batch_id, actor_id: NIKKI });
+    const u = undoBulkChange(db, { batch_id: tags.batch_id, actor_id: NIKKI, may_edit: true });
     expect(u).toMatchObject({ ok: true, changed: 1, skipped: 1 });
     expect(item(db, a).domain_tags).toEqual(["information_security"]);
     expect(item(db, b).domain_tags).toEqual(["information_security", "compliance", "pricing", "legal"]);
-    expect(undoBulkChange(db, { batch_id: tags.batch_id, actor_id: NIKKI })).toMatchObject({ ok: false, message: /already/ });
+    expect(undoBulkChange(db, { batch_id: tags.batch_id, actor_id: NIKKI, may_edit: true })).toMatchObject({ ok: false, message: /already/ });
 
     const owner = bulkAssignOwner(db, { ids: [a], owner_id: dani, actor_id: NIKKI });
     const date = bulkSetReviewDate(db, { ids: [a], date: "2027-03-01", actor_id: NIKKI });
     if (!owner.ok || !date.ok) throw new Error("setup");
-    expect(undoBulkChange(db, { batch_id: owner.batch_id, actor_id: NIKKI }).ok).toBe(true);
-    expect(undoBulkChange(db, { batch_id: date.batch_id, actor_id: NIKKI }).ok).toBe(true);
+    expect(undoBulkChange(db, { batch_id: owner.batch_id, actor_id: NIKKI, may_edit: true }).ok).toBe(true);
+    expect(undoBulkChange(db, { batch_id: date.batch_id, actor_id: NIKKI, may_edit: true }).ok).toBe(true);
     expect(item(db, a)).toMatchObject({ owner_id: null, next_review_due_at: null });
     expect(db.select().from(S.workflow_events).where(eq(S.workflow_events.correlation_id, undoId(owner.batch_id))).all()[0]).toMatchObject({ reason: "Undid a change just made", metadata: { undo_of: owner.batch_id } });
+  });
+
+  it("lets anyone signed in undo a batch of experts or dates, and keeps topics and trust decisions an editor's (D-554)", () => {
+    const { db, a, b, dani } = seed();
+    const owner = bulkAssignOwner(db, { ids: [a, b], owner_id: dani, actor_id: NIKKI });
+    const date = bulkSetReviewDate(db, { ids: [a], date: "2027-03-01", actor_id: NIKKI });
+    const tags = bulkRetag(db, { ids: [a], field: "topic", add: ["pricing"], actor_id: NIKKI });
+    if (!owner.ok || !date.ok || !tags.ok) throw new Error("setup");
+    expect(keeperBatch(db, owner.batch_id)).toBe(true);
+    expect(undoBulkChange(db, { batch_id: owner.batch_id, actor_id: NIKKI, may_edit: false })).toMatchObject({ ok: true, changed: 2 });
+    expect(undoBulkChange(db, { batch_id: date.batch_id, actor_id: NIKKI, may_edit: false }).ok).toBe(true);
+    expect(undoBulkChange(db, { batch_id: tags.batch_id, actor_id: NIKKI, may_edit: false })).toMatchObject({ ok: false, message: /Only an editor/ });
+    expect(item(db, a).domain_tags).toContain("pricing");
+    expect(undoBulkChange(db, { batch_id: tags.batch_id, actor_id: NIKKI, may_edit: true }).ok).toBe(true);
   });
 });
 
@@ -149,7 +163,7 @@ describe("undo a trust decision", () => {
     const r = bulkTrustDecision(db, { ids: [a, b], choice: "approve_trusted", note: "Checked with Danielle", actor_id: NIKKI });
     if (!r.ok) throw new Error(r.message);
     expect(item(db, a).next_review_due_at).not.toBeNull();
-    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: NIKKI })).toMatchObject({ ok: true, changed: 2 });
+    expect(undoBulkChange(db, { batch_id: r.batch_id, actor_id: NIKKI, may_edit: true })).toMatchObject({ ok: true, changed: 2 });
     expect(item(db, a)).toMatchObject({ trust_status: "imported_unreviewed", approver_id: null, last_reviewed_at: null, next_review_due_at: null });
     const ledger = db.select().from(S.verification_ledger).where(eq(S.verification_ledger.content_item_id, a)).all();
     expect(ledger.map((l) => [l.from_trust_status, l.to_trust_status])).toEqual([

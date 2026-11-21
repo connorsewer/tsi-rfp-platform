@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRouter } from "next/navigation";
 import { useId, useState, useTransition } from "react";
 import { undoBulk } from "@/app/content/bulk-actions";
@@ -15,16 +15,17 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { PROPOSAL_TYPES } from "@/lib/library/upload-types";
 
-/** D-380: `lines` and `batch_ids` come back when the person said TSI approved it before it was sent. */
-export type AddProposalResult = { ok: boolean; message: string; lines?: string[]; batch_ids?: string[]; held?: Held[] };
+/** D-380: `lines` and `batch_ids` come back when the person said TSI approved it before it was sent. D-533: `found` says what the reader found and left out. */
+export type AddProposalResult = { ok: boolean; message: string; found?: string; lines?: string[]; batch_ids?: string[]; held?: Held[] };
 type Held = { id: string; title: string; why: string };
 const HELD_SHOWN = 5;
 type AddProposal = (fd: FormData) => Promise<AddProposalResult>;
 
 /**
- * D-254. Add a proposal TSI sent outside Signet: the final Word response, the buyer and the day it
- * went. Signet splits it into answers and matches each to the library; what it found shows here,
+ * D-254. Add a proposal TSI sent outside Signet: the final response (Word, Excel or PDF, D-533), the
+ * buyer and the day it went. Signet splits it into answers and matches each to the library; what it found shows here,
  * and the new and reworded answers wait in From RFPs for a person to decide.
  *
  * D-380: "TSI approved this proposal before it was sent", shown only to a super admin (`approver`) and
@@ -38,6 +39,7 @@ export function AddProposal({ add, buyers, approver = null, open, onOpenChange }
   const [buyer, setBuyer] = useState("");
   const [sentOn, setSentOn] = useState("");
   const [approved, setApproved] = useState(false);
+  const [found, setFound] = useState<string | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   const [batches, setBatches] = useState<string[]>([]);
   const [held, setHeld] = useState<Held[]>([]);
@@ -54,6 +56,7 @@ export function AddProposal({ add, buyers, approver = null, open, onOpenChange }
     setBuyer("");
     setSentOn("");
     setApproved(false);
+    setFound(null);
     setLines([]);
     setBatches([]);
     setHeld([]);
@@ -70,7 +73,7 @@ export function AddProposal({ add, buyers, approver = null, open, onOpenChange }
 
   // D-100: the submit stays live; pressed early, this line says what's still needed.
   const missing = !file
-    ? "Choose the Word response first."
+    ? "Choose the response file first."
     : !buyer.trim()
       ? "Say which buyer it went to."
       : approved && !sentOn
@@ -88,6 +91,7 @@ export function AddProposal({ add, buyers, approver = null, open, onOpenChange }
       const r = await add(fd);
       if (!r.ok) return setError(r.message);
       setDone(r.message);
+      setFound(r.found ?? null);
       setLines(r.lines ?? []);
       setBatches(r.batch_ids ?? []);
       setHeld(r.held ?? []);
@@ -122,6 +126,7 @@ export function AddProposal({ add, buyers, approver = null, open, onOpenChange }
               <DialogTitle>Proposal added</DialogTitle>
               <DialogDescription className="text-table text-pretty">{done}</DialogDescription>
             </DialogHeader>
+            {found && <p className="text-table text-pretty text-muted-foreground">{found}</p>}
             {lines.length > 0 && (
               <ul className="grid list-disc gap-1 pl-5 text-table text-pretty">
                 {lines.map((l) => (
@@ -175,8 +180,8 @@ export function AddProposal({ add, buyers, approver = null, open, onOpenChange }
                 {approved ? "Answers it adds or repeats become approved entries under your name." : "No library entry changes until you decide."}
               </DialogDescription>
             </DialogHeader>
-            <FormField label="Final Word response" hint="The .docx TSI sent. Pricing sections are left out.">
-              <FilePicker key={round} id={ids.file} name="file" accept=".docx" label="Choose the .docx" onFiles={(files) => setFile(files[0] ?? null)} />
+            <FormField label="Final response" hint="The Word, Excel or PDF file TSI sent. Pricing is left out.">
+              <FilePicker key={round} id={ids.file} name="file" accept={PROPOSAL_TYPES.join(",")} label="Choose the file" onFiles={(files) => setFile(files[0] ?? null)} />
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Buyer">

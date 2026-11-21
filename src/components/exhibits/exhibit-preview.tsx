@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import { useRef, useState } from "react";
 import { PageTurn } from "@/components/extract/page-turn";
 import { usePdf, PdfPage } from "@/components/extract/pdf-page";

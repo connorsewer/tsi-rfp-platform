@@ -18,6 +18,7 @@ import { sourceNotes } from "./source-notes";
 import { ownAnswerIds } from "@/lib/retrieve/own-answers";
 import { recordEvent } from "@/lib/domain/events";
 import { blankText } from "./blanks";
+import { policy } from "@/config/policy";
 
 export { BLANK, blankText, blanksOf } from "./blanks";
 
@@ -32,10 +33,31 @@ export { BLANK, blankText, blanksOf } from "./blanks";
  * (retrieve/import/tidy.ts) names it on Final check and it stops the final file (D-423, Connor's yes).
  */
 
-/** The categories Signet never guesses at: prices, legal and contract terms, certifications. They stay with experts. */
+/** Prices, legal and contract terms, certifications, insurance and licences: only an expert can fill these. Autopilot asks the expert for them. */
 export const EXPERTS_ONLY = new Set(["pricing", "legal", "contractual", "certification", "insurance", "licensing"]);
 
-export const NO_GUESS_CATEGORY = "Signet does not guess at prices, legal terms or certifications. Ask an expert.";
+const NO_GUESS_CATEGORY = "Signet does not guess at prices, legal terms or certifications. Ask an expert.";
+
+/**
+ * D-525 (Signet Lite A6): whether a person's press for a best guess is refused for this category. Off by default
+ * (`policy.drafting.best_guess_experts_only`): these questions get a strict guess, labels and blanks only. The one
+ * place the switch is read: the act and the Answers page both ask here.
+ */
+export function guessRefused(category: string, on: boolean = policy.drafting.best_guess_experts_only.value): string | null {
+  return on && EXPERTS_ONLY.has(category) ? NO_GUESS_CATEGORY : null;
+}
+
+/** Money in words: a sign, a currency word, a rate. */
+const MONEY = /[$€£]|\b(?:dollars?|cents?|usd|fees?|price[sd]?|pricing|costs?|rates?|per (?:hour|account|call|month|year|letter|minute|item|record|page))\b/i;
+
+/**
+ * D-525: a strict guess is labels and blanks only, with no likely values. For an experts-only category, or a question whose
+ * own words hold money or name a standard, whatever its category: an old price is not this bid's price, and no
+ * guess may say TSI holds a certification.
+ */
+export function strictGuess(requirement: { category: string; requirement_text: string }): boolean {
+  return EXPERTS_ONLY.has(requirement.category) || MONEY.test(requirement.requirement_text) || new RegExp(STANDARD.source, "i").test(requirement.requirement_text);
+}
 export const GUESS_WAITING = "A best guess is already waiting on this answer. Keep it or remove it first.";
 export const GUESS_DROPPED = "Signet could not write a best guess that keeps every TSI fact as a blank, so nothing was proposed. Ask an expert.";
 
@@ -58,12 +80,16 @@ type Gap = Guess["gaps"][number];
  * directly. Outside blanks and cited sentences: no figure the question does not give, no
  * certification claim, no other TSI company. A cited sentence may hold only figures its sources hold.
  */
-export function gapProblem(gap: Gap, ctx: { question: string; sources: Map<string, string>; otherCompanies: string[] }): string | null {
+export function gapProblem(gap: Gap, ctx: { question: string; sources: Map<string, string>; otherCompanies: string[]; strict?: boolean }): string | null {
   const ids = new Set(gap.blanks.map((b) => b.id));
   for (const m of gap.text.matchAll(MARK)) if (!ids.has(m[1])) return `blank ${m[1]} has no question`;
   for (const b of gap.blanks) if (!gap.text.includes(`[[${b.id}]]`)) return `blank ${b.id} is not in the words`;
   const words = `${gap.heading}\n${gap.text}`.replace(MARK, " ");
   const allowed = new Set(ctx.question.match(/\d[\d,.]*/g) ?? []);
+  if (ctx.strict) {
+    const strict = strictProblem(gap, words, ctx.question, allowed);
+    if (strict) return strict;
+  }
   // A citation after the full stop belongs to the sentence before it.
   for (const sentence of words.split(/(?<=[.!?:])\s+(?!\[[0-9a-f]{8}-)|\n+/i)) {
     const cited = [...sentence.matchAll(CITE)].flatMap((m) => m[1].split(/\s*;\s*/).map((id) => id.toLowerCase()));
@@ -90,6 +116,36 @@ export function gapProblem(gap: Gap, ctx: { question: string; sources: Map<strin
   return null;
 }
 
+/**
+ * D-525: one rule for a strict guess. Outside its blanks every line is a label: it ends in ":" or is the part's heading.
+ * Nothing is cited. A label, and a blank's question, hold a figure, money or a standard only where the question does;
+ * a blank's question makes no certification claim either.
+ */
+function strictProblem(gap: Gap, words: string, question: string, allowed: Set<string>): string | null {
+  const heading = gap.heading.trim();
+  const inQuestion = (text: string): string | null => {
+    for (const n of text.match(/\d[\d,.]*/g) ?? []) if (!allowed.has(n.replace(/[.,]+$/, ""))) return `states a figure the question does not give: ${n}`;
+    const money = text.match(MONEY);
+    if (money && !new RegExp(MONEY.source, "i").test(question)) return `names money the question does not: ${money[0]}`;
+    for (const t of text.match(STANDARD) ?? []) if (!new RegExp(`\\b${t}\\b`, "i").test(question)) return `names a standard the question does not: ${t}`;
+    return null;
+  };
+  if (new RegExp(CITE.source, "i").test(words)) return "cites a source in a strict guess";
+  for (const line of words.split(/(?<=:)\s+|\n+/)) {
+    const label = line.trim();
+    if (!label) continue;
+    if (!label.endsWith(":") && label !== heading) return `says more than a label in a strict guess: ${label.slice(0, 40)}`;
+    const problem = inQuestion(label);
+    if (problem) return problem;
+  }
+  for (const b of gap.blanks) {
+    const problem = inQuestion(b.question);
+    if (problem) return `blank ${b.id} ${problem}`;
+    if (certificationCheck(b.question).some((f) => f.verdict === "blocked" || f.verdict === "red")) return `blank ${b.id} states a certification`;
+  }
+  return null;
+}
+
 /** The guess as the answer's words: a "# " heading for each part where the answer takes headings (D-424), then its words with blanks. */
 export function guessWords(gaps: Gap[], headings: boolean): string {
   return gaps
@@ -112,7 +168,9 @@ export async function writeBestGuess(
   if (refusal) return { ok: false, reason: refusal };
   const requirement = db.select().from(requirements).where(and(eq(requirements.requirement_id, input.requirement_id), eq(requirements.rfp_id, input.rfp_id))).get();
   if (!requirement || requirement.kind !== "question") return { ok: false, reason: "Only a question takes a best guess." };
-  if (EXPERTS_ONLY.has(requirement.category)) return { ok: false, reason: NO_GUESS_CATEGORY };
+  const refused = guessRefused(requirement.category);
+  if (refused) return { ok: false, reason: refused };
+  const strict = strictGuess(requirement);
   const latest = currentResponse(db, input.requirement_id);
   const waiting = waitingGuess(db, input.requirement_id);
   if (waiting && waiting.base_version === (latest?.version ?? 0)) return { ok: false, reason: GUESS_WAITING };
@@ -165,6 +223,7 @@ export async function writeBestGuess(
       source_standing: sourceStanding(set, ownAnswerIds(db, requirement.requirement_id), sourceNotes(db, ids), { entity: scope.bidder, lob: rfp.line_of_business }),
       bidder: COMPANY[scope.bidder],
       part_headings: headings,
+      strict,
     },
     { rfp_id: input.rfp_id, correlation_id: input.correlation_id, retrieval_snapshot_id: snapshot.retrieval_snapshot_id, source_reference_ids: ids },
   );
@@ -173,7 +232,7 @@ export async function writeBestGuess(
   if (result.skipped || !result.gaps.length) return { ok: false, reason: result.skipped?.trim() || "The answer already covers every part of the question." };
 
   const others = Object.entries(COMPANY).filter(([k]) => k !== scope.bidder).map(([, name]) => name).filter((n) => n !== COMPANY[scope.bidder]);
-  const gaps = result.gaps.filter((g) => gapProblem(g, { question: requirement.requirement_text, sources: texts, otherCompanies: others }) === null);
+  const gaps = result.gaps.filter((g) => gapProblem(g, { question: requirement.requirement_text, sources: texts, otherCompanies: others, strict }) === null);
   if (!gaps.length) return { ok: false, reason: GUESS_DROPPED };
 
   const words = guessWords(gaps, headings);
@@ -213,9 +272,10 @@ export async function writeBestGuess(
 }
 
 /** The blanks a best-guess run left, with their likely values, for the page and for Ask. Read from the run (rule 4). */
-export function guessBlanks(output: unknown): Array<{ question: string; likely: { value: string; source_id: string } | null }> {
+export function guessBlanks(output: unknown, strict: boolean): Array<{ question: string; likely: { value: string; source_id: string } | null }> {
   const result = (output as { result?: { result?: Guess | null } } | null)?.result?.result;
-  return (result?.gaps ?? []).flatMap((g) => g.blanks.map((b) => ({ question: b.question, likely: b.likely })));
+  // D-525: a strict guess has no likely values, so no Use press can put an old price or a certification line in.
+  return (result?.gaps ?? []).flatMap((g) => g.blanks.map((b) => ({ question: b.question, likely: strict ? null : b.likely })));
 }
 
 /** The best guess waiting on a question, if any. */

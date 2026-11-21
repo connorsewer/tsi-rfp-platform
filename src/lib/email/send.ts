@@ -73,6 +73,12 @@ export function composeLinkEmail(input: LinkEmail & { url: string; to_name: stri
   switch (input.kind) {
     case "expert_question": {
       const body = input.body?.trim();
+      // Signet Lite B6: several questions to one expert go in one email, each question in its words.
+      if (n > 1)
+        return {
+          subject: `${plural(n, "question")} from ${input.from_name}${input.rfp ? ` about ${input.rfp}` : ""}`,
+          text: `${hi}\n\n${input.from_name} has ${plural(n, "question")} for you${input.rfp ? ` about ${input.rfp}` : ""}:\n\n${body ?? ""}\n\nAnswer them here, on any device: ${input.url}\n\n${close}`,
+        };
       const greeted = body && /^(hi|hello|dear)\b/i.test(body);
       const ask = body || `${input.from_name} has a question for you${input.rfp ? ` about ${input.rfp}` : ""}: ${topic ?? "see the link"}.`;
       return {

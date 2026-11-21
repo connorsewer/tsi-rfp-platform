@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
@@ -14,7 +15,7 @@ export const VIEW_MAX = 200;
  * D-264. Saved Library views with a person on them: Nikki or a super admin sets the filters, saves
  * them under a name and picks who works it. A view holds rules, not entries, so what matches comes in
  * and what is settled drops off by itself. "Assigned to me" is the top of each person's View menu. The
- * entry owner (the subject-area owner) is never touched; Joanna's and Neil's built-in lists stand
+ * entry owner (the subject-area owner) is never touched; Joana's and Neil's built-in lists stand
  * beside these until views replace them.
  */
 
@@ -63,11 +64,9 @@ export interface ViewActor {
 type Done = { ok: true; message: string; id: string } | { ok: false; message: string };
 const no = (message: string): Done => ({ ok: false, message });
 
-/** A super admin gives a view to anyone; a writer keeps their own views to themselves or nobody. */
-function mayAssign(actor: ViewActor, assigneeId: string | null): string | null {
-  if (actor.role === "viewer") return "A viewer cannot change the Library's views.";
-  if (actor.role === "writer" && assigneeId && assigneeId !== actor.person_id) return "Only a super admin assigns a view to someone else.";
-  return null;
+/** Anyone who edits gives a view to anyone (D-536); a viewer reads. */
+function mayAssign(actor: ViewActor): string | null {
+  return mayEdit(actor.role) ? null : "A viewer cannot change the Library's views.";
 }
 
 function personName(db: Db, id: string): string | null {
@@ -101,7 +100,7 @@ function activeView(db: Db, id: string) {
 
 /** What a view would show, checked before it is saved: a name, at least one filter, a person who exists. */
 export function checkView(db: Db, input: { name: string; params: unknown; assignee_id: string | null }, actor: ViewActor, except?: string): string | null {
-  const refused = mayAssign(actor, input.assignee_id);
+  const refused = mayAssign(actor);
   if (refused) return refused;
   const name = input.name.trim();
   if (!name) return "Give the view a name.";
@@ -131,9 +130,8 @@ export function saveView(db: Db, input: { name: string; params: unknown; assigne
 export function checkAssign(db: Db, input: { view_id: string; assignee_id: string | null }, actor: ViewActor): string | null {
   const view = activeView(db, input.view_id);
   if (!view) return "That view is gone: someone archived it.";
-  const refused = mayAssign(actor, input.assignee_id);
+  const refused = mayAssign(actor);
   if (refused) return refused;
-  if (actor.role === "writer" && view.created_by !== actor.actor_id) return "Only a super admin reassigns someone else's view.";
   if (input.assignee_id && !assignableName(db, input.assignee_id)) return NOT_ASSIGNABLE;
   if (view.assignee_id === input.assignee_id) return input.assignee_id ? "The view is assigned to them already." : "Nobody is assigned the view already.";
   return null;
@@ -153,9 +151,7 @@ export function assignView(db: Db, input: { view_id: string; assignee_id: string
 export function checkArchive(db: Db, input: { view_id: string }, actor: ViewActor): string | null {
   const view = activeView(db, input.view_id);
   if (!view) return "That view is gone: someone archived it.";
-  if (actor.role === "viewer") return "A viewer cannot change the Library's views.";
-  if (actor.role === "writer" && view.created_by !== actor.actor_id) return "Only a super admin archives someone else's view.";
-  return null;
+  return mayAssign(actor);
 }
 
 /** Takes a view out of the View menu. It is kept, archived, so the record of who worked what stays. */

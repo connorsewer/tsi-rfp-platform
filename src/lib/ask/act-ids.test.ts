@@ -73,6 +73,8 @@ const SOURCES: Record<string, Source[]> = {
   ],
   // A gate to propose a fact on, by the id the opened row's gate carries (D-194 3e).
   gate_id: [{ file: `${VIEW}/requirements.ts`, returns: /gate: g\n      \? \{\n          id: g\.gate_id,/ }],
+  // P2b-2: several gates marked together, by the ids the opened rows' gates carry.
+  gate_ids: [{ file: `${VIEW}/requirements.ts`, returns: /gate: g\n      \? \{\n          id: g\.gate_id,/ }],
   // A debrief to correct, by the id Debrief lists it under.
   debrief_id: [{ file: `${VIEW}/debrief.ts`, returns: /debriefs: p\.all\.map\(\(d\) => \(\{ id: d\.debrief_id,/ }],
   // Several rows at once, as the Requirements list returns them.
@@ -94,6 +96,8 @@ const SOURCES: Record<string, Source[]> = {
     { file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ },
     { file: `${VIEW}/expert-questions.ts`, returns: /function openQuestion\([^]*?return \{\n    id: r\.id,/ },
   ],
+  // Signet Lite B5 and B6: expert questions the page showed, the same ids the expert questions view returns.
+  sme_question_ids: [{ file: `${VIEW}/expert-questions.ts`, returns: /questions: shown\.map\(\(r\) => \(\{ id: r\.id,/ }],
   // An RFP's lead and writers, and the person an expert-directory act names, come from the People list.
   lead_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
   writer_id: [{ file: SEARCH, returns: /people: peopleNamed\(ctx\.db, query\),/ }],
