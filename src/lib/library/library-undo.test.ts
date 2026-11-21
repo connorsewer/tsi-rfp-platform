@@ -114,7 +114,7 @@ describe("Undo this turn on the Library (slice B, H1)", () => {
     await run(s.db, "library_entry_edit", s.asAsk, save);
     expect(undoTurn(s.db, atButton, s.turn_id)).toMatchObject({
       ok: true,
-      reversed: ["Saved version 2 of “Describe your information security policy.”", "Marked “Describe your information security policy.” restricted", "Set the owner of “Describe your information security policy.”"],
+      reversed: ["Saved version 2 of “Describe your information security policy.”", "Marked “Describe your information security policy.” restricted", "Set the expert on “Describe your information security policy.”"],
       kept: [],
     });
   });

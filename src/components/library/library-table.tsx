@@ -24,7 +24,7 @@ export const OPTIONAL_COLUMNS = ["lob", "owner", "lastUsed", "lastReviewed", "or
 export type OptionalColumn = (typeof OPTIONAL_COLUMNS)[number];
 export const OPTIONAL_LABELS: Record<OptionalColumn, string> = {
   lob: "Line of business",
-  owner: "Owner",
+  owner: "Expert",
   lastUsed: "Last used",
   lastReviewed: "Last reviewed",
   origin: "Origin",
@@ -165,8 +165,8 @@ function useColumns(roster: Record<string, string>, words: string[]) {
           cell: (c) => (c.getValue() === null ? <span className="text-tertiary">0</span> : fmt(c.getValue()!)),
         }),
         helper.accessor("owner", {
-          header: "Owner",
-          cell: (c) => (c.getValue() ? actorName(c.getValue(), names) : <span className="text-tertiary">No owner</span>),
+          header: "Expert",
+          cell: (c) => (c.getValue() ? actorName(c.getValue(), names) : <span className="text-tertiary">Not set</span>),
         }),
         helper.accessor("lastUsed", {
           header: "Last used",

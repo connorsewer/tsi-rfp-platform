@@ -60,7 +60,7 @@ export const FACET_TITLES: Record<FacetKey, string> = {
   cleanup: "Cleanup",
   lob: "Line of business",
   topic: "Topic",
-  owner: "Owner",
+  owner: "Expert",
   type: "Type",
   origin: "Origin",
 };
@@ -83,7 +83,7 @@ export function facetLabel(key: FacetKey, value: string, names?: Record<string, 
     case "topic":
       return topicLabel(value);
     case "owner":
-      return value === NONE ? "No owner" : (names?.[value] ?? value);
+      return value === NONE ? "No expert" : (names?.[value] ?? value);
     case "type":
       return typeLabel(value);
     case "origin":

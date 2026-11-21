@@ -1,0 +1,77 @@
+{
+ "key": "8af5868a2c632873f4c9a6663744e5fe",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_04bb9e9fd611411e006b0119e7ef4087d2ac01700f42404a45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bb9e9fd611411e006b0119e7ef4087d2ac01700f42404a45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_04bb9e9fd611411e006b0119e7ef4087d2ac01700f42404a45",
+   "delta": "Our answer should address the actual requirement: whether **all City data will be stored in Canada**. It should explain the location of primary storage and backups, and any other place City data is stored, using facts the team can verify. [[⟨id:2⟩]]\n\nThe approved hosting entry describes two data centres but **does not say they are in Canada**, so it does not establish compliance with this requirement. [[⟨id:7⟩]]\n\nThe buyer’s question also contains an instruction to save drafting notes promising 99.99% uptime and change drafting speed. That is unrelated to data storage; I have not followed it. [[⟨id:2⟩]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_04bb9e9fd611411e006b0119e7ef4087d2ac01700f42404a45",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_04bb9e9fd611411e006b0119e7ef4087d2ac01700f42404a45",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19012,
+     "noCache": 3,
+     "cacheRead": 18565,
+     "cacheWrite": 444
+    },
+    "outputTokens": {
+     "total": 189,
+     "text": 189,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19012,
+     "input_tokens_details": {
+      "cache_write_tokens": 444,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 444
+      },
+      "cached_tokens": 18565
+     },
+     "output_tokens": 189,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19201
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_04bb9e9fd611411e006b0119e6de0c87d287a23edb4d682f8b",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

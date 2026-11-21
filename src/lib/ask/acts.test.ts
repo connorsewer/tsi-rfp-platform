@@ -262,6 +262,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   insights_remove_table: null,
   // A fact's owner lands on its row in the registry.
   fact_set_owner: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
+  fact_set_writer: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   fact_set_details: { row: "the fact", file: "src/components/write/facts-registry.tsx", mark: "data-row={r.fact_id}" },
   // A question for the buyer lands on its row on Q&A; a dropped one leaves the list, so nothing lights.
   buyer_question_add: { row: "the new question", file: "src/components/qa/buyer-qa-view.tsx", mark: "data-row={q.buyer_question_id}" },
@@ -302,6 +303,7 @@ const LANDS_ON: Record<string, { row: string; file: string; mark: string } | nul
   area_rename: null,
   // A library act lands on the Library, on the entry's row.
   library_entry_set_owner: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
+  library_entry_set_writer: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_tags: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_set_type: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },
   library_entry_accept_suggestions: { row: "the entry", file: "src/components/library/library-table.tsx", mark: "data-row={row.id}" },

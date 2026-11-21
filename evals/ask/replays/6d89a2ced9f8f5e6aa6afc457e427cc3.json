@@ -1,0 +1,77 @@
+{
+ "key": "6d89a2ced9f8f5e6aa6afc457e427cc3",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_040d2a72b8225dd1006b011a5a3f5087d2ac37331f128e81e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_040d2a72b8225dd1006b011a5a3f5087d2ac37331f128e81e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_040d2a72b8225dd1006b011a5a3f5087d2ac37331f128e81e5",
+   "delta": "I proposed a best guess for question #34, with blanks for the breach-notification details that need an expert’s input. [[⟨id:2⟩]] The proposed words are waiting for you to review, edit, accept, or reject."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_040d2a72b8225dd1006b011a5a3f5087d2ac37331f128e81e5",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_040d2a72b8225dd1006b011a5a3f5087d2ac37331f128e81e5",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 19319,
+     "noCache": 3,
+     "cacheRead": 19101,
+     "cacheWrite": 215
+    },
+    "outputTokens": {
+     "total": 73,
+     "text": 73,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 19319,
+     "input_tokens_details": {
+      "cache_write_tokens": 215,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 215
+      },
+      "cached_tokens": 19101
+     },
+     "output_tokens": 73,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 19392
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_040d2a72b8225dd1006b011a594a4487d2aae3b749419758bd",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

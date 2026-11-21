@@ -30,6 +30,7 @@ const writers = { who: "writer" } as const;
 const admins = { who: "super_admin" } as const;
 
 export const WHATS_NEW: WhatsNewLine[] = [
+  { date: "2026-11-20", place: "Library", text: "Each entry and fact now has a writer, who keeps it up to date, and an expert, who gives its content and signs it off. Anyone signed in can set either, and how often it is checked. Undo takes each change back.", topic: "library-owners", ...anyone },
   { date: "2026-11-20", place: "Answers", text: "Approve no longer waits for the checks: you can approve an answer they have not read yet, and the approval records that. A claim TSI cannot make, such as ISO certified, still stops it.", topic: "revise", ...writers },
   { date: "2026-11-20", place: "Plan & assign", text: "Confirm tier and plan has Undo. The RFP goes back to Plan & assign with the tier it had, and every answer drafted since stays.", topic: "pursue", ...writers },
   { date: "2026-11-20", place: "Start", text: "Start lists the gates. Mark the gates Signet suggested as met in one press, under your name, with Undo. Gates Signet did not suggest link to their rows.", topic: "gates", ...writers },
