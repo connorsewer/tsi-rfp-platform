@@ -32,7 +32,7 @@ describe("bulk owner", () => {
     assignContentOwner(db, { content_item_id: a, owner_id: dani, actor_id: NIKKI });
     const r = bulkAssignOwner(db, { ids: [a, b, c, c], owner_id: dani, actor_id: NIKKI, reason: "Owns security" });
     expect(r).toMatchObject({ ok: true, changed: 2, skipped: 1 });
-    expect(r.ok && r.message).toBe("Danielle Smathers owns 2 entries. 1 entry already had that owner.");
+    expect(r.ok && r.message).toBe("Danielle Smathers is the expert on 2 entries. 1 entry already had that expert.");
     const events = eventsOf(db, "content.owner_assigned").filter((e) => r.ok && e.correlation_id === r.batch_id);
     expect(events.map((e) => e.related_object_id).sort()).toEqual([b, c].sort());
     expect(events[0]).toMatchObject({ actor_id: NIKKI, reason: "Owns security", new_state: dani });

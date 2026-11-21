@@ -74,7 +74,7 @@ export function OwnerPick({ factId, label, steward, people }: { factId: string; 
     <ChoiceSelect
       aria-label={`Expert on ${label}`}
       value={steward.owner?.person_id ?? ""}
-      placeholder="Add expert"
+      placeholder="Not set"
       options={steward.owner ? options : options.slice(1)}
       onValueChange={(v) => run(() => setFactKeepingAct({ fact_id: factId, owner_id: v === NOBODY ? null : v }), () => setFactKeepingAct({ fact_id: factId, owner_id: steward.owner?.person_id ?? null }))}
       className={cn(QUIET, !steward.owner && "text-muted-foreground", pending && "opacity-60")}

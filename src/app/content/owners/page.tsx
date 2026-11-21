@@ -13,7 +13,7 @@ import { anyoneOnMap, ownerSuggestions } from "@/lib/library/owner-suggest";
 import { acceptEverySuggestedOwner, acceptSuggestedOwners, suggestedEntriesFor } from "../actions";
 import { showViewerTimes } from "@/lib/shell/viewer-zone";
 
-export const metadata = { title: "Suggested owners · Library · Signet" };
+export const metadata = { title: "Suggested experts · Library · Signet" };
 export const dynamic = "force-dynamic";
 
 /**
@@ -31,7 +31,7 @@ export default async function SuggestedOwnersPage() {
   return (
     <PageFrame width="full">
       <PageHeader
-        title="Suggested owners"
+        title="Suggested experts"
         meta={
           [
             s.groups.length
@@ -58,7 +58,7 @@ export default async function SuggestedOwnersPage() {
           <EmptyState
             icon={UserRound}
             hue="orchid"
-            title={mapped ? "Every entry the expert map covers has an owner." : "No experts on the list for these topics yet."}
+            title={mapped ? "Every entry the expert map covers has an expert." : "No experts on the list for these topics yet."}
             action={mapped ? <TextLink href="/content">Open the Library</TextLink> : <TextLink href="/settings/people">Open the expert list</TextLink>}
           />
         </Card>

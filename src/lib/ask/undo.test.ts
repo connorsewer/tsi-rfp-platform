@@ -1213,7 +1213,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     const admin: Principal = { ...asAsk, role: "super_admin" };
     await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: "p-walt", backup_id: null, review_every_days: null });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 365 });
-    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the owner of “Uptime”"] });
+    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the expert on “Uptime”"] });
     expect(steward(s.db)).toBeUndefined();
 
     const again = turnOf(s.db, s.rfp_id);
@@ -1222,7 +1222,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     expect(undoTurn(s.db, atButton("super_admin"), again.turn_id)).toMatchObject({
       ok: false,
       code: "moved_on",
-      kept: [{ what: "Set the owner of “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
+      kept: [{ what: "Set the expert on “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
     });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 90 });
   });

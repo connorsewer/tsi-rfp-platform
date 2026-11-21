@@ -130,12 +130,12 @@ const personExists = (db: Db, id: string) => !!db.select({ id: people.person_id 
  * can put it back (`./registry-undo`).
  */
 export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string | null; backup_id: string | null; review_every_days?: number; actor_id: string; correlation_id?: string }): FactActResult {
-  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's owner." };
+  if (!input.actor_id.trim()) return { ok: false, message: "A named person sets a fact's expert." };
   const fact = factRow(db, input.fact_id);
   if (!fact) return { ok: false, message: "No registry fact with this id." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   if (input.backup_id && !personExists(db, input.backup_id)) return { ok: false, message: "Choose a backup from the directory." };
-  if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the owner." };
+  if (input.owner_id && input.owner_id === input.backup_id) return { ok: false, message: "The backup has to be someone other than the expert." };
   const days = input.review_every_days ?? DEFAULT_REVIEW_DAYS;
   if (!Number.isInteger(days) || days < REVIEW_DAYS_MIN || days > REVIEW_DAYS_MAX) return { ok: false, message: REVIEW_RANGE_WORDS };
   const was = db.select().from(fact_stewardship).where(eq(fact_stewardship.fact_id, input.fact_id)).get();
@@ -151,7 +151,7 @@ export function setFactOwner(db: Db, input: { fact_id: string; owner_id: string 
     updated_at,
     updated_at_before: was?.updated_at ?? null,
   }, undefined, input.correlation_id);
-  return { ok: true, message: input.owner_id ? "Owner saved." : "Owner cleared.", fact_id: input.fact_id };
+  return { ok: true, message: input.owner_id ? "Expert saved." : "Expert cleared.", fact_id: input.fact_id };
 }
 
 /**
@@ -220,7 +220,7 @@ export function addFact(db: Db, input: { label: string; value_text: string; unit
   if (!input.actor_id.trim()) return { ok: false, message: "A named person adds a fact." };
   if (!label || !value_text) return { ok: false, message: "A fact needs a name and a value." };
   if (!where) return { ok: false, message: "Say where the value comes from, so the next person can check it." };
-  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an owner from the directory." };
+  if (input.owner_id && !personExists(db, input.owner_id)) return { ok: false, message: "Choose an expert from the directory." };
   const clash = db.select({ label: facts_registry.label }).from(facts_registry).all().find((f) => f.label.toLowerCase() === label.toLowerCase());
   if (clash) return { ok: false, message: `The registry already has "${clash.label}". Change that one instead.` };
 

@@ -145,7 +145,9 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "fact.details_set":
       return `Changed the name or unit of ${quoted((m.before as { label?: unknown } | undefined)?.label ?? m.label)}`;
     case "fact.owner_set":
-      return m.owner_id ? `Set the owner of ${quoted(m.label)}` : `Cleared the owner of ${quoted(m.label)}`;
+      return m.owner_id ? `Set the expert on ${quoted(m.label)}` : `Cleared the expert on ${quoted(m.label)}`;
+    case "fact.writer_set":
+      return m.writer_id ? `Set the writer on ${quoted(m.label)}` : `Cleared the writer on ${quoted(m.label)}`;
     case "sme_question.drafted":
       return `Drafted a question${m.routing === "unassigned" || typeof m.recipient_name !== "string" ? "" : ` to ${m.recipient_name}`} about ${typeof m.requirement_id === "string" ? answer(m.requirement_id) : "an answer"}`;
     case "requirement.added":
@@ -207,7 +209,9 @@ function whatOf(e: WorkflowEventRow, answer: (requirement_id: string) => string)
     case "subject_area.renamed":
       return `Renamed ${e.previous_state ? quoted(e.previous_state) : "a subject area"} to ${quoted(e.new_state ?? "")}`;
     case "content.owner_assigned":
-      return m.owner_id ? `Set the owner of ${t}` : `Cleared the owner of ${t}`;
+      return m.owner_id ? `Set the expert on ${t}` : `Cleared the expert on ${t}`;
+    case "content.writer_assigned":
+      return m.writer_id ? `Set the writer on ${t}` : `Cleared the writer on ${t}`;
     case "content.retagged":
       return m.field === "content_type" ? `Changed the type of ${t}` : `Changed the ${m.field === "domain_tags" ? "topics" : "line of business"} of ${t}`;
     case "content.review_date_set":

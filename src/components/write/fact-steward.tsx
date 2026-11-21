@@ -91,7 +91,7 @@ export function FactSteward({ data }: { data: FactEvidence }) {
           </dd>
           <dt className="text-muted-foreground">Expert</dt>
           <dd className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No expert yet"}</span>
+            <span className={cn(!steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "Not set"}</span>
             <button type="button" onClick={() => setEditing("owner")} className={LINK} aria-label="Change expert, backup and how often it is checked">
               Change
             </button>
@@ -281,7 +281,7 @@ function WriterPick({ data, pending, onPick }: { data: FactEvidence; pending: bo
     <ChoiceSelect
       aria-label={`Writer of ${data.fact.label}`}
       value={steward.writer?.person_id ?? ""}
-      placeholder="No writer yet"
+      placeholder="Not set"
       options={options}
       onValueChange={(v) => !pending && onPick(v === NOBODY ? null : v)}
       className={cn("h-7 w-fit max-w-full", !steward.writer && "text-muted-foreground", pending && "opacity-60")}

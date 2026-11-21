@@ -701,8 +701,8 @@ export function SideFacts({
           Details
         </h2>
         <dl className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-3 gap-y-1.5">
-          <Fact k="Writer">{writer ?? (item.writer_id ? actorName(item.writer_id, roster) : missing("No writer yet"))}</Fact>
-          <Fact k="Expert">{owner ?? (item.owner_id ? actorName(item.owner_id, roster) : missing("No expert yet"))}</Fact>
+          <Fact k="Writer">{writer ?? (item.writer_id ? actorName(item.writer_id, roster) : missing("Not set"))}</Fact>
+          <Fact k="Expert">{owner ?? (item.owner_id ? actorName(item.owner_id, roster) : missing("Not set"))}</Fact>
         </dl>
         {tags && <div className="mt-1.5">{tags}</div>}
         {responsiveTags.length > 0 && (

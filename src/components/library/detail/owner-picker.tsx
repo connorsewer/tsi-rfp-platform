@@ -90,7 +90,7 @@ export function OwnerPicker({
       {ownerName}
     </span>
   ) : (
-    <span className="text-muted-foreground">No {noun} yet</span>
+    <span className="text-muted-foreground">Not set</span>
   );
 
   // A viewer reads who owns it; changing it is a writer's act.
@@ -117,7 +117,7 @@ export function OwnerPicker({
               onClick={() => submit(suggestion.person_id, suggestionReason(suggestion), suggestion.name)}
               className={cn(LINK_INLINE, "relative after:absolute after:-inset-x-1 after:-inset-y-1.5 after:content-[''] disabled:opacity-60")}
             >
-              Make {suggestion.name} {noun}
+              Make {suggestion.name} the {noun}
             </button>
           </p>
         )}

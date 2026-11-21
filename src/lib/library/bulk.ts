@@ -71,8 +71,8 @@ export function bulkAssignOwner(db: Db, input: { ids: string[]; owner_id: string
     for (const id of new Set(input.ids)) if (assignContentOwner(db, { content_item_id: id, owner_id: owner, actor_id: input.actor_id, reason: input.reason, batch_id }).ok) changed += 1;
   });
   const skipped = new Set(input.ids).size - changed;
-  if (!changed) return { ok: false, message: owner ? `${person!.name} already owns ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an owner to clear." };
-  return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} owns` : "Owner cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that owner")}` };
+  if (!changed) return { ok: false, message: owner ? `${person!.name} is already the expert on ${skipped === 1 ? "it" : "all of them"}.` : "None of them has an expert to clear." };
+  return { ok: true, batch_id, changed, skipped, message: `${owner ? `${person!.name} is the expert on` : "Expert cleared on"} ${entries(changed)}.${skippedText(skipped, "already had that expert")}` };
 }
 
 export function bulkRetag(db: Db, input: { ids: string[]; field: TagField; add?: string[]; remove?: string[]; actor_id: string; reason?: string }): BulkResult {

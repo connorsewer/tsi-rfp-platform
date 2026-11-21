@@ -29,7 +29,7 @@ import { TextLink, LINK_INLINE } from "@/components/tsi/text-link";
 
 export type { RegistryRow };
 
-const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No owner", current: "Checked" };
+const CHECK_WORD: Record<StewardState, string> = { due: "Due for a check", unowned: "No expert", current: "Checked" };
 
 /** D-101: when the owner last said it holds, or since when a check is due. */
 function checkLine(s: Stewardship): { text: string; due: boolean } {
@@ -154,7 +154,7 @@ export function FactsRegistryView({
   // Connor 14 Oct: an Owner column with nobody in it is not drawn; the count line already says how many have no owner.
   // On Library › Facts a super admin names owners in that column, so it is drawn for them (D-534).
   const ownerColumn = rows.some((r) => r.steward.owner) || !!keeping;
-  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "No owner" : (people.find((x) => x.person_id === id)?.name ?? id));
+  const ownerName = (id: string) => owners.find((o) => o.id === id)?.name ?? (id === NO_OWNER ? "Not set" : (people.find((x) => x.person_id === id)?.name ?? id));
 
   const openFact = (id: string) => {
     setCursor(id);
@@ -201,7 +201,7 @@ export function FactsRegistryView({
           {/* Rule 7: a facet with one value is not drawn, unless it is the one filtering. */}
           {(proofs.length > 1 || p.proof) && <FacetMenu name="Proof" value={p.proof} options={proofs} onChange={(v) => void setP({ proof: v, view: null })} labelFor={(k) => PROOF_WORD[k as ProofKind] ?? k} />}
           {(checks.length > 1 || p.check) && <FacetMenu name="Check" value={p.check} options={checks} onChange={(v) => void setP({ check: v, view: null })} labelFor={(k) => CHECK_WORD[k as StewardState] ?? k} />}
-          {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} />}
+          {keeping && (owners.length > 1 || p.owner) && <FacetMenu name="Expert" value={p.owner} options={owners.map((o) => o.id)} onChange={(v) => void setP({ owner: v, view: null })} labelFor={ownerName} anyLabel="All experts" count={(v) => filterFacts(rows, { ...list, owner: v }).length} />}
           {keeping && (cycles.length > 1 || p.cycle) && <FacetMenu name="Cycle" value={p.cycle} options={cycles} onChange={(v) => void setP({ cycle: v, view: null })} labelFor={(d) => everyWords(Number(d))} />}
           {/* Rule 16: the used-here and proposed toggles are items of one facet menu, not bordered buttons. */}
           {(rfpId || proposals.length > 0 || proposed) && (
@@ -415,7 +415,7 @@ function OwnerCell({ steward }: { steward: Stewardship }) {
   const line = checkLine(steward);
   return (
     <>
-      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "No owner yet"}</span>
+      <span className={cn("block truncate", !steward.owner && "text-muted-foreground")}>{steward.owner?.name ?? "Not set"}</span>
       {/* An unowned fact has nobody to ask yet, so its check date says nothing new. */}
       {steward.owner && <span className={cn("block truncate text-meta", line.due ? "text-foreground" : "text-muted-foreground")}>{line.text}</span>}
     </>
@@ -469,7 +469,7 @@ function PhoneKeeping({ steward }: { steward: Stewardship }) {
   const next = nextWords(steward, zone);
   return (
     <span className="mt-0.5 hidden text-meta text-muted-foreground max-sm:block">
-      {steward.owner?.name ?? "No owner"}
+      {steward.owner?.name ?? "Not set"}
       {next !== "—" && <> · <span className={cn(steward.state === "due" && "font-semibold text-foreground")}>{next === "Due now" ? "Check due now" : next.startsWith("Due") ? `Check ${next.toLowerCase()}` : `Next check ${next}`}</span></>}
     </span>
   );
