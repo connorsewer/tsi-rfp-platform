@@ -45,7 +45,7 @@ export function GET(request: NextRequest) {
   // Owners are people ids (the SME map); the CSV carries their names.
   const roster = peopleNames(db);
 
-  const header = ["Title", "Answer", "Trust", "Topic", "Line of business", "Used", "Last used", "Last reviewed", "Owner", "Origin", "Origin reference", "Type", "Length", "Id", ...(q ? ["Why it matched"] : [])];
+  const header = ["Title", "Answer", "Trust", "Topic", "Line of business", "Used", "Last used", "Last reviewed", "Expert", "Origin", "Origin reference", "Type", "Length", "Id", ...(q ? ["Why it matched"] : [])];
   const lines = [header.map(csvCell).join(",")];
   for (const r of rows) {
     const f = full.get(r.id);

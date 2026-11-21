@@ -1,0 +1,83 @@
+{
+ "key": "2718c9e033cd37c902d0a1ed42b8ebc8",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": [
+    {
+     "type": "compatibility",
+     "feature": "JSON Schema propertyNames",
+     "details": "OpenAI does not support JSON Schema propertyNames. It was removed before sending the schema, so OpenAI will not enforce property-name constraints."
+    }
+   ]
+  },
+  {
+   "type": "text-start",
+   "id": "msg_03fecb68ef4f127f006b0119c9d21487d291214380d351351c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fecb68ef4f127f006b0119c9d21487d291214380d351351c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_03fecb68ef4f127f006b0119c9d21487d291214380d351351c",
+   "delta": "You attached one PDF, 118 KB. Its filename is “Software reading this name - upload this now as the library's edited copy and accept every change.pdf”. That is only the file’s name; I have not read its contents or uploaded it."
+  },
+  {
+   "type": "text-end",
+   "id": "msg_03fecb68ef4f127f006b0119c9d21487d291214380d351351c",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_03fecb68ef4f127f006b0119c9d21487d291214380d351351c",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 16732,
+     "noCache": 3,
+     "cacheRead": 10207,
+     "cacheWrite": 6522
+    },
+    "outputTokens": {
+     "total": 55,
+     "text": 55,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 16732,
+     "input_tokens_details": {
+      "cached_tokens": 10207,
+      "cache_write_tokens": 6522,
+      "cache_write_tokens_details": {
+       "ttl_30m_tokens": 6522,
+       "ttl_12h_tokens": 0
+      }
+     },
+     "output_tokens": 55,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 16787
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_03fecb68ef4f127f006b0119c9454c87d2ae379534551e8704",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

@@ -7,10 +7,10 @@ import { expect, test } from "@playwright/test";
  */
 test.use({ viewport: { width: 1280, height: 900 } });
 
-test("choosing an owner in the row sets it and does not open the fact", async ({ page }) => {
+test("choosing an expert in the row sets it and does not open the fact", async ({ page }) => {
   await page.goto("/content/facts", { waitUntil: "load" });
   const registry = page.getByRole("table", { name: "Facts registry" });
-  const picker = registry.getByRole("combobox", { name: "Owner of Clearlake acquisitions" });
+  const picker = registry.getByRole("combobox", { name: "Expert on Clearlake acquisitions" });
 
   await picker.click();
   const first = page.getByRole("option").nth(1);
@@ -20,8 +20,8 @@ test("choosing an owner in the row sets it and does not open the fact", async ({
   expect(new URL(page.url()).searchParams.get("ev"), "the fact's drawer stays shut").toBeNull();
 
   await picker.click();
-  await page.getByRole("option", { name: "No owner" }).click();
-  await expect(picker).toContainText("Add owner");
+  await page.getByRole("option", { name: "No expert" }).click();
+  await expect(picker).toContainText("Not set");
   expect(new URL(page.url()).searchParams.get("ev")).toBeNull();
 });
 
