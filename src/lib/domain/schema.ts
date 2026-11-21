@@ -1017,7 +1017,10 @@ export const content_items = sqliteTable(
     /** Responsive usage count (the gold signal). */
     usage_count: integer(),
     last_used_at: text(),
+    /** The Expert (D-554): who supplies the content or signs it off. Not the deal owner, not the writer. */
     owner_id: text(),
+    /** D-554. The Writer: who keeps the entry current. Null until someone is named. */
+    writer_id: text().references(() => people.person_id),
     approver_id: text(),
     last_reviewed_at: text(),
     next_review_due_at: text(),
@@ -1135,8 +1138,11 @@ export const facts_registry = sqliteTable("facts_registry", {
  */
 export const fact_stewardship = sqliteTable("fact_stewardship", {
   fact_id: text().primaryKey(),
+  /** The Expert (D-554): who supplies the value or signs it off. Not the deal owner, not the writer. */
   owner_id: text().references(() => people.person_id),
   backup_id: text().references(() => people.person_id),
+  /** D-554. The Writer: who keeps the fact current. Null until someone is named. */
+  writer_id: text().references(() => people.person_id),
   /** Days between checks. A fact nobody has confirmed within this is due. */
   review_every_days: integer().notNull().default(365),
   confirmed_at: text(),

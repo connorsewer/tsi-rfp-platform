@@ -61,6 +61,7 @@ function readLibraryRows(db: Db): LibraryRow[] {
       content_hash: content_items.content_hash,
       nextReview: content_items.next_review_due_at,
       owner: content_items.owner_id,
+      writer: content_items.writer_id,
       origin: content_items.origin,
       type: content_items.content_type,
       length: sql<number>`length(${content_items.content_text_or_reference})`,
