@@ -162,6 +162,7 @@ describe("the status line's stopped step", () => {
     expect(await preview(db, "chain_step_dismiss", { rfp_id })).toMatchObject({ ok: false, message: "Nothing was changed: no step is stopped on this RFP's status line. The status line shows what is running now." });
     const job = db.insert(S.jobs).values({ kind: "inventory", rfp_id, correlation_id: "c", status: "failed", error: "The file could not be read.", finished_at: new Date().toISOString() }).returning().get();
     expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ says: "Run the inventory again", shows: { stopped: "The file could not be read." } });
+    expect(await preview(db, "chain_step_dismiss", { rfp_id })).toMatchObject({ says: "Take the inventory off the status line", shows: { stopped: "The file could not be read." } });
     expect(await preview(db, "chain_step_dismiss", { rfp_id, job_id: "another" })).toMatchObject({ ok: false });
     expect(await run(db, "chain_step_dismiss", { rfp_id, job_id: job.job_id }, BUTTON)).toMatchObject({ ok: true });
     expect(await preview(db, "chain_step_retry", { rfp_id })).toMatchObject({ ok: false });

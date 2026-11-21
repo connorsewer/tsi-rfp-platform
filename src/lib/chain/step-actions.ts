@@ -33,12 +33,15 @@ function target(db: Db, i: { rfp_id: string; job_id?: string | null }) {
   return job && (!i.job_id || i.job_id === job.job_id) ? job : null;
 }
 
-function preview(db: Db, i: { rfp_id: string; job_id?: string | null }, retry: boolean): ActionPreview | ActionRefusal {
+/** Which of the stopped step's two acts the card is for. */
+type StepAct = "retry" | "dismiss";
+
+function preview(db: Db, i: { rfp_id: string; job_id?: string | null }, act: StepAct): ActionPreview | ActionRefusal {
   const job = target(db, i);
   if (!job) return refusal("step_not_stopped");
   const name = STEP_NAME[job.kind as StepKind];
   return {
-    says: retry ? `Run ${name.replace(/^The /, "the ")} again` : `Take ${name.replace(/^The /, "the ")} off the status line`,
+    says: act === "retry" ? `Run ${name.replace(/^The /, "the ")} again` : `Take ${name.replace(/^The /, "the ")} off the status line`,
     shows: { step: name, stopped: job.error ?? null },
     versions: { [`jobs:${job.job_id}`]: digest(job.status, job.payload.dismissed_at ?? null) },
   };
@@ -53,7 +56,7 @@ export const STEP_ACTIONS = {
     who: "writer",
     undo: "none",
     input,
-    preview: (i, { db }) => preview(db, i, true),
+    preview: (i, { db }) => preview(db, i, "retry"),
     lasting: "The step runs its model again, charged to you, and its result replaces what it last left.",
     run: async (i, { db, principal, gateway }): Promise<Said> => {
       const job = target(db, i);
@@ -72,7 +75,7 @@ export const STEP_ACTIONS = {
     who: "writer",
     undo: "none",
     input,
-    preview: (i, { db }) => preview(db, i, false),
+    preview: (i, { db }) => preview(db, i, "dismiss"),
     lasting: "The stopped step leaves the status line, and only running it again from its page brings its result back.",
     run: (i, { db, principal }): Said => {
       const job = target(db, i);
