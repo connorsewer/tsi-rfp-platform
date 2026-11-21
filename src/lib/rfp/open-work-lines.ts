@@ -1,3 +1,4 @@
+import { cache } from "react";
 import type { Db } from "@/lib/domain/db";
 import { departments } from "@/lib/domain/schema";
 import { qaStartsItself } from "@/lib/export/final-qa-start";
@@ -230,11 +231,11 @@ export function groupedLines(lines: readonly OpenLine[]) {
 }
 
 /** People by person id and departments by `dept:<id>`, the names a line uses. */
-export function lineNames(db: Db): Map<string, string> {
+export const lineNames = cache((db: Db): Map<string, string> => {
   const names = peopleNames(db);
   for (const d of db.select({ id: departments.department_id, name: departments.name }).from(departments).all()) names.set(`dept:${d.id}`, d.name);
   return names;
-}
+});
 
 /**
  * Open work for many RFPs at once, as every list page reads it (the RFP list, Today). The names and the
