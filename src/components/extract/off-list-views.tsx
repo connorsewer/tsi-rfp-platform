@@ -60,7 +60,7 @@ export function RemovedRows({ rfpId, reads, removed: all, putBack, q = "" }: { r
                 <span className="flex min-w-0 flex-col">
                   <span className="text-pretty">{x.text}</span>
                   <span className="text-meta text-tertiary">
-                    {x.was} · removed by {x.by}, {formatDeadlineTime(x.at, null, null, zone)}
+                    {x.was} · {x.reason ?? `removed by ${x.by}`}, {formatDeadlineTime(x.at, null, null, zone)}
                   </span>
                 </span>
                 {putBack && <PutBackRow rfpId={rfpId} row={x} putBack={putBack} />}

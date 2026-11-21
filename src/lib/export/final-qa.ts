@@ -23,10 +23,19 @@ export { qaStartable } from "./final-qa-start";
 const AFTER_START: readonly RfpLifecycleState[] = [...span("final_qa", "awaiting_outcome"), ...states(CLOSED_STATES).filter((s) => s !== "no_pursue_closed")];
 
 export type FinalQaStatus =
-  | { state: "not_ready"; questions: number; notDone: number; reason: string }
+  /** `past`: the RFP moved on past final QA with no sign-off, and is not done, so a sign-off can still go on the record (S-34, D-545). */
+  | { state: "not_ready"; questions: number; notDone: number; reason: string; past?: true }
   | { state: "ready"; questions: number }
   | { state: "in_qa"; started_by: string | null; started_at: string | null }
   | { state: "signed_off"; started_by: string | null; started_at: string | null; signed_off_by: string; signed_off_at: string; note: string | null };
+
+/**
+ * S-34: whether a not-ready final QA waits only on questions that are not done, by the same tests `finalQaStatus` runs in
+ * the same order. Its reason then repeats the questions row, so the Send list leaves it out; a lifecycle reason stays.
+ */
+export function waitsOnQuestions(state: RfpLifecycleState, status: FinalQaStatus): boolean {
+  return status.state === "not_ready" && !AFTER_START.includes(state) && qaStartable(state) && status.questions > 0 && status.notDone > 0;
+}
 
 function qaEvents(db: Db, rfp_id: string) {
   const events = db
@@ -52,7 +61,7 @@ export function finalQaStatus(db: Db, rfp_id: string): FinalQaStatus {
     const start = { started_by: started?.actor_id ?? null, started_at: started?.event_at ?? null };
     if (signedOff) return { state: "signed_off", ...start, signed_off_by: signedOff.actor_id, signed_off_at: signedOff.event_at, note: signedOff.reason };
     if (rfp.lifecycle_state === "final_qa") return { state: "in_qa", ...start };
-    return { state: "not_ready", questions, notDone, reason: `This RFP is ${rfpIs(rfp.lifecycle_state)} and went past final QA without a sign-off.` };
+    return { state: "not_ready", questions, notDone, reason: `This RFP is ${rfpIs(rfp.lifecycle_state)} and went past final QA without a sign-off.`, ...(isDone(rfp.lifecycle_state) ? {} : { past: true as const }) };
   }
   if (!qaStartable(rfp.lifecycle_state)) {
     return { state: "not_ready", questions, notDone, reason: `This RFP is ${rfpIs(rfp.lifecycle_state)}.` };

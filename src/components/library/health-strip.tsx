@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { ROLE } from "@/lib/design/roles";
-import Link from "next/link";
+import Link from "@/components/ui/link";
 import type { LibraryHealth } from "@/lib/library/load";
 import { reviewCount, type LibraryReviewProgress } from "@/lib/library/progress";
 

@@ -8,11 +8,11 @@ import type { WorkflowEventType } from "@/lib/domain/enums";
 import { recordEvent, type WorkflowEventRow } from "@/lib/domain/events";
 import { department_asks, departments, requirement_gates, requirements, workflow_events } from "@/lib/domain/schema";
 import type { Tx } from "@/lib/domain/tx";
-import { openProposalsByGate } from "@/lib/facts/propose";
 import { lowerLabel } from "@/lib/rfp/labels";
 import { REQUIREMENT_CATEGORIES } from "./details";
 import { GATEABLE_KINDS, NOT_GATEABLE } from "./gateable";
 import { REMOVED_STATUS } from "./outline";
+import { reverseSuggestedGate } from "./gate-suggested";
 
 /**
  * D-209. A gate a person makes. The system's gate check (`./gates`) only reads mandatory rows in a few
@@ -87,15 +87,15 @@ export function madeByPerson(db: Db, rfp_id: string): Map<string, { by: string; 
   return out;
 }
 
-/** Whether a gate can be taken off: one a person made, still undecided, with no fact waiting on it. */
+/** Whether a gate can be taken off: one a person made, still undecided and not with a department. */
 export function removable(db: Writer, g: Gate): string | null {
-  if (g.ai_run_id) return "The system suggested this gate. Record it as Not a gate, with your reason, instead.";
+  if (g.ai_run_id) return "Signet suggested this gate. Record it as Not a gate, with your reason, instead.";
   const made = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
     .where(and(eq(workflow_events.event_type, "requirement_gate.added"), eq(workflow_events.related_object_id, g.gate_id)))
     .get();
-  if (!made) return "The system suggested this gate. Record it as Not a gate, with your reason, instead.";
+  if (!made) return "Signet suggested this gate. Record it as Not a gate, with your reason, instead.";
   if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so it stays. Record a different decision instead.";
   // D-409: a gate with a department is that department's to answer first.
   const withDept = db
@@ -105,14 +105,14 @@ export function removable(db: Writer, g: Gate): string | null {
     .where(and(eq(department_asks.requirement_id, g.requirement_id), eq(department_asks.state, "open")))
     .get();
   if (withDept) return `It is with ${withDept.name}, so it stays. Take it back from ${withDept.name} first.`;
-  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so it stays until a super admin decides the fact.";
+  // D-545: a fact proposed on the gate no longer holds it; the proposal waits for a super admin on its own.
   return null;
 }
 
-/** Null when a person can change the gate's category; otherwise why not. A decision or an open fact proposal was made on the category it has. */
+/** Null when a person can change the gate's category; otherwise why not: a decision was made on the category it has. */
 export function categoryLocked(db: Writer, g: Gate): string | null {
   if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so its category stays. Record a different decision first if it was wrong.";
-  if (openProposalsByGate(db as Db, g.rfp_id).has(g.gate_id)) return "A fact proposed on this gate is waiting for a super admin, so its category stays until a super admin decides the fact.";
+  // D-545: a fact proposed on the gate no longer holds its category; the proposal waits for a super admin on its own.
   return null;
 }
 
@@ -372,4 +372,6 @@ export const GATE_REVERSERS = {
   "requirement_gate.added": reverseGateAdded,
   "requirement_gate.removed": reverseGateRemoved,
   "requirement_gate.category_changed": reverseGateCategory,
+  // Only Start's press of Signet's suggestions (`takes`); every other disposition stays Undo-less here.
+  "requirement_gate.disposition_recorded": reverseSuggestedGate,
 } satisfies Partial<Record<WorkflowEventType, Reverser>>;

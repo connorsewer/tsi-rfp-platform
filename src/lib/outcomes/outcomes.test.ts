@@ -41,11 +41,9 @@ const outcome = (db: Db, rfp_id: string, final: "won" | "lost", reason?: string)
   recordOutcome(db, { rfp_id, deal_status: final === "won" ? "Won" : "Lost", rfp_disposition: null, final_outcome: final, outcome_reason: reason, confirmed_by: "nikki.parker" });
 
 describe("recordDebrief", () => {
-  it("needs an outcome first, then records the notes with an event", () => {
+  it("records the notes with an event, hung off the outcome once there is one", () => {
     const db = openDb(":memory:");
     const { rfp } = rfpWith(db, "SGI collections", "SGI", [{ sources: [] }]);
-    expect(recordDebrief(db, { rfp_id: rfp.rfp_id, what_worked: "Pricing", recorded_by: "nikki.parker" })).toMatchObject({ ok: false });
-
     outcome(db, rfp.rfp_id, "lost");
     expect(recordDebrief(db, { rfp_id: rfp.rfp_id, what_worked: " ", what_to_change: "", recorded_by: "nikki.parker" })).toMatchObject({ ok: false });
     const r = recordDebrief(db, { rfp_id: rfp.rfp_id, what_to_change: "Start security early.", awarded_to: "Acme Recovery", recorded_by: "nikki.parker" });
@@ -96,19 +94,18 @@ describe("editDebrief", () => {
 });
 
 describe("markAnswer", () => {
-  it("marks only approved answers, needs a reason to rework, and the latest mark wins", () => {
+  it("marks the answer that shipped, approved or not (D-545), and the latest mark wins", () => {
     const db = openDb(":memory:");
     const { rfp, reqs } = rfpWith(db, "SGI collections", "SGI", [{ sources: [] }, { sources: [], status: "drafted" }]);
-    expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[1].requirement_id, mark: "reuse", marked_by: "nikki.parker" })).toMatchObject({ ok: false });
-    expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[0].requirement_id, mark: "rework", marked_by: "nikki.parker" })).toMatchObject({ ok: false });
+    expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[1].requirement_id, mark: "reuse", marked_by: "nikki.parker" }).ok).toBe(true);
     expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[0].requirement_id, mark: "reuse", marked_by: "nikki.parker" }).ok).toBe(true);
     expect(markAnswer(db, { rfp_id: rfp.rfp_id, requirement_id: reqs[0].requirement_id, mark: "rework", note: "Update the SOC 2 date.", marked_by: "nikki.parker" }).ok).toBe(true);
 
     const answers = debriefAnswers(db, rfp.rfp_id);
-    expect(answers).toHaveLength(1);
+    expect(answers).toHaveLength(2);
     expect(answers[0].label).toBe("4.01");
     expect(answers[0].mark?.mark).toBe("rework");
-    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "response_item.outcome_marked")).all()).toHaveLength(2);
+    expect(db.select().from(workflow_events).where(eq(workflow_events.event_type, "response_item.outcome_marked")).all()).toHaveLength(3);
   });
 });
 

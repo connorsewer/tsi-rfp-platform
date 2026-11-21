@@ -7,6 +7,7 @@ import { DOCUMENT_TYPES } from "./document-types";
 import { validRound } from "./file-roles";
 import { withoutReversed } from "@/lib/actions/reverse";
 import { recordEvent } from "@/lib/domain/events";
+import { followTermsScope } from "@/lib/extract/terms-scope";
 
 /**
  * The inventory (AI-TASK-002) types each package file:
@@ -64,9 +65,10 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
   const roundChanged = roundAfter !== roundBefore;
   if (changed.length === 0 && !roundChanged) return { ok: true, message: "Nothing changed." };
 
+  const correlation_id = randomUUID();
   db.update(package_items).set(next).where(eq(package_items.package_item_id, item.package_item_id)).run();
   recordEvent(db, {
-    correlation_id: randomUUID(),
+    correlation_id,
     rfp_id: input.rfp_id,
     event_type: "package_item.corrected",
     actor_type: "user",
@@ -82,6 +84,8 @@ export function correctPackageItem(db: Db, input: CorrectionInput): CorrectionRe
       ...(roundChanged ? { round: roundAfter, round_before: roundBefore } : {}),
     },
   });
+  // Set-asides follow the type: to terms, the rule runs on the file; away from terms, its contract text comes back.
+  followTermsScope(db, { rfp_id: input.rfp_id, package_item_id: item.package_item_id, from: before.document_type, to: next.document_type, correlation_id });
   return { ok: true, message: `${name} corrected.` };
 }
 

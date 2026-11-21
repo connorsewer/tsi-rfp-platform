@@ -71,6 +71,25 @@ const reverseOwner: Reverser = (db, e, by) => {
   return { ok: true };
 };
 
+/** D-554. The writer back as the event says it was, while the entry still has the writer the act left. */
+const reverseWriter: Reverser = (db, e, by) => {
+  const item = entryOf(db, e);
+  if (!item) return gone(e);
+  if ((item.writer_id ?? null) !== (e.new_state ?? null)) return changed(e, "Who writes");
+  const back = e.previous_state ?? null;
+  db.update(content_items).set({ writer_id: back }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+  appendEvent(db, by.principal, {
+    event_type: "content.writer_assigned",
+    previous_state: item.writer_id ?? null,
+    new_state: back,
+    reason: by.reason ?? UNDID,
+    related_object_type: "content_item",
+    related_object_id: item.content_item_id,
+    metadata: { previous_writer_id: item.writer_id ?? null, writer_id: back, title: item.title, ...reverses(e, by) },
+  });
+  return { ok: true };
+};
+
 type TagColumn = "domain_tags" | "line_of_business_tags";
 const TAG_WORDS: Record<string, string> = { domain_tags: "The topics of", line_of_business_tags: "The line of business of", content_type: "The type of" };
 
@@ -316,6 +335,7 @@ reverseSave.takes = (e) => !!(e.metadata as Saved | null)?.entry_save;
 
 export const LIBRARY_REVERSERS = {
   "content.owner_assigned": reverseOwner,
+  "content.writer_assigned": reverseWriter,
   "content.retagged": reverseRetag,
   "content.review_date_set": reverseReviewDate,
   "content.review_cadence_set": reverseCadence,

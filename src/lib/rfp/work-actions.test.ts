@@ -6,6 +6,7 @@ import type { Principal } from "@/lib/actions/principal";
 import { REGISTRY } from "@/lib/actions/registry";
 import { matchDecisions, openMatchSuggestions } from "@/lib/crm/match";
 import { openDb } from "@/lib/domain/db";
+import { recordOutcome } from "@/lib/export/submission";
 import * as S from "@/lib/domain/schema";
 
 // The RFP list's and header's acts, and Today's directory acts, as Ask and a button run them.
@@ -61,15 +62,35 @@ describe("an RFP Ask adds (rfp_create)", () => {
   });
 });
 
-describe("closing and reopening an RFP by hand (a super admin's word)", () => {
+describe("closing and reopening an RFP by hand (any writer's word, D-545)", () => {
   it("closes as withdrawn, refuses a second close, and reopens the closed RFP at its stage", async () => {
     const { db, rfp_id, rfpOf } = setup();
-    expect(await runAction(def("rfp_close"), { ...ADMIN, role: "writer" }, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: false, code: "not_allowed" });
-    expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: true });
+    expect(await runAction(def("rfp_close"), { ...ADMIN, role: "viewer" }, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: false });
+    expect(await runAction(def("rfp_close"), { ...ADMIN, role: "writer" }, { rfp_id, reason: "withdrawn", note: "Out of scope." }, { db })).toMatchObject({ ok: true });
     expect(rfpOf()?.lifecycle_state).toBe("withdrawn_closed");
     expect(await runAction(def("rfp_close"), ADMIN, { rfp_id, reason: "withdrawn", note: "Again." }, { db })).toMatchObject({ ok: false, code: "rfp_closed" });
-    expect(await runAction(def("rfp_reopen"), ADMIN, { rfp_id }, { db })).toMatchObject({ ok: true });
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id }, { db })).toMatchObject({ ok: true });
     expect(rfpOf()?.lifecycle_state).toBe("drafting");
+  });
+
+  it("reopens an RFP closed by its outcome where it was, keeping the outcome on the record (D-545)", async () => {
+    const { db, rfp_id, rfpOf } = setup({ lifecycle_state: "awaiting_outcome", submission_state: "confirmed" });
+    expect(recordOutcome(db, { rfp_id, deal_status: "Lost", final_outcome: "lost", outcome_reason: "Price.", confirmed_by: "nikki.parker" }).ok).toBe(true);
+    expect(rfpOf()?.lifecycle_state).toBe("lost_closed");
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id }, { db })).toMatchObject({ ok: true, message: "Reopened where it left off. The outcome stays on the record." });
+    expect(rfpOf()?.lifecycle_state).toBe("awaiting_outcome");
+    expect(recordOutcome(db, { rfp_id, deal_status: "Won", final_outcome: "won", confirmed_by: "nikki.parker" }).ok).toBe(true);
+    expect(rfpOf()?.lifecycle_state).toBe("won_closed");
+  });
+
+  it("reopens an RFP the CRM import closed at a stated stage, since nothing records where it was (D-545)", async () => {
+    const won = setup({ lifecycle_state: "won_closed", submission_state: "confirmed" });
+    expect(await def("rfp_reopen").preview!({ rfp_id: won.rfp_id }, { db: won.db, principal: ADMIN })).toMatchObject({ says: expect.stringMatching(/at awaiting.*no record of where it was\.$/i) });
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id: won.rfp_id }, { db: won.db })).toMatchObject({ ok: true, message: expect.stringMatching(/^Signet has no record of where this was, so it reopened at /) });
+    expect(won.rfpOf()?.lifecycle_state).toBe("awaiting_outcome");
+    const passed = setup({ lifecycle_state: "no_pursue_closed" });
+    expect(await runAction(def("rfp_reopen"), { ...ADMIN, role: "writer" }, { rfp_id: passed.rfp_id }, { db: passed.db })).toMatchObject({ ok: true });
+    expect(passed.rfpOf()?.lifecycle_state).toBe("decision_pending");
   });
 
   it("asks why it closes, and never takes a reason it does not know", async () => {
@@ -144,14 +165,11 @@ describe("a hand close and a passed deadline on Ask's always-human card (WO-ask 
     expect((await cardViews(alone.db, asAsk, [asAsk.correlation_id]))[lone].person?.map((f) => f.name)).toEqual(["reason", "note"]);
   });
 
-  it("closes as the person says, via Ask, refusing a press with no reason, a reason the form does not offer, or no line", async () => {
+  it("closes as the person says, via Ask, refusing a press with no reason or a reason the form does not offer; the line is optional (D-545)", async () => {
     const s = setup();
     const id = await minted(s, close);
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { note: "Out of scope." } })).toMatchObject({ ok: false, message: 'Nothing was recorded: nothing is picked for "Why it is closing". Choose one and press again.' });
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "lost", note: "Out of scope." } })).toMatchObject({ ok: false, message: expect.stringMatching(/the card does not offer that change/) });
-    // The line is the run's to ask for: a duplicate needs none.
-    expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn" } })).toMatchObject({ ok: false, message: expect.stringContaining("Add a line on why, for the record.") });
-    expect(s.rfpOf()?.lifecycle_state).toBe("drafting");
     expect(await press(s.db, maker, { card_id: id, decision: "accepted", edits: { reason: "withdrawn", note: "Out of scope." } })).toMatchObject({ ok: true });
     expect(s.rfpOf()?.lifecycle_state).toBe("withdrawn_closed");
     expect(byNikki(s).length).toBeGreaterThan(0);

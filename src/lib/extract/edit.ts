@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { settleGateWithRow } from "./row-gate";
 import { guessWaits, personWorkedOn, setAsideSignetWork, type Actor } from "@/lib/draft/untouched";
 import { and, eq, inArray, ne } from "drizzle-orm";
 import type { Db } from "@/lib/domain/db";
 import { txDb } from "@/lib/domain/tx";
 import { MANDATORY_LEVEL } from "@/lib/domain/enums";
-import { document_passages, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
+import { document_passages, expert_documents, package_items, required_artifacts, requirement_gates, requirements, response_items, sme_questions } from "@/lib/domain/schema";
 import { recordEvent } from "@/lib/export/paths";
 import { normalize } from "./requirements";
 import { HEADING_LEVELS, REMOVED_STATUS, inDocumentOrder, placeForLabel, positionFor, type HeadingLevel } from "./outline";
@@ -12,6 +13,7 @@ import { makeRoom, renamedLine, renamedRows, type OrdinalChange, type Spot } fro
 import { changedDetails, detailColumns, detailsOf, type RequirementDetails } from "./details";
 import { fileOfRows } from "./list-confirm";
 import { outRefusal, personName } from "@/lib/forms/form-place";
+import { isTitlePair } from "./title-split";
 
 /**
  * A person adds the question extraction missed, corrects
@@ -247,7 +249,20 @@ export const KIND_WORDS: Record<RequirementKind, string> = { question: "Question
  * would make, so a re-read keeps them. A question with a draft or an expert question stays a
  * question, and the message says how many.
  */
-export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; requirement_ids: string[]; kind: string; heading_level?: string | number | null; actor_id: string }): EditResult {
+export function changeRequirementKinds(
+  db: Db,
+  input: Via & {
+    rfp_id: string;
+    requirement_ids: string[];
+    kind: string;
+    heading_level?: string | number | null;
+    actor_id: string;
+    /** A reading rule's run settles as Signet, under the run's id, so one Undo takes the run back. */
+    as_signet?: { correlation_id: string };
+    /** A person's press that marks several kinds at once (`changeRequirementKindsEach`) writes them all under one id, for one Undo. */
+    batch?: string;
+  },
+): EditResult {
   if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
   if (!(KINDS as readonly string[]).includes(input.kind)) return { ok: false, message: "Choose what kind of item they are." };
   const kind = input.kind as RequirementKind;
@@ -255,7 +270,7 @@ export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; re
   if (heading_level === undefined) return { ok: false, message: "Choose the heading's level: 1 to 4." };
   const ids = [...new Set(input.requirement_ids.filter(Boolean))];
   if (ids.length === 0) return { ok: false, message: "Choose at least one requirement." };
-  const correlation_id = randomUUID();
+  const correlation_id = input.as_signet?.correlation_id ?? input.batch ?? randomUUID();
   let changed = 0;
   let held = 0;
   let gone = 0;
@@ -284,7 +299,7 @@ export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; re
       recordEvent(tx, {
         rfp_id: input.rfp_id,
         event_type: "requirement.edited",
-        actor_type: "user",
+        actor_type: input.as_signet ? "system" : "user",
         actor_id: input.actor_id,
         correlation_id,
         related_object_type: "requirement",
@@ -308,7 +323,26 @@ export function changeRequirementKinds(db: Db, input: Via & { rfp_id: string; re
   const parts = [`${changed} marked ${named}.`];
   if (held) parts.push(`${held === 1 ? "1 stays a question: it has" : `${held} stay questions: they have`} a draft or an expert question.`);
   if (removed) parts.push(removed);
-  return { ok: true, message: parts.join(" ") };
+  return { ok: true, message: parts.join(" "), batch: correlation_id };
+}
+
+/**
+ * Upload-to-draft P2: one press on Start's "not questions" card. Each row is marked as its own guess (an instruction guess
+ * stays an instruction, so it stays on the check list; a boilerplate guess becomes boilerplate), all under one batch, so
+ * one Undo takes the whole press back (`unmarkKinds`). A heading starts at level 1. The message joins each kind's own.
+ */
+export function changeRequirementKindsEach(db: Db, input: Via & { rfp_id: string; marks: ReadonlyArray<{ kind: string; requirement_ids: string[] }>; actor_id: string }): EditResult {
+  if (!input.actor_id) return { ok: false, message: "Changing the kind needs a named person." };
+  const marks = input.marks.filter((m) => m.requirement_ids.length);
+  if (!marks.length) return { ok: false, message: "Choose at least one requirement." };
+  const batch = randomUUID();
+  // One transaction, so an error part way rolls back every kind. A kind that changes no row (each one a question with a
+  // draft, say) is not an error: the other kinds still change, and its own words stay in the message, so the person sees it.
+  const said = db.transaction((tx) =>
+    marks.map((m) => changeRequirementKinds(txDb(tx), { rfp_id: input.rfp_id, requirement_ids: m.requirement_ids, kind: m.kind, heading_level: m.kind === "heading" ? 1 : null, actor_id: input.actor_id, via: input.via, batch })),
+  );
+  const message = said.map((r) => r.message).join(" ");
+  return said.some((r) => r.ok) ? { ok: true, message, batch } : { ok: false, message };
 }
 
 /** D-306: the "How required" words, for messages. */
@@ -364,6 +398,10 @@ export function changeRequirementLevels(db: Db, input: { rfp_id: string; require
   return { ok: true, message: [`Set ${rows(changed)} to ${named}.`, already, skipped, removed].filter(Boolean).join(" ") };
 }
 
+/** D-545: what Remove or a join adds when a row it took off had a gate. */
+const GATE_WENT = " Its gate is recorded as Not a gate.";
+const GATES_WENT = " A gate on a row joined in is recorded as Not a gate.";
+
 export function removeRequirement(db: Db, input: Via & { rfp_id: string; requirement_id: string; actor_id: string; reason?: string }): EditResult {
   if (!input.actor_id) return { ok: false, message: "Removing a question needs a named person." };
   const r = requirementFor(db, input.rfp_id, input.requirement_id);
@@ -371,11 +409,12 @@ export function removeRequirement(db: Db, input: Via & { rfp_id: string; require
   const d = requirementDependents(db, r.requirement_id);
   const why = hangsOff(d);
   if (why) return { ok: false, message: `${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.` };
-  if (d.gate) return { ok: false, message: "It has a gate. Record the gate as not a gate first, then remove the question." };
   const correlation_id = randomUUID();
   // One transaction: Signet's work is never set aside on a row that stays.
-  db.transaction((tx) => {
+  const gate = db.transaction((tx) => {
     if (d.signet) setAsideSignetWork(txDb(tx), r.requirement_id, asActor(input.actor_id, correlation_id, input.via));
+    // D-545: its gate never holds it; the gate is recorded as Not a gate in the same act, and Undo puts it back.
+    const gate = settleGateWithRow(txDb(tx), { requirement_id: r.requirement_id, actor_id: input.actor_id, correlation_id, notes: "The question was removed." });
     tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     recordEvent(tx, {
       rfp_id: input.rfp_id,
@@ -388,17 +427,18 @@ export function removeRequirement(db: Db, input: Via & { rfp_id: string; require
       reason: input.reason?.trim() || null,
       related_object_type: "requirement",
       related_object_id: r.requirement_id,
-      metadata: { text: r.requirement_text, label: r.source_label, kind: r.kind, heading_level: r.heading_level, status: r.status },
+      metadata: { text: r.requirement_text, label: r.source_label, kind: r.kind, heading_level: r.heading_level, status: r.status, ...(gate ? { gate_with_row: gate } : {}) },
     });
+    return gate;
   });
-  return { ok: true, message: `${r.source_label ?? "Question"} removed.` };
+  return { ok: true, message: `${r.source_label ?? "Question"} removed.${gate ? GATE_WENT : ""}` };
 }
 
 /**
  * D-174. One question the extraction split in two: the row below's
  * words go on the end of this one and that row is removed, as Edit then Remove would do, under
  * one correlation id. `next_id` is the row the person sees below, so the join is exactly what
- * they confirmed. Refused for a heading, or when a draft, an expert question or a gate hangs
+ * they confirmed. Refused for a heading, or when a draft or an expert question hangs (a gate is recorded as Not a gate, D-545)
  * off the row below.
  */
 export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_id: string; next_id: string; actor_id: string }): EditResult {
@@ -407,25 +447,29 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
   const next = input.next_id && input.next_id !== input.requirement_id ? requirementFor(db, input.rfp_id, input.next_id) : null;
   if (!r || !next) return { ok: false, message: "One of those rows is gone. Reload and try again." };
   const name = (x: typeof r) => x.source_label ?? `#${x.ordinal + 1}`;
+  // D-427: a heading cut from this question joins back as a picked pair does, into the question.
+  if (isTitlePair(r, next)) return joinRows(db, { rfp_id: input.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id], actor_id: input.actor_id, via: input.via });
   if (r.kind === "heading" || next.kind === "heading") return { ok: false, message: "Headings are not joined. Edit the heading's words instead." };
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
   if (why) return { ok: false, message: `${name(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.` };
-  if (d.gate) return { ok: false, message: `${name(next)} has a gate. Record it as not a gate first, then join.` };
   const text = joinedText(db, [r, next]);
   if (tooLong(text)) return { ok: false, message: "Together they are too long for one question." };
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
   const source_reference_ids = [...new Set([...r.source_reference_ids, ...next.source_reference_ids])];
   const passage_ids = [...new Set([...r.passage_ids, ...next.passage_ids])];
-  db.transaction((tx) => {
+  const gate = db.transaction((tx) => {
     // D-521: the row joined in goes, and Signet's draft on it with it; Undo of the join puts both back.
     if (d.signet) setAsideSignetWork(txDb(tx), next.requirement_id, asActor(input.actor_id, correlation_id, input.via));
+    // D-545: and its gate is recorded as Not a gate, which Undo of the join puts back.
+    const gate = settleGateWithRow(txDb(tx), { requirement_id: next.requirement_id, actor_id: input.actor_id, correlation_id, notes: `Joined into ${name(r)}.` });
     tx.update(requirements)
       .set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids })
       .where(eq(requirements.requirement_id, r.requirement_id))
       .run();
     tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, next.requirement_id)).run();
+    return gate;
   });
   recordEvent(db, {
     rfp_id: input.rfp_id,
@@ -453,9 +497,9 @@ export function joinWithNext(db: Db, input: Via & { rfp_id: string; requirement_
     reason: `Joined into ${name(r)}`,
     related_object_type: "requirement",
     related_object_id: next.requirement_id,
-    metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, heading_level: next.heading_level, status: next.status, joined_into: r.requirement_id },
+    metadata: { text: next.requirement_text, label: next.source_label, kind: next.kind, heading_level: next.heading_level, status: next.status, joined_into: r.requirement_id, ...(gate ? { gate_with_row: gate } : {}) },
   });
-  return { ok: true, message: `${name(next)} joined into ${name(r)}.`, requirement_id: r.requirement_id };
+  return { ok: true, message: `${name(next)} joined into ${name(r)}.${gate ? GATE_WENT : ""}`, requirement_id: r.requirement_id };
 }
 
 /**
@@ -507,7 +551,10 @@ type Row = typeof requirements.$inferSelect;
  * in one file, in list order, none a heading, and nothing hangs off a row that goes. The top row keeps
  * its id and its work; the others' words go on its end, in order.
  */
-export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: readonly string[] }): string | { into: Row; joined: Row[]; text: string } {
+export function planJoin(
+  db: Db,
+  input: { rfp_id: string; requirement_ids: readonly string[] },
+): string | { into: Row; joined: Row[]; text: string; source_label?: string | null; parent_requirement_id?: string | null } {
   const ids = [...new Set(input.requirement_ids)];
   if (ids.length < 2) return "Pick two or more rows to join.";
   if (ids.length > JOIN_MOST) return `Join up to ${JOIN_MOST} rows at a time.`;
@@ -523,13 +570,30 @@ export function planJoin(db: Db, input: { rfp_id: string; requirement_ids: reado
   const files = [...new Set(rows.map((r) => fileOf.get(r.requirement_id)).filter((f): f is string => !!f))];
   if (files.length > 1) return `These rows come from ${fileWords(db, files)}. Choose rows from one file.`;
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
+  // D-427: a heading cut from the question right below it (one passage) joins back into the question, which keeps
+  // its id and its work. The words are both rows' words as they stand now, so a person's edit is never lost.
+  if (rows.length === 2 && isTitlePair(rows[0], rows[1])) {
+    const [heading, question] = rows;
+    const why = hangsOff(requirementDependents(db, heading.requirement_id));
+    if (why) return `${name(heading)} cannot be joined in. ${why} that depend on it.`;
+    const sent = db.select({ id: expert_documents.expert_document_id }).from(expert_documents).where(eq(expert_documents.heading_requirement_id, heading.requirement_id)).get();
+    if (sent) return `${name(heading)} cannot be joined in. Its section was sent to an expert.`;
+    const title = heading.requirement_text.trim();
+    const text = `${title}${/[:.?!]$/.test(title) ? "" : ":"} ${question.requirement_text.trim()}`;
+    if (tooLong(text, question.requirement_text)) return "Together they are too long for one question.";
+    // Rows a person moved under the heading would be left under a removed row.
+    const others = db.select({ id: requirements.requirement_id, status: requirements.status }).from(requirements).where(eq(requirements.parent_requirement_id, heading.requirement_id)).all().filter((c) => c.id !== question.requirement_id && c.status !== REMOVED_STATUS);
+    if (others.length) return `${name(heading)} has other rows under it. Move them under another heading first, then join.`;
+    // A question a person moved under the heading goes back to the heading's own section.
+    const parent = question.parent_requirement_id === heading.requirement_id ? { parent_requirement_id: heading.parent_requirement_id } : {};
+    return { into: question, joined: [heading], text, source_label: question.source_label ?? heading.source_label, ...parent };
+  }
   if (rows.some((r) => r.kind === "heading")) return "Headings are not joined. Unpick the heading, or edit its words instead.";
   const [into, ...joined] = rows;
   for (const r of joined) {
     const d = requirementDependents(db, r.requirement_id);
     const why = hangsOff(d);
     if (why) return `${name(r)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`;
-    if (d.gate) return `${name(r)} has a gate. Record it as not a gate first, then join.`;
   }
   const text = joinedText(db, rows);
   if (tooLong(text)) return "Together they are too long for one question.";
@@ -546,18 +610,24 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
   const plan = planJoin(db, input);
   if (typeof plan === "string") return { ok: false, message: plan };
   const { into: r, joined, text } = plan;
+  const source_label = plan.source_label === undefined ? r.source_label : plan.source_label;
   const name = (x: Row) => x.source_label ?? `#${x.ordinal + 1}`;
   const correlation_id = randomUUID();
   const before = { requirement_text: r.requirement_text, source_label: r.source_label, mandatory_level: r.mandatory_level, kind: r.kind, heading_level: r.heading_level };
+  // D-427: the parent changes only when the kept row hung under the heading that goes; Undo puts it back.
+  const reparent = plan.parent_requirement_id === undefined ? {} : { parent_requirement_id: plan.parent_requirement_id };
+  const parentBefore = plan.parent_requirement_id === undefined ? {} : { parent_requirement_id: r.parent_requirement_id };
   const source_reference_ids = [...new Set([r, ...joined].flatMap((x) => x.source_reference_ids))];
   const passage_ids = [...new Set([r, ...joined].flatMap((x) => x.passage_ids))];
-  db.transaction((tx) => {
-    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids }).where(eq(requirements.requirement_id, r.requirement_id)).run();
+  const gated = db.transaction((tx) => {
+    tx.update(requirements).set({ requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids, source_label, ...reparent }).where(eq(requirements.requirement_id, r.requirement_id)).run();
     for (const j of joined) {
       // D-521: a row joined in goes, and Signet's draft on it with it; Undo of the join puts both back.
       if (requirementDependents(txDb(tx), j.requirement_id).signet) setAsideSignetWork(txDb(tx), j.requirement_id, asActor(input.actor_id, correlation_id, input.via));
       tx.update(requirements).set({ kind: "boilerplate", heading_level: null, status: REMOVED_STATUS }).where(eq(requirements.requirement_id, j.requirement_id)).run();
     }
+    // D-545: a joined row's gate is recorded as Not a gate, which Undo of the join puts back.
+    const gates = new Map(joined.map((j) => [j.requirement_id, settleGateWithRow(txDb(tx), { requirement_id: j.requirement_id, actor_id: input.actor_id, correlation_id, notes: `Joined into ${name(r)}.` })] as const));
     recordEvent(tx, {
       rfp_id: input.rfp_id,
       event_type: "requirement.edited",
@@ -569,8 +639,8 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
       metadata: {
         changed: ["requirement_text"],
         joined: joined.map((j) => j.requirement_id),
-        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids },
-        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids },
+        before: { ...before, normalized_requirement: r.normalized_requirement, source_reference_ids: r.source_reference_ids, passage_ids: r.passage_ids, ...parentBefore },
+        after: { ...before, requirement_text: text, normalized_requirement: text, source_reference_ids, passage_ids, source_label, ...reparent },
       },
     });
     for (const j of joined) {
@@ -585,11 +655,12 @@ export function joinRows(db: Db, input: Via & { rfp_id: string; requirement_ids:
         reason: `Joined into ${name(r)}`,
         related_object_type: "requirement",
         related_object_id: j.requirement_id,
-        metadata: { text: j.requirement_text, label: j.source_label, kind: j.kind, heading_level: j.heading_level, status: j.status, joined_into: r.requirement_id },
+        metadata: { text: j.requirement_text, label: j.source_label, kind: j.kind, heading_level: j.heading_level, status: j.status, joined_into: r.requirement_id, ...(gates.get(j.requirement_id) ? { gate_with_row: gates.get(j.requirement_id) } : {}) },
       });
     }
+    return [...gates.values()].some(Boolean);
   });
-  return { ok: true, message: `${joined.length + 1} rows joined into ${name(r)}.`, requirement_id: r.requirement_id, batch: correlation_id };
+  return { ok: true, message: `${joined.length + 1} rows joined into ${name(r)}.${gated ? GATES_WENT : ""}`, requirement_id: r.requirement_id, batch: correlation_id };
 }
 
 /**

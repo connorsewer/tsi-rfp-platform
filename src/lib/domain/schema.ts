@@ -866,7 +866,8 @@ export const requirement_gates = sqliteTable(
      */
     choice_requirement_ids: json<string[]>(),
   },
-  (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id)],
+  // D-555: Today and the RFP pages join gates to their requirement; without this SQLite built a throwaway index on every read.
+  (t) => [index("requirement_gates_rfp_idx").on(t.rfp_id), index("requirement_gates_requirement_idx").on(t.requirement_id)],
 );
 
 export const triage_decision_packages = sqliteTable(
@@ -945,6 +946,8 @@ export const support_tier_assignments = sqliteTable("support_tier_assignments", 
   deliverables: json<string[]>().notNull().default([]),
   capacity_impact: text().notNull().default(""),
   ai_run_id: text(),
+  /** D-558. When Undo of Confirm tier and plan took this assignment back; the row stays as history. Read through `currentTierAssignment`. */
+  withdrawn_at: text(),
 });
 
 export const project_milestones = sqliteTable(
@@ -1014,7 +1017,10 @@ export const content_items = sqliteTable(
     /** Responsive usage count (the gold signal). */
     usage_count: integer(),
     last_used_at: text(),
+    /** The Expert (D-554): who supplies the content or signs it off. Not the deal owner, not the writer. */
     owner_id: text(),
+    /** D-554. The Writer: who keeps the entry current. Null until someone is named. */
+    writer_id: text().references(() => people.person_id),
     approver_id: text(),
     last_reviewed_at: text(),
     next_review_due_at: text(),
@@ -1132,8 +1138,11 @@ export const facts_registry = sqliteTable("facts_registry", {
  */
 export const fact_stewardship = sqliteTable("fact_stewardship", {
   fact_id: text().primaryKey(),
+  /** The Expert (D-554): who supplies the value or signs it off. Not the deal owner, not the writer. */
   owner_id: text().references(() => people.person_id),
   backup_id: text().references(() => people.person_id),
+  /** D-554. The Writer: who keeps the fact current. Null until someone is named. */
+  writer_id: text().references(() => people.person_id),
   /** Days between checks. A fact nobody has confirmed within this is due. */
   review_every_days: integer().notNull().default(365),
   confirmed_at: text(),
@@ -1291,7 +1300,7 @@ export const sme_questions = sqliteTable(
     /** D-402: on a "We meet this", the choice the expert named for each one-choice gate the question covers ({gate row id: chosen row id}). */
     gate_choices: json<Record<string, string>>(),
   },
-  (t) => [index("sme_questions_rfp_idx").on(t.rfp_id)],
+  (t) => [index("sme_questions_rfp_idx").on(t.rfp_id), index("sme_questions_requirement_idx").on(t.requirement_id)],
 );
 
 /**
@@ -1965,7 +1974,8 @@ export const jobs = sqliteTable(
     // those count toward their kind's limit, not toward the queue's own places.
     claimed_at: text(),
   },
-  (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind)],
+  // D-555: the rail's change stamp reads max(finished_at) on every page and poll.
+  (t) => [index("jobs_status_idx").on(t.status, t.created_at), index("jobs_rfp_kind_idx").on(t.rfp_id, t.kind), index("jobs_finished_idx").on(t.finished_at)],
 );
 
 /**
