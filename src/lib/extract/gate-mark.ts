@@ -89,13 +89,13 @@ export function madeByPerson(db: Db, rfp_id: string): Map<string, { by: string; 
 
 /** Whether a gate can be taken off: one a person made, still undecided and not with a department. */
 export function removable(db: Writer, g: Gate): string | null {
-  if (g.ai_run_id) return "The system suggested this gate. Record it as Not a gate, with your reason, instead.";
+  if (g.ai_run_id) return "Signet suggested this gate. Record it as Not a gate, with your reason, instead.";
   const made = db
     .select({ id: workflow_events.event_id })
     .from(workflow_events)
     .where(and(eq(workflow_events.event_type, "requirement_gate.added"), eq(workflow_events.related_object_id, g.gate_id)))
     .get();
-  if (!made) return "The system suggested this gate. Record it as Not a gate, with your reason, instead.";
+  if (!made) return "Signet suggested this gate. Record it as Not a gate, with your reason, instead.";
   if (g.final_disposition !== "unresolved" || g.decided_by) return "Someone has decided this gate, so it stays. Record a different decision instead.";
   // D-409: a gate with a department is that department's to answer first.
   const withDept = db

@@ -29,6 +29,8 @@ const keepOrClear = (v: string | null | undefined) => (v === undefined ? null : 
 export const recordTrustDecision = serverAction("library_entry_decide_trust", (content_item_id: string, input: { choice: string; note?: string; conditions?: string }) => ({ content_item_id, choice: input.choice, note: input.note ?? null, conditions: input.conditions ?? null }));
 
 export const assignOwner = serverAction("library_entry_set_owner", (content_item_id: string, input: { owner_id: string | null; reason?: string }) => ({ content_item_id, owner_id: input.owner_id, reason: input.reason ?? null }));
+/** D-554. The page's person picker hands over `owner_id`, whichever role it names; here it is the writer. */
+export const setEntryWriterAction = serverAction("library_entry_set_writer", (content_item_id: string, input: { owner_id: string | null; reason?: string }) => ({ content_item_id, writer_id: input.owner_id }));
 
 /** Writes the entry's next version. New words on an approved entry send it back to review. */
 export const saveContentEdit = serverAction("library_entry_edit", (content_item_id: string, input: { title: string; body: string; note?: string; base_version: number }) => ({ content_item_id, title: input.title, body: input.body, note: input.note ?? null, base_version: input.base_version }));

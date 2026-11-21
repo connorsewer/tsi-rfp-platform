@@ -164,7 +164,7 @@ export function askTools(ctx: ToolContext): ToolSet {
         .string()
         .max(120)
         .optional()
-        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Set the support tier\" or \"Milestones\"), from the app's help or the page."),
+        .describe("When no row fits: the title of the card to light on that page, word for word as its heading shows it (a card is a box with a heading, such as \"Milestones\" or \"Kick-off questions\"), from the app's help or the page."),
     }),
     execute: async ({ path, row, card }) => {
       // The panel's own rule for a link: a path on this site, never `//` or `/\` to another.

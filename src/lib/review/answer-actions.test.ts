@@ -96,15 +96,6 @@ describe("an answer's acts", () => {
     expect(await runAction(act("answer_send_back"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, reason: "  " }, { db: s.db })).toMatchObject({ ok: false, message: expect.stringContaining("Say what is missing first; the drafter reads it.") });
   });
 
-  it("approve only words the checks have read", async () => {
-    const s = setup();
-    expect(await runAction(act("answer_approve"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, override_reason: null }, { db: s.db })).toEqual({
-      ok: false,
-      message: "The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.",
-    });
-    expect(versions(s).every((v) => v.status === "drafted")).toBe(true);
-  });
-
   it("save a person's own words as the next version, or as version 1, and check them", async () => {
     const s = setup();
     expect(await runAction(act("answer_edit"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, response_text: "Acme, Globex and Initech, all carriers." }, { db: s.db, gateway })).toEqual({
@@ -170,8 +161,6 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
   it("refuses whatever Approve refuses, in the words Approve refuses with", async () => {
     const s = setup();
     const cases: [string | RegExp, () => void, Record<string, unknown>][] = [
-      ["The checks have not run on this version, so it cannot be approved yet. Run checks, then approve.", () => {}, at(s)],
-      ["The checks are still reading this version. Approve it once they finish.", () => s.db.insert(S.jobs).values({ kind: CHECKS_KIND, rfp_id: s.rfp_id, correlation_id: "c", payload: { response_item_id: item(s, 2).response_item_id } }).run(), at(s)],
       ["4.2 has no version 9.", () => {}, at(s, 9)],
       [/^Signet drafted version 2 on .+, after version 1 was opened\. Read version 2 first, then try again\.$/, () => checked(s, 1), at(s, 1)],
       [
@@ -236,5 +225,37 @@ describe("approving a version on Ask's always-human card (WO-ask step 3, 2b)", (
     later.db.insert(S.response_items).values({ rfp_id: later.rfp_id, requirement_id: later.requirement_id, version: 3, response_text: "Acme, Globex and Initech Re.", status: "drafted" }).run();
     expect(await press(later.db, maker, { card_id: card, decision: "accepted", edits: {} })).toMatchObject({ ok: false, code: "moved_on" });
     expect(approvedEvents(later)).toEqual([]);
+  });
+  it("approve words the checks have not read, and record that on the approval (D-560)", async () => {
+    const s = setup();
+    expect(await approve.preview!(at(s), { db: s.db, principal: asAsk })).toMatchObject({
+      says: "Approve version 2 of 4.2 under your name. The checks have not read this version, and the approval records that",
+      shows: { checks_read: false },
+    });
+    expect(await runAction(approve, atButton, { ...at(s), override_reason: null }, { db: s.db })).toEqual({
+      ok: true,
+      message: "Approved version 2. The checks had not read this version.",
+    });
+    const event = s.db.select().from(S.workflow_events).where(eq(S.workflow_events.event_type, "response_item.approved")).get()!;
+    expect(event.metadata).toMatchObject({ checks_read: false });
+    // The Activity entry says it too.
+    expect(event.reason).toBe("The checks had not read this version.");
+    // The way back stays: Send back takes the approval back.
+    expect(await runAction(act("answer_send_back"), atButton, { rfp_id: s.rfp_id, requirement_id: s.requirement_id, version: 2, reason: "Read it again." }, { db: s.db })).toMatchObject({ ok: true });
+  });
+
+  it("approve while the checks are still reading, and say so", async () => {
+    const s = setup();
+    s.db.insert(S.jobs).values({ kind: CHECKS_KIND, rfp_id: s.rfp_id, correlation_id: "c", payload: { response_item_id: item(s, 2).response_item_id } }).run();
+    expect(await runAction(act("answer_approve"), atButton, { ...at(s), override_reason: null }, { db: s.db })).toEqual({
+      ok: true,
+      message: "Approved version 2. The checks had not read this version.",
+    });
+  });
+
+  it("still refuse a blocked claim the checks have not read", async () => {
+    const s = setup();
+    s.db.update(S.response_items).set({ response_text: "We are HITRUST certified." }).where(eq(S.response_items.response_item_id, item(s, 2).response_item_id)).run();
+    expect(await runAction(act("answer_approve"), atButton, { ...at(s), override_reason: null }, { db: s.db })).toMatchObject({ ok: false, message: expect.stringContaining("TSI cannot say") });
   });
 });

@@ -306,6 +306,11 @@ const CASES: Record<
     input: () => ({ fact_id: "app-uptime", owner_id: "p-walt", backup_id: "p-neil", review_every_days: 90 }),
     pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
   },
+  // D-554: the writer who keeps the fact up to date comes off again.
+  fact_set_writer: {
+    input: () => ({ fact_id: "app-uptime", writer_id: "p-neil" }),
+    pages: (s) => ["/content/facts", `/rfps/${s.rfp_id}/drafting/registry`],
+  },
   // D-211: comments, as the person. A new one comes off; Neil's thread gets Ask's reply, resolve or reopen; Joana's own words change or go, and come back.
   comment_add: { input: (s) => ({ rfp_id: s.rfp_id, requirement_id: s.collections.requirement_id, response_item_id: null, quote: null, body: "Neil, is 1970 right?", for_person_id: "p-neil" }) },
   comment_reply: { before: commentBy(NEIL), input: (s) => ({ rfp_id: s.rfp_id, thread_id: newestComment(s), body: "It is: the charter says so." }) },
@@ -453,6 +458,7 @@ const CASES: Record<
   area_rename: { input: () => ({ domain: "claims", subject: "Medical billing", line_of_business: null, to: "Billing and claims" }), role: "super_admin", pages: () => ["/people"] },
   // The Library: an entry's own acts, the bulk ones over two entries, and the expert map's owners.
   library_entry_set_owner: library({ content_item_id: "ci-policy", owner_id: "p-neil", reason: null }),
+  library_entry_set_writer: library({ content_item_id: "ci-policy", writer_id: "p-neil" }),
   library_entry_set_tags: library({ content_item_id: "ci-policy", field: "topic", values: ["information_security", "finance"] }),
   library_entry_set_type: library({ content_item_id: "ci-policy", content_type: "policy_or_control" }),
   // Both suggestions, and a date with a cadence, are two changes each: Undo names the topic and the line of business, the date and the cadence.
@@ -1207,7 +1213,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     const admin: Principal = { ...asAsk, role: "super_admin" };
     await run(s.db, "fact_set_owner", admin, { fact_id: "app-uptime", owner_id: "p-walt", backup_id: null, review_every_days: null });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 365 });
-    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the owner of “Uptime”"] });
+    expect(undoTurn(s.db, atButton("super_admin"), turn_id)).toMatchObject({ ok: true, reversed: ["Set the expert on “Uptime”"] });
     expect(steward(s.db)).toBeUndefined();
 
     const again = turnOf(s.db, s.rfp_id);
@@ -1216,7 +1222,7 @@ describe("Undo this turn on Draft › Proposal and the registry", () => {
     expect(undoTurn(s.db, atButton("super_admin"), again.turn_id)).toMatchObject({
       ok: false,
       code: "moved_on",
-      kept: [{ what: "Set the owner of “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
+      kept: [{ what: "Set the expert on “Uptime”", why: "Who keeps “Uptime” has changed since, so it stays as it is now." }],
     });
     expect(steward(s.db)).toMatchObject({ owner_id: "p-walt", backup_id: null, review_every_days: 90 });
   });
