@@ -174,7 +174,7 @@ function DueTable({ rows, label, own }: { rows: DueRow[]; label: string; own?: R
           <TableHead hide="xl" className="w-[9rem]">
             Questions done
           </TableHead>
-          <TableHead className="w-[6.5rem]">Schedule</TableHead>
+          <TableHead className="w-[9rem]">Schedule</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

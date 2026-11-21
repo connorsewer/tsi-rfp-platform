@@ -31,7 +31,6 @@ import { addTeamNote, TEAM_NOTE_MAX } from "./team-notes";
 type Said = { ok: boolean; message: string };
 
 const rfp_id = z.string().min(1).describe("The RFP's id.");
-const onRfp = (i: { rfp_id: string }) => i.rfp_id;
 // The header, stage bar and every Decide page read these rows, and Today lists the decision waiting.
 const rfpAndToday = (i: { rfp_id: string }) => [`/rfps/${i.rfp_id}`, "/today"];
 
@@ -72,10 +71,11 @@ const decisionInput = z.object({
   rfp_id,
   decision: z.enum(PURSUIT_DECISION, { error: "Choose a decision." }),
   decision_source: z.enum(DECISION_SOURCE, { error: "Choose the lane: standard, owner pre-decided or executive override." }),
-  rationale: z.string().trim().min(1, { error: "Say why. The rationale stays on the record with the decision." }),
-  next_action: z.string().trim().min(1, { error: "Say what happens next." }),
+  // D-545 (NB-4): the rationale and the next action are optional; the record says "No reason given." or the decision's usual next step.
+  rationale: z.string().trim().default(""),
+  next_action: z.string().trim().default(""),
   conditions: z.array(z.string()),
-  decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a no-pursue is recorded without one)."),
+  decision_package_id: z.string().nullable().describe("The RFP's latest decision package: package.id on its Decision page, or null when it has none (a decision is recorded without one)."),
   override_reason: z.string(),
   evidence_reference_ids: z.array(z.string()),
   /**
@@ -95,9 +95,9 @@ const decisionPerson: PersonField<keyof z.output<typeof decisionInput> & string>
   // `committee_decision` stays in the enum for older rows, but the form names the vault's three lanes.
   { name: "decision_source", label: "Who decided", kind: "choice", required: true, options: LANES.map((l) => ({ value: l.value, label: l.label, hint: l.help })) },
   { name: "decision_owner_id", label: "Executive who decided", kind: "choice", required: true, when: { field: "decision_source", is: ["executive_override"] } },
-  { name: "rationale", label: "Rationale", required: true },
-  { name: "override_reason", label: "Why, and why it differs from the suggestion", kind: "words", required: true, when: { field: "decision", differs: true } },
-  { name: "next_action", label: "Next action", kind: "line", required: true },
+  { name: "rationale", label: "Rationale" },
+  { name: "override_reason", label: "Why, and why it differs from the suggestion", kind: "words", when: { field: "decision", differs: true } },
+  { name: "next_action", label: "Next action", kind: "line" },
   { name: "conditions", label: "Conditions accepted", kind: "lines" },
   { name: "evidence_reference_ids", label: "Evidence considered", kind: "picks" },
 ];
@@ -156,7 +156,6 @@ export const DECISION_ACTIONS = {
       shows: { note: i.note },
       versions: { [`decision:${i.rfp_id}`]: digest(latestPackage(db, i.rfp_id)?.decision_package_id ?? null) },
     }),
-    rfp: onRfp,
     refresh: (i) => [`/rfps/${i.rfp_id}/decision`],
     run: (i, { db, principal }): Said =>
       attempt(() => {
@@ -177,7 +176,6 @@ export const DECISION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => stepPreview(db, i.rfp_id, "decision_package"),
     lasting: "Writing the package runs a model, charged to you, and the bid decision reads the new package from then on.",
-    rfp: onRfp,
     run: runStep("decision_package"),
   }),
 
@@ -191,7 +189,6 @@ export const DECISION_ACTIONS = {
     input: z.object({ rfp_id }),
     preview: (i, { db }) => stepPreview(db, i.rfp_id, "tier_recommendation"),
     lasting: "The suggestion runs a model, charged to you, and replaces the tier suggestion the Decision page shows.",
-    rfp: onRfp,
     run: runStep("tier_recommendation"),
   }),
 
@@ -207,7 +204,6 @@ export const DECISION_ACTIONS = {
     person: decisionPerson,
     form: "pursue",
     preview: (i, { db }) => decisionPreview(db, i, false),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: decide(false),
   }),
@@ -225,7 +221,6 @@ export const DECISION_ACTIONS = {
     person: decisionPerson,
     form: "pursue",
     preview: (i, { db }) => decisionPreview(db, i, true),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: decide(true),
   }),
@@ -243,16 +238,15 @@ export const DECISION_ACTIONS = {
       effort_cap_hours: z.number({ error: "Enter a cap in hours, above zero." }).positive({ error: "Enter a cap in hours, above zero." }),
       // The page's form names no one, so the run takes the RFP's opportunity owner, else the person authorizing.
       escalation_owner_id: z.string().default(""),
-      rationale: z.string().trim().min(1, { error: "Say why the work starts before the decision." }),
+      rationale: z.string().trim().default("").describe("Why the work starts before the decision, in the person's words, or an empty string (D-545: optional)."),
     }),
     // Rule 12: the cap and the rationale are the person's, in the form's order. The page asks for no escalation owner, so the card doesn't.
     person: [
       { name: "effort_cap_hours", label: "Hours allowed before the decision", kind: "number", required: true },
       { name: "escalation_owner_id", label: "Escalation owner", kind: "choice" },
-      { name: "rationale", label: "Rationale", required: true },
+      { name: "rationale", label: "Rationale" },
     ],
     preview: (i, { db }) => preDecisionPreview(db, i),
-    rfp: onRfp,
     refresh: rfpAndToday,
     run: (i, { db, principal }): Said =>
       attempt(() => {

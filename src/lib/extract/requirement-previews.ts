@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import type { ActionPreview } from "@/lib/actions/define";
 import { digest, quoted } from "@/lib/actions/preview";
 import { refuse, type ActionRefusal } from "@/lib/actions/refusal";
@@ -19,6 +19,7 @@ import { actorName } from "@/lib/shell/people";
 import { clipAtWord } from "@/lib/text/clip";
 import { encode } from "@/lib/tsi/governance-map";
 import { gateFormProps, suggestedDisposition } from "./gate-choices";
+import { pressNow, SUGGESTED_NOTE, suggestedGatesToMark } from "./gate-suggested";
 import { checkInput, hangsOff, itemWord, KIND_WORDS, LEVEL_WORDS, levelFor, planJoin, planSplit, REMOVED_STATUS, requirementDependents, tooLong, type RequirementKind, type SplitInput } from "./edit";
 import { changedDetails, detailColumns, detailsOf, REQUIREMENT_CATEGORIES, type DetailColumns, type RequirementDetails } from "./details";
 import { categoryLocked, removable } from "./gate-mark";
@@ -30,12 +31,14 @@ import { ANSWER_DESTINATION } from "@/lib/domain/enums";
 import { normalize } from "./requirements";
 import { readFilePlan } from "./read-file";
 import { rereadRefusal, touchedRequirementIds } from "./reread";
+import { scanReadWaiting } from "@/lib/ingest/passages/ocr-job";
 import { rowsFromFile } from "./sources";
 import { atStake, whoIsTold } from "./dropped-words";
 import { takeOffPreview } from "./not-in-new-version";
 import { placeName, planMove } from "./move";
 import { planPassageRow } from "./add-passage";
 import { putBackCheck } from "./requirement-undo";
+import { isTitlePair } from "./title-split";
 import { rowsAsWords } from "@/lib/text/rich";
 import { copyCheck } from "@/lib/review/expert-copy";
 import { holdsCopy } from "@/lib/library/artifacts";
@@ -209,9 +212,9 @@ export function removePreview(db: Db, i: { rfp_id: string; requirement_id: strin
   const d = requirementDependents(db, r.requirement_id);
   const why = hangsOff(d);
   if (why) return nope(`${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it, so it cannot be removed.`);
-  if (d.gate) return nope("It has a gate. Record the gate as not a gate first, then remove it.");
   return {
-    says: `Remove ${named(r)}: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}`,
+    // D-545: a gate never holds a row; Remove records it as Not a gate.
+    says: `Remove ${named(r)}: ${quoted(clipAtWord(rowsAsWords(r.requirement_text), 120))}${d.gate ? ". Its gate is recorded as Not a gate" : ""}`,
     shows: { requirement: named(r), text: r.requirement_text },
     versions: rowVersion(r),
     from: "buyer_file",
@@ -237,16 +240,17 @@ export function joinPreview(db: Db, i: { rfp_id: string; requirement_id: string;
   const r = rowOf(db, i.rfp_id, i.requirement_id);
   const next = i.next_id !== i.requirement_id ? rowOf(db, i.rfp_id, i.next_id) : undefined;
   if (!r || !next) return nope(NO_ROW);
+  // D-427: a heading cut from this question joins back into the question, as the page does.
+  if (isTitlePair(r, next)) return joinRowsPreview(db, { rfp_id: i.rfp_id, requirement_ids: [r.requirement_id, next.requirement_id] });
   if (r.kind === "heading" || next.kind === "heading") return nope("Headings are not joined. Correct the heading's words instead.");
   const d = requirementDependents(db, next.requirement_id);
   const why = hangsOff(d);
   if (why) return nope(`${named(next)} cannot be joined in. ${why} that ${d.drafts + d.sme_questions === 1 ? "depends" : "depend"} on it.`);
-  if (d.gate) return nope(`${named(next)} has a gate. Record it as not a gate first, then join.`);
   // D-407: after a kept table the next row's words start a line of their own, so the table stays one.
   const text = `${r.requirement_text.trimEnd()}${/\|\s*$/.test(r.requirement_text) ? "\n" : " "}${next.requirement_text.trim()}`;
   if (tooLong(text)) return nope("Together they are too long for one question.");
   return {
-    says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}`,
+    says: `Join ${named(next)} into ${named(r)}, so it reads: ${quoted(clipAtWord(text, 160))}${d.gate ? `. The gate on ${named(next)} is recorded as Not a gate` : ""}`,
     shows: { into: named(r), joined: named(next), text },
     versions: { ...rowVersion(r), ...rowVersion(next) },
     from: "buyer_file",
@@ -354,6 +358,39 @@ export function gatePreview(db: Db, i: { rfp_id: string; gate_id: string }): Pre
   };
 }
 
+/**
+ * Upload-to-draft P2b-2: the gates Signet suggested as met, marked together under the person's name (Start's gates card).
+ * Refuses what the press refuses, in its words (`suggestedGatesToMark`), and names the rows it marks.
+ */
+export function suggestedGatesPreview(db: Db, i: { rfp_id: string; gate_ids?: string[]; notes?: string }): Preview {
+  const picked = suggestedGatesToMark(db, i);
+  if (!picked.ok) return nope(picked.message);
+  const rows = db.select().from(requirements).where(inArray(requirements.requirement_id, picked.rows.map((g) => g.requirement_id))).all();
+  const names = rows.sort((a, b) => a.ordinal - b.ordinal).map(named);
+  const shown = names.slice(0, 10).join(", ") + (names.length > 10 ? `, and ${count(names.length - 10, "more")}` : "");
+  return {
+    says: `Mark ${count(picked.rows.length, "gate")} Signet suggested as met under your name: ${shown}`,
+    shows: { gates: picked.rows.length, rows: names, notes: i.notes?.trim() || SUGGESTED_NOTE },
+    versions: Object.fromEntries([
+      ...picked.rows.map((g) => [`requirement_gates:${g.gate_id}`, digest(g.system_classification, g.final_disposition, g.decided_by, g.decided_at, g.decision_notes)] as const),
+      ...rows.flatMap((r) => Object.entries(rowVersion(r))),
+    ]),
+    from: "buyer_file",
+  };
+}
+
+/** The press's Undo: the gates that still hold what it wrote go back as they were; a gate changed since stays. */
+export function suggestedGatesUndoPreview(db: Db, i: { rfp_id: string; batch: string }): Preview {
+  const { held, others } = pressNow(db, i.rfp_id, i.batch);
+  if (!held.length) return nope(others ? "Every gate of that press was changed since, so there is nothing to put back." : "That press is already undone.");
+  return {
+    says: `Put back ${count(held.length, "gate")} marked met together, as they were before${others ? `. ${count(others, "gate")} changed since ${others === 1 ? "stays" : "stay"} as ${others === 1 ? "it is" : "they are"}` : ""}`,
+    shows: { gates: held.length, stays: others },
+    versions: Object.fromEntries(held.map((e) => [`workflow_events:${e.event_id}`, digest(e.event_id, e.new_state)] as const)),
+    from: "buyer_file",
+  };
+}
+
 export function attachFilePreview(db: Db, i: { rfp_id: string; required_artifact_id: string; content_item_id: string }, now: Date = new Date()): Preview {
   const a = formOf(db, i.rfp_id, i.required_artifact_id);
   if (!a) return nope(NO_FORM);
@@ -423,8 +460,12 @@ export function attachPeoplePreview(db: Db, i: { rfp_id: string; required_artifa
   };
 }
 
-export function rereadPreview(db: Db, i: { rfp_id: string }): Preview {
-  const refusal = rereadRefusal(db, i.rfp_id);
+/** D-545: what a read past scanned pages still being read adds to its card. */
+const scansAfter = (db: Db, rfp_id: string, anyway: boolean | null | undefined, file?: string) =>
+  anyway && scanReadWaiting(db, rfp_id, file) ? ". Some scanned pages are still being read, and Signet reads their requirements when they finish" : "";
+
+export function rereadPreview(db: Db, i: { rfp_id: string; anyway?: boolean | null }): Preview {
+  const refusal = rereadRefusal(db, i.rfp_id, undefined, { anyway: !!i.anyway });
   if (refusal) return nope(refusal);
   const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
   if (jobs.some(isJobLive)) return nope("The files are being read now. Read again once that finishes.");
@@ -433,15 +474,15 @@ export function rereadPreview(db: Db, i: { rfp_id: string }): Preview {
   const kept = rows.filter((r) => touched.has(r.id)).length;
   const replaced = rows.length - kept;
   return {
-    says: `Read the RFP's files again: ${count(replaced, "requirement")} nobody worked on would be read again, and ${count(kept, "requirement")} people worked on stay`,
+    says: `Read the RFP's files again: ${count(replaced, "requirement")} nobody worked on would be read again, and ${count(kept, "requirement")} people worked on stay${scansAfter(db, i.rfp_id, i.anyway)}`,
     shows: { replaced, kept },
     versions: { [`requirements:${i.rfp_id}`]: digest(rows.map((r) => r.id).sort(), [...touched].sort(), jobs.map((j) => j?.job_id ?? null)) },
   };
 }
 
 /** Read this file: what the file's type calls for, and what stays. The refusals are the plan's, in its words. */
-export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: string }): Preview {
-  const plan = readFilePlan(db, i.rfp_id, i.package_item_id);
+export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: string; anyway?: boolean | null }): Preview {
+  const plan = readFilePlan(db, i.rfp_id, i.package_item_id, { anyway: !!i.anyway });
   if (plan.refusal) return nope(plan.refusal);
   const jobs = (["reread", "extraction", "inventory"] as const).map((k) => latestStepJob(db, i.rfp_id, k));
   if (jobs.some(isJobLive)) return nope("The files are being read now. Read this file once that finishes.");
@@ -458,7 +499,7 @@ export function readFilePreview(db: Db, i: { rfp_id: string; package_item_id: st
   const touched = touchedRequirementIds(db, i.rfp_id);
   const replaced = rows.filter((id) => !touched.has(id)).length;
   return {
-    says: `Read ${quoted(name)} again for requirements: ${count(replaced, "requirement")} that came only from it and nobody worked on would be read again. Every other requirement stays`,
+    says: `Read ${quoted(name)} again for requirements: ${count(replaced, "requirement")} that came only from it and nobody worked on would be read again. Every other requirement stays${scansAfter(db, i.rfp_id, i.anyway, i.package_item_id)}`,
     shows: { file: name, read: "requirements", replaced, kept: rows.length - replaced },
     versions: { [`package_items:${i.package_item_id}`]: digest(name, [...rows].sort(), [...touched].filter((id) => rows.includes(id)).sort(), jobs.map((j) => j?.job_id ?? null)) },
     from: "buyer_file",

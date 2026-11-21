@@ -1,6 +1,7 @@
 import { putBackQuestions } from "./withdrawn-questions";
 import { and, desc, eq, gt, inArray, lt, ne, or, sql } from "drizzle-orm";
 import { putBackSetAside } from "@/lib/draft/untouched";
+import { putBackGateWithRow } from "./row-gate";
 import { appendEvent } from "@/lib/actions/events";
 import { canonical } from "@/lib/actions/preview";
 import { alreadyReversed, reverses, UNDID, type Reversal, type Reverser, type Reversing } from "@/lib/actions/reverse";
@@ -111,7 +112,7 @@ function removeAgain(db: Db, e: WorkflowEventRow, by: Parameters<Reverser>[2], r
 }
 
 /** The fields an edit, a change of kind or a join changes in place. */
-const EDITED = ["requirement_text", "normalized_requirement", "source_label", "mandatory_level", "kind", "heading_level", "source_reference_ids", "passage_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
+const EDITED = ["requirement_text", "normalized_requirement", "source_label", "parent_requirement_id", "mandatory_level", "kind", "heading_level", "source_reference_ids", "passage_ids", "second_read_kind", "heading_print", ...DETAIL_FIELDS] as const;
 
 /** An edit goes back by an edit, before and after swapped, while every field it changed still holds what it left. */
 const reverseEdited: Reverser = (db, e, by) => {
@@ -166,6 +167,8 @@ function bringBack(db: Db, e: WorkflowEventRow, by: Pick<Reversing, "principal" 
   db.update(requirements).set(back).where(eq(requirements.requirement_id, id)).run();
   // D-521: Signet's draft the removal set aside comes back with the row.
   putBackSetAside(db, id, { principal: by.principal, correlation_id: e.correlation_id });
+  // D-545: and the gate decision and department items the removal settled.
+  putBackGateWithRow(db, e, by.principal.actor_id);
   appendEvent(db, by.principal, {
     rfp_id: e.rfp_id,
     event_type: "requirement.added",

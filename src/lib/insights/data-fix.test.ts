@@ -61,7 +61,7 @@ describe("dataToFix", () => {
     expect(who).toEqual({
       no_result: ["writer", "Only writers and super admins can record a result."],
       crm_differs: ["writer", "Only writers and super admins can change a result."],
-      past_deadline: ["super_admin", "Only a super admin can say whether an RFP went out."],
+      past_deadline: ["writer", "Only writers and super admins can say whether an RFP went out."],
       no_writer: ["writer", "Only writers and super admins can name a writer."],
       no_value: ["writer", "Only writers and super admins can add the value."],
     });

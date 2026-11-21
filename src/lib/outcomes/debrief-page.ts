@@ -31,9 +31,7 @@ export function debriefPage(db: Db, rfp_id: string, canEdit: boolean) {
   // D-118: what the last pasted notice or notes proposed, for the forms nobody has recorded since.
   const notes = canEdit ? pendingNotes(db, rfp_id) : null;
   const leftToFill = !outcome || !debrief || answers.some((a) => !a.mark);
-  // Before an outcome the rest of the debrief has nothing to hold.
-  const outcomeOnly = !outcome && !debrief && marked === 0;
-  return { rfp, roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill, outcomeOnly };
+  return { rfp, roster, outcome, resolution, all, awardReads, debrief, answers, marked, receipt, notes, leftToFill };
 }
 
 export type DebriefPage = NonNullable<ReturnType<typeof debriefPage>>;

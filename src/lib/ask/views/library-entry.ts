@@ -44,7 +44,9 @@ export const libraryEntryView = defineView({
       version: item.version,
       // D-234: a picture the AI has read reads as "[Graphic: what it shows]".
       text: entryWords(item.trust_status, imagesAsWords(db, item.content_text_or_reference, item.metadata)),
-      owner: name(item.owner_id),
+      // D-554: the writer keeps it up to date; the expert gives the content and signs it off.
+      writer: name(item.writer_id),
+      expert: name(item.owner_id),
       topics: item.domain_tags,
       lines_of_business: item.line_of_business_tags,
       also_review: p.alsoReview,

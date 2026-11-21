@@ -1,0 +1,77 @@
+{
+ "key": "3225311b0bfa5302b90b4f2675b48546",
+ "pages": "b2a455c8101af857",
+ "chunks": [
+  {
+   "type": "stream-start",
+   "warnings": []
+  },
+  {
+   "type": "text-start",
+   "id": "msg_0b4fbe28cf43913c006b01191aeba887d2a2c9219852648084",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4fbe28cf43913c006b01191aeba887d2a2c9219852648084",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "text-delta",
+   "id": "msg_0b4fbe28cf43913c006b01191aeba887d2a2c9219852648084",
+   "delta": "See the **Key dates** card on **Plan & assign**. The dates are confirmed on **Fields**. [[/rfps/⟨id:1⟩/plan]]\n\nFor this RFP, the questions deadline is not listed there. [[/rfps/⟨id:1⟩/plan]]"
+  },
+  {
+   "type": "text-end",
+   "id": "msg_0b4fbe28cf43913c006b01191aeba887d2a2c9219852648084",
+   "providerMetadata": {
+    "openai": {
+     "itemId": "msg_0b4fbe28cf43913c006b01191aeba887d2a2c9219852648084",
+     "phase": "final_answer"
+    }
+   }
+  },
+  {
+   "type": "finish",
+   "finishReason": {
+    "unified": "stop"
+   },
+   "usage": {
+    "inputTokens": {
+     "total": 20631,
+     "noCache": 3,
+     "cacheRead": 20448,
+     "cacheWrite": 180
+    },
+    "outputTokens": {
+     "total": 108,
+     "text": 108,
+     "reasoning": 0
+    },
+    "raw": {
+     "input_tokens": 20631,
+     "input_tokens_details": {
+      "cache_write_tokens": 180,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 180
+      },
+      "cached_tokens": 20448
+     },
+     "output_tokens": 108,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 20739
+    }
+   },
+   "providerMetadata": {
+    "openai": {
+     "responseId": "resp_0b4fbe28cf43913c006b011919dba087d2af2e18fe62f9a0a7",
+     "serviceTier": "default",
+     "reasoningContext": "all_turns"
+    }
+   }
+  }
+ ]
+}

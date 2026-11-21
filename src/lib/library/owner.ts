@@ -42,6 +42,40 @@ export function assignContentOwner(
 }
 
 /**
+ * D-554. The only writer of `content_items.writer_id`: the person who keeps the entry current. A person
+ * names the writer (or clears it); the change and the previous writer go on one append-only event that
+ * Undo reverses (`library-undo.ts`). The expert (`owner_id`) is never touched here.
+ */
+export function assignContentWriter(
+  db: Db,
+  input: { content_item_id: string; writer_id: string | null; actor_id: string; batch_id?: string },
+): { ok: true; writer_id: string | null } | { ok: false; message: string } {
+  if (!input.actor_id.trim()) return { ok: false, message: "A person has to make this change." };
+  const writerId = input.writer_id?.trim() || null;
+  return db.transaction((tx) => {
+    const item = tx.select().from(content_items).where(eq(content_items.content_item_id, input.content_item_id)).get();
+    if (!item) return { ok: false, message: "No such library item." } as const;
+    if (writerId && !tx.select({ id: people.person_id }).from(people).where(eq(people.person_id, writerId)).get()) {
+      return { ok: false, message: "That person is not in the roster." } as const;
+    }
+    if ((item.writer_id ?? null) === writerId) return { ok: false, message: "That is already the writer." } as const;
+    tx.update(content_items).set({ writer_id: writerId }).where(eq(content_items.content_item_id, item.content_item_id)).run();
+    recordEvent(tx, {
+      correlation_id: input.batch_id ?? item.content_item_id,
+      event_type: "content.writer_assigned",
+      previous_state: item.writer_id ?? null,
+      new_state: writerId,
+      actor_type: "user",
+      actor_id: input.actor_id,
+      related_object_type: "content_item",
+      related_object_id: item.content_item_id,
+      metadata: { previous_writer_id: item.writer_id ?? null, writer_id: writerId, title: item.title, ...(input.batch_id ? { batch_id: input.batch_id } : {}) },
+    });
+    return { ok: true, writer_id: writerId } as const;
+  });
+}
+
+/**
  * The entries a subject area's new owner can take over: those in the area's library
  * topic that the old owner holds, or that nobody holds. Retired entries stay where they are.
  * Read once per page; `of(topic, owner)` answers each area from the same rows.

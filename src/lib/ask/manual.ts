@@ -90,7 +90,7 @@ export const ALWAYS_HUMAN: readonly { act: string; route: string; who: Who }[] =
   { act: "Turn writing to the CRM on or off", route: "/settings/crm", who: "super_admin" },
 ];
 
-const BY: Record<Who, string> = { writer: "a writer or a super admin", super_admin: "a super admin" };
+const BY: Record<Who, string> = { keeper: "anyone signed in", writer: "a writer or a super admin", super_admin: "a super admin" };
 
 /** Acts named in one sentence: "Authorize the submission, record the receipt or record an RFP's outcome". */
 const inLine = (acts: readonly string[]) => {

@@ -6,6 +6,7 @@ import { libraryReviewProgress } from "@/lib/library/review-progress";
 import { asViewer, openActs, type Act, type Viewer } from "@/lib/today/acts";
 import { DONE_STATES } from "@/lib/rfp/lifecycle";
 import { dataToFix } from "@/lib/insights/data-fix";
+import { SLOW_READ_MS, timed } from "@/lib/log/timed";
 
 /** Rail counts (docs/ui/pages/shell.md). Plain counts; Today reuses the Today queue's own rule. */
 export interface RailCounts {
@@ -30,8 +31,9 @@ const dueCount = (acts: Act[]) => acts.filter((a) => a.group !== "waiting").leng
  * mail, expert questions). Every change a person makes appends an event, so the event
  * sequence covers the rest. One query.
  */
-function actsStamp(db: Db): string {
-  const r = db.get<Record<string, string | number | null>>(sql`select
+function actsStamp(db: Db): { events: string; rest: string } {
+  const { ev, ...rest } =
+    db.get<Record<string, string | number | null>>(sql`select
     (select coalesce(max(sequence), 0) from workflow_events) as ev,
     (select count(*) from jobs where status in ('queued', 'running')) as live,
     (select max(created_at) from jobs) as started,
@@ -42,11 +44,24 @@ function actsStamp(db: Db): string {
     (select max(rowid) from response_items) as responses,
     (select max(rowid) from triage_decision_packages) as packages,
     (select max(rowid) from intake_events) as intake,
-    (select max(rowid) from sme_questions) as sme`);
-  return Object.values(r ?? {}).join("|");
+    (select max(rowid) from sme_questions) as sme`) ?? {};
+  return { events: String(ev ?? 0), rest: Object.values(rest).join("|") };
 }
 
-const memo = new WeakMap<Db, Map<string, { key: string; acts: Act[] }>>();
+interface Held {
+  /** The events, the other stamps and the minute the acts were worked out at. */
+  events: string;
+  rest: string;
+  minute: string;
+  acts: Act[];
+}
+
+const memo = new WeakMap<Db, Map<string, Held>>();
+/** The viewers whose acts are already set to be worked out after a response, so presses in a row queue one run, not one each. */
+const pending = new WeakMap<Db, Set<string>>();
+
+/** Runs work after the response is sent: `after` from next/server, handed in by a caller inside a request. */
+export type Defer = (work: () => void) => void;
 
 /**
  * A viewer's Today acts for the rail, worked out once per viewer until something is
@@ -54,19 +69,39 @@ const memo = new WeakMap<Db, Map<string, { key: string; acts: Act[] }>>();
  * shell poll, as `inboxCount` does. So the rail can trail the clock by up to a minute. The Today
  * page itself still reads its acts fresh. The Today count and the rail's own RFPs (rail-rfps.ts)
  * both read it, so one shell read works the acts out at most once.
+ *
+ * Every act a person takes appends an event, so the event stamp moves on every press, and working the
+ * acts out again took about 0.75 s on live (11-20) on the page drawn after it. With `defer`, a change that
+ * is only new events or the minute hands back the held acts and works them out again after the response;
+ * the shell reads once more when its state says `held` (shell-state.tsx). Any other change (a job, a new
+ * row) still works them out here. Only the root layout passes `defer`: Ask, /api/shell and Today read fresh.
  */
-export function railActs(db: Db, who: string | Viewer, now: Date = new Date()): Act[] {
+export function railActs(db: Db, who: string | Viewer, now: Date = new Date(), defer?: Defer): { acts: Act[]; held: boolean } {
   const viewer = asViewer(who);
   // The role is in the key: acts a role cannot complete are left out, and two callers build viewers on their own (D-555).
   const whoKey = `${viewer.keeper ? "keeper" : "-"}:${viewer.role ?? ""}:${viewer.ids.join(",")}`;
-  const key = `${actsStamp(db)}|${now.toISOString().slice(0, 16)}`;
+  const stamp = actsStamp(db);
+  const minute = now.toISOString().slice(0, 16);
   let byViewer = memo.get(db);
   if (!byViewer) memo.set(db, (byViewer = new Map()));
   const hit = byViewer.get(whoKey);
-  if (hit && hit.key === key) return hit.acts;
-  const acts = openActs(db, viewer, now);
-  byViewer.set(whoKey, { key, acts });
-  return acts;
+  if (hit && hit.events === stamp.events && hit.rest === stamp.rest && hit.minute === minute) return { acts: hit.acts, held: false };
+  const work = (at: Date, s: { events: string; rest: string }) => {
+    const acts = timed("shell", "rail acts worked out", () => openActs(db, viewer, at), () => ({ deferred: !!defer }), SLOW_READ_MS);
+    byViewer.set(whoKey, { events: s.events, rest: s.rest, minute: at.toISOString().slice(0, 16), acts });
+    return acts;
+  };
+  if (!defer || !hit || hit.rest !== stamp.rest) return { acts: work(now, stamp), held: false };
+  let waiting = pending.get(db);
+  if (!waiting) pending.set(db, (waiting = new Set()));
+  if (!waiting.has(whoKey)) {
+    waiting.add(whoKey);
+    defer(() => {
+      waiting.delete(whoKey);
+      work(new Date(), actsStamp(db));
+    });
+  }
+  return { acts: hit.acts, held: true };
 }
 
 const fixMemo = new WeakMap<Db, { key: string; n: number }>();
@@ -89,7 +124,7 @@ export function fixCount(db: Db, now: Date = new Date()): number {
   return n;
 }
 
-export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now));
+export const todayCount = (db: Db, who: string | Viewer, now: Date = new Date()): number => dueCount(railActs(db, who, now).acts);
 
 /** `acts` is the request's own Today list when the caller already has it. */
 export function railCounts(db: Db, actorId: string | Viewer, now: Date = new Date(), acts?: Act[]): RailCounts {

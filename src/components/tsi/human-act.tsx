@@ -1,5 +1,6 @@
 "use client";
 
+import { HIT_Y } from "@/components/ui/hit-area";
 import { useRecorder } from "@/components/shell/signed-in";
 import { Avatar } from "@/components/tsi/avatar";
 import { Optional } from "@/components/tsi/form-field";
@@ -33,6 +34,9 @@ export const CHOICE_INPUT = "shrink-0 accent-foreground focus-visible:focus-ring
  */
 export const RADIO_RING = "choice-ring shrink-0 focus-visible:focus-ring";
 export const RADIO = `size-3.5 ${RADIO_RING}`;
+/** On a touch screen a choice row is a 44 px press (D-373): the row grows, and its box reaches the row's height. */
+export const TOUCH_ROW = "pointer-coarse:h-11";
+export const TOUCH_BOX = `${RADIO} ${HIT_Y}`;
 export const CHECKBOX = `size-4 ${CHOICE_INPUT}`;
 export const HELP = "text-meta text-pretty text-muted-foreground";
 
@@ -79,6 +83,8 @@ export interface ActSubmitOptions<D> {
   restore?: (data: D) => void;
   /** False for an act whose result the person must see at once (a review link): it's written straight away. */
   hold?: boolean;
+  /** D-558: the act's way back, offered as Undo on the toast once it is written on a stage page (Today keeps its hold). */
+  undo?: (rfp_id: string) => Promise<ActResult>;
 }
 
 /**
@@ -94,7 +100,7 @@ export function useActSubmit<D = undefined>(
   const [pending, start] = useTransition();
   const router = useRouter();
   const after = useContext(AfterActContext);
-  const { hold } = useUndo();
+  const { hold, offer } = useUndo();
   const held = !!after && options.hold !== false;
   const key = after ? `act:${after.actId}` : null;
   useRestore<D>(held ? key : null, (d) => options.restore?.(d));
@@ -120,7 +126,10 @@ export function useActSubmit<D = undefined>(
         setError(r.message);
         return;
       }
-      toast(r.message);
+      // D-558: an act with a way back offers Undo through the shared toast (10 s, and the keyboard's Undo).
+      const undo = options.undo;
+      if (undo) offer({ message: r.message, undo: () => undo(rfpId) });
+      else toast(r.message);
       onDone?.(r);
       if (after) {
         markRecorded();

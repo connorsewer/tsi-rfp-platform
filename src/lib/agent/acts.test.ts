@@ -524,6 +524,8 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       // D-220: the tier on its own, after the plan.
       plan_set_tier: { ...any, tier: SUPPORT_TIER[0], override_reason: "" },
       gate_record: { ...any, gate_id: "g-1", final_disposition: "pass", notes: "Settled." },
+      // P2b-2: the gates Signet suggested as met, marked together on a card the person presses.
+      gate_record_suggested: { ...any, gate_ids: null, notes: null },
       // D-523: a tick, asked of the person on Requirements.
       requirement_check: { ...any, requirement_ids: ["q-1"], checked: true },
       artifact_mark_provided: { ...any, required_artifact_id: "form-1" },
@@ -574,6 +576,10 @@ describe("a confirm act an agent asks its person to do on its page (D-189)", () 
       extracted_field_not_stated: { ...any, extracted_field_id: "f-1" },
       // D-196: a file's requirements list, confirmed by a person on Requirements.
       rfp_requirements_confirm: { ...any, package_item_id: "f-1" },
+      // D-545: closing, reopening and settling a late RFP are any writer's word.
+      rfp_close: { ...any, reason: "withdrawn", note: "", keep_rfp_id: null },
+      rfp_reopen: { ...any },
+      rfp_settle_past_deadline: { ...any, choice: "sent", note: "" },
       // Rows read from a scanned page, checked against the page by a person.
       requirement_words_confirm: { ...any, requirement_ids: ["q-1"] },
       // D-235: open gates to an expert, from Requirements (D-302: a person picks who).

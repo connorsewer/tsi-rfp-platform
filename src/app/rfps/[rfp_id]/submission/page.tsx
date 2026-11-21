@@ -1,3 +1,4 @@
+import { mayEdit } from "@/lib/auth/may";
 import { Check, Circle, Minus } from "lucide-react";
 import { notFound } from "next/navigation";
 import { Quiet, Section } from "@/components/decide/section";
@@ -76,7 +77,7 @@ function Rest({ fold, line, children }: { fold: boolean; line: string; children:
       <summary className="flex w-fit cursor-pointer list-none flex-col gap-0.5 text-table select-none [&::-webkit-details-marker]:hidden">
         <span className="text-pretty text-muted-foreground">{line}</span>
         <span className={LINK_ALONE}>
-          <span className="group-open/rest:hidden">Show Readiness, Authorize and Receipt</span>
+          <span className="group-open/rest:hidden">Show the readiness list, authorization and receipt</span>
           <span className="hidden group-open/rest:inline">Hide Readiness, Authorize and Receipt</span>
         </span>
       </summary>
@@ -306,7 +307,7 @@ export default async function ChecklistPage({ params }: PageProps<"/rfps/[rfp_id
             <Quiet>
               {overdue ? "The deadline has passed" : crmSentence(crm!.word)}, and Signet still has this RFP at {label(rfp.lifecycle_state).toLowerCase()}.
             </Quiet>
-            {signed.role === "super_admin" ? (
+            {mayEdit(signed.role) ? (
               <PastDeadlineForm inline rfpId={rfp_id} actorName={me} settle={settlePastDeadlineAction} />
             ) : (
               <WhoCan action="app/work/actions.ts settlePastDeadlineAction" act="say what happened" />
